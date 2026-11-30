@@ -1,8 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Schulzimmertafel Wetter</title>
-  <rect x="4" y="8" width="56" height="42" rx="5" fill="#a8774a"/>
-  <rect x="8.5" y="12.5" width="47" height="33" rx="2.5" fill="#2f6b4f"/>
-  <path d="M19 21l5.5 16 7.5-14 7.5 14L45 21" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="12" y="50" width="40" height="4" rx="2" fill="#8a5f38"/>
-  <rect x="36" y="47" width="9" height="3.5" rx="1.5" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 8 60 48">
+  <title>Klassenzimmer</title>
+  <style>
+    .l{opacity:0;animation:lt 4.5s ease-out infinite;fill:#f3ede4;font:600 15px Georgia,"Times New Roman",serif}
+    .l.b{animation-delay:.5s;fill:#e2694a}.l.c{animation-delay:1s}
+    @keyframes lt{0%{opacity:0;transform:translateY(3px)}12%{opacity:1;transform:none}75%{opacity:1}90%,100%{opacity:0}}
+    .sp{animation:sp 4.5s ease-in-out infinite}
+    @keyframes sp{0%,70%{transform:translateX(0)}80%{transform:translateX(-26px)}90%,100%{transform:translateX(0)}}
+    @media (prefers-reduced-motion: reduce){.l,.sp{animation:none}.l{opacity:1}}
+  </style>
+  <rect x="5" y="12" width="54" height="38" rx="4" fill="#e2694a"/><rect x="9" y="16" width="46" height="30" rx="2" fill="#3f4a44"/>
+  <text class="l" x="15" y="37">a</text><text class="l b" x="28" y="37">b</text><text class="l c" x="41" y="37">c</text>
+  <g class="sp"><rect x="38" y="44" width="14" height="6" rx="2" fill="#c9b79a"/><rect x="38" y="44" width="14" height="2.5" rx="1.2" fill="#8a5a3a"/></g>
 </svg>
