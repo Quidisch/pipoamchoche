@@ -21,18 +21,12 @@
 .w.bare.active,body.focus .w.bare.active{box-shadow:none;outline:2px dashed var(--saffron);outline-offset:2px;border-radius:10px}
 .w.bare.dragging{box-shadow:none;opacity:1}
 .w.bare.dragging .stk{transform:rotate(var(--r,0deg)) scale(1.05)}
-.w.bare .wh{position:absolute;top:-36px;right:-4px;padding:2px;gap:2px;background:var(--card);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .15s;z-index:3}
-.w.bare .wt{display:none}
 .w.bare .rz{opacity:0;width:24px;height:24px;right:-6px;bottom:-6px;border-radius:50%;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.25);transition:opacity .15s}
 .w.bare .rz::after{content:"";position:absolute;inset:7px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);border-radius:0 0 3px 0}
-.w.bare:hover .wh,.w.bare:hover .rz,.w.bare.active .wh,.w.bare.active .rz{opacity:1;pointer-events:auto}
-body.focus .w.bare.active .wh,body.focus .w.bare.active .rz{opacity:0;pointer-events:none}
-body.focus .w.bare.active:hover .wh,body.focus .w.bare.active:hover .rz{opacity:1;pointer-events:auto}
-@media (hover: none){ body.focus .w.bare.active .wh, body.focus .w.bare.active .rz{opacity:1;pointer-events:auto} }
+.w.bare.active .rz{opacity:1;pointer-events:auto}
 .w.bare .wb{container-type:normal}
 .stk{width:100%;height:100%;user-select:none;-webkit-user-select:none;transform:rotate(var(--r,0deg));transition:transform .15s}
 .stk .stksvg{pointer-events:none}
 
 [data-add="sticker"],[data-pin="sticker"]{--ic:#e06a8f}
 body.focus .w.bare:not(.active){opacity:1}
-.w.bare [data-dup]{display:none}
