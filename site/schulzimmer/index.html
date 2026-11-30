@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="hintergruende.css?v=2">
 <link rel="stylesheet" href="sticker.css?v=3">
+<link rel="stylesheet" href="klassenwerkzeuge.css?v=1">
 <style>
 /* Layout: one full-screen board; widgets float on it; a dock at the bottom adds tools. */
 :root{
@@ -120,6 +121,14 @@ textarea.inp{width:100%;resize:none;flex:1}
 .ordl button:hover{background:var(--soft)}
 .ordl .dn button{color:var(--muted);text-decoration:line-through}
 .ordl .nx button{background:color-mix(in srgb,#0369a1 14%,transparent);font-weight:700}
+.tr3{flex:1;min-height:0;display:flex;gap:8px;padding:6px 10px 0}
+.trc{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.trc b{font-size:.75rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.trin{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);font:inherit;line-height:1.3}
+.trt{flex:1;overflow:auto;border-radius:10px;padding:8px 10px;background:color-mix(in srgb,#2563eb 8%,transparent);line-height:1.3;white-space:pre-wrap}
+.trmsg{margin:4px 12px 0;min-height:1em;font-size:.82rem;color:var(--muted)}
+.torez{align-self:flex-start;margin:0 0 6px 12px;font-size:.78rem;color:var(--muted);text-decoration:none;opacity:.75}
+.torez:hover{opacity:1;text-decoration:underline}
 .hwk{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px}
 .hwd{display:flex;flex-direction:column;min-width:0;border-radius:10px;background:var(--soft);padding:8px}
 .hwd b{font-size:.8rem;color:var(--muted);margin-bottom:4px}
@@ -419,7 +428,7 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
 [data-add="poll"],[data-pin="poll"]{--ic:#4f46e5}
 [data-add="cam"],[data-pin="cam"]{--ic:#0891b2}
 [data-add="image"],[data-pin="image"]{--ic:#16a34a}
-[data-bgp]{--ic:#b45309}[data-add="countdown"],[data-pin="countdown"]{--ic:#f43f5e}[data-add="order"],[data-pin="order"]{--ic:#0369a1}[data-add="homework"],[data-pin="homework"]{--ic:#65a30d}[data-more]{--ic:#6b7280}
+[data-bgp]{--ic:#b45309}[data-add="countdown"],[data-pin="countdown"]{--ic:#f43f5e}[data-add="translate"],[data-pin="translate"]{--ic:#2563eb}[data-add="order"],[data-pin="order"]{--ic:#0369a1}[data-add="homework"],[data-pin="homework"]{--ic:#65a30d}[data-more]{--ic:#6b7280}
 #dock .dk svg,.moregrid .dk svg{box-sizing:content-box;width:22px;height:22px;padding:6px;border-radius:11px;color:var(--ic,var(--muted));background:color-mix(in srgb,var(--ic,#888) 15%,transparent);stroke-width:2}
 #dock .dk.collapse svg{background:none;padding:0}
 #dock .dk:hover svg,.moregrid .dk:hover svg{background:color-mix(in srgb,var(--ic,#888) 26%,transparent)}
@@ -445,6 +454,8 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
 .iksz{display:flex;align-items:center;gap:8px;padding:0 6px;font-size:.8rem;font-weight:700;color:var(--muted)}
 .iksz input{width:120px;accent-color:var(--basil)}
 #szDot{display:block;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px var(--line);flex:none}
+.tcol{position:relative;color:var(--ink);text-decoration:underline 3px;text-underline-offset:2px}
+.tcol input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .mixs{position:relative;display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:middle;background:conic-gradient(#e5484d,#f2b632,#2f9e5b,#0ea5e9,#4f46e5,#c026d3,#e5484d);box-shadow:0 0 0 1px var(--line)}
 .mixs input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 @media print{ @page{size:landscape;margin:0}
@@ -502,6 +513,7 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
   <div class="tmenu" id="tmenu" hidden>
     <div class="tmh"><b id="tmName"></b><span id="tmPages"></span></div>
     <button type="button" data-m="rename"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></svg><span>Tafel umbenennen</span></button>
+    <button type="button" data-m="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" /></svg><span>Lesezeichen setzen</span></button>
     <button type="button" data-m="png"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" /> <path d="m14 19 3 3v-5.5" /> <path d="m17 22 3-3" /> <circle cx="9" cy="9" r="2" /></svg><span>Als Bild speichern</span></button>
     <button type="button" data-m="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /> <rect x="6" y="14" width="12" height="8" rx="1" /></svg><span>Als PDF drucken</span></button>
     <button type="button" data-m="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></svg><span>Tastenkürzel</span></button>
@@ -534,6 +546,7 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
     <button class="hnav" data-sec="klassen"></button>
     <button class="hnav" data-sec="hintergruende"></button>
     <span class="grow"></span>
+    <a class="torez" href="../">Rezepte</a>
   </aside>
   <main class="hmain" id="hmain"></main>
 </div>
@@ -607,7 +620,7 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
 
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/html2canvas-pro.min.js" defer></script>
-<script src="hintergruende.js?v=5"></script>
+<script src="hintergruende.js?v=6"></script>
 <script src="sticker.js?v=2"></script>
 <script>
 "use strict";
@@ -620,6 +633,7 @@ const store = {
 const board = $("#board");
 /* Symbole: Lucide (ISC-Lizenz, lucide.dev), Ampel im selben Stil selbst gezeichnet */
 const ICON = {
+  translate:'<path d="m5 8 6 6" /> <path d="m4 14 6-6 2-3" /> <path d="M2 5h12" /> <path d="M7 2h1" /> <path d="m22 22-5-10-5 10" /> <path d="M14 18h6" />',
   gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" />',
   dots:'<circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" />',
   trash:'<path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" />',
@@ -749,6 +763,7 @@ const mmss = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s/3600),
    render returns an optional cleanup function.
    ===================================================================== */
 const W = {};
+const CLASS_TOOLS = ["names","groups","order"]; // Fenster, die Klassenlisten brauchen
 
 W.timer = { title:"Timer", w:340, h:360, init:{ total:300, remain:300, endAt:0, running:false, sound:true },
   render(el, d, save){
@@ -1055,15 +1070,61 @@ W.homework = { title:"Hausaufgaben", w:620, h:380, init:{ days:["","","","",""] 
       else { b.dataset.armed = 1; b.textContent = "Wirklich leeren?"; setTimeout(() => { if (b.isConnected){ delete b.dataset.armed; b.textContent = "Woche leeren"; } }, 3000); } };
   }};
 
-const NOTE_COLORS = ["#fff6c7","#ffe0e6","#dff3e6","#dceafe","#ffffff"];
-W.text = { title:"Notiz", w:360, h:260, init:{ html:"", size:28, bg:"#fff6c7" },
+/* ---------- Übersetzen: Deutsch → Englisch (UK) und Französisch, kostenlos über MyMemory ---------- */
+const LANGS = { en:["en-GB","Englisch (UK)","EN"], fr:["fr-FR","Französisch","FR"] };
+async function translateText(text, to){
+  const parts = text.match(/[^.!?\n]+[.!?]*\s*|\n+/g) || [text], chunks = []; let c = "";
+  for (const p of parts){ if ((c + p).length > 450 && c){ chunks.push(c); c = ""; } c += p; } if (c) chunks.push(c);
+  const out = [];
+  for (const ch of chunks){
+    if (!ch.trim()){ out.push(ch); continue; }
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(ch.trim())}&langpair=de|${to}`);
+    if (!r.ok) throw new Error("http");
+    const j = await r.json();
+    if (j.responseStatus != 200 || !j.responseData?.translatedText || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(j.responseData.translatedText)) throw new Error("api");
+    const t = document.createElement("textarea"); t.innerHTML = j.responseData.translatedText;
+    out.push(t.value + (/\s$/.test(ch) ? (ch.match(/\s+$/)[0]) : ""));
+  }
+  return out.join("");
+}
+W.translate = { title:"Übersetzen", w:620, h:400, init:{ src:"", show:"both", en:"", fr:"", done:"", size:22 },
+  render(el, d, save){
+    const cols = d.show === "both" ? ["en","fr"] : [d.show];
+    el.innerHTML = `<div class="tr3"><div class="trc"><b>Deutsch</b><textarea class="trin" placeholder="Text auf Deutsch eingeben" aria-label="Text auf Deutsch" style="font-size:${d.size}px">${esc(d.src)}</textarea></div>
+      ${cols.map(k => `<div class="trc trout"><b>${LANGS[k][1]}</b><div class="trt" data-l="${k}" style="font-size:${d.size}px">${esc(d[k])}</div></div>`).join("")}</div>
+      <p class="trmsg" aria-live="polite"></p>
+      <div class="bar"><button class="b p" data-go>Übersetzen</button>
+        <button class="b ${d.show === "en" ? "on" : ""}" data-sh="en">EN</button><button class="b ${d.show === "fr" ? "on" : ""}" data-sh="fr">FR</button><button class="b ${d.show === "both" ? "on" : ""}" data-sh="both">Beide</button>
+        <button class="b" data-s="-2" aria-label="Kleiner">A−</button><button class="b" data-s="2" aria-label="Grösser">A+</button></div>`;
+    const inp = $(".trin", el), msg = $(".trmsg", el);
+    inp.oninput = () => { d.src = inp.value; save(); };
+    async function go(){
+      const text = inp.value.trim(); if (!text){ inp.focus(); return; }
+      if (text.length > 2000){ msg.textContent = "Der Text ist zu lang. Bitte höchstens 2000 Zeichen."; return; }
+      msg.textContent = "Wird übersetzt …";
+      try{
+        for (const k of ["en","fr"]){ d[k] = await translateText(text, LANGS[k][0]); const t = el.querySelector(`.trt[data-l="${k}"]`); if (t) t.textContent = d[k]; }
+        d.done = text; save(); msg.textContent = "";
+      }catch(e){ msg.textContent = navigator.onLine === false ? "Keine Internetverbindung. Übersetzen geht nur online." : "Die Übersetzung hat gerade nicht geklappt. Bitte später nochmals versuchen."; }
+    }
+    inp.onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); go(); } };
+    el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      if ("go" in b.dataset) go();
+      else if (b.dataset.sh){ d.show = b.dataset.sh; save(); W.translate.render(el, d, save); }
+      else if (b.dataset.s){ d.size = Math.max(12, Math.min(72, d.size + +b.dataset.s)); save(); el.querySelectorAll(".trin,.trt").forEach(x => x.style.fontSize = d.size + "px"); } };
+  }};
+
+const NOTE_COLORS = ["#ffffff","#fff6c7","#ffe0e6","#dff3e6","#dceafe"];
+W.text = { title:"Text", w:360, h:260, init:{ html:"", size:28, bg:"#ffffff" },
   render(el, d, save){
     el.innerHTML = `<div class="note" contenteditable="true" style="font-size:${d.size}px;background:${d.bg}"></div>
       <div class="bar opt"><button class="b" data-s="-4" aria-label="Kleiner">A−</button><button class="b" data-s="4" aria-label="Grösser">A+</button>
-      <button class="b" data-cmd="bold"><b>F</b></button><button class="b" data-cmd="insertUnorderedList">Liste</button>
+      <button class="b" data-cmd="bold"><b>F</b></button><label class="b tcol" title="Schriftfarbe">A<input type="color" value="#1d2321" aria-label="Schriftfarbe"></label><button class="b" data-cmd="insertUnorderedList">Liste</button>
       <span class="swatches">${NOTE_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("")}<label class="mixs" title="Eigene Farbe mischen"><input type="color" value="${d.bg}" aria-label="Eigene Farbe mischen"></label></span></div>`;
     const n = $(".note", el), win = el.closest(".w"); n.innerHTML = d.html;
     const paint = () => { if (win && !win.classList.contains("themed")) win.style.setProperty("--card", d.bg); n.style.background = "transparent"; }; paint();
+    const tc = $(".tcol input", el); tc.onpointerdown = () => { const r = getSelection().rangeCount ? getSelection().getRangeAt(0) : null; tc._r = r && n.contains(r.commonAncestorContainer) ? r : null; };
+    tc.oninput = () => { n.focus(); if (tc._r){ const s0 = getSelection(); s0.removeAllRanges(); s0.addRange(tc._r); } else document.execCommand("selectAll"); document.execCommand("foreColor", false, tc.value); d.html = n.innerHTML; save(); };
     const mx = $(".mixs input", el); mx.oninput = () => { d.bg = mx.value; paint(); }; mx.onchange = () => save();
     n.oninput = () => { d.html = n.innerHTML; save(); };
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
@@ -1217,6 +1278,8 @@ if (!store.get("tafel.noExamples", false)){
   const EX = ["Tagesablauf","Exit-Ticket","Geburtstag","Stationen","Gruppenarbeit","Stillarbeit","Wer ist dran?"];
   boards = boards.filter(b => !EX.includes(b.name)); store.set("tafel.boards", boards); store.set("tafel.noExamples", true);
 }
+/* Neue Tafeln starten weiss (Wunsch von Pipo). Einmalig auch eine früher gespeicherte Vorgabe zurücksetzen. */
+if (!store.get("tafel.whiteDefault", false)){ store.set("tafel.defaultBg", "e_weiss"); store.set("tafel.whiteDefault", true); }
 let cur = null;
 let state = { bg: "g1", widgets: [] };
 let z = 10;
@@ -1270,7 +1333,7 @@ function mount(w){
   const body = $(".wb", el);
   const api = {
     rerender(){ const L = live.get(w.id); L.cleanup?.(); L.cleanup = def.render(body, w.d, save, api); },
-    refreshAll(){ live.forEach((L, id) => { const ww = findW(id); if (ww && (ww.type === "names" || ww.type === "groups" || ww.type === "order")) L.api.rerender(); }); }
+    refreshAll(){ live.forEach((L, id) => { const ww = findW(id); if (ww && CLASS_TOOLS.includes(ww.type)) L.api.rerender(); }); }
   };
   const save = () => persist() !== false;
   live.set(w.id, { el, api, cleanup: null, w });
@@ -1288,7 +1351,7 @@ function mount(w){
   drag($(".rz", el), (dx, dy, s) => { if (w.locked) return; if (def.square){ const q = Math.max(56, s.w + (dx + dy)/2); w.w = w.h = Math.min(q, board.clientWidth, board.clientHeight); } else { w.w = s.w + dx; w.h = s.h + dy; } clamp(w); place(w, el); }, () => ({ w:w.w, h:w.h }));
 }
 /* Fenster an jeder freien Stelle verschieben (Maus, Stift, Finger). Bedienelemente bleiben klickbar. */
-const NO_DRAG = "button, input, select, textarea, label, a, canvas, [contenteditable='true'], .wheel, .winner, .vote, .amp, .rz, .cal span, .laps, .grps, .votes";
+const NO_DRAG = ".trt, button, input, select, textarea, label, a, canvas, [contenteditable='true'], .wheel, .winner, .vote, .amp, .rz, .cal span, .laps, .grps, .votes";
 function dragAnywhere(el, move, snap){
   el.addEventListener("pointerdown", e => {
     if (e.button > 0 || e.target.closest(NO_DRAG)) return;
@@ -1419,10 +1482,11 @@ $("#bgClose").onclick = () => $("#bgPop").hidden = true;
 
 /* ---------- Dock ---------- */
 const DOCK = [["timer","Timer"],["clock","Uhr"],["stopwatch","Stoppuhr"],["names","Name"],["groups","Gruppen"],["noise","Lärm"],["light","Ampel"],["symbol","Arbeitsform"],
-  ["text","Notiz"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["cam","Kamera"],["image","Bild"],["countdown","Countdown"],["order","Reihenfolge"],["homework","Hausaufgaben"],["sticker","Sticker"]];
+  ["text","Text"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["cam","Kamera"],["image","Bild"],["countdown","Countdown"],["translate","Übersetzen"],["order","Reihenfolge"],["homework","Hausaufgaben"],["sticker","Sticker"]];
 const MAIN0 = ["poll","names","noise","image","text","symbol","light","timer","clock"];
 const TOOL_NAMES0 = Object.fromEntries(DOCK);
 let MAIN = store.get("tafel.dockTools", MAIN0).filter(k => TOOL_NAMES0[k]);
+if (!store.get("tafel.textInDock", false)){ if (!MAIN.includes("text")){ MAIN.splice(Math.min(4, MAIN.length), 0, "text"); store.set("tafel.dockTools", MAIN); } store.set("tafel.textInDock", true); }
 let dockEdit = false;
 const dk = k => `<button class="dk" data-add="${k}" title="${TOOL_NAMES0[k]} hinzufügen">${svg(k)}${TOOL_NAMES0[k]}</button>`;
 function renderDock(){
@@ -1465,10 +1529,12 @@ renderDock();
 $("#fullBtn").onclick = toggleFull;
 $("#moreBtn").onclick = () => { const o = $("#tmenu").hidden; closePops(); $("#tmenu").hidden = !o;
   if (cur){ $("#tmName").textContent = cur.name; $("#tmPages").textContent = cur.pages.length === 1 ? "1 Seite" : `${cur.pages.length} Seiten`; }
-  $('[data-m="delpage"]').hidden = !cur || cur.pages.length < 2; };
+  $('[data-m="delpage"]').hidden = !cur || cur.pages.length < 2;
+  $('[data-m="fav"]').lastChild.textContent = cur?.fav ? "Lesezeichen entfernen" : "Lesezeichen setzen"; };
 let clearArmed = 0;
 $("#tmenu").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return;
   if (b.dataset.m === "keys"){ closePops(); $("#keysPop").hidden = false; }
+  else if (b.dataset.m === "fav" && cur){ cur.fav = !cur.fav; saveBoards(); closePops(); }
   else if (b.dataset.m === "clear"){
     if (Date.now() - clearArmed < 3000){ [...live.keys()].forEach(remove); state.ink = ""; drawInk(); persist(); clearArmed = 0; b.lastChild.textContent = "Seite leeren"; closePops(); }
     else { clearArmed = Date.now(); b.lastChild.textContent = "Wirklich leeren?"; setTimeout(() => b.lastChild.textContent = "Seite leeren", 3000); } }
@@ -1649,7 +1715,7 @@ function layout(items){
 function newBoard(){
   const t = null, d = new Date(), name = `Tafel vom ${d.getDate()}.${d.getMonth()+1}.`;
   const b = { id: uid(), name, created: Date.now(), used: Date.now(),
-    pageIdx: 0, pages: [{ bg: t ? t.bg : store.get("tafel.defaultBg", "auto"), widgets: t ? layout(t.items) : [], vw: innerWidth, vh: innerHeight, ink: "" }] };
+    pageIdx: 0, pages: [{ bg: t ? t.bg : store.get("tafel.defaultBg", "e_weiss"), widgets: t ? layout(t.items) : [], vw: innerWidth, vh: innerHeight, ink: "" }] };
   boards.push(b); saveBoards(); location.hash = "tafel-" + b.id;
 }
 
@@ -1685,6 +1751,8 @@ function renderHome(){
     m.innerHTML = `<section>
       <div class="hello"><span class="hi">${svg(ic)}</span><div style="position:relative;z-index:1"><h1>${g}${who ? `, <button class="who" id="who" title="Namen ändern">${esc(who)}</button>` : ""}</h1>
         <div class="date">${new Date().toLocaleDateString("de-CH",{weekday:"long", day:"numeric", month:"long", year:"numeric"})}</div></div></div>
+      ${boards.some(b => b.fav) ? `<div class="hh"><h2>Lesezeichen</h2></div>
+      <div class="favs">${boards.filter(b => b.fav).sort((a,b) => a.name.localeCompare(b.name, "de")).map(b => `<button class="fav" data-open="${b.id}" aria-label="${esc(b.name)} öffnen">${thumb(pagesOf(b)[0])}<span>${esc(b.name)}</span></button>`).join("")}</div>` : ""}
       <div class="hh"><h2>Neu erstellen</h2></div>
       <div class="tpls"><button class="tpl new" data-new="">${svg("plus")}<b>Neue Tafel</b></button>
 </div>
@@ -1695,6 +1763,7 @@ function renderHome(){
       ${list.length ? `<div class="boards">${list.map(b => `<div class="bcard">
           <button class="open" data-open="${b.id}" aria-label="${esc(b.name)} öffnen">${thumb(pagesOf(b)[0])}</button>
           <div class="row">${renameId === b.id ? `<input class="nm" id="rn" value="${esc(b.name)}" aria-label="Name der Tafel">` : `<span class="nm">${esc(b.name)}</span>`}
+            <button class="hb bm" data-fav="${b.id}" aria-pressed="${!!b.fav}" title="${b.fav ? "Lesezeichen entfernen" : "Lesezeichen setzen"}" aria-label="Lesezeichen">${svg("bookmark")}</button>
             <button class="hb" data-more="${b.id}" aria-label="Weitere Aktionen">${svg("more")}</button></div>
           <div class="meta">${b.pages.length > 1 ? b.pages.length + " Seiten" : b.pages[0].widgets.length + " Fenster"} · benutzt ${ago(b.used)}</div>
           ${menuFor === b.id ? `<div class="bmenu"><button data-ren="${b.id}">${svg("pencil")}Umbenennen</button>
@@ -1734,7 +1803,7 @@ function renderHome(){
   } else {
     m.innerHTML = `<section><div class="hello"><span class="hi" style="color:var(--basil)">${svg("bg")}</span><div style="position:relative;z-index:1"><h1>Hintergründe</h1></div></div>
       <div class="hh"><h2>Hintergrund für neue Tafeln</h2></div><div id="hbgList" class="bgwide"></div></section>`;
-    BG.render($("#hbgList"), { current: store.get("tafel.defaultBg", "auto"), wide: true, pick: k => { store.set("tafel.defaultBg", k); renderHome(); } });
+    BG.render($("#hbgList"), { current: store.get("tafel.defaultBg", "e_weiss"), wide: true, pick: k => { store.set("tafel.defaultBg", k); renderHome(); } });
   }
 }
 $("#home").addEventListener("click", e => {
@@ -1743,6 +1812,7 @@ $("#home").addEventListener("click", e => {
   if (t.closest("#who")){ const b = t.closest("#who"); const i = document.createElement("input"); i.className = "who"; i.value = b.textContent; b.replaceWith(i); i.focus(); i.select();
     const done = () => { store.set("tafel.name", i.value.trim()); renderHome(); }; i.onblur = done; i.onkeydown = e => { if (e.key === "Enter") i.blur(); }; return; }
   const n = t.closest("[data-new]"); if (n){ newBoard(n.dataset.new); return; }
+  const fv = t.closest("#hmain [data-fav]"); if (fv){ const b = boards.find(x => x.id === fv.dataset.fav); if (b){ b.fav = !b.fav; saveBoards(); } renderHome(); return; }
   const o = t.closest("[data-open]"); if (o){ location.hash = "tafel-" + o.dataset.open; return; }
   const mo = t.closest("[data-more]"); if (mo){ menuFor = menuFor === mo.dataset.more ? null : mo.dataset.more; delArmed = null; renderHome(); return; }
   const r = t.closest("[data-ren]"); if (r){ renameId = r.dataset.ren; menuFor = null; renderHome(); return; }
@@ -1755,6 +1825,7 @@ $("#home").addEventListener("click", e => {
   if (menuFor && !t.closest(".bmenu")){ menuFor = null; renderHome(); }
 });
 </script>
+<script src="klassenwerkzeuge.js?v=1"></script>
 <script type="module" src="anmeldung.js?v=3"></script>
 </body>
 </html>
