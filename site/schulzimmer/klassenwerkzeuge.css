@@ -195,7 +195,7 @@ input.rwname:focus{background:var(--card);outline:1px solid var(--line)}
 .blist li.past{opacity:.45}
 
 /* Übersicht: hell oder dunkel wählbar */
-html[data-look="dark"] #home{--card:#1d2421;--ink:#e9eeea;--muted:#a2ada7;--line:#34403a;--soft:#252e2a;--basil:#7cc79f;--basil-soft:#24352c;--berry:#e39ac6;--off:#3a443f;--hbg:#141917;color-scheme:dark;color:var(--ink)}
+html[data-look="dark"] #home{--card:#35373b;--ink:#ececec;--muted:#b4b7bc;--line:#4a4d52;--soft:#3e4145;--basil:#7cc79f;--basil-soft:#33423a;--berry:#e39ac6;--off:#4a4d52;--hbg:#2b2d30;color-scheme:dark;color:var(--ink)}
 html[data-look="light"] #home{--card:#ffffff;--ink:#1d2321;--muted:#5d6762;--line:#dde2dc;--soft:#f1f4f0;--basil:#2f6b4f;--basil-soft:#e2eee6;--berry:#7a2e5c;--off:#cfd5d0;--hbg:#f3f5f1;color-scheme:light;color:var(--ink)}
 .hside [data-bk="theme"]{margin-top:auto}
 html[data-look="dark"] #home .tpl.new{color:#10231a}

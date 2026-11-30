@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Andika:wght@400;700&family=Caveat:wght@500;700&display=swap">
 <link rel="stylesheet" href="hintergruende.css?v=2">
 <link rel="stylesheet" href="sticker.css?v=3">
-<link rel="stylesheet" href="klassenwerkzeuge.css?v=4">
+<link rel="stylesheet" href="klassenwerkzeuge.css?v=5">
 <style>
 /* Layout: one full-screen board; widgets float on it; a dock at the bottom adds tools. */
 :root{
@@ -25,8 +25,8 @@
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root{
-  --card:#1d2421; --ink:#e9eeea; --muted:#a2ada7; --line:#34403a; --soft:#252e2a;
-  --basil:#7cc79f; --basil-soft:#24352c; --berry:#e39ac6; --off:#3a443f; --dock:rgba(29,36,33,.88); color-scheme:dark}}
+  --card:#35373b; --ink:#ececec; --muted:#b4b7bc; --line:#4a4d52; --soft:#3e4145;
+  --basil:#7cc79f; --basil-soft:#33423a; --berry:#e39ac6; --off:#4a4d52; --dock:rgba(53,55,59,.9); color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
 body{font-family:var(--body);color:var(--ink);background:#2f6b4f}
@@ -130,7 +130,8 @@ textarea.inp{width:100%;resize:none;flex:1}
 .torez{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px 12px;padding:5px 12px 5px 9px;font-size:.8rem;font-weight:600;color:#b8432f;text-decoration:none;border:1.5px solid #b8432f;border-radius:999px;background:color-mix(in srgb,#b8432f 6%,transparent);transition:background .15s,color .15s}
 .torez svg{width:15px;height:15px}
 .torez:hover{background:#b8432f;color:#fff}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .torez{color:#e0745f;border-color:#e0745f}:root:not([data-theme="light"]) .torez:hover{background:#e0745f;color:#1a1513}}
+@media (prefers-color-scheme: dark){html:not([data-look="light"]) .torez{color:#e88a76;border-color:#e88a76}html:not([data-look="light"]) .torez:hover{background:#e88a76;color:#2b2d30}}
+html[data-look="dark"] .torez{color:#e88a76;border-color:#e88a76}html[data-look="dark"] .torez:hover{background:#e88a76;color:#2b2d30}
 .hwk{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px}
 .hwd{display:flex;flex-direction:column;min-width:0;border-radius:10px;background:var(--soft);padding:8px}
 .hwd b{font-size:.8rem;color:var(--muted);margin-bottom:4px}
@@ -303,7 +304,7 @@ body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock,
 body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.home .pop{display:none!important}
 #home{position:fixed;inset:0;z-index:150000;display:grid;grid-template-columns:240px minmax(0,1fr);background:var(--hbg);overflow:hidden}
 :root{--hbg:#f3f5f1}
-@media (prefers-color-scheme: dark){:root{--hbg:#141917}}
+@media (prefers-color-scheme: dark){:root{--hbg:#2b2d30}}
 .hside{background:var(--card);border-right:1px solid var(--line);padding:20px 14px calc(20px + env(safe-area-inset-bottom,0px)) max(14px, env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px;overflow:auto}
 .hbrand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;text-decoration:none;color:var(--ink)}
 .hbrand img{width:34px;height:34px}
