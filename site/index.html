@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pipoamchoche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: sticky header with two worlds (Küche / Schulzimmer), each a grid of working surfaces. */
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --ink:#1d2321; --muted:#5d6762; --line:#dde2dc;
+  --basil:#2f6b4f; --basil-soft:#e2eee6; --saffron:#f2b632; --saffron-ink:#5a3f00; --berry:#7a2e5c;
+  --go:#2f9e5b; --wait:#e8a317; --stop:#d2443a; --off:#d9ddd8;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1d2421; --ink:#e9eeea; --muted:#a2ada7; --line:#2f3934;
+  --basil:#7cc79f; --basil-soft:#24352c; --saffron:#f2b632; --saffron-ink:#2a1d00; --berry:#e39ac6;
+  --go:#3fc074; --wait:#f0b232; --stop:#ee5d52; --off:#333c37; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1d2421; --ink:#e9eeea; --muted:#a2ada7; --line:#2f3934;
+  --basil:#7cc79f; --basil-soft:#24352c; --saffron:#f2b632; --saffron-ink:#2a1d00; --berry:#e39ac6;
+  --go:#3fc074; --wait:#f0b232; --stop:#ee5d52; --off:#333c37; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--surface)}
+header{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:2px;font-family:var(--display);font-weight:800;font-size:1.45rem;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.brand .am{color:var(--basil);font-weight:500}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--saffron);display:inline-block;margin-left:4px;transform:translateY(-2px)}
+nav{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:999px;border:1px solid var(--line)}
+nav a{padding:8px 18px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:700}
+nav a[aria-current="page"]{background:var(--ink);color:var(--surface)}
+
+.intro{padding-block:36px 20px;display:grid;gap:10px}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--berry)}
+.intro h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.02em;max-width:22ch}
+.intro p{margin:0;color:var(--muted);max-width:62ch}
+.sample{display:inline-block;font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:6px;background:var(--saffron);color:var(--saffron-ink);font-weight:700;letter-spacing:.04em}
+
+/* ---------- Rezepte ---------- */
+.tools-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-block:6px 18px}
+.search{flex:1 1 240px;min-width:0;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--basil);border-color:var(--basil);color:var(--surface)}
+.recipes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;padding-bottom:56px}
+.rlist{display:grid;gap:8px;align-content:start}
+.ritem{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;text-align:left;padding:10px;border-radius:var(--r);border:1px solid transparent;background:none}
+.ritem:hover{background:var(--surface);border-color:var(--line)}
+.ritem[aria-selected="true"]{background:var(--surface);border-color:var(--basil)}
+.swatch{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.3rem;color:#fff}
+.ritem h3{font-size:1.08rem}
+.meta{font-size:.86rem;color:var(--muted)}
+.rdetail{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;min-width:0}
+.rdetail h2{font-size:clamp(1.6rem,3.2vw,2.3rem);font-weight:800;letter-spacing:-.01em}
+.rhead{display:grid;gap:8px;margin-bottom:20px}
+.facts{display:flex;gap:18px;flex-wrap:wrap;font-size:.92rem;color:var(--muted)}
+.facts b{color:var(--ink);font-family:var(--mono);font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px}
+.cols h3{font-size:1.05rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scaler{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;font-family:var(--mono);font-size:.85rem}
+.scaler button{width:32px;height:32px;border:0;background:none;font-weight:700;border-radius:999px}
+.scaler button:hover{background:var(--basil-soft)}
+.scaler span{min-width:74px;text-align:center}
+.ing{list-style:none;margin:0;padding:0;display:grid}
+.ing li{display:grid;grid-template-columns:88px 1fr;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.ing .q{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700;color:var(--basil);text-align:right}
+.steps{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.steps li::marker{font-family:var(--mono);color:var(--berry);font-weight:700}
+.note{margin-top:20px;padding:12px 14px;border-radius:10px;background:var(--basil-soft);font-size:.92rem}
+
+/* ---------- Schulzimmer ---------- */
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding-bottom:56px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel:fullscreen{border-radius:0;justify-content:center;padding:5vh 5vw;font-size:1.4rem}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ph h2{font-size:1.2rem;font-weight:700}
+.icon-btn{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 10px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.icon-btn:hover{color:var(--ink)}
+.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-4{grid-column:span 4}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:var(--ink);color:var(--surface)}
+.btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.go{background:var(--basil);color:var(--surface)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Timer */
+.timer{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.ring{width:min(240px,60vw);aspect-ratio:1;max-width:100%;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .time{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:clamp(2.2rem,6vw,3.4rem);font-variant-numeric:tabular-nums}
+.panel:fullscreen .ring{width:min(70vh,80vw)}
+.panel:fullscreen .ring .time{font-size:min(14vh,14vw)}
+.panel:fullscreen .timer{grid-template-columns:1fr;justify-items:center}
+.presets button{font-family:var(--mono);font-size:.9rem;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.presets button:hover{border-color:var(--basil)}
+.done .time{color:var(--stop);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* Ampel */
+.ampel{display:flex;gap:18px;align-items:center}
+.lights{display:grid;gap:10px;padding:12px;background:var(--ink);border-radius:999px}
+.light{width:58px;height:58px;border-radius:50%;border:0;background:var(--off);opacity:.5;transition:all .2s}
+.light.on{opacity:1}
+.light.r.on{background:var(--stop);box-shadow:0 0 24px var(--stop)}
+.light.y.on{background:var(--wait);box-shadow:0 0 24px var(--wait)}
+.light.g.on{background:var(--go);box-shadow:0 0 24px var(--go)}
+.ampel-label{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1.15}
+.panel:fullscreen .light{width:18vh;height:18vh}
+.panel:fullscreen .ampel{justify-content:center;gap:6vw}
+.panel:fullscreen .ampel-label{font-size:8vh}
+
+/* Namen */
+textarea{width:100%;min-height:120px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:.95rem}
+.picked{min-height:86px;display:grid;place-items:center;border-radius:14px;background:var(--basil-soft);font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,5vw,2.8rem);text-align:center;padding:10px}
+.picked.spin{color:var(--muted)}
+.panel:fullscreen .picked{font-size:14vh;min-height:40vh}
+.small{font-size:.85rem;color:var(--muted)}
+label.chk{display:flex;gap:8px;align-items:center;font-size:.9rem}
+
+/* Gruppen */
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.group{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.group b{font-family:var(--mono);font-size:.78rem;color:var(--berry);letter-spacing:.06em;text-transform:uppercase}
+.group ul{margin:6px 0 0;padding:0;list-style:none;font-weight:700}
+.num{width:64px;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-family:var(--mono)}
+
+/* Arbeitsform */
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.mode{display:grid;gap:6px;justify-items:center;padding:12px 6px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:.9rem}
+.mode svg{width:56px;height:40px}
+.mode[aria-pressed="true"]{border-color:var(--basil);background:var(--basil-soft)}
+.mode-show{display:none}
+.panel:fullscreen .modes{display:none}
+.panel:fullscreen .mode-show{display:grid;justify-items:center;gap:3vh}
+.panel:fullscreen .mode-show svg{width:50vh;height:36vh}
+.mode-show span{font-family:var(--display);font-weight:800;font-size:10vh}
+
+/* Würfel */
+.dice{display:flex;gap:12px;flex-wrap:wrap}
+.die{width:76px;height:76px;border-radius:16px;background:var(--bg);border:2px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:2.2rem}
+.die.roll{animation:wob .35s ease}
+@keyframes wob{30%{transform:rotate(-14deg) scale(.9)}70%{transform:rotate(10deg)}}
+.panel:fullscreen .die{width:22vh;height:22vh;font-size:12vh}
+.panel:fullscreen .dice{justify-content:center}
+
+footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);font-size:.85rem}
+
+@media (max-width:900px){
+  .recipes{grid-template-columns:1fr}
+  .span-7,.span-5,.span-4,.span-8{grid-column:span 12}
+}
+@media (max-width:560px){
+  .cols{grid-template-columns:1fr}
+  .timer{grid-template-columns:1fr;justify-items:center}
+  .rdetail{padding:20px}
+  .ing li{grid-template-columns:76px 1fr}
+  nav a{padding:8px 12px}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#rezepte">pipo<span class="am">am</span>choche<span class="dot"></span></a>
+    <nav aria-label="Bereiche">
+      <a href="#rezepte" id="nav-rezepte">Rezepte</a>
+      <a href="#schulzimmer" id="nav-schulzimmer">Schulzimmer</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ===================== REZEPTE ===================== -->
+<section id="view-rezepte" class="wrap">
+  <div class="intro">
+    <span class="eyebrow">Küche</span>
+    <h1>Was heute in den Topf kommt</h1>
+    <p>Meine Rezeptsammlung. Portionen lassen sich umrechnen, Mengen in Gramm, Deziliter und Löffeln. <span class="sample">BEISPIELREZEPTE</span></p>
+  </div>
+  <div class="tools-row">
+    <input class="search" id="q" type="search" placeholder="Rezept oder Zutat suchen …" aria-label="Rezepte durchsuchen">
+    <div class="row" id="tags"></div>
+  </div>
+  <div class="recipes">
+    <div class="rlist" id="rlist" role="listbox" aria-label="Rezepte"></div>
+    <article class="rdetail" id="rdetail" aria-live="polite"></article>
+  </div>
+</section>
+
+<!-- ===================== SCHULZIMMER ===================== -->
+<section id="view-schulzimmer" class="wrap" hidden>
+  <div class="intro">
+    <span class="eyebrow">Schulzimmer</span>
+    <h1>Werkzeuge für die Lektion</h1>
+    <p>Alles läuft direkt im Browser. Jedes Werkzeug lässt sich mit «Gross» auf den ganzen Bildschirm holen, ideal für den Beamer.</p>
+  </div>
+
+  <div class="board">
+    <!-- Timer -->
+    <div class="panel span-7" id="p-timer">
+      <div class="ph"><h2>Timer</h2><button class="icon-btn" data-fs="p-timer">Gross ⤢</button></div>
+      <div class="timer" id="timerBox">
+        <div class="ring">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="8"/>
+            <circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--basil)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0"/>
+          </svg>
+          <div class="time" id="tDisplay">05:00</div>
+        </div>
+        <div style="display:grid;gap:14px;min-width:0">
+          <div class="row presets" id="presets"></div>
+          <div class="row">
+            <button class="btn alt" id="tMinus" aria-label="Eine Minute weniger">− 1 min</button>
+            <button class="btn alt" id="tPlus" aria-label="Eine Minute mehr">+ 1 min</button>
+          </div>
+          <div class="row">
+            <button class="btn go" id="tStart">Start</button>
+            <button class="btn alt" id="tReset">Zurücksetzen</button>
+          </div>
+          <label class="chk"><input type="checkbox" id="tSound" checked> Gong am Schluss</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ampel -->
+    <div class="panel span-5" id="p-ampel">
+      <div class="ph"><h2>Lautstärke-Ampel</h2><button class="icon-btn" data-fs="p-ampel">Gross ⤢</button></div>
+      <div class="ampel">
+        <div class="lights">
+          <button class="light r" data-l="r" aria-label="Rot: Ruhe"></button>
+          <button class="light y" data-l="y" aria-label="Gelb: Flüstern"></button>
+          <button class="light g on" data-l="g" aria-label="Grün: Normal reden"></button>
+        </div>
+        <div>
+          <div class="ampel-label" id="ampelLabel">Normal reden erlaubt</div>
+          <p class="small" style="margin:.4em 0 0">Antippen zum Umschalten. Ein automatisches Lärm-Messgerät über das Mikrofon folgt mit der eigenen Website.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Namen ziehen -->
+    <div class="panel span-5" id="p-namen">
+      <div class="ph"><h2>Zufallsname</h2><button class="icon-btn" data-fs="p-namen">Gross ⤢</button></div>
+      <div class="picked" id="picked">Wer ist dran?</div>
+      <div class="row">
+        <button class="btn go" id="pick">Name ziehen</button>
+        <label class="chk"><input type="checkbox" id="noRepeat" checked> Gezogene nicht wiederholen</label>
+      </div>
+      <label for="names" class="small">Klassenliste (ein Name pro Zeile) · <span id="left"></span></label>
+      <textarea id="names"></textarea>
+    </div>
+
+    <!-- Gruppen -->
+    <div class="panel span-7" id="p-gruppen">
+      <div class="ph"><h2>Gruppen bilden</h2><button class="icon-btn" data-fs="p-gruppen">Gross ⤢</button></div>
+      <div class="row">
+        <label for="gsize" class="small">Personen pro Gruppe</label>
+        <input class="num" id="gsize" type="number" min="2" max="10" value="3">
+        <button class="btn go" id="mkGroups">Mischen</button>
+        <span class="small">nutzt die Klassenliste vom Zufallsnamen</span>
+      </div>
+      <div class="groups" id="groups"></div>
+    </div>
+
+    <!-- Arbeitsform -->
+    <div class="panel span-8" id="p-modus">
+      <div class="ph"><h2>Arbeitsform</h2><button class="icon-btn" data-fs="p-modus">Gross ⤢</button></div>
+      <div class="modes" id="modes"></div>
+      <div class="mode-show" id="modeShow"></div>
+    </div>
+
+    <!-- Würfel -->
+    <div class="panel span-4" id="p-wuerfel">
+      <div class="ph"><h2>Würfel</h2><button class="icon-btn" data-fs="p-wuerfel">Gross ⤢</button></div>
+      <div class="dice" id="dice"></div>
+      <div class="row">
+        <button class="btn go" id="roll">Würfeln</button>
+        <button class="btn alt" id="dMinus" aria-label="Würfel entfernen">−</button>
+        <button class="btn alt" id="dPlus" aria-label="Würfel hinzufügen">+</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">pipoamchoche · Prototyp vom 30. November 2026 · Klassenliste wird nur in diesem Browser gespeichert.</div></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ================= ROUTING ================= */
+function route(){
+  const v = location.hash === "#schulzimmer" ? "schulzimmer" : "rezepte";
+  $("#view-rezepte").hidden = v !== "rezepte";
+  $("#view-schulzimmer").hidden = v !== "schulzimmer";
+  $("#nav-rezepte").toggleAttribute("aria-current", v === "rezepte");
+  $("#nav-schulzimmer").toggleAttribute("aria-current", v === "schulzimmer");
+  if (v === "rezepte") $("#nav-rezepte").setAttribute("aria-current","page"); else $("#nav-schulzimmer").setAttribute("aria-current","page");
+}
+addEventListener("hashchange", route); route();
+
+/* ================= REZEPTE ================= */
+const RECIPES = [
+  { id:"aelpler", name:"Älplermagronen", tags:["Hauptgang","Vegetarisch"], color:"#2f6b4f", time:"35 min", serves:4,
+    ing:[[400,"g","Hörnli oder Magronen"],[400,"g","Kartoffeln, festkochend"],[2.5,"dl","Rahm"],[1.5,"dl","Milch"],[200,"g","Bergkäse, gerieben"],[2,"","Zwiebeln"],[1,"EL","Butter"],[4,"","Äpfel für das Apfelmus"]],
+    steps:["Kartoffeln schälen, in 2 cm Würfel schneiden und in Salzwasser 5 Minuten vorkochen.","Hörnli dazugeben und zusammen al dente kochen, abgiessen.","Rahm und Milch aufkochen, Käse einrühren, mit Pfeffer und Muskat würzen.","Zwiebeln in Ringe schneiden und in Butter goldbraun braten.","Teigwaren und Kartoffeln mit der Sauce mischen, Zwiebeln darüber, mit Apfelmus servieren."],
+    note:"Mit Speckwürfeli wird es zur klassischen Älpler-Variante." },
+  { id:"zopf", name:"Sonntagszopf", tags:["Backen"], color:"#b7791f", time:"3 h", serves:1, unit:"Zopf",
+    ing:[[500,"g","Zopfmehl"],[1.5,"TL","Salz"],[1,"TL","Zucker"],[20,"g","Hefe"],[60,"g","Butter, weich"],[3,"dl","Milch, lauwarm"],[1,"","Ei zum Bestreichen"]],
+    steps:["Mehl, Salz und Zucker mischen. Hefe in etwas Milch auflösen.","Hefemilch, restliche Milch und Butter dazugeben, 10 Minuten zu einem glatten Teig kneten.","Zugedeckt bei Zimmertemperatur ums Doppelte aufgehen lassen, etwa 1½ Stunden.","Teig halbieren, zwei Stränge formen und flechten.","Mit Ei bestreichen, 30 Minuten ruhen lassen, dann bei 200 °C rund 35 Minuten backen."],
+    note:"Klopfprobe: Der Zopf ist gar, wenn er unten hohl klingt." },
+  { id:"bircher", name:"Birchermüesli", tags:["Frühstück","Vegetarisch"], color:"#7a2e5c", time:"10 min + Nacht", serves:2,
+    ing:[[80,"g","Haferflocken"],[1.5,"dl","Milch"],[180,"g","Naturjoghurt"],[2,"","Äpfel"],[1,"EL","Zitronensaft"],[1,"EL","Honig"],[30,"g","Haselnüsse, gehackt"],[100,"g","Beeren"]],
+    steps:["Haferflocken mit Milch mischen und über Nacht im Kühlschrank quellen lassen.","Äpfel mit der Schale grob in die Flocken raffeln, sofort mit Zitronensaft mischen.","Joghurt und Honig unterrühren.","Mit Nüssen und Beeren anrichten."],
+    note:"Hält zugedeckt einen Tag im Kühlschrank, ideal fürs Znüni." },
+  { id:"rueebli", name:"Rüeblitorte", tags:["Backen","Dessert"], color:"#d2691e", time:"1 h 20 min", serves:12, unit:"Stück",
+    ing:[[5,"","Eier"],[250,"g","Zucker"],[300,"g","Rüebli, fein gerieben"],[300,"g","Mandeln, gemahlen"],[60,"g","Mehl"],[1,"TL","Backpulver"],[1,"","Zitrone, Saft und Schale"],[200,"g","Puderzucker"]],
+    steps:["Eigelb und Zucker schaumig rühren, Zitronenschale dazugeben.","Rüebli, Mandeln, Mehl und Backpulver unterrühren.","Eiweiss steif schlagen und sorgfältig unterziehen.","In eine Springform von 26 cm füllen und bei 180 °C etwa 50 Minuten backen.","Puderzucker mit Zitronensaft zu einer Glasur rühren und die ausgekühlte Torte überziehen."],
+    note:"Schmeckt am zweiten Tag noch besser." }
+];
+let rState = { sel: RECIPES[0].id, tag: null, q: "", factor: {} };
+const TAGS = [...new Set(RECIPES.flatMap(r => r.tags))];
+
+function fmt(n){
+  if (n >= 10) return String(Math.round(n));
+  const r = Math.round(n * 4) / 4;
+  const whole = Math.floor(r), frac = r - whole;
+  const f = {0:"",0.25:"¼",0.5:"½",0.75:"¾"}[frac];
+  return (whole ? whole : (f ? "" : "0")) + f;
+}
+function renderTags(){
+  $("#tags").innerHTML = ["Alle", ...TAGS].map(t => {
+    const on = (t === "Alle" && !rState.tag) || t === rState.tag;
+    return `<button class="chip" aria-pressed="${on}" data-tag="${t}">${t}</button>`;
+  }).join("");
+}
+function filtered(){
+  const q = rState.q.toLowerCase();
+  return RECIPES.filter(r => (!rState.tag || r.tags.includes(rState.tag)) &&
+    (!q || r.name.toLowerCase().includes(q) || r.ing.some(i => i[2].toLowerCase().includes(q))));
+}
+function renderList(){
+  const list = filtered();
+  $("#rlist").innerHTML = list.length ? list.map(r => `
+    <button class="ritem" role="option" aria-selected="${r.id === rState.sel}" data-id="${r.id}">
+      <span class="swatch" style="background:${r.color}">${r.name[0]}</span>
+      <span><h3>${r.name}</h3><span class="meta">${r.tags.join(" · ")} · ${r.time}</span></span>
+    </button>`).join("") : `<p class="meta">Nichts gefunden. Anderer Suchbegriff?</p>`;
+}
+function renderDetail(){
+  const r = RECIPES.find(x => x.id === rState.sel);
+  const serves = rState.factor[r.id] ?? r.serves;
+  const k = serves / r.serves;
+  const unit = r.unit || (serves === 1 ? "Person" : "Personen");
+  $("#rdetail").innerHTML = `
+    <div class="rhead">
+      <span class="eyebrow">${r.tags.join(" · ")}</span>
+      <h2>${r.name}</h2>
+      <div class="facts"><span>Zeit <b>${r.time}</b></span><span>Zutaten <b>${r.ing.length}</b></span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Zutaten
+          <span class="scaler">
+            <button data-s="-1" aria-label="Weniger">−</button><span>${serves} ${unit}</span><button data-s="1" aria-label="Mehr">+</button>
+          </span>
+        </h3>
+        <ul class="ing">${r.ing.map(([q,u,n]) => `<li><span class="q">${fmt(q*k)}${u ? " " + u : ""}</span><span>${n}</span></li>`).join("")}</ul>
+      </div>
+      <div>
+        <h3>Zubereitung</h3>
+        <ol class="steps">${r.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+        ${r.note ? `<div class="note"><b>Tipp:</b> ${r.note}</div>` : ""}
+      </div>
+    </div>`;
+}
+$("#tags").addEventListener("click", e => { const b = e.target.closest("[data-tag]"); if(!b) return;
+  rState.tag = b.dataset.tag === "Alle" ? null : b.dataset.tag; renderTags(); renderList(); });
+$("#q").addEventListener("input", e => { rState.q = e.target.value; renderList(); });
+$("#rlist").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if(!b) return;
+  rState.sel = b.dataset.id; renderList(); renderDetail();
+  if (innerWidth < 900) $("#rdetail").scrollIntoView({behavior:"smooth", block:"start"}); });
+$("#rdetail").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if(!b) return;
+  const r = RECIPES.find(x => x.id === rState.sel);
+  const cur = rState.factor[r.id] ?? r.serves;
+  rState.factor[r.id] = Math.max(1, Math.min(40, cur + Number(b.dataset.s))); renderDetail(); });
+renderTags(); renderList(); renderDetail();
+
+/* ================= FULLSCREEN ================= */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-fs]"); if(!b) return;
+  const p = document.getElementById(b.dataset.fs);
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
+  else p.requestFullscreen?.().catch(()=>{});
+});
+document.addEventListener("fullscreenchange", () => {
+  document.querySelectorAll("[data-fs]").forEach(b => b.textContent = document.fullscreenElement ? "Schliessen ✕" : "Gross ⤢");
+});
+
+/* ================= TIMER ================= */
+const C = 276.46;
+let total = 300, remain = 300, running = false, endAt = 0, tick = null;
+const PRESETS = [1,3,5,10,15,20];
+$("#presets").innerHTML = PRESETS.map(m => `<button data-m="${m}">${m} min</button>`).join("");
+function showTime(){
+  const s = Math.max(0, Math.ceil(remain));
+  $("#tDisplay").textContent = String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+  $("#arc").setAttribute("stroke-dashoffset", (C * (1 - (total ? remain/total : 0))).toFixed(2));
+  const ratio = total ? remain/total : 0;
+  $("#arc").setAttribute("stroke", ratio < .1 ? "var(--stop)" : ratio < .25 ? "var(--wait)" : "var(--basil)");
+}
+function setTotal(sec){ stop(); total = remain = Math.max(0, sec); $("#timerBox").classList.remove("done"); showTime(); }
+function stop(){ running = false; clearInterval(tick); $("#tStart").textContent = "Start"; }
+function gong(){
+  if (!$("#tSound").checked) return;
+  try{
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .6, 1.2].forEach((t,i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = [660, 550, 440][i]; o.type = "sine";
+      g.gain.setValueAtTime(.0001, ac.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.4, ac.currentTime + t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + 1.4);
+      o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 1.5);
+    });
+  }catch(e){}
+}
+$("#tStart").onclick = () => {
+  if (running){ remain = (endAt - Date.now())/1000; stop(); return; }
+  if (remain <= 0) return;
+  running = true; endAt = Date.now() + remain*1000; $("#tStart").textContent = "Pause";
+  $("#timerBox").classList.remove("done");
+  tick = setInterval(() => {
+    remain = (endAt - Date.now())/1000;
+    if (remain <= 0){ remain = 0; stop(); $("#timerBox").classList.add("done"); gong(); }
+    showTime();
+  }, 200);
+};
+$("#tReset").onclick = () => setTotal(total);
+$("#tPlus").onclick = () => { if (running){ endAt += 60000; total += 60; } else { total += 60; remain += 60; } showTime(); };
+$("#tMinus").onclick = () => { if (!running && remain > 60){ total = Math.max(60, total - 60); remain -= 60; showTime(); } };
+$("#presets").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) setTotal(b.dataset.m * 60); });
+showTime();
+
+/* ================= AMPEL ================= */
+const AMPEL = { r:"Ruhe, leise arbeiten", y:"Nur flüstern", g:"Normal reden erlaubt" };
+document.querySelectorAll(".light").forEach(l => l.onclick = () => {
+  document.querySelectorAll(".light").forEach(x => x.classList.toggle("on", x === l));
+  $("#ampelLabel").textContent = AMPEL[l.dataset.l];
+});
+
+/* ================= NAMEN ================= */
+const SAMPLE = ["Lina","Noah","Mia","Elias","Emma","Luca","Sofia","Levin","Lea","Matteo","Nina","Jan","Alina","Gian","Selina","Timo","Ayla","Nils","Lara","Dario"];
+const names = $("#names");
+names.value = store.get("pipo.names", SAMPLE).join("\n");
+let drawn = [];
+const list = () => names.value.split("\n").map(s => s.trim()).filter(Boolean);
+function updLeft(){ const all = list(); const left = all.filter(n => !drawn.includes(n)).length;
+  $("#left").textContent = $("#noRepeat").checked ? `${left} von ${all.length} übrig` : `${all.length} Namen`; }
+names.addEventListener("input", () => { store.set("pipo.names", list()); drawn = []; updLeft(); });
+$("#noRepeat").onchange = updLeft;
+$("#pick").onclick = () => {
+  let pool = list(); if (!pool.length) return;
+  if ($("#noRepeat").checked){ pool = pool.filter(n => !drawn.includes(n)); if (!pool.length){ drawn = []; pool = list(); } }
+  const winner = pool[Math.floor(Math.random()*pool.length)];
+  const el = $("#picked"); el.classList.add("spin"); let i = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const t = setInterval(() => {
+    el.textContent = pool[Math.floor(Math.random()*pool.length)];
+    if (++i > (reduce ? 0 : 14)){ clearInterval(t); el.textContent = winner; el.classList.remove("spin");
+      if ($("#noRepeat").checked) drawn.push(winner); updLeft(); }
+  }, 60);
+};
+updLeft();
+
+/* ================= GRUPPEN ================= */
+function makeGroups(){
+  const all = list().slice(); for (let i = all.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [all[i], all[j]] = [all[j], all[i]]; }
+  const size = Math.max(2, Math.min(10, Number($("#gsize").value) || 3));
+  const n = Math.max(1, Math.round(all.length / size));
+  const gs = Array.from({length:n}, () => []);
+  all.forEach((name, i) => gs[i % n].push(name));
+  $("#groups").innerHTML = gs.map((g, i) => `<div class="group"><b>Gruppe ${i+1}</b><ul>${g.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
+}
+$("#mkGroups").onclick = makeGroups; makeGroups();
+
+/* ================= ARBEITSFORM ================= */
+const person = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="currentColor"><circle cx="0" cy="-9" r="5"/><path d="M-8 9 Q-8 -2 0 -2 Q8 -2 8 9 Z"/></g>`;
+const MODES = [
+  { id:"einzel", label:"Einzelarbeit", svg: person(28, 22, 1.3) },
+  { id:"partner", label:"Partnerarbeit", svg: person(18, 22, 1.2) + person(38, 22, 1.2) },
+  { id:"gruppe", label:"Gruppenarbeit", svg: person(14, 16, .9) + person(42, 16, .9) + person(14, 32, .9) + person(42, 32, .9) + `<rect x="22" y="18" width="12" height="12" rx="2" fill="currentColor" opacity=".35"/>` },
+  { id:"plenum", label:"Plenum", svg: `<rect x="4" y="2" width="48" height="10" rx="2" fill="currentColor" opacity=".35"/>` + person(10, 30, .7) + person(22, 30, .7) + person(34, 30, .7) + person(46, 30, .7) },
+  { id:"leise", label:"Still arbeiten", svg: person(22, 22, 1.3) + `<path d="M40 10 v20 M35 20 h10" stroke="currentColor" stroke-width="0" /><text x="36" y="18" font-size="10" font-family="monospace" fill="currentColor">zZ</text>` },
+  { id:"pause", label:"Pause", svg: `<rect x="16" y="8" width="8" height="26" rx="2" fill="currentColor"/><rect x="32" y="8" width="8" height="26" rx="2" fill="currentColor"/>` }
+];
+let mode = "einzel";
+function renderModes(){
+  $("#modes").innerHTML = MODES.map(m => `<button class="mode" aria-pressed="${m.id === mode}" data-mode="${m.id}"><svg viewBox="0 0 56 40" aria-hidden="true">${m.svg}</svg>${m.label}</button>`).join("");
+  const m = MODES.find(x => x.id === mode);
+  $("#modeShow").innerHTML = `<svg viewBox="0 0 56 40" aria-hidden="true" style="color:var(--basil)">${m.svg}</svg><span>${m.label}</span>`;
+}
+$("#modes").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (b){ mode = b.dataset.mode; renderModes(); } });
+renderModes();
+
+/* ================= WÜRFEL ================= */
+let nDice = 2;
+function renderDice(vals){ $("#dice").innerHTML = Array.from({length:nDice}, (_, i) => `<div class="die">${vals ? vals[i] : "·"}</div>`).join(""); }
+$("#roll").onclick = () => {
+  const vals = Array.from({length:nDice}, () => 1 + Math.floor(Math.random()*6));
+  renderDice(vals); document.querySelectorAll(".die").forEach(d => d.classList.add("roll"));
+};
+$("#dPlus").onclick = () => { nDice = Math.min(6, nDice + 1); renderDice(); };
+$("#dMinus").onclick = () => { nDice = Math.max(1, nDice - 1); renderDice(); };
+renderDice([3, 5]);
+</script>
+</body>
+</html>
