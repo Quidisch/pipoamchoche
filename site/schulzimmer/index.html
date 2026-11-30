@@ -194,7 +194,7 @@ textarea.inp{width:100%;resize:none;flex:1}
 .grp div{font-weight:700;font-size:clamp(.85rem,3.2cqmin,1.5rem)}
 
 /* Notiz */
-.note{flex:1;min-height:0;overflow:auto;padding:12px 14px;outline:none;line-height:1.3;color:#1d2321}
+.note{flex:1;min-height:0;overflow:auto;padding:12px 14px;outline:none;line-height:1.3;color:var(--ink)}
 .note:empty::before{content:attr(data-ph);color:#7d8781}
 .swatches{display:flex;gap:4px}
 .swatches button{width:22px;height:22px;border-radius:50%;border:2px solid rgba(0,0,0,.15)}
@@ -467,6 +467,15 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
 .w.spot{z-index:99980!important;box-shadow:0 0 0 200vmax rgba(10,14,12,.72),0 20px 60px rgba(0,0,0,.4)!important;opacity:1!important}
 .w.lockd{cursor:default}
 .w.lockd .rz{display:none}
+/* Farbthemen wirken auf alle Fenster: Akzentfarbe sichtbar machen */
+.w.themed .amp{background:var(--basil)}
+.w.themed .amp button:not(.on){background:color-mix(in srgb,var(--basil) 40%,#000)}
+.w.themed .sym{background:none}
+.w.themed .sym svg,.w.themed .sym .huge{color:var(--basil)}
+.w.themed .ordnow b,.w.themed .cdn{color:var(--basil)}
+.w.themed .ordl .nx button,.w.themed .trt{background:color-mix(in srgb,var(--basil) 16%,transparent)}
+.w.themed .hwd.td{background:color-mix(in srgb,var(--basil) 18%,transparent)}
+.w.themed .hwd.td b{color:var(--basil)}
 #selbox{position:fixed;z-index:99984;pointer-events:none;outline:2px solid var(--saffron);outline-offset:3px;border-radius:16px}
 #selbox .hd{position:absolute;pointer-events:auto;background:#fff;border:2px solid var(--saffron);touch-action:none}
 #selbox .hd[data-h="n"],#selbox .hd[data-h="s"]{left:50%;width:28px;height:9px;margin-left:-14px;border-radius:6px;cursor:ns-resize}
