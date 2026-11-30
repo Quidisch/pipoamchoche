@@ -2,7 +2,9 @@
    Ablauf: Registrieren (E-Mail + sicheres Passwort) → Bestätigungs-E-Mail → Anmelden → Tafel.
    Hinweis: Die Website ist statisch. Die Anmeldung verdeckt die Tafel, der Programmcode selbst
    ist aber weiterhin öffentlich abrufbar. Es gibt auf dem Server keine geheimen Daten. */
-import { firebaseConfig, adminHash, anmeldungAktiv } from "./anmeldung-config.js";
+/* Die Einstellungen werden bei jedem Aufruf frisch geladen (nicht aus dem Browser-Zwischenspeicher),
+   damit das Ein- und Ausschalten der Anmeldung sofort wirkt. */
+let firebaseConfig = null, adminHash = "", anmeldungAktiv = false;
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = s => document.querySelector(s);
@@ -60,6 +62,9 @@ async function adminOk(){
 }
 
 async function main(){
+  try{
+    ({ firebaseConfig, adminHash, anmeldungAktiv } = await import("./anmeldung-config.js?t=" + Date.now()));
+  }catch(e){ firebaseConfig = null; }
   if (!firebaseConfig || !anmeldungAktiv){ window.startBoard(); $("#gate").remove(); return; }
   if (await adminOk()){
     $("#gate").remove();
