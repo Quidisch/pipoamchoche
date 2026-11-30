@@ -388,7 +388,7 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
 .rb:hover{color:var(--basil)}
 .rb svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #tr{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:100000;display:flex;gap:8px;transition:opacity .35s}
-.tmenu{position:absolute;right:0;top:50px;display:grid;min-width:200px;padding:6px;border-radius:14px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.tmenu{position:absolute;left:calc(100% + 10px);bottom:0;display:grid;min-width:200px;padding:6px;border-radius:14px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.28)}
 .tmenu button,.tmenu a,#logout{border:0;background:none;text-align:left;padding:10px 12px;border-radius:9px;font-weight:700;font-size:.92rem;color:var(--ink);text-decoration:none}
 .tmenu button:hover,.tmenu a:hover{background:var(--soft)}
 .tmenu button,.tmenu a{display:flex;align-items:center;gap:10px}
@@ -652,6 +652,13 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .plax{stroke:var(--ink);stroke-width:1.2}.plgr{stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2}
 .plln{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round}
 .plt{font-family:var(--display);font-weight:800;font-size:7px;text-anchor:middle;fill:var(--ink)}
+#corner{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100001;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:16px;background:var(--dock);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.14)}
+#corner .rb{box-shadow:none;background:transparent}
+#corner .rb:hover{background:var(--soft)}
+#miniBtn{border:1.5px solid var(--line)!important}
+#miniBtn.off{background:var(--soft)!important}
+body.home #corner, body.locked #corner{display:none!important}
+#wmenu.tmenu{left:auto;bottom:auto}
 </style>
 <link rel="stylesheet" href="tafelgruen.css?v=3">
 </head>
@@ -660,6 +667,8 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 <nav id="menu" aria-label="Hauptmenü"><a class="rb" href="#uebersicht" title="Alle Tafeln" aria-label="Alle Tafeln"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></a></nav>
 <div id="tr">
   <button class="rb" id="fullBtn" type="button" title="Vollbild (F)" aria-label="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg></button>
+</div>
+<div id="corner">
   <button class="rb" id="moreBtn" type="button" title="Menü" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button>
   <div class="tmenu" id="tmenu" hidden>
     <div class="tmh"><b id="tmName"></b><span id="tmPages"></span></div>
@@ -672,6 +681,7 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
     <button type="button" data-m="delpage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></svg><span>Seite löschen</span></button>
     <button id="logout" type="button" hidden>Abmelden</button>
   </div>
+  <button class="rb" id="miniBtn" type="button" title="Leisten ausblenden (L)" aria-label="Leisten ausblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 6-6M10 19v-5H5M20 4l-6 6M14 5v5h5"/></svg></button>
 </div>
 <div id="pager" aria-label="Seiten">
   <button class="rb" type="button" data-pg="-1" aria-label="Vorherige Seite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
@@ -1909,7 +1919,7 @@ function renderDock(){
   $("#dock").innerHTML =
     `<div class="modes"><button data-mode="ink" aria-pressed="${document.body.classList.contains("inking")}" title="Zeichnen (D)" aria-label="Zeichnen">${svg("pen")}</button><button data-mode="sel" aria-pressed="${!document.body.classList.contains("inking")}" title="Auswählen" aria-label="Auswählen">${svg("pointer")}</button></div>` +
     `<button class="dk" data-bgp>${svg("bg")}Hintergrund</button>` + MAIN.map(dk).join("") +
-    `<button class="dk" data-more aria-pressed="${open}">${svg("apps")}Mehr</button><button class="dk collapse" data-hide title="Einklappen (L)" aria-label="Werkzeugleiste einklappen">${svg("collapse")}</button>`;
+    `<button class="dk" data-more aria-pressed="${open}">${svg("apps")}Mehr</button>`;
   const groups = folders(!dockEdit), fn = store.get("tafel.folderNames", {});
   const fname = g => esc(fn[g.id] || g.name);
   const pinBtn = k => `<button class="dk ed" data-pin="${k}" aria-pressed="${MAIN.includes(k)}">${svg(k)}${TOOL_NAMES0[k]}<em>${MAIN.includes(k) ? "−" : "+"}</em></button>`;
@@ -2058,6 +2068,7 @@ const inkUp = () => { if (!inkLast) return; inkLast = null; state.ink = ink.toDa
 ink.addEventListener("pointerup", inkUp); ink.addEventListener("pointercancel", inkUp);
 addEventListener("resize", () => { if (cur) drawInk(); });
 $("#showDock").onclick = () => setBars(true);
+$("#miniBtn").onclick = () => setBars($("#dock").classList.contains("hide"));
 board.addEventListener("pointerdown", e => { closePops(); if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); syncWbar(); document.querySelectorAll(".w.spot").forEach(x => x.classList.remove("spot")); $("#bgPop").hidden = true; } });
 /* ---------- Tastenkürzel ---------- */
 const KEYS_TOOLS = { t:"timer", u:"clock", s:"stopwatch", n:"names", g:"groups", m:"noise", a:"light", r:"symbol", o:"text", z:"draw", q:"qr", w:"dice", k:"calendar", p:"poll", b:"image", i:"sticker" };
@@ -2068,8 +2079,8 @@ const KEY_HELP = [
 ];
 const TOOL_NAMES = Object.fromEntries(DOCK);
 function applyCaps(){
-  Object.entries(KEYS_TOOLS).forEach(([k,t]) => document.querySelectorAll(`#dock [data-add="${t}"], #moreGrid [data-add="${t}"]`).forEach(b => { b.title = `${TOOL_NAMES[t]} hinzufügen (${k.toUpperCase()})`; b.insertAdjacentHTML("beforeend", `<kbd class="cap">${k.toUpperCase()}</kbd>`); }));
-  [["bgp","H"],["hide","L"]].forEach(([d,k]) => document.querySelector(`#dock [data-${d}]`)?.insertAdjacentHTML("beforeend", `<kbd class="cap">${k}</kbd>`));
+  Object.entries(KEYS_TOOLS).forEach(([k,t]) => document.querySelectorAll(`#dock [data-add="${t}"], #moreGrid [data-add="${t}"]`).forEach(b => { b.title = `${TOOL_NAMES[t]} hinzufügen (${k.toUpperCase()})`;  }));
+  /* Tastenkürzel nur noch im Tooltip und unter ⋮ › Tastenkürzel (Pipo 30.11.) */
 }
 applyCaps();
 /* Beim ersten Besuch die Übersicht einmal zeigen */
@@ -2081,7 +2092,9 @@ if (!firstVisit()){ const mo = new MutationObserver(() => { if (firstVisit() || 
 $("#keysList").innerHTML = KEY_HELP.map(([k,t]) => `<kbd>${k}</kbd><span>${t}</span>`).join("") +
   `<span class="kh">Werkzeug öffnen</span>` + Object.entries(KEYS_TOOLS).map(([k,t]) => `<kbd>${k.toUpperCase()}</kbd><span>${TOOL_NAMES[t]}</span>`).join("");
 function setBars(show){
-  ["#dock","#menu","#tr","#pager"].forEach(x => $(x).classList.toggle("hide", !show)); $("#showDock").hidden = show; if (!show){ closePops(); setInk(false); }
+  ["#dock","#menu","#tr","#pager"].forEach(x => $(x).classList.toggle("hide", !show)); $("#showDock").hidden = true; if (!show){ closePops(); setInk(false); }
+  const mb = $("#miniBtn"); mb.classList.toggle("off", !show); mb.title = show ? "Leisten ausblenden (L)" : "Leisten zeigen (L)"; mb.setAttribute("aria-label", show ? "Leisten ausblenden" : "Leisten zeigen");
+  mb.innerHTML = show ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 6-6M10 19v-5H5M20 4l-6 6M14 5v5h5"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14-6 6M4 15v5h5M14 10l6-6M15 4h5v5"/></svg>';
 }
 function unfocus(){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); syncWbar(); }
 addEventListener("keydown", e => {
