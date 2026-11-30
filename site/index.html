@@ -519,9 +519,10 @@ function renderTags(){
 }
 function setTag(t){ state.tag = t; state.fav = false; renderTags(); renderTiles(); renderGrid(); }
 function filtered(){
-  const q = state.q.trim().toLowerCase();
+  /* Suche findet auch die Kategorie («Brot» zeigt alle Brote) und ist unempfindlich für Akzente (é, à) */
+  const n = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), q = n(state.q.trim());
   return RECIPES.filter(r => (!state.tag || r.tags.includes(state.tag)) && (!state.fav || isFav(r.id)) &&
-    (!q || r.name.toLowerCase().includes(q) || r.ing.some(i => i[2].toLowerCase().includes(q))));
+    (!q || n(r.name).includes(q) || r.tags.some(t => n(t).includes(q)) || r.ing.some(i => n(i[2]).includes(q))));
 }
 function renderGrid(){
   const list = filtered();
