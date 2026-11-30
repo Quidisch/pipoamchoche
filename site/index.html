@@ -83,6 +83,7 @@ nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--apple)}
 .fridge-res:empty{display:none}
 .mini .have{color:var(--basil);font-weight:600}
 .fridge .none{margin:0;color:var(--muted)}
+.fr-h{grid-column:1/-1;margin:8px 0 0;font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:var(--sans)}
 .recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .mini{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;transition:border-color .2s}
 .mini:hover{border-color:var(--muted)}
@@ -824,17 +825,22 @@ const shortName = n => n.replace(/\([^)]*\)/g, "").split(",")[0].replace(/^(etwa
 function missingFor(r){
   const seen = new Set(), out = [];
   for (const [, , name] of r.ing){
-    if (/nach Belieben/i.test(name) || inVorrat(name)) continue;
-    const parts = /\b(und|oder)\b/.test(name) ? ingParts(name).filter(x => !vorratHas(x)) : [];
+    if (/nach Belieben/i.test(name) || inVorrat(name, true)) continue;
+    const parts = /\b(und|oder)\b/.test(name) ? ingParts(name).filter(x => !vorratHas(x, true)) : [];
     for (const x of parts.length ? parts : [name]){ const s = shortName(x), k = norm(s); if (seen.has(k)) continue; seen.add(k); out.push(s); } }
   return out;
 }
 function renderFridge(){
   $("#fchips").innerHTML = state.vorrat.map((f, i) => `<span class="fchip">${esc(f)}<button type="button" data-fdel="${i}" aria-label="${esc(f)} entfernen">${ic("x")}</button></span>`).join("");
-  const hits = RECIPES.map(r => ({ r, miss: missingFor(r) })).sort((a, b) => a.miss.length - b.miss.length || a.r.name.localeCompare(b.r.name, "de"));
-  $("#fridge-res").innerHTML = hits.map(({ r, miss }) => { const c = cat(r.tags[0]);
-    const txt = miss.length ? `Es fehlen ${miss.length}: ${esc(miss.slice(0, 4).join(", "))}${miss.length > 4 ? " …" : ""}` : `<span class="have">Alles da</span>`;
-    return `<a class="mini" href="#rezept/${r.id}"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small>${txt}</small></span></a>`; }).join("");
+  const hits = RECIPES.map(r => ({ r, miss: missingFor(r) })).filter(x => x.miss.length <= 2)
+    .sort((a, b) => a.miss.length - b.miss.length || a.r.name.localeCompare(b.r.name, "de"));
+  const card = ({ r, miss }) => { const c = cat(r.tags[0]);
+    const txt = miss.length ? `Es fehlt: ${esc(miss.join(", "))}` : `<span class="have">Alles da</span>`;
+    return `<a class="mini" href="#rezept/${r.id}"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small>${txt}</small></span></a>`; };
+  const ready = hits.filter(x => !x.miss.length), almost = hits.filter(x => x.miss.length);
+  $("#fridge-res").innerHTML = !hits.length ? `<p class="none">Mit diesen Zutaten passt noch kein Rezept.</p>`
+    : (ready.length ? `<h3 class="fr-h">Das kannst du kochen</h3>${ready.map(card).join("")}` : "")
+    + (almost.length ? `<h3 class="fr-h">Fast möglich</h3>${almost.map(card).join("")}` : "");
 }
 function addFridge(v){ addVorrat(v.replace(/,$/, "")); save(); renderFridge(); }
 $("#fridge-q").addEventListener("keydown", e => {
@@ -956,17 +962,17 @@ function shopItems(){
 }
 /* Vorrat: Zutaten, die man zu Hause hat, erscheinen nicht auf der Einkaufsliste.
    Treffer bei ganzen Wörtern oder Wortenden ab 4 Buchstaben: «Mehl» passt zu «Weissmehl», «Öl» aber nicht zu «Olivenöl». */
-function vorratHas(part){
+function vorratHas(part, loose){
   const toks = norm(part).split(/[^a-z0-9]+/).filter(Boolean);
   return state.vorrat.some(v => { const w = norm(v.replace(/\([^)]*\)/g, "")); if (!w) return false;
-    return w.includes(" ") ? norm(part).includes(w) : toks.some(t => t === w || stem(t) === stem(w) || (w.length > 3 && (t.endsWith(w) || stem(t).endsWith(stem(w))))); });
+    return w.includes(" ") ? norm(part).includes(w) : toks.some(t => t === w || stem(t) === stem(w) || ((loose ? w.length > 1 : w.length > 3) && (t.endsWith(w) || stem(t).endsWith(stem(w))))); });
 }
 /* Mehrteilige Zeilen («Olivenöl, grobes Salz und Rosmarin») gelten nur als vorhanden, wenn jede Zutat darin vorhanden ist.
    Teile ohne Nomen (Grossbuchstabe), z. B. «kalt», zählen nicht. */
-const ingParts = name => name.replace(/\([^)]*\)/g, "").replace(/·.*$/, "").split(/,|\bund\b|\boder\b/).map(x => x.trim()).filter(x => /[A-ZÄÖÜ]/.test(x));
-function inVorrat(name){
+const ingParts = name => name.replace(/\([^)]*\)/g, "").replace(/·.*$/, "").split(/,|\bund\b|\boder\b/).map(x => x.trim()).filter(x => /[A-ZÄÖÜ]/.test(x) && !/^(in|im|zum|zur|für|ohne|mit|von)\b/i.test(x));
+function inVorrat(name, loose){
   const parts = ingParts(name);
-  return parts.length > 0 && parts.every(vorratHas);
+  return parts.length > 0 && (/\boder\b/.test(name) ? parts.some(x => vorratHas(x, loose)) : parts.every(x => vorratHas(x, loose)));
 }
 const atHome = it => inVorrat(it.name) && !state.trotzdem.includes(it.key);
 function vorratHTML(){
@@ -1005,7 +1011,24 @@ function renderShop(){
     </div>
     </td></tr></tbody><tfoot><tr><td><div class="pspace bottom"></div></td></tr></tfoot></table>`;
 }
-function addVorrat(v){ v = v.replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim(); if (v && !state.vorrat.some(x => norm(x) === norm(v))) state.vorrat.push(v); }
+/* Tippfehler beim Vorrat: «Buter» → Butter, «Zwibel» → Zwiebel, «Kuerbis» → Kürbis. */
+const fkey = x => norm(x).replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u");
+function lev(a, b){ const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length]; }
+let vocab = null;
+function fixWord(v){
+  if (!vocab){ vocab = new Map();
+    const add = w => { const k = fkey(w); if (k.length > 1 && !vocab.has(k)) vocab.set(k, w); };
+    ["Salz", "Pfeffer", "Öl", "Wasser", "Butter", "Mehl", "Milch", "Eier", "Zucker", "Hefe", "Zwiebel", "Knoblauch", "Rahm", "Käse", "Reis", "Nudeln", "Kartoffeln", "Tomaten", "Rüebli"].forEach(add);
+    RECIPES.forEach(r => r.ing.forEach(([, , n]) => (n.replace(/\([^)]*\)/g, "").match(/[A-ZÄÖÜ][\wäöüÄÖÜß-]+/g) || []).forEach(add))); }
+  const k = fkey(v); if (k.length < 2 || vocab.has(k)) return vocab.get(k) || v;
+  let best = null, bd = 9; for (const [kk, w] of vocab){ const dd = lev(k, kk); if (dd < bd){ bd = dd; best = w; } }
+  return best && bd <= (k.length <= 4 ? 1 : 2) ? best : v;
+}
+function addVorrat(v){ v = v.replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim(); if (v && !v.includes(" ")) v = fixWord(v); if (v && !state.vorrat.some(x => norm(x) === norm(v))) state.vorrat.push(v); }
 function shopChanged(focusSel){
   const valid = new Set(shopItems().map(i => i.key)); state.shopDone = state.shopDone.filter(k => valid.has(k));
   save(); renderShop(); if (focusSel) $("#view-shop").querySelector(focusSel)?.focus({preventScroll:true});
