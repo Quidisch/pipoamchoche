@@ -169,6 +169,9 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:.9rem}
 .tafel-title::after{content:" →";color:var(--saffron)}
 .tafel-list{max-width:70ch;opacity:.9}
 footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);font-size:.85rem}
+.foot{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.legal{display:flex;gap:14px;flex-wrap:wrap}
+.legal a{color:var(--muted)}
 
 @media (max-width:900px){
   .recipes{grid-template-columns:1fr}
@@ -188,10 +191,10 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);fo
 
 <header>
   <div class="wrap bar">
-    <a class="brand" href="#rezepte"><img src="logo.svg" alt=""><span><b>Pipo am Choche</b><small>Rezepte · Schulzimmer</small></span></a>
+    <a class="brand" href="./"><img src="logo.svg" alt=""><span><b>Pipo am Choche</b><small>Rezepte · Schulzimmer</small></span></a>
     <nav aria-label="Bereiche">
-      <a href="#rezepte" id="nav-rezepte">Rezepte</a>
-      <a href="#schulzimmer" id="nav-schulzimmer">Schulzimmer</a>
+      <a href="./" id="nav-rezepte">Rezepte</a>
+      <a href="schulzimmer/" id="nav-schulzimmer">Schulzimmer</a>
     </nav>
   </div>
 </header>
@@ -202,7 +205,6 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);fo
   <div class="intro">
     <span class="eyebrow">Küche</span>
     <h1>Was heute in den Topf kommt</h1>
-    <p><span class="sample">AUSSER DER FOCACCIA NOCH BEISPIELE</span></p>
   </div>
   <div class="tools-row">
     <input class="search" id="q" type="search" placeholder="Rezept oder Zutat suchen …" aria-label="Rezepte durchsuchen">
@@ -215,19 +217,10 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);fo
 </section>
 
 <!-- ===================== SCHULZIMMER ===================== -->
-<section id="view-schulzimmer" class="wrap" hidden>
-  <div class="intro">
-    <span class="eyebrow">Schulzimmer</span>
-    <h1>Die Tafel für die Lektion</h1>
-  </div>
-  <a class="tafel-cta" href="schulzimmer/">
-    <span class="tafel-title">Tafel öffnen</span>
-    <span class="tafel-list">Timer · Uhr · Stoppuhr · Zufallsname · Gruppen · Lärmmesser · Ampel · Arbeitsform · Notiz · Zeichnen · QR-Code · Würfel · Kalender · Umfrage und Exit-Ticket · Kamera · Bild</span>
-  </a>
-</section>
+
 </main>
 
-<footer><div class="wrap">pipoamchoche · Rezepte und Schulzimmer-Tafel</div></footer>
+<footer><div class="wrap foot"><span>pipoamchoche · Rezepte und Schulzimmer-Tafel</span><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">Nutzungsbedingungen</a></span></div></footer>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -238,32 +231,16 @@ const store = {
 
 /* ================= ROUTING ================= */
 function route(){
-  const v = location.hash === "#schulzimmer" ? "schulzimmer" : "rezepte";
-  $("#view-rezepte").hidden = v !== "rezepte";
-  $("#view-schulzimmer").hidden = v !== "schulzimmer";
-  $("#nav-rezepte").toggleAttribute("aria-current", v === "rezepte");
-  $("#nav-schulzimmer").toggleAttribute("aria-current", v === "schulzimmer");
-  if (v === "rezepte") $("#nav-rezepte").setAttribute("aria-current","page"); else $("#nav-schulzimmer").setAttribute("aria-current","page");
+  if (location.hash === "#schulzimmer"){ location.replace("schulzimmer/"); return; }
+  $("#nav-rezepte").setAttribute("aria-current","page");
 }
 addEventListener("hashchange", route); route();
 
 /* ================= REZEPTE ================= */
 const RECIPES = [
-  { id:"focaccia", name:"Focaccia à la Pipo", tags:["Backen","Brot"], color:"#a0742a", time:"ca. 5 h", serves:1, unit:"Blech",
+  { id:"focaccia", name:"Focaccia à la Pipo", tags:["Brot & Backen"], color:"#a0742a", time:"ca. 5 h", serves:1, unit:"Blech",
     ing:[[500,"g","Weissmehl (evtl. Zopfmehl) · Teil 1"],[400,"g","Wasser, kalt · Teil 1"],[40,"g","Eiswürfel · Teil 2"],[45,"g","kaltes Wasser · Teil 2"],[15,"g","Hefe · Teil 2"],[15,"g","Salz"],[15,"g","Olivenöl"],[null,"","Olivenöl, grobes Salz und Rosmarin zum Belegen"]],
-    steps:["Teil 1: Mehl und Wasser zusammengeben, 3–5 Minuten in der Küchenmaschine kneten und 30 Minuten ruhen lassen.","Teil 2: Eiswürfel, kaltes Wasser und Hefe in einen Massbecher geben und mischen, bis die Hefe aufgelöst ist.","Den Teig aus Teil 1 mit dem Salz 15–20 Minuten auf höchster Stufe kneten und die Flüssigkeit aus Teil 2 schrittweise beigeben.","Anschliessend das Olivenöl dazugeben und nochmals 15 Minuten kneten.","2–3× dehnen und falten, jeweils nach 30 Minuten. Danach 2 Stunden ruhen lassen.","Auf das Backblech geben und 30 Minuten ruhen lassen.","Mit Olivenöl, grobem Salz und Rosmarin belegen.","Bei 230 °C Ober-/Unterhitze 20 Minuten backen."] },
-  { id:"aelpler", name:"Älplermagronen", tags:["Hauptgang","Vegetarisch"], color:"#2f6b4f", time:"35 min", serves:4,
-    ing:[[400,"g","Hörnli oder Magronen"],[400,"g","Kartoffeln, festkochend"],[2.5,"dl","Rahm"],[1.5,"dl","Milch"],[200,"g","Bergkäse, gerieben"],[2,"","Zwiebeln"],[1,"EL","Butter"],[4,"","Äpfel für das Apfelmus"]],
-    steps:["Kartoffeln schälen, in 2 cm Würfel schneiden und in Salzwasser 5 Minuten vorkochen.","Hörnli dazugeben und zusammen al dente kochen, abgiessen.","Rahm und Milch aufkochen, Käse einrühren, mit Pfeffer und Muskat würzen.","Zwiebeln in Ringe schneiden und in Butter goldbraun braten.","Teigwaren und Kartoffeln mit der Sauce mischen, Zwiebeln darüber, mit Apfelmus servieren."] },
-  { id:"zopf", name:"Sonntagszopf", tags:["Backen"], color:"#b7791f", time:"3 h", serves:1, unit:"Zopf",
-    ing:[[500,"g","Zopfmehl"],[1.5,"TL","Salz"],[1,"TL","Zucker"],[20,"g","Hefe"],[60,"g","Butter, weich"],[3,"dl","Milch, lauwarm"],[1,"","Ei zum Bestreichen"]],
-    steps:["Mehl, Salz und Zucker mischen. Hefe in etwas Milch auflösen.","Hefemilch, restliche Milch und Butter dazugeben, 10 Minuten zu einem glatten Teig kneten.","Zugedeckt bei Zimmertemperatur ums Doppelte aufgehen lassen, etwa 1½ Stunden.","Teig halbieren, zwei Stränge formen und flechten.","Mit Ei bestreichen, 30 Minuten ruhen lassen, dann bei 200 °C rund 35 Minuten backen."] },
-  { id:"bircher", name:"Birchermüesli", tags:["Frühstück","Vegetarisch"], color:"#7a2e5c", time:"10 min + Nacht", serves:2,
-    ing:[[80,"g","Haferflocken"],[1.5,"dl","Milch"],[180,"g","Naturjoghurt"],[2,"","Äpfel"],[1,"EL","Zitronensaft"],[1,"EL","Honig"],[30,"g","Haselnüsse, gehackt"],[100,"g","Beeren"]],
-    steps:["Haferflocken mit Milch mischen und über Nacht im Kühlschrank quellen lassen.","Äpfel mit der Schale grob in die Flocken raffeln, sofort mit Zitronensaft mischen.","Joghurt und Honig unterrühren.","Mit Nüssen und Beeren anrichten."] },
-  { id:"rueebli", name:"Rüeblitorte", tags:["Backen","Dessert"], color:"#d2691e", time:"1 h 20 min", serves:12, unit:"Stück",
-    ing:[[5,"","Eier"],[250,"g","Zucker"],[300,"g","Rüebli, fein gerieben"],[300,"g","Mandeln, gemahlen"],[60,"g","Mehl"],[1,"TL","Backpulver"],[1,"","Zitrone, Saft und Schale"],[200,"g","Puderzucker"]],
-    steps:["Eigelb und Zucker schaumig rühren, Zitronenschale dazugeben.","Rüebli, Mandeln, Mehl und Backpulver unterrühren.","Eiweiss steif schlagen und sorgfältig unterziehen.","In eine Springform von 26 cm füllen und bei 180 °C etwa 50 Minuten backen.","Puderzucker mit Zitronensaft zu einer Glasur rühren und die ausgekühlte Torte überziehen."] }
+    steps:["Teil 1: Mehl und Wasser zusammengeben, 3–5 Minuten in der Küchenmaschine kneten und 30 Minuten ruhen lassen.","Teil 2: Eiswürfel, kaltes Wasser und Hefe in einen Massbecher geben und mischen, bis die Hefe aufgelöst ist.","Den Teig aus Teil 1 mit dem Salz 15–20 Minuten auf höchster Stufe kneten und die Flüssigkeit aus Teil 2 schrittweise beigeben.","Anschliessend das Olivenöl dazugeben und nochmals 15 Minuten kneten.","2–3× dehnen und falten, jeweils nach 30 Minuten. Danach 2 Stunden ruhen lassen.","Auf das Backblech geben und 30 Minuten ruhen lassen.","Mit Olivenöl, grobem Salz und Rosmarin belegen.","Bei 230 °C Ober-/Unterhitze 20 Minuten backen."] }
 ];
 let rState = { sel: RECIPES[0].id, tag: null, q: "", factor: {} };
 const TAGS = [...new Set(RECIPES.flatMap(r => r.tags))];
