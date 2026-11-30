@@ -7,3 +7,7 @@
 export const kontoAktiv = true;
 
 export { firebaseConfig } from "../schulzimmer/anmeldung-config.js";
+
+/* Firebase App Check: Websiteschlüssel von reCAPTCHA v3 (öffentlich, darf im Code stehen).
+   Leer = App Check aus. Anleitung: Firebase-Konsole → App Check → Web-App → reCAPTCHA v3. */
+export const appCheckKey = "";

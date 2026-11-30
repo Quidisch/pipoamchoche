@@ -51,6 +51,13 @@ export async function firebase(){
   return fbP ||= (async () => {
     const [appM, A, F] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js"), import(SDK + "firebase-firestore.js")]);
     const app = appM.getApps().length ? appM.getApp() : appM.initializeApp(c.firebaseConfig);
+    /* Firebase App Check (gratis, mit reCAPTCHA v3): Nur Anfragen von pipoamchoche.ch kommen durch,
+       Skripte und Bots von anderswo werden abgewiesen. Aktiv, sobald in konto-config.js ein Schlüssel steht. */
+    if (c.appCheckKey && !window.__appCheck){
+      try{ const AC = await import(SDK + "firebase-app-check.js");
+        window.__appCheck = AC.initializeAppCheck(app, { provider: new AC.ReCaptchaV3Provider(c.appCheckKey), isTokenAutoRefreshEnabled: true });
+      }catch(e){}
+    }
     const auth = A.getAuth(app); auth.languageCode = "de";
     return { A, F, auth, db: F.getFirestore(app) };
   })();

@@ -1,14 +1,39 @@
 // Firestore-Regeln für pipoamchoche.ch (in der Firebase-Konsole unter Firestore Database → Regeln einfügen).
 // Jede Person kann nur ihre eigenen Daten lesen und schreiben, und nur mit bestätigter E-Mail-Adresse.
+// Alles andere ist gesperrt. Grösse und Art jedes Feldes sind begrenzt, damit niemand den Speicher missbrauchen kann.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function eigene(uid) {
+      return request.auth != null
+          && request.auth.uid == uid
+          && request.auth.token.email_verified == true;
+    }
+
+    // Erlaubter Inhalt eines Dokuments (siehe site/konto/konto.js):
+    //   { k, v, t, n }  ein Eintrag oder der erste Teil davon
+    //   { k, v, t }     weitere Teile eines grossen Eintrags
+    //   { k, weg, t }   ein gelöschter Eintrag
+    function gueltig(d) {
+      return d.keys().hasOnly(["k", "v", "t", "n", "weg"])
+          && d.keys().hasAll(["k", "t"])
+          && d.k is string && d.k.size() > 0 && d.k.size() <= 200
+          && (d.k.matches('^tafel[.].*') || d.k.matches('^rezepte[.].*'))
+          && d.t is number
+          && (!("v" in d) || (d.v is string && d.v.size() <= 300000))
+          && (!("n" in d) || (d.n is int && d.n >= 1 && d.n <= 50))
+          && (!("weg" in d) || (d.weg is bool && !("v" in d)));
+    }
+
     match /nutzer/{uid}/daten/{teil} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid
-                          && request.auth.token.email_verified == true;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-                          && request.auth.token.email_verified == true
-                          && request.resource.data.keys().hasOnly(["k", "v", "t", "n", "weg"]);
+      allow read, delete: if eigene(uid);
+      allow create, update: if eigene(uid) && teil.size() <= 210 && gueltig(request.resource.data);
+    }
+
+    // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
+    match /{rest=**} {
+      allow read, write: if false;
     }
   }
 }
