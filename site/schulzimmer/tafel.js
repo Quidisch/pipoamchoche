@@ -1367,6 +1367,13 @@ addEventListener("resize", () => setTimeout(syncWbar)); addEventListener("resize
 
 /* Konto (konto/konto.js): Nach dem Anmelden steht der Name aus dem Konto in «tafel.name», Begrüssung neu zeichnen */
 addEventListener("konto", () => { if (started && document.body.classList.contains("home")) renderHome(); });
+/* Name auf der Tafel geändert, aber schon vergeben: kurz darauf hinweisen */
+addEventListener("konto-name-vergeben", e => {
+  const h = document.querySelector("#hmain .hello h1"); if (!h) return;
+  const m = document.createElement("div"); m.className = "date"; m.style.color = "var(--berry, #b8432f)";
+  m.textContent = `Der Name «${e.detail.name}» ist schon vergeben. Bitte wähle einen anderen.`;
+  h.after(m); setTimeout(() => m.remove(), 6000);
+});
 
 /* Die Tafel startet erst, wenn die Anmeldung (anmeldung.js) sie freigibt. */
 let started = false;

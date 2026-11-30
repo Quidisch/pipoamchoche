@@ -140,13 +140,50 @@ function geaendert(k){
 
 /* Name: im Konto als Anzeigename gespeichert, auf der Tafel unter «tafel.name» */
 const nameLokal = () => { try{ return JSON.parse(rawGet("tafel.name")) || ""; }catch(e){ return ""; } };
+/* Namen sind eindeutig (gross/klein egal): Firestore-Sammlung «namen», ein Dokument pro vergebenem Namen */
+export const nameSchluessel = n => encodeURIComponent(String(n).normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase()).slice(0, 200);
+const nameRef = (fb, n) => fb.F.doc(fb.db, "namen", nameSchluessel(n));
+/* Ist der Name frei (oder schon der eigene)? */
+export async function nameFrei(fb, n, uid){
+  const d = await fb.F.getDoc(nameRef(fb, n));
+  return !d.exists() || (!!uid && d.data()?.uid === uid);
+}
+/* Name für dieses Konto reservieren. Wirft {code:"konto/name-vergeben"}, wenn ihn schon jemand hat. */
+export async function nameReservieren(fb, uid, n){
+  if (await nameFrei(fb, n, uid)){
+    try{ await fb.F.setDoc(nameRef(fb, n), { uid }); return; }
+    catch(e){ if (!(await nameFrei(fb, n, uid).catch(() => false))) throw Object.assign(new Error("vergeben"), { code:"konto/name-vergeben" }); throw e; }
+  }
+  throw Object.assign(new Error("vergeben"), { code:"konto/name-vergeben" });
+}
+export async function nameFreigeben(fb, uid, n){
+  if (!n) return;
+  try{ const d = await fb.F.getDoc(nameRef(fb, n)); if (d.exists() && d.data()?.uid === uid) await fb.F.deleteDoc(nameRef(fb, n)); }catch(e){}
+}
+/* Neuen Namen setzen: reservieren, alten freigeben, im Konto speichern */
+export async function nameAendern(fb, user, n){
+  const alt = (user.displayName || "").trim();
+  if (n === alt) return;
+  if (nameSchluessel(n) !== nameSchluessel(alt)) await nameReservieren(fb, user.uid, n);
+  await fb.A.updateProfile(user, { displayName: n });
+  if (nameSchluessel(n) !== nameSchluessel(alt)) await nameFreigeben(fb, user.uid, alt);
+}
 function nameInsKonto(){
-  const u = fbAktiv?.auth.currentUser, n = nameLokal().slice(0, 60);
-  if (u && n && n !== (u.displayName || "")) fbAktiv.A.updateProfile(u, { displayName: n }).then(() => begruessen(u)).catch(() => {});
+  const u = fbAktiv?.auth.currentUser, n = nameLokal().trim().slice(0, 60);
+  if (!u || !n || n === (u.displayName || "")) return;
+  nameAendern(fbAktiv, u, n).then(() => begruessen(u)).catch(() => {
+    /* Name schon vergeben: auf der Tafel wieder den Namen aus dem Konto zeigen */
+    const alt = (u.displayName || "").trim();
+    if (alt) LS.setItem("tafel.name", JSON.stringify(alt)); else LS.removeItem("tafel.name");
+    begruessen(u);
+    dispatchEvent(new CustomEvent("konto-name-vergeben", { detail: { name: n } }));
+  });
 }
 function nameAusKonto(user){
   const n = (user.displayName || "").trim();
   if (!n){ nameInsKonto(); return; }
+  /* Konten von vor der Namensregel: Namen nachträglich reservieren, wenn er noch frei ist */
+  nameFrei(fbAktiv, n, user.uid).then(frei => { if (frei) fbAktiv.F.setDoc(nameRef(fbAktiv, n), { uid:user.uid }).catch(() => {}); }).catch(() => {});
   if (n !== nameLokal()) LS.setItem("tafel.name", JSON.stringify(n));   /* läuft über die Beobachtung, kommt also auch ins Konto */
 }
 /* Begrüssung mit Namen: Elemente mit data-konto-gruss="En Guete" werden zu «En Guete, Name!» */
@@ -247,6 +284,7 @@ export async function abmelden(fb){
 /* Konto löschen: alle Daten im Konto entfernen. Die Daten auf diesem Gerät bleiben. */
 export async function kontoDatenLoeschen(fb, uid){
   const { F, db } = fb;
+  await nameFreigeben(fb, uid, fb.auth.currentUser?.displayName || "");
   const snap = await F.getDocs(F.collection(db, "nutzer", uid, "daten"));
   let b = F.writeBatch(db), i = 0;
   for (const d of snap.docs){ b.delete(d.ref); if (++i % 400 === 0){ await b.commit(); b = F.writeBatch(db); } }
