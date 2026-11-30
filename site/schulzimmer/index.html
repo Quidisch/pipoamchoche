@@ -64,7 +64,7 @@ button{cursor:pointer}
 /* ---------- Widget frame ---------- */
 .w{position:absolute;display:flex;flex-direction:column;background:var(--card);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22);min-width:160px;min-height:120px;overflow:hidden}
 .w.active{box-shadow:0 12px 36px rgba(0,0,0,.32),0 0 0 2px var(--saffron)}
-.wh{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;cursor:grab;user-select:none;touch-action:none;border-bottom:1px solid var(--line)}
+.wh{display:flex;align-items:center;gap:6px;padding:4px 6px 0 12px;cursor:grab;user-select:none;touch-action:none}
 .wh:active{cursor:grabbing}
 .wt{flex:1;font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wb{flex:1;min-height:0;position:relative;container-type:size;display:flex;flex-direction:column}
@@ -763,7 +763,7 @@ function mount(w){
   w.d = Object.assign(structuredClone(def.init), w.d || {});
   const el = document.createElement("section");
   el.className = "w"; el.style.zIndex = ++z; el.setAttribute("aria-label", def.title);
-  el.innerHTML = `<div class="wh"><span class="wt">${def.title}</span>
+  el.innerHTML = `<div class="wh"><span class="wt"></span>
     <button class="hb" data-dup title="Duplizieren" aria-label="Duplizieren">⧉</button>
     <button class="hb" data-x title="Schliessen" aria-label="Schliessen">✕</button></div><div class="wb"></div><div class="rz" aria-hidden="true"></div>`;
   board.appendChild(el); clamp(w); place(w, el);
