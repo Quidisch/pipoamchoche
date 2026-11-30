@@ -314,6 +314,9 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
 .hnav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:0;background:none;text-align:left;font-weight:700;color:var(--muted);text-decoration:none;font-size:.95rem}
 .hnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hnav:hover{background:var(--soft);color:var(--ink)}
+.hnav[hidden]{display:none}
+#acctIn.on{color:var(--ink)}
+#acctIn.on svg{fill:currentColor;fill-opacity:.15}
 .hnav[aria-current="true"]{background:var(--basil-soft);color:var(--basil)}
 .hside .grow{flex:1}
 .hmain{overflow:auto;padding:28px max(28px, env(safe-area-inset-right,0px)) 60px 28px;min-width:0}
@@ -660,6 +663,7 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
     <button class="hnav" data-sec="klassen"></button>
     <button class="hnav" data-sec="hintergruende"></button>
     <span class="grow"></span>
+    <a class="hnav" id="acctIn" href="../konto/#anmelden" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="lbl">Anmelden</span></a>
     <a class="torez" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.5-1.3-4.5-1.6-6 .5-1.8 2.6-.6 7.3 1.6 9.8 1.3 1.5 2.7 1.7 4.4.9 1.7.8 3.1.6 4.4-.9 2.2-2.5 3.4-7.2 1.6-9.8-1.5-2.1-4.5-1.8-6-.5z" fill="currentColor"/><path d="M12 7c0-2 1-3.5 3-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Rezepte</a>
   </aside>
   <main class="hmain" id="hmain"></main>
@@ -736,6 +740,7 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 <script src="vendor/html2canvas-pro.min.js" defer></script>
 <script src="hintergruende.js?v=7"></script>
 <script src="sticker.js?v=2"></script>
+<script type="module" src="../konto/konto.js"></script>
 <script>
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);

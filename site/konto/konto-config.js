@@ -1,0 +1,9 @@
+/* Schalter für das Konto der ganzen Website (Rezepte und Schulzimmertafel).
+   false = ausgeschaltet: Keine Knöpfe, keine Verbindung zu Firebase, alles bleibt nur im Browser wie bisher.
+   true  = eingeschaltet: «Registrieren» und Anmelde-Symbol erscheinen, angemeldete Personen haben
+           Tafeln, Klassenlisten, Favoriten usw. auf allen Geräten.
+   Erst auf true stellen, wenn Pipo «Anmeldung wieder online» sagt.
+   Die Firebase-Angaben kommen aus der Tafel-Anmeldung (schulzimmer/anmeldung-config.js), es gibt nur ein Firebase-Projekt. */
+export const kontoAktiv = false;
+
+export { firebaseConfig } from "../schulzimmer/anmeldung-config.js";

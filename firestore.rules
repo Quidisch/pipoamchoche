@@ -1,0 +1,14 @@
+// Firestore-Regeln für pipoamchoche.ch (in der Firebase-Konsole unter Firestore Database → Regeln einfügen).
+// Jede Person kann nur ihre eigenen Daten lesen und schreiben, und nur mit bestätigter E-Mail-Adresse.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /nutzer/{uid}/daten/{teil} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid
+                          && request.auth.token.email_verified == true;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                          && request.auth.token.email_verified == true
+                          && request.resource.data.keys().hasOnly(["k", "v", "t", "n", "weg"]);
+    }
+  }
+}

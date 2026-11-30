@@ -133,6 +133,23 @@ nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--apple)}
 .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .cart-ic{display:none}
 nav a{display:inline-flex;align-items:center}
+/* Konto: «Registrieren» und Anmelde-Symbol rechts in der Kopfzeile (nur sichtbar, wenn das Konto eingeschaltet ist) */
+.bar:has(.acct:not([hidden])) nav{margin-left:auto}
+.acct{display:flex;align-items:center;gap:10px}
+.acct[hidden]{display:none}
+.acct-reg{display:inline-flex;align-items:center;padding:7px 15px;border-radius:999px;border:1px solid var(--basil);color:var(--basil);font-weight:500;font-size:.9rem;text-decoration:none;white-space:nowrap;transition:background .2s, color .2s}
+.acct-reg:hover{background:var(--basil);color:#fff}
+.acct-reg[hidden]{display:none}
+.acct-in{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;transition:border-color .2s}
+.acct-in:hover{border-color:var(--basil)}
+.acct-in .ic{width:20px;height:20px}
+.acct-in.on{background:var(--basil);border-color:var(--basil);color:#fff}
+@media (max-width:640px){
+  .bar:has(.acct:not([hidden])){flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
+  .bar:has(.acct:not([hidden])) .acct{margin-left:auto}
+  .bar:has(.acct:not([hidden])) nav{order:3;width:100%;margin-left:0;justify-content:flex-start}
+  .acct{gap:8px}.acct-reg{padding:6px 12px;font-size:.85rem}.acct-in{width:34px;height:34px}
+}
 nav .count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--basil);color:#fff;font-size:.72rem;font-weight:600;vertical-align:1px}
 /* Einkaufsliste */
 .shop{padding-block:28px 80px}
@@ -350,6 +367,10 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
       <a href="#einkaufsliste" id="nav-shop" aria-label="Einkaufsliste"><svg class="ic cart-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="lbl">Einkaufsliste</span><span class="count" id="shop-count" hidden></span></a>
       <a href="schulzimmer/">Schulzimmer</a>
     </nav>
+    <div class="acct" id="acct" hidden>
+      <a class="acct-reg" href="konto/#registrieren" id="acctReg">Registrieren</a>
+      <a class="acct-in" href="konto/#anmelden" id="acctIn" aria-label="Anmelden" title="Anmelden"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
+    </div>
   </div>
 </header>
 
@@ -963,5 +984,6 @@ $("#view-recipe").addEventListener("click", e => {
 addEventListener("hashchange", route);
 renderShopCount(); renderSeason(); renderRecent(); renderTiles(); renderTags(); renderGrid(); route();
 </script>
+<script type="module" src="konto/konto.js"></script>
 </body>
 </html>
