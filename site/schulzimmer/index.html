@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Andika:wght@400;700&family=Caveat:wght@500;700&display=swap">
 <link rel="stylesheet" href="hintergruende.css?v=2">
 <link rel="stylesheet" href="sticker.css?v=3">
 <link rel="stylesheet" href="klassenwerkzeuge.css?v=1">
@@ -467,6 +467,35 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
 .w.spot{z-index:99980!important;box-shadow:0 0 0 200vmax rgba(10,14,12,.72),0 20px 60px rgba(0,0,0,.4)!important;opacity:1!important}
 .w.lockd{cursor:default}
 .w.lockd .rz{display:none}
+#selbox{position:fixed;z-index:99984;pointer-events:none;outline:2px solid var(--saffron);outline-offset:3px;border-radius:16px}
+#selbox .hd{position:absolute;pointer-events:auto;background:#fff;border:2px solid var(--saffron);touch-action:none}
+#selbox .hd[data-h="n"],#selbox .hd[data-h="s"]{left:50%;width:28px;height:9px;margin-left:-14px;border-radius:6px;cursor:ns-resize}
+#selbox .hd[data-h="n"]{top:-8px}#selbox .hd[data-h="s"]{bottom:-8px}
+#selbox .hd[data-h="e"],#selbox .hd[data-h="w"]{top:50%;width:9px;height:28px;margin-top:-14px;border-radius:6px;cursor:ew-resize}
+#selbox .hd[data-h="e"]{right:-8px}#selbox .hd[data-h="w"]{left:-8px}
+#selbox .hd[data-h$="e"][data-h^="n"],#selbox .hd[data-h$="w"][data-h^="n"],#selbox .hd[data-h$="e"][data-h^="s"],#selbox .hd[data-h$="w"][data-h^="s"]{width:14px;height:14px;border-radius:50%}
+#selbox .hd[data-h="nw"]{left:-10px;top:-10px;cursor:nwse-resize}#selbox .hd[data-h="se"]{right:-10px;bottom:-10px;cursor:nwse-resize}
+#selbox .hd[data-h="ne"]{right:-10px;top:-10px;cursor:nesw-resize}#selbox .hd[data-h="sw"]{left:-10px;bottom:-10px;cursor:nesw-resize}
+#selbox .rotb{position:absolute;left:50%;bottom:-40px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#fff;border:2px solid var(--saffron);display:grid;place-items:center;pointer-events:auto;cursor:grab;touch-action:none}
+#selbox .rotb svg{width:14px;height:14px;stroke:#5d6762;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.w .rz{display:none!important}
+.w.active{box-shadow:0 12px 36px rgba(0,0,0,.28)}
+body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.note.empty::before{content:attr(data-ph);color:var(--muted);opacity:.7;font-style:italic;pointer-events:none;position:absolute}
+.note{position:relative}
+#wbar .tlang{display:flex;gap:2px}
+#wbar .tlang button{width:auto;padding:0 8px;font-family:var(--mono);font-weight:700;font-size:.78rem;color:var(--muted)}
+#wbar .tlang button.on{background:color-mix(in srgb,#2563eb 14%,transparent);color:#2563eb}
+#wbar .tlang button.busy{opacity:.5}
+#wbar .tlang button.err{background:color-mix(in srgb,#d2443a 18%,transparent);color:#d2443a}
+#wbar .sep{width:1px;align-self:stretch;margin:4px 3px;background:var(--line)}
+#wbar .wmove{display:grid;place-items:center;width:30px;height:32px;cursor:grab;color:var(--muted);touch-action:none}
+#wbar .tfont{border:0;background:none;font-weight:700;font-size:.9rem;padding:0 4px;color:var(--ink);max-width:130px;cursor:pointer}
+#wbar .tsize{width:52px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-family:var(--mono);font-weight:700;text-align:center;background:var(--card);color:var(--ink)}
+#wbar .tcl{position:relative;display:grid;place-items:center;width:34px;height:32px;border-radius:8px;cursor:pointer;color:var(--ink)}
+#wbar .tcl:hover{background:var(--soft)}
+#wbar .tcl input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#wbar.wide{max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;align-items:center}
 #wbar{position:fixed;z-index:99985;display:flex;gap:2px;padding:4px;border-radius:12px;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #wbar button{display:grid;place-items:center;width:34px;height:32px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}
 #wbar button:hover{background:var(--soft)}
@@ -530,6 +559,7 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
 </div>
 <canvas id="ink" aria-hidden="true"></canvas>
 <div id="wbar" hidden><button data-wb="del" title="Löschen (Entf)" aria-label="Löschen"></button><button data-wb="set" title="Einstellungen" aria-label="Einstellungen"></button><button data-wb="more" title="Weitere Aktionen" aria-label="Weitere Aktionen"></button></div>
+<div id="selbox" hidden><i class="hd" data-h="n"></i><i class="hd" data-h="s"></i><i class="hd" data-h="e"></i><i class="hd" data-h="w"></i><i class="hd" data-h="ne"></i><i class="hd" data-h="nw"></i><i class="hd" data-h="se"></i><i class="hd" data-h="sw"></i><b class="rotb" data-rot title="Drehen" aria-label="Drehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></b></div>
 <div id="wmenu" class="tmenu" hidden></div>
 <aside id="wset" hidden></aside>
 <div id="inkbar" hidden></div><div id="eraseCur" hidden></div>
@@ -633,6 +663,20 @@ const store = {
 const board = $("#board");
 /* Symbole: Lucide (ISC-Lizenz, lucide.dev), Ampel im selben Stil selbst gezeichnet */
 const ICON = {
+  move:'<path d="M12 2v20" /> <path d="m15 19-3 3-3-3" /> <path d="m19 9 3 3-3 3" /> <path d="M2 12h20" /> <path d="m5 9-3 3 3 3" /> <path d="m9 5 3-3 3 3" />',
+  undo:'<path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />',
+  redo:'<path d="m15 14 5-5-5-5" /> <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" />',
+  bold:'<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />',
+  italic:'<line x1="19" x2="10" y1="4" y2="4" /> <line x1="14" x2="5" y1="20" y2="20" /> <line x1="15" x2="9" y1="4" y2="20" />',
+  sup:'<path d="m4 19 8-8" /> <path d="m12 19-8-8" /> <path d="M20 12h-4c0-1.5.442-2 1.5-2.5S20 8.334 20 7.002c0-.472-.17-.93-.484-1.29a2.105 2.105 0 0 0-2.617-.436c-.42.239-.738.614-.899 1.06" />',
+  al_left:'<path d="M15 12H3" /> <path d="M17 18H3" /> <path d="M21 6H3" />',
+  al_center:'<path d="M17 12H7" /> <path d="M19 18H5" /> <path d="M21 6H3" />',
+  al_right:'<path d="M21 12H9" /> <path d="M21 18H7" /> <path d="M21 6H3" />',
+  ulist:'<path d="M3 12h.01" /> <path d="M3 18h.01" /> <path d="M3 6h.01" /> <path d="M8 12h13" /> <path d="M8 18h13" /> <path d="M8 6h13" />',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /> <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />',
+  hilite:'<path d="m9 11-6 6v3h9l3-3" /> <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" />',
+  fcolor:'<path d="M4 20h16" /> <path d="m6 16 6-12 6 12" /> <path d="M8 12h8" />',
+  shrink:'<path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8" /> <path d="M9 19.8V15m0 0H4.2M9 15l-6 6" /> <path d="M15 4.2V9m0 0h4.8M15 9l6-6" /> <path d="M9 4.2V9m0 0H4.2M9 9 3 3" />',
   translate:'<path d="m5 8 6 6" /> <path d="m4 14 6-6 2-3" /> <path d="M2 5h12" /> <path d="M7 2h1" /> <path d="m22 22-5-10-5 10" /> <path d="M14 18h6" />',
   gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" />',
   dots:'<circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" />',
@@ -1115,24 +1159,70 @@ W.translate = { title:"Übersetzen", w:620, h:400, init:{ src:"", show:"both", e
   }};
 
 const NOTE_COLORS = ["#ffffff","#fff6c7","#ffe0e6","#dff3e6","#dceafe"];
-W.text = { title:"Text", w:360, h:260, init:{ html:"", size:28, bg:"#ffffff" },
+const FONTS = [["body","Standard","var(--body)"],["display","Titel","var(--display)"],["andika","Schulschrift","Andika,var(--body)"],["caveat","Handschrift","Caveat,cursive"],["serif","Serif","Georgia,serif"],["mono","Mono","var(--mono)"]];
+W.text = { title:"Text", w:420, h:220, init:{ html:"", size:28, bg:"#ffffff", font:"body", align:"left" },
   render(el, d, save){
-    el.innerHTML = `<div class="note" contenteditable="true" style="font-size:${d.size}px;background:${d.bg}"></div>
-      <div class="bar opt"><button class="b" data-s="-4" aria-label="Kleiner">A−</button><button class="b" data-s="4" aria-label="Grösser">A+</button>
-      <button class="b" data-cmd="bold"><b>F</b></button><label class="b tcol" title="Schriftfarbe">A<input type="color" value="#1d2321" aria-label="Schriftfarbe"></label><button class="b" data-cmd="insertUnorderedList">Liste</button>
-      <span class="swatches">${NOTE_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("")}<label class="mixs" title="Eigene Farbe mischen"><input type="color" value="${d.bg}" aria-label="Eigene Farbe mischen"></label></span></div>`;
+    el.innerHTML = `<div class="note" contenteditable="true" data-ph="Text eingeben …"></div>`;
     const n = $(".note", el), win = el.closest(".w"); n.innerHTML = d.html;
-    const paint = () => { if (win && !win.classList.contains("themed")) win.style.setProperty("--card", d.bg); n.style.background = "transparent"; }; paint();
-    const tc = $(".tcol input", el); tc.onpointerdown = () => { const r = getSelection().rangeCount ? getSelection().getRangeAt(0) : null; tc._r = r && n.contains(r.commonAncestorContainer) ? r : null; };
-    tc.oninput = () => { n.focus(); if (tc._r){ const s0 = getSelection(); s0.removeAllRanges(); s0.addRange(tc._r); } else document.execCommand("selectAll"); document.execCommand("foreColor", false, tc.value); d.html = n.innerHTML; save(); };
-    const mx = $(".mixs input", el); mx.oninput = () => { d.bg = mx.value; paint(); }; mx.onchange = () => save();
-    n.oninput = () => { d.html = n.innerHTML; save(); };
-    el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.s){ d.size = Math.max(12, Math.min(120, d.size + +b.dataset.s)); n.style.fontSize = d.size + "px"; }
-      else if (b.dataset.c){ d.bg = b.dataset.c; paint(); }
-      else if (b.dataset.cmd){ n.focus(); document.execCommand(b.dataset.cmd); d.html = n.innerHTML; }
-      save(); };
+    const look = () => { if (win && !win.classList.contains("themed")) win.style.setProperty("--card", d.bg);
+      n.style.fontSize = d.size + "px"; n.style.fontFamily = (FONTS.find(f => f[0] === d.font) || FONTS[0])[2]; n.style.textAlign = d.align;
+      n.classList.toggle("empty", !n.textContent.trim() && !n.querySelector("li,img")); };
+    look(); if (win){ win._look = look; win._note = n; }
+    n.oninput = () => { d.html = n.innerHTML; look(); save(); };
   }};
+/* Formatleiste für das Text-Werkzeug (erscheint über dem gewählten Textfenster) */
+const TB = (k, ic, t) => `<button data-tf="${k}" title="${t}" aria-label="${t}">${svg(ic)}</button>`;
+function textBar(L){
+  const d = L.w.d;
+  return `<span class="wmove" data-wmove title="Verschieben" aria-label="Verschieben">${svg("move")}</span>` + TB("undo","undo","Rückgängig") + TB("redo","redo","Wiederholen") + `<i class="sep"></i>` +
+    `<select class="tfont" aria-label="Schriftart">${FONTS.map(f => `<option value="${f[0]}" ${f[0] === d.font ? "selected" : ""} style="font-family:${f[2]}">${f[1]}</option>`).join("")}</select>` +
+    `<input class="tsize" type="number" min="8" max="200" value="${d.size}" aria-label="Schriftgrösse" title="Schriftgrösse">` + `<i class="sep"></i>` +
+    TB("bold","bold","Fett") + TB("italic","italic","Kursiv") + TB("sup","sup","Hochgestellt") + TB("align","al_" + d.align,"Ausrichtung") + TB("list","ulist","Liste") + TB("link","link","Link") +
+    `<label class="tcl" title="Schriftfarbe">${svg("fcolor")}<input type="color" data-tc="foreColor" value="#1d2321" aria-label="Schriftfarbe"></label>` +
+    `<label class="tcl" title="Markieren">${svg("hilite")}<input type="color" data-tc="hiliteColor" value="#fde68a" aria-label="Markierfarbe"></label>` +
+    TB("fit","shrink","Grösse an Text anpassen") + `<i class="sep"></i>` +
+    `<span class="tlang" role="group" aria-label="Sprache">${[["de","DE"],["en","EN"],["fr","FR"]].map(([k,t]) => `<button data-tl="${k}" class="${(d.lang || "de") === k ? "on" : ""}" title="${{de:"Original auf Deutsch",en:"Auf Englisch (UK) übersetzen",fr:"Auf Französisch übersetzen"}[k]}">${t}</button>`).join("")}</span><i class="sep"></i>`;
+}
+let tRange = null;
+document.addEventListener("selectionchange", () => { const L = activeW(); if (!L || L.w.type !== "text") return; const sel = getSelection();
+  if (sel.rangeCount && L.el._note?.contains(sel.getRangeAt(0).commonAncestorContainer)) tRange = sel.getRangeAt(0).cloneRange(); });
+function tRestore(L){ const n = L.el._note; n.focus(); const sel = getSelection();
+  if (tRange && n.contains(tRange.commonAncestorContainer)){ sel.removeAllRanges(); sel.addRange(tRange); return true; } return false; }
+function tCmd(L, cmd, val){ const n = L.el._note; if (!tRestore(L) || getSelection().isCollapsed && !["undo","redo","insertUnorderedList"].includes(cmd)) { if (!["undo","redo","insertUnorderedList"].includes(cmd)) document.execCommand("selectAll"); }
+  document.execCommand("styleWithCSS", false, cmd === "hiliteColor"); document.execCommand(cmd, false, val); L.w.d.html = n.innerHTML; L.el._look(); persist(); }
+function textBarEvents(b, L){
+  const d = L.w.d;
+  b.querySelectorAll("[data-tf]").forEach(x => x.onmousedown = e => e.preventDefault());
+  b.onclick = e => { const x = e.target.closest("[data-tf]"); if (!x) return; const k = x.dataset.tf;
+    if (k === "undo" || k === "redo") tCmd(L, k);
+    else if (k === "bold" || k === "italic") tCmd(L, k);
+    else if (k === "sup") tCmd(L, "superscript");
+    else if (k === "list") tCmd(L, "insertUnorderedList");
+    else if (k === "align"){ d.align = { left:"center", center:"right", right:"left" }[d.align] || "left"; L.el._look(); persist(); x.innerHTML = svg("al_" + d.align); }
+    else if (k === "link"){ const had = tRestore(L); const u = prompt("Link-Adresse", "https://"); if (u && /^https?:\/\/\S+$/.test(u)){ tRestore(L); if (getSelection().isCollapsed) document.execCommand("insertText", false, u); else document.execCommand("createLink", false, u); d.html = L.el._note.innerHTML; persist(); } }
+    else if (k === "fit"){ const n = L.el._note, w = L.w; const need = n.scrollHeight + 16; const r = document.createRange(); r.selectNodeContents(n); const tw = Math.ceil(r.getBoundingClientRect().width) + 40;
+      w.h = Math.max(80, need); w.w = Math.max(160, Math.min(w.w, tw)); clamp(w); place(w, L.el); persist(); }
+  };
+  b.querySelectorAll("[data-tl]").forEach(x => x.onclick = async () => {
+    const k = x.dataset.tl, n = L.el._note, cur0 = d.lang || "de"; if (k === cur0) return;
+    const mark = () => b.querySelectorAll("[data-tl]").forEach(y => y.classList.toggle("on", y.dataset.tl === (d.lang || "de")));
+    if (k === "de"){ if (d.orig != null){ n.innerHTML = d.orig; d.html = d.orig; } d.orig = null; d.lang = "de"; L.el._look(); persist(); mark(); return; }
+    if (cur0 === "de") d.orig = n.innerHTML;
+    const tmp = document.createElement("div"); tmp.innerHTML = d.orig; const text = tmp.innerText.trim() || (n.innerText || "").trim();
+    if (!text) return;
+    x.classList.add("busy");
+    try{ const out = await translateText(text, LANGS[k][0]); n.innerText = out; d.html = n.innerHTML; d.lang = k; L.el._look(); persist(); mark(); }
+    catch(e){ x.classList.remove("busy"); x.title = "Die Übersetzung hat gerade nicht geklappt. Bitte später nochmals versuchen."; x.classList.add("err"); setTimeout(() => x.classList.remove("err"), 2500); if (cur0 === "de") d.orig = null; return; }
+    x.classList.remove("busy");
+  });
+  b.querySelectorAll("[data-tc]").forEach(i => { i.oninput = () => tCmd(L, i.dataset.tc, i.value); });
+  const fs = b.querySelector(".tfont"); fs.onchange = () => { d.font = fs.value; L.el._look(); persist(); };
+  const sz = b.querySelector(".tsize"); sz.oninput = () => { const v = +sz.value; if (v >= 8 && v <= 200){ d.size = v; L.el._look(); persist(); } };
+  sz.onkeydown = e => { if (e.key === "Enter") sz.blur(); };
+  const mv = b.querySelector("[data-wmove]"); mv.onpointerdown = e => { e.preventDefault(); const sx = e.clientX, sy = e.clientY, s0 = { x:L.w.x, y:L.w.y }; mv.setPointerCapture(e.pointerId);
+    const m = ev => { if (L.w.locked) return; L.w.x = s0.x + ev.clientX - sx; L.w.y = s0.y + ev.clientY - sy; clamp(L.w); place(L.w, L.el); };
+    const u = () => { mv.removeEventListener("pointermove", m); mv.removeEventListener("pointerup", u); persist(); }; mv.addEventListener("pointermove", m); mv.addEventListener("pointerup", u); };
+}
 
 W.draw = { title:"Zeichnen", w:520, h:400, init:{ img:"", color:"#1d2321", size:4 },
   render(el, d, save){
@@ -1320,7 +1410,7 @@ function applyTheme(w, el){
   el.style.setProperty("--muted", "color-mix(in srgb," + fg + " 70%,transparent)");
   el.style.setProperty("--basil-soft", "color-mix(in srgb," + ac + " 18%,transparent)");
 }
-function place(w, el){ el.style.left = w.x + "px"; el.style.top = w.y + "px"; el.style.width = w.w + "px"; el.style.height = w.h + "px"; if (el.classList.contains("active")) syncWbar(); }
+function place(w, el){ el.style.left = w.x + "px"; el.style.top = w.y + "px"; el.style.width = w.w + "px"; el.style.height = w.h + "px"; el.style.rotate = w.rot ? w.rot + "deg" : ""; if (el.classList.contains("active")) syncWbar(); }
 
 function mount(w){
   const def = W[w.type]; if (!def) return;
@@ -1390,7 +1480,10 @@ function activeW(){ const el = document.querySelector(".w.active"); if (!el) ret
 /* ---------- Leiste über dem gewählten Fenster ---------- */
 function syncWbar(){
   const L = activeW(), b = $("#wbar");
-  if (!L || document.body.classList.contains("inking")){ b.hidden = true; $("#wmenu").hidden = true; return; }
+  if (!L || document.body.classList.contains("inking")){ b.hidden = true; delete b.dataset.for; $("#wmenu").hidden = true; syncSel(null); return; }
+  syncSel(L);
+  if (b.dataset.for !== L.w.id){ b.dataset.for = L.w.id;
+    b.innerHTML = (L.w.type === "text" ? textBar(L) : "") + WB_STD; b.onclick = null; if (L.w.type === "text") textBarEvents(b, L); b.classList.toggle("wide", L.w.type === "text"); }
   b.hidden = false; const r = L.el.getBoundingClientRect(), bw = b.offsetWidth || 120;
   b.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width/2 - bw/2)) + "px";
   b.style.top = (r.top > 52 ? r.top - 46 : Math.min(innerHeight - 50, r.bottom + 8)) + "px";
@@ -1419,11 +1512,32 @@ function renderWmenu(){ const L = activeW(); if (!L) return; const w = L.w;
     it("spot","spot","Hervorheben","⇧ S", L.el.classList.contains("spot")) + it("lock","lock", w.locked ? "Position entsperren" : "Position sperren","⇧ L", w.locked) +
     it("front","front","Nach vorne",MOD + " ↑") + it("back","back","Nach hinten",MOD + " ↓");
 }
-$("#wbar").innerHTML = `<button data-wb="del" title="Löschen (Entf)" aria-label="Löschen">${svg("trash")}</button><button data-wb="set" title="Einstellungen (E)" aria-label="Einstellungen">${svg("gear")}</button><button data-wb="more" title="Weitere Aktionen" aria-label="Weitere Aktionen">${svg("dots")}</button>`;
+/* Auswahlrahmen mit Griffen an allen Seiten und Drehgriff */
+function syncSel(L){ const b = $("#selbox"); if (!L || L.w.locked){ b.hidden = true; b._L = null; return; }
+  b.hidden = false; b._L = L; const w = L.w, br = board.getBoundingClientRect();
+  b.style.left = (br.left + w.x) + "px"; b.style.top = (br.top + w.y) + "px"; b.style.width = w.w + "px"; b.style.height = w.h + "px"; b.style.rotate = w.rot ? w.rot + "deg" : ""; }
+$("#selbox").addEventListener("pointerdown", e => {
+  const L = $("#selbox")._L; if (!L) return; const h = e.target.closest("[data-h]"), ro = e.target.closest("[data-rot]"); if (!h && !ro) return;
+  e.preventDefault(); e.stopPropagation(); const t = e.target; t.setPointerCapture(e.pointerId);
+  const w = L.w, s0 = { x:w.x, y:w.y, w:w.w, h:w.h }, sx = e.clientX, sy = e.clientY, MINW = 120, MINH = 60;
+  const r = L.el.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const mv = ev => {
+    if (ro){ let a = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI - 90; a = ((a % 360) + 360) % 360; if (a > 180) a -= 360;
+      if (ev.shiftKey) a = Math.round(a / 15) * 15; else if (Math.abs(a) < 4) a = 0; w.rot = Math.round(a); place(w, L.el); syncSel(L); return; }
+    const k = h.dataset.h, dx = ev.clientX - sx, dy = ev.clientY - sy;
+    if (k.includes("e")) w.w = Math.max(MINW, s0.w + dx);
+    if (k.includes("s")) w.h = Math.max(MINH, s0.h + dy);
+    if (k.includes("w")){ w.w = Math.max(MINW, s0.w - dx); w.x = s0.x + s0.w - w.w; }
+    if (k.includes("n")){ w.h = Math.max(MINH, s0.h - dy); w.y = s0.y + s0.h - w.h; }
+    place(w, L.el); syncSel(L); };
+  const up = () => { t.removeEventListener("pointermove", mv); t.removeEventListener("pointerup", up); t.removeEventListener("pointercancel", up); persist(); syncWbar(); };
+  t.addEventListener("pointermove", mv); t.addEventListener("pointerup", up); t.addEventListener("pointercancel", up);
+});
+const WB_STD = `<button data-wb="del" title="Löschen (Entf)" aria-label="Löschen">${svg("trash")}</button><button data-wb="set" title="Einstellungen (E)" aria-label="Einstellungen">${svg("gear")}</button><button data-wb="more" title="Weitere Aktionen" aria-label="Weitere Aktionen">${svg("dots")}</button>`;
 $("#wbar").addEventListener("pointerdown", e => e.stopPropagation());
 $("#wmenu").addEventListener("pointerdown", e => e.stopPropagation());
-$("#wbar").onclick = e => { const b = e.target.closest("[data-wb]"); if (!b) return;
-  if (b.dataset.wb === "more"){ const m = $("#wmenu"); m.hidden = !m.hidden; if (!m.hidden){ renderWmenu(); placeWmenu(); } } else wAction(b.dataset.wb); };
+$("#wbar").addEventListener("click", e => { const b = e.target.closest("[data-wb]"); if (!b) return;
+  if (b.dataset.wb === "more"){ const m = $("#wmenu"); m.hidden = !m.hidden; if (!m.hidden){ renderWmenu(); placeWmenu(); } } else wAction(b.dataset.wb); });
 $("#wmenu").onclick = e => { const b = e.target.closest("[data-wa]"); if (!b) return; const a = b.dataset.wa; if (a === "del" || a === "set") $("#wmenu").hidden = true; wAction(a); };
 /* ---------- Einstellungen eines Fensters (Seitenleiste) ---------- */
 let setTab = "farbe";
@@ -1671,7 +1785,7 @@ addEventListener("keydown", e => {
   if (KEYS_TOOLS[k]) addWidget(KEYS_TOOLS[k]);
 });
 $("#keysClose").onclick = () => $("#keysPop").hidden = true;
-addEventListener("resize", () => allW().forEach(w => { const L = live.get(w.id); if (L){ clamp(w); place(w, L.el); } }));
+addEventListener("resize", () => setTimeout(syncWbar)); addEventListener("resize", () => allW().forEach(w => { const L = live.get(w.id); if (L){ clamp(w); place(w, L.el); } }));
 
 /* Die Tafel startet erst, wenn die Anmeldung (anmeldung.js) sie freigibt. */
 let started = false;
