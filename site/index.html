@@ -177,13 +177,44 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   .search{max-width:none}
 }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Druck / PDF: Seitenrand 0, damit der Browser kein Datum, keinen Titel und keine Adresse an den Rand schreibt.
+   Den Rand macht stattdessen die Tabelle .pframe (Kopf- und Fussabstand wiederholt sich auf jeder Seite),
+   unten steht auf jeder Seite die eigene Fusszeile .print-foot. */
+.pframe,.pframe>*,.pframe tr,.pframe td{display:contents}
+.pspace,.print-foot{display:none}
+@page{size:A4;margin:0}
 @media print{
-  header,footer,.back,.print,.scaler,.hint,.box{display:none!important}
-  body{background:#fff;color:#000;font-size:12pt}
-  .rhead{padding-top:0}
-  .ingredients{box-shadow:none;border:0;padding:0;position:static}
-  .ing button{grid-template-columns:70px 1fr}
-  .cols{grid-template-columns:.8fr 1.2fr}
+  :root{--bg:#fff;--surface:#fff;--ink:#24211d;--muted:#6e675d;--line:#e2dccf;--soft:#f3eee6;--apple:#b8432f;--basil:#2f6b4f;color-scheme:light}
+  header,footer,.back,.print,.hint,.box,.scaler button,#view-list{display:none!important}
+  body{background:#fff;color:#24211d;font-size:10.5pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body::before{display:none}
+  .wrap{max-width:none;padding:0 18mm}
+  .recipe{padding:0 18mm}
+  .pframe{display:table;width:100%;border-collapse:collapse}
+  .pframe thead{display:table-header-group}.pframe tfoot{display:table-footer-group}.pframe tbody{display:table-row-group}
+  .pframe tr{display:table-row}.pframe td{display:table-cell;padding:0}
+  .pspace{display:block}.pspace.top{height:16mm}.pspace.bottom{height:22mm}
+  .rhead{padding:0 0 14px;margin-bottom:22px;gap:8px}
+  .rhead h1{font-size:28pt}
+  .fact{background:none;padding:0 14px 0 0}
+  .cols{grid-template-columns:.8fr 1.2fr;gap:12mm}
+  .ingredients{box-shadow:none;border:0;padding:0;position:static;background:none}
+  .sec-title h2,.steps-title{font-size:15pt;margin-bottom:8px}
+  .scaler{border:0;background:none}
+  .scaler span{min-width:0;color:var(--muted)}
+  .ing button{grid-template-columns:62px 1fr;padding:6px 0}
+  .ing [aria-pressed] .q,.ing [aria-pressed] .n,.steps [aria-pressed] span{opacity:1!important;text-decoration:none!important;color:inherit}
+  .steps button{grid-template-columns:28px 1fr;gap:12px;padding-bottom:12px;font-size:10.5pt;break-inside:avoid}
+  .steps button::before,.steps [aria-pressed="true"]::before{content:counter(s);width:26px;height:26px;font-size:11pt;background:#fff;border-color:var(--line);color:var(--apple);font-family:var(--serif)}
+  .steps li:not(:last-child) button::after{left:13px;top:30px}
+  .steps button span{padding-top:2px}
+  .ing li{break-inside:avoid}
+  .print-foot{display:flex;position:fixed;left:18mm;right:18mm;bottom:9mm;align-items:center;justify-content:center;gap:9px;padding-top:9px;border-top:1px solid var(--line)}
+  .print-foot img{width:18px;height:18px}
+  .print-foot b{font-family:var(--serif);font-weight:500;font-size:11pt}
+  .print-foot b i{color:var(--apple)}
+  .print-foot small{font-size:8.5pt;color:var(--muted);letter-spacing:.06em;margin-left:8px}
+  .print-foot span{display:flex;align-items:baseline}
 }
 </style>
 </head>
@@ -228,6 +259,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 </section>
 
 <article id="view-recipe" class="wrap recipe" hidden aria-live="polite"></article>
+<div class="print-foot" aria-hidden="true"><img src="logo.svg" alt=""><span><b>Pipo <i>am</i> Choche</b><small>pipoamchoche.ch</small></span></div>
 </main>
 
 <footer><div class="wrap foot"><a class="brand" href="./"><img src="logo.svg" alt=""><b>Pipo <i>am</i> Choche</b></a><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">Nutzungsbedingungen</a></span></div></footer>
@@ -333,7 +365,7 @@ function renderRecipe(r){
   const k = serves / r.serves;
   const unit = r.unit || (serves === 1 ? "Person" : "Personen");
   const done = state.done[r.id] ||= { i:[], s:[] };
-  $("#view-recipe").innerHTML = `
+  $("#view-recipe").innerHTML = `<table class="pframe" role="presentation"><thead><tr><td><div class="pspace top"></div></td></tr></thead><tbody><tr><td>
     <a class="back" href="#">${ic("back")}Alle Rezepte</a>
     <div class="rhead">
       <span class="eyebrow">${esc(r.tags.join(" · "))}</span>
@@ -356,7 +388,8 @@ function renderRecipe(r){
         <h2 class="steps-title">Zubereitung</h2>
         <ol class="steps">${r.steps.map((s, i) => `<li><button type="button" data-st="${i}" aria-pressed="${done.s.includes(i)}"><span>${esc(s)}</span></button></li>`).join("")}</ol>
       </section>
-    </div>`;
+    </div>
+    </td></tr></tbody><tfoot><tr><td><div class="pspace bottom"></div></td></tr></tfoot></table>`;
 }
 
 /* ---------- Navigation ---------- */
