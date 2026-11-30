@@ -261,10 +261,14 @@ function renderRecipe(r){
 
 /* ---------- Timer ---------- */
 /* Zeitangaben in Schritten («30 Minuten», «15–20 Minuten», «2 Stunden») bekommen einen Startknopf. Bei einer Spanne gilt die kürzere Zeit. */
+/* Timer erst ab 7 Minuten (Pipo): kürzere Zeiten bekommen keinen Knopf. Bei einer Spanne zählt die längere Zeit. */
+const MIN_TIMER = 7 * 60;
 function stepTimes(text){
   const out = [], re = /(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*(Minuten|Minute|Min\.?|Stunden|Stunde|Std\.?)/gi;
   let m; while ((m = re.exec(text))){
     const n = parseFloat(m[1].replace(",", ".")), h = /^(Std|Stunde)/i.test(m[3]);
+    const max = m[2] ? parseFloat(m[2].replace(",", ".")) : n;
+    if (max * (h ? 3600 : 60) < MIN_TIMER) continue;
     out.push({ sec: Math.round(n * (h ? 3600 : 60)), label: m[0].replace(/\s+/g, " ") });
   }
   return out;

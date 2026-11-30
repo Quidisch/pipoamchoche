@@ -81,7 +81,7 @@ async function main(){
     if (!name) return meldung("Bitte gib deinen Vornamen ein.");
     if (!pwOk(pw)) return meldung("Das Passwort erfüllt noch nicht alle Regeln.");
     if (pw !== reg.pw2.value) return meldung("Die beiden Passwörter sind nicht gleich.");
-    if (!reg.agb.checked) return meldung("Bitte akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.");
+    if (!reg.agb.checked) return meldung("Bitte akzeptiere die AGB und die Datenschutzerklärung.");
     beschaeftigt(reg, async () => {
       const cred = await A.createUserWithEmailAndPassword(auth, email, pw);
       await A.updateProfile(cred.user, { displayName: name }).catch(() => {});

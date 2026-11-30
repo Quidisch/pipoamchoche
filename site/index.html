@@ -52,10 +52,10 @@ header{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:co
 .brand img{width:36px;height:36px;flex:none}
 .brand b{font-family:var(--serif);font-weight:500;font-size:1.4rem;letter-spacing:-.01em;white-space:nowrap}
 .brand b i{font-style:italic;color:var(--apple)}
-nav{display:flex;gap:22px}
+nav{display:flex;gap:22px;align-items:center}
 nav a{text-decoration:none;color:var(--muted);font-weight:500;font-size:.95rem;padding-block:6px;border-bottom:2px solid transparent}
 nav a:hover{color:var(--ink)}
-.nav-sep{width:1px;height:18px;background:var(--line)}
+.nav-sep{width:1px;height:1.35em;align-self:center;margin-top:-2px;background:var(--chalk-2, var(--muted));opacity:.55}
 .nav-side{font-size:.88rem!important;opacity:.8}
 nav .lbl-s{display:none}
 @media (max-width:820px){#nav-saison .lbl{display:none}#nav-saison .lbl-s{display:inline}#nav-shop .lbl{display:none}#nav-shop .cart-ic{display:block;width:20px;height:20px}}
@@ -467,7 +467,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 <div class="print-foot" aria-hidden="true"><img src="logo.svg?v=2" alt=""><span><b>Pipo <i>am</i> choche</b><small>pipoamchoche.ch</small></span></div>
 </main>
 
-<footer><div class="wrap foot"><a class="brand" href="./"><img src="logo.svg?v=2" alt=""><b>Pipo <i>am</i> choche</b></a><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">Nutzungsbedingungen</a></span></div></footer>
+<footer><div class="wrap foot"><a class="brand" href="./"><img src="logo.svg?v=2" alt=""><b>Pipo <i>am</i> choche</b></a><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">AGB</a></span></div></footer>
 
 <script src="rezepte.js?v=1"></script>
 <script type="module" src="konto/konto.js"></script>
