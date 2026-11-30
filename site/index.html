@@ -730,11 +730,11 @@ function shopItems(){
   return [...map.values()];
 }
 /* Vorrat: Zutaten, die man zu Hause hat, erscheinen nicht auf der Einkaufsliste.
-   Treffer: gleiches Wort oder Wortende («Öl» passt zu «Olivenöl», «Mehl» zu «Weissmehl»). */
+   Treffer nur bei ganzen Wörtern: «Öl» passt nicht zu «Olivenöl». */
 function vorratHas(part){
   const toks = norm(part).split(/[^a-z0-9]+/).filter(Boolean);
   return state.vorrat.some(v => { const w = norm(v.replace(/\([^)]*\)/g, "")); if (!w) return false;
-    return w.includes(" ") ? norm(part).includes(w) : toks.some(t => t === w || stem(t) === stem(w) || (w.length >= 2 && t.endsWith(w) && t.length > w.length + 2)); });
+    return w.includes(" ") ? norm(part).includes(w) : toks.some(t => t === w || stem(t) === stem(w)); });
 }
 /* Mehrteilige Zeilen («Olivenöl, grobes Salz und Rosmarin») gelten nur als vorhanden, wenn jede Zutat darin vorhanden ist.
    Teile ohne Nomen (Grossbuchstabe), z. B. «kalt», zählen nicht. */
