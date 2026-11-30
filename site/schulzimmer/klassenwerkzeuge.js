@@ -21,97 +21,90 @@ function armed(b, label, ask, run){
 }
 
 /* =====================================================================
-   SITZPLAN: Pulte frei verschieben, Namen aus der Klassenliste
+   SITZPLAN: Einzel-, Doppel- und Vierertische, frei verschieben und drehen
    ===================================================================== */
-function arrange(d, kind){
-  const n = d.desks.length; if (!n) return;
-  d.layout = kind;
-  if (kind === "groups"){
-    const g = Math.ceil(n / 4), gc = Math.max(1, Math.ceil(Math.sqrt(g * 1.4))), gr = Math.ceil(g / gc);
-    const cw = 92 / gc, ch = 82 / gr;
-    d.dw = Math.min(15, cw / 2 - 2.5); d.dh = Math.min(12, ch / 2 - 3);
-    d.desks.forEach((k, i) => { const c = Math.floor(i / 4), j = i % 4;
-      k.x = 4 + (c % gc + .5) * cw + (j % 2 - .5) * d.dw; k.y = 15 + (Math.floor(c / gc) + .5) * ch + (Math.floor(j / 2) - .5) * d.dh; });
-  } else if (kind === "u"){
-    let side = Math.ceil(n / 3), bottom = n - 2 * side; if (bottom < 0){ side = Math.ceil(n / 2); bottom = 0; }
-    const right = n - side - bottom;
-    d.dw = Math.min(14, 76 / (bottom + 2) - 2); d.dh = Math.min(12, 72 / side - 2);
-    const sx = 4 + d.dw / 2, ex = 96 - d.dw / 2, by = 96 - d.dh / 2;
-    const ys = (cnt, i) => 17 + d.dh / 2 + (cnt > 1 ? i * (by - d.dh - 2 - 17 - d.dh / 2) / (cnt - 1) : 0);
-    d.desks.forEach((k, i) => {
-      if (i < side){ k.x = sx; k.y = ys(side, i); }
-      else if (i < side + bottom){ const j = i - side; k.y = by; k.x = sx + d.dw + 2 + (bottom > 1 ? j * (ex - sx - 2 * d.dw - 4) / (bottom - 1) : (ex - sx - 2 * d.dw - 4) / 2); }
-      else { const j = i - side - bottom; k.x = ex; k.y = ys(right, right - 1 - j); }
-    });
-  } else {
-    const cols = Math.max(1, Math.ceil(Math.sqrt(n * 1.6))), rows = Math.ceil(n / cols);
-    d.dw = Math.min(16, 92 / cols - 2.5); d.dh = Math.min(13, 82 / rows - 4);
-    d.desks.forEach((k, i) => { k.x = 4 + (i % cols + .5) * 92 / cols; k.y = 15 + (Math.floor(i / cols) + .5) * 82 / rows; });
-  }
+const TK = { 1:{ c:1, r:1, l:"Einzeltisch" }, 2:{ c:2, r:1, l:"Doppeltisch" }, 4:{ c:2, r:2, l:"Vierertisch" } };
+const tShape = k => `<svg class="tsh" viewBox="0 0 24 18" aria-hidden="true">${k === 1 ? '<rect x="7" y="4" width="10" height="7" rx="1.5"/><rect x="9" y="12.5" width="6" height="2.5" rx="1"/>'
+  : k === 2 ? '<rect x="2" y="4" width="20" height="7" rx="1.5"/><path d="M12 4v7"/><rect x="4" y="12.5" width="6" height="2.5" rx="1"/><rect x="14" y="12.5" width="6" height="2.5" rx="1"/>'
+  : '<rect x="4" y="1" width="16" height="16" rx="1.5"/><path d="M12 1v16M4 9h16"/>'}</svg>`;
+/* Grösse eines Tischs in Prozent der Raumbreite (w) und -höhe (h), Drehung berücksichtigt */
+const tSize = (t, u, asp) => { const K = TK[t.k], w = K.c * u, h = K.r * u * .72 + (t.k === 4 ? 0 : u * .25), q = t.r % 180 !== 0; return { w: q ? h : w, h: (q ? w : h) * asp }; };
+function tidy(d, asp){
+  const gap = d.u * .5; let x = 3, y = 12, rowH = 0;
+  d.tables.forEach(t => { t.r = 0; const s = tSize(t, d.u, asp);
+    if (x + s.w > 97 && x > 3){ x = 3; y += rowH + gap * asp * 1.4; rowH = 0; }
+    t.x = x + s.w / 2; t.y = y + s.h / 2; x += s.w + gap; rowH = Math.max(rowH, s.h); });
 }
-W.seats = { title:"Sitzplan", w:680, h:500, init:{ cls:null, desks:[], dw:14, dh:11, layout:"rows", edit:false },
+W.seats = { title:"Sitzplan", w:720, h:520, init:{ cls:null, tables:[], u:9, kind:2, edit:false },
   render(el, d, save, api){
     if (d.edit){ classEditor(el, d, save, api); return; }
+    if (d.desks){ d.tables = d.desks.map(k => ({ k:1, x:k.x, y:k.y, r:0, s:[k.n || ""] })); delete d.desks; }
     const c = curClass(d), names = classes[c] || [];
-    d.desks.forEach(k => { if (k.n && !names.includes(k.n)) k.n = ""; });
-    let sel = null;
-    const seated = () => d.desks.map(k => k.n).filter(Boolean);
+    d.tables.forEach(t => { t.s = Array.from({ length: t.k }, (_, i) => names.includes(t.s[i]) ? t.s[i] : ""); });
+    let sel = null; // [Tisch, Platz]
+    const seated = () => d.tables.flatMap(t => t.s).filter(Boolean);
     const free = () => names.filter(n => !seated().includes(n));
+    const cap = () => d.tables.reduce((a, t) => a + t.k, 0);
     el.innerHTML = `<div class="sroom"><div class="sfront">Wandtafel</div><div class="sdesks"></div></div>
-      <div class="bar opt">${classSelect(c)}<button class="b" data-edit>Liste bearbeiten</button>
-        <button class="b" data-ar="rows">Reihen</button><button class="b" data-ar="groups">Gruppentische</button><button class="b" data-ar="u">Hufeisen</button></div>
-      <div class="bar"><button class="b p" data-mix>Mischen</button><button class="b" data-all>Pulte für alle</button><button class="b" data-one>Pult +</button>
-        <button class="b" data-rm hidden>Pult entfernen</button><button class="b" data-clr>Alle entfernen</button><span class="mini sfree"></span></div>`;
+      <div class="bar opt">${classSelect(c)}<button class="b" data-edit>Liste bearbeiten</button><button class="b" data-tidy>Ordnen</button>
+        <button class="b" data-u="-1" aria-label="Tische kleiner">Kleiner</button><button class="b" data-u="1" aria-label="Tische grösser">Grösser</button><button class="b" data-clr>Alle entfernen</button></div>
+      <div class="bar">${[1, 2, 4].map(k => `<button class="b tadd${d.kind === k ? " on" : ""}" data-k="${k}" title="${TK[k].l} hinzufügen">${tShape(k)}${TK[k].l}</button>`).join("")}
+        <button class="b p" data-mix>Mischen</button><button class="b" data-all>Plätze für alle</button>
+        <button class="b" data-rot hidden>Drehen</button><button class="b" data-rm hidden>Tisch entfernen</button><span class="mini sfree"></span></div>`;
     handleClassSelect($(".cls", el), d, save, () => api.rerender());
     const box = $(".sdesks", el), room = $(".sroom", el);
+    const asp = () => room.clientWidth / Math.max(1, room.clientHeight);
     function draw(){
-      box.innerHTML = d.desks.map((k, i) => `<button class="desk${sel === i ? " sel" : ""}${k.n ? "" : " empty"}" data-i="${i}" style="left:${k.x}%;top:${k.y}%;width:${d.dw}%;height:${d.dh}%"><span>${esc(k.n || "")}</span></button>`).join("");
-      $("[data-rm]", el).hidden = sel === null;
-      const f = free().length; $(".sfree", el).textContent = f && d.desks.length ? `${f} ohne Platz` : "";
+      const u = d.u;
+      box.innerHTML = d.tables.map((t, i) => { const K = TK[t.k], on = sel && sel[0] === i;
+        return `<div class="tbl k${t.k}${on ? " on" : ""}" data-t="${i}" style="left:${t.x}%;top:${t.y}%;width:${K.c * u}cqw;--sh:${u * .72}cqw;transform:translate(-50%,-50%) rotate(${t.r}deg)">
+          <div class="top" style="grid-template-columns:repeat(${K.c},1fr);grid-template-rows:repeat(${K.r},var(--sh))">${t.s.map((n, j) => `<button class="seat${n ? "" : " empty"}${on && sel[1] === j ? " sel" : ""}${t.k === 4 && j < 2 ? " up" : ""}" data-j="${j}"><span style="transform:rotate(${-t.r}deg)">${esc(n)}</span></button>`).join("")}</div>
+          ${t.k === 4 ? "" : `<div class="chairs" style="grid-template-columns:repeat(${K.c},1fr)">${t.s.map(() => "<i></i>").join("")}</div>`}
+          ${on ? `<button class="trot" data-trot aria-label="Tisch drehen" title="Um 90° drehen">${svg("rotate")}</button>` : ""}</div>`; }).join("");
+      $("[data-rm]", el).hidden = $("[data-rot]", el).hidden = !sel;
+      const f = free().length; $(".sfree", el).textContent = f && d.tables.length ? `${f} ohne Platz` : "";
     }
     draw();
-    /* Pult ziehen = verschieben; kurz antippen = wählen; zweites Pult antippen = Plätze tauschen */
+    const addTable = (k, x, y) => { const t = { k, x, y, r:0, s: Array(k).fill("") }; const fr = free(); t.s = t.s.map((_, i) => fr[i] || ""); d.tables.push(t); return t; };
+    const rotate = i => { const t = d.tables[i]; t.r = (t.r + 90) % 360; };
+    /* Tisch ziehen = verschieben; Platz antippen = wählen; zweiten Platz antippen = Kinder tauschen */
     box.addEventListener("pointerdown", e => {
-      const b = e.target.closest(".desk"); if (!b || e.button > 0) return;
-      e.preventDefault(); b.setPointerCapture(e.pointerId);
-      const i = +b.dataset.i, k = d.desks[i], r = room.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = k.x, oy = k.y;
+      const tb = e.target.closest(".tbl"); if (!tb || e.button > 0) return;
+      if (e.target.closest("[data-trot]")){ e.stopPropagation(); return; }
+      e.preventDefault(); tb.setPointerCapture(e.pointerId);
+      const i = +tb.dataset.t, t = d.tables[i], r = room.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = t.x, oy = t.y;
+      const seat = e.target.closest(".seat"), j = seat ? +seat.dataset.j : 0;
       let moved = false;
       const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy;
-        if (!moved && Math.hypot(dx, dy) < 5) return; moved = true; b.classList.add("drag");
-        k.x = Math.min(100 - d.dw / 2, Math.max(d.dw / 2, ox + dx / r.width * 100));
-        k.y = Math.min(100 - d.dh / 2, Math.max(9 + d.dh / 2, oy + dy / r.height * 100));
-        b.style.left = k.x + "%"; b.style.top = k.y + "%"; };
-      const up = () => { b.removeEventListener("pointermove", mv); b.removeEventListener("pointerup", up); b.removeEventListener("pointercancel", up);
-        if (moved){ save(); b.classList.remove("drag"); return; }
-        if (sel === null) sel = i;
-        else if (sel === i) sel = null;
-        else { const a = d.desks[sel]; [a.n, k.n] = [k.n, a.n]; sel = null; save(); }
+        if (!moved && Math.hypot(dx, dy) < 5) return; moved = true; tb.classList.add("drag");
+        t.x = Math.min(99, Math.max(1, ox + dx / r.width * 100)); t.y = Math.min(99, Math.max(8, oy + dy / r.height * 100));
+        tb.style.left = t.x + "%"; tb.style.top = t.y + "%"; };
+      const up = () => { tb.removeEventListener("pointermove", mv); tb.removeEventListener("pointerup", up); tb.removeEventListener("pointercancel", up);
+        if (moved){ tb.classList.remove("drag"); save(); return; }
+        if (!sel) sel = [i, j];
+        else if (sel[0] === i && sel[1] === j) sel = null;
+        else { const a = d.tables[sel[0]]; [a.s[sel[1]], t.s[j]] = [t.s[j], a.s[sel[1]]]; sel = null; save(); }
         draw(); };
-      b.addEventListener("pointermove", mv); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+      tb.addEventListener("pointermove", mv); tb.addEventListener("pointerup", up); tb.addEventListener("pointercancel", up);
     });
     el.onclick = e => {
-      const b = e.target.closest("button"); if (!b || b.classList.contains("desk")) return;
+      const b = e.target.closest("button"); if (!b || b.classList.contains("seat")) return;
       if ("edit" in b.dataset){ d.edit = true; save(); api.rerender(); return; }
-      if (b.dataset.ar){ arrange(d, b.dataset.ar); }
-      else if ("all" in b.dataset){
+      if ("trot" in b.dataset || "rot" in b.dataset){ if (sel) rotate(sel[0]); }
+      else if (b.dataset.k){ const k = +b.dataset.k, n = d.tables.length; d.kind = k;
+        addTable(k, 15 + (n * 13) % 70, 22 + (n * 11) % 65); el.querySelectorAll(".tadd").forEach(x => x.classList.toggle("on", +x.dataset.k === k)); }
+      else if (b.dataset.u){ d.u = Math.max(4, Math.min(20, d.u * (+b.dataset.u > 0 ? 1.12 : 1 / 1.12))); }
+      else if ("tidy" in b.dataset) tidy(d, asp());
+      else if ("all" in b.dataset || "mix" in b.dataset){
         if (!names.length){ d.edit = true; save(); api.rerender(); return; }
-        while (d.desks.length < names.length) d.desks.push({ x:50, y:50, n:"" });
-        d.desks.forEach((k, i) => k.n = names[i] || "");
-        arrange(d, d.layout || "rows");
+        const grow = cap() < names.length;
+        while (cap() < names.length) addTable(d.kind, 50, 50);
+        const pool = "mix" in b.dataset ? shuffle([...names, ...Array(cap() - names.length).fill("")]) : [...names, ...Array(cap() - names.length).fill("")];
+        let p = 0; d.tables.forEach(t => t.s = t.s.map(() => pool[p++]));
+        if (grow) tidy(d, asp()); sel = null;
       }
-      else if ("mix" in b.dataset){
-        if (!names.length) return;
-        const fresh = d.desks.length < names.length;
-        while (d.desks.length < names.length) d.desks.push({ x:50, y:50, n:"" });
-        const pool = shuffle([...names, ...Array(d.desks.length - names.length).fill("")]);
-        d.desks.forEach((k, i) => k.n = pool[i]);
-        if (fresh) arrange(d, d.layout || "rows");
-      }
-      else if ("one" in b.dataset){
-        const j = d.desks.length; d.desks.push({ x: 20 + (j * 9) % 60, y: 30 + (j * 7) % 50, n: free()[0] || "" });
-      }
-      else if ("rm" in b.dataset){ if (sel !== null){ d.desks.splice(sel, 1); sel = null; } }
-      else if ("clr" in b.dataset){ armed(b, "Alle entfernen", "Wirklich alle?", () => { d.desks = []; sel = null; save(); draw(); }); return; }
+      else if ("rm" in b.dataset){ if (sel){ d.tables.splice(sel[0], 1); sel = null; } }
+      else if ("clr" in b.dataset){ armed(b, "Alle entfernen", "Wirklich alle?", () => { d.tables = []; sel = null; save(); draw(); }); return; }
       else return;
       save(); draw();
     };
@@ -307,8 +300,255 @@ W.hands = { title:"Abstimmen", w:480, h:440, init:{ q:"", o:[], n:[], cls:"", hi
       const st = $(".hrows", el)?.scrollTop; save(); api.rerender(); if (st) $(".hrows", el).scrollTop = st; };
   }};
 
+/* =====================================================================
+   MATHEMATIK: Lineal, Geodreieck, Zahlenstrahl
+   ===================================================================== */
+Object.assign(ICON, {
+  ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /> <path d="m14.5 12.5 2-2" /> <path d="m11.5 9.5 2-2" /> <path d="m8.5 6.5 2-2" /> <path d="m17.5 15.5 2-2" />',
+  geo:'<path d="M2 18h20L12 8z" /> <path d="M8.5 18a3.5 3.5 0 0 1 7 0" /> <path d="M12 18v-2" />',
+  numline:'<path d="M2 14h19" /> <path d="m18 11 3 3-3 3" /> <path d="M5 11v6" /> <path d="M10 12v4" /> <path d="M15 12v4" /> <path d="M5 8q2.5-4 5 0" />',
+  cards:'<rect x="3" y="7" width="13" height="14" rx="2" /> <path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3" /> <path d="m7 17 2.5-6 2.5 6" /> <path d="M7.8 15h3.4" />',
+  bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />',
+  rotate:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" />',
+  download:'<path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" />',
+  upload:'<path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />'
+});
+const num = v => (+v.toFixed(6)).toLocaleString("de-CH", { maximumFractionDigits: 6 });
+/* Gemeinsamer Rahmen für Lineal und Geodreieck: durchsichtig, drehbar, Grösse einstellbar */
+function mathTool(el, d, save, kind){
+  el.closest(".w")?.classList.add("mt");
+  el.innerHTML = `<div class="mtwrap"><div class="mtool" style="transform:rotate(${d.rot}deg)"><svg class="mtsvg" aria-hidden="true"></svg>
+      <button class="mtrot" aria-label="Drehen" title="Drehen (mit Umschalttaste in 15°-Schritten)">${svg("rotate")}</button></div><span class="mtdeg" hidden></span></div>
+    <div class="bar opt"><button class="b" data-r="-15">−15°</button><button class="b" data-r="0">0°</button><button class="b" data-r="15">+15°</button>
+      <button class="b" data-z="-1">Kleiner</button><button class="b" data-z="1">Grösser</button></div>`;
+  const wrap = $(".mtwrap", el), tool = $(".mtool", el), sv = $(".mtsvg", el), deg = $(".mtdeg", el);
+  function draw(){
+    const pc = d.pxcm, fs = Math.max(10, Math.min(18, pc * .36));
+    let W, H, s = "";
+    if (kind === "ruler"){
+      const n = Math.max(1, Math.floor((wrap.clientWidth - 30) / pc)); W = n * pc + 24; H = Math.max(54, pc * 1.7);
+      s = `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="6" class="mtb"/>`;
+      for (let mm = 0; mm <= n * 10; mm++){ if (pc < 22 && mm % 5) continue;
+        const x = 12 + mm * pc / 10, len = mm % 10 === 0 ? H * .36 : mm % 5 === 0 ? H * .25 : H * .15;
+        s += `<line x1="${x}" y1="1" x2="${x}" y2="${len}" class="mtk"/>`;
+        if (mm % 10 === 0) s += `<text x="${x}" y="${H * .36 + fs + 2}" font-size="${fs}" text-anchor="middle" class="mtn">${mm / 10}</text>`; }
+      s += `<text x="${W - 10}" y="${H - 8}" font-size="${fs * .8}" text-anchor="end" class="mtn">cm</text>`;
+    } else {
+      const B = 16 * pc, T = 8 * pc; W = B + 4; H = T + 4; const cx = W / 2, cy = T + 2;
+      s = `<path d="M2 ${cy}L${W - 2} ${cy}L${cx} 2Z" class="mtb" stroke-linejoin="round"/>`;
+      for (let mm = -70; mm <= 70; mm++){ if (pc < 22 && mm % 5) continue;
+        const x = cx + mm * pc / 10, len = mm % 10 === 0 ? pc * .42 : mm % 5 === 0 ? pc * .3 : pc * .18;
+        s += `<line x1="${x}" y1="${cy}" x2="${x}" y2="${cy - len}" class="mtk"/>`;
+        if (mm % 10 === 0 && mm) s += `<text x="${x}" y="${cy - pc * .42 - 3}" font-size="${fs * .85}" text-anchor="middle" class="mtn">${Math.abs(mm / 10)}</text>`; }
+      for (let a = 0; a <= 180; a++){ const r = a * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
+        const r1 = T * .56, r2 = a % 10 === 0 ? T * .66 : a % 5 === 0 ? T * .63 : T * .6;
+        s += `<line x1="${cx + r1 * c}" y1="${cy - r1 * sn}" x2="${cx + r2 * c}" y2="${cy - r2 * sn}" class="mtk thin"/>`;
+        if (a % 10 === 0 && a > 0 && a < 180){
+          s += `<text x="${cx + T * .71 * c}" y="${cy - T * .71 * sn}" font-size="${fs * .7}" text-anchor="middle" dominant-baseline="middle" class="mtn">${a}</text>`;
+          s += `<text x="${cx + T * .5 * c}" y="${cy - T * .5 * sn}" font-size="${fs * .55}" text-anchor="middle" dominant-baseline="middle" class="mtn dim">${180 - a}</text>`; } }
+      s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - T * .45}" class="mtk thin"/><circle cx="${cx}" cy="${cy}" r="3" class="mtdot"/>`;
+    }
+    sv.setAttribute("width", W); sv.setAttribute("height", H); sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = s;
+  }
+  const ro = new ResizeObserver(draw); ro.observe(wrap);
+  const rot = $(".mtrot", el);
+  rot.addEventListener("pointerdown", e => {
+    e.preventDefault(); e.stopPropagation(); rot.setPointerCapture(e.pointerId);
+    const r = tool.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const a0 = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI, s0 = d.rot;
+    const mv = ev => { let a = s0 + Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI - a0;
+      a = ev.shiftKey ? Math.round(a / 15) * 15 : Math.round(a); a = ((a + 540) % 360) - 180; d.rot = a;
+      tool.style.transform = `rotate(${a}deg)`; deg.hidden = false; deg.textContent = a + "°"; };
+    const up = () => { rot.removeEventListener("pointermove", mv); rot.removeEventListener("pointerup", up); rot.removeEventListener("pointercancel", up); deg.hidden = true; save(); };
+    rot.addEventListener("pointermove", mv); rot.addEventListener("pointerup", up); rot.addEventListener("pointercancel", up);
+  });
+  el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.r){ d.rot = +b.dataset.r === 0 ? 0 : ((d.rot + +b.dataset.r + 540) % 360) - 180; tool.style.transform = `rotate(${d.rot}deg)`; }
+    else if (b.dataset.z){ d.pxcm = Math.max(15, Math.min(90, d.pxcm * (+b.dataset.z > 0 ? 1.12 : 1 / 1.12))); draw(); }
+    else return;
+    save(); };
+  return () => ro.disconnect();
+}
+W.ruler = { title:"Lineal", w:860, h:200, init:{ rot:0, pxcm:38 }, render(el, d, save){ return mathTool(el, d, save, "ruler"); } };
+W.geo = { title:"Geodreieck", w:700, h:420, init:{ rot:0, pxcm:38 }, render(el, d, save){ return mathTool(el, d, save, "geo"); } };
+
+W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, marks:[], jumps:true },
+  render(el, d, save){
+    el.innerHTML = `<div class="nlw"><svg class="nls"></svg></div>
+      <div class="bar opt"><label class="mini nli">Von <input class="inp" data-k="from" type="number" value="${d.from}"></label><label class="mini nli">Bis <input class="inp" data-k="to" type="number" value="${d.to}"></label>
+        <label class="mini nli">Schritt <input class="inp" data-k="step" type="number" min="0" value="${d.step}"></label>
+        <button class="b ${d.jumps ? "on" : ""}" data-j>Sprünge</button><button class="b" data-clr>Markierungen löschen</button></div>`;
+    const wrap = $(".nlw", el), sv = $(".nls", el);
+    let X, ok;
+    function draw(){
+      const W = wrap.clientWidth, H = wrap.clientHeight, steps = Math.round((d.to - d.from) / d.step);
+      sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.setAttribute("width", W); sv.setAttribute("height", H);
+      ok = d.step > 0 && d.to > d.from && steps <= 1000; if (!ok){ sv.innerHTML = ""; return; }
+      const pad = 34, y = Math.max(60, H * .62), fs = Math.max(12, Math.min(22, H * .07));
+      X = v => pad + (v - d.from) / (d.to - d.from) * (W - 2 * pad);
+      const gap = (W - 2 * pad) / steps, every = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(k => gap * k >= fs * 2.6) || 1000;
+      let s = `<line x1="${pad - 16}" y1="${y}" x2="${W - 8}" y2="${y}" class="nlx"/><path d="M${W - 18} ${y - 8}L${W - 6} ${y}L${W - 18} ${y + 8}" class="nlx" fill="none"/>`;
+      for (let i = 0; i <= steps; i++){ const v = d.from + i * d.step, x = X(v), big = i % 10 === 0, mid = i % 5 === 0;
+        if (gap < 3 && !mid) continue;
+        s += `<line x1="${x}" y1="${y - (big ? 14 : mid ? 10 : 6)}" x2="${x}" y2="${y + (big ? 14 : mid ? 10 : 6)}" class="nlt"/>`;
+        if (i % every === 0) s += `<text x="${x}" y="${y + 18 + fs}" font-size="${fs}" text-anchor="middle" class="nln">${num(v)}</text>`; }
+      if (d.jumps) for (let i = 1; i < d.marks.length; i++){ const a = d.marks[i - 1], b = d.marks[i], xa = X(a), xb = X(b), h = Math.min(y - 30, 18 + Math.abs(xb - xa) * .35), mx = (xa + xb) / 2;
+        s += `<path d="M${xa} ${y - 8}Q${mx} ${y - 8 - h * 2} ${xb} ${y - 8}" class="nlj"/><path d="M${xb} ${y - 8}l${xb > xa ? -9 : 9} -6m${xb > xa ? 9 : -9} 6l${xb > xa ? -3 : 3} -10" class="nlj"/>
+          <text x="${mx}" y="${y - 14 - h}" font-size="${fs}" text-anchor="middle" class="nlk">${b > a ? "+" : "−"}${num(Math.abs(b - a))}</text>`; }
+      d.marks.forEach((v, i) => { s += `<circle cx="${X(v)}" cy="${y}" r="${Math.max(7, fs * .45)}" class="nlm" style="--mc:${JOBCOL[i % JOBCOL.length]}"/>`; });
+      sv.innerHTML = s;
+    }
+    const ro = new ResizeObserver(draw); ro.observe(wrap);
+    sv.addEventListener("click", e => { if (!ok) return; const r = sv.getBoundingClientRect(), x = e.clientX - r.left;
+      const W = r.width, pad = 34, raw = d.from + (x - pad) / (W - 2 * pad) * (d.to - d.from), i = Math.round((raw - d.from) / d.step);
+      if (i < 0 || i > Math.round((d.to - d.from) / d.step)) return;
+      const v = +(d.from + i * d.step).toFixed(6), k = d.marks.indexOf(v);
+      if (k >= 0) d.marks.splice(k, 1); else d.marks.push(v); save(); draw(); });
+    el.querySelectorAll("[data-k]").forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if (isNaN(v)) return; d[inp.dataset.k] = v; d.marks = d.marks.filter(m => m >= d.from && m <= d.to); save(); draw(); });
+    el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      if ("j" in b.dataset){ d.jumps = !d.jumps; b.classList.toggle("on", d.jumps); }
+      else if ("clr" in b.dataset) d.marks = []; else return;
+      save(); draw(); };
+    return () => ro.disconnect();
+  }};
+
+/* =====================================================================
+   BUCHSTABEN- UND WORTKARTEN
+   ===================================================================== */
+W.cards = { title:"Wortkarten", w:560, h:400, init:{ cards:[], setup:true, mode:"one", idx:0, order:[], pos:[], cs:0, cover:false },
+  render(el, d, save, api){
+    if (d.setup || !d.cards.length){
+      el.onclick = null;
+      el.innerHTML = `<div class="col"><textarea class="inp ta" aria-label="Karten, eine pro Zeile" placeholder="Eine Karte pro Zeile">${esc(d.cards.join("\n"))}</textarea></div><div class="bar"><button class="b p" data-ok>Fertig</button></div>`;
+      $("[data-ok]", el).onclick = () => { const c = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 200);
+        if (!c.length){ $(".ta", el).focus(); return; }
+        const same = c.length === d.cards.length && c.every((x, i) => x === d.cards[i]);
+        d.cards = c; if (!same){ d.order = c.map((_, i) => i); d.idx = 0; d.pos = []; } d.setup = false; save(); api.rerender(); };
+      return;
+    }
+    if (d.order.length !== d.cards.length) d.order = d.cards.map((_, i) => i);
+    const show = t => d.cs === 1 ? t.toLocaleUpperCase("de-CH") : d.cs === 2 ? t.toLocaleLowerCase("de-CH") : t;
+    const csLbl = ["Aa", "AA", "aa"][d.cs];
+    const n = d.cards.length;
+    if (d.mode === "lay"){
+      const cols = Math.ceil(Math.sqrt(n * 1.8));
+      d.cards.forEach((_, i) => { if (!d.pos[i]) d.pos[i] = { x: 8 + (i % cols + .5) * 84 / cols, y: 12 + (Math.floor(i / cols) + .5) * 76 / Math.ceil(n / cols) }; });
+      el.innerHTML = `<div class="wlay">${d.cards.map((c, i) => `<button class="wtile" data-i="${i}" style="left:${d.pos[i].x}%;top:${d.pos[i].y}%">${esc(show(c))}</button>`).join("")}</div>`;
+    } else {
+      d.idx = Math.min(d.idx, n - 1);
+      el.innerHTML = `<div class="fill wone"><button class="wcard${d.cover ? " cover" : ""}" data-next aria-label="Nächste Karte"><span class="huge">${d.cover ? "" : esc(show(d.cards[d.order[d.idx]]))}</span></button></div>
+        <div class="wnav"><button class="hb" data-step="-1" aria-label="Vorherige Karte">${svg("left")}</button><span class="mini">${d.idx + 1} / ${n}</span><button class="hb" data-step="1" aria-label="Nächste Karte">${svg("right")}</button></div>`;
+    }
+    el.innerHTML += `<div class="bar opt"><button class="b ${d.mode === "one" ? "on" : ""}" data-mode="one">Einzeln</button><button class="b ${d.mode === "lay" ? "on" : ""}" data-mode="lay">Legen</button>
+        <button class="b" data-cs>${csLbl}</button>${d.mode === "one" ? `<button class="b ${d.cover ? "on" : ""}" data-cover>Abdecken</button>` : `<button class="b" data-tidy>Ordnen</button>`}<button class="b" data-setup>Bearbeiten</button></div>
+      <div class="bar"><button class="b p" data-mix>Mischen</button></div>`;
+    if (d.mode === "lay"){
+      const lay = $(".wlay", el);
+      lay.addEventListener("pointerdown", e => { const b = e.target.closest(".wtile"); if (!b || e.button > 0) return;
+        e.preventDefault(); b.setPointerCapture(e.pointerId); const i = +b.dataset.i, p = d.pos[i], r = lay.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = p.x, oy = p.y;
+        b.style.zIndex = 5;
+        const mv = ev => { p.x = Math.min(98, Math.max(2, ox + (ev.clientX - sx) / r.width * 100)); p.y = Math.min(97, Math.max(3, oy + (ev.clientY - sy) / r.height * 100)); b.style.left = p.x + "%"; b.style.top = p.y + "%"; };
+        const up = () => { b.removeEventListener("pointermove", mv); b.removeEventListener("pointerup", up); b.removeEventListener("pointercancel", up); b.style.zIndex = ""; save(); };
+        b.addEventListener("pointermove", mv); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); });
+    }
+    el.onclick = e => { const b = e.target.closest("button"); if (!b || b.classList.contains("wtile")) return;
+      if (b.dataset.mode) d.mode = b.dataset.mode;
+      else if ("cs" in b.dataset) d.cs = (d.cs + 1) % 3;
+      else if ("cover" in b.dataset) d.cover = !d.cover;
+      else if ("next" in b.dataset){ if (d.cover) d.cover = false; else d.idx = (d.idx + 1) % n; }
+      else if (b.dataset.step) d.idx = (d.idx + +b.dataset.step + n) % n;
+      else if ("tidy" in b.dataset) d.pos = [];
+      else if ("setup" in b.dataset) d.setup = true;
+      else if ("mix" in b.dataset){
+        if (d.mode === "lay") d.pos = d.cards.map(() => ({ x: 8 + Math.random() * 84, y: 10 + Math.random() * 80 }));
+        else { d.order = shuffle(d.cards.map((_, i) => i)); d.idx = 0; } }
+      else return;
+      save(); api.rerender(); };
+  }};
+
+/* =====================================================================
+   PAUSENGLOCKE: Gong zu festen Zeiten
+   ===================================================================== */
+const hm = s => { const m = String(s || "").match(/^(\d{1,2}):(\d{2})/); return m ? m[1] * 60 + +m[2] : null; };
+W.bell = { title:"Pausenglocke", w:380, h:400, init:{ times:[], setup:true, weekdays:true, sound:true, last:"" },
+  render(el, d, save, api){
+    if (d.setup || !d.times.length){
+      el.onclick = null;
+      const rows = d.times.length ? d.times : [{ t:"", l:"" }];
+      el.innerHTML = `<div class="col"><div class="crows bl">${rows.map((x, i) => `<div class="crow"><input class="inp bt" type="time" value="${esc(x.t)}" aria-label="Zeit ${i + 1}"><input class="inp bll" value="${esc(x.l)}" aria-label="Bezeichnung ${i + 1}" placeholder="Bezeichnung"><button class="hb" data-rm="${i}" aria-label="Entfernen">✕</button></div>`).join("")}</div>
+        <label class="tgl" style="border:0">Nur Montag bis Freitag <input type="checkbox" class="bwd" ${d.weekdays ? "checked" : ""}></label></div>
+        <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-add1>Zeit +</button><button class="b" data-test>Gong testen</button></div>`;
+      const read = () => [...el.querySelectorAll(".bl .crow")].map(r => ({ t: $(".bt", r).value, l: $(".bll", r).value.trim() }));
+      el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+        if ("test" in b.dataset){ gong(); return; }
+        let t = read();
+        if (b.dataset.rm){ t.splice(+b.dataset.rm, 1); d.times = t; api.rerender(); return; }
+        if ("add1" in b.dataset){ t.push({ t:"", l:"" }); d.times = t; api.rerender(); el.querySelectorAll(".bt")[t.length - 1]?.focus(); return; }
+        if ("ok" in b.dataset){ t = t.filter(x => hm(x.t) !== null).sort((a, b) => hm(a.t) - hm(b.t));
+          if (!t.length){ $(".bt", el)?.focus(); return; }
+          d.times = t; d.weekdays = $(".bwd", el).checked; d.setup = false; save(); api.rerender(); } };
+      return;
+    }
+    el.innerHTML = `<div class="fill bnext"><div><div class="bico">${svg("bell")}</div><div class="big btime"></div><div class="cdl blab"></div><div class="mini bin"></div></div></div>
+      <ul class="blist">${d.times.map(x => `<li data-m="${hm(x.t)}"><b>${esc(x.t)}</b><span>${esc(x.l)}</span></li>`).join("")}</ul>
+      <div class="bar"><button class="b ${d.sound ? "on" : ""}" data-snd>Ton</button><button class="b" data-test>Gong testen</button><button class="b" data-setup>Bearbeiten</button></div>`;
+    const box = $(".bnext", el); let ringUntil = 0;
+    function tick(){
+      const now = new Date(), m = now.getHours() * 60 + now.getMinutes(), wd = now.getDay(), off = d.weekdays && (wd === 0 || wd === 6);
+      const today = now.toISOString().slice(0, 10);
+      if (!off) for (const x of d.times){ const k = today + " " + x.t;
+        if (hm(x.t) === m && d.last !== k && now.getSeconds() < 50){ d.last = k; save(); ringUntil = Date.now() + 60000; if (d.sound){ gong(); setTimeout(gong, 2600); } $(".blab", el).dataset.ring = x.l; } }
+      const ringing = Date.now() < ringUntil; box.classList.toggle("ring", ringing);
+      const next = off ? null : d.times.find(x => hm(x.t) > m);
+      el.querySelectorAll(".blist li").forEach(li => li.classList.toggle("past", !off && +li.dataset.m <= m));
+      if (ringing){ $(".btime", el).textContent = "Gong!"; $(".blab", el).textContent = $(".blab", el).dataset.ring || ""; $(".bin", el).textContent = ""; return; }
+      if (!next){ $(".btime", el).textContent = "–"; $(".blab", el).textContent = ""; $(".bin", el).textContent = off ? "Wochenende" : "Heute keine Glocke mehr"; return; }
+      const left = hm(next.t) * 60 - (m * 60 + now.getSeconds());
+      $(".btime", el).textContent = next.t; $(".blab", el).textContent = next.l;
+      $(".bin", el).textContent = left >= 3600 ? `in ${Math.floor(left / 3600)} h ${Math.floor(left % 3600 / 60)} min` : left >= 60 ? `in ${Math.ceil(left / 60)} min` : `in ${left} s`;
+    }
+    tick(); const iv = setInterval(tick, 1000);
+    el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      if ("snd" in b.dataset){ d.sound = !d.sound; b.classList.toggle("on", d.sound); save(); }
+      else if ("test" in b.dataset) gong();
+      else if ("setup" in b.dataset){ d.setup = true; save(); api.rerender(); } };
+    return () => clearInterval(iv);
+  }};
+
+/* =====================================================================
+   ÜBERSICHT: Sichern und Laden, helle oder dunkle Darstellung
+   ===================================================================== */
+const side = $(".hside");
+if (side && !side.querySelector("[data-bk]")){
+  side.insertAdjacentHTML("beforeend", `<button class="hnav" data-bk="theme"></button><button class="hnav" data-bk="save">${svg("download")}<span>Sichern</span></button>
+    <button class="hnav" data-bk="load">${svg("upload")}<span>Laden</span></button><input type="file" id="bkFile" accept=".json,application/json" hidden>`);
+  const dark = () => (store.get("tafel.look", "") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  const look = () => { const v = store.get("tafel.look", ""); if (v) document.documentElement.dataset.look = v; else delete document.documentElement.dataset.look;
+    $('[data-bk="theme"]', side).innerHTML = dark() ? `${svg("sun")}<span>Hell</span>` : `${svg("moon")}<span>Dunkel</span>`; };
+  look(); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", look);
+  const flash = (b, t) => { const s = $("span", b), o = s.textContent; s.textContent = t; setTimeout(() => s.textContent = o, 3000); };
+  side.addEventListener("click", e => { const b = e.target.closest("[data-bk]"); if (!b) return;
+    if (b.dataset.bk === "theme"){ store.set("tafel.look", dark() ? "light" : "dark"); look(); }
+    else if (b.dataset.bk === "save"){
+      const data = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith("tafel.")) data[k] = store.get(k, null); }
+      const blob = new Blob([JSON.stringify({ app:"schulzimmertafel", version:1, saved:new Date().toISOString(), data })], { type:"application/json" });
+      const a = document.createElement("a"), t = new Date(); a.href = URL.createObjectURL(blob);
+      a.download = `Schulzimmertafel ${t.getDate()}.${t.getMonth() + 1}.${t.getFullYear()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      flash(b, "Gesichert");
+    } else $("#bkFile").click(); });
+  $("#bkFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const b = $('[data-bk="load"]', side);
+    f.text().then(txt => { const j = JSON.parse(txt); if (j?.app !== "schulzimmertafel" || !j.data) throw 0;
+      const inB = j.data["tafel.boards"] || [], have = store.get("tafel.boards", []) || [];
+      inB.forEach(nb => { const i = have.findIndex(x => x.id === nb.id); if (i >= 0) have[i] = nb; else have.push(nb); });
+      Object.entries(j.data).forEach(([k, v]) => { if (!k.startsWith("tafel.") || k === "tafel.boards") return;
+        if (k === "tafel.classes") store.set(k, Object.assign(store.get(k, {}) || {}, v)); else store.set(k, v); });
+      if (!store.set("tafel.boards", have)){ flash(b, "Zu wenig Speicher"); return; }
+      location.hash = "#uebersicht"; location.reload();
+    }).catch(() => flash(b, "Datei ungültig")); };
+}
+
 /* ---------- In die Werkzeugleiste und ins «Mehr»-Fenster einhängen ---------- */
-const NEU = [["seats","Sitzplan"],["jobs","Ämtli"],["schedule","Stundenplan"],["reward","Belohnung"],["hands","Abstimmen"]];
+const NEU = [["seats","Sitzplan"],["jobs","Ämtli"],["schedule","Stundenplan"],["reward","Belohnung"],["hands","Abstimmen"],["ruler","Lineal"],["geo","Geodreieck"],["numline","Zahlenstrahl"],["cards","Wortkarten"],["bell","Pausenglocke"]];
 NEU.forEach(([k, l]) => { if (!DOCK.some(x => x[0] === k)) DOCK.push([k, l]); TOOL_NAMES0[k] = l; TOOL_NAMES[k] = l; });
 MAIN = store.get("tafel.dockTools", MAIN0).filter(k => TOOL_NAMES0[k]);
 CLASS_TOOLS.push("seats", "jobs", "reward", "hands");
