@@ -257,6 +257,15 @@ body.cooking #timers{top:max(76px, calc(env(safe-area-inset-top, 0px) + 64px));b
 .cook-top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1000px;width:100%;margin:0 auto}
 .cook-top b{font-family:var(--serif);font-weight:500;font-size:1.15rem}
 .cook-top small{display:block;color:var(--muted);font-size:.85rem}
+.cook-top b{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.loeffel{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:none;animation:lf-fade 2.6s ease both}
+.loeffel svg{width:min(280px,64vw);height:auto;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:18px 18px 8px;box-shadow:0 18px 50px rgba(40,30,20,.14)}
+.loeffel .spoon{transform-origin:120px 92px;animation:lf-stir 1.8s ease-in-out .3s both}
+.loeffel .steam{animation:lf-steam 2.2s ease-in-out both}
+@keyframes lf-fade{0%,100%{opacity:0}12%,85%{opacity:1}}
+@keyframes lf-stir{0%{transform:translateX(-16px) rotate(-8deg)}25%{transform:translateX(0) rotate(0) translateY(4px)}50%{transform:translateX(16px) rotate(8deg)}75%{transform:translateX(0) rotate(0) translateY(-2px)}100%{transform:translateX(-16px) rotate(-8deg)}}
+@keyframes lf-steam{0%{opacity:0;transform:translateY(6px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+@media (prefers-reduced-motion: reduce){.loeffel .spoon,.loeffel .steam{animation:none}}
 .cook-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted)}
 .cook-x:hover{color:var(--ink)}
 .cook-main{display:grid;align-content:center;gap:28px;max-width:1000px;width:100%;margin:0 auto;padding-block:24px;overflow:auto}
@@ -840,6 +849,22 @@ async function keepAwake(){
   try { if ("wakeLock" in navigator && !cook.lock && !document.hidden && cook.r){ cook.lock = await navigator.wakeLock.request("screen");
     cook.lock.addEventListener("release", () => { cook.lock = null; renderCook(); }); renderCook(); } } catch(e) {}
 }
+/* Kochlöffel: langes Drücken auf den Titel im Kochmodus. */
+const LOEFFEL = `<svg viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M58 96c22-10 102-10 124 0 6 30-10 56-62 56s-68-26-62-56z" fill="var(--basil)" fill-opacity=".22" stroke="none"/>
+  <g class="steam" stroke-width="1.5"><path d="M92 70c-6-8 6-12 0-22M120 66c-6-8 6-12 0-22M148 70c-6-8 6-12 0-22"/></g>
+  <g class="spoon"><path d="M150 18 124 88"/><path d="M127 82c-6 4-9 12-6 17 3 4 10 3 14-2 3-5 2-12-2-15"/></g>
+  <ellipse cx="120" cy="94" rx="64" ry="10"/>
+  <path d="M56 94c0 34 26 56 64 56s64-22 64-56"/>
+  <path d="M56 100c-10 0-16 4-16 8M184 100c10 0 16 4 16 8"/>
+  <path d="M96 150l-4 10M144 150l4 10" stroke-width="1.5"/>
+</svg>`;
+let loeffelT = null;
+function loeffel(){ if (document.querySelector(".loeffel")) return; const d = document.createElement("div"); d.className = "loeffel"; d.innerHTML = LOEFFEL;
+  document.body.append(d); setTimeout(() => d.remove(), 2700); }
+$("#cook").addEventListener("pointerdown", e => { if (!e.target.closest(".cook-top b")) return; clearTimeout(loeffelT); loeffelT = setTimeout(loeffel, 700); });
+["pointerup", "pointerleave", "pointercancel"].forEach(t => $("#cook").addEventListener(t, () => clearTimeout(loeffelT)));
+$("#cook").addEventListener("contextmenu", e => { if (e.target.closest(".cook-top b")) e.preventDefault(); });
 function openCook(r){ cook.r = r; cook.i = 0; $("#cook").hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("cooking"); renderCook(); keepAwake(); $("#cook .next")?.focus(); }
 function closeCook(){ const l = cook.lock; cook.r = null; cook.lock = null; l?.release(); $("#cook").hidden = true; document.body.style.overflow = ""; document.body.classList.remove("cooking"); }
 function renderCook(){
