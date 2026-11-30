@@ -154,11 +154,32 @@ video.cam,img.pic{flex:1;min-height:0;width:100%;object-fit:contain;background:#
 /* Stoppuhr */
 .laps{max-height:30cqh;overflow:auto;font-family:var(--mono);font-size:.85rem;color:var(--muted);text-align:center}
 
+
+
+/* ---------- Menüleiste oben ---------- */
+#menu{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:100000;display:flex;align-items:center;gap:2px;padding:5px;border-radius:14px;background:var(--dock);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.22);transition:opacity .35s ease}
+#menu a{padding:7px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.88rem;white-space:nowrap}
+#menu a:hover{background:var(--soft);color:var(--ink)}
+#menu a.brand{font-family:var(--display);font-weight:800;color:var(--ink);font-size:1rem}
+#menu a.brand i{font-style:normal;color:var(--basil);font-weight:500}
+#menu a[aria-current]{background:var(--ink);color:var(--card)}
+body.focus #menu{opacity:0}
+body.focus #menu:hover, body.focus #menu:focus-within{opacity:1}
+/* ---------- Fokus-Modus: ein Fenster ist gewählt, alles andere tritt zurück ---------- */
+body.focus .w:not(.active), body.focus #dock, body.focus #credit{opacity:0;transition:opacity .35s ease}
+body.focus .w:not(.active):hover, body.focus #dock:hover, body.focus #dock:focus-within{opacity:1}
+body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.35)}
+body.focus .w.active .wh, body.focus .w.active .bar, body.focus .w.active .symgrid, body.focus .w.active .rz{opacity:0;transition:opacity .35s ease}
+body.focus .w.active:hover .wh, body.focus .w.active:hover .bar, body.focus .w.active:hover .symgrid, body.focus .w.active:hover .rz,
+body.focus .w.active:focus-within .bar{opacity:1}
+.w{transition:opacity .35s ease, box-shadow .2s}
+@media (hover: none){ body.focus .w.active .wh, body.focus .w.active .bar, body.focus .w.active .symgrid, body.focus .w.active .rz{opacity:1} }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="board" aria-label="Tafel"></div>
+<nav id="menu" aria-label="Hauptmenü"><a class="brand" href="../">pipo<i>am</i>choche</a><a href="../">Rezepte</a><a href="./" aria-current="page">Schulzimmer</a></nav>
 <div id="credit"></div>
 
 <nav id="dock" aria-label="Werkzeuge"></nav>
@@ -610,8 +631,8 @@ function persist(){ store.set("tafel.state", state); }
 function defaultState(){
   const vw = innerWidth, vh = innerHeight, s = [];
   const add = (type, x, y) => s.push({ id: Math.random().toString(36).slice(2), type, x, y, w: W[type].w, h: W[type].h, d: structuredClone(W[type].init) });
-  add("timer", 24, 24); add("names", Math.min(vw-404, 388), 24); add("light", Math.max(24, vw-244), 24);
-  if (vh > 700) add("symbol", 24, 408);
+  add("timer", 24, 76); add("names", Math.min(vw-404, 388), 76); add("light", Math.max(24, vw-244), 76);
+  if (vh > 760) add("symbol", 24, 460);
   return { bg: "g1", widgets: s };
 }
 if (!state || !Array.isArray(state.widgets)) state = defaultState();
@@ -641,7 +662,7 @@ function mount(w){
   live.set(w.id, { el, api, cleanup: null });
   api.rerender();
 
-  el.addEventListener("pointerdown", () => { el.style.zIndex = ++z; document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); }, true);
+  el.addEventListener("pointerdown", () => { el.style.zIndex = ++z; document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.add("focus"); }, true);
   $("[data-x]", el).onclick = () => remove(w.id);
   $("[data-dup]", el).onclick = () => { const c = structuredClone(w); c.id = Math.random().toString(36).slice(2); c.x += 30; c.y += 30; state.widgets.push(c); mount(c); persist(); };
   drag($(".wh", el), (dx, dy, s) => { w.x = s.x + dx; w.y = s.y + dy; clamp(w); place(w, el); }, () => ({ x:w.x, y:w.y }));
@@ -659,6 +680,7 @@ function drag(handle, move, snap){
 }
 function remove(id){
   const L = live.get(id); if (!L) return;
+  if (L.el.classList.contains("active")) document.body.classList.remove("focus");
   L.cleanup?.(); L.el.remove(); live.delete(id);
   state.widgets = state.widgets.filter(w => w.id !== id); persist();
 }
@@ -667,6 +689,7 @@ function addWidget(type){
   const w = { id: Math.random().toString(36).slice(2), type, w: def.w, h: def.h, d: structuredClone(def.init),
     x: Math.max(0, (board.clientWidth - def.w)/2 + n*24 - 60), y: Math.max(0, (board.clientHeight - def.h)/2 + n*24 - 80) };
   state.widgets.push(w); mount(w); persist();
+  const el = live.get(w.id)?.el; if (el){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.add("focus"); }
 }
 
 /* ---------- Hintergründe ---------- */
@@ -706,7 +729,7 @@ $("#bgClose").onclick = () => $("#bgPop").hidden = true;
 /* ---------- Dock ---------- */
 const DOCK = [["timer","Timer"],["clock","Uhr"],["stopwatch","Stoppuhr"],["names","Name"],["groups","Gruppen"],["noise","Lärm"],["light","Ampel"],["symbol","Arbeitsform"],
   ["text","Notiz"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["cam","Kamera"],["image","Bild"]];
-$("#dock").innerHTML = `<a class="home" href="../">pipo<i>am</i>choche</a><span class="sep"></span>` +
+$("#dock").innerHTML =
   DOCK.map(([k,l]) => `<button class="dk" data-add="${k}" title="${l} hinzufügen">${svg(k === "symbol" ? "symbol" : k)}${l}</button>`).join("") +
   `<span class="sep"></span><button class="dk" data-bgp>${svg("bg")}Hintergrund</button><button class="dk" data-full>${svg("full")}Vollbild</button>
    <button class="dk" data-clear>${svg("clear")}Leeren</button><button class="dk" data-hide>${svg("hide")}Ausblenden</button>`;
@@ -723,7 +746,8 @@ $("#dock").onclick = e => {
   }
 };
 $("#showDock").onclick = () => { $("#dock").classList.remove("hide"); $("#showDock").hidden = true; };
-board.addEventListener("pointerdown", e => { if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); $("#bgPop").hidden = true; } });
+board.addEventListener("pointerdown", e => { if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); $("#bgPop").hidden = true; } });
+addEventListener("keydown", e => { if (e.key === "Escape"){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); } });
 addEventListener("resize", () => state.widgets.forEach(w => { const L = live.get(w.id); if (L){ clamp(w); place(w, L.el); } }));
 
 applyBg();

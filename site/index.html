@@ -186,10 +186,10 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);fo
 
 <header>
   <div class="wrap bar">
-    <a class="brand" href="#rezepte">pipo<span class="am">am</span>choche<span class="dot"></span></a>
+    <a class="brand" href="./">pipo<span class="am">am</span>choche<span class="dot"></span></a>
     <nav aria-label="Bereiche">
-      <a href="#rezepte" id="nav-rezepte">Rezepte</a>
-      <a href="#schulzimmer" id="nav-schulzimmer">Schulzimmer</a>
+      <a href="./" id="nav-rezepte">Rezepte</a>
+      <a href="schulzimmer/" id="nav-schulzimmer">Schulzimmer</a>
     </nav>
   </div>
 </header>
@@ -213,16 +213,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);fo
 </section>
 
 <!-- ===================== SCHULZIMMER ===================== -->
-<section id="view-schulzimmer" class="wrap" hidden>
-  <div class="intro">
-    <span class="eyebrow">Schulzimmer</span>
-    <h1>Die Tafel für die Lektion</h1>
-  </div>
-  <a class="tafel-cta" href="schulzimmer/">
-    <span class="tafel-title">Tafel öffnen</span>
-    <span class="tafel-list">Timer · Uhr · Stoppuhr · Zufallsname · Gruppen · Lärmmesser · Ampel · Arbeitsform · Notiz · Zeichnen · QR-Code · Würfel · Kalender · Umfrage und Exit-Ticket · Kamera · Bild</span>
-  </a>
-</section>
+
 </main>
 
 <footer><div class="wrap foot"><span>pipoamchoche · Rezepte und Schulzimmer-Tafel</span><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">Nutzungsbedingungen</a></span></div></footer>
@@ -236,12 +227,8 @@ const store = {
 
 /* ================= ROUTING ================= */
 function route(){
-  const v = location.hash === "#schulzimmer" ? "schulzimmer" : "rezepte";
-  $("#view-rezepte").hidden = v !== "rezepte";
-  $("#view-schulzimmer").hidden = v !== "schulzimmer";
-  $("#nav-rezepte").toggleAttribute("aria-current", v === "rezepte");
-  $("#nav-schulzimmer").toggleAttribute("aria-current", v === "schulzimmer");
-  if (v === "rezepte") $("#nav-rezepte").setAttribute("aria-current","page"); else $("#nav-schulzimmer").setAttribute("aria-current","page");
+  if (location.hash === "#schulzimmer"){ location.replace("schulzimmer/"); return; }
+  $("#nav-rezepte").setAttribute("aria-current","page");
 }
 addEventListener("hashchange", route); route();
 
