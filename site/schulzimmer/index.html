@@ -242,17 +242,107 @@ body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock,
 .gcard .legal{justify-content:center}
 #logout{border:0;background:none;padding:7px 12px;border-radius:10px;color:var(--muted);font-weight:700;font-size:.88rem;white-space:nowrap}
 #logout:hover{background:var(--soft);color:var(--ink)}
+
+/* ---------- Übersicht (Startansicht vor der Tafel) ---------- */
+body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.home .pop{display:none!important}
+#home{position:fixed;inset:0;z-index:150000;display:grid;grid-template-columns:240px minmax(0,1fr);background:var(--hbg);overflow:hidden}
+:root{--hbg:#f3f5f1}
+@media (prefers-color-scheme: dark){:root{--hbg:#141917}}
+.hside{background:var(--card);border-right:1px solid var(--line);padding:20px 14px calc(20px + env(safe-area-inset-bottom,0px)) max(14px, env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px;overflow:auto}
+.hbrand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;text-decoration:none;color:var(--ink)}
+.hbrand img{width:34px;height:34px}
+.hbrand small{display:block;font-size:.68rem;color:var(--muted);line-height:1}
+.hbrand b{font-family:var(--display);font-size:1.15rem;line-height:1.1}
+.hnav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:0;background:none;text-align:left;font-weight:700;color:var(--muted);text-decoration:none;font-size:.95rem}
+.hnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hnav:hover{background:var(--soft);color:var(--ink)}
+.hnav[aria-current="true"]{background:var(--basil-soft);color:var(--basil)}
+.hside .grow{flex:1}
+.hmain{overflow:auto;padding:28px max(28px, env(safe-area-inset-right,0px)) 60px 28px;min-width:0}
+.hmain section{max-width:1240px;margin:0 auto;display:grid;gap:22px}
+.hello{display:flex;align-items:center;gap:18px;padding:26px 28px;border-radius:22px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+.hello::after{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,var(--basil-soft) 0 60%,transparent 61%);pointer-events:none}
+.hello .hi{width:44px;height:44px;flex:none;color:var(--saffron)}
+.hello .hi svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hello h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.1}
+.hello .who{border:0;background:none;padding:0;font:inherit;color:var(--basil);cursor:text;border-bottom:2px dashed transparent}
+.hello .who:hover{border-bottom-color:var(--line)}
+.hello input.who{width:9ch;border-bottom-color:var(--basil);outline:none}
+.hello .date{margin-top:4px;color:var(--muted);font-size:.95rem;position:relative;z-index:1}
+.hh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hh h2{margin:0;font-family:var(--display);font-size:1.3rem}
+.tpls{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.tpl{scroll-snap-align:start;display:grid;grid-template-rows:auto 1fr;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0;overflow:hidden;text-align:left;min-height:150px}
+.tpl:hover{border-color:var(--basil);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.tpl .thumb{border-radius:0}
+.tpl b{display:block;padding:10px 12px 12px;font-size:.92rem}
+.tpl.new{background:var(--basil);border-color:var(--basil);color:#fff;place-items:center;grid-template-rows:1fr auto;padding:18px 12px}
+.tpl.new svg{width:44px;height:44px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tpl.new b{padding:0;text-align:center}
+.thumb{position:relative;aspect-ratio:16/10;background-size:cover;background-position:center;border-radius:12px;overflow:hidden}
+.thumb i{position:absolute;background:#fff;border-radius:6%;box-shadow:0 1px 3px rgba(0,0,0,.18);display:grid;place-items:center;color:#2f6b4f}
+.thumb i svg{width:46%;height:46%;max-width:22px;max-height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.htools{display:flex;gap:8px;flex-wrap:wrap}
+.hsearch{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
+.hsearch svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.hsearch input{border:0;background:none;padding:8px 0;width:160px;outline:none}
+.hsel{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font-weight:700}
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.bcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;display:grid;gap:8px}
+.bcard:hover{box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.bcard .open{border:0;padding:0;background:none;display:block;width:100%;text-align:left}
+.bcard .row{display:flex;align-items:center;gap:8px;padding:0 4px 4px}
+.bcard .nm{flex:1;min-width:0;font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcard input.nm{border:1px solid var(--basil);border-radius:8px;padding:4px 6px;font-weight:700}
+.bcard .meta{padding:0 4px 4px;font-size:.8rem;color:var(--muted)}
+.bmenu{position:absolute;right:10px;bottom:52px;z-index:2;display:grid;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:4px;min-width:170px}
+.bmenu button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:8px 10px;border-radius:8px;text-align:left;font-weight:700;font-size:.9rem}
+.bmenu button:hover{background:var(--soft)}
+.bmenu button.danger{color:var(--stop)}
+.bmenu svg,.hb svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.empty{padding:28px;border:2px dashed var(--line);border-radius:18px;text-align:center;color:var(--muted)}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.cnew{display:grid;place-items:center;align-content:center;gap:10px;min-height:260px;border:2px dashed var(--line);border-radius:18px;background:var(--soft);color:var(--basil);font-weight:700}
+.cnew svg{width:44px;height:44px;padding:8px;border-radius:50%;background:var(--basil);stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+.cnew:hover{border-color:var(--basil)}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px}
+.ccard input{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-weight:700}
+.ccard textarea{min-height:180px;border:1px solid var(--line);border-radius:9px;padding:8px 9px;resize:vertical;background:var(--card)}
+.ccard .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+.hbgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.hbgs button{aspect-ratio:16/10;border-radius:14px;border:3px solid transparent;background-size:cover;background-position:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.hbgs button[aria-pressed="true"]{border-color:var(--saffron)}
+.hbtn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:9px 14px;background:var(--basil);color:#fff;font-weight:700}
+.hbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+@media (max-width:760px){
+  #home{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .hside{flex-direction:row;align-items:center;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;gap:4px}
+  .hbrand{padding:0 8px 0 0}.hbrand span{display:none}.hside .grow{display:none}
+  .hmain{padding:18px 16px 40px}
+  .hello{padding:18px}
+}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="locked">
 <div id="board" aria-label="Tafel"></div>
-<nav id="menu" aria-label="Hauptmenü"><a class="brand" href="./"><img src="tafel-logo.svg" alt=""><span><small>Schulzimmertafel</small><b>Wetter</b></span></a><a href="../">Rezepte</a><a href="./" aria-current="page">Schulzimmer</a><button id="logout" type="button" hidden>Abmelden</button></nav>
+<nav id="menu" aria-label="Hauptmenü"><a class="brand" href="./"><img src="tafel-logo.svg" alt=""><span><small>Schulzimmertafel</small><b>Wetter</b></span></a><a href="../">Rezepte</a><a href="#uebersicht">Alle Tafeln</a><button id="logout" type="button" hidden>Abmelden</button></nav>
 <div id="credit"></div>
 
 <nav id="dock" aria-label="Werkzeuge"></nav>
 <button id="showDock" hidden>Werkzeuge zeigen</button>
 
+<div id="home" hidden>
+  <aside class="hside">
+    <a class="hbrand" href="#uebersicht"><img src="tafel-logo.svg" alt=""><span><small>Schulzimmertafel</small><b>Wetter</b></span></a>
+    <button class="hnav" data-sec="tafeln"></button>
+    <button class="hnav" data-sec="klassen"></button>
+    <button class="hnav" data-sec="hintergruende"></button>
+    <span class="grow"></span>
+    <a class="hnav" href="../"></a>
+  </aside>
+  <main class="hmain" id="hmain"></main>
+</div>
 <div class="pop" id="keysPop" hidden style="width:min(680px,calc(100vw - 24px))">
   <div style="display:flex;justify-content:space-between;align-items:center"><h3>Tastenkürzel</h3><button class="hb" id="keysClose" aria-label="Schliessen" title="Schliessen">✕</button></div>
   <div class="keys" id="keysList"></div>
@@ -361,7 +451,19 @@ const ICON = {
   full:'<path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" />',
   hide:'<path d="m6 9 6 6 6-6" />',
   clear:'<path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" />',
-  keys:'<path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" />'
+  keys:'<path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" />',
+  sun:'<circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" />',
+  sunrise:'<path d="M12 2v8" /> <path d="m4.93 10.93 1.41 1.41" /> <path d="M2 18h2" /> <path d="M20 18h2" /> <path d="m19.07 10.93-1.41 1.41" /> <path d="M22 22H2" /> <path d="m8 6 4-4 4 4" /> <path d="M16 18a4 4 0 0 0-8 0" />',
+  sunset:'<path d="M12 10V2" /> <path d="m4.93 10.93 1.41 1.41" /> <path d="M2 18h2" /> <path d="M20 18h2" /> <path d="m19.07 10.93-1.41 1.41" /> <path d="M22 22H2" /> <path d="m16 6-4 4-4-4" /> <path d="M16 18a4 4 0 0 0-8 0" />',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />',
+  plus:'<path d="M5 12h14" /> <path d="M12 5v14" />',
+  search:'<circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" />',
+  more:'<circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" />',
+  grid:'<rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" />',
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
+  trash:'<path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" />',
+  pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" />',
+  lists:'<path d="M16 2v2" /> <path d="M17.915 22a6 6 0 0 0-12 0" /> <path d="M8 2v2" /> <circle cx="12" cy="12" r="4" /> <rect x="3" y="4" width="18" height="18" rx="2" />'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
@@ -531,8 +633,7 @@ W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepe
         </div>
         <div class="winner" hidden><span></span></div>
       </div>
-      <div class="bar opt">${classSelect(c)}<button class="b ${d.noRepeat ? "on" : ""}" data-nr>Ohne Wiederholung</button><button class="b" data-edit>Liste bearbeiten</button>
-        <span class="mini" style="align-self:center">${d.noRepeat ? `${pool.length} von ${list.length} übrig` : `${list.length} Namen`}</span></div>`;
+      <div class="bar opt">${classSelect(c)}<button class="b ${d.noRepeat ? "on" : ""}" data-nr>Ohne Wiederholung</button><button class="b" data-edit>Liste bearbeiten</button></div>`;
     handleClassSelect($(".cls", el), d, save, () => api.rerender());
     const rot = $(".rot", el), win = $(".winner", el), wheel = $(".wheel", el);
     let spinning = false;
@@ -592,8 +693,8 @@ W.noise = { title:"Lärmmesser", w:300, h:380, init:{ limit:60, sens:5 },
         <label class="mini">Grenze <input class="lim" type="range" min="10" max="95" value="${d.limit}" style="width:100%"></label>
         <label class="mini">Empfindlichkeit <input class="sen" type="range" min="1" max="10" value="${d.sens}" style="width:100%"></label>
       </div></div>
-      <div class="bar"><button class="b p" data-go>Mikrofon starten</button><span class="mini cnt" style="align-self:center"></span></div>`;
-    const fill = $(".mfill", el), line = $(".mline", el), face = $(".mface", el), go = $("[data-go]", el), cnt = $(".cnt", el);
+      <div class="bar"><button class="b p" data-go>Mikrofon starten</button></div>`;
+    const fill = $(".mfill", el), line = $(".mline", el), face = $(".mface", el), go = $("[data-go]", el);
     let stream, ac, raf, over = 0, lastOver = 0, smooth = 0;
     const setLine = () => line.style.bottom = d.limit + "%"; setLine();
     $(".lim", el).oninput = e => { d.limit = +e.target.value; setLine(); save(); };
@@ -615,7 +716,7 @@ W.noise = { title:"Lärmmesser", w:300, h:380, init:{ limit:60, sens:5 },
           const st = smooth > d.limit ? "stop" : smooth > d.limit*.7 ? "wait" : "go";
           fill.style.background = `var(--${st})`;
           face.textContent = st === "stop" ? "Zu laut!" : st === "wait" ? "Etwas leiser" : "Gut so";
-          if (st === "stop" && Date.now() - lastOver > 2000){ over++; lastOver = Date.now(); cnt.textContent = `${over}× zu laut`; }
+          
           raf = requestAnimationFrame(loop);
         }; loop();
       }catch(err){ face.textContent = "Kein Zugriff aufs Mikrofon"; stream = null; }
@@ -756,7 +857,7 @@ W.poll = { title:"Umfrage", w:420, h:380, init:{ q:"Was machen wir als Nächstes
     }
     const tot = d.n.reduce((a,b) => a+b, 0);
     el.innerHTML = `<div class="q">${esc(d.q)}</div><div class="votes">${d.o.map((o,i) => `<button class="vote" data-i="${i}"><i class="fillbar" style="width:${d.hide || !tot ? 0 : d.n[i]/tot*100}%"></i><span>${esc(o)}</span><span>${d.hide ? "" : d.n[i]}</span></button>`).join("")}</div>
-      <div class="bar"><span class="mini" style="align-self:center">${tot} Stimmen</span><button class="b ${d.hide ? "on" : ""}" data-hide>Ergebnis verdecken</button><button class="b" data-reset>Zurücksetzen</button><button class="b" data-edit>Bearbeiten</button></div>`;
+      <div class="bar"><button class="b ${d.hide ? "on" : ""}" data-hide>Ergebnis verdecken</button><button class="b" data-reset>Zurücksetzen</button><button class="b" data-edit>Bearbeiten</button></div>`;
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.i) d.n[+b.dataset.i]++;
       else if ("hide" in b.dataset) d.hide = !d.hide;
@@ -799,10 +900,20 @@ function shrink(file, max, cb){
 /* =====================================================================
    BOARD: create, drag, resize, persist
    ===================================================================== */
-let state = store.get("tafel.state", null);
+/* Mehrere Tafeln: jede hat Name, Fenster und Hintergrund */
+const uid = () => Math.random().toString(36).slice(2, 10);
+let boards = store.get("tafel.boards", null);
+if (!Array.isArray(boards)){
+  boards = []; const old = store.get("tafel.state", null);
+  if (old && Array.isArray(old.widgets) && old.widgets.length) boards.push({ id: uid(), name: "Meine Tafel", created: Date.now(), used: Date.now(), state: old });
+  store.set("tafel.boards", boards);
+}
+let cur = null;
+let state = { bg: "g1", widgets: [] };
 let z = 10;
 const live = new Map(); // id -> {el, cleanup}
-function persist(){ store.set("tafel.state", state); }
+function saveBoards(){ return store.set("tafel.boards", boards); }
+function persist(){ if (!cur) return true; cur.state = state; cur.used = Date.now(); state.vw = board.clientWidth || innerWidth; state.vh = board.clientHeight || innerHeight; return saveBoards(); }
 
 function defaultState(){
   const vw = innerWidth, vh = innerHeight, s = [];
@@ -811,7 +922,6 @@ function defaultState(){
   if (vh > 760) add("symbol", 24, 460);
   return { bg: "g1", widgets: s };
 }
-if (!state || !Array.isArray(state.widgets)) state = defaultState();
 
 function clamp(w){
   const vw = board.clientWidth, vh = board.clientHeight;
@@ -960,7 +1070,7 @@ Object.entries(KEYS_TOOLS).forEach(([k,t]) => { const b = document.querySelector
 [["bgp","H"],["full","F"],["keys","?"],["hide","L"]].forEach(([d,k]) => document.querySelector(`#dock [data-${d}]`)?.insertAdjacentHTML("beforeend", `<kbd class="cap">${k}</kbd>`));
 /* Beim ersten Besuch die Übersicht einmal zeigen */
 function firstVisit(){
-  if (store.get("tafel.keysSeen", false) || document.body.classList.contains("locked")) return false;
+  if (store.get("tafel.keysSeen", false) || document.body.classList.contains("locked") || document.body.classList.contains("home")) return false;
   $("#keysPop").hidden = false; store.set("tafel.keysSeen", true); return true;
 }
 if (!firstVisit()){ const mo = new MutationObserver(() => { if (firstVisit() || store.get("tafel.keysSeen", false)) mo.disconnect(); }); mo.observe(document.body, { attributes:true, attributeFilter:["class"] }); }
@@ -974,7 +1084,7 @@ addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
   if (t.closest && (t.closest("input, textarea, select, [contenteditable='true']"))){ if (e.key === "Escape") t.blur(); return; }
-  if (document.body.classList.contains("locked")) return;
+  if (document.body.classList.contains("locked") || document.body.classList.contains("home")) return;
   if (!$("#keysPop").hidden && !["Shift","Control","Alt","Meta","CapsLock"].includes(e.key)){ $("#keysPop").hidden = true; e.preventDefault(); return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const active = document.querySelector(".w.active");
@@ -995,10 +1105,178 @@ let started = false;
 window.startBoard = () => {
   if (started) return; started = true;
   document.body.classList.remove("locked");
-  applyBg();
-  state.widgets.forEach(mount);
-  persist();
+  route();
 };
+
+/* =====================================================================
+   ÜBERSICHT: Begrüssung, Vorlagen, gespeicherte Tafeln, Klassenlisten, Hintergründe
+   ===================================================================== */
+function unmountAll(){ live.forEach(L => { L.cleanup?.(); L.el.remove(); }); live.clear(); unfocus(); }
+function openBoard(id){
+  const b = boards.find(x => x.id === id); if (!b){ showHome(); return; }
+  if (cur === b && !document.body.classList.contains("home")) return;
+  unmountAll(); cur = b; state = b.state; z = 10;
+  document.body.classList.remove("home"); $("#home").hidden = true; setBars(true);
+  applyBg(); state.widgets.forEach(mount); persist();
+  if (location.hash !== "#tafel-" + id) history.replaceState(null, "", "#tafel-" + id);
+  firstVisit();
+}
+function showHome(){
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
+  unmountAll(); cur = null; $("#keysPop").hidden = true; $("#bgPop").hidden = true;
+  document.body.classList.add("home"); $("#home").hidden = false; renderHome();
+}
+function route(){
+  if (!started) return;
+  const m = location.hash.match(/^#tafel-([a-z0-9]+)$/);
+  if (m && boards.some(b => b.id === m[1])) openBoard(m[1]); else showHome();
+}
+addEventListener("hashchange", route);
+
+/* ---------- Vorlagen ---------- */
+function layout(items){
+  const vw = innerWidth, vh = innerHeight, top = 76, bot = 104, H = vh - top - bot;
+  return items.map(([type, fx, fy, fw, fh, d]) => ({ id: uid(), type, x: Math.round(16 + fx*(vw-32)), y: Math.round(top + fy*H),
+    w: Math.round(fw*(vw-32)), h: Math.round(fh*H), d: Object.assign(structuredClone(W[type].init), d || {}) }));
+}
+const TEMPLATES = [
+  { key:"tag", name:"Tagesablauf", bg:"p3", items:[
+    ["text", 0, 0, .42, 1, { size:30, bg:"#ffffff", html:"<b>Heute</b><br>8.00 Ankommen<br>8.15 Mathematik<br>9.00 Deutsch<br>9.45 Pause<br>10.15 NMG<br>11.00 Turnen" }],
+    ["clock", .46, 0, .3, .42, { secs:false }], ["calendar", .46, .47, .3, .53], ["light", .8, 0, .2, .7] ] },
+  { key:"exit", name:"Exit-Ticket", bg:"g2", items:[
+    ["poll", .2, 0, .5, 1, { q:"Wie gut hast du es heute verstanden?", o:["Alles klar","Fast alles","Noch unklar"], n:[0,0,0] }],
+    ["timer", .74, 0, .26, .55, { total:180, remain:180 }] ] },
+  { key:"geb", name:"Geburtstag", bg:"s3", items:[
+    ["text", .12, .05, .5, .5, { size:56, bg:"#ffe0e6", html:"<b>Alles Gute zum Geburtstag!</b>" }],
+    ["calendar", .66, .05, .26, .6], ["dice", .12, .6, .5, .4, { n:2 }] ] },
+  { key:"stat", name:"Stationen", bg:"p2", items:[
+    ["groups", 0, 0, .45, 1, { mode:"count", n:4 }], ["timer", .48, 0, .26, .6, { total:600, remain:600 }],
+    ["text", .48, .64, .52, .36, { size:24, bg:"#dceafe", html:"Station 1: Lesen<br>Station 2: Rechnen<br>Station 3: Schreiben<br>Station 4: Spielen" }],
+    ["light", .78, 0, .2, .6] ] },
+  { key:"gruppe", name:"Gruppenarbeit", bg:"g1", items:[
+    ["groups", 0, 0, .44, 1, { mode:"size", n:3 }], ["symbol", .47, 0, .28, .55, { k:"gruppe" }],
+    ["timer", .78, 0, .22, .55, { total:900, remain:900 }], ["noise", .47, .6, .53, .4] ] },
+  { key:"still", name:"Stillarbeit", bg:"u4", items:[
+    ["symbol", .05, .05, .34, .6, { k:"still" }], ["timer", .43, .05, .3, .6, { total:1200, remain:1200 }], ["light", .78, .05, .2, .75, { on:"r" }] ] },
+  { key:"wahl", name:"Wer ist dran?", bg:"u6", items:[
+    ["names", .28, 0, .44, 1] ] }
+];
+function newBoard(tpl){
+  const t = TEMPLATES.find(x => x.key === tpl);
+  const d = new Date(), name = t ? t.name : `Tafel vom ${d.getDate()}.${d.getMonth()+1}.`;
+  const b = { id: uid(), name, created: Date.now(), used: Date.now(),
+    state: { bg: t ? t.bg : store.get("tafel.defaultBg", "g1"), widgets: t ? layout(t.items) : [], vw: innerWidth, vh: innerHeight } };
+  boards.push(b); saveBoards(); location.hash = "tafel-" + b.id;
+}
+
+/* ---------- Vorschaubildchen ---------- */
+function bgCss(v, w){
+  if (PHOTOS[v]) return `center/cover no-repeat url("${photoUrl(v, w)}"), ${PHOTOS[v].base}`;
+  if (v && v.startsWith("img:")){ const src = store.get("tafel.bgimg", ""); if (src) return `center/cover no-repeat url("${src}")`; }
+  return BGS[v] || BGS.g1;
+}
+function thumb(st){
+  const vw = st.vw || 1440, vh = st.vh || 900;
+  const rects = (st.widgets || []).map(w => `<i style="left:${(w.x/vw*100).toFixed(1)}%;top:${(w.y/vh*100).toFixed(1)}%;width:${(w.w/vw*100).toFixed(1)}%;height:${(w.h/vh*100).toFixed(1)}%">${ICON[w.type] ? svg(w.type) : ""}</i>`).join("");
+  return `<div class="thumb" style="background:${bgCss(st.bg, 480)}">${rects}</div>`;
+}
+const tplState = t => ({ bg: t.bg, vw: innerWidth, vh: innerHeight, widgets: layout(t.items) });
+function ago(ts){
+  const d0 = new Date(); d0.setHours(0,0,0,0); const d = new Date(ts); d.setHours(0,0,0,0);
+  const n = Math.round((d0 - d) / 864e5);
+  return n <= 0 ? "heute" : n === 1 ? "gestern" : n < 30 ? `vor ${n} Tagen` : new Date(ts).toLocaleDateString("de-CH");
+}
+
+/* ---------- Seiten der Übersicht ---------- */
+let sec = "tafeln", query = "", sortBy = store.get("tafel.sort", "used"), menuFor = null, renameId = null, delArmed = null;
+const SECS = { tafeln:["grid","Alle Tafeln"], klassen:["lists","Klassenlisten"], hintergruende:["bg","Hintergründe"] };
+document.querySelectorAll(".hnav[data-sec]").forEach(b => { const [ic, l] = SECS[b.dataset.sec]; b.innerHTML = svg(ic) + l; });
+$('.hside a.hnav').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Rezepte`;
+function greet(){
+  const h = new Date().getHours();
+  return h < 5 ? ["Gute Nacht","moon"] : h < 11 ? ["Guten Morgen","sunrise"] : h < 17 ? ["Guten Tag","sun"] : h < 22 ? ["Guten Abend","sunset"] : ["Gute Nacht","moon"];
+}
+function renderHome(){
+  document.querySelectorAll(".hnav[data-sec]").forEach(b => b.setAttribute("aria-current", b.dataset.sec === sec));
+  const m = $("#hmain");
+  if (sec === "tafeln"){
+    const [g, ic] = greet(), who = store.get("tafel.name", "Pipo");
+    let list = boards.filter(b => b.name.toLowerCase().includes(query.toLowerCase()));
+    list.sort(sortBy === "name" ? (a,b) => a.name.localeCompare(b.name, "de") : sortBy === "created" ? (a,b) => b.created - a.created : (a,b) => b.used - a.used);
+    m.innerHTML = `<section>
+      <div class="hello"><span class="hi">${svg(ic)}</span><div style="position:relative;z-index:1"><h1>${g}, <button class="who" id="who" title="Namen ändern">${esc(who)}</button></h1>
+        <div class="date">${new Date().toLocaleDateString("de-CH",{weekday:"long", day:"numeric", month:"long", year:"numeric"})}</div></div></div>
+      <div class="hh"><h2>Neu erstellen</h2></div>
+      <div class="tpls"><button class="tpl new" data-new="">${svg("plus")}<b>Leere Tafel</b></button>
+        ${TEMPLATES.map(t => `<button class="tpl" data-new="${t.key}">${thumb(tplState(t))}<b>${t.name}</b></button>`).join("")}</div>
+      <div class="hh"><h2>Meine Tafeln</h2><div class="htools">
+        <label class="hsearch">${svg("search")}<input id="hq" type="search" placeholder="Suchen" value="${esc(query)}" aria-label="Tafeln suchen"></label>
+        <select class="hsel" id="hsort" aria-label="Sortieren"><option value="used" ${sortBy==="used"?"selected":""}>Zuletzt benutzt</option><option value="created" ${sortBy==="created"?"selected":""}>Neueste zuerst</option><option value="name" ${sortBy==="name"?"selected":""}>Name A–Z</option></select>
+      </div></div>
+      ${list.length ? `<div class="boards">${list.map(b => `<div class="bcard">
+          <button class="open" data-open="${b.id}" aria-label="${esc(b.name)} öffnen">${thumb(b.state)}</button>
+          <div class="row">${renameId === b.id ? `<input class="nm" id="rn" value="${esc(b.name)}" aria-label="Name der Tafel">` : `<span class="nm">${esc(b.name)}</span>`}
+            <button class="hb" data-more="${b.id}" aria-label="Weitere Aktionen">${svg("more")}</button></div>
+          <div class="meta">${b.state.widgets.length} Fenster · benutzt ${ago(b.used)}</div>
+          ${menuFor === b.id ? `<div class="bmenu"><button data-ren="${b.id}">${svg("pencil")}Umbenennen</button><button data-dup="${b.id}">${svg("copy")}Duplizieren</button>
+            <button class="danger" data-del="${b.id}">${svg("trash")}${delArmed === b.id ? "Wirklich löschen?" : "Löschen"}</button></div>` : ""}
+        </div>`).join("")}</div>` : `<div class="empty">${boards.length ? "Keine Tafel gefunden." : "Noch keine Tafel gespeichert."}</div>`}
+    </section>`;
+    const q = $("#hq"); q.oninput = () => { query = q.value; const pos = q.selectionStart; renderHome(); const n = $("#hq"); n.focus(); n.setSelectionRange(pos, pos); };
+    $("#hsort").onchange = e => { sortBy = e.target.value; store.set("tafel.sort", sortBy); renderHome(); };
+    const rn = $("#rn"); if (rn){ rn.focus(); rn.select();
+      const done = () => { if (renameId === null) return; const b = boards.find(x => x.id === renameId); if (b && rn.value.trim()) b.name = rn.value.trim(); renameId = null; saveBoards(); renderHome(); };
+      rn.onkeydown = e => { if (e.key === "Enter") done(); if (e.key === "Escape"){ renameId = null; renderHome(); } }; rn.onblur = done; }
+  } else if (sec === "klassen"){
+    const csort = store.get("tafel.csort", "new");
+    let names = classNames(); names = csort === "name" ? names.sort((x,y) => x.localeCompare(y, "de")) : names.reverse();
+    m.innerHTML = `<section>
+      <div class="hello"><span class="hi" style="color:var(--basil)">${svg("lists")}</span><div style="position:relative;z-index:1"><h1>Klassenlisten</h1></div></div>
+      <div class="hh"><h2>Listen erstellen und bearbeiten</h2>
+        <select class="hsel" id="csort" aria-label="Sortieren"><option value="new" ${csort==="new"?"selected":""}>Neueste zuerst</option><option value="name" ${csort==="name"?"selected":""}>Name A–Z</option></select></div>
+      <div class="clist"><button class="cnew" id="addCls" aria-label="Neue Klassenliste">${svg("plus")}<b>Neue Liste</b></button>
+      ${names.map(n => `<div class="ccard" data-cls="${esc(n)}">
+        <input class="cn" value="${esc(n)}" aria-label="Name der Klasse">
+        <textarea class="ct" aria-label="Namen, einer pro Zeile" placeholder="Namen einfügen, einer pro Zeile">${esc(classes[n].join("\n"))}</textarea>
+        <div class="row"><span>${classes[n].length} Namen</span><button class="b" data-cdel>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div>`).join("")}</div></section>`;
+    $("#csort").onchange = e => { store.set("tafel.csort", e.target.value); renderHome(); };
+    m.querySelectorAll(".ccard").forEach(c => {
+      const old = c.dataset.cls;
+      const save = () => { const nn = $(".cn", c).value.trim() || old, names = $(".ct", c).value.split("\n").map(x => x.trim()).filter(Boolean);
+        if (nn !== old){ if (classes[nn]) return; delete classes[old]; c.dataset.cls = nn; }
+        classes[c.dataset.cls] = names; saveClasses(); $(".row span", c).textContent = `${names.length} Namen`; };
+      $(".cn", c).onchange = save; $(".ct", c).oninput = save;
+      $("[data-cdel]", c).onclick = () => { const n = c.dataset.cls;
+        if (delArmed === "c:" + n){ if (classNames().length > 1){ delete classes[n]; saveClasses(); } delArmed = null; }
+        else { delArmed = "c:" + n; setTimeout(() => { if (delArmed === "c:" + n){ delArmed = null; if (sec === "klassen") renderHome(); } }, 3000); }
+        renderHome(); };
+    });
+    $("#addCls").onclick = () => { let i = classNames().length + 1, n = "Klasse " + i; while (classes[n]) n = "Klasse " + (++i); classes[n] = []; saveClasses(); renderHome(); m.querySelector(`.ccard[data-cls="${n}"] .ct`)?.focus(); };
+  } else {
+    const def = store.get("tafel.defaultBg", "g1");
+    m.innerHTML = `<section><div class="hello"><span class="hi" style="color:var(--basil)">${svg("bg")}</span><div style="position:relative;z-index:1"><h1>Hintergründe</h1></div></div>
+      <div class="hh"><h2>Hintergrund für neue Tafeln</h2></div>
+      <div class="hbgs">${Object.keys(PHOTOS).concat(Object.keys(BGS)).map(k => `<button data-dbg="${k}" style="background:${bgCss(k, 400)}" aria-pressed="${def === k}" aria-label="${PHOTOS[k] ? PHOTOS[k].alt : "Hintergrund " + k}"></button>`).join("")}</div>
+      <p class="mini" style="margin:0">Fotos von <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p></section>`;
+  }
+}
+$("#home").addEventListener("click", e => {
+  const t = e.target;
+  const nav = t.closest(".hnav[data-sec]"); if (nav){ sec = nav.dataset.sec; menuFor = null; renderHome(); return; }
+  if (t.closest("#who")){ const b = t.closest("#who"); const i = document.createElement("input"); i.className = "who"; i.value = b.textContent; b.replaceWith(i); i.focus(); i.select();
+    const done = () => { store.set("tafel.name", i.value.trim() || "Pipo"); renderHome(); }; i.onblur = done; i.onkeydown = e => { if (e.key === "Enter") i.blur(); }; return; }
+  const n = t.closest("[data-new]"); if (n){ newBoard(n.dataset.new); return; }
+  const o = t.closest("[data-open]"); if (o){ location.hash = "tafel-" + o.dataset.open; return; }
+  const mo = t.closest("[data-more]"); if (mo){ menuFor = menuFor === mo.dataset.more ? null : mo.dataset.more; delArmed = null; renderHome(); return; }
+  const r = t.closest("[data-ren]"); if (r){ renameId = r.dataset.ren; menuFor = null; renderHome(); return; }
+  const du = t.closest("#hmain [data-dup]"); if (du){ const b = boards.find(x => x.id === du.dataset.dup); if (b){ const c = structuredClone(b); c.id = uid(); c.name = b.name + " (Kopie)"; c.created = c.used = Date.now(); boards.push(c); saveBoards(); } menuFor = null; renderHome(); return; }
+  const de = t.closest("#hmain [data-del]"); if (de){ const id = de.dataset.del;
+    if (delArmed === id){ boards = boards.filter(x => x.id !== id); saveBoards(); delArmed = null; menuFor = null; }
+    else { delArmed = id; setTimeout(() => { if (delArmed === id){ delArmed = null; if (!$("#home").hidden) renderHome(); } }, 3000); }
+    renderHome(); return; }
+  const db = t.closest("[data-dbg]"); if (db){ store.set("tafel.defaultBg", db.dataset.dbg); renderHome(); return; }
+  if (menuFor && !t.closest(".bmenu")){ menuFor = null; renderHome(); }
+});
 </script>
 <script type="module" src="anmeldung.js?v=3"></script>
 </body>
