@@ -94,12 +94,40 @@ nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--apple)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px;padding-bottom:80px}
-.card{display:flex;flex-direction:column;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);transition:transform .25s ease, box-shadow .25s ease}
+.card{position:relative;display:flex;flex-direction:column;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);transition:transform .25s ease, box-shadow .25s ease}
 .card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(60,45,25,.06), 0 16px 36px rgba(60,45,25,.10)}
 .art{aspect-ratio:3/2;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb, var(--tint) 16%, var(--surface));color:var(--tint);position:relative}
 .art .ic{width:30%;height:auto;stroke-width:1.1}
 .art::after{content:"";position:absolute;inset:12px;border:1px solid color-mix(in srgb, var(--tint) 22%, transparent);border-radius:12px}
 .card-body{padding:18px 20px 22px;display:grid;gap:6px}
+.card h2 a{text-decoration:none}
+.card h2 a::after{content:"";position:absolute;inset:0;z-index:1}
+.heart{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);transition:color .2s, transform .2s}
+.heart:hover{color:var(--apple);transform:scale(1.06)}
+.heart[aria-pressed="true"]{color:var(--apple)}
+.heart[aria-pressed="true"] .ic{fill:currentColor}
+.card .heart{position:absolute;top:22px;right:22px;z-index:2;border-color:transparent;box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:.9rem;font-weight:500;text-decoration:none}
+.btn:hover{color:var(--ink);border-color:var(--muted)}
+.btn.on{background:var(--basil);border-color:var(--basil);color:#fff}
+.actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cart-ic{display:none}
+nav a{display:inline-flex;align-items:center}
+nav .count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--basil);color:#fff;font-size:.72rem;font-weight:600;vertical-align:1px}
+/* Einkaufsliste */
+.shop{padding-block:28px 80px}
+.shop .rhead{margin-bottom:28px}
+.shop-cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(28px,5vw,64px);align-items:start}
+.shop .ingredients{position:static}
+.ing .from{display:block;font-size:.78rem;color:var(--muted)}
+.srcs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.srcs li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.srcs a{font-family:var(--serif);font-size:1.1rem;text-decoration:none}
+.srcs small{display:block;color:var(--muted);font-size:.84rem}
+.srcs button{width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--muted)}
+.srcs button:hover{background:var(--soft);color:var(--apple)}
+.empty-shop{padding:40px 0;color:var(--muted);max-width:46ch}
+.empty-shop a{color:var(--basil)}
 .card .cat{font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .card h2{font-size:1.45rem;letter-spacing:-.01em}
 .card .meta{display:flex;gap:16px;color:var(--muted);font-size:.88rem;margin-top:4px}
@@ -115,7 +143,7 @@ nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--apple)}
 .facts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .fact{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--soft);font-size:.92rem}
 .fact b{font-weight:600}
-.print{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:.9rem;font-weight:500}
+.print{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:.9rem;font-weight:500}
 .print:hover{color:var(--ink);border-color:var(--muted)}
 
 .cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:start}
@@ -164,7 +192,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 @media (max-width:520px){
   body{font-size:16px}
   .bar{gap:10px}
-  nav{gap:14px}
+  nav{gap:10px}
   nav a{font-size:.88rem}
   .brand{gap:8px}
   .brand b{font-size:1.08rem}
@@ -172,9 +200,15 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   .art{aspect-ratio:16/9}
   .ingredients{padding:20px}
   .ing button{grid-template-columns:20px 70px 1fr;gap:10px}
-  .print{margin-left:0}
+  .actions{margin-left:0}
+  .cart-ic{display:block;width:20px;height:20px}
+  #nav-shop .lbl{display:none}
+  nav .count{margin-left:3px}
+  .shop-cols{grid-template-columns:1fr}
   .search{max-width:none}
 }
+@media (max-width:420px){header .brand b{font-size:.98rem}header .brand{gap:6px}header .brand img{width:26px;height:26px}nav{gap:9px}}
+@media (max-width:385px){header .brand b{display:none}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* Druck / PDF: Seitenrand 0, damit der Browser kein Datum, keinen Titel und keine Adresse an den Rand schreibt.
    Den Rand macht stattdessen die Tabelle .pframe (Kopf- und Fussabstand wiederholt sich auf jeder Seite),
@@ -184,11 +218,12 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 @page{size:A4;margin:0}
 @media print{
   :root{--bg:#fff;--surface:#fff;--ink:#24211d;--muted:#6e675d;--line:#e2dccf;--soft:#f3eee6;--apple:#b8432f;--basil:#2f6b4f;color-scheme:light}
-  header,footer,.back,.print,.hint,.box,.scaler button,#view-list{display:none!important}
+  header,footer,.back,.actions,.hint,.box,.scaler button,#view-list,.no-print{display:none!important}
   body{background:#fff;color:#24211d;font-size:10.5pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body::before{display:none}
   .wrap{max-width:none;padding:0 18mm}
-  .recipe{padding:0 18mm}
+  .recipe,.shop{padding:0 18mm}
+  .shop-cols{grid-template-columns:1fr}
   .pframe{display:table;width:100%;border-collapse:collapse}
   .pframe thead{display:table-header-group}.pframe tfoot{display:table-footer-group}.pframe tbody{display:table-row-group}
   .pframe tr{display:table-row}.pframe td{display:table-cell;padding:0}
@@ -223,7 +258,8 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   <div class="wrap bar">
     <a class="brand" href="./"><img src="logo.svg" alt=""><b>Pipo <i>am</i> Choche</b></a>
     <nav aria-label="Bereiche">
-      <a href="./" aria-current="page">Rezepte</a>
+      <a href="#" id="nav-rezepte" aria-current="page">Rezepte</a>
+      <a href="#einkaufsliste" id="nav-shop" aria-label="Einkaufsliste"><svg class="ic cart-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="lbl">Einkaufsliste</span><span class="count" id="shop-count" hidden></span></a>
       <a href="schulzimmer/">Schulzimmer</a>
     </nav>
   </div>
@@ -258,6 +294,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 </section>
 
 <article id="view-recipe" class="wrap recipe" hidden aria-live="polite"></article>
+<section id="view-shop" class="wrap shop" hidden aria-live="polite"></section>
 <div class="print-foot" aria-hidden="true"><img src="logo.svg" alt=""><span><b>Pipo <i>am</i> Choche</b><small>pipoamchoche.ch</small></span></div>
 </main>
 
@@ -283,7 +320,11 @@ const ICON = {
   list:'<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
   printer:'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
   back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
-  check:'<path d="M20 6 9 17l-5-5"/>'
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
@@ -321,7 +362,24 @@ function renderTiles(){
   $("#tiles").innerHTML = TILE_CATS.map(t => { const c = cat(t), n = RECIPES.filter(r => r.tags.includes(t)).length;
     return `<button class="tile" type="button" data-tile="${esc(t)}" aria-pressed="${state.tag === t}" style="--tint:${c.tint}">${ic(c.icon)}<b>${esc(t)}</b><small>${anzahl(n)}</small></button>`; }).join("");
 }
-const state = { tag:null, q:"", factor:{}, done:{} };
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+/* Im Browser gespeichert: Mengen, Favoriten, Einkaufsliste */
+const state = { tag:null, q:"", fav:false, done:{},
+  factor: store.get("rezepte.mengen", {}),
+  favs: store.get("rezepte.favoriten", []),
+  shop: store.get("rezepte.einkauf", []),          /* [{id, n}] n = Menge (Personen/Blech) */
+  shopDone: store.get("rezepte.einkauf.erledigt", []) };
+const save = () => { store.set("rezepte.mengen", state.factor); store.set("rezepte.favoriten", state.favs);
+  store.set("rezepte.einkauf", state.shop); store.set("rezepte.einkauf.erledigt", state.shopDone); renderShopCount(); };
+const isFav = id => state.favs.includes(id);
+const onShop = id => state.shop.find(x => x.id === id);
+const unitOf = (r, n) => r.unit || (n === 1 ? "Person" : "Personen");
+const heart = r => `<button class="heart" type="button" data-fav="${r.id}" aria-pressed="${isFav(r.id)}" aria-label="${isFav(r.id) ? "Aus den Favoriten entfernen" : "Zu den Favoriten"}" title="${isFav(r.id) ? "Aus den Favoriten entfernen" : "Zu den Favoriten"}">${ic("heart")}</button>`;
+function toggleFav(id){ state.favs = isFav(id) ? state.favs.filter(x => x !== id) : [...state.favs, id]; save(); }
+function renderShopCount(){ const c = $("#shop-count"); c.textContent = state.shop.length; c.hidden = !state.shop.length; }
 
 function fmt(n){
   if (n >= 10) return String(Math.round(n));
@@ -334,36 +392,37 @@ function fmt(n){
 /* ---------- Übersicht ---------- */
 function renderTags(){
   $("#tags").innerHTML = ["Alle", ...TAGS, ...(state.tag && !TAGS.includes(state.tag) ? [state.tag] : [])].map(t => {
-    const on = (t === "Alle" && !state.tag) || t === state.tag;
+    const on = (t === "Alle" && !state.tag && !state.fav) || t === state.tag;
     return `<button class="chip" aria-pressed="${on}" data-tag="${esc(t)}">${t === "Alle" ? "" : ic(cat(t).icon)}${esc(t)}</button>`;
-  }).join("");
+  }).join("") + `<button class="chip" aria-pressed="${state.fav}" data-favfilter>${ic("heart")}Favoriten${state.favs.length ? " · " + state.favs.length : ""}</button>`;
 }
-function setTag(t){ state.tag = t; renderTags(); renderTiles(); renderGrid(); }
+function setTag(t){ state.tag = t; state.fav = false; renderTags(); renderTiles(); renderGrid(); }
 function filtered(){
   const q = state.q.trim().toLowerCase();
-  return RECIPES.filter(r => (!state.tag || r.tags.includes(state.tag)) &&
+  return RECIPES.filter(r => (!state.tag || r.tags.includes(state.tag)) && (!state.fav || isFav(r.id)) &&
     (!q || r.name.toLowerCase().includes(q) || r.ing.some(i => i[2].toLowerCase().includes(q))));
 }
 function renderGrid(){
   const list = filtered();
   $("#grid").innerHTML = list.length ? list.map(r => {
     const c = cat(r.tags[0]);
-    return `<a class="card" href="#rezept/${r.id}">
-      <div class="art" style="--tint:${c.tint}">${ic(c.icon)}</div>
+    return `<div class="card">
+      <div class="art" style="--tint:${c.tint}">${art(r, c)}</div>${heart(r)}
       <div class="card-body">
         <span class="cat">${esc(r.tags.join(" · "))}</span>
-        <h2>${esc(r.name)}</h2>
+        <h2><a href="#rezept/${r.id}">${esc(r.name)}</a></h2>
         <div class="meta"><span>${ic("clock")}${esc(r.time)}</span><span>${ic("list")}${r.ing.length} Zutaten</span></div>
-      </div></a>`;
-  }).join("") : `<p class="empty">${state.tag && !state.q ? "In dieser Kategorie gibt es noch keine Rezepte. Bald kommt etwas dazu!" : "Nichts gefunden. Vielleicht ein anderer Suchbegriff?"}</p>`;
+      </div></div>`;
+  }).join("") : `<p class="empty">${state.fav && !state.q ? "Noch keine Favoriten. Mit dem Herz merkst du dir ein Rezept." : state.tag && !state.q ? "In dieser Kategorie gibt es noch keine Rezepte. Bald kommt etwas dazu!" : "Nichts gefunden. Vielleicht ein anderer Suchbegriff?"}</p>`;
 }
 
 /* ---------- Einzelnes Rezept ---------- */
 function renderRecipe(r){
   const serves = state.factor[r.id] ?? r.serves;
   const k = serves / r.serves;
-  const unit = r.unit || (serves === 1 ? "Person" : "Personen");
+  const unit = unitOf(r, serves);
   const done = state.done[r.id] ||= { i:[], s:[] };
+  const inShop = onShop(r.id);
   $("#view-recipe").innerHTML = `<table class="pframe" role="presentation"><thead><tr><td><div class="pspace top"></div></td></tr></thead><tbody><tr><td>
     <a class="back" href="#">${ic("back")}Alle Rezepte</a>
     <div class="rhead">
@@ -372,7 +431,9 @@ function renderRecipe(r){
       <div class="facts">
         <span class="fact">${ic("clock")}<b>${esc(r.time)}</b></span>
         <span class="fact">${ic("list")}<b>${r.ing.length}</b> Zutaten</span>
-        <button class="print" type="button" data-print>${ic("printer")}Drucken</button>
+        <span class="actions">${heart(r)}
+          <button class="btn${inShop ? " on" : ""}" type="button" data-shop aria-pressed="${!!inShop}">${ic(inShop ? "check" : "cart")}${inShop ? "Auf der Einkaufsliste" : "Auf die Einkaufsliste"}</button>
+          <button class="btn print" type="button" data-print>${ic("printer")}Drucken</button></span>
       </div>
     </div>
     <div class="cols">
@@ -381,7 +442,6 @@ function renderRecipe(r){
           <span class="scaler"><button data-s="-1" aria-label="Weniger">−</button><span>${serves} ${esc(unit)}</span><button data-s="1" aria-label="Mehr">+</button></span>
         </div>
         <ul class="ing">${r.ing.map(([q,u,n], i) => `<li><button type="button" data-i="${i}" aria-pressed="${done.i.includes(i)}"><span class="box">${ic("check")}</span><span class="q">${q == null ? "" : fmt(q*k) + (u ? " " + esc(u) : "")}</span><span class="n">${esc(n)}</span></button></li>`).join("")}</ul>
-        <p class="hint">Tipp: Zutaten und Schritte antippen, um sie abzuhaken.</p>
       </section>
       <section aria-label="Zubereitung">
         <h2 class="steps-title">Zubereitung</h2>
@@ -391,19 +451,89 @@ function renderRecipe(r){
     </td></tr></tbody><tfoot><tr><td><div class="pspace bottom"></div></td></tr></tfoot></table>`;
 }
 
+/* ---------- Einkaufsliste ---------- */
+/* Gleiche Zutaten (gleicher Name ohne «· Teil …», gleiche Einheit) werden zusammengezählt. */
+function shopItems(){
+  const map = new Map();
+  for (const { id, n } of state.shop){
+    const r = RECIPES.find(x => x.id === id); if (!r) continue;
+    const k = n / r.serves;
+    for (const [q, u, name] of r.ing){
+      const clean = name.replace(/\s*·\s*Teil\s*\d+\s*$/i, "").trim();
+      const key = clean.toLowerCase() + "|" + (q == null ? "-" : u);
+      const it = map.get(key) || { key, name: clean, u, q: q == null ? null : 0, from: new Set() };
+      if (q != null) it.q += q * k;
+      it.from.add(r.name); map.set(key, it);
+    }
+  }
+  return [...map.values()];
+}
+function renderShop(){
+  const items = shopItems();
+  const v = $("#view-shop");
+  if (!state.shop.length){
+    v.innerHTML = `<a class="back" href="#">${ic("back")}Alle Rezepte</a>
+      <div class="rhead"><span class="eyebrow">Einkaufen</span><h1>Einkaufsliste</h1></div>
+      <p class="empty-shop">Die Einkaufsliste ist leer. Öffne ein Rezept und wähle «Auf die Einkaufsliste». Die Zutaten mehrerer Rezepte werden hier zusammengezählt.</p>`;
+    return;
+  }
+  const open = items.filter(i => !state.shopDone.includes(i.key)).length;
+  v.innerHTML = `<table class="pframe" role="presentation"><thead><tr><td><div class="pspace top"></div></td></tr></thead><tbody><tr><td>
+    <a class="back" href="#">${ic("back")}Alle Rezepte</a>
+    <div class="rhead"><span class="eyebrow">Einkaufen</span><h1>Einkaufsliste</h1>
+      <div class="facts"><span class="fact">${ic("list")}<b>${open}</b> von ${items.length} offen</span>
+        <span class="actions"><button class="btn" type="button" data-clear>${ic("trash")}Liste leeren</button>
+        <button class="btn" type="button" data-print>${ic("printer")}Drucken</button></span></div></div>
+    <div class="shop-cols">
+      <section class="ingredients" aria-label="Zutaten"><ul class="ing">${items.map(it => `<li><button type="button" data-item="${esc(it.key)}" aria-pressed="${state.shopDone.includes(it.key)}"><span class="box">${ic("check")}</span><span class="q">${it.q == null ? "" : fmt(it.q) + (it.u ? " " + esc(it.u) : "")}</span><span class="n">${esc(it.name)}${state.shop.length > 1 ? `<span class="from">${esc([...it.from].join(", "))}</span>` : ""}</span></button></li>`).join("")}</ul></section>
+      <section aria-label="Rezepte auf der Liste"><h2 class="steps-title">Für diese Rezepte</h2>
+        <ul class="srcs">${state.shop.map(({ id, n }) => { const r = RECIPES.find(x => x.id === id); if (!r) return "";
+          return `<li><span><a href="#rezept/${r.id}">${esc(r.name)}</a><small>${n} ${esc(unitOf(r, n))}</small></span><button type="button" class="no-print" data-remove="${r.id}" aria-label="${esc(r.name)} entfernen" title="Entfernen">${ic("x")}</button></li>`; }).join("")}</ul></section>
+    </div>
+    </td></tr></tbody><tfoot><tr><td><div class="pspace bottom"></div></td></tr></tfoot></table>`;
+}
+$("#view-shop").addEventListener("click", e => {
+  const t = e.target.closest("[data-item],[data-remove],[data-clear],[data-print]"); if (!t) return;
+  if (t.dataset.print !== undefined){ print(); return; }
+  if (t.dataset.clear !== undefined){ if (!confirmClear(t)) return; state.shop = []; state.shopDone = []; }
+  if (t.dataset.remove){ state.shop = state.shop.filter(x => x.id !== t.dataset.remove); }
+  if (t.dataset.item){ const k = t.dataset.item;
+    state.shopDone = state.shopDone.includes(k) ? state.shopDone.filter(x => x !== k) : [...state.shopDone, k]; }
+  const valid = new Set(shopItems().map(i => i.key)); state.shopDone = state.shopDone.filter(k => valid.has(k));
+  save(); renderShop();
+  if (t.dataset.item) $("#view-shop").querySelector(`[data-item="${CSS.escape(t.dataset.item)}"]`)?.focus({preventScroll:true});
+});
+/* «Liste leeren» braucht einen zweiten Klick, damit nichts aus Versehen verschwindet. */
+function confirmClear(btn){
+  if (btn.dataset.sure) return true;
+  btn.dataset.sure = "1"; btn.innerHTML = ic("trash") + "Wirklich leeren?";
+  setTimeout(() => { if (btn.isConnected){ delete btn.dataset.sure; btn.innerHTML = ic("trash") + "Liste leeren"; } }, 4000);
+  return false;
+}
+
 /* ---------- Navigation ---------- */
 function route(){
   if (location.hash === "#schulzimmer"){ location.replace("schulzimmer/"); return; }
   const m = location.hash.match(/^#rezept\/(.+)$/);
   const r = m && RECIPES.find(x => x.id === decodeURIComponent(m[1]));
-  $("#view-list").hidden = !!r;
+  const shop = location.hash === "#einkaufsliste";
+  $("#view-list").hidden = !!r || shop;
   $("#view-recipe").hidden = !r;
+  $("#view-shop").hidden = !shop;
+  $("#nav-rezepte").setAttribute("aria-current", shop ? "false" : "page");
+  $("#nav-shop").setAttribute("aria-current", shop ? "page" : "false");
   if (r){ renderRecipe(r); document.title = r.name + " · Pipo am Choche"; scrollTo(0, 0); }
-  else { document.title = "Pipo am Choche"; }
+  else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am Choche"; scrollTo(0, 0); }
+  else { renderTags(); renderGrid(); document.title = "Pipo am Choche"; }
 }
 
-$("#tags").addEventListener("click", e => { const b = e.target.closest("[data-tag]"); if(!b) return;
+$("#tags").addEventListener("click", e => {
+  if (e.target.closest("[data-favfilter]")){ state.fav = !state.fav; state.tag = null; renderTags(); renderTiles(); renderGrid(); return; }
+  const b = e.target.closest("[data-tag]"); if(!b) return;
   setTag(b.dataset.tag === "Alle" ? null : b.dataset.tag); });
+$("#grid").addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if(!b) return;
+  toggleFav(b.dataset.fav); renderGrid(); renderTags();
+  $("#grid").querySelector(`[data-fav="${b.dataset.fav}"]`)?.focus({preventScroll:true}); });
 $("#tiles").addEventListener("click", e => { const b = e.target.closest("[data-tile]"); if(!b) return;
   setTag(state.tag === b.dataset.tile ? null : b.dataset.tile);
   $("#alle").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); });
@@ -415,21 +545,26 @@ $("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid();
 $("#view-recipe").addEventListener("click", e => {
   const m = location.hash.match(/^#rezept\/(.+)$/); if (!m) return;
   const r = RECIPES.find(x => x.id === decodeURIComponent(m[1])); if (!r) return;
-  const t = e.target.closest("[data-s],[data-i],[data-st],[data-print]"); if (!t) return;
+  const t = e.target.closest("[data-s],[data-i],[data-st],[data-print],[data-fav],[data-shop]"); if (!t) return;
   if (t.dataset.print !== undefined){ print(); return; }
+  if (t.dataset.fav){ toggleFav(r.id); }
+  if (t.dataset.shop !== undefined){ const n = state.factor[r.id] ?? r.serves;
+    state.shop = onShop(r.id) ? state.shop.filter(x => x.id !== r.id) : [...state.shop, { id:r.id, n }]; save(); }
   if (t.dataset.s){ const cur = state.factor[r.id] ?? r.serves;
-    state.factor[r.id] = Math.max(1, Math.min(40, cur + Number(t.dataset.s))); }
+    state.factor[r.id] = Math.max(1, Math.min(40, cur + Number(t.dataset.s)));
+    const it = onShop(r.id); if (it) it.n = state.factor[r.id];
+    save(); }
   const d = state.done[r.id];
   const tog = (arr, v) => arr.includes(v) ? arr.splice(arr.indexOf(v), 1) : arr.push(v);
   if (t.dataset.i) tog(d.i, Number(t.dataset.i));
   if (t.dataset.st) tog(d.s, Number(t.dataset.st));
-  const key = ["s","i","st"].find(a => t.dataset[a] !== undefined);
-  const sel = `[data-${key}="${t.dataset[key]}"]`;
+  const key = ["s","i","st","fav","shop"].find(a => t.dataset[a] !== undefined);
+  const sel = t.dataset[key] ? `[data-${key}="${t.dataset[key]}"]` : `[data-${key}]`;
   renderRecipe(r);
   $("#view-recipe").querySelector(sel)?.focus({preventScroll:true});
 });
 addEventListener("hashchange", route);
-renderRecent(); renderTiles(); renderTags(); renderGrid(); route();
+renderShopCount(); renderRecent(); renderTiles(); renderTags(); renderGrid(); route();
 </script>
 </body>
 </html>
