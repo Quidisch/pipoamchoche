@@ -172,6 +172,15 @@ video.cam,img.pic{flex:1;min-height:0;width:100%;object-fit:contain;background:#
 #menu a[aria-current]{background:var(--ink);color:var(--card)}
 body.focus #menu{opacity:0}
 body.focus #menu:hover, body.focus #menu:focus-within{opacity:1}
+.dk{position:relative}
+.dk .cap{position:absolute;top:3px;right:6px;min-width:15px;padding:0 3px;border-radius:4px;border:1px solid var(--line);border-bottom-width:2px;background:var(--card);font-family:var(--mono);font-size:.58rem;line-height:1.35;font-weight:700;color:var(--muted)}
+.dk:hover .cap{color:var(--basil);border-color:var(--basil)}
+@media (hover: none){ .dk .cap{display:none} }
+@media (max-width:560px){ .keys{grid-template-columns:auto minmax(0,1fr)} }
+.keys{display:grid;grid-template-columns:repeat(2,auto minmax(0,1fr));gap:6px 12px;align-items:center;max-height:60vh;overflow:auto;font-size:.9rem}
+.keys kbd{justify-self:start;min-width:28px;text-align:center;padding:3px 8px;border-radius:7px;border:1px solid var(--line);border-bottom-width:3px;background:var(--soft);font-family:var(--mono);font-size:.8rem;font-weight:700}
+.keys .kh{grid-column:1/-1;margin-top:8px;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#menu.hide{opacity:0;pointer-events:none}
 /* ---------- Fokus-Modus: ein Fenster ist gewählt, alles andere tritt zurück ---------- */
 body.focus .w:not(.active), body.focus #dock, body.focus #credit{opacity:0;transition:opacity .35s ease}
 body.focus .w:not(.active):hover, body.focus #dock:hover, body.focus #dock:focus-within{opacity:1}
@@ -225,6 +234,11 @@ body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock,
 <nav id="dock" aria-label="Werkzeuge"></nav>
 <button id="showDock" hidden>Werkzeuge zeigen</button>
 
+<div class="pop" id="keysPop" hidden style="width:min(680px,calc(100vw - 24px))">
+  <h3>Tastenkürzel</h3>
+  <div class="keys" id="keysList"></div>
+  <div><button class="b" id="keysClose">Fertig</button></div>
+</div>
 <div class="pop" id="bgPop" hidden>
   <p class="mini" style="margin:0">Fotos von <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>, frei nutzbar unter der Unsplash-Lizenz.</p>
   <h3>Fotos</h3>
@@ -328,7 +342,8 @@ const ICON = {
   bg:'<circle cx="8" cy="9" r="2" /> <path d="m9 17 6.1-6.1a2 2 0 0 1 2.81.01L22 15V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2" /> <path d="M8 21h8" /> <path d="M12 17v4" />',
   full:'<path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" />',
   hide:'<path d="m6 9 6 6 6-6" />',
-  clear:'<path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" />'
+  clear:'<path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" />',
+  keys:'<path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" />'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
@@ -831,22 +846,61 @@ const DOCK = [["timer","Timer"],["clock","Uhr"],["stopwatch","Stoppuhr"],["names
 $("#dock").innerHTML =
   DOCK.map(([k,l]) => `<button class="dk" data-add="${k}" title="${l} hinzufügen">${svg(k === "symbol" ? "symbol" : k)}${l}</button>`).join("") +
   `<span class="sep"></span><button class="dk" data-bgp>${svg("bg")}Hintergrund</button><button class="dk" data-full>${svg("full")}Vollbild</button>
-   <button class="dk" data-clear>${svg("clear")}Leeren</button><button class="dk" data-hide>${svg("hide")}Ausblenden</button>`;
+   <button class="dk" data-clear>${svg("clear")}Leeren</button><button class="dk" data-keys title="Tastenkürzel (?)">${svg("keys")}Tasten</button><button class="dk" data-hide title="Ausblenden (L)">${svg("hide")}Ausblenden</button>`;
 let clearArmed = 0;
 $("#dock").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.add) addWidget(b.dataset.add);
   else if ("bgp" in b.dataset){ renderBgs(); $("#bgPop").hidden = !$("#bgPop").hidden; }
   else if ("full" in b.dataset){ if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); else document.documentElement.requestFullscreen?.().catch(()=>{}); }
-  else if ("hide" in b.dataset){ $("#dock").classList.add("hide"); $("#showDock").hidden = false; }
+  else if ("hide" in b.dataset) setBars(false);
+  else if ("keys" in b.dataset){ $("#keysPop").hidden = !$("#keysPop").hidden; $("#bgPop").hidden = true; }
   else if ("clear" in b.dataset){
     if (Date.now() - clearArmed < 3000){ [...live.keys()].forEach(remove); b.lastChild.textContent = "Leeren"; clearArmed = 0; }
     else { clearArmed = Date.now(); b.lastChild.textContent = "Sicher?"; setTimeout(() => { b.lastChild.textContent = "Leeren"; }, 3000); }
   }
 };
-$("#showDock").onclick = () => { $("#dock").classList.remove("hide"); $("#showDock").hidden = true; };
+$("#showDock").onclick = () => setBars(true);
 board.addEventListener("pointerdown", e => { if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); $("#bgPop").hidden = true; } });
-addEventListener("keydown", e => { if (e.key === "Escape"){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); } });
+/* ---------- Tastenkürzel ---------- */
+const KEYS_TOOLS = { t:"timer", u:"clock", s:"stopwatch", n:"names", g:"groups", m:"noise", a:"light", r:"symbol", o:"text", z:"draw", q:"qr", w:"dice", k:"calendar", p:"poll", c:"cam", b:"image" };
+const KEY_HELP = [
+  ["L","Werkzeugleiste und Menü aus- oder einblenden"],["F","Vollbild ein oder aus"],["H","Hintergrund wählen"],
+  ["Leertaste","Gewähltes Fenster bedienen: Timer starten, Name ziehen, würfeln …"],["Entf","Gewähltes Fenster schliessen"],
+  ["Esc","Auswahl aufheben, Fenster wie diese schliessen"],["?","Diese Übersicht"]
+];
+const TOOL_NAMES = Object.fromEntries(DOCK);
+Object.entries(KEYS_TOOLS).forEach(([k,t]) => { const b = document.querySelector(`[data-add="${t}"]`); if (b){ b.title = `${TOOL_NAMES[t]} hinzufügen (${k.toUpperCase()})`; b.insertAdjacentHTML("beforeend", `<kbd class="cap">${k.toUpperCase()}</kbd>`); } });
+[["bgp","H"],["full","F"],["keys","?"],["hide","L"]].forEach(([d,k]) => document.querySelector(`#dock [data-${d}]`)?.insertAdjacentHTML("beforeend", `<kbd class="cap">${k}</kbd>`));
+/* Beim ersten Besuch die Übersicht einmal zeigen */
+function firstVisit(){
+  if (store.get("tafel.keysSeen", false) || document.body.classList.contains("locked")) return false;
+  $("#keysPop").hidden = false; store.set("tafel.keysSeen", true); return true;
+}
+if (!firstVisit()){ const mo = new MutationObserver(() => { if (firstVisit() || store.get("tafel.keysSeen", false)) mo.disconnect(); }); mo.observe(document.body, { attributes:true, attributeFilter:["class"] }); }
+$("#keysList").innerHTML = KEY_HELP.map(([k,t]) => `<kbd>${k}</kbd><span>${t}</span>`).join("") +
+  `<span class="kh">Werkzeug öffnen</span>` + Object.entries(KEYS_TOOLS).map(([k,t]) => `<kbd>${k.toUpperCase()}</kbd><span>${TOOL_NAMES[t]}</span>`).join("");
+function setBars(show){
+  $("#dock").classList.toggle("hide", !show); $("#menu").classList.toggle("hide", !show); $("#showDock").hidden = show;
+}
+function unfocus(){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); }
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t.closest && (t.closest("input, textarea, select, [contenteditable='true']"))){ if (e.key === "Escape") t.blur(); return; }
+  if (document.body.classList.contains("locked")) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const active = document.querySelector(".w.active");
+  if (k === "Escape"){ if (!$("#keysPop").hidden || !$("#bgPop").hidden){ $("#keysPop").hidden = true; $("#bgPop").hidden = true; } else unfocus(); return; }
+  if (k === "?"){ $("#keysPop").hidden = !$("#keysPop").hidden; $("#bgPop").hidden = true; e.preventDefault(); return; }
+  if (k === "l"){ setBars($("#dock").classList.contains("hide")); return; }
+  if (k === "f"){ if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); else document.documentElement.requestFullscreen?.().catch(()=>{}); return; }
+  if (k === "h"){ renderBgs(); $("#bgPop").hidden = !$("#bgPop").hidden; $("#keysPop").hidden = true; return; }
+  if ((k === "Delete" || k === "Backspace") && active){ const id = [...live].find(([,L]) => L.el === active)?.[0]; if (id) remove(id); e.preventDefault(); return; }
+  if (k === " " && active){ const b = active.querySelector("[data-go],[data-pick],[data-roll],[data-mix]"); if (b){ b.click(); e.preventDefault(); } return; }
+  if (KEYS_TOOLS[k]) addWidget(KEYS_TOOLS[k]);
+});
+$("#keysClose").onclick = () => $("#keysPop").hidden = true;
 addEventListener("resize", () => state.widgets.forEach(w => { const L = live.get(w.id); if (L){ clamp(w); place(w, L.el); } }));
 
 /* Die Tafel startet erst, wenn die Anmeldung (anmeldung.js) sie freigibt. */
