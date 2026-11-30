@@ -44,6 +44,9 @@ button{cursor:pointer}
 .home i{font-style:normal;color:var(--basil);font-weight:500}
 #showDock{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100000;border:0;border-radius:12px;padding:8px 12px;background:var(--dock);font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 
+#credit{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));z-index:1;font-size:.7rem;color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#credit a{color:inherit}
+.pop a{color:var(--basil)}
 /* ---------- Popover (Hintergrund) ---------- */
 .pop{position:fixed;z-index:100001;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--card);border-radius:16px;padding:16px;
   box-shadow:0 16px 40px rgba(0,0,0,.3);width:min(520px,calc(100vw - 24px));display:grid;gap:12px}
@@ -156,12 +159,16 @@ video.cam,img.pic{flex:1;min-height:0;width:100%;object-fit:contain;background:#
 </head>
 <body>
 <div id="board" aria-label="Tafel"></div>
+<div id="credit"></div>
 
 <nav id="dock" aria-label="Werkzeuge"></nav>
 <button id="showDock" hidden>Werkzeuge zeigen</button>
 
 <div class="pop" id="bgPop" hidden>
-  <h3>Hintergrund</h3>
+  <p class="mini" style="margin:0">Fotos von <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>, frei nutzbar unter der Unsplash-Lizenz.</p>
+  <h3>Fotos</h3>
+  <div class="bgs" id="photos"></div>
+  <h3>Farben und Muster</h3>
   <div class="bgs" id="bgs"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <label class="b" for="bgFile">Eigenes Bild wählen</label>
@@ -369,7 +376,7 @@ W.groups = { title:"Gruppen", w:520, h:360, init:{ cls:null, mode:"size", n:3, r
     el.innerHTML = `<div class="bar opt" style="border-top:0;border-bottom:1px solid var(--line)">${classSelect(c)}
         <select class="inp md" aria-label="Art"><option value="size" ${d.mode === "size" ? "selected" : ""}>Personen pro Gruppe</option><option value="count" ${d.mode === "count" ? "selected" : ""}>Anzahl Gruppen</option></select>
         <input class="inp n" type="number" min="1" max="30" value="${d.n}" style="width:64px" aria-label="Zahl"></div>
-      <div class="grps">${d.result.length ? d.result.map((g,i) => `<div class="grp"><b>Gruppe ${i+1}</b>${g.map(x => `<div>${esc(x)}</div>`).join("")}</div>`).join("") : `<p class="mini">Klasse wählen und «Mischen» drücken.</p>`}</div>
+      <div class="grps">${d.result.length ? d.result.map((g,i) => `<div class="grp"><b>Gruppe ${i+1}</b>${g.map(x => `<div>${esc(x)}</div>`).join("")}</div>`).join("") : ""}</div>
       <div class="bar"><button class="b p" data-mix>Mischen</button></div>`;
     handleClassSelect($(".cls", el), d, save, () => api.rerender());
     $(".md", el).onchange = e => { d.mode = e.target.value; save(); };
@@ -450,7 +457,7 @@ W.symbol = { title:"Arbeitsform", w:360, h:340, init:{ k:"einzel" },
 const NOTE_COLORS = ["#fff6c7","#ffe0e6","#dff3e6","#dceafe","#ffffff"];
 W.text = { title:"Notiz", w:360, h:260, init:{ html:"", size:28, bg:"#fff6c7" },
   render(el, d, save){
-    el.innerHTML = `<div class="note" contenteditable="true" data-ph="Hier tippen …" style="font-size:${d.size}px;background:${d.bg}"></div>
+    el.innerHTML = `<div class="note" contenteditable="true" style="font-size:${d.size}px;background:${d.bg}"></div>
       <div class="bar opt"><button class="b" data-s="-4" aria-label="Kleiner">A−</button><button class="b" data-s="4" aria-label="Grösser">A+</button>
       <button class="b" data-cmd="bold"><b>F</b></button><button class="b" data-cmd="insertUnorderedList">Liste</button>
       <span class="swatches">${NOTE_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("")}</span></div>`;
@@ -497,7 +504,7 @@ W.qr = { title:"QR-Code", w:320, h:380, init:{ text:"https://pipoamchoche.ch" },
     el.innerHTML = `<div class="fill qr"></div><div class="bar"><input class="inp" style="flex:1" value="${esc(d.text)}" aria-label="Link oder Text" placeholder="Link oder Text"></div>`;
     const out = $(".qr", el), inp = $("input", el);
     function draw(){
-      if (!d.text.trim()){ out.innerHTML = `<p class="mini">Link oder Text eingeben</p>`; return; }
+      if (!d.text.trim()){ out.innerHTML = ""; return; }
       try{
         qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
         const q = qrcode(0, "M"); q.addData(d.text); q.make();
@@ -578,7 +585,7 @@ W.cam = { title:"Kamera", w:480, h:380, init:{ mirror:true },
 
 W.image = { title:"Bild", w:420, h:340, init:{ src:"" },
   render(el, d, save, api){
-    el.innerHTML = `${d.src ? `<img class="pic" alt="Eigenes Bild" src="${d.src}">` : `<div class="fill"><p class="mini">Bild von deinem Gerät wählen</p></div>`}
+    el.innerHTML = `${d.src ? `<img class="pic" alt="Eigenes Bild" src="${d.src}">` : `<div class="fill"></div>`}
       <div class="bar"><label class="b p">Bild wählen<input type="file" accept="image/*" hidden></label></div>`;
     $("input", el).onchange = e => { const f = e.target.files[0]; if (!f) return; shrink(f, 1600, url => { d.src = url; if (!save()) d.src = url; api.rerender(); }); };
   }};
@@ -664,22 +671,34 @@ function addWidget(type){
 
 /* ---------- Hintergründe ---------- */
 const BGS = {
-  g1:"linear-gradient(135deg,#2f6b4f,#1f4a37)", g2:"linear-gradient(135deg,#1e3a5f,#2d6a8f)", g3:"linear-gradient(135deg,#7a2e5c,#c0566b)",
-  g4:"linear-gradient(135deg,#f2b632,#e2763a)", g5:"linear-gradient(160deg,#e9eef2,#c9d6df)", g6:"linear-gradient(135deg,#232526,#414345)",
-  s1:"#2a3b33", s2:"#f6f7f4", s3:"#24304a",
-  p1:"radial-gradient(circle at 20% 20%,#ffd76a 0 12%,transparent 13%),radial-gradient(circle at 80% 70%,#8fd3b0 0 18%,transparent 19%),linear-gradient(135deg,#2d6a8f,#1e3a5f)",
+  g1:"linear-gradient(135deg,#2f6b4f,#1f4a37)", g2:"linear-gradient(135deg,#1e3a5f,#2d6a8f)", g5:"linear-gradient(160deg,#e9eef2,#c9d6df)",
+  g6:"linear-gradient(135deg,#232526,#414345)", s1:"#2a3b33", s2:"#f6f7f4", s3:"#24304a",
   p2:"repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 32px),#25463a",
   p3:"repeating-linear-gradient(0deg,#cfe0f5 0 1px,transparent 1px 34px),#fbfcfe"
 };
+/* Fotos von Unsplash (Unsplash-Lizenz: frei nutzbar). Werden direkt von Unsplash geladen. */
+const PHOTOS = {
+  u1:{ id:"photo-1755611532271-4ac09b51f2bc", by:"Pascal Debrunner", at:"debrupas", alt:"Bergsee", base:"#4b6b7a" },
+  u2:{ id:"photo-1752999050362-72db968b2fea", by:"Fabian Kleiser", at:"fabiankleiser", alt:"Kuh im Bergsee", base:"#5c7266" },
+  u3:{ id:"photo-1749330513873-09ffa91b0aae", by:"Dave Ruck", at:"daveruck", alt:"See mit Boot", base:"#5f7686" },
+  u4:{ id:"photo-1539917049388-3d5e27fe7a42", by:"Ryota Nomura", at:"nr3", alt:"Nebelwald", base:"#3f5a48" },
+  u5:{ id:"photo-1759405123475-46a3a7e1d374", by:"Corentin Jaunault", at:"crzsh", alt:"Wald im Nebel", base:"#4a5d4c" },
+  u6:{ id:"photo-1611072337226-1140ab367200", by:"Simon Berger", at:"simon_berger", alt:"Helles Eichenholz", base:"#cdb594" },
+  u7:{ id:"photo-1654167012494-cf327a77d02c", by:"Pawel Czerwinski", at:"pawel_czerwinski", alt:"Holzstruktur", base:"#b99a75" }
+};
+const photoUrl = (k, w) => `https://images.unsplash.com/${PHOTOS[k].id}?w=${w}&q=80&auto=format&fit=crop`;
 function applyBg(){
   const v = state.bg;
   if (v && v.startsWith("img:")){ const src = store.get("tafel.bgimg", ""); board.style.background = src ? `center/cover no-repeat url("${src}")` : BGS.g1; }
+  else if (PHOTOS[v]) board.style.background = `center/cover no-repeat url("${photoUrl(v, Math.min(2560, Math.round(screen.width * (devicePixelRatio || 1))))}"), ${PHOTOS[v].base}`;
   else board.style.background = BGS[v] || BGS.g1;
+  const p = PHOTOS[v]; $("#credit").innerHTML = p ? `Foto: <a href="https://unsplash.com/@${p.at}" target="_blank" rel="noopener">${esc(p.by)}</a> auf <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>` : "";
 }
 function renderBgs(){
   $("#bgs").innerHTML = Object.entries(BGS).map(([k,v]) => `<button data-bg="${k}" style="background:${v}" aria-pressed="${state.bg === k}" aria-label="Hintergrund ${k}"></button>`).join("");
+  $("#photos").innerHTML = Object.entries(PHOTOS).map(([k,p]) => `<button data-bg="${k}" style="background:center/cover url('${photoUrl(k, 240)}'), ${p.base}" aria-pressed="${state.bg === k}" aria-label="${p.alt}" title="${p.alt}, Foto: ${p.by}"></button>`).join("");
 }
-$("#bgs").onclick = e => { const b = e.target.closest("[data-bg]"); if (!b) return; state.bg = b.dataset.bg; persist(); applyBg(); renderBgs(); };
+$("#bgPop").onclick = e => { const b = e.target.closest("[data-bg]"); if (!b) return; state.bg = b.dataset.bg; persist(); applyBg(); renderBgs(); };
 $("#bgFile").onchange = e => { const f = e.target.files[0]; if (!f) return;
   shrink(f, 2200, url => { if (store.set("tafel.bgimg", url)){ state.bg = "img:1"; } else { board.style.background = `center/cover url("${url}")`; } persist(); applyBg(); renderBgs(); }); };
 $("#bgClose").onclick = () => $("#bgPop").hidden = true;
