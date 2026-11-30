@@ -1575,7 +1575,7 @@ function addWidget(type, data){
   const w = { id: Math.random().toString(36).slice(2), type, w: def.w, h: def.h, d: Object.assign(structuredClone(def.init), data || {}),
     x: Math.max(0, (board.clientWidth - def.w)/2 + n*24 - 60), y: Math.max(0, (board.clientHeight - def.h)/2 + n*24 - 80) };
   state.widgets.push(w); mount(w); persist();
-  const el = live.get(w.id)?.el; if (el){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.toggle("focus", !def.bare); }
+  const el = live.get(w.id)?.el; if (el){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.toggle("focus", !def.bare); syncWbar(); if (type === "text") setTimeout(() => el._note?.focus(), 30); }
 }
 
 /* ---------- Sticker (siehe sticker.js) ---------- */
