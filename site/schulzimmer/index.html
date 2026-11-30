@@ -588,7 +588,7 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .ppie{height:100%;max-height:100%;aspect-ratio:1;max-width:100%}
 .pbars{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:100%;width:100%;border-bottom:2px solid var(--line)}
 .pbar{flex:0 1 64px;height:100%;display:flex;flex-direction:column-reverse;align-items:center}
-.pbar i{width:100%;border-radius:8px 8px 0 0;transition:height .35s;min-height:0}.pbar span{font-weight:700;color:var(--ink);font-size:.9rem}
+.pbar i{width:100%;border-radius:8px 8px 0 0;transition:height .35s;min-height:0}.pbar span{font-weight:700;color:var(--ink);font-size:.85rem;white-space:nowrap}
 .pc-hidden{color:var(--muted)}.pc-hidden svg{width:56px;height:56px;stroke:currentColor;fill:none;stroke-width:1.6}
 .pside{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
 .pside button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
@@ -644,6 +644,12 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .lcm{stroke:var(--basil);stroke-width:4.5;stroke-linecap:round;cursor:grab}
 .lcc{fill:var(--ink)}
 .lcd{font-family:var(--mono);font-weight:800;font-size:clamp(1.4rem,10cqmin,3.4rem);color:var(--ink);letter-spacing:.04em}
+.ppt{font-family:var(--display);font-weight:800;font-size:7px;text-anchor:middle;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.25);stroke-width:1.4px}
+.ppt.out{fill:var(--ink);stroke:none;font-size:6px}
+.pline{width:100%;height:100%}
+.plax{stroke:var(--ink);stroke-width:1.2}.plgr{stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2}
+.plln{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round}
+.plt{font-family:var(--display);font-weight:800;font-size:7px;text-anchor:middle;fill:var(--ink)}
 </style>
 </head>
 <body class="locked">
@@ -1531,16 +1537,29 @@ function pollOpts(d){
 function pollChart(d, opts){
   const n = opts.map((_, i) => d.n[i] || 0), tot = n.reduce((a,b) => a+b, 0);
   if (d.hide) return `<div class="pc-hidden">${svg("eyeoff")}</div>`;
-  if (d.chart === "bar") return `<div class="pbars">${opts.map((o,i) => `<div class="pbar"><i style="height:${tot ? n[i]/tot*100 : 0}%;background:${o.c}"></i><span>${n[i]}</span></div>`).join("")}</div>`;
+  const nm = d.nums || "both", lbl = i => { const p = tot ? Math.round(n[i] / tot * 100) : 0;
+    return nm === "none" ? "" : nm === "count" ? String(n[i]) : nm === "pct" ? p + " %" : `${n[i]} · ${p} %`; };
+  if (d.chart === "bar") return `<div class="pbars">${opts.map((o,i) => `<div class="pbar"><i style="height:${tot ? n[i]/tot*100 : 0}%;background:${o.c}"></i><span>${lbl(i)}</span></div>`).join("")}</div>`;
+  if (d.chart === "line"){ /* Liniendiagramm: Punkte je Antwort, verbunden */
+    const k = opts.length, mx = Math.max(1, ...n), X = i => 100 + (i - (k - 1) / 2) * Math.min(38, 172 / Math.max(1, k - 1)), Y = v => 86 - v / mx * 66;
+    const pts = n.map((v, i) => `${X(i)},${Y(v)}`).join(" ");
+    return `<svg class="pline" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet"><line x1="6" y1="86" x2="194" y2="86" class="plax"/>
+      ${[.25,.5,.75,1].map(f => `<line x1="6" y1="${86 - f * 66}" x2="194" y2="${86 - f * 66}" class="plgr"/>`).join("")}
+      <polyline points="${pts}" class="plln"/>${n.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4.2" fill="${opts[i].c}" stroke="#fff" stroke-width="1.2"/>${nm !== "none" ? `<text x="${X(i)}" y="${Y(v) - 7}" class="plt">${lbl(i)}</text>` : ""}`).join("")}</svg>`; }
   const mid = "pm" + Math.random().toString(36).slice(2, 8), ring = d.chart === "ring",
     mk = ring ? `<mask id="${mid}"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="26" fill="#000"/></mask>` : "", ma = ring ? ` mask="url(#${mid})"` : "";
-  if (!tot) return `<svg class="ppie" viewBox="0 0 100 100">${mk}<circle cx="50" cy="50" r="46" fill="var(--soft)"${ma}/></svg>`;
+  if (!tot) return `<svg class="ppie" viewBox="-8 -8 116 116">${mk}<circle cx="50" cy="50" r="46" fill="var(--soft)"${ma}/></svg>`;
   let a0 = -Math.PI/2, seg = "";
   n.forEach((v,i) => { if (!v) return; const a1 = a0 + v/tot*2*Math.PI;
     if (v === tot) seg += `<circle cx="50" cy="50" r="46" fill="${opts[i].c}"/>`;
     else seg += `<path d="M50 50L${50+46*Math.cos(a0)} ${50+46*Math.sin(a0)}A46 46 0 ${a1-a0 > Math.PI ? 1 : 0} 1 ${50+46*Math.cos(a1)} ${50+46*Math.sin(a1)}Z" fill="${opts[i].c}" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>`;
     a0 = a1; });
-  return `<svg class="ppie" viewBox="0 0 100 100">${mk}<g${ma}>${seg}</g></svg>`;
+  /* Zahlen auf den Stücken (bei kleinen Stücken ausserhalb) */
+  let tx = "", b0 = -Math.PI/2; const rr = ring ? 36 : 30;
+  if (nm !== "none") n.forEach((v,i) => { if (!v) return; const a = b0 + v/tot*Math.PI; b0 += v/tot*2*Math.PI;
+    const small = v / tot < .08, r = small ? 53 : rr, x = 50 + r*Math.cos(a), y = 50 + r*Math.sin(a);
+    tx += `<text x="${x}" y="${y + 2}" class="ppt${small ? " out" : ""}">${lbl(i)}</text>`; });
+  return `<svg class="ppie" viewBox="-8 -8 116 116">${mk}<g${ma}>${seg}</g>${tx}</svg>`;
 }
 W.poll = { title:"Umfrage", w:640, h:420, init:{ kind:null, q:"", count:3, labels:[], faces:3, n:[], locked:false, hide:false, chart:"pie" },
   render(el, d, save, api){
@@ -1581,7 +1600,8 @@ W.poll = { title:"Umfrage", w:640, h:420, init:{ kind:null, q:"", count:3, label
           <div style="display:flex;gap:6px;margin-top:8px"><button class="b" data-pcnt="-1" ${(d.count || 3) <= 2 ? "disabled" : ""}>− Antwort</button><button class="b" data-pcnt="1" ${(d.count || 3) >= 6 ? "disabled" : ""}>+ Antwort</button></div>` : ""}`;
       return `<h3>Deine Frage</h3><textarea class="inp pqta" maxlength="160" rows="3" placeholder="Frage eingeben …">${esc(d.q)}</textarea><div class="pcnt"><span id="pqn">${d.q.length}</span> / 160</div>
         <h3>Abstimmung</h3><label class="tgl">Abstimmung schliessen <input type="checkbox" data-popt="locked" ${d.locked ? "checked" : ""}></label><label class="tgl">Ergebnisse verbergen <input type="checkbox" data-popt="hide" ${d.hide ? "checked" : ""}></label>
-        <h3>Diagramm</h3>${[["bar","Balken"],["pie","Kreis"],["ring","Ring"]].map(([k,t]) => `<label class="prad"><input type="radio" name="pchart" value="${k}" ${d.chart === k ? "checked" : ""}> ${t}</label>`).join("")}
+        <h3>Diagramm</h3>${[["pie","Kreis"],["ring","Ring"],["bar","Balken"],["line","Linie"]].map(([k,t]) => `<label class="prad"><input type="radio" name="pchart" value="${k}" ${d.chart === k ? "checked" : ""}> ${t}</label>`).join("")}
+        <h3>Zahlen im Diagramm</h3>${[["both","Stimmen und Prozent"],["count","Nur Stimmen"],["pct","Nur Prozent"],["none","Keine"]].map(([k,t]) => `<label class="prad"><input type="radio" name="pnums" value="${k}" ${(d.nums || "both") === k ? "checked" : ""}> ${t}</label>`).join("")}
         <h3>Zurücksetzen</h3><button class="b pdanger" data-preset2>Ergebnisse zurücksetzen</button>`;
     },
     bind(p, tab, w, L, again){ const d = w.d, up = () => { persist(); L.api.rerender(); };
@@ -1592,6 +1612,7 @@ W.poll = { title:"Umfrage", w:640, h:420, init:{ kind:null, q:"", count:3, label
       const ta = p.querySelector(".pqta"); if (ta) ta.oninput = () => { d.q = ta.value.slice(0, 160); $("#pqn").textContent = d.q.length; up(); };
       p.querySelectorAll("[data-popt]").forEach(c => c.onchange = () => { d[c.dataset.popt] = c.checked; up(); });
       p.querySelectorAll('[name="pchart"]').forEach(r => r.onchange = () => { d.chart = r.value; up(); });
+      p.querySelectorAll('[name="pnums"]').forEach(r => r.onchange = () => { d.nums = r.value; up(); });
       const rs = p.querySelector("[data-preset2]"); if (rs) rs.onclick = () => { if (rs.dataset.armed){ d.n = []; up(); rs.textContent = "Zurückgesetzt"; delete rs.dataset.armed; setTimeout(() => { if (rs.isConnected) rs.textContent = "Ergebnisse zurücksetzen"; }, 1500); }
         else { rs.dataset.armed = 1; rs.textContent = "Wirklich zurücksetzen?"; setTimeout(() => { if (rs.isConnected && rs.dataset.armed){ delete rs.dataset.armed; rs.textContent = "Ergebnisse zurücksetzen"; } }, 3000); } };
     }
