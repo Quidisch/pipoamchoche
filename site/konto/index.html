@@ -24,7 +24,9 @@ label{display:grid;gap:6px;font-weight:500;font-size:.95rem}
 input[type=email],input[type=password],input[type=text]{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;outline:none}
 input:focus{border-color:var(--basil);box-shadow:0 0 0 4px color-mix(in srgb, var(--basil) 18%, transparent)}
 .check{display:flex;align-items:center;gap:8px;font-weight:400}
-.check input{width:18px;height:18px;accent-color:var(--basil)}
+.check input{width:18px;height:18px;accent-color:var(--basil);flex:none}
+.check.agb{align-items:flex-start;font-size:.92rem;line-height:1.45}
+.check.agb input{margin-top:2px}
 .klein{color:var(--muted);font-size:.88rem;margin:0}
 .knopf{border:0;border-radius:999px;padding:12px 20px;background:var(--basil);color:#fff;font:600 1rem var(--body);cursor:pointer}
 .knopf:disabled{opacity:.6;cursor:default}
@@ -92,6 +94,7 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
         <li data-r="sym">Ein Sonderzeichen wie ! ? # % &amp; @ - _</li>
       </ul>
       <label>Passwort wiederholen<input type="password" name="pw2" autocomplete="new-password" required></label>
+      <label class="check agb"><input type="checkbox" name="agb" required> <span>Ich akzeptiere die <a href="../nutzungsbedingungen/" target="_blank">Nutzungsbedingungen</a> und die <a href="../datenschutz/" target="_blank">Datenschutzerklärung</a>.</span></label>
       <button class="knopf" type="submit">Konto erstellen</button>
       <p class="klein">Du bekommst danach eine E-Mail mit einem Bestätigungslink. Was du bisher in diesem Browser gespeichert hast, wird ins Konto übernommen.</p>
     </form>
@@ -226,6 +229,7 @@ async function main(){
     if (!name) return meldung("Bitte gib deinen Vornamen ein.");
     if (!pwOk(pw)) return meldung("Das Passwort erfüllt noch nicht alle Regeln.");
     if (pw !== reg.pw2.value) return meldung("Die beiden Passwörter sind nicht gleich.");
+    if (!reg.agb.checked) return meldung("Bitte akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.");
     beschaeftigt(reg, async () => {
       const cred = await A.createUserWithEmailAndPassword(auth, email, pw);
       await A.updateProfile(cred.user, { displayName: name }).catch(() => {});
