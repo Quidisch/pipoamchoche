@@ -370,23 +370,23 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
 .moregrid .ed{position:relative;border:1px dashed var(--line)}
 .moregrid .ed[aria-pressed="true"]{background:var(--basil-soft);color:var(--basil);border-style:solid;border-color:transparent}
 .moregrid .ed em{position:absolute;top:3px;right:4px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.85rem;line-height:1;background:var(--card);border:1px solid var(--line)}
-[data-add="timer"],[data-pin="timer"]{--ic:#d9822b}
-[data-add="clock"],[data-pin="clock"]{--ic:#3b7dd8}
-[data-add="stopwatch"],[data-pin="stopwatch"]{--ic:#c2453d}
-[data-add="names"],[data-pin="names"]{--ic:#8a5cc7}
-[data-add="groups"],[data-pin="groups"]{--ic:#2f9c8f}
-[data-add="noise"],[data-pin="noise"]{--ic:#d14d72}
-[data-add="light"],[data-pin="light"]{--ic:#e0a526}
-[data-add="symbol"],[data-pin="symbol"]{--ic:#c7702e}
-[data-add="text"],[data-pin="text"]{--ic:#c9a227}
-[data-add="draw"],[data-pin="draw"]{--ic:#5a6fd1}
-[data-add="qr"],[data-pin="qr"]{--ic:#4a5560}
-[data-add="dice"],[data-pin="dice"]{--ic:#7b4fd0}
-[data-add="calendar"],[data-pin="calendar"]{--ic:#d2553f}
-[data-add="poll"],[data-pin="poll"]{--ic:#2e8b57}
-[data-add="cam"],[data-pin="cam"]{--ic:#3a7ca5}
-[data-add="image"],[data-pin="image"]{--ic:#3f9e5f}
-[data-bgp]{--ic:#4f8a5b}[data-more]{--ic:#6b7280}
+[data-add="timer"],[data-pin="timer"]{--ic:#e08a1e}
+[data-add="clock"],[data-pin="clock"]{--ic:#2f74d0}
+[data-add="stopwatch"],[data-pin="stopwatch"]{--ic:#e11d48}
+[data-add="names"],[data-pin="names"]{--ic:#c026d3}
+[data-add="groups"],[data-pin="groups"]{--ic:#0d9488}
+[data-add="noise"],[data-pin="noise"]{--ic:#db2777}
+[data-add="light"],[data-pin="light"]{--ic:#d4a106}
+[data-add="symbol"],[data-pin="symbol"]{--ic:#ea6a2a}
+[data-add="text"],[data-pin="text"]{--ic:#0ea5e9}
+[data-add="draw"],[data-pin="draw"]{--ic:#7c3aed}
+[data-add="qr"],[data-pin="qr"]{--ic:#475569}
+[data-add="dice"],[data-pin="dice"]{--ic:#9333ea}
+[data-add="calendar"],[data-pin="calendar"]{--ic:#e5484d}
+[data-add="poll"],[data-pin="poll"]{--ic:#4f46e5}
+[data-add="cam"],[data-pin="cam"]{--ic:#0891b2}
+[data-add="image"],[data-pin="image"]{--ic:#16a34a}
+[data-bgp]{--ic:#b45309}[data-more]{--ic:#6b7280}
 #dock .dk svg,.moregrid .dk svg{box-sizing:content-box;width:22px;height:22px;padding:6px;border-radius:11px;color:var(--ic,var(--muted));background:color-mix(in srgb,var(--ic,#888) 15%,transparent);stroke-width:2}
 #dock .dk.collapse svg{background:none;padding:0}
 #dock .dk:hover svg,.moregrid .dk:hover svg{background:color-mix(in srgb,var(--ic,#888) 26%,transparent)}
@@ -403,6 +403,18 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
 #inkbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:100001;display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:14px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #inkbar .sw{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
 #inkbar .sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--basil)}
+#inkbar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);width:max-content}
+.iks{flex-wrap:nowrap!important}
+.iks{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#inkbar .sw{padding:0;cursor:pointer}
+#inkbar .mix{position:relative;display:grid;place-items:center;font-weight:800;font-size:1.1rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);background:conic-gradient(#e5484d,#f2b632,#2f9e5b,#0ea5e9,#4f46e5,#c026d3,#e5484d)}
+#inkbar .mix input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.iksz{display:flex;align-items:center;gap:8px;padding:0 6px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.iksz input{width:120px;accent-color:var(--basil)}
+#szDot{display:block;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px var(--line);flex:none}
+.mixs{position:relative;display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:middle;background:conic-gradient(#e5484d,#f2b632,#2f9e5b,#0ea5e9,#4f46e5,#c026d3,#e5484d);box-shadow:0 0 0 1px var(--line)}
+.mixs input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#eraseCur{position:fixed;left:0;top:0;z-index:99995;border-radius:50%;border:2px solid rgba(0,0,0,.55);box-shadow:0 0 0 1px rgba(255,255,255,.8);pointer-events:none}
 #inkbar .b[aria-pressed="true"]{background:var(--basil-soft);border-color:var(--basil)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -419,7 +431,6 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
     <button type="button" data-m="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></svg><span>Tastenkürzel</span></button>
     <button type="button" data-m="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" /> <path d="M22 21H7" /> <path d="m5 11 9 9" /></svg><span>Seite leeren</span></button>
     <button type="button" data-m="delpage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></svg><span>Seite löschen</span></button>
-    <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" /> <path d="M6 17h12" /></svg><span>Zu den Rezepten</span></a>
     <button id="logout" type="button" hidden>Abmelden</button>
   </div>
 </div>
@@ -430,7 +441,7 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
   <button class="rb" type="button" data-pg="add" title="Neue Seite" aria-label="Neue Seite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg></button>
 </div>
 <canvas id="ink" aria-hidden="true"></canvas>
-<div id="inkbar" hidden></div>
+<div id="inkbar" hidden></div><div id="eraseCur" hidden></div>
 <div class="pop" id="morePop" hidden><button type="button" class="mph" id="moreEdit">Leiste anpassen</button><div class="moregrid" id="moreGrid"></div></div>
 <div id="credit"></div>
 
@@ -444,7 +455,6 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
     <button class="hnav" data-sec="klassen"></button>
     <button class="hnav" data-sec="hintergruende"></button>
     <span class="grow"></span>
-    <a class="hnav" href="../"></a>
   </aside>
   <main class="hmain" id="hmain"></main>
 </div>
@@ -460,7 +470,7 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
 
 <main id="gate" aria-live="polite">
   <div class="gcard">
-    <a class="brand" href="../"><img src="tafel-logo.svg" alt=""><span><small>Schulzimmertafel</small><b>Wetter</b></span></a>
+    <a class="brand" href="./"><img src="tafel-logo.svg" alt=""><span><small>Schulzimmertafel</small><b>Wetter</b></span></a>
     <div id="gLoading"><p>Einen Moment …</p></div>
 
     <div id="gForms" hidden>
@@ -894,8 +904,9 @@ W.text = { title:"Notiz", w:360, h:260, init:{ html:"", size:28, bg:"#fff6c7" },
     el.innerHTML = `<div class="note" contenteditable="true" style="font-size:${d.size}px;background:${d.bg}"></div>
       <div class="bar opt"><button class="b" data-s="-4" aria-label="Kleiner">A−</button><button class="b" data-s="4" aria-label="Grösser">A+</button>
       <button class="b" data-cmd="bold"><b>F</b></button><button class="b" data-cmd="insertUnorderedList">Liste</button>
-      <span class="swatches">${NOTE_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("")}</span></div>`;
+      <span class="swatches">${NOTE_COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("")}<label class="mixs" title="Eigene Farbe mischen"><input type="color" value="${d.bg}" aria-label="Eigene Farbe mischen"></label></span></div>`;
     const n = $(".note", el); n.innerHTML = d.html;
+    const mx = $(".mixs input", el); mx.oninput = () => { d.bg = mx.value; n.style.background = d.bg; }; mx.onchange = () => save();
     n.oninput = () => { d.html = n.innerHTML; save(); };
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.s){ d.size = Math.max(12, Math.min(120, d.size + +b.dataset.s)); n.style.fontSize = d.size + "px"; }
@@ -1229,25 +1240,46 @@ function deletePage(){ if (!cur || cur.pages.length < 2) return; cur.pages.splic
 /* ---------- Zeichnen über die ganze Tafel ---------- */
 const ink = $("#ink"), ictx = ink.getContext("2d");
 const INK_COLS = ["#ffffff","#1d2321","#e5484d","#f2b632","#2f9e5b","#2d6a8f"];
-let inkColor = "#ffffff", inkSize = 5, inkErase = false;
-$("#inkbar").innerHTML = INK_COLS.map(c => `<button class="sw" data-ic="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("") +
-  `<button class="b" data-is="4">Fein</button><button class="b" data-is="10">Dick</button><button class="b" data-ie>${svg("eraser").replace('<svg','<svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-4px"')} Radierer</button><button class="b" data-iclr>Alles löschen</button>`;
+let inkColor = store.get("tafel.inkColor", "#ffffff"), inkSize = store.get("tafel.inkSize", 5), eraseSize = store.get("tafel.eraseSize", 40), inkErase = false;
+const myCols = () => store.get("tafel.myColors", []);
+function renderInkbar(){
+  const own = myCols();
+  $("#inkbar").innerHTML = `<div class="iks">` + [...INK_COLS, ...own].map(c => `<button class="sw${own.includes(c) && !INK_COLS.includes(c) ? " own" : ""}" data-ic="${c}" style="background:${c}" aria-label="Farbe ${c}" title="${own.includes(c) ? "Eigene Farbe (Rechtsklick entfernt)" : ""}"></button>`).join("") +
+    `<label class="sw mix" title="Eigene Farbe mischen" aria-label="Eigene Farbe mischen"><input type="color" value="${inkColor}">+</label></div>` +
+    `<label class="iksz"><span id="szLbl">${inkErase ? "Radierer" : "Stift"}</span><input type="range" id="inkSz" min="${inkErase ? 10 : 1}" max="${inkErase ? 160 : 40}" value="${inkErase ? eraseSize : inkSize}"><i id="szDot"></i></label>` +
+    `<button class="b" data-ie>${svg("eraser").replace('<svg','<svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-4px"')} Radierer</button><button class="b" data-iclr>Alles löschen</button>`;
+  const r = $("#inkSz"); r.oninput = () => { if (inkErase){ eraseSize = +r.value; store.set("tafel.eraseSize", eraseSize); } else { inkSize = +r.value; store.set("tafel.inkSize", inkSize); } szDot(); };
+  const mix = $("#inkbar .mix input");
+  mix.oninput = () => { inkColor = mix.value; inkErase = false; inkUi(); };
+  mix.onchange = () => { const c = mix.value.toLowerCase(); if (!INK_COLS.includes(c)){ store.set("tafel.myColors", [c, ...myCols().filter(x => x !== c)].slice(0, 8)); }
+    inkColor = c; store.set("tafel.inkColor", c); inkErase = false; renderInkbar(); };
+  inkUi();
+}
+function szDot(){ const d = $("#szDot"); if (!d) return; const v = inkErase ? eraseSize : inkSize, px = Math.min(32, Math.max(3, v * (inkErase ? .25 : .8)));
+  d.style.width = d.style.height = px + "px"; d.style.background = inkErase ? "transparent" : inkColor; d.style.borderColor = inkErase ? "var(--muted)" : "transparent"; }
 function inkUi(){ document.querySelectorAll("#inkbar [data-ic]").forEach(b => b.setAttribute("aria-pressed", !inkErase && b.dataset.ic === inkColor));
-  document.querySelectorAll("#inkbar [data-is]").forEach(b => b.setAttribute("aria-pressed", !inkErase && +b.dataset.is === inkSize));
-  $("#inkbar [data-ie]").setAttribute("aria-pressed", inkErase); }
+  $("#inkbar [data-ie]").setAttribute("aria-pressed", inkErase);
+  const r = $("#inkSz"); if (r){ r.min = inkErase ? 10 : 1; r.max = inkErase ? 160 : 40; r.value = inkErase ? eraseSize : inkSize; $("#szLbl").textContent = inkErase ? "Radierer" : "Stift"; }
+  szDot(); ink.style.cursor = inkErase ? "none" : "crosshair"; if (!inkErase) $("#eraseCur").hidden = true; }
 $("#inkbar").onclick = e => { const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.ic){ inkColor = b.dataset.ic; inkErase = false; } else if (b.dataset.is){ inkSize = +b.dataset.is; inkErase = false; }
-  else if ("ie" in b.dataset) inkErase = true; else if ("iclr" in b.dataset){ ictx.clearRect(0,0,ink.width,ink.height); state.ink = ""; persist(); }
+  if (b.dataset.ic){ inkColor = b.dataset.ic; store.set("tafel.inkColor", inkColor); inkErase = false; }
+  else if ("ie" in b.dataset) inkErase = !inkErase; else if ("iclr" in b.dataset){ ictx.clearRect(0,0,ink.width,ink.height); state.ink = ""; persist(); }
   inkUi(); };
+$("#inkbar").oncontextmenu = e => { const b = e.target.closest(".sw.own"); if (!b) return; e.preventDefault();
+  store.set("tafel.myColors", myCols().filter(x => x !== b.dataset.ic)); renderInkbar(); };
+renderInkbar();
 function setInk(on){ document.body.classList.toggle("inking", on); $("#inkbar").hidden = !on;
   document.querySelectorAll("#dock [data-mode]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.mode === "ink") === on)); if (on){ unfocus(); inkUi(); } }
 function sizeInk(){ const dpr = devicePixelRatio || 1; ink.width = innerWidth*dpr; ink.height = innerHeight*dpr; ictx.setTransform(dpr,0,0,dpr,0,0); }
 function drawInk(){ sizeInk(); ictx.clearRect(0,0,innerWidth,innerHeight); if (state.ink){ const im = new Image(); im.onload = () => ictx.drawImage(im, 0, 0, innerWidth, innerHeight); im.src = state.ink; } }
 let inkLast = null;
 ink.addEventListener("pointerdown", e => { inkLast = [e.clientX, e.clientY]; ink.setPointerCapture(e.pointerId); });
-ink.addEventListener("pointermove", e => { if (!inkLast) return;
-  ictx.globalCompositeOperation = inkErase ? "destination-out" : "source-over"; ictx.strokeStyle = inkColor; ictx.lineWidth = inkErase ? 36 : inkSize; ictx.lineCap = ictx.lineJoin = "round";
+ink.addEventListener("pointermove", e => { moveEraseCur(e); if (!inkLast) return;
+  ictx.globalCompositeOperation = inkErase ? "destination-out" : "source-over"; ictx.strokeStyle = inkColor; ictx.lineWidth = inkErase ? eraseSize : inkSize; ictx.lineCap = ictx.lineJoin = "round";
   ictx.beginPath(); ictx.moveTo(...inkLast); ictx.lineTo(e.clientX, e.clientY); ictx.stroke(); inkLast = [e.clientX, e.clientY]; });
+function moveEraseCur(e){ const c = $("#eraseCur"); if (!inkErase){ c.hidden = true; return; }
+  c.hidden = false; c.style.width = c.style.height = eraseSize + "px"; c.style.transform = `translate(${e.clientX - eraseSize/2}px,${e.clientY - eraseSize/2}px)`; }
+ink.addEventListener("pointerleave", () => $("#eraseCur").hidden = true);
 const inkUp = () => { if (!inkLast) return; inkLast = null; state.ink = ink.toDataURL(); persist(); };
 ink.addEventListener("pointerup", inkUp); ink.addEventListener("pointercancel", inkUp);
 addEventListener("resize", () => { if (cur) drawInk(); });
@@ -1364,7 +1396,6 @@ function ago(ts){
 let sec = "tafeln", query = "", sortBy = store.get("tafel.sort", "used"), menuFor = null, renameId = null, delArmed = null;
 const SECS = { tafeln:["grid","Alle Tafeln"], klassen:["lists","Klassenlisten"], hintergruende:["bg","Hintergründe"] };
 document.querySelectorAll(".hnav[data-sec]").forEach(b => { const [ic, l] = SECS[b.dataset.sec]; b.innerHTML = svg(ic) + l; });
-$('.hside a.hnav').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Rezepte`;
 function greet(){
   const h = new Date().getHours();
   return h < 5 ? ["Gute Nacht","moon"] : h < 11 ? ["Guten Morgen","sunrise"] : h < 17 ? ["Guten Tag","sun"] : h < 22 ? ["Guten Abend","sunset"] : ["Gute Nacht","moon"];
