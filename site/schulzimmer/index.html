@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tafel · pipoamchoche</title>
+<title>Tafel · Pipo am Choche</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -160,7 +163,8 @@ video.cam,img.pic{flex:1;min-height:0;width:100%;object-fit:contain;background:#
 #menu{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));z-index:100000;display:flex;align-items:center;gap:2px;padding:5px;border-radius:14px;background:var(--dock);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.22);transition:opacity .35s ease}
 #menu a{padding:7px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:700;font-size:.88rem;white-space:nowrap}
 #menu a:hover{background:var(--soft);color:var(--ink)}
-#menu a.brand{font-family:var(--display);font-weight:800;color:var(--ink);font-size:1rem}
+#menu a.brand{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-weight:800;color:var(--ink);font-size:1rem}
+#menu a.brand img{width:22px;height:22px}
 #menu a.brand i{font-style:normal;color:var(--basil);font-weight:500}
 #menu a[aria-current]{background:var(--ink);color:var(--card)}
 body.focus #menu{opacity:0}
@@ -178,7 +182,8 @@ body.focus .w.active:focus-within .bar{opacity:1}
 body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock, body.locked #credit, body.locked .pop{display:none!important}
 #gate{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;padding:16px;overflow:auto;background:linear-gradient(135deg,#2f6b4f,#1f4a37)}
 .gcard{width:min(420px,100%);background:var(--card);border-radius:20px;padding:24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:grid;gap:14px}
-.gcard .brand{font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--ink);text-decoration:none}
+.gcard .brand{display:inline-flex;align-items:center;gap:8px;justify-self:start;font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--ink);text-decoration:none}
+.gcard .brand img{width:28px;height:28px}
 .gcard .brand i{font-style:normal;color:var(--basil);font-weight:500}
 .gcard h1{margin:0;font-family:var(--display);font-size:1.5rem;line-height:1.15}
 .gcard p{margin:0;line-height:1.45}
@@ -207,7 +212,7 @@ body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock,
 </head>
 <body class="locked">
 <div id="board" aria-label="Tafel"></div>
-<nav id="menu" aria-label="Hauptmenü"><a class="brand" href="../">pipo<i>am</i>choche</a><a href="../">Rezepte</a><a href="./" aria-current="page">Schulzimmer</a><button id="logout" type="button" hidden>Abmelden</button></nav>
+<nav id="menu" aria-label="Hauptmenü"><a class="brand" href="../"><img src="../logo.svg" alt="">Pipo <i>am</i> Choche</a><a href="../">Rezepte</a><a href="./" aria-current="page">Schulzimmer</a><button id="logout" type="button" hidden>Abmelden</button></nav>
 <div id="credit"></div>
 
 <nav id="dock" aria-label="Werkzeuge"></nav>
@@ -229,7 +234,7 @@ body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock,
 
 <main id="gate" aria-live="polite">
   <div class="gcard">
-    <a class="brand" href="../">pipo<i>am</i>choche</a>
+    <a class="brand" href="../"><img src="../logo.svg" alt="">Pipo <i>am</i> Choche</a>
     <div id="gLoading"><p>Einen Moment …</p></div>
 
     <div id="gForms" hidden>
