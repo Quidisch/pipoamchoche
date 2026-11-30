@@ -129,7 +129,7 @@ const NATUR = [
   ["n_nebel", "Nebelhügel", () => scene(sky("#f3f4f2", "#dfe3e0") + hill(61, 520, 30, "#cfd6d2", .8) + hill(62, 620, 35, "#b6c1bb", .9) + hill(63, 740, 35, "#97a69e", .8) + hill(64, 880, 30, "#76887e", .9), "#b6c1bb")]
 ];
 /* frühere Fotos: werden auf ähnliche gezeichnete Hintergründe umgeleitet */
-const ALIAS = { u1:"n_see", u2:"ar_alp", u3:"n_boot", u4:"n_nebelwald", u5:"n_nebelwald", u6:"s_holz", u7:"s_holz2" };
+const ALIAS = { u1:"n_see", u2:"ar_alp", u3:"n_boot", u4:"n_nebelwald", u5:"n_nebelwald", u6:"s_holz", u7:"s_holz2", ar_herisau:"ar_huegel" };
 
 const UNI = [["s1","Tafelgrün","#2a3b33"],["s3","Nachtblau","#24304a"],["e_anthrazit","Anthrazit","#2b2d30"],["e_petrol","Petrol","#1f5560"],["e_schiefer","Schiefer","#4a5560"],
   ["e_oliv","Oliv","#5f6544"],["e_tauben","Taubenblau","#6f8aa3"],["e_salbei","Salbei","#8fa58f"],["e_terra","Terrakotta","#b56a4c"],["e_rose","Altrosa","#c9a3a0"],
@@ -248,10 +248,6 @@ const AR = [
     for (let i = 0; i < 9; i++){ const x = 260 + i * 120; o += i % 4 === 0 ? senn(x, fy(x) + 6, 1.6) : cow(x, fy(x) + 6, 1.5, i % 4 === 2 ? "#5e4636" : "#7a5a43"); }
     return scene(sky("#e8f1f6", "#f4f1e6") + alpstein("#a9b8c6") + saentisTop("#a9b8c6") + `<path d='M0 1000L0 760Q500 700 1600 450L1600 1000Z' fill='#a3c38e'/>` + `<path d='M0 1000L0 880Q800 820 1600 640L1600 1000Z' fill='#8bb574'/>`
       + `<path d='M100 860L1500 550' stroke='#cfc3a3' stroke-width='22' stroke-linecap='round' stroke-opacity='.7'/>` + o, "#a3c38e"); }],
-  ["ar_herisau","Herisau", () => { const a = line(621, 640, 30), b = line(622, 800, 30); let v = "";
-    const r = R(623); for (let i = 0; i < 14; i++){ const x = 520 + r() * 560; v += house(x, 690 + r() * 50, .8 + r() * .3); }
-    return scene(sky("#f3ece2", "#d8e3e9") + hill(620, 540, 25, "#c3d4b5", .8) + hill(621, 640, 30, "#a8c497") + farms(624, a, 4, .6, .7) + church(800, 700, 1.3) + v
-      + hill(622, 800, 30, "#8ab27a") + roundTrees(625, b, 6, 70, 100, ["#5e8752","#6f9563"], "#4a3a2c"), "#a8c497"); }],
   ["ar_sitter","Sittertal mit Brücke", () => { let river = "", L = [], Rr = [];
     for (let t = 0; t <= 1; t += .05){ const y = 1000 - t * 420, cx = 800 + 260 * Math.sin(t * 5), w = 150 * (1 - t) + 8; L.push(`${f0(cx - w)} ${f0(y)}`); Rr.unshift(`${f0(cx + w)} ${f0(y)}`); }
     river = `<path d='M${L.join("L")}L${Rr.join("L")}Z' fill='#8fb3c4'/>`;
@@ -284,7 +280,7 @@ const DEF = {}, NAME = {};
 const reg = list => list.map(([k, n, c]) => { NAME[k] = n; DEF[k] = c; return k; });
 const CATS = [
   ["saison", "Jahreszeiten und Feste", [...new Set(SAISON_ORDER.flatMap(t => reg(SAISON[t][1])))]],
-  ["ar", "Herisau und Appenzellerland", reg(AR)],
+  ["ar", "Appenzellerland", reg(AR)],
   ["natur", "Natur", reg(NATUR)],
   ["verlauf", "Farbverläufe", reg(VERLAUF)],
   ["uni", "Ruhig und einfarbig", reg(UNI)],
