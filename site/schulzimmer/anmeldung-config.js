@@ -1,15 +1,12 @@
 /* Zugangsdaten für Firebase Authentication (Anmeldung zur Tafel).
    Diese Werte sind öffentlich und dürfen im Code stehen: Sie sagen dem Browser nur,
    bei welchem Firebase-Projekt er sich anmelden soll. Passwörter stehen hier nie.
-
-   Solange hier null steht, ist die Anmeldung ausgeschaltet und die Tafel für alle offen. */
-export const firebaseConfig = null;
-
-/* Beispiel, wie es nach der Einrichtung aussieht:
+   Steht hier null, ist die Anmeldung ausgeschaltet und die Tafel für alle offen. */
 export const firebaseConfig = {
-  apiKey: "AIza...",
+  apiKey: "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA",
   authDomain: "pipoamchoche.firebaseapp.com",
   projectId: "pipoamchoche",
-  appId: "1:1234567890:web:abc123"
+  storageBucket: "pipoamchoche.firebasestorage.app",
+  messagingSenderId: "350354463987",
+  appId: "1:350354463987:web:26aa48960f47ffacf12b86"
 };
-*/

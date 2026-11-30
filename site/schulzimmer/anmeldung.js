@@ -39,7 +39,7 @@ const RULES = {
   low: p => /\p{Ll}/u.test(p),
   up:  p => /\p{Lu}/u.test(p),
   num: p => /\d/.test(p),
-  sym: p => /[^\p{L}\d\s]/u.test(p)
+  sym: p => /[\^$*.[\]{}()?"!@#%&/\\,><':;|_~`-]/.test(p)
 };
 const pwOk = p => Object.values(RULES).every(r => r(p));
 
