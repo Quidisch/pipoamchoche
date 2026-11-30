@@ -1,9 +1,9 @@
 /* Klassenwerkzeuge: Sitzplan, Ämtli, Stundenplan, Belohnung, Abstimmen, Lesezeichen */
-[data-add="seats"],[data-pin="seats"]{--ic:#9a6b3f}
-[data-add="jobs"],[data-pin="jobs"]{--ic:#5f7f1a}
-[data-add="schedule"],[data-pin="schedule"]{--ic:#1e40af}
-[data-add="reward"],[data-pin="reward"]{--ic:#d97706}
-[data-add="hands"],[data-pin="hands"]{--ic:#be123c}
+[data-add="seats"],[data-pin="seats"],[data-add-ic="seats"]{--ic:#9a6b3f}
+[data-add="jobs"],[data-pin="jobs"],[data-add-ic="jobs"]{--ic:#5f7f1a}
+[data-add="schedule"],[data-pin="schedule"],[data-add-ic="schedule"]{--ic:#1e40af}
+[data-add="reward"],[data-pin="reward"],[data-add-ic="reward"]{--ic:#d97706}
+[data-add="hands"],[data-pin="hands"],[data-add-ic="hands"]{--ic:#be123c}
 
 /* Sitzplan */
 .sroom{position:relative;flex:1;min-height:0;margin:8px;border-radius:12px;background:color-mix(in srgb,#9a6b3f 9%,var(--card));container-type:size;overflow:hidden}
@@ -107,11 +107,11 @@ input.rwname:focus{background:var(--card);outline:1px solid var(--line)}
 .hb.bm[aria-pressed="true"]{color:#d97706}
 .hb.bm[aria-pressed="true"] svg{fill:currentColor}
 
-[data-add="ruler"],[data-pin="ruler"]{--ic:#ca8a04}
-[data-add="geo"],[data-pin="geo"]{--ic:#0e7490}
-[data-add="numline"],[data-pin="numline"]{--ic:#4338ca}
-[data-add="cards"],[data-pin="cards"]{--ic:#c2410c}
-[data-add="bell"],[data-pin="bell"]{--ic:#b91c1c}
+[data-add="ruler"],[data-pin="ruler"],[data-add-ic="ruler"]{--ic:#ca8a04}
+[data-add="geo"],[data-pin="geo"],[data-add-ic="geo"]{--ic:#0e7490}
+[data-add="numline"],[data-pin="numline"],[data-add-ic="numline"]{--ic:#4338ca}
+[data-add="cards"],[data-pin="cards"],[data-add-ic="cards"]{--ic:#c2410c}
+[data-add="bell"],[data-pin="bell"],[data-add-ic="bell"]{--ic:#b91c1c}
 
 /* Lineal und Geodreieck: durchsichtiges Fenster, nur das Werkzeug ist sichtbar */
 .w.mt,.w.mt.active{background:transparent!important;box-shadow:none!important;backdrop-filter:none;overflow:visible}

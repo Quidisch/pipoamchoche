@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Andika:wght@400;700&family=Caveat:wght@500;700&display=swap">
 <link rel="stylesheet" href="hintergruende.css?v=2">
 <link rel="stylesheet" href="sticker.css?v=3">
-<link rel="stylesheet" href="klassenwerkzeuge.css?v=2">
+<link rel="stylesheet" href="klassenwerkzeuge.css?v=3">
 <style>
 /* Layout: one full-screen board; widgets float on it; a dock at the bottom adds tools. */
 :root{
@@ -412,27 +412,47 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
 .moregrid .ed{position:relative;border:1px dashed var(--line)}
 .moregrid .ed[aria-pressed="true"]{background:var(--basil-soft);color:var(--basil);border-style:solid;border-color:transparent}
 .moregrid .ed em{position:absolute;top:3px;right:4px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.85rem;line-height:1;background:var(--card);border:1px solid var(--line)}
-[data-add="timer"],[data-pin="timer"]{--ic:#e08a1e}
-[data-add="clock"],[data-pin="clock"]{--ic:#2f74d0}
-[data-add="stopwatch"],[data-pin="stopwatch"]{--ic:#e11d48}
-[data-add="names"],[data-pin="names"]{--ic:#c026d3}
-[data-add="groups"],[data-pin="groups"]{--ic:#0d9488}
-[data-add="noise"],[data-pin="noise"]{--ic:#db2777}
-[data-add="light"],[data-pin="light"]{--ic:#d4a106}
-[data-add="symbol"],[data-pin="symbol"]{--ic:#ea6a2a}
-[data-add="text"],[data-pin="text"]{--ic:#0ea5e9}
-[data-add="draw"],[data-pin="draw"]{--ic:#7c3aed}
-[data-add="qr"],[data-pin="qr"]{--ic:#475569}
-[data-add="dice"],[data-pin="dice"]{--ic:#9333ea}
-[data-add="calendar"],[data-pin="calendar"]{--ic:#e5484d}
-[data-add="poll"],[data-pin="poll"]{--ic:#4f46e5}
-[data-add="cam"],[data-pin="cam"]{--ic:#0891b2}
-[data-add="image"],[data-pin="image"]{--ic:#16a34a}
-[data-bgp]{--ic:#b45309}[data-add="countdown"],[data-pin="countdown"]{--ic:#f43f5e}[data-add="translate"],[data-pin="translate"]{--ic:#2563eb}[data-add="order"],[data-pin="order"]{--ic:#0369a1}[data-add="homework"],[data-pin="homework"]{--ic:#65a30d}[data-more]{--ic:#6b7280}
+[data-add="timer"],[data-pin="timer"],[data-add-ic="timer"]{--ic:#e08a1e}
+[data-add="clock"],[data-pin="clock"],[data-add-ic="clock"]{--ic:#2f74d0}
+[data-add="stopwatch"],[data-pin="stopwatch"],[data-add-ic="stopwatch"]{--ic:#e11d48}
+[data-add="names"],[data-pin="names"],[data-add-ic="names"]{--ic:#c026d3}
+[data-add="groups"],[data-pin="groups"],[data-add-ic="groups"]{--ic:#0d9488}
+[data-add="noise"],[data-pin="noise"],[data-add-ic="noise"]{--ic:#db2777}
+[data-add="light"],[data-pin="light"],[data-add-ic="light"]{--ic:#d4a106}
+[data-add="symbol"],[data-pin="symbol"],[data-add-ic="symbol"]{--ic:#ea6a2a}
+[data-add="text"],[data-pin="text"],[data-add-ic="text"]{--ic:#0ea5e9}
+[data-add="draw"],[data-pin="draw"],[data-add-ic="draw"]{--ic:#7c3aed}
+[data-add="qr"],[data-pin="qr"],[data-add-ic="qr"]{--ic:#475569}
+[data-add="dice"],[data-pin="dice"],[data-add-ic="dice"]{--ic:#9333ea}
+[data-add="calendar"],[data-pin="calendar"],[data-add-ic="calendar"]{--ic:#e5484d}
+[data-add="poll"],[data-pin="poll"],[data-add-ic="poll"]{--ic:#4f46e5}
+[data-add="cam"],[data-pin="cam"],[data-add-ic="cam"]{--ic:#0891b2}
+[data-add="image"],[data-pin="image"],[data-add-ic="image"]{--ic:#16a34a}
+[data-bgp]{--ic:#b45309}[data-add="countdown"],[data-pin="countdown"],[data-add-ic="countdown"]{--ic:#f43f5e}[data-add="translate"],[data-pin="translate"],[data-add-ic="translate"]{--ic:#2563eb}[data-add="order"],[data-pin="order"],[data-add-ic="order"]{--ic:#0369a1}[data-add="homework"],[data-pin="homework"],[data-add-ic="homework"]{--ic:#65a30d}[data-more]{--ic:#6b7280}
 #dock .dk svg,.moregrid .dk svg{box-sizing:content-box;width:22px;height:22px;padding:6px;border-radius:11px;color:var(--ic,var(--muted));background:color-mix(in srgb,var(--ic,#888) 15%,transparent);stroke-width:2}
 #dock .dk.collapse svg{background:none;padding:0}
 #dock .dk:hover svg,.moregrid .dk:hover svg{background:color-mix(in srgb,var(--ic,#888) 26%,transparent)}
 .moregrid .ed[aria-pressed="true"]{color:var(--ink)}
+.moregrid:not(.flat){display:block}
+.moregrid.flat{display:block}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.fgrid.folders{grid-template-columns:repeat(3,1fr);gap:10px;padding:4px}
+.fold{display:grid;justify-items:center;gap:6px;border:0;background:none;padding:6px 2px;border-radius:14px;font-size:.78rem;font-weight:700;color:var(--muted);cursor:pointer}
+.fold:hover{background:var(--soft)}
+.fmini{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:76px;height:76px;padding:8px;border-radius:20px;background:color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:inset 0 0 0 1px var(--line);transition:transform .15s}
+.fold:hover .fmini{transform:scale(1.05)}
+.fmini i{display:grid;place-items:center;border-radius:6px;background:color-mix(in srgb,var(--ic,#888) 18%,transparent);color:var(--ic,#888)}
+.fmini svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fopen{animation:fzoom .22s ease-out}
+@keyframes fzoom{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.fhead{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.fhead b{font-family:var(--display);font-size:1.05rem}
+.fback{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer;color:var(--ink)}
+.fback svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fsec{margin:0 0 12px}
+.fname{width:100%;border:0;border-bottom:1px dashed var(--line);background:none;font-weight:800;font-size:.9rem;padding:4px 2px;margin:0 0 6px;color:var(--ink)}
+.fname:focus{outline:none;border-bottom-color:var(--basil)}
+#morePop{max-height:calc(100vh - 140px);overflow:auto}
 .mempty{grid-column:1/-1;margin:6px;color:var(--muted);font-size:.85rem;text-align:center}
 .dk[data-more][aria-pressed="true"]{background:var(--basil-soft);color:var(--basil)}
 body.focus #tr, body.focus #pager{opacity:0}
@@ -1618,22 +1638,45 @@ function renderDock(){
     `<div class="modes"><button data-mode="ink" aria-pressed="${document.body.classList.contains("inking")}" title="Zeichnen (D)" aria-label="Zeichnen">${svg("pen")}</button><button data-mode="sel" aria-pressed="${!document.body.classList.contains("inking")}" title="Auswählen" aria-label="Auswählen">${svg("pointer")}</button></div>` +
     `<button class="dk" data-bgp>${svg("bg")}Hintergrund</button>` + MAIN.map(dk).join("") +
     `<button class="dk" data-more aria-pressed="${open}">${svg("apps")}Mehr</button><button class="dk collapse" data-hide title="Einklappen (L)" aria-label="Werkzeugleiste einklappen">${svg("collapse")}</button>`;
-  const list = dockEdit ? DOCK.map(x => x[0]) : DOCK.map(x => x[0]).filter(k => !MAIN.includes(k));
-  $("#moreGrid").innerHTML = list.map(k => dockEdit
-    ? `<button class="dk ed" data-pin="${k}" aria-pressed="${MAIN.includes(k)}">${svg(k)}${TOOL_NAMES0[k]}<em>${MAIN.includes(k) ? "−" : "+"}</em></button>`
-    : dk(k)).join("") || `<p class="mempty">Alle Werkzeuge sind in der Leiste.</p>`;
+  const groups = folders(), fn = store.get("tafel.folderNames", {});
+  const fname = g => esc(fn[g.id] || g.name);
+  const pinBtn = k => `<button class="dk ed" data-pin="${k}" aria-pressed="${MAIN.includes(k)}">${svg(k)}${TOOL_NAMES0[k]}<em>${MAIN.includes(k) ? "−" : "+"}</em></button>`;
+  const g0 = groups.find(g => g.id === openFolder);
+  if (dockEdit) $("#moreGrid").innerHTML = groups.map(g => `<div class="fsec"><input class="fname" data-fid="${g.id}" value="${fname(g)}" aria-label="Name des Ordners"><div class="fgrid">${g.tools.map(pinBtn).join("")}</div></div>`).join("");
+  else if (g0) $("#moreGrid").innerHTML = `<div class="fopen"><div class="fhead"><button class="fback" data-fback aria-label="Zurück">${svg("left")}</button><b>${fname(g0)}</b></div><div class="fgrid">${g0.tools.map(dk).join("")}</div></div>`;
+  else $("#moreGrid").innerHTML = `<div class="fgrid folders">${groups.map(g => `<button class="fold" data-folder="${g.id}"><span class="fmini">${g.tools.slice(0, 9).map(k => `<i data-add-ic="${k}">${svg(k)}</i>`).join("")}</span>${fname(g)}</button>`).join("")}</div>`;
+  $("#moreGrid").classList.toggle("flat", !!dockEdit || !!g0);
   $("#moreEdit").textContent = dockEdit ? "Fertig" : "Leiste anpassen";
   $("#morePop").classList.toggle("editing", dockEdit);
   try { applyCaps(); } catch {}
   placeMore();
+}
+/* Ordner im «Mehr»-Fenster, wie auf dem Handy. Unbekannte Werkzeuge landen in «Weitere». */
+const FOLDERS = [
+  { id:"zeit", name:"Zeit", tools:["timer","stopwatch","clock","countdown","calendar","schedule","homework"] },
+  { id:"klasse", name:"Klasse", tools:["names","groups","order","seats","jobs","reward","hands","poll"] },
+  { id:"inhalte", name:"Inhalte", tools:["text","image","translate","sticker","cards","qr","draw","cam"] },
+  { id:"signale", name:"Signale", tools:["light","noise","symbol","bell"] },
+  { id:"mathe", name:"Mathe", tools:["dice","ruler","geo","numline"] }
+];
+let openFolder = null;
+function folders(){
+  const have = new Set(DOCK.map(x => x[0])), used = new Set();
+  const out = FOLDERS.map(f => ({ ...f, tools: f.tools.filter(k => have.has(k) && (used.add(k), true)) })).filter(f => f.tools.length);
+  const rest = DOCK.map(x => x[0]).filter(k => !used.has(k)); if (rest.length) out.push({ id:"weitere", name:"Weitere", tools:rest });
+  return out;
 }
 function placeMore(){
   const p = $("#morePop"), m = $("#dock [data-more]"); if (p.hidden || !m) return;
   const r = m.getBoundingClientRect(), w = p.offsetWidth;
   p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2)) + "px";
 }
-$("#moreEdit").onclick = () => { dockEdit = !dockEdit; renderDock(); };
+$("#moreEdit").onclick = () => { dockEdit = !dockEdit; openFolder = null; renderDock(); };
+$("#moreGrid").addEventListener("change", e => { const i = e.target.closest("[data-fid]"); if (!i) return; const fn = store.get("tafel.folderNames", {}); const v = i.value.trim();
+  if (v) fn[i.dataset.fid] = v; else delete fn[i.dataset.fid]; store.set("tafel.folderNames", fn); });
 $("#morePop").onclick = e => {
+  const fo = e.target.closest("[data-folder]"); if (fo){ openFolder = fo.dataset.folder; renderDock(); return; }
+  if (e.target.closest("[data-fback]")){ openFolder = null; renderDock(); return; }
   const pin = e.target.closest("[data-pin]");
   if (pin){ const k = pin.dataset.pin; MAIN = MAIN.includes(k) ? MAIN.filter(x => x !== k) : [...MAIN, k];
     store.set("tafel.dockTools", MAIN); renderDock(); return; }
@@ -1645,7 +1688,7 @@ $("#dock").onclick = e => {
   if (b.dataset.mode) setInk(b.dataset.mode === "ink");
   else if (b.dataset.add) addWidget(b.dataset.add);
   else if ("bgp" in b.dataset){ const o = $("#bgPop").hidden; closePops(); renderBgs(); $("#bgPop").hidden = !o; }
-  else if ("more" in b.dataset){ const o = $("#morePop").hidden; closePops(); dockEdit = false; $("#morePop").hidden = !o; renderDock(); }
+  else if ("more" in b.dataset){ const o = $("#morePop").hidden; closePops(); dockEdit = false; openFolder = null; $("#morePop").hidden = !o; renderDock(); }
   else if ("hide" in b.dataset) setBars(false);
 };
 renderDock();
