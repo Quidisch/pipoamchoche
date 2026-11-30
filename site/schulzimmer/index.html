@@ -418,6 +418,7 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
 .moregrid .ed em{position:absolute;top:3px;right:4px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.85rem;line-height:1;background:var(--card);border:1px solid var(--line)}
 [data-add="timer"],[data-pin="timer"],[data-add-ic="timer"]{--ic:#e08a1e}
 [data-add="h100"],[data-pin="h100"],[data-add-ic="h100"]{--ic:#0891b2}
+[data-add="place"],[data-pin="place"],[data-add-ic="place"]{--ic:#d97706}
 [data-add="clock"],[data-pin="clock"],[data-add-ic="clock"]{--ic:#2f74d0}
 [data-add="stopwatch"],[data-pin="stopwatch"],[data-add-ic="stopwatch"]{--ic:#e11d48}
 [data-add="names"],[data-pin="names"],[data-add-ic="names"]{--ic:#c026d3}
@@ -615,6 +616,23 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .h1c:hover{background:var(--soft)}.h1c.on{background:var(--hc);border-color:var(--hc);color:#fff}
 .h1p{width:26px;height:26px;border-radius:50%;border:2px solid var(--card);background:var(--hc);box-shadow:0 0 0 1px var(--line);padding:0}
 .h1p.on{box-shadow:0 0 0 2px var(--ink)}
+.pvnum{text-align:center;font-family:var(--mono);font-weight:800;font-size:clamp(1.4rem,9cqmin,4rem);color:var(--ink);padding:6px 0 2px;letter-spacing:.02em}
+.pvnum.hid{color:var(--muted)}
+.pvg{flex:1;min-height:0;display:grid;gap:0;margin:4px 10px 10px;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.pvc{display:flex;flex-direction:column;min-width:0;border-left:2px solid var(--ink);position:relative}
+.pvc:first-child{border-left:0}
+.pvc.comma{border-right:4px double var(--ink)}
+.pvh{text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(.9rem,4.5cqmin,1.8rem);background:color-mix(in srgb,var(--pc) 16%,var(--card));color:var(--pc);border-bottom:2px solid var(--ink);padding:3px 0}
+.pvb{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:4px;padding:6px 4px;cursor:copy;overflow:hidden}
+.pvb i{width:clamp(12px,5.5cqmin,30px);aspect-ratio:1;border-radius:50%;background:var(--pc);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);cursor:pointer}
+.pvb i:hover{outline:2px solid var(--ink)}
+.pvn{text-align:center;font-family:var(--mono);font-weight:700;color:var(--muted);font-size:.85rem}
+.pvx{display:flex;justify-content:center;gap:4px;padding:3px 0}
+.pvx button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;padding:0}
+.pvx button:disabled{opacity:.35}
+.pvx2{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:flex-start;padding:0 3px 5px;min-height:54px}
+.pvbd{border:1px solid var(--pc);color:var(--pc);background:var(--card);border-radius:999px;font-size:.72rem;font-weight:700;padding:2px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvbd:hover{background:var(--pc);color:#fff}
 </style>
 </head>
 <body class="locked">
@@ -818,6 +836,7 @@ const ICON = {
   sticker:'<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" /> <path d="M15 3v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h.01" /> <path d="M16 13h.01" /> <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />',
   left:'<path d="m15 18-6-6 6-6" />',
   right:'<path d="m9 18 6-6-6-6" />',
+  place:'<path d="M3 5h18v14H3z"/><path d="M9 5v14M15 5v14M3 9h18"/><circle cx="6" cy="14" r="1.3"/><circle cx="12" cy="13" r="1.3"/><circle cx="12" cy="16" r="1.3"/><circle cx="18" cy="14" r="1.3"/>',
   h100:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff:'<path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6C3.9 8.3 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/>',
@@ -1390,6 +1409,42 @@ W.h100 = { title:"Hundertertafel", w:520, h:560, init:{ m:{}, col:0, hide:false 
       save(); api.rerender(); };
   }};
 
+/* ---------- Stellenwerttafel: Plättchen legen, bündeln und entbündeln ---------- */
+const STW = [["M","Millionen",1e6,"#7c3aed"],["HT","Hunderttausender",1e5,"#db2777"],["ZT","Zehntausender",1e4,"#ea6a2a"],["T","Tausender",1e3,"#d4a106"],
+  ["H","Hunderter",100,"#16a34a"],["Z","Zehner",10,"#2f74d0"],["E","Einer",1,"#e5484d"],["z","Zehntel",.1,"#0d9488"],["h","Hundertstel",.01,"#64748b"]];
+W.place = { title:"Stellenwerttafel", w:620, h:440, init:{ big:"T", dec:0, n:{}, hide:false },
+  render(el, d, save, api){
+    const i0 = STW.findIndex(c => c[0] === d.big), i1 = 6 + (d.dec || 0), cols = STW.slice(Math.max(0, i0), i1 + 1);
+    const val = cols.reduce((a, c) => a + (d.n[c[0]] || 0) * c[2], 0);
+    const shown = (+val.toFixed(2)).toLocaleString("de-CH", { minimumFractionDigits: d.dec || 0, maximumFractionDigits: 2 });
+    el.innerHTML = `<div class="pvnum${d.hide ? " hid" : ""}">${d.hide ? "?" : shown}</div>
+      <div class="pvg" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map((c, j) => { const k = c[0], n = d.n[k] || 0;
+        return `<div class="pvc${k === "E" && d.dec ? " comma" : ""}" style="--pc:${c[3]}">
+          <div class="pvh" title="${c[1]}">${k}</div>
+          <div class="pvb" data-add="${k}">${Array.from({ length:n }, (_, t) => `<i data-rm="${k}" title="Plättchen wegnehmen"></i>`).join("")}</div>
+          <div class="pvn">${n}</div>
+          <div class="pvx"><button data-pm="${k}" aria-label="${c[1]} weniger" ${n ? "" : "disabled"}>−</button><button data-pp="${k}" aria-label="${c[1]} mehr">+</button></div>
+          <div class="pvx2">${j > 0 && n >= 10 ? `<button class="pvbd" data-bund="${k}" title="10 ${c[1]} zu 1 ${cols[j - 1][1].replace(/n$/, "")} bündeln">Bündeln</button>` : ""}${j < cols.length - 1 && n > 0 ? `<button class="pvbd" data-ent="${k}" title="1 ${c[1].replace(/n$/, "")} in 10 ${cols[j + 1][1]} tauschen">Entbündeln</button>` : ""}</div>
+        </div>`; }).join("")}</div>
+      <div class="bar opt"><label class="mini">Bis <select class="inp" data-big>${STW.slice(0, 5).map(c => `<option value="${c[0]}" ${c[0] === d.big ? "selected" : ""}>${c[1]}</option>`).join("")}</select></label>
+        <label class="mini">Kommastellen <select class="inp" data-dec>${[0,1,2].map(x => `<option ${x === (d.dec || 0) ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+        <button class="b${d.hide ? " on" : ""}" data-hide>Zahl verdecken</button><button class="b" data-clr>Leeren</button></div>`;
+    const keys = cols.map(c => c[0]);
+    const chg = (k, by) => { d.n[k] = Math.max(0, Math.min(99, (d.n[k] || 0) + by)); };
+    el.onclick = e => { const t = e.target.closest("[data-rm],[data-pm],[data-pp],[data-bund],[data-ent],[data-hide],[data-clr],[data-add]"); if (!t) return;
+      const ds = t.dataset;
+      if (ds.rm) chg(ds.rm, -1);
+      else if (ds.pm) chg(ds.pm, -1);
+      else if (ds.pp || ds.add) chg(ds.pp || ds.add, 1);
+      else if (ds.bund){ const j = keys.indexOf(ds.bund); chg(ds.bund, -10); chg(keys[j - 1], 1); }
+      else if (ds.ent){ const j = keys.indexOf(ds.ent); chg(ds.ent, -1); chg(keys[j + 1], 10); }
+      else if ("hide" in ds) d.hide = !d.hide;
+      else if ("clr" in ds) d.n = {};
+      save(); api.rerender(); };
+    $("[data-big]", el).onchange = e => { d.big = e.target.value; save(); api.rerender(); };
+    $("[data-dec]", el).onchange = e => { d.dec = +e.target.value; save(); api.rerender(); };
+  }};
+
 W.calendar = { title:"Kalender", w:340, h:360, init:{ off:0 },
   render(el, d, save, api){
     const today = new Date(), base = new Date(today.getFullYear(), today.getMonth() + d.off, 1);
@@ -1782,7 +1837,7 @@ $("#bgClose").onclick = () => $("#bgPop").hidden = true;
 
 /* ---------- Dock ---------- */
 const DOCK = [["timer","Timer"],["clock","Uhr"],["stopwatch","Stoppuhr"],["names","Name"],["groups","Gruppen"],["noise","Lärm"],["light","Ampel"],["symbol","Arbeitsform"],
-  ["text","Text"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["cam","Kamera"],["image","Bild"],["countdown","Countdown"],["translate","Übersetzen"],["order","Reihenfolge"],["homework","Hausaufgaben"],["sticker","Sticker"],["h100","Hundertertafel"]];
+  ["text","Text"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["cam","Kamera"],["image","Bild"],["countdown","Countdown"],["translate","Übersetzen"],["order","Reihenfolge"],["homework","Hausaufgaben"],["sticker","Sticker"],["h100","Hundertertafel"],["place","Stellenwerttafel"]];
 const MAIN0 = ["poll","names","noise","image","text","symbol","light","timer","clock"];
 const TOOL_NAMES0 = Object.fromEntries(DOCK);
 let MAIN = store.get("tafel.dockTools", MAIN0).filter(k => TOOL_NAMES0[k]);
@@ -1814,7 +1869,7 @@ const FOLDERS = [
   { id:"klasse", name:"Klasse", tools:["names","groups","order","seats","jobs","reward","hands","poll"] },
   { id:"inhalte", name:"Inhalte", tools:["text","image","translate","sticker","cards","qr","draw","cam"] },
   { id:"signale", name:"Signale", tools:["light","noise","symbol","bell"] },
-  { id:"mathe", name:"Mathe", tools:["dice","h100","ruler","geo","numline"] }
+  { id:"mathe", name:"Mathe", tools:["dice","h100","place","ruler","geo","numline"] }
 ];
 let openFolder = null;
 function folders(){
