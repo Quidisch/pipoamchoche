@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Pipo am Choche</title>
+  <title>Pipo am choche</title>
   <path d="M32 21C26 15.5 11 16 11 33c0 13 10 24 17 24 2 0 3-1 4-1s2 1 4 1c7 0 17-11 17-24 0-17-15-17.5-21-12z" fill="#b8432f"/>
   <path d="M19 33c0-5 3-8.5 7-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
   <path d="M32 21c0-5 1-9 3.5-12.5" fill="none" stroke="#5a3f20" stroke-width="3.2" stroke-linecap="round"/>

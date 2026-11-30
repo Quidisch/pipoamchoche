@@ -1,7 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Pipo am Choche</title>
-  <path d="M32 21C26 15.5 11 16 11 33c0 13 10 24 17 24 2 0 3-1 4-1s2 1 4 1c7 0 17-11 17-24 0-17-15-17.5-21-12z" fill="#b8432f"/>
-  <path d="M19 33c0-5 3-8.5 7-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
-  <path d="M32 21c0-5 1-9 3.5-12.5" fill="none" stroke="#5a3f20" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M35.5 15C38 8 46 6 52 8c-3 6-9.5 9-16.5 7z" fill="#2f6b4f"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -6 72 72">
+  <title>Pipo am choche</title>
+  <style>
+    .s path{fill:none;stroke:#cdb88a;stroke-width:3;stroke-linecap:round;opacity:0;animation:rise 3.2s ease-in-out infinite}
+    .s path:nth-child(2){animation-delay:-2.13s}.s path:nth-child(3){animation-delay:-1.07s}
+    @keyframes rise{0%{opacity:0;transform:translateY(6px)}25%{opacity:1}70%{opacity:.65}100%{opacity:0;transform:translateY(-10px)}}
+    .lid{animation:lid 3.2s ease-in-out infinite;transform-origin:32px 30px}
+    @keyframes lid{0%,45%,65%,100%{transform:none}50%{transform:translateY(-1.6px) rotate(-3deg)}55%{transform:none}60%{transform:translateY(-1px) rotate(2deg)}}
+    @media (prefers-reduced-motion: reduce){.s path,.lid{animation:none}.s path{opacity:.75}}
+  </style>
+  <g class="s"><path d="M24 20c-3-4 3-6 0-10"/><path d="M32 18c-3-4 3-6 0-10"/><path d="M40 20c-3-4 3-6 0-10"/></g>
+  <path d="M8 36h5M51 36h5" stroke="#b8432f" stroke-width="4" stroke-linecap="round"/>
+  <path d="M12 34h40v12c0 7-6 12-13 12H25c-7 0-13-5-13-12z" fill="#b8432f"/>
+  <path d="M18 42c0-2 1-4 4-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>
+  <g class="lid"><path d="M10 33c2-6 11-8 22-8s20 2 22 8z" fill="#f4efe3" stroke="#8f2f20" stroke-width=".8" stroke-linejoin="round"/><circle cx="32" cy="24" r="3" fill="#e9a882" stroke="#8f2f20" stroke-width=".8"/></g>
 </svg>

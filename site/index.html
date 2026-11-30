@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pipo am Choche</title>
+<title>Pipo am choche</title>
 <meta name="description" content="Erprobte Rezepte zum Nachkochen.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -372,13 +372,13 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   .print-foot span{display:flex;align-items:baseline}
 }
 </style>
-<link rel="stylesheet" href="tafelgruen.css?v=1">
+<link rel="stylesheet" href="tafelgruen.css?v=2">
 </head>
 <body>
 
 <header>
   <div class="wrap bar">
-    <a class="brand" href="./"><img src="logo.svg" alt=""><b>Pipo <i>am</i> Choche</b></a>
+    <a class="brand" href="./"><img src="logo.svg" alt=""><b>Pipo <i>am</i> choche</b></a>
     <nav aria-label="Bereiche">
       <a href="#" id="nav-rezepte" aria-current="page">Rezepte</a>
       <a href="#einkaufsliste" id="nav-shop" aria-label="Einkaufsliste"><svg class="ic cart-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="lbl">Einkaufsliste</span><span class="count" id="shop-count" hidden></span></a>
@@ -434,10 +434,10 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 <section id="view-saison" class="wrap saison" hidden></section>
 <div id="cook" role="dialog" aria-modal="true" aria-label="Kochmodus" hidden></div>
 <div id="timers" aria-live="polite"></div>
-<div class="print-foot" aria-hidden="true"><img src="logo.svg" alt=""><span><b>Pipo <i>am</i> Choche</b><small>pipoamchoche.ch</small></span></div>
+<div class="print-foot" aria-hidden="true"><img src="logo.svg" alt=""><span><b>Pipo <i>am</i> choche</b><small>pipoamchoche.ch</small></span></div>
 </main>
 
-<footer><div class="wrap foot"><a class="brand" href="./"><img src="logo.svg" alt=""><b>Pipo <i>am</i> Choche</b></a><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">Nutzungsbedingungen</a></span></div></footer>
+<footer><div class="wrap foot"><a class="brand" href="./"><img src="logo.svg" alt=""><b>Pipo <i>am</i> choche</b></a><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">Nutzungsbedingungen</a></span></div></footer>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -766,7 +766,7 @@ if (timers.length){ renderTimers(); runTick(); }
 /* ---------- Teilen ---------- */
 async function shareRecipe(r, btn){
   const url = location.origin + location.pathname + "#rezept/" + r.id;
-  if (navigator.share){ try { await navigator.share({ title: r.name, text: r.name + " · Pipo am Choche", url }); return; } catch(e){ if (e.name === "AbortError") return; } }
+  if (navigator.share){ try { await navigator.share({ title: r.name, text: r.name + " · Pipo am choche", url }); return; } catch(e){ if (e.name === "AbortError") return; } }
   let ok = false;
   try { await navigator.clipboard.writeText(url); ok = true; } catch(e) {
     const ta = document.createElement("textarea"); ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
@@ -1014,10 +1014,10 @@ function route(){
   $("#view-shop").hidden = !shop;
   $("#nav-rezepte").setAttribute("aria-current", shop || saison ? "false" : "page");
   $("#nav-shop").setAttribute("aria-current", shop ? "page" : "false");
-  if (r){ renderRecipe(r); document.title = r.name + " · Pipo am Choche"; scrollTo(0, 0); }
-  else if (saison){ renderSaison(); document.title = "Saisonkalender · Pipo am Choche"; scrollTo(0, 0); }
-  else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am Choche"; scrollTo(0, 0); }
-  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am Choche"; }
+  if (r){ renderRecipe(r); document.title = r.name + " · Pipo am choche"; scrollTo(0, 0); }
+  else if (saison){ renderSaison(); document.title = "Saisonkalender · Pipo am choche"; scrollTo(0, 0); }
+  else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am choche"; scrollTo(0, 0); }
+  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche"; }
 }
 
 $("#tags").addEventListener("click", e => {

@@ -86,3 +86,10 @@
 .steps button[data-st]::before{background:#1f3a30;color:#f4efe3;border:0}
 .tchip{background:transparent;border-color:var(--line);color:var(--basil)}
 @media (max-width:759px){.recipe .rdraw{width:150px}}
+
+/* Grösseres, bewegtes Logo «Dampfender Topf» (Pipo 2026-11-30) */
+header .brand{gap:12px}
+header .brand b{font-size:1.6rem}
+@media (max-width:640px){header .brand b{font-size:1.25rem}}
+header .brand img{width:80px;height:80px;margin-block:-16px -12px}
+@media (max-width:640px){header .brand img{width:56px;height:56px;margin-block:-10px -6px}}
