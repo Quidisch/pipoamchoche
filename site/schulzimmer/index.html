@@ -2,6 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Schulzimmertafel Wetter</title>
 <link rel="icon" href="tafel-logo.svg" type="image/svg+xml">
@@ -985,6 +986,11 @@ if (!Array.isArray(boards)){
   boards = []; const old = store.get("tafel.state", null);
   if (old && Array.isArray(old.widgets) && old.widgets.length) boards.push({ id: uid(), name: "Meine Tafel", created: Date.now(), used: Date.now(), state: old });
   store.set("tafel.boards", boards);
+}
+/* Früher gab es Vorlagen. Daraus erstellte Beispieltafeln einmalig entfernen. */
+if (!store.get("tafel.noExamples", false)){
+  const EX = ["Tagesablauf","Exit-Ticket","Geburtstag","Stationen","Gruppenarbeit","Stillarbeit","Wer ist dran?"];
+  boards = boards.filter(b => !EX.includes(b.name)); store.set("tafel.boards", boards); store.set("tafel.noExamples", true);
 }
 let cur = null;
 let state = { bg: "g1", widgets: [] };
