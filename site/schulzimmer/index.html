@@ -359,6 +359,27 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
 .moregrid .ed{position:relative;border:1px dashed var(--line)}
 .moregrid .ed[aria-pressed="true"]{background:var(--basil-soft);color:var(--basil);border-style:solid;border-color:transparent}
 .moregrid .ed em{position:absolute;top:3px;right:4px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.85rem;line-height:1;background:var(--card);border:1px solid var(--line)}
+[data-add="timer"],[data-pin="timer"]{--ic:#d9822b}
+[data-add="clock"],[data-pin="clock"]{--ic:#3b7dd8}
+[data-add="stopwatch"],[data-pin="stopwatch"]{--ic:#c2453d}
+[data-add="names"],[data-pin="names"]{--ic:#8a5cc7}
+[data-add="groups"],[data-pin="groups"]{--ic:#2f9c8f}
+[data-add="noise"],[data-pin="noise"]{--ic:#d14d72}
+[data-add="light"],[data-pin="light"]{--ic:#e0a526}
+[data-add="symbol"],[data-pin="symbol"]{--ic:#c7702e}
+[data-add="text"],[data-pin="text"]{--ic:#c9a227}
+[data-add="draw"],[data-pin="draw"]{--ic:#5a6fd1}
+[data-add="qr"],[data-pin="qr"]{--ic:#4a5560}
+[data-add="dice"],[data-pin="dice"]{--ic:#7b4fd0}
+[data-add="calendar"],[data-pin="calendar"]{--ic:#d2553f}
+[data-add="poll"],[data-pin="poll"]{--ic:#2e8b57}
+[data-add="cam"],[data-pin="cam"]{--ic:#3a7ca5}
+[data-add="image"],[data-pin="image"]{--ic:#3f9e5f}
+[data-bgp]{--ic:#4f8a5b}[data-more]{--ic:#6b7280}
+#dock .dk svg,.moregrid .dk svg{box-sizing:content-box;width:22px;height:22px;padding:6px;border-radius:11px;color:var(--ic,var(--muted));background:color-mix(in srgb,var(--ic,#888) 15%,transparent);stroke-width:2}
+#dock .dk.collapse svg{background:none;padding:0}
+#dock .dk:hover svg,.moregrid .dk:hover svg{background:color-mix(in srgb,var(--ic,#888) 26%,transparent)}
+.moregrid .ed[aria-pressed="true"]{color:var(--ink)}
 .mempty{grid-column:1/-1;margin:6px;color:var(--muted);font-size:.85rem;text-align:center}
 .dk[data-more][aria-pressed="true"]{background:var(--basil-soft);color:var(--basil)}
 body.focus #tr, body.focus #pager{opacity:0}
