@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="hintergruende.css?v=2">
+<link rel="stylesheet" href="sticker.css?v=3">
 <style>
 /* Layout: one full-screen board; widgets float on it; a dock at the bottom adds tools. */
 :root{
@@ -607,6 +608,7 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/html2canvas-pro.min.js" defer></script>
 <script src="hintergruende.js?v=5"></script>
+<script src="sticker.js?v=2"></script>
 <script>
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
@@ -671,6 +673,7 @@ const ICON = {
   collapse:'<path d="m7 6 5 5 5-5" /> <path d="m7 13 5 5 5-5" />',
   eraser:'<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" /> <path d="M22 21H7" /> <path d="m5 11 9 9" />',
   apps:'<rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" />',
+  sticker:'<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" /> <path d="M15 3v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h.01" /> <path d="M16 13h.01" /> <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />',
   left:'<path d="m15 18-6-6 6-6" />',
   right:'<path d="m9 18 6-6-6-6" />'
 };
@@ -1230,8 +1233,8 @@ function defaultState(){
 }
 
 function clamp(w){
-  const vw = board.clientWidth, vh = board.clientHeight;
-  w.w = Math.min(Math.max(w.w, 160), vw); w.h = Math.min(Math.max(w.h, 120), vh);
+  const vw = board.clientWidth, vh = board.clientHeight, m = W[w.type]?.min;
+  w.w = Math.min(Math.max(w.w, m || 160), vw); w.h = Math.min(Math.max(w.h, m || 120), vh);
   w.x = Math.min(Math.max(w.x, 0), vw - 60); w.y = Math.min(Math.max(w.y, 0), vh - 40);
 }
 const allW = () => [...state.widgets, ...(cur?.pinned || [])];
@@ -1260,7 +1263,7 @@ function mount(w){
   const def = W[w.type]; if (!def) return;
   w.d = Object.assign(structuredClone(def.init), w.d || {});
   const el = document.createElement("section");
-  el.className = "w"; el.style.zIndex = ++z; el.setAttribute("aria-label", def.title);
+  el.className = def.bare ? "w bare" : "w"; el.style.zIndex = ++z; el.setAttribute("aria-label", def.title);
   el.innerHTML = `<div class="wh"><span class="wt"><svg class="grip" viewBox="0 0 16 10" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="2.5" r="1.4"/><circle cx="8" cy="2.5" r="1.4"/><circle cx="13" cy="2.5" r="1.4"/><circle cx="3" cy="7.5" r="1.4"/><circle cx="8" cy="7.5" r="1.4"/><circle cx="13" cy="7.5" r="1.4"/></g></svg></span>
     <button class="xb" data-x title="Schliessen" aria-label="Schliessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="wb"></div><div class="rz" aria-hidden="true"></div>`;
   board.appendChild(el); clamp(w); place(w, el); applyTheme(w, el); el.classList.toggle("lockd", !!w.locked);
@@ -1273,7 +1276,7 @@ function mount(w){
   live.set(w.id, { el, api, cleanup: null, w });
   api.rerender();
 
-  el.addEventListener("pointerdown", () => { el.style.zIndex = Math.max(+el.style.zIndex, ++z); document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.add("focus"); syncWbar(); }, true);
+  el.addEventListener("pointerdown", () => { el.style.zIndex = Math.max(+el.style.zIndex, ++z); document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.toggle("focus", !def.bare); syncWbar(); }, true);
   /* Nach einer Auswahl verschwinden die übrigen Optionen; Darüberfahren oder Antippen der Anzeige holt sie zurück */
   body.addEventListener("click", e => {
     if (e.target.closest(".bar.opt button, .symgrid button")) el.classList.add("picked");
@@ -1282,7 +1285,7 @@ function mount(w){
   el.addEventListener("mouseenter", () => el.classList.remove("picked"));
   $("[data-x]", el).onclick = () => remove(w.id);
   dragAnywhere(el, (dx, dy, s) => { if (w.locked) return; w.x = s.x + dx; w.y = s.y + dy; clamp(w); place(w, el); }, () => ({ x:w.x, y:w.y }));
-  drag($(".rz", el), (dx, dy, s) => { if (w.locked) return; w.w = s.w + dx; w.h = s.h + dy; clamp(w); place(w, el); }, () => ({ w:w.w, h:w.h }));
+  drag($(".rz", el), (dx, dy, s) => { if (w.locked) return; if (def.square){ const q = Math.max(56, s.w + (dx + dy)/2); w.w = w.h = Math.min(q, board.clientWidth, board.clientHeight); } else { w.w = s.w + dx; w.h = s.h + dy; } clamp(w); place(w, el); }, () => ({ w:w.w, h:w.h }));
 }
 /* Fenster an jeder freien Stelle verschieben (Maus, Stift, Finger). Bedienelemente bleiben klickbar. */
 const NO_DRAG = "button, input, select, textarea, label, a, canvas, [contenteditable='true'], .wheel, .winner, .vote, .amp, .rz, .cal span, .laps, .grps, .votes";
@@ -1394,13 +1397,20 @@ function openSettings(L){
   p.onchange = e => { const o = e.target.dataset.opt; if (!o) return;
     if (o === "sound"){ w.d.sound = e.target.checked; persist(); L.api.rerender(); } else wAction(o, L); };
 }
-function addWidget(type){
+function addWidget(type, data){
+  if (type === "sticker" && !data) return openStickers();
   const def = W[type], n = state.widgets.length % 6;
-  const w = { id: Math.random().toString(36).slice(2), type, w: def.w, h: def.h, d: structuredClone(def.init),
+  const w = { id: Math.random().toString(36).slice(2), type, w: def.w, h: def.h, d: Object.assign(structuredClone(def.init), data || {}),
     x: Math.max(0, (board.clientWidth - def.w)/2 + n*24 - 60), y: Math.max(0, (board.clientHeight - def.h)/2 + n*24 - 80) };
   state.widgets.push(w); mount(w); persist();
-  const el = live.get(w.id)?.el; if (el){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.add("focus"); }
+  const el = live.get(w.id)?.el; if (el){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.toggle("focus", !def.bare); }
 }
+
+/* ---------- Sticker (siehe sticker.js) ---------- */
+W.sticker = { title:"Sticker", w:150, h:150, min:56, bare:true, square:true, init:{ k:"", r:0 },
+  render(el, d){ el.innerHTML = `<div class="stk" style="--r:${d.r || 0}deg">${Sticker.svg(d.k)}</div>`; } };
+function openStickers(){ const o = Sticker.isOpen; closePops(); if (o) return;
+  Sticker.open(k => addWidget("sticker", { k, r: Math.round(Math.random()*12 - 6) })); }
 
 /* ---------- Hintergründe (siehe hintergruende.js) ---------- */
 const BG = Hintergruende.init({ store, shrink });
@@ -1414,7 +1424,7 @@ $("#bgClose").onclick = () => $("#bgPop").hidden = true;
 
 /* ---------- Dock ---------- */
 const DOCK = [["timer","Timer"],["clock","Uhr"],["stopwatch","Stoppuhr"],["names","Name"],["groups","Gruppen"],["noise","Lärm"],["light","Ampel"],["symbol","Arbeitsform"],
-  ["text","Notiz"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["cam","Kamera"],["image","Bild"],["countdown","Countdown"],["order","Reihenfolge"],["homework","Hausaufgaben"]];
+  ["text","Notiz"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["cam","Kamera"],["image","Bild"],["countdown","Countdown"],["order","Reihenfolge"],["homework","Hausaufgaben"],["sticker","Sticker"]];
 const MAIN0 = ["poll","names","noise","image","text","symbol","light","timer","clock"];
 const TOOL_NAMES0 = Object.fromEntries(DOCK);
 let MAIN = store.get("tafel.dockTools", MAIN0).filter(k => TOOL_NAMES0[k]);
@@ -1447,7 +1457,7 @@ $("#morePop").onclick = e => {
     store.set("tafel.dockTools", MAIN); renderDock(); return; }
   const b = e.target.closest("[data-add]"); if (b){ addWidget(b.dataset.add); $("#morePop").hidden = true; dockEdit = false; renderDock(); } };
 function toggleFull(){ if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); else document.documentElement.requestFullscreen?.().catch(()=>{}); }
-function closePops(){ ["#bgPop","#keysPop","#morePop","#tmenu"].forEach(x => $(x).hidden = true); }
+function closePops(){ ["#bgPop","#keysPop","#morePop","#tmenu"].forEach(x => $(x).hidden = true); Sticker.close(); }
 $("#dock").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.mode) setInk(b.dataset.mode === "ink");
@@ -1550,7 +1560,7 @@ addEventListener("resize", () => { if (cur) drawInk(); });
 $("#showDock").onclick = () => setBars(true);
 board.addEventListener("pointerdown", e => { closePops(); if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); syncWbar(); document.querySelectorAll(".w.spot").forEach(x => x.classList.remove("spot")); $("#bgPop").hidden = true; } });
 /* ---------- Tastenkürzel ---------- */
-const KEYS_TOOLS = { t:"timer", u:"clock", s:"stopwatch", n:"names", g:"groups", m:"noise", a:"light", r:"symbol", o:"text", z:"draw", q:"qr", w:"dice", k:"calendar", p:"poll", c:"cam", b:"image" };
+const KEYS_TOOLS = { t:"timer", u:"clock", s:"stopwatch", n:"names", g:"groups", m:"noise", a:"light", r:"symbol", o:"text", z:"draw", q:"qr", w:"dice", k:"calendar", p:"poll", c:"cam", b:"image", i:"sticker" };
 const KEY_HELP = [
   ["L","Werkzeugleiste und Menü aus- oder einblenden"],["F","Vollbild ein oder aus"],["H","Hintergrund wählen"],["D","Zeichnen über die ganze Tafel ein oder aus"],["← →","Vorherige oder nächste Seite"],
   ["Leertaste","Gewähltes Fenster bedienen: Timer starten, Name ziehen, würfeln …"],["Entf","Gewähltes Fenster schliessen"],
@@ -1587,7 +1597,7 @@ addEventListener("keydown", e => {
   if (!$("#keysPop").hidden && !["Shift","Control","Alt","Meta","CapsLock"].includes(e.key)){ $("#keysPop").hidden = true; e.preventDefault(); return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const active = document.querySelector(".w.active");
-  if (k === "Escape"){ if (document.body.classList.contains("inking")) setInk(false); else if (["#keysPop","#bgPop","#morePop","#tmenu"].some(x => !$(x).hidden)) closePops(); else unfocus(); return; }
+  if (k === "Escape"){ if (document.body.classList.contains("inking")) setInk(false); else if ((["#keysPop","#bgPop","#morePop","#tmenu"].some(x => !$(x).hidden) || Sticker.isOpen)) closePops(); else unfocus(); return; }
   if (k === "e" && active){ wAction("set"); return; }
   if (k === "d"){ setInk(!document.body.classList.contains("inking")); return; }
   if ((k === "ArrowLeft" || k === "ArrowRight") && !active){ gotoPage(cur.pageIdx + (k === "ArrowRight" ? 1 : -1)); return; }
