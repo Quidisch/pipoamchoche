@@ -38,7 +38,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);fo
 footer a{color:var(--muted)}
 .legal{display:flex;gap:14px;flex-wrap:wrap}
 /* Gestaltung «Tafelgrün» (Pipo 2026-11-30) */
-:root{--bg:#f7f3ea;--surface:#fffdf8;--line:#e5dfd1;--basil:#1f3a30;--berry:#c25b3c}
-@media screen{header{background:#1f3a30;border-bottom-color:#1f3a30}header .brand{color:#f4efe3}header .brand .am{color:#e9a882}header .back{color:rgba(244,239,227,.75)}}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#131916;--surface:#1b2320;--line:#2c3631;--basil:#9fd0b4;--berry:#e08a6c}:root:not([data-theme="light"]) header{background:#17271f;border-bottom-color:#17271f}}
+:root{--bg:#f6f2ec;--surface:#fffdf9;--line:#e5ddd2;--basil:#2b2724;--berry:#c8452c}
+@media screen{header{background:#2b2724;border-bottom-color:#2b2724}header .brand{color:#f3ede4}header .brand .am{color:#e2694a}header .back{color:rgba(244,239,227,.75)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151311;--surface:#1f1c19;--line:#36312c;--basil:#eb9a80;--berry:#ef8466}:root:not([data-theme="light"]) header{background:#1c1917;border-bottom-color:#1c1917}}
 header .brand img{width:64px;height:64px;margin-block:-12px -8px}
