@@ -1,6 +1,5 @@
 /* Hintergründe für die Schulzimmertafel.
-   Alle Bilder ausser den Fotos sind hier selbst gezeichnet (CSS und SVG), frei von Lizenzen.
-   Fotos: Unsplash (Unsplash-Lizenz, frei nutzbar), werden direkt von Unsplash geladen. */
+   Alle Bilder sind hier selbst gezeichnet (CSS und SVG), frei von Lizenzen, ohne Fotos. */
 "use strict";
 window.Hintergruende = (function(){
 
@@ -54,6 +53,31 @@ const lake = (top, a, b, body) => { const id = "c" + (++gid), gi = "w" + gid;
     <rect y='${top}' width='1600' height='${1000 - top}' fill='url(#${gi})'/><g clip-path='url(#${id})'><g opacity='.28' transform='translate(0 ${top * 2}) scale(1 -1)'>${body}</g></g>`; };
 const noise = (w, freq, rgb, a, base) => tile(w, w, `<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${rgb[0]} 0 0 0 0 ${rgb[1]} 0 0 0 0 ${rgb[2]} 0 0 0 ${a} 0'/></filter><rect width='${w}' height='${w}' filter='url(#n)'/>`, base);
 
+/* Appenzellerhaus mit angebautem Stall; y = Boden */
+const house = (x, y, s, night) => { const w = night ? "#f2cf7a" : "#4a4540", f = "#d9c3a0", st = "#a8825c", rf = "#7a4f3c";
+  let win = ""; for (const wy of [-42, -27, -13]) for (let i = -2; i <= 2; i++) win += `<rect x='${i * 10 - 3}' y='${wy}' width='6' height='8' fill='${w}'/>`;
+  return `<g transform='translate(${f0(x)} ${f0(y)}) scale(${s.toFixed(2)})'><path d='M24 -34L54 -56L86 -34V0H24Z' fill='${st}'/><path d='M20 -34L54 -58L90 -34' fill='none' stroke='${rf}' stroke-width='6' stroke-linejoin='round'/>
+    <path d='M-28 0V-50L0 -76L28 -50V0Z' fill='${f}'/><path d='M-34 -45L0 -82L34 -45' fill='none' stroke='${rf}' stroke-width='7' stroke-linejoin='round'/>${win}</g>`; };
+const cow = (x, y, s, c = "#7a5a43", flip) => `<g transform='translate(${f0(x)} ${f0(y)}) scale(${(flip ? -s : s).toFixed(2)} ${s.toFixed(2)})'>
+  <rect x='-16' y='-14' width='4' height='14' fill='${c}'/><rect x='-9' y='-14' width='4' height='14' fill='${c}'/><rect x='9' y='-14' width='4' height='14' fill='${c}'/><rect x='15' y='-14' width='4' height='14' fill='${c}'/>
+  <rect x='-20' y='-32' width='42' height='20' rx='9' fill='${c}'/><path d='M22 -28Q30 -26 28 -14' stroke='${c}' stroke-width='2.5' fill='none'/>
+  <ellipse cx='-26' cy='-30' rx='8' ry='6' fill='${c}'/><path d='M-30 -36L-33 -41M-23 -36L-21 -41' stroke='#efe6d6' stroke-width='2' stroke-linecap='round'/><circle cx='-20' cy='-21' r='3.2' fill='#d9b45a'/></g>`;
+const senn = (x, y, s) => `<g transform='translate(${f0(x)} ${f0(y)}) scale(${s.toFixed(2)})'><rect x='-6' y='-22' width='5' height='22' fill='#e3c04a'/><rect x='1' y='-22' width='5' height='22' fill='#e3c04a'/>
+  <rect x='-8' y='-44' width='16' height='24' rx='3' fill='#f4f0e6'/><rect x='-6' y='-44' width='12' height='18' fill='#b8463a'/><circle cy='-51' r='7' fill='#e6c3a0'/><path d='M-9 -55H9L5 -62H-5Z' fill='#2f2f2f'/></g>`;
+const church = (x, y, s) => `<g transform='translate(${f0(x)} ${f0(y)}) scale(${s.toFixed(2)})'><path d='M-70 0V-55L-25 -90L20 -55V0Z' fill='#efe8dc'/><path d='M-76 -50L-25 -94L26 -50' fill='none' stroke='#8a5a46' stroke-width='8' stroke-linejoin='round'/>
+  <rect x='20' y='-160' width='36' height='160' fill='#f3ede2'/><path d='M14 -158L38 -250L62 -158Z' fill='#5f7d70'/><circle cx='38' cy='-130' r='9' fill='#c9a24b'/>
+  <rect x='-52' y='-40' width='10' height='22' rx='5' fill='#6d6a64'/><rect x='-30' y='-40' width='10' height='22' rx='5' fill='#6d6a64'/><rect x='-8' y='-40' width='10' height='22' rx='5' fill='#6d6a64'/></g>`;
+/* Silvesterchlaus mit grosser Haube und Schellen */
+const chlaus = (x, y, s, i) => { const r = R(300 + i); let lights = "";
+  for (let k = 0; k < 26; k++) lights += `<circle cx='${f0(-46 + r() * 92)}' cy='${f0(-215 + r() * 70)}' r='${(2 + r() * 2.5).toFixed(1)}' fill='#f6d68b'/>`;
+  return `<g transform='translate(${f0(x)} ${f0(y)}) scale(${s.toFixed(2)})'>` + glow(0, -170, 90, "#f5c66b", .25)
+    + `<path d='M-34 0L-24 -115H24L34 0Z' fill='#3b3a4a'/><circle cx='-12' cy='-80' r='16' fill='#c9a24b'/><circle cx='14' cy='-62' r='16' fill='#c9a24b'/>
+    <rect x='-12' y='-140' width='24' height='26' rx='6' fill='#e8d9c4'/><path d='M-56 -140Q-60 -225 0 -232Q60 -225 56 -140Z' fill='#6b3f45'/><path d='M-56 -146H56' stroke='#c9a24b' stroke-width='5'/>${lights}</g>`; };
+const alpstein = c => `<path fill='${c}' d='M0 1000L0 620L150 560L300 520L420 470L520 430L600 400L680 360L740 380L800 330L870 300L930 280L980 262L1010 255L1040 262L1080 300L1120 320L1170 295L1210 285L1250 320L1320 360L1400 350L1480 410L1600 460L1600 1000Z'/>`;
+const saentisTop = c => `<path d='M1012 255V192' stroke='${c}' stroke-width='5'/><circle cx='1012' cy='214' r='6' fill='${c}'/><rect x='994' y='244' width='36' height='14' rx='2' fill='${c}'/>`;
+/* Gehöfte auf einer Hügellinie verteilt */
+const farms = (seed, fy, n, s0, s1, night) => { const r = R(seed); let o = ""; for (let i = 0; i < n; i++){ const x = 60 + (i + r() * .6) * 1500 / n; o += house(x, fy(x) + 10, s0 + r() * (s1 - s0), night); } return o; };
+
 /* ---------- Adventszeit und Feste nach Datum ---------- */
 const day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -65,11 +89,14 @@ function advent1(y){ const d = new Date(y, 11, 24); while (d.getDay()) d.setDate
 function candles(now = new Date()){ const t = day(now), a = advent1(t.getFullYear()); if (t < a) return 4; return Math.min(4, 1 + Math.floor((t - a) / 864e5 / 7)); }
 function themeOf(now = new Date()){
   const t = day(now), y = t.getFullYear(), m = t.getMonth(), dd = t.getDate(), e = easter(y), in_ = (a, b) => t >= a && t <= b;
+  if ((m === 11 && dd === 31) || (m === 0 && (dd === 1 || dd === 12 || dd === 13))) return "chlausen";
   if ((m === 11 && dd >= 24) || (m === 0 && dd <= 6)) return "weihnachten";
   if (in_(advent1(y), new Date(y, 11, 23))) return "advent";
   if (in_(add(e, -56), add(e, -39))) return "fasnacht";
   if (in_(add(e, -14), add(e, 7))) return "ostern";
   if (in_(new Date(y, 6, 25), new Date(y, 7, 1))) return "august";
+  if (in_(new Date(y, 4, 25), new Date(y, 5, 20))) return "alpaufzug";
+  if (in_(new Date(y, 8, 10), new Date(y, 9, 5))) return "alpabfahrt";
   if (in_(new Date(y, 2, 20), new Date(y, 5, 20))) return "fruehling";
   if (in_(new Date(y, 5, 21), new Date(y, 8, 22))) return "sommer";
   if (in_(new Date(y, 8, 23), new Date(y, 11, 31))) return "herbst";
@@ -77,6 +104,12 @@ function themeOf(now = new Date()){
 }
 
 /* ---------- Alle Hintergründe ---------- */
+function advent(n){ let o = "";
+  [560, 720, 880, 1040].forEach((x, i) => { o += `<rect x='${x}' y='480' width='70' height='230' rx='6' fill='#e9dcc7'/><rect x='${x + 33}' y='462' width='4' height='20' fill='#3a3a3a'/>`;
+    if (i < n) o += glow(x + 35, 430, 120, "#f5c66b", .35) + `<path d='M${x + 35} 395C${x + 52} 425 ${x + 50} 460 ${x + 35} 466C${x + 20} 460 ${x + 18} 425 ${x + 35} 395Z' fill='#f4c35c'/>`; });
+  const r = R(181); let g = "";
+  for (let i = 0; i < 70; i++) g += leaf(480 + r() * 700, 715 + r() * 40, .35 + r() * .25, 60 + r() * 60 * (r() < .5 ? -1 : 1) + (r() < .5 ? 0 : 180), ["#3f6b4f","#2f5a40","#4f7d5c"][i % 3], "#1f3a2b");
+  return scene(`<rect width='1600' height='1000' fill='#1f2b26'/>` + glow(800, 560, 700, "#3b5a49", .6) + `<g transform='translate(800 600) scale(1.15) translate(-800 -600)'>` + o + g + `</g>` + dots(182, 25, "#d9b45a", 2, 5, .5, .9, 380), "#1f2b26"); }
 /* [Schlüssel, Name, CSS oder Funktion] – Funktionen werden erst beim ersten Gebrauch gezeichnet */
 const NATUR = [
   ["n_berge", "Berge am Morgen", () => scene(sky("#f4e7da", "#cddbe6") + `<circle cx='1150' cy='330' r='70' fill='#f8efe3'/>` + ridge(3, 520, 230, "#b4c3d1") + ridge(7, 620, 200, "#8fa3b6", 120) + ridge(11, 740, 160, "#6b8299", 140) + ridge(13, 860, 120, "#4d6278", 160), "#cddbe6")],
@@ -88,18 +121,15 @@ const NATUR = [
   ["n_meer", "Ruhiges Meer", () => scene(sky("#f7efe5", "#d9e6ee") + `<circle cx='800' cy='560' r='95' fill='#f3d6bb'/>` + hill(21, 600, 5, "#a3bfcd", 3) + hill(22, 680, 8, "#83a6b8", 2.6) + hill(23, 790, 10, "#628aa0", 2.2) + hill(24, 910, 12, "#466e85", 1.8), "#83a6b8")],
   ["n_duenen", "Dünen", () => scene(sky("#f7eddd", "#ecd8bb") + `<circle cx='420' cy='300' r='80' fill='#fbf2e3'/>` + hill(41, 600, 50, "#e2c39a", .7) + hill(42, 700, 60, "#d2a978", .6) + hill(43, 820, 50, "#b98a5c", .7) + hill(44, 940, 40, "#9c6f48", .8), "#d2a978")],
   ["n_nacht", "Sternennacht", () => scene(sky("#141c33", "#2c3a63") + dots(51, 220, "#fff", .8, 2.2, .3, .9, 700) + `<circle cx='1200' cy='220' r='50' fill='#f1ead7'/>` + ridge(52, 720, 180, "#1f2a47", 120) + ridge(53, 850, 130, "#151d33", 160), "#1f2a47")],
+  ["n_boot", "See mit Boot", () => { const m = hill(401, 520, 25, "#a8bcae", .7) + hill(402, 560, 18, "#86a092", .9);
+    return scene(sky("#f4ede2", "#d6e2e6") + m + lake(575, "#b9cdd6", "#7c9aab", m) + `<path d='M690 760Q760 800 860 760Z' fill='#7a5a43'/><path d='M700 760H850' stroke='#5b4232' stroke-width='3'/><path d='M760 762L720 800' stroke='#5b4232' stroke-width='3'/>
+      <path d='M690 784Q760 800 860 784' stroke='#5b4232' stroke-opacity='.25' stroke-width='6' fill='none'/>`, "#9fb7c3"); }],
+  ["n_nebelwald", "Nebelwald", () => { const L = [[411, 520, "#c3cdc6", 120, 180], [412, 640, "#a2b2a8", 160, 240], [413, 790, "#7a8f82", 200, 300], [414, 940, "#556a5d", 260, 380]];
+    return scene(sky("#eef1ee", "#dde4df") + L.map(([sd, y, c, a, b], i) => { const fy = line(sd, y, 20); return pines(sd, fy, 30, a, b, c) + hill(sd, y, 20, c) + (i < 3 ? `<rect y='${y - 60}' width='1600' height='140' fill='#f4f6f3' fill-opacity='.35'/>` : ""); }).join(""), "#a2b2a8"); }],
   ["n_nebel", "Nebelhügel", () => scene(sky("#f3f4f2", "#dfe3e0") + hill(61, 520, 30, "#cfd6d2", .8) + hill(62, 620, 35, "#b6c1bb", .9) + hill(63, 740, 35, "#97a69e", .8) + hill(64, 880, 30, "#76887e", .9), "#b6c1bb")]
 ];
-const PHOTOS = {
-  u1:{ id:"photo-1755611532271-4ac09b51f2bc", by:"Pascal Debrunner", at:"debrupas", alt:"Bergsee (Foto)", base:"#4b6b7a" },
-  u2:{ id:"photo-1752999050362-72db968b2fea", by:"Fabian Kleiser", at:"fabiankleiser", alt:"Kuh im Bergsee (Foto)", base:"#5c7266" },
-  u3:{ id:"photo-1749330513873-09ffa91b0aae", by:"Dave Ruck", at:"daveruck", alt:"See mit Boot (Foto)", base:"#5f7686" },
-  u4:{ id:"photo-1539917049388-3d5e27fe7a42", by:"Ryota Nomura", at:"nr3", alt:"Nebelwald (Foto)", base:"#3f5a48" },
-  u5:{ id:"photo-1759405123475-46a3a7e1d374", by:"Corentin Jaunault", at:"crzsh", alt:"Wald im Nebel (Foto)", base:"#4a5d4c" },
-  u6:{ id:"photo-1611072337226-1140ab367200", by:"Simon Berger", at:"simon_berger", alt:"Helles Eichenholz (Foto)", base:"#cdb594" },
-  u7:{ id:"photo-1654167012494-cf327a77d02c", by:"Pawel Czerwinski", at:"pawel_czerwinski", alt:"Holzstruktur (Foto)", base:"#b99a75" }
-};
-const photoUrl = (k, w) => `https://images.unsplash.com/${PHOTOS[k].id}?w=${w}&q=80&auto=format&fit=crop`;
+/* frühere Fotos: werden auf ähnliche gezeichnete Hintergründe umgeleitet */
+const ALIAS = { u1:"n_see", u2:"ar_alp", u3:"n_boot", u4:"n_nebelwald", u5:"n_nebelwald", u6:"s_holz", u7:"s_holz2" };
 
 const UNI = [["s1","Tafelgrün","#2a3b33"],["s3","Nachtblau","#24304a"],["e_anthrazit","Anthrazit","#2b2d30"],["e_petrol","Petrol","#1f5560"],["e_schiefer","Schiefer","#4a5560"],
   ["e_oliv","Oliv","#5f6544"],["e_tauben","Taubenblau","#6f8aa3"],["e_salbei","Salbei","#8fa58f"],["e_terra","Terrakotta","#b56a4c"],["e_rose","Altrosa","#c9a3a0"],
@@ -125,6 +155,10 @@ const MUSTER = [
     for (let i = 0; i < 70; i++){ const x = r() * 400, y = r() * 400, s = 3 + r() * 9; o += `<ellipse cx='${f0(x)}' cy='${f0(y)}' rx='${s.toFixed(1)}' ry='${(s * (.5 + r() * .4)).toFixed(1)}' transform='rotate(${f0(r() * 180)} ${f0(x)} ${f0(y)})' fill='${c[i % 5]}'/>`; }
     return tile(400, 400, o, "#f2ede4"); }]
 ];
+const wood = (seed, cols, line_) => { const r = R(seed); let o = "";
+  for (let i = 0; i < 9; i++){ const x = i * 180; o += `<rect x='${x}' width='180' height='1000' fill='${cols[i % cols.length]}'/><rect x='${x}' width='3' height='1000' fill='${line_}' fill-opacity='.45'/>`;
+    for (let g = 0; g < 6; g++){ const gx = x + 20 + r() * 140, a = 6 + r() * 14, ph = r() * 6; let d = `M${f0(gx)} 0`; for (let yy = 40; yy <= 1000; yy += 40) d += `L${f0(gx + Math.sin(yy / 160 + ph) * a)} ${yy}`; o += `<path d='${d}' fill='none' stroke='${line_}' stroke-opacity='.18' stroke-width='2'/>`; } }
+  return o; };
 const SCHULE = [
   ["s_tafel","Wandtafel","radial-gradient(ellipse at 25% 20%,rgba(255,255,255,.07),transparent 55%),radial-gradient(ellipse at 80% 75%,rgba(255,255,255,.05),transparent 50%),#2e4a3d"],
   ["s_schiefer","Schiefertafel","radial-gradient(ellipse at 30% 25%,rgba(255,255,255,.06),transparent 55%),radial-gradient(ellipse at 75% 80%,rgba(255,255,255,.04),transparent 50%),#2c3134"],
@@ -136,7 +170,8 @@ const SCHULE = [
   ["s_noten","Notenlinien", () => tile(10, 150, [40,52,64,76,88].map(y => `<rect y='${y}' width='10' height='1.2' fill='#b9c0ca'/>`).join(""), "#fdfcf9")],
   ["s_kork","Pinnwand", () => noise(240, .9, [.42, .27, .14], .6, "#c99c6e")],
   ["s_packpapier","Packpapier", () => noise(300, .5, [.55, .4, .25], .25, "#d9c19c")],
-  ["u6"], ["u7"]
+  ["s_holz","Helles Holz", () => scene(wood(501, ["#e3cba6","#dcc29b","#e8d3b1"], "#a5835c"), "#e3cba6")],
+  ["s_holz2","Dunkles Holz", () => scene(wood(502, ["#9c7350","#8f6847","#a67c58"], "#5a3d28"), "#9c7350")]
 ];
 
 /* Jahreszeiten und Feste */
@@ -185,12 +220,8 @@ const SAISON = {
       return scene(sky("#f3e2cc", "#e9cba5") + hill(161, 540, 30, "#dcb07a", .8) + roundTrees(162, a, 30, 70, 110, ["#c98a45","#b5683a","#d9a441"], "#6e4a30") + hill(162, 640, 25, "#c58b52") + roundTrees(163, b, 18, 120, 170, ["#a9512f","#c47a37","#8d6a35"], "#5b3b25") + hill(163, 780, 25, "#9a5d36") + hill(164, 900, 20, "#6e4428"), "#c58b52"); }],
     ["j_he3","Herbstnebel", () => scene(sky("#f2eadf", "#e2d3bf") + `<circle cx='1180' cy='320' r='75' fill='#f8f1e6'/>` + hill(171, 540, 30, "#d8c3a5", .8) + hill(172, 640, 35, "#c2a582", .9) + hill(173, 760, 35, "#a6855f", .8) + hill(174, 890, 30, "#856546", .9), "#c2a582")]]],
   advent:   ["Advent", [
-    ["j_ad1","Adventskerzen", () => { const n = candles(); let o = "";
-      [560, 720, 880, 1040].forEach((x, i) => { o += `<rect x='${x}' y='480' width='70' height='230' rx='6' fill='#e9dcc7'/><rect x='${x + 33}' y='462' width='4' height='20' fill='#3a3a3a'/>`;
-        if (i < n) o += glow(x + 35, 430, 120, "#f5c66b", .35) + `<path d='M${x + 35} 395C${x + 52} 425 ${x + 50} 460 ${x + 35} 466C${x + 20} 460 ${x + 18} 425 ${x + 35} 395Z' fill='#f4c35c'/>`; });
-      const r = R(181); let g = "";
-      for (let i = 0; i < 70; i++) g += leaf(480 + r() * 700, 715 + r() * 40, .35 + r() * .25, 60 + r() * 60 * (r() < .5 ? -1 : 1) + (r() < .5 ? 0 : 180), ["#3f6b4f","#2f5a40","#4f7d5c"][i % 3], "#1f3a2b");
-      return scene(`<rect width='1600' height='1000' fill='#1f2b26'/>` + glow(800, 560, 700, "#3b5a49", .6) + `<g transform='translate(800 600) scale(1.15) translate(-800 -600)'>` + o + g + `</g>` + dots(182, 25, "#d9b45a", 2, 5, .5, .9, 380), "#1f2b26"); }],
+    ["j_ad1","Adventskerzen (diese Woche)", () => advent(candles())],
+    ["j_ad_k1","1. Advent", () => advent(1)], ["j_ad_k2","2. Advent", () => advent(2)], ["j_ad_k3","3. Advent", () => advent(3)], ["j_ad_k4","4. Advent", () => advent(4)],
     ["j_ad2","Goldene Sterne", () => scene(`<rect width='1600' height='1000' fill='#22312c'/>` + scatter(191, 10, 6, (x, y, r) => star(x, y, 8 + r() * 22, "#d9b45a", (.45 + r() * .5).toFixed(2))), "#22312c")],
     ["j_ad3","Lichterkette", () => { let o = ""; [[140, 220], [420, 160], [700, 240]].forEach(([y, sag], j) => {
         o += `<path d='M-20 ${y}Q800 ${y + sag * 2} 1620 ${y}' fill='none' stroke='#5b5f52' stroke-width='2'/>`;
@@ -205,15 +236,56 @@ const SAISON = {
         o += `<path d='M${x} 0V${y - r}' stroke='#9a8f7a' stroke-width='2'/><rect x='${x - 12}' y='${y - r - 14}' width='24' height='16' rx='3' fill='#c2b38f'/><circle cx='${x}' cy='${y}' r='${r}' fill='${c[i]}'/><ellipse cx='${x - r * .35}' cy='${y - r * .4}' rx='${f0(r * .22)}' ry='${f0(r * .12)}' fill='#fff' fill-opacity='.35' transform='rotate(-35 ${f0(x - r * .35)} ${f0(y - r * .4)})'/>`; });
       return scene(`<rect width='1600' height='1000' fill='#eef0ec'/>` + o + dots(221, 60, "#c9a24b", 1.5, 3, .3, .7), "#eef0ec"); }]]]
 };
-const SAISON_ORDER = ["winter","fasnacht","ostern","fruehling","sommer","august","herbst","advent","weihnachten"];
-const NEXT_SEASON = { advent:"winter", weihnachten:"winter", fasnacht:"winter", ostern:"fruehling", august:"sommer" };
+const AR = [
+  ["ar_saentis","Säntis", () => { const a = line(601, 700, 25), b = line(602, 830, 30);
+    return scene(sky("#f6e6d4", "#d3e0ea") + `<path d='M0 1000L0 560L300 470L520 400L700 330L860 280L1010 240L1180 280L1400 330L1600 380L1600 1000Z' fill='#c3cfdb'/>` + alpstein("#8fa0b3") + saentisTop("#8fa0b3")
+      + `<path d='M930 280L980 262L1010 255L1040 262L1080 300L1040 292L1010 280L975 290Z' fill='#f2f4f6'/>`
+      + hill(601, 700, 25, "#a9c49a") + farms(603, a, 5, .7, .9) + hill(602, 830, 30, "#86ad72") + farms(604, b, 3, 1.1, 1.4), "#a9c49a"); }],
+  ["ar_huegel","Appenzeller Hügel", () => { const a = line(611, 620, 35), b = line(612, 760, 40), c = line(613, 900, 30);
+    return scene(sky("#eef4f1", "#d9e8e2") + hill(610, 520, 30, "#c6d9b8", .8) + hill(611, 620, 35, "#a9c798") + farms(614, a, 6, .6, .8) + roundTrees(615, a, 6, 40, 60, ["#6f9563"], "#5b4a3a")
+      + hill(612, 760, 40, "#8cb57c") + farms(616, b, 4, .9, 1.2) + hill(613, 900, 30, "#6f9a60") + roundTrees(617, c, 4, 70, 100, ["#527a49","#5e8752"], "#4a3a2c"), "#8cb57c"); }],
+  ["ar_alp","Alpaufzug", () => { let o = ""; const fy = x => 820 - x * .22;
+    for (let i = 0; i < 9; i++){ const x = 260 + i * 120; o += i % 4 === 0 ? senn(x, fy(x) + 6, 1.6) : cow(x, fy(x) + 6, 1.5, i % 4 === 2 ? "#5e4636" : "#7a5a43"); }
+    return scene(sky("#e8f1f6", "#f4f1e6") + alpstein("#a9b8c6") + saentisTop("#a9b8c6") + `<path d='M0 1000L0 760Q500 700 1600 450L1600 1000Z' fill='#a3c38e'/>` + `<path d='M0 1000L0 880Q800 820 1600 640L1600 1000Z' fill='#8bb574'/>`
+      + `<path d='M100 860L1500 550' stroke='#cfc3a3' stroke-width='22' stroke-linecap='round' stroke-opacity='.7'/>` + o, "#a3c38e"); }],
+  ["ar_herisau","Herisau", () => { const a = line(621, 640, 30), b = line(622, 800, 30); let v = "";
+    const r = R(623); for (let i = 0; i < 14; i++){ const x = 520 + r() * 560; v += house(x, 690 + r() * 50, .8 + r() * .3); }
+    return scene(sky("#f3ece2", "#d8e3e9") + hill(620, 540, 25, "#c3d4b5", .8) + hill(621, 640, 30, "#a8c497") + farms(624, a, 4, .6, .7) + church(800, 700, 1.3) + v
+      + hill(622, 800, 30, "#8ab27a") + roundTrees(625, b, 6, 70, 100, ["#5e8752","#6f9563"], "#4a3a2c"), "#a8c497"); }],
+  ["ar_sitter","Sittertal mit Brücke", () => { let river = "", L = [], Rr = [];
+    for (let t = 0; t <= 1; t += .05){ const y = 1000 - t * 420, cx = 800 + 260 * Math.sin(t * 5), w = 150 * (1 - t) + 8; L.push(`${f0(cx - w)} ${f0(y)}`); Rr.unshift(`${f0(cx + w)} ${f0(y)}`); }
+    river = `<path d='M${L.join("L")}L${Rr.join("L")}Z' fill='#8fb3c4'/>`;
+    let via = `<rect x='120' y='600' width='1360' height='16' fill='#d8d0c2'/>`;
+    for (let x = 120; x < 1480; x += 136) via += `<rect x='${x}' y='612' width='18' height='${x > 400 && x < 1200 ? 200 : 110}' fill='#cfc6b6'/><path d='M${x + 18} 616Q${x + 77} 690 ${x + 136} 616' fill='none' stroke='#cfc6b6' stroke-width='10'/>`;
+    return scene(sky("#eef2ee", "#dfe7e4") + hill(631, 540, 30, "#b9cdb0", .7) + `<rect y='575' width='1600' height='425' fill='#a5c294'/>`
+      + pines(632, x => 600, 22, 70, 120, "#6f8a78") + hill(633, 760, 20, "#93b386", .6) + river + via, "#93b386"); }],
+  ["ar_muster","Appenzeller Muster", () => tile(90, 90, `<path d='M45 20C52 30 52 40 45 48C38 40 38 30 45 20Z' fill='#b8463a'/><path d='M45 48C34 44 28 36 30 28C38 32 42 40 45 48ZM45 48C56 44 62 36 60 28C52 32 48 40 45 48Z' fill='#d27a4f'/><path d='M45 48V66' stroke='#4f7d5c' stroke-width='2.5'/><path d='M45 60C40 56 34 56 32 58C36 62 41 62 45 60ZM45 60C50 56 56 56 58 60C54 63 49 62 45 60Z' fill='#4f7d5c'/>
+      <circle cx='0' cy='0' r='3' fill='#c9a24b'/><circle cx='90' cy='0' r='3' fill='#c9a24b'/><circle cx='0' cy='90' r='3' fill='#c9a24b'/><circle cx='90' cy='90' r='3' fill='#c9a24b'/>`, "#f3ead9")],
+  ["ar_winter","Appenzellerland im Winter", () => { const a = line(641, 640, 35), b = line(642, 790, 35);
+    return scene(sky("#dfe7ef", "#f3f6f8") + alpstein("#c9d3de") + saentisTop("#c9d3de") + hill(640, 560, 25, "#e8eef3", .8) + hill(641, 640, 35, "#eef3f7") + farms(643, a, 5, .6, .8) + pines(644, a, 10, 50, 80, "#7d8f88")
+      + hill(642, 790, 35, "#f7f9fb") + farms(645, b, 3, 1, 1.3) + dots(646, 120, "#fff", 1.5, 3.5, .6, 1), "#eef3f7"); }],
+  ["ar_chlaus","Silvesterchläuse", () => { const a = line(651, 640, 25);
+    return scene(sky("#1e2747", "#4a5680") + dots(650, 140, "#fff", .8, 1.8, .3, .8, 550) + hill(651, 640, 25, "#cfd8e6") + farms(652, a, 4, .7, .9, true) + `<rect y='780' width='1600' height='220' fill='#e7edf5'/>`
+      + chlaus(520, 930, 1.7, 1) + chlaus(800, 950, 1.85, 2) + chlaus(1080, 930, 1.7, 3), "#cfd8e6"); }],
+  ["ar_alpab","Alpabfahrt", () => { let o = ""; const fy = x => 600 + x * .2;
+    for (let i = 0; i < 9; i++){ const x = 300 + i * 120; o += i % 4 === 0 ? senn(x, fy(x) + 6, 1.6) : cow(x, fy(x) + 6, 1.5, i % 4 === 2 ? "#5e4636" : "#7a5a43", true); }
+    return scene(sky("#f4e6d2", "#e8d3b8") + alpstein("#b9a58d") + saentisTop("#b9a58d") + `<path d='M0 1000L0 560Q700 640 1600 760L1600 1000Z' fill='#c9a96a'/>` + roundTrees(661, x => 600 + x * .02, 8, 50, 80, ["#c98a45","#b5683a","#d9a441"], "#6e4a30")
+      + `<path d='M0 1000L0 700Q800 760 1600 860L1600 1000Z' fill='#a99256'/>` + `<path d='M150 630L1500 900' stroke='#e2d3b0' stroke-width='22' stroke-linecap='round' stroke-opacity='.7'/>` + o, "#c9a96a"); }]
+];
+const AR_DEF = Object.fromEntries(AR.map(x => [x[0], x]));
+SAISON.chlausen = ["Silvesterchlausen", [AR_DEF.ar_chlaus, AR_DEF.ar_winter]];
+SAISON.alpaufzug = ["Alpaufzug", [AR_DEF.ar_alp, AR_DEF.ar_huegel]];
+SAISON.alpabfahrt = ["Alpabfahrt", [AR_DEF.ar_alpab]];
+const SAISON_ORDER = ["winter","fasnacht","ostern","fruehling","alpaufzug","sommer","august","alpabfahrt","herbst","advent","weihnachten","chlausen"];
+const NEXT_SEASON = { advent:"winter", weihnachten:"winter", chlausen:"winter", fasnacht:"winter", ostern:"fruehling", alpaufzug:"fruehling", august:"sommer", alpabfahrt:"herbst" };
 
 /* Register */
 const DEF = {}, NAME = {};
-const reg = list => list.map(([k, n, c]) => { if (PHOTOS[k]){ NAME[k] = PHOTOS[k].alt; return k; } NAME[k] = n; DEF[k] = c; return k; });
+const reg = list => list.map(([k, n, c]) => { NAME[k] = n; DEF[k] = c; return k; });
 const CATS = [
-  ["saison", "Jahreszeiten und Feste", SAISON_ORDER.flatMap(t => reg(SAISON[t][1]))],
-  ["natur", "Natur", reg(NATUR).concat(["u1","u2","u3","u4","u5"].map(k => reg([[k]])[0]))],
+  ["saison", "Jahreszeiten und Feste", [...new Set(SAISON_ORDER.flatMap(t => reg(SAISON[t][1])))]],
+  ["ar", "Herisau und Appenzellerland", reg(AR)],
+  ["natur", "Natur", reg(NATUR)],
   ["verlauf", "Farbverläufe", reg(VERLAUF)],
   ["uni", "Ruhig und einfarbig", reg(UNI)],
   ["muster", "Muster", reg(MUSTER)],
@@ -227,19 +299,17 @@ const favs = () => store.get("tafel.bgfav", []);
 const ups = () => store.get("tafel.bgup", []);
 
 function autoKey(now){ return SAISON[themeOf(now)][1][0][0]; }
-function resolve(k){ return k === "auto" ? autoKey() : (k && k.startsWith("img:") ? "up:1" : k); }
+function resolve(k){ return k === "auto" ? autoKey() : (k && k.startsWith("img:") ? "up:1" : ALIAS[k] || k); }
 function css(k, w = 1600){
   k = resolve(k);
   if (k && k.startsWith("up:")){ const u = ups().find(x => x.id === k.slice(3)); return u ? `center/cover no-repeat url('${u.src}'), #2f3b35` : css("g1"); }
-  if (PHOTOS[k]) return `center/cover no-repeat url('${photoUrl(k, w)}'), ${PHOTOS[k].base}`;
   const d = DEF[k]; if (d === undefined) return css("g1");
   if (typeof d !== "function") return d;
   const ck = k === "j_ad1" ? k + candles() : k;
   return cache[ck] || (cache[ck] = d());
 }
-function name(k){ if (k === "auto") return "Automatisch nach Jahreszeit"; if (k && (k.startsWith("up:") || k.startsWith("img:"))) return "Eigenes Bild"; return NAME[k] || "Hintergrund"; }
-function credit(k){ k = resolve(k); const p = PHOTOS[k];
-  return p ? `Foto: <a href="https://unsplash.com/@${p.at}" target="_blank" rel="noopener">${p.by}</a> auf <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>` : ""; }
+function name(k){ k = ALIAS[k] || k; if (k === "auto") return "Automatisch nach Jahreszeit"; if (k && (k.startsWith("up:") || k.startsWith("img:"))) return "Eigenes Bild"; return NAME[k] || "Hintergrund"; }
+function credit(){ return ""; }
 
 /* ---------- Auswahl (Seitenleiste und Übersicht) ---------- */
 const open = new Set();
@@ -261,11 +331,10 @@ function render(el, o){
       <div class="bggrid">${pre}${show.map(k => tileHtml(k, cur)).join("")}</div>${extra}</div>`; };
   const nowKeys = SAISON[th][1].map(x => x[0]).concat(NEXT_SEASON[th] ? SAISON[NEXT_SEASON[th]][1].map(x => x[0]) : []);
   let h = "";
-  if (fv.length) h += sec("fav", "Favoriten", fv.filter(k => k.startsWith("up:") ? ups().some(u => "up:" + u.id === k) : DEF[k] !== undefined || PHOTOS[k]));
+  if (fv.length) h += sec("fav", "Favoriten", fv.filter(k => k.startsWith("up:") ? ups().some(u => "up:" + u.id === k) : DEF[k] !== undefined));
   h += `<div class="bgsec"><div class="bgsh"><h4>Jetzt aktuell: ${SAISON[th][0]}</h4></div><div class="bggrid">${tileHtml("auto", cur, { cap: "Automatisch" })}${nowKeys.map(k => tileHtml(k, cur)).join("")}</div></div>`;
   h += `<div class="bgsec"><div class="bgsh"><h4>Meine Bilder</h4></div><div class="bggrid"><label class="bgadd" aria-label="Eigenes Bild hinzufügen"><input type="file" accept="image/*" hidden data-bgfile><span>+</span></label>${ups().map(u => tileHtml("up:" + u.id, cur, { del: true })).join("")}</div>${msg ? `<p class="bgmsg">${msg}</p>` : ""}</div>`;
   h += CATS.map(([id, t, keys]) => sec(id, t, keys)).join("");
-  h += `<p class="bgfoot">Fotos von <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>, frei nutzbar unter der Unsplash-Lizenz. Alle übrigen Hintergründe sind selbst gestaltet.</p>`;
   el.innerHTML = h;
   const again = () => render(el, o);
   el.onclick = e => {
@@ -288,6 +357,7 @@ function init(opts){
   store = opts.store; shrink = opts.shrink;
   /* früheres einzelnes eigenes Bild übernehmen */
   const old = store.get("tafel.bgimg", ""); if (old && !ups().some(u => u.id === "1")){ const l = ups(); l.push({ id: "1", src: old }); if (store.set("tafel.bgup", l)) try{ localStorage.removeItem("tafel.bgimg"); }catch(e){} }
+  const fv = favs(); if (fv.some(k => ALIAS[k])) store.set("tafel.bgfav", [...new Set(fv.map(k => ALIAS[k] || k))]);
   return { css, name, credit, render, resolve, themeOf, candles };
 }
 return { init, themeOf, candles, easter };
