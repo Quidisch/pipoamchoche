@@ -111,47 +111,133 @@ W.seats = { title:"Sitzplan", w:720, h:520, init:{ cls:null, tables:[], u:9, kin
   }};
 
 /* =====================================================================
-   ÄMTLI: rücken jede Woche automatisch eine Person weiter
+   ÄMTLI-PLAN: Karten mit Symbol und Farbe, Namen hineinziehen,
+   rückt automatisch weiter (Woche, Schultag oder von Hand), Abwesende werden übersprungen
    ===================================================================== */
 const monday = t => { const x = new Date(t); x.setHours(0,0,0,0); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x.getTime(); };
 const kw = t => { const n = new Date(t), u = new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())), dn = u.getUTCDay() || 7; u.setUTCDate(u.getUTCDate() + 4 - dn);
   return Math.ceil(((u - new Date(Date.UTC(u.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7); };
 const JOBCOL = ["#0f766e","#b45309","#7c3aed","#2f74d0","#db2777","#65a30d","#e08a1e","#0891b2"];
-W.jobs = { title:"Ämtli", w:440, h:460, init:{ cls:null, jobs:[], start:0, shift:0, setup:true, edit:false },
+const AECOL = ["#0f766e","#2f74d0","#7c3aed","#db2777","#e11d48","#ea580c","#d97706","#65a30d","#0891b2","#475569"];
+/* Symbole im Stil von Lucide (ISC-Lizenz), Tafel, Besen und Fenster selbst gezeichnet */
+const AEIC = {
+  tafel:'<rect x="2" y="4" width="20" height="13" rx="1.5" /> <path d="m8 21 2-4" /> <path d="m16 21-2-4" /> <path d="M6 9h6" /> <path d="M6 12h9" />',
+  besen:'<path d="M15 2 10 11" /> <path d="M5.5 11h9l2.5 10H3z" /> <path d="m7.5 21 1-5" /> <path d="M11.5 21v-5" />',
+  pflanze:'<path d="M7 20h10" /> <path d="M10 20c5.5-2.5.8-6.4 3-10" /> <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" /> <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />',
+  wasser:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" />',
+  znueni:'<path d="M12 6.528V3a1 1 0 0 1 1-1" /> <path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21" />',
+  abfall: ICON.trash,
+  licht:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" />',
+  fenster:'<rect x="4" y="2" width="16" height="20" rx="1.5" /> <path d="M12 2v20" /> <path d="M4 12h16" />',
+  post:'<rect width="20" height="16" x="2" y="4" rx="2" /> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />',
+  buch:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />',
+  stuhl: ICON.seats,
+  computer:'<rect width="20" height="14" x="2" y="3" rx="2" /> <path d="M8 21h8" /> <path d="M12 17v4" />',
+  kalender: ICON.calendar,
+  glocke:'<path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />',
+  stern: STAR
+};
+const aeSvg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${AEIC[k] || AEIC.stern}</svg>`;
+const dayKey = t => { const x = new Date(t); x.setHours(0,0,0,0); return x.getTime(); };
+const isSchool = t => { const g = new Date(t).getDay(); return g > 0 && g < 6; };
+/* Alle Ämtli neu besetzen: ab dem Zeiger reihum durch die Klasse, Abwesende überspringen */
+function aeFill(d, names){
+  const away = d.absent.names, pool = names.filter(n => !away.includes(n)), L = pool.length, used = [];
+  let p = ((d.ptr % Math.max(1, names.length)) + names.length) % Math.max(1, names.length);
+  const next = () => { for (let k = 0; k < names.length; k++){ const n = names[(p + k) % names.length]; if (!away.includes(n) && !used.includes(n)){ p = (p + k + 1) % names.length; return n; } } return ""; };
+  d.jobs.forEach(j => { j.kids = Array.from({ length: j.need }, () => { const n = L > used.length ? next() : ""; if (n) used.push(n); return n; }); });
+}
+/* Abwesende ersetzen, ohne die übrigen Ämtli zu verändern */
+function aeCover(d, names){
+  const away = d.absent.names, used = () => d.jobs.flatMap(j => j.kids).filter(Boolean);
+  d.jobs.forEach(j => { j.kids = j.kids.map(n => { if (!n || !away.includes(n)) return n && names.includes(n) ? n : "";
+    const sub = names.find(x => !away.includes(x) && !used().includes(x)); return sub || ""; }); });
+}
+W.jobs = { title:"Ämtli", w:680, h:600, init:{ cls:null, jobs:[], every:"week", ptr:0, last:0, absent:{ day:0, names:[] }, setup:true, show:false, edit:false },
   render(el, d, save, api){
     if (d.edit){ classEditor(el, d, save, api); return; }
+    if (d.jobs.some(j => typeof j === "string")){ d.jobs = d.jobs.map((n, i) => typeof n === "string" ? { n, ic:"stern", col:AECOL[i % AECOL.length], need:1, kids:[] } : n); d.setup = false; d.last = 0; }
+    if (!d.absent || typeof d.absent !== "object") d.absent = { day:0, names:[] };
     const c = curClass(d), names = classes[c] || [];
-    if (d.setup || !d.jobs.length){
-      el.innerHTML = `<div class="col"><label class="mini">Klasse ${classSelect(c)}</label>
-        <label class="mini" style="flex:1;display:flex;flex-direction:column">Ämtli<textarea class="inp ta" aria-label="Ämtli, eines pro Zeile">${esc(d.jobs.join("\n"))}</textarea></label></div>
-        <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-edit>Liste bearbeiten</button></div>`;
-      handleClassSelect($(".cls", el), d, save, () => { d.jobs = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean); api.rerender(); });
-      el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-        if ("edit" in b.dataset){ d.jobs = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean); d.edit = true; save(); api.rerender(); return; }
-        if (!("ok" in b.dataset)) return;
-        const j = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean);
-        if (!j.length){ $(".ta", el).focus(); return; }
-        d.jobs = j; if (!d.start) d.start = monday(Date.now()); d.setup = false; save(); api.rerender(); };
-      return;
-    }
-    let iv;
-    const draw = () => {
-      const now = Date.now(), wk = Math.round((monday(now) - monday(d.start)) / 6048e5) + d.shift, L = names.length;
-      const mo = new Date(monday(now)), fr = new Date(mo); fr.setDate(fr.getDate() + 4);
-      const f = x => `${x.getDate()}.${x.getMonth() + 1}.`;
-      $(".jwk", el).textContent = `Woche ${kw(now)} · ${f(mo)} bis ${f(fr)}`;
-      $(".jlist", el).innerHTML = d.jobs.map((j, i) => `<li style="--jc:${JOBCOL[i % JOBCOL.length]}"><span>${esc(j)}</span><b>${L ? esc(names[((i + wk) % L + L) % L]) : "–"}</b></li>`).join("");
-    };
-    el.innerHTML = `<div class="jhead"><span class="jwk"></span></div><ul class="jlist"></ul>
+    if (d.setup || !d.jobs.length){ aeSetup(el, d, save, api, c); return; }
+    /* Automatisch weiterrücken */
+    const now = Date.now();
+    if (d.absent.day !== dayKey(now)) d.absent = { day: dayKey(now), names: [] };
+    const key = d.every === "week" ? monday(now) : d.every === "day" ? (isSchool(now) ? dayKey(now) : d.last) : d.last;
+    if (!d.last){ d.last = key || dayKey(now); aeFill(d, names); }
+    else if (key && key !== d.last){ d.ptr += d.jobs.reduce((a, j) => a + j.need, 0); d.last = key; aeFill(d, names); }
+    aeCover(d, names); save();
+    const used = d.jobs.flatMap(j => j.kids).filter(Boolean);
+    const per = d.every === "week" ? `Woche ${kw(now)}` : d.every === "day" ? new Date(now).toLocaleDateString("de-CH", { weekday:"long", day:"numeric", month:"long" }) : "Von Hand";
+    el.innerHTML = `<div class="aehead"><span class="jwk">${per}</span></div>
+      <div class="aegrid${d.show ? " big" : ""}">${d.jobs.map((j, i) => `<div class="aecard" data-job="${i}" style="--jc:${j.col}">
+          <div class="aeic">${aeSvg(j.ic)}</div><div class="aen">${esc(j.n)}</div>
+          <div class="aekids">${j.kids.map((k, s) => `<button class="aekid${k ? "" : " free"}" data-slot="${i}:${s}">${esc(k)}</button>`).join("")}</div></div>`).join("")}</div>
+      ${d.show ? "" : `<div class="aepool">${names.map(n => `<button class="aechip${d.absent.names.includes(n) ? " away" : ""}${used.includes(n) ? " used" : ""}" data-name="${esc(n)}">${esc(n)}</button>`).join("")}</div>`}
       <div class="bar opt">${classSelect(c)}<button class="b" data-edit>Liste bearbeiten</button><button class="b" data-setup>Ämtli bearbeiten</button></div>
-      <div class="bar"><button class="b" data-sh="-1">Eins zurück</button><button class="b p" data-sh="1">Weiterrücken</button></div>`;
-    handleClassSelect($(".cls", el), d, save, () => api.rerender());
+      <div class="bar"><button class="b p" data-go>Weiterrücken</button><button class="b" data-back>Eins zurück</button><button class="b ${d.show ? "on" : ""}" data-show>Klassenansicht</button></div>`;
+    handleClassSelect($(".cls", el), d, save, () => { d.last = 0; api.rerender(); });
+    /* Ziehen: Name aus der Klasse oder aus einem Ämtli auf ein Ämtli ziehen. Antippen eines Namens in der Klasse: abwesend. */
+    el.onpointerdown = e => {
+      const src = e.target.closest(".aechip, .aekid:not(.free)"); if (!src || e.button > 0) return;
+      e.preventDefault(); e.stopPropagation(); src.setPointerCapture(e.pointerId);
+      const name = src.dataset.name || src.textContent, sx = e.clientX, sy = e.clientY; let ghost = null, hot = null;
+      const mv = ev => { if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        if (!ghost){ ghost = document.createElement("div"); ghost.className = "aeghost"; ghost.textContent = name; document.body.appendChild(ghost); }
+        ghost.style.transform = `translate(${ev.clientX - 20}px,${ev.clientY - 20}px)`;
+        ghost.hidden = true; const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("[data-slot], .aecard"); ghost.hidden = false;
+        if (hot !== t){ hot?.classList.remove("hot"); hot = t && el.contains(t) ? t : null; hot?.classList.add("hot"); } };
+      const up = () => { src.removeEventListener("pointermove", mv); src.removeEventListener("pointerup", up); src.removeEventListener("pointercancel", up);
+        hot?.classList.remove("hot"); ghost?.remove();
+        if (!ghost){ if (src.dataset.name){ const a = d.absent.names; d.absent.names = a.includes(name) ? a.filter(x => x !== name) : [...a, name]; save(); api.rerender(); } return; }
+        if (!hot) return;
+        const [ji, si] = hot.dataset.slot ? hot.dataset.slot.split(":").map(Number) : [+hot.dataset.job, -1];
+        const j = d.jobs[ji]; let s = si >= 0 ? si : j.kids.findIndex(k => !k); if (s < 0) s = 0;
+        const from = src.dataset.slot ? src.dataset.slot.split(":").map(Number) : null;
+        const prev = j.kids[s];
+        d.jobs.forEach(x => x.kids = x.kids.map(k => k === name ? "" : k));
+        j.kids[s] = name; if (from && prev && prev !== name) d.jobs[from[0]].kids[from[1]] = prev;
+        d.absent.names = d.absent.names.filter(x => x !== name); save(); api.rerender(); };
+      src.addEventListener("pointermove", mv); src.addEventListener("pointerup", up); src.addEventListener("pointercancel", up);
+    };
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.sh){ d.shift += +b.dataset.sh; save(); draw(); }
-      else if ("setup" in b.dataset){ d.setup = true; save(); api.rerender(); }
-      else if ("edit" in b.dataset){ d.edit = true; save(); api.rerender(); } };
-    draw(); iv = setInterval(draw, 6e4); return () => clearInterval(iv);
+      if ("go" in b.dataset || "back" in b.dataset){ d.ptr += ("go" in b.dataset ? 1 : -1) * d.jobs.reduce((a, j) => a + j.need, 0); aeFill(d, names); }
+      else if ("show" in b.dataset) d.show = !d.show;
+      else if ("setup" in b.dataset) d.setup = true;
+      else if ("edit" in b.dataset) d.edit = true;
+      else return;
+      save(); api.rerender(); };
   }};
+function aeSetup(el, d, save, api, c){
+  el.onpointerdown = null;
+  let rows = d.jobs.length ? structuredClone(d.jobs) : [{ n:"", ic:"stern", col:AECOL[0], need:1, kids:[] }], pick = -1;
+  const read = () => el.querySelectorAll(".aerow").forEach(r => { const i = +r.dataset.r; rows[i].n = $(".aename", r).value; rows[i].need = Math.max(1, Math.min(4, +$(".aeneed", r).value || 1)); });
+  function draw(){
+    el.innerHTML = `<div class="col"><div class="crows aerows">${rows.map((j, i) => `<div class="aerow" data-r="${i}" style="--jc:${j.col}">
+        <button class="aeib" data-ic="${i}" aria-label="Symbol wählen">${aeSvg(j.ic)}</button><button class="aecb" data-col="${i}" aria-label="Farbe wechseln"></button>
+        <input class="inp aename" value="${esc(j.n)}" aria-label="Name des Ämtli" placeholder="Ämtli">
+        <label class="mini aenl">Kinder <input class="inp aeneed" type="number" min="1" max="4" value="${j.need}"></label>
+        <button class="hb" data-rm="${i}" aria-label="Entfernen">✕</button></div>
+        ${pick === i ? `<div class="aeicons">${Object.keys(AEIC).map(k => `<button class="aeib${k === j.ic ? " on" : ""}" data-set="${k}" style="--jc:${j.col}" aria-label="${k}">${aeSvg(k)}</button>`).join("")}</div>` : ""}`).join("")}</div>
+      <div class="aeopts"><label class="mini">Klasse ${classSelect(c)}</label>
+        <label class="mini">Weiterrücken <select class="inp aeev"><option value="week" ${d.every === "week" ? "selected" : ""}>Jede Woche</option><option value="day" ${d.every === "day" ? "selected" : ""}>Jeden Schultag</option><option value="hand" ${d.every === "hand" ? "selected" : ""}>Von Hand</option></select></label></div></div>
+      <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-add1>Ämtli +</button></div>`;
+    handleClassSelect($(".cls", el), d, save, () => { read(); d.jobs = rows.filter(j => j.n.trim()); d.last = 0; api.rerender(); });
+  }
+  draw();
+  el.onclick = e => { const b = e.target.closest("button"); if (!b) return; read();
+    if (b.dataset.ic){ pick = pick === +b.dataset.ic ? -1 : +b.dataset.ic; }
+    else if (b.dataset.set){ rows[pick].ic = b.dataset.set; pick = -1; }
+    else if (b.dataset.col){ const j = rows[+b.dataset.col]; j.col = AECOL[(AECOL.indexOf(j.col) + 1) % AECOL.length]; }
+    else if (b.dataset.rm){ rows.splice(+b.dataset.rm, 1); if (!rows.length) rows.push({ n:"", ic:"stern", col:AECOL[0], need:1, kids:[] }); pick = -1; }
+    else if ("add1" in b.dataset){ rows.push({ n:"", ic:"stern", col:AECOL[rows.length % AECOL.length], need:1, kids:[] }); pick = -1; draw(); el.querySelectorAll(".aename")[rows.length - 1]?.focus(); return; }
+    else if ("ok" in b.dataset){ const j = rows.filter(x => x.n.trim()).map(x => ({ ...x, n: x.n.trim() }));
+      if (!j.length){ $(".aename", el)?.focus(); return; }
+      const ev = $(".aeev", el).value, changed = ev !== d.every || j.length !== d.jobs.length || j.some((x, i) => x.need !== d.jobs[i]?.need);
+      d.jobs = j; d.every = ev; d.setup = false; if (changed) d.last = 0; save(); api.rerender(); return; }
+    else return;
+    draw(); };
+}
 
 /* =====================================================================
    STUNDENPLAN: Fächer nach Lehrplan 21 (Lektionentafel Appenzell Ausserrhoden)
