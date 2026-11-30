@@ -23,9 +23,9 @@
 .bgfav svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
 .bgfav.on{opacity:1;background:none}
 .bgfav.on svg{fill:var(--saffron);stroke:#8a6512;stroke-width:1.2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-.bgt:hover .bgfav,.bgt:hover .bgx,.bgfav:focus-visible,.bgx:focus-visible,.bgx.armed{opacity:1}
+.bgt:hover .bgfav,.bgt:hover .bgx,.bgt:hover .bgzoom,.bgzoom:focus-visible,.bgfav:focus-visible,.bgx:focus-visible,.bgx.armed{opacity:1}
 .bgx.armed{background:var(--stop,#d2443a)}
-@media (hover:none){.bgfav,.bgx{opacity:.85}}
+@media (hover:none){.bgfav,.bgx,.bgzoom{opacity:.85}}
 .bgadd{aspect-ratio:16/10;border-radius:10px;background:var(--soft);border:1.5px dashed var(--line);display:grid;place-items:center;cursor:pointer}
 .bgadd span{width:38px;height:38px;border-radius:50%;background:var(--basil);color:#fff;display:grid;place-items:center;font-size:1.6rem;line-height:1;font-weight:700}
 @media (prefers-color-scheme: dark){.bgadd span{color:#14201a}}
@@ -34,3 +34,16 @@
 .bgfoot{margin:10px 0 4px;font-size:.75rem;color:var(--muted)}
 .bgfoot a{color:inherit}
 @media (max-width:420px){.bggrid{grid-template-columns:repeat(2,1fr)}}
+/* Lupe und Grossansicht */
+.bgzoom{position:absolute;top:4px;left:4px;border:0;border-radius:8px;background:rgba(0,0,0,.35);display:grid;place-items:center;width:26px;height:26px;padding:0;opacity:0;transition:opacity .12s}
+.bgzoom svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.bgzoom:hover{background:rgba(0,0,0,.55)}
+.bgview{position:fixed;inset:0;z-index:200000;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px));touch-action:pan-y}
+.bgvbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--card);color:var(--ink);border-radius:16px;padding:8px 10px;box-shadow:0 12px 36px rgba(0,0,0,.3);max-width:100%}
+.bgvname{font-family:var(--display);font-size:1rem;padding:0 6px;min-width:0;text-align:center}
+.bgvnav{border:0;background:var(--soft);border-radius:10px;width:40px;height:40px;font-size:1.6rem;line-height:1;display:grid;place-items:center}
+.bgvnav:hover{background:var(--line)}
+.bgvgap{width:8px}
+.bgvbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 16px;font-weight:700}
+.bgvok{background:var(--basil);border-color:var(--basil);color:#fff}
+@media (prefers-color-scheme: dark){.bgvok{color:#14201a}}
