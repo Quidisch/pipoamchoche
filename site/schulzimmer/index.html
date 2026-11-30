@@ -418,6 +418,7 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
 .moregrid .ed em{position:absolute;top:3px;right:4px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.85rem;line-height:1;background:var(--card);border:1px solid var(--line)}
 [data-add="timer"],[data-pin="timer"],[data-add-ic="timer"]{--ic:#e08a1e}
 [data-add="h100"],[data-pin="h100"],[data-add-ic="h100"]{--ic:#0891b2}
+[data-add="lclock"],[data-pin="lclock"],[data-add-ic="lclock"]{--ic:#4f46e5}
 [data-add="place"],[data-pin="place"],[data-add-ic="place"]{--ic:#d97706}
 [data-add="clock"],[data-pin="clock"],[data-add-ic="clock"]{--ic:#2f74d0}
 [data-add="stopwatch"],[data-pin="stopwatch"],[data-add-ic="stopwatch"]{--ic:#e11d48}
@@ -633,6 +634,16 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .pvx2{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:flex-start;padding:0 3px 5px;min-height:54px}
 .pvbd{border:1px solid var(--pc);color:var(--pc);background:var(--card);border-radius:999px;font-size:.72rem;font-weight:700;padding:2px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pvbd:hover{background:var(--pc);color:#fff}
+.lcw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}
+.lcs{flex:1;min-height:0;width:100%;max-width:100%;touch-action:none;cursor:grab}
+.lcf{fill:var(--card);stroke:var(--ink);stroke-width:4}
+.lct{stroke:var(--ink);stroke-width:1;opacity:.55}.lct5{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+.lcn{font-family:var(--display);font-weight:800;font-size:17px;text-anchor:middle;fill:var(--ink)}
+.lcmn{font-family:var(--mono);font-size:8px;text-anchor:middle;fill:var(--basil);font-weight:700}
+.lch{stroke:var(--ink);stroke-width:7;stroke-linecap:round;cursor:grab}
+.lcm{stroke:var(--basil);stroke-width:4.5;stroke-linecap:round;cursor:grab}
+.lcc{fill:var(--ink)}
+.lcd{font-family:var(--mono);font-weight:800;font-size:clamp(1.4rem,10cqmin,3.4rem);color:var(--ink);letter-spacing:.04em}
 </style>
 </head>
 <body class="locked">
@@ -837,6 +848,7 @@ const ICON = {
   left:'<path d="m15 18-6-6 6-6" />',
   right:'<path d="m9 18 6-6-6-6" />',
   place:'<path d="M3 5h18v14H3z"/><path d="M9 5v14M15 5v14M3 9h18"/><circle cx="6" cy="14" r="1.3"/><circle cx="12" cy="13" r="1.3"/><circle cx="12" cy="16" r="1.3"/><circle cx="18" cy="14" r="1.3"/>',
+  lclock:'<circle cx="12" cy="12" r="9"/><path d="M12 12V7M12 12l3.5 2"/><path d="M12 3v1.5M21 12h-1.5M12 21v-1.5M3 12h1.5"/>',
   h100:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   eyeoff:'<path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6C3.9 8.3 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/>',
@@ -1445,6 +1457,48 @@ W.place = { title:"Stellenwerttafel", w:620, h:440, init:{ big:"T", dec:0, n:{},
     $("[data-dec]", el).onchange = e => { d.dec = +e.target.value; save(); api.rerender(); };
   }};
 
+/* ---------- Lernuhr: Zeiger von Hand stellen ---------- */
+W.lclock = { title:"Lernuhr", w:420, h:500, init:{ t:0, dig:false, mins:false, snap:1 },
+  render(el, d, save, api){
+    const P = (a, r) => [100 + r * Math.sin(a * Math.PI / 180), 100 - r * Math.cos(a * Math.PI / 180)];
+    let face = `<circle cx="100" cy="100" r="96" class="lcf"/>`;
+    for (let i = 0; i < 60; i++){ const big = i % 5 === 0, [x1, y1] = P(i * 6, big ? 80 : 86), [x2, y2] = P(i * 6, 91);
+      face += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${big ? "lct5" : "lct"}"/>`; }
+    for (let h = 1; h <= 12; h++){ const [x, y] = P(h * 30, 67); face += `<text x="${x}" y="${y + 6}" class="lcn">${h}</text>`; }
+    if (d.mins) for (let m = 5; m <= 60; m += 5){ const [x, y] = P(m * 6, 104); face += `<text x="${x}" y="${y + 3}" class="lcmn">${m === 60 ? "00" : m}</text>`; }
+    el.innerHTML = `<div class="lcw"><svg class="lcs" viewBox="${d.mins ? "-12 -12 224 224" : "0 0 200 200"}">${face}
+        <line x1="100" y1="100" x2="100" y2="48" class="lch" data-hand="h"/><line x1="100" y1="100" x2="100" y2="22" class="lcm" data-hand="m"/>
+        <circle cx="100" cy="100" r="5" class="lcc"/></svg>
+        <div class="lcd"${d.dig ? "" : " hidden"}></div></div>
+      <div class="bar opt"><button class="b${d.dig ? " on" : ""}" data-dig>Digital</button><button class="b${d.mins ? " on" : ""}" data-mins>Minuten</button>
+        <button class="b${d.snap === 5 ? " on" : ""}" data-snap>5er-Schritte</button><button class="b" data-rnd>Zufällige Zeit</button></div>`;
+    const sv = $(".lcs", el), hh = $(".lch", el), mm = $(".lcm", el), dg = $(".lcd", el);
+    const draw = () => { const t = ((d.t % 1440) + 1440) % 1440, m = t % 60, h12 = (t / 60) % 12;
+      hh.setAttribute("transform", `rotate(${h12 * 30} 100 100)`); mm.setAttribute("transform", `rotate(${m * 6} 100 100)`);
+      dg.textContent = `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(m).padStart(2, "0")}`; };
+    draw();
+    const ang = e => { const r = sv.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+      return (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360; };
+    sv.addEventListener("pointerdown", e => {
+      const hand = e.target.closest("[data-hand]")?.dataset.hand || (() => { /* nahe am Zentrum: Stunden, sonst Minuten */
+        const r = sv.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        return Math.hypot(dx, dy) < r.width * .27 ? "h" : "m"; })();
+      e.preventDefault(); e.stopPropagation(); sv.setPointerCapture(e.pointerId);
+      const mv = ev => { const a = ang(ev);
+        if (hand === "m"){ let m = Math.round(a / 6 / d.snap) * d.snap % 60; const cur = ((d.t % 60) + 60) % 60; let dm = m - cur;
+          if (dm > 30) dm -= 60; if (dm < -30) dm += 60; d.t = (d.t + dm + 1440) % 1440; }
+        else { const base = d.t >= 720 ? 720 : 0; let t = Math.round(a / 0.5 / d.snap) * d.snap; d.t = (base + t) % 1440; }
+        draw(); };
+      mv(e); sv.onpointermove = mv;
+      sv.onpointerup = sv.onpointercancel = () => { sv.onpointermove = null; save(); };
+    });
+    el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      if ("dig" in b.dataset) d.dig = !d.dig; else if ("mins" in b.dataset) d.mins = !d.mins;
+      else if ("snap" in b.dataset){ d.snap = d.snap === 5 ? 1 : 5; d.t = Math.round(d.t / d.snap) * d.snap; }
+      else if ("rnd" in b.dataset) d.t = Math.floor(Math.random() * 1440 / d.snap) * d.snap;
+      else return; save(); api.rerender(); };
+  }};
+
 W.calendar = { title:"Kalender", w:340, h:360, init:{ off:0 },
   render(el, d, save, api){
     const today = new Date(), base = new Date(today.getFullYear(), today.getMonth() + d.off, 1);
@@ -1543,20 +1597,6 @@ W.poll = { title:"Umfrage", w:640, h:420, init:{ kind:null, q:"", count:3, label
     }
   }};
 
-W.cam = { title:"Kamera", w:480, h:380, init:{ mirror:true },
-  render(el, d, save){
-    el.innerHTML = `<video class="cam" playsinline muted style="transform:${d.mirror ? "scaleX(-1)" : "none"}"></video><div class="bar"><button class="b p" data-go>Kamera starten</button><button class="b" data-m>Spiegeln</button><button class="b" data-snap>Standbild</button></div>`;
-    const v = $("video", el), go = $("[data-go]", el); let stream;
-    function stop(){ stream?.getTracks().forEach(t => t.stop()); stream = null; v.srcObject = null; go.textContent = "Kamera starten"; }
-    el.onclick = async e => { const b = e.target.closest("button"); if (!b) return;
-      if ("m" in b.dataset){ d.mirror = !d.mirror; v.style.transform = d.mirror ? "scaleX(-1)" : "none"; save(); }
-      else if ("snap" in b.dataset){ if (v.paused) v.play(); else v.pause(); }
-      else if (stream) stop();
-      else { try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ width:1280 } }); v.srcObject = stream; v.play(); go.textContent = "Kamera stoppen"; }
-        catch(err){ go.textContent = "Kein Zugriff auf die Kamera"; } }
-    };
-    return stop;
-  }};
 
 W.image = { title:"Bild", w:420, h:340, init:{ src:"" },
   render(el, d, save, api){
@@ -1837,7 +1877,7 @@ $("#bgClose").onclick = () => $("#bgPop").hidden = true;
 
 /* ---------- Dock ---------- */
 const DOCK = [["timer","Timer"],["clock","Uhr"],["stopwatch","Stoppuhr"],["names","Name"],["groups","Gruppen"],["noise","Lärm"],["light","Ampel"],["symbol","Arbeitsform"],
-  ["text","Text"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["cam","Kamera"],["image","Bild"],["countdown","Countdown"],["translate","Übersetzen"],["order","Reihenfolge"],["homework","Hausaufgaben"],["sticker","Sticker"],["h100","Hundertertafel"],["place","Stellenwerttafel"]];
+  ["text","Text"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["image","Bild"],["countdown","Countdown"],["translate","Übersetzen"],["order","Reihenfolge"],["homework","Hausaufgaben"],["sticker","Sticker"],["h100","Hundertertafel"],["place","Stellenwerttafel"],["lclock","Lernuhr"]];
 const MAIN0 = ["poll","names","noise","image","text","symbol","light","timer","clock"];
 const TOOL_NAMES0 = Object.fromEntries(DOCK);
 let MAIN = store.get("tafel.dockTools", MAIN0).filter(k => TOOL_NAMES0[k]);
@@ -1850,7 +1890,7 @@ function renderDock(){
     `<div class="modes"><button data-mode="ink" aria-pressed="${document.body.classList.contains("inking")}" title="Zeichnen (D)" aria-label="Zeichnen">${svg("pen")}</button><button data-mode="sel" aria-pressed="${!document.body.classList.contains("inking")}" title="Auswählen" aria-label="Auswählen">${svg("pointer")}</button></div>` +
     `<button class="dk" data-bgp>${svg("bg")}Hintergrund</button>` + MAIN.map(dk).join("") +
     `<button class="dk" data-more aria-pressed="${open}">${svg("apps")}Mehr</button><button class="dk collapse" data-hide title="Einklappen (L)" aria-label="Werkzeugleiste einklappen">${svg("collapse")}</button>`;
-  const groups = folders(), fn = store.get("tafel.folderNames", {});
+  const groups = folders(!dockEdit), fn = store.get("tafel.folderNames", {});
   const fname = g => esc(fn[g.id] || g.name);
   const pinBtn = k => `<button class="dk ed" data-pin="${k}" aria-pressed="${MAIN.includes(k)}">${svg(k)}${TOOL_NAMES0[k]}<em>${MAIN.includes(k) ? "−" : "+"}</em></button>`;
   const g0 = groups.find(g => g.id === openFolder);
@@ -1865,17 +1905,18 @@ function renderDock(){
 }
 /* Ordner im «Mehr»-Fenster, wie auf dem Handy. Unbekannte Werkzeuge landen in «Weitere». */
 const FOLDERS = [
-  { id:"zeit", name:"Zeit", tools:["timer","stopwatch","clock","countdown","calendar","schedule","homework"] },
+  { id:"zeit", name:"Zeit", tools:["timer","stopwatch","clock","lclock","countdown","calendar","schedule","homework"] },
   { id:"klasse", name:"Klasse", tools:["names","groups","order","seats","jobs","reward","hands","poll"] },
-  { id:"inhalte", name:"Inhalte", tools:["text","image","translate","sticker","cards","qr","draw","cam"] },
+  { id:"inhalte", name:"Inhalte", tools:["text","image","translate","sticker","cards","qr","draw"] },
   { id:"signale", name:"Signale", tools:["light","noise","symbol","bell"] },
   { id:"mathe", name:"Mathe", tools:["dice","h100","place","ruler","geo","numline"] }
 ];
 let openFolder = null;
-function folders(){
-  const have = new Set(DOCK.map(x => x[0])), used = new Set();
+/* hideMain: Werkzeuge, die schon in der Leiste sind, erscheinen im Mehr-Menü nicht nochmals */
+function folders(hideMain){
+  const have = new Set(DOCK.map(x => x[0]).filter(k => !(hideMain && MAIN.includes(k)))), used = new Set();
   const out = FOLDERS.map(f => ({ ...f, tools: f.tools.filter(k => have.has(k) && (used.add(k), true)) })).filter(f => f.tools.length);
-  const rest = DOCK.map(x => x[0]).filter(k => !used.has(k)); if (rest.length) out.push({ id:"weitere", name:"Weitere", tools:rest });
+  const rest = [...have].filter(k => !used.has(k)); if (rest.length) out.push({ id:"weitere", name:"Weitere", tools:rest });
   return out;
 }
 function placeMore(){
@@ -1999,7 +2040,7 @@ addEventListener("resize", () => { if (cur) drawInk(); });
 $("#showDock").onclick = () => setBars(true);
 board.addEventListener("pointerdown", e => { closePops(); if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); syncWbar(); document.querySelectorAll(".w.spot").forEach(x => x.classList.remove("spot")); $("#bgPop").hidden = true; } });
 /* ---------- Tastenkürzel ---------- */
-const KEYS_TOOLS = { t:"timer", u:"clock", s:"stopwatch", n:"names", g:"groups", m:"noise", a:"light", r:"symbol", o:"text", z:"draw", q:"qr", w:"dice", k:"calendar", p:"poll", c:"cam", b:"image", i:"sticker" };
+const KEYS_TOOLS = { t:"timer", u:"clock", s:"stopwatch", n:"names", g:"groups", m:"noise", a:"light", r:"symbol", o:"text", z:"draw", q:"qr", w:"dice", k:"calendar", p:"poll", b:"image", i:"sticker" };
 const KEY_HELP = [
   ["L","Werkzeugleiste und Menü aus- oder einblenden"],["F","Vollbild ein oder aus"],["H","Hintergrund wählen"],["D","Zeichnen über die ganze Tafel ein oder aus"],["← →","Vorherige oder nächste Seite"],
   ["Leertaste","Gewähltes Fenster bedienen: Timer starten, Name ziehen, würfeln …"],["Entf","Gewähltes Fenster schliessen"],
