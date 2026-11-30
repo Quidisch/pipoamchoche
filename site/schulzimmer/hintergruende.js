@@ -315,9 +315,29 @@ function credit(){ return ""; }
 const open = new Set();
 let delArmed = null, msg = "";
 const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.3l-5.6 2.9 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>`;
+const ZOOM = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></svg>`;
+/* Grossansicht: ganzer Bildschirm, mit Pfeilen blättern */
+function preview(keys, i, pick){
+  const v = document.createElement("div"); v.className = "bgview"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "Grossansicht");
+  v.innerHTML = `<div class="bgvbar"><button class="bgvnav" data-v="-1" aria-label="Vorheriger Hintergrund">‹</button><b class="bgvname"></b><button class="bgvnav" data-v="1" aria-label="Nächster Hintergrund">›</button>
+    <span class="bgvgap"></span><button class="bgvbtn" data-v="close">Schliessen</button><button class="bgvbtn bgvok" data-v="pick">Wählen</button></div>`;
+  document.body.appendChild(v);
+  const show = () => { v.style.background = css(keys[i], Math.min(2560, Math.round(screen.width * (devicePixelRatio || 1)))); v.querySelector(".bgvname").textContent = name(keys[i]) + ` (${i + 1} von ${keys.length})`; };
+  const go = d => { i = (i + d + keys.length) % keys.length; show(); };
+  const close = () => { v.remove(); removeEventListener("keydown", key, true); };
+  const key = e => { e.stopPropagation();
+    if (e.key === "ArrowLeft"){ go(-1); e.preventDefault(); } else if (e.key === "ArrowRight"){ go(1); e.preventDefault(); }
+    else if (e.key === "Escape"){ close(); e.preventDefault(); } else if (e.key === "Enter"){ close(); pick(keys[i]); e.preventDefault(); } };
+  addEventListener("keydown", key, true);
+  let sx = null; v.onpointerdown = e => { sx = e.clientX; }; v.onpointerup = e => { if (sx !== null && Math.abs(e.clientX - sx) > 60 && !e.target.closest(".bgvbar")) go(e.clientX < sx ? 1 : -1); sx = null; };
+  v.onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; const a = b.dataset.v;
+    if (a === "close") close(); else if (a === "pick"){ close(); pick(keys[i]); } else go(+a); };
+  show(); v.querySelector(".bgvok").focus();
+}
 function tileHtml(k, cur, opts = {}){
   const f = favs().includes(k), on = cur === k;
   return `<div class="bgt${on ? " on" : ""}"><button class="bgb" data-bg="${k}" style="background:${css(k, 360)}" aria-pressed="${on}" aria-label="${name(k)}"></button>`
+    + `<button class="bgzoom" data-bgzoom="${k}" aria-label="Grossansicht">${ZOOM}</button>`
     + (opts.cap ? `<span class="bgcap">${opts.cap}</span>` : "")
     + (opts.del ? `<button class="bgx${delArmed === k ? " armed" : ""}" data-bgdel="${k}" aria-label="Bild löschen">${delArmed === k ? "Löschen?" : "✕"}</button>`
                 : `<button class="bgfav${f ? " on" : ""}" data-bgfav="${k}" aria-label="${f ? "Favorit entfernen" : "Als Favorit markieren"}" aria-pressed="${f}">${STAR}</button>`)
@@ -339,6 +359,7 @@ function render(el, o){
   const again = () => render(el, o);
   el.onclick = e => {
     const t = e.target;
+    const zb = t.closest("[data-bgzoom]"); if (zb){ const keys = [...zb.closest(".bggrid").querySelectorAll("[data-bgzoom]")].map(x => x.dataset.bgzoom); preview(keys, keys.indexOf(zb.dataset.bgzoom), o.pick); return; }
     const fb = t.closest("[data-bgfav]"); if (fb){ const k = fb.dataset.bgfav, l = favs(), i = l.indexOf(k); i < 0 ? l.unshift(k) : l.splice(i, 1); store.set("tafel.bgfav", l); again(); return; }
     const db = t.closest("[data-bgdel]"); if (db){ const k = db.dataset.bgdel;
       if (delArmed === k){ store.set("tafel.bgup", ups().filter(u => "up:" + u.id !== k)); store.set("tafel.bgfav", favs().filter(x => x !== k)); delArmed = null; if (o.current === k) o.pick("auto"); else again(); }
