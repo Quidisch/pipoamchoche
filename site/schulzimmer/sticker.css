@@ -35,3 +35,4 @@ body.focus .w.bare.active:hover .wh,body.focus .w.bare.active:hover .rz{opacity:
 
 [data-add="sticker"],[data-pin="sticker"]{--ic:#e06a8f}
 body.focus .w.bare:not(.active){opacity:1}
+.w.bare [data-dup]{display:none}
