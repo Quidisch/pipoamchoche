@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tafel · pipoamchoche</title>
+<title>Tafel · Pipo am Choche</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -40,7 +43,8 @@ button{cursor:pointer}
 .dk:hover{background:var(--soft);color:var(--ink)}
 .dk svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sep{width:1px;align-self:stretch;background:var(--line);margin:4px}
-.home{display:flex;align-items:center;padding:0 10px;font-family:var(--display);font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap}
+.home{display:flex;align-items:center;gap:6px;padding:0 10px;font-family:var(--display);font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap}
+.home img{width:24px;height:24px}
 .home i{font-style:normal;color:var(--basil);font-weight:500}
 #showDock{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100000;border:0;border-radius:12px;padding:8px 12px;background:var(--dock);font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 
@@ -703,7 +707,7 @@ $("#bgClose").onclick = () => $("#bgPop").hidden = true;
 /* ---------- Dock ---------- */
 const DOCK = [["timer","Timer"],["clock","Uhr"],["stopwatch","Stoppuhr"],["names","Name"],["groups","Gruppen"],["noise","Lärm"],["light","Ampel"],["symbol","Arbeitsform"],
   ["text","Notiz"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["cam","Kamera"],["image","Bild"]];
-$("#dock").innerHTML = `<a class="home" href="../">pipo<i>am</i>choche</a><span class="sep"></span>` +
+$("#dock").innerHTML = `<a class="home" href="../"><img src="../logo.svg" alt="">Pipo <i>am</i> Choche</a><span class="sep"></span>` +
   DOCK.map(([k,l]) => `<button class="dk" data-add="${k}" title="${l} hinzufügen">${svg(k === "symbol" ? "symbol" : k)}${l}</button>`).join("") +
   `<span class="sep"></span><button class="dk" data-bgp>${svg("bg")}Hintergrund</button><button class="dk" data-full>${svg("full")}Vollbild</button>
    <button class="dk" data-clear>${svg("clear")}Leeren</button><button class="dk" data-hide>${svg("hide")}Ausblenden</button>`;
