@@ -127,8 +127,10 @@ textarea.inp{width:100%;resize:none;flex:1}
 .trin{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);font:inherit;line-height:1.3}
 .trt{flex:1;overflow:auto;border-radius:10px;padding:8px 10px;background:color-mix(in srgb,#2563eb 8%,transparent);line-height:1.3;white-space:pre-wrap}
 .trmsg{margin:4px 12px 0;min-height:1em;font-size:.82rem;color:var(--muted)}
-.torez{align-self:flex-start;margin:0 0 6px 12px;font-size:.78rem;color:var(--muted);text-decoration:none;opacity:.75}
-.torez:hover{opacity:1;text-decoration:underline}
+.torez{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:0 0 8px 12px;padding:5px 12px 5px 9px;font-size:.8rem;font-weight:600;color:#b8432f;text-decoration:none;border:1.5px solid #b8432f;border-radius:999px;background:color-mix(in srgb,#b8432f 6%,transparent);transition:background .15s,color .15s}
+.torez svg{width:15px;height:15px}
+.torez:hover{background:#b8432f;color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .torez{color:#e0745f;border-color:#e0745f}:root:not([data-theme="light"]) .torez:hover{background:#e0745f;color:#1a1513}}
 .hwk{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px}
 .hwd{display:flex;flex-direction:column;min-width:0;border-radius:10px;background:var(--soft);padding:8px}
 .hwd b{font-size:.8rem;color:var(--muted);margin-bottom:4px}
@@ -648,7 +650,7 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
     <button class="hnav" data-sec="klassen"></button>
     <button class="hnav" data-sec="hintergruende"></button>
     <span class="grow"></span>
-    <a class="torez" href="../">Rezepte</a>
+    <a class="torez" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.5-1.3-4.5-1.6-6 .5-1.8 2.6-.6 7.3 1.6 9.8 1.3 1.5 2.7 1.7 4.4.9 1.7.8 3.1.6 4.4-.9 2.2-2.5 3.4-7.2 1.6-9.8-1.5-2.1-4.5-1.8-6-.5z" fill="currentColor"/><path d="M12 7c0-2 1-3.5 3-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Rezepte</a>
   </aside>
   <main class="hmain" id="hmain"></main>
 </div>
