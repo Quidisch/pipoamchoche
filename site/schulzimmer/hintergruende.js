@@ -131,7 +131,7 @@ const NATUR = [
 /* frühere Fotos: werden auf ähnliche gezeichnete Hintergründe umgeleitet */
 const ALIAS = { u1:"n_see", u2:"ar_alp", u3:"n_boot", u4:"n_nebelwald", u5:"n_nebelwald", u6:"s_holz", u7:"s_holz2", ar_herisau:"ar_huegel" };
 
-const UNI = [["s1","Tafelgrün","#2a3b33"],["s3","Nachtblau","#24304a"],["e_anthrazit","Anthrazit","#2b2d30"],["e_petrol","Petrol","#1f5560"],["e_schiefer","Schiefer","#4a5560"],
+const UNI = [["e_weiss","Weiss","#ffffff"],["s1","Tafelgrün","#2a3b33"],["s3","Nachtblau","#24304a"],["e_anthrazit","Anthrazit","#2b2d30"],["e_petrol","Petrol","#1f5560"],["e_schiefer","Schiefer","#4a5560"],
   ["e_oliv","Oliv","#5f6544"],["e_tauben","Taubenblau","#6f8aa3"],["e_salbei","Salbei","#8fa58f"],["e_terra","Terrakotta","#b56a4c"],["e_rose","Altrosa","#c9a3a0"],
   ["e_lavendel","Lavendel","#b8b3d1"],["e_sand","Sand","#e8dfd0"],["e_creme","Creme","#f3eee4"],["s2","Kreideweiss","#f6f7f4"]];
 const VERLAUF = [["g1","Tannengrün","linear-gradient(135deg,#2f6b4f,#1f4a37)"],["g2","Ozean","linear-gradient(135deg,#1e3a5f,#2d6a8f)"],["g6","Graphit","linear-gradient(135deg,#232526,#414345)"],
