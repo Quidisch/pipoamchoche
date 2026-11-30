@@ -174,6 +174,30 @@ nav .count{display:inline-grid;place-items:center;min-width:20px;height:20px;pad
 .athome ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .athome li{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted)}
 .vorrat{margin-top:34px}
+.saison{padding-bottom:80px}
+.s-months{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.s-months button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:500;font-size:.9rem}
+.s-months button.now{border-color:var(--apple);color:var(--apple)}
+.s-months button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.s-title{font-size:1.6rem;margin:34px 0 16px}
+.s-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.s-col{padding:22px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.s-col h2{font-size:1.25rem;margin-bottom:10px}
+.s-list{list-style:none;margin:0;padding:0}
+.s-list li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.s-list li:last-child{border-bottom:0}
+.s-list span{font-weight:500;margin-right:auto}
+.s-list a{font-size:.85rem;color:var(--basil)}
+.s-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
+.s-table{border-collapse:collapse;width:100%;font-size:.88rem}
+.s-table th,.s-table td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.s-table th[scope="row"]{text-align:left;font-weight:500;padding-left:16px;white-space:nowrap}
+.s-table thead th{color:var(--muted);font-weight:600}
+.s-table .s-kind th{text-align:left;padding:14px 16px 6px;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.s-table .cur{background:var(--basil-soft)}
+.s-table td i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--basil)}
+@media (max-width:520px){.s-table{font-size:.8rem}.s-table th,.s-table td{padding:4px 2px}.s-table th[scope="row"]{padding-left:10px}.s-table td i{width:9px;height:9px}}
+@media print{.s-months{display:none}}
 .vorrat .fridge-in{background:var(--surface)}
 .empty-shop{padding:40px 0;color:var(--muted);max-width:46ch}
 .empty-shop a{color:var(--basil)}
@@ -250,6 +274,15 @@ body.cooking #timers{top:max(76px, calc(env(safe-area-inset-top, 0px) + 64px));b
 .cook-top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1000px;width:100%;margin:0 auto}
 .cook-top b{font-family:var(--serif);font-weight:500;font-size:1.15rem}
 .cook-top small{display:block;color:var(--muted);font-size:.85rem}
+.cook-top b{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.loeffel{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:none;animation:lf-fade 2.6s ease both}
+.loeffel svg{width:min(280px,64vw);height:auto;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:18px 18px 8px;box-shadow:0 18px 50px rgba(40,30,20,.14)}
+.loeffel .spoon{transform-origin:120px 92px;animation:lf-stir 1.8s ease-in-out .3s both}
+.loeffel .steam{animation:lf-steam 2.2s ease-in-out both}
+@keyframes lf-fade{0%,100%{opacity:0}12%,85%{opacity:1}}
+@keyframes lf-stir{0%{transform:translateX(-16px) rotate(-8deg)}25%{transform:translateX(0) rotate(0) translateY(4px)}50%{transform:translateX(16px) rotate(8deg)}75%{transform:translateX(0) rotate(0) translateY(-2px)}100%{transform:translateX(-16px) rotate(-8deg)}}
+@keyframes lf-steam{0%{opacity:0;transform:translateY(6px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+@media (prefers-reduced-motion: reduce){.loeffel .spoon,.loeffel .steam{animation:none}}
 .cook-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted)}
 .cook-x:hover{color:var(--ink)}
 .cook-main{display:grid;align-content:center;gap:28px;max-width:1000px;width:100%;margin:0 auto;padding-block:24px;overflow:auto}
@@ -311,7 +344,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   .cook-nav .lbl{display:none}
 }
 @media (max-width:420px){header .brand b{font-size:.98rem}header .brand{gap:6px}header .brand img{width:26px;height:26px}nav{gap:9px}}
-@media (max-width:385px){header .brand b{display:none}}
+@media (max-width:460px){header .brand b{display:none}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* Druck / PDF: Seitenrand 0, damit der Browser kein Datum, keinen Titel und keine Adresse an den Rand schreibt.
    Den Rand macht stattdessen die Tabelle .pframe (Kopf- und Fussabstand wiederholt sich auf jeder Seite),
@@ -356,6 +389,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   .print-foot span{display:flex;align-items:baseline}
 }
 </style>
+<link rel="stylesheet" href="tafelgruen.css?v=1">
 </head>
 <body>
 
@@ -365,6 +399,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
     <nav aria-label="Bereiche">
       <a href="#" id="nav-rezepte" aria-current="page">Rezepte</a>
       <a href="#einkaufsliste" id="nav-shop" aria-label="Einkaufsliste"><svg class="ic cart-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="lbl">Einkaufsliste</span><span class="count" id="shop-count" hidden></span></a>
+      <a href="#saison" id="nav-saison">Saison</a>
       <a href="schulzimmer/">Schulzimmer</a>
     </nav>
     <div class="acct" id="acct" hidden>
@@ -399,9 +434,9 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   </section>
 
   <section class="block" aria-labelledby="h-fridge">
-    <div class="block-head"><h2 id="h-fridge">Was ist im Kühlschrank?</h2></div>
+    <div class="block-head"><h2 id="h-fridge">Was kann ich kochen?</h2></div>
     <div class="fridge">
-      <label class="fridge-in" id="fridge-in"><span id="fchips" style="display:contents"></span><input id="fridge-q" type="text" placeholder="Zutat eingeben, z. B. Mehl" aria-label="Vorhandene Zutat hinzufügen" enterkeyhint="done" autocomplete="off"></label>
+      <label class="fridge-in" id="fridge-in"><span id="fchips" style="display:contents"></span><input id="fridge-q" type="text" placeholder="Was hast du zu Hause? z. B. Mehl" aria-label="Zutat zum Vorrat hinzufügen" enterkeyhint="done" autocomplete="off"></label>
       <div class="fridge-res" id="fridge-res"></div>
     </div>
   </section>
@@ -417,6 +452,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 
 <article id="view-recipe" class="wrap recipe" hidden aria-live="polite"></article>
 <section id="view-shop" class="wrap shop" hidden aria-live="polite"></section>
+<section id="view-saison" class="wrap saison" hidden></section>
 <div id="cook" role="dialog" aria-modal="true" aria-label="Kochmodus" hidden></div>
 <div id="timers" aria-live="polite"></div>
 <div class="print-foot" aria-hidden="true"><img src="logo.svg" alt=""><span><b>Pipo <i>am</i> Choche</b><small>pipoamchoche.ch</small></span></div>
@@ -760,31 +796,73 @@ async function shareRecipe(r, btn){
   setTimeout(() => { if (btn.isConnected) btn.innerHTML = ic("share") + "Teilen"; }, 2500);
 }
 
-/* ---------- Kühlschrank-Suche ---------- */
-/* Vorhandene Zutaten eingeben; Rezepte werden nach Anzahl passender Zutaten sortiert. */
-const fridge = [];
+/* ---------- Was kann ich kochen? ---------- */
+/* Die Zutaten zu Hause (Vorrat, gleich wie bei der Einkaufsliste) werden mit jedem Rezept verglichen.
+   Rezepte mit den wenigsten fehlenden Zutaten stehen zuerst. Zeilen «nach Belieben» zählen nicht. */
 const norm = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s*·\s*teil\s*\d+/g, "").trim();
 const stem = w => w.replace(/(en|er|e|n|s)$/, "");
 function ingMatches(ingName, want){ const a = norm(ingName), w = norm(want); return w.length > 1 && (a.includes(w) || a.split(/[^a-z0-9]+/).some(t => t && stem(t) === stem(w))); }
-function renderFridge(){
-  $("#fchips").innerHTML = fridge.map((f, i) => `<span class="fchip">${esc(f)}<button type="button" data-fdel="${i}" aria-label="${esc(f)} entfernen">${ic("x")}</button></span>`).join("");
-  const res = $("#fridge-res");
-  if (!fridge.length){ res.innerHTML = ""; return; }
-  const hits = RECIPES.map(r => { const names = r.ing.map(i => i[2]);
-      const have = names.filter(n => fridge.some(f => ingMatches(n, f))).length; return { r, have, total: names.length }; })
-    .filter(x => x.have).sort((a, b) => b.have / b.total - a.have / a.total || b.have - a.have);
-  res.innerHTML = hits.length ? hits.map(({ r, have, total }) => { const c = cat(r.tags[0]);
-    return `<a class="mini" href="#rezept/${r.id}"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small><span class="have">${have} von ${total}</span> Zutaten vorhanden</small></span></a>`; }).join("")
-    : `<p class="none">Kein Rezept mit diesen Zutaten.</p>`;
+const shortName = n => n.replace(/\([^)]*\)/g, "").split(",")[0].replace(/^(etwas|1 Prise)\s+/i, "").trim();
+function missingFor(r){
+  const seen = new Set(), out = [];
+  for (const [, , name] of r.ing){
+    if (/nach Belieben/i.test(name) || inVorrat(name)) continue;
+    const parts = /\b(und|oder)\b/.test(name) ? ingParts(name).filter(x => !vorratHas(x)) : [];
+    for (const x of parts.length ? parts : [name]){ const s = shortName(x), k = norm(s); if (seen.has(k)) continue; seen.add(k); out.push(s); } }
+  return out;
 }
-function addFridge(v){ v = v.trim().replace(/,$/, ""); if (v && !fridge.some(f => norm(f) === norm(v))) fridge.push(v); renderFridge(); }
+function renderFridge(){
+  $("#fchips").innerHTML = state.vorrat.map((f, i) => `<span class="fchip">${esc(f)}<button type="button" data-fdel="${i}" aria-label="${esc(f)} entfernen">${ic("x")}</button></span>`).join("");
+  const hits = RECIPES.map(r => ({ r, miss: missingFor(r) })).sort((a, b) => a.miss.length - b.miss.length || a.r.name.localeCompare(b.r.name, "de"));
+  $("#fridge-res").innerHTML = hits.map(({ r, miss }) => { const c = cat(r.tags[0]);
+    const txt = miss.length ? `Es fehlen ${miss.length}: ${esc(miss.slice(0, 4).join(", "))}${miss.length > 4 ? " …" : ""}` : `<span class="have">Alles da</span>`;
+    return `<a class="mini" href="#rezept/${r.id}"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small>${txt}</small></span></a>`; }).join("");
+}
+function addFridge(v){ addVorrat(v.replace(/,$/, "")); save(); renderFridge(); }
 $("#fridge-q").addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === ","){ e.preventDefault(); e.target.value.split(",").forEach(addFridge); e.target.value = ""; }
-  else if (e.key === "Backspace" && !e.target.value && fridge.length){ fridge.pop(); renderFridge(); }
+  else if (e.key === "Backspace" && !e.target.value && state.vorrat.length){ state.vorrat.pop(); save(); renderFridge(); }
 });
 $("#fridge-q").addEventListener("blur", e => { if (e.target.value.trim()){ e.target.value.split(",").forEach(addFridge); e.target.value = ""; } });
 $("#fridge-in").addEventListener("click", e => { const b = e.target.closest("[data-fdel]"); if (!b) return; e.preventDefault();
-  fridge.splice(+b.dataset.fdel, 1); renderFridge(); $("#fridge-q").focus(); });
+  state.vorrat.splice(+b.dataset.fdel, 1); save(); renderFridge(); $("#fridge-q").focus(); });
+
+/* ---------- Saisonkalender ---------- */
+/* Gemüse und Früchte aus der Schweiz, frisch oder aus dem Lager (Richtwerte). Monate 1–12. */
+const SAISON = {
+  "Gemüse": [
+    ["Auberginen",[7,8,9]],["Blumenkohl",[6,7,8,9,10]],["Bohnen",[6,7,8,9]],["Broccoli",[6,7,8,9,10]],["Chicorée",[1,2,3,4,10,11,12]],
+    ["Erbsen",[6,7]],["Federkohl",[1,2,11,12]],["Fenchel",[6,7,8,9,10]],["Gurken",[5,6,7,8,9]],["Kabis",[1,2,3,4,5,6,7,8,9,10,11,12]],
+    ["Karotten",[1,2,3,4,5,6,7,8,9,10,11,12]],["Kartoffeln",[1,2,3,4,5,6,7,8,9,10,11,12]],["Knollensellerie",[1,2,3,4,8,9,10,11,12]],["Kohlrabi",[5,6,7,8,9,10]],
+    ["Kopfsalat",[4,5,6,7,8,9,10]],["Kürbis",[1,2,8,9,10,11,12]],["Lauch",[1,2,3,4,8,9,10,11,12]],["Mais",[8,9]],["Nüsslisalat",[1,2,3,10,11,12]],
+    ["Pastinaken",[1,2,3,10,11,12]],["Peperoni",[6,7,8,9,10]],["Radieschen",[4,5,6,7,8,9,10]],["Randen",[1,2,3,4,5,6,7,8,9,10,11,12]],["Rosenkohl",[1,2,10,11,12]],
+    ["Spargeln",[4,5,6]],["Spinat",[3,4,5,9,10,11]],["Tomaten",[5,6,7,8,9,10]],["Wirz",[1,2,3,7,8,9,10,11,12]],["Zucchetti",[6,7,8,9]],
+    ["Zwiebeln",[1,2,3,4,5,6,7,8,9,10,11,12]]],
+  "Früchte": [
+    ["Äpfel",[1,2,3,4,5,8,9,10,11,12]],["Aprikosen",[7,8]],["Birnen",[1,2,3,8,9,10,11,12]],["Brombeeren",[7,8,9]],["Erdbeeren",[5,6,7]],
+    ["Heidelbeeren",[7,8,9]],["Himbeeren",[6,7,8,9]],["Johannisbeeren",[6,7,8]],["Kirschen",[6,7]],["Pflaumen",[7,8,9]],
+    ["Quitten",[9,10,11]],["Rhabarber",[4,5,6]],["Trauben",[9,10]],["Zwetschgen",[8,9,10]]]
+};
+const SYN = { Karotten:["Rüebli"], Kabis:["Weisskabis","Rotkabis"], Zwiebeln:["Zwiebel"], Tomaten:["Tomate"], Gurken:["Gurke"], "Äpfel":["Apfel"] };
+
+let saisonMonat = new Date().getMonth() + 1;
+const recipesWith = item => RECIPES.filter(r => r.ing.some(([, , n]) => [item, ...(SYN[item] || [])].some(w => ingMatches(n, w))));
+function renderSaison(){
+  const m = saisonMonat, now = new Date().getMonth() + 1;
+  const col = (kind) => { const items = SAISON[kind].filter(([, ms]) => ms.includes(m));
+    return `<div class="s-col"><h2>${kind}</h2><ul class="s-list">${items.map(([n]) => { const rs = recipesWith(n);
+      return `<li><span>${esc(n)}</span>${rs.map(r => `<a href="#rezept/${r.id}">${esc(r.name)}</a>`).join("")}</li>`; }).join("")}</ul></div>`; };
+  const table = Object.keys(SAISON).map(kind => `<tr class="s-kind"><th colspan="13">${kind}</th></tr>` + SAISON[kind].map(([n, ms]) =>
+    `<tr><th scope="row">${esc(n)}</th>${MONATE.map((_, i) => `<td class="${i + 1 === m ? "cur" : ""}">${ms.includes(i + 1) ? "<i></i>" : ""}</td>`).join("")}</tr>`).join("")).join("");
+  $("#view-saison").innerHTML = `
+    <div class="rhead"><span class="eyebrow">Schweiz</span><h1>Saisonkalender</h1></div>
+    <div class="s-months" role="tablist" aria-label="Monat">${MONATE.map((n, i) => `<button type="button" role="tab" data-m="${i + 1}" aria-selected="${i + 1 === m}"${i + 1 === now ? ' class="now"' : ""}>${n.slice(0, 3)}</button>`).join("")}</div>
+    <h2 class="s-title">Im ${MONATE[m - 1]}</h2>
+    <div class="s-cols">${col("Gemüse")}${col("Früchte")}</div>
+    <h2 class="s-title">Das ganze Jahr</h2>
+    <div class="s-wrap"><table class="s-table"><thead><tr><th></th>${MONATE.map((n, i) => `<th class="${i + 1 === m ? "cur" : ""}">${n[0]}</th>`).join("")}</tr></thead><tbody>${table}</tbody></table></div>`;
+}
+$("#view-saison").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; saisonMonat = +b.dataset.m; renderSaison(); });
 
 /* ---------- Kochmodus ---------- */
 const cook = { r:null, i:0, lock:null };
@@ -792,6 +870,22 @@ async function keepAwake(){
   try { if ("wakeLock" in navigator && !cook.lock && !document.hidden && cook.r){ cook.lock = await navigator.wakeLock.request("screen");
     cook.lock.addEventListener("release", () => { cook.lock = null; renderCook(); }); renderCook(); } } catch(e) {}
 }
+/* Kochlöffel: langes Drücken auf den Titel im Kochmodus. */
+const LOEFFEL = `<svg viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M58 96c22-10 102-10 124 0 6 30-10 56-62 56s-68-26-62-56z" fill="var(--basil)" fill-opacity=".22" stroke="none"/>
+  <g class="steam" stroke-width="1.5"><path d="M92 70c-6-8 6-12 0-22M120 66c-6-8 6-12 0-22M148 70c-6-8 6-12 0-22"/></g>
+  <g class="spoon"><path d="M150 18 124 88"/><path d="M127 82c-6 4-9 12-6 17 3 4 10 3 14-2 3-5 2-12-2-15"/></g>
+  <ellipse cx="120" cy="94" rx="64" ry="10"/>
+  <path d="M56 94c0 34 26 56 64 56s64-22 64-56"/>
+  <path d="M56 100c-10 0-16 4-16 8M184 100c10 0 16 4 16 8"/>
+  <path d="M96 150l-4 10M144 150l4 10" stroke-width="1.5"/>
+</svg>`;
+let loeffelT = null;
+function loeffel(){ if (document.querySelector(".loeffel")) return; const d = document.createElement("div"); d.className = "loeffel"; d.innerHTML = LOEFFEL;
+  document.body.append(d); setTimeout(() => d.remove(), 2700); }
+$("#cook").addEventListener("pointerdown", e => { if (!e.target.closest(".cook-top b")) return; clearTimeout(loeffelT); loeffelT = setTimeout(loeffel, 700); });
+["pointerup", "pointerleave", "pointercancel"].forEach(t => $("#cook").addEventListener(t, () => clearTimeout(loeffelT)));
+$("#cook").addEventListener("contextmenu", e => { if (e.target.closest(".cook-top b")) e.preventDefault(); });
 function openCook(r){ cook.r = r; cook.i = 0; $("#cook").hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("cooking"); renderCook(); keepAwake(); $("#cook .next")?.focus(); }
 function closeCook(){ const l = cook.lock; cook.r = null; cook.lock = null; l?.release(); $("#cook").hidden = true; document.body.style.overflow = ""; document.body.classList.remove("cooking"); }
 function renderCook(){
@@ -843,16 +937,17 @@ function shopItems(){
   return [...map.values()];
 }
 /* Vorrat: Zutaten, die man zu Hause hat, erscheinen nicht auf der Einkaufsliste.
-   Treffer nur bei ganzen Wörtern: «Öl» passt nicht zu «Olivenöl». */
+   Treffer bei ganzen Wörtern oder Wortenden ab 4 Buchstaben: «Mehl» passt zu «Weissmehl», «Öl» aber nicht zu «Olivenöl». */
 function vorratHas(part){
   const toks = norm(part).split(/[^a-z0-9]+/).filter(Boolean);
   return state.vorrat.some(v => { const w = norm(v.replace(/\([^)]*\)/g, "")); if (!w) return false;
-    return w.includes(" ") ? norm(part).includes(w) : toks.some(t => t === w || stem(t) === stem(w)); });
+    return w.includes(" ") ? norm(part).includes(w) : toks.some(t => t === w || stem(t) === stem(w) || (w.length > 3 && (t.endsWith(w) || stem(t).endsWith(stem(w))))); });
 }
 /* Mehrteilige Zeilen («Olivenöl, grobes Salz und Rosmarin») gelten nur als vorhanden, wenn jede Zutat darin vorhanden ist.
    Teile ohne Nomen (Grossbuchstabe), z. B. «kalt», zählen nicht. */
+const ingParts = name => name.replace(/\([^)]*\)/g, "").replace(/·.*$/, "").split(/,|\bund\b|\boder\b/).map(x => x.trim()).filter(x => /[A-ZÄÖÜ]/.test(x));
 function inVorrat(name){
-  const parts = name.replace(/\([^)]*\)/g, "").replace(/·.*$/, "").split(/,|\bund\b|\boder\b/).map(x => x.trim()).filter(x => /[A-ZÄÖÜ]/.test(x));
+  const parts = ingParts(name);
   return parts.length > 0 && parts.every(vorratHas);
 }
 const atHome = it => inVorrat(it.name) && !state.trotzdem.includes(it.key);
@@ -932,15 +1027,18 @@ function route(){
   if (location.hash === "#schulzimmer"){ location.replace("schulzimmer/"); return; }
   const m = location.hash.match(/^#rezept\/(.+)$/);
   const r = m && RECIPES.find(x => x.id === decodeURIComponent(m[1]));
-  const shop = location.hash === "#einkaufsliste";
-  $("#view-list").hidden = !!r || shop;
+  const shop = location.hash === "#einkaufsliste", saison = location.hash === "#saison";
+  $("#view-list").hidden = !!r || shop || saison;
+  $("#view-saison").hidden = !saison;
+  $("#nav-saison").setAttribute("aria-current", saison ? "page" : "false");
   $("#view-recipe").hidden = !r;
   $("#view-shop").hidden = !shop;
-  $("#nav-rezepte").setAttribute("aria-current", shop ? "false" : "page");
+  $("#nav-rezepte").setAttribute("aria-current", shop || saison ? "false" : "page");
   $("#nav-shop").setAttribute("aria-current", shop ? "page" : "false");
   if (r){ renderRecipe(r); document.title = r.name + " · Pipo am Choche"; scrollTo(0, 0); }
+  else if (saison){ renderSaison(); document.title = "Saisonkalender · Pipo am Choche"; scrollTo(0, 0); }
   else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am Choche"; scrollTo(0, 0); }
-  else { renderTags(); renderGrid(); document.title = "Pipo am Choche"; }
+  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am Choche"; }
 }
 
 $("#tags").addEventListener("click", e => {

@@ -474,7 +474,7 @@ W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, 
     el.innerHTML = `<div class="nlw"><svg class="nls"></svg></div>
       <div class="bar opt"><label class="mini nli">Von <input class="inp" data-k="from" type="number" value="${d.from}"></label><label class="mini nli">Bis <input class="inp" data-k="to" type="number" value="${d.to}"></label>
         <label class="mini nli">Schritt <input class="inp" data-k="step" type="number" min="0" value="${d.step}"></label>
-        <button class="b ${d.jumps ? "on" : ""}" data-j>Sprünge</button><button class="b" data-clr>Markierungen löschen</button></div>`;
+        <button class="b ${d.jumps ? "on" : ""}" data-j>Sprünge</button><button class="b" data-undo>Zurück</button><button class="b" data-clr>Löschen</button></div>`;
     const wrap = $(".nlw", el), sv = $(".nls", el);
     let X, ok, pad = 40;
     /* Einteilung wie im Schulbuch: Haupt-, Mittel- und kleine Striche auf runden Zahlen, unabhängig vom Schritt */
@@ -483,14 +483,16 @@ W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, 
       const W = wrap.clientWidth, H = wrap.clientHeight, span = d.to - d.from;
       sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.setAttribute("width", W); sv.setAttribute("height", H);
       ok = d.to > d.from && W > 120 && isFinite(span); if (!ok){ sv.innerHTML = ""; return; }
-      const fs = Math.max(12, Math.min(22, H * .07)), y = Math.max(60, H * .62);
+      const fs = Math.max(12, Math.min(22, H * .07)), y = d.jumps ? Math.max(60, H * .48) : Math.max(60, H * .62);
       const wOf = t => fs * .58 * String(t).length + fs * .8;
       const lwK = k => Math.max(wOf(num(d.from)), wOf(num(d.to)), wOf(num(r6(Math.round(d.to / k) * k - k))));
       pad = Math.max(30, wOf(num(d.from)) / 2 + 6, wOf(num(d.to)) / 2 - 8);
       const L = W - 2 * pad - 14; X = v => pad + (v - d.from) / span * L;
       const px = L / span;
       let M = 10 ** Math.ceil(Math.log10(span / 12)); while (M * px < 30 && M < 1e12) M *= 10;
-      const half = M / 2, minor = [M / 10, M / 5, M / 2].find(k => k * px >= 6) || M;
+      /* Ganze Zahlen von/bis/Schritt: keine Kommazahlen-Striche */
+      const ints = [d.from, d.to, d.step].every(Number.isInteger), lo = ints ? 1 : 0;
+      const half = M / 2 >= lo ? M / 2 : M, minor = [M / 10, M / 5, M / 2].filter(k => k >= lo).find(k => k * px >= 6) || M;
       const lstep = [minor, half, M, 2 * M, 5 * M, 10 * M].find(k => k * px >= lwK(k)) || 10 * M;
       let s = `<line x1="${pad - 18}" y1="${y}" x2="${W - 8}" y2="${y}" class="nlx"/><path d="M${W - 20} ${y - 9}L${W - 6} ${y}L${W - 20} ${y + 9}" class="nlx" fill="none"/>`;
       const lab = (v, x) => `<text x="${x}" y="${y + 20 + fs}" font-size="${fs}" text-anchor="middle" class="nln">${num(v)}</text>`;
@@ -501,10 +503,18 @@ W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, 
         const lw = lwK(lstep);
         if (on(v, lstep) && Math.abs(x - X(d.from)) >= lw * .9 && Math.abs(X(d.to) - x) >= lw * .9) s += lab(v, x); }
       [d.from, d.to].forEach(v => { const x = X(v); s += `<line x1="${x}" y1="${y - 15}" x2="${x}" y2="${y + 15}" class="nlt"/>` + lab(v, x); });
-      if (d.jumps) for (let i = 1; i < d.marks.length; i++){ const a = d.marks[i - 1], b = d.marks[i], xa = X(a), xb = X(b), h = Math.min(y - 30, 18 + Math.abs(xb - xa) * .35), mx = (xa + xb) / 2;
-        s += `<path d="M${xa} ${y - 8}Q${mx} ${y - 8 - h * 2} ${xb} ${y - 8}" class="nlj"/><path d="M${xb} ${y - 8}l${xb > xa ? -9 : 9} -6m${xb > xa ? 9 : -9} 6l${xb > xa ? -3 : 3} -10" class="nlj"/>
-          <text x="${mx}" y="${y - 14 - h}" font-size="${fs}" text-anchor="middle" class="nlk">${b > a ? "+" : "−"}${num(Math.abs(b - a))}</text>`; }
-      d.marks.forEach((v, i) => { s += `<circle cx="${X(v)}" cy="${y}" r="${Math.max(7, fs * .45)}" class="nlm" style="--mc:${JOBCOL[i % JOBCOL.length]}"/>`; });
+      if (d.jumps){
+        /* Plus-Sprünge grün oben, Minus-Sprünge rot unten, jeweils mit Pfeilspitze auf der Zielzahl */
+        const ah = Math.max(9, fs * .55);
+        for (let i = 1; i < d.marks.length; i++){ const a = d.marks[i - 1], b = d.marks[i]; if (a === b) continue;
+          const xa = X(a), xb = X(b), up = b > a, dir = up ? -1 : 1, room = up ? y - fs * 1.6 - 10 : H - y - fs * 1.6 - 10,
+            h = Math.max(24, Math.min(room, 22 + Math.abs(xb - xa) * .45)), y0 = y + dir * 6, yt = y0 + dir * h;
+          const tip = y + dir * 3, base = tip + dir * ah * 1.1;
+          s += `<path d="M${xa} ${y0}C${xa} ${yt} ${xb} ${yt} ${xb} ${base}" class="nlj ${up ? "plus" : "minus"}"/>
+            <path d="M${xb} ${tip}L${xb - ah * .7} ${base}L${xb + ah * .7} ${base}Z" class="nla ${up ? "plus" : "minus"}"/>
+            <text x="${(xa + xb) / 2}" y="${up ? yt + dir * 2 + 6 : yt + fs + 2}" font-size="${fs}" text-anchor="middle" class="nlk ${up ? "plus" : "minus"}">${up ? "+" : "−"}${num(Math.abs(b - a))}</text>`; }
+        if (d.marks.length) s += `<circle cx="${X(d.marks[0])}" cy="${y}" r="${Math.max(6, fs * .38)}" class="nlm" style="--mc:var(--ink)"/>`;
+      } else d.marks.forEach((v, i) => { s += `<circle cx="${X(v)}" cy="${y}" r="${Math.max(7, fs * .45)}" class="nlm" style="--mc:${JOBCOL[i % JOBCOL.length]}"/>`; });
       sv.innerHTML = s;
     }
     const ro = new ResizeObserver(draw); ro.observe(wrap);
@@ -514,11 +524,13 @@ W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, 
       if (raw < d.from - (d.to - d.from) * .02 || raw > d.to + (d.to - d.from) * .02) return;
       const st = d.step > 0 ? d.step : 1, v = r6(Math.min(d.to, Math.max(d.from, d.from + Math.round((raw - d.from) / st) * st)));
       const k = d.marks.indexOf(v);
-      if (k >= 0) d.marks.splice(k, 1); else d.marks.push(v); save(); draw(); });
+      if (d.jumps){ if (d.marks[d.marks.length - 1] === v) d.marks.pop(); else d.marks.push(v); }
+      else if (k >= 0) d.marks.splice(k, 1); else d.marks.push(v);
+      save(); draw(); });
     el.querySelectorAll("[data-k]").forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if (isNaN(v)) return; d[inp.dataset.k] = v; d.marks = d.marks.filter(m => m >= d.from && m <= d.to); save(); draw(); });
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
       if ("j" in b.dataset){ d.jumps = !d.jumps; b.classList.toggle("on", d.jumps); }
-      else if ("clr" in b.dataset) d.marks = []; else return;
+      else if ("clr" in b.dataset) d.marks = []; else if ("undo" in b.dataset) d.marks.pop(); else return;
       save(); draw(); };
     return () => ro.disconnect();
   }};

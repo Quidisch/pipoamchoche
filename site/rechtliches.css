@@ -37,3 +37,7 @@ address{font-style:normal;background:var(--surface);border:1px solid var(--line)
 footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);font-size:.85rem}
 footer a{color:var(--muted)}
 .legal{display:flex;gap:14px;flex-wrap:wrap}
+/* Gestaltung «Tafelgrün» (Pipo 2026-11-30) */
+:root{--bg:#f7f3ea;--surface:#fffdf8;--line:#e5dfd1;--basil:#1f3a30;--berry:#c25b3c}
+@media screen{header{background:#1f3a30;border-bottom-color:#1f3a30}header .brand{color:#f4efe3}header .brand .am{color:#e9a882}header .back{color:rgba(244,239,227,.75)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#131916;--surface:#1b2320;--line:#2c3631;--basil:#9fd0b4;--berry:#e08a6c}:root:not([data-theme="light"]) header{background:#17271f;border-bottom-color:#17271f}}
