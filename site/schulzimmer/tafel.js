@@ -1162,7 +1162,7 @@ function renderDock(){
   $("#dock").innerHTML =
     `<div class="modes"><button data-mode="ink" aria-pressed="${document.body.classList.contains("inking")}" title="Zeichnen (D)" aria-label="Zeichnen">${svg("pen")}</button><button data-mode="sel" aria-pressed="${!document.body.classList.contains("inking")}" title="Auswählen" aria-label="Auswählen">${svg("pointer")}</button></div>` +
     `<button class="dk" data-bgp>${svg("bg")}Hintergrund</button>` + MAIN.map(dk).join("") +
-    `<button class="dk" data-more aria-pressed="${open}">${svg("apps")}Mehr</button><button class="dk collapse" data-hide title="Einklappen (L)" aria-label="Werkzeugleiste einklappen">${svg("collapse")}</button>`;
+    `<button class="dk" data-more aria-pressed="${open}">${svg("apps")}Mehr</button>`;
   const groups = folders(!dockEdit), fn = store.get("tafel.folderNames", {});
   const fname = g => esc(fn[g.id] || g.name);
   const pinBtn = k => `<button class="dk ed" data-pin="${k}" aria-pressed="${MAIN.includes(k)}">${svg(k)}${TOOL_NAMES0[k]}<em>${MAIN.includes(k) ? "−" : "+"}</em></button>`;
@@ -1311,6 +1311,7 @@ const inkUp = () => { if (!inkLast) return; inkLast = null; state.ink = ink.toDa
 ink.addEventListener("pointerup", inkUp); ink.addEventListener("pointercancel", inkUp);
 addEventListener("resize", () => { if (cur) drawInk(); });
 $("#showDock").onclick = () => setBars(true);
+$("#miniBtn").onclick = () => setBars($("#dock").classList.contains("hide"));
 board.addEventListener("pointerdown", e => { closePops(); if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); syncWbar(); document.querySelectorAll(".w.spot").forEach(x => x.classList.remove("spot")); $("#bgPop").hidden = true; } });
 /* ---------- Tastenkürzel ---------- */
 const KEYS_TOOLS = { t:"timer", u:"clock", s:"stopwatch", n:"names", g:"groups", m:"noise", a:"light", r:"symbol", o:"text", z:"draw", q:"qr", w:"dice", k:"calendar", p:"poll", b:"image", i:"sticker" };
@@ -1321,8 +1322,8 @@ const KEY_HELP = [
 ];
 const TOOL_NAMES = Object.fromEntries(DOCK);
 function applyCaps(){
-  Object.entries(KEYS_TOOLS).forEach(([k,t]) => document.querySelectorAll(`#dock [data-add="${t}"], #moreGrid [data-add="${t}"]`).forEach(b => { b.title = `${TOOL_NAMES[t]} hinzufügen (${k.toUpperCase()})`; b.insertAdjacentHTML("beforeend", `<kbd class="cap">${k.toUpperCase()}</kbd>`); }));
-  [["bgp","H"],["hide","L"]].forEach(([d,k]) => document.querySelector(`#dock [data-${d}]`)?.insertAdjacentHTML("beforeend", `<kbd class="cap">${k}</kbd>`));
+  Object.entries(KEYS_TOOLS).forEach(([k,t]) => document.querySelectorAll(`#dock [data-add="${t}"], #moreGrid [data-add="${t}"]`).forEach(b => { b.title = `${TOOL_NAMES[t]} hinzufügen (${k.toUpperCase()})`;  }));
+  /* Tastenkürzel nur noch im Tooltip und unter ⋮ › Tastenkürzel (Pipo 30.11.) */
 }
 applyCaps();
 /* Beim ersten Besuch die Übersicht einmal zeigen */
@@ -1334,7 +1335,9 @@ if (!firstVisit()){ const mo = new MutationObserver(() => { if (firstVisit() || 
 $("#keysList").innerHTML = KEY_HELP.map(([k,t]) => `<kbd>${k}</kbd><span>${t}</span>`).join("") +
   `<span class="kh">Werkzeug öffnen</span>` + Object.entries(KEYS_TOOLS).map(([k,t]) => `<kbd>${k.toUpperCase()}</kbd><span>${TOOL_NAMES[t]}</span>`).join("");
 function setBars(show){
-  ["#dock","#menu","#tr","#pager"].forEach(x => $(x).classList.toggle("hide", !show)); $("#showDock").hidden = show; if (!show){ closePops(); setInk(false); }
+  ["#dock","#menu","#tr","#pager"].forEach(x => $(x).classList.toggle("hide", !show)); $("#showDock").hidden = true; if (!show){ closePops(); setInk(false); }
+  const mb = $("#miniBtn"); mb.classList.toggle("off", !show); mb.title = show ? "Leisten ausblenden (L)" : "Leisten zeigen (L)"; mb.setAttribute("aria-label", show ? "Leisten ausblenden" : "Leisten zeigen");
+  mb.innerHTML = show ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 6-6M10 19v-5H5M20 4l-6 6M14 5v5h5"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14-6 6M4 15v5h5M14 10l6-6M15 4h5v5"/></svg>';
 }
 function unfocus(){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); syncWbar(); }
 addEventListener("keydown", e => {

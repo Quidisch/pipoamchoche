@@ -31,8 +31,8 @@ const FEHLER = {
 const fehler = e => FEHLER[e?.code] || "Das hat nicht geklappt. Bitte versuche es nochmals.";
 
 const REGELN = {
-  len: p => p.length >= 12, low: p => /\p{Ll}/u.test(p), up: p => /\p{Lu}/u.test(p),
-  num: p => /\d/.test(p), sym: p => /[\^$*.[\]{}()?"!@#%&/\\,><':;|_~`-]/.test(p)
+  /* Pipo: mindestens 6 Zeichen und ein Grossbuchstabe genügen */
+  len: p => p.length >= 6, up: p => /\p{Lu}/u.test(p)
 };
 const pwOk = p => Object.values(REGELN).every(r => r(p));
 
