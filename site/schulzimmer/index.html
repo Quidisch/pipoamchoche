@@ -321,12 +321,84 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
   .hmain{padding:18px 16px 40px}
   .hello{padding:18px}
 }
+
+/* ---------- Neuer Aufbau: Startknopf, Knöpfe oben rechts, Seiten, Werkzeugleiste ---------- */
+#menu{padding:0;background:none;box-shadow:none;backdrop-filter:none}
+.rb{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:12px;background:var(--dock);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.2);color:var(--ink);text-decoration:none}
+.rb:hover{color:var(--basil)}
+.rb svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tr{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:100000;display:flex;gap:8px;transition:opacity .35s}
+.tmenu{position:absolute;right:0;top:50px;display:grid;min-width:200px;padding:6px;border-radius:14px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.tmenu button,.tmenu a,#logout{border:0;background:none;text-align:left;padding:10px 12px;border-radius:9px;font-weight:700;font-size:.92rem;color:var(--ink);text-decoration:none}
+.tmenu button:hover,.tmenu a:hover{background:var(--soft)}
+.tmenu button,.tmenu a{display:flex;align-items:center;gap:10px}
+.tmenu svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:var(--muted);flex:none}
+.tmh{display:grid;gap:2px;padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.tmh b{font-family:var(--display);font-size:1.05rem}
+.tmh span{font-size:.8rem;color:var(--muted)}
+.tmh input{border:1px solid var(--basil);border-radius:8px;padding:4px 6px;font-weight:700}
+#pager{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100000;display:flex;align-items:center;gap:4px;padding:4px;border-radius:14px;background:var(--dock);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.2);transition:opacity .35s}
+#pager .rb{width:34px;height:34px;box-shadow:none;background:none}
+#pager .rb[disabled]{opacity:.3;cursor:default}
+#pgn{min-width:44px;text-align:center;font-family:var(--mono);font-weight:700;font-size:.85rem}
+#dock{padding:6px 8px;gap:2px;border-radius:20px}
+.dk{min-width:66px;padding:8px 6px 6px;font-size:.72rem}
+.dk svg{width:26px;height:26px}
+.modes{display:grid;gap:2px;padding-right:6px;margin-right:4px;border-right:1px solid var(--line)}
+.modes button{display:grid;place-items:center;width:36px;height:30px;border:0;border-radius:9px;background:none;color:var(--muted)}
+.modes button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.modes button[aria-pressed="true"]{background:var(--basil-soft);color:var(--basil)}
+.dk.collapse{min-width:44px}
+#morePop{transform:none;width:min(372px,calc(100vw - 16px));padding:0 10px 12px}
+.mph{display:block;width:calc(100% + 20px);margin:0 -10px 10px;padding:12px;border:0;border-bottom:1px solid var(--line);background:none;font-weight:700;color:var(--basil);border-radius:16px 16px 0 0}
+.mph:hover{background:var(--soft)}
+.moregrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.moregrid .dk{min-width:0;padding:10px 4px 8px}
+.moregrid .dk:hover{background:var(--soft)}
+.moregrid .ed{position:relative;border:1px dashed var(--line)}
+.moregrid .ed[aria-pressed="true"]{background:var(--basil-soft);color:var(--basil);border-style:solid;border-color:transparent}
+.moregrid .ed em{position:absolute;top:3px;right:4px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.85rem;line-height:1;background:var(--card);border:1px solid var(--line)}
+.mempty{grid-column:1/-1;margin:6px;color:var(--muted);font-size:.85rem;text-align:center}
+.dk[data-more][aria-pressed="true"]{background:var(--basil-soft);color:var(--basil)}
+body.focus #tr, body.focus #pager{opacity:0}
+body.focus #tr:hover, body.focus #pager:hover, body.focus #tr:focus-within{opacity:1}
+#tr.hide,#pager.hide{opacity:0;pointer-events:none}
+body.locked #tr, body.locked #pager, body.locked #ink, body.locked #inkbar, body.home #tr, body.home #pager, body.home #ink, body.home #inkbar{display:none!important}
+/* Zeichnen über die ganze Tafel */
+#ink{position:fixed;inset:0;width:100vw;height:100vh;z-index:5;pointer-events:none;touch-action:none}
+body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
+#inkbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:100001;display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:14px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#inkbar .sw{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+#inkbar .sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--basil)}
+#inkbar .b[aria-pressed="true"]{background:var(--basil-soft);border-color:var(--basil)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="locked">
 <div id="board" aria-label="Tafel"></div>
-<nav id="menu" aria-label="Hauptmenü"><a class="brand" href="./"><img src="tafel-logo.svg" alt=""><span><small>Schulzimmertafel</small><b>Wetter</b></span></a><a href="../">Rezepte</a><a href="#uebersicht">Alle Tafeln</a><button id="logout" type="button" hidden>Abmelden</button></nav>
+<nav id="menu" aria-label="Hauptmenü"><a class="rb" href="#uebersicht" title="Alle Tafeln" aria-label="Alle Tafeln"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></a></nav>
+<div id="tr">
+  <button class="rb" id="fullBtn" type="button" title="Vollbild (F)" aria-label="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg></button>
+  <button class="rb" id="moreBtn" type="button" title="Menü" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button>
+  <div class="tmenu" id="tmenu" hidden>
+    <div class="tmh"><b id="tmName"></b><span id="tmPages"></span></div>
+    <button type="button" data-m="rename"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></svg><span>Tafel umbenennen</span></button>
+    <button type="button" data-m="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></svg><span>Tastenkürzel</span></button>
+    <button type="button" data-m="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" /> <path d="M22 21H7" /> <path d="m5 11 9 9" /></svg><span>Seite leeren</span></button>
+    <button type="button" data-m="delpage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></svg><span>Seite löschen</span></button>
+    <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z" /> <path d="M6 17h12" /></svg><span>Zu den Rezepten</span></a>
+    <button id="logout" type="button" hidden>Abmelden</button>
+  </div>
+</div>
+<div id="pager" aria-label="Seiten">
+  <button class="rb" type="button" data-pg="-1" aria-label="Vorherige Seite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+  <span id="pgn">1</span>
+  <button class="rb" type="button" data-pg="1" aria-label="Nächste Seite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+  <button class="rb" type="button" data-pg="add" title="Neue Seite" aria-label="Neue Seite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="M12 5v14" /></svg></button>
+</div>
+<canvas id="ink" aria-hidden="true"></canvas>
+<div id="inkbar" hidden></div>
+<div class="pop" id="morePop" hidden><button type="button" class="mph" id="moreEdit">Leiste anpassen</button><div class="moregrid" id="moreGrid"></div></div>
 <div id="credit"></div>
 
 <nav id="dock" aria-label="Werkzeuge"></nav>
@@ -463,27 +535,34 @@ const ICON = {
   copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
   trash:'<path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" />',
   pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" />',
-  lists:'<path d="M16 2v2" /> <path d="M17.915 22a6 6 0 0 0-12 0" /> <path d="M8 2v2" /> <circle cx="12" cy="12" r="4" /> <rect x="3" y="4" width="18" height="18" rx="2" />'
+  lists:'<path d="M16 2v2" /> <path d="M17.915 22a6 6 0 0 0-12 0" /> <path d="M8 2v2" /> <circle cx="12" cy="12" r="4" /> <rect x="3" y="4" width="18" height="18" rx="2" />',
+  pen:'<path d="M12 20h9" /> <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" />',
+  pointer:'<path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" />',
+  collapse:'<path d="m7 6 5 5 5-5" /> <path d="m7 13 5 5 5-5" />',
+  eraser:'<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" /> <path d="M22 21H7" /> <path d="m5 11 9 9" />',
+  apps:'<rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" />',
+  left:'<path d="m15 18-6-6 6-6" />',
+  right:'<path d="m9 18 6-6-6-6" />'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
 /* ---------- Klassenlisten (gemeinsam für Zufallsname und Gruppen) ---------- */
-const SAMPLE = ["Lina","Noah","Mia","Elias","Emma","Luca","Sofia","Levin","Lea","Matteo","Nina","Jan","Alina","Gian","Selina","Timo","Ayla","Nils","Lara","Dario"];
-let classes = store.get("tafel.classes", { "Beispielklasse": SAMPLE });
+let classes = store.get("tafel.classes", {});
+if ("Beispielklasse" in classes){ delete classes["Beispielklasse"]; store.set("tafel.classes", classes); }
 const saveClasses = () => store.set("tafel.classes", classes);
 const classNames = () => Object.keys(classes);
 const classSelect = (cur) => `<select class="inp cls" aria-label="Klasse">${classNames().map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__new">+ Neue Klasse …</option></select>`;
 function handleClassSelect(sel, data, save, rerender){
   sel.onchange = () => {
     if (sel.value === "__new"){
-      let i = classNames().length + 1, name = "Klasse " + i;
-      while (classes[name]) name = "Klasse " + (++i);
+      let i = 1, name = "Neue Liste";
+      while (classes[name]) name = "Neue Liste " + (++i);
       classes[name] = []; saveClasses(); data.cls = name; data.edit = true;
     } else data.cls = sel.value;
     save(); rerender();
   };
 }
-const curClass = data => (classes[data.cls] ? data.cls : (data.cls = classNames()[0]));
+const curClass = data => (classes[data.cls] ? data.cls : (data.cls = classNames()[0] || null));
 
 /* ---------- Gong ---------- */
 function gong(){
@@ -592,15 +671,15 @@ W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepe
   render(el, d, save, api){
     const c = curClass(d); const list = classes[c] || [];
     if (d.edit){
-      el.innerHTML = `<div class="col"><div style="display:flex;gap:6px"><input class="inp nm" value="${esc(c)}" aria-label="Name der Klasse" style="flex:1"></div>
+      el.innerHTML = `<div class="col"><div style="display:flex;gap:6px"><input class="inp nm" value="${esc(c || "")}" placeholder="Name der Klasse" aria-label="Name der Klasse" style="flex:1"></div>
         <textarea class="inp ta" placeholder="Ein Name pro Zeile" aria-label="Namen">${esc(list.join("\n"))}</textarea></div>
         <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-del>Klasse löschen</button></div>`;
       el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
         if ("ok" in b.dataset){
-          const nn = $(".nm", el).value.trim() || c, names = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean);
-          if (nn !== c){ delete classes[c]; }
+          const nn = $(".nm", el).value.trim() || c || "Neue Liste", names = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean);
+          if (c && nn !== c){ delete classes[c]; }
           classes[nn] = names; saveClasses(); d.cls = nn; d.drawn = []; d.edit = false; save(); api.refreshAll();
-        } else if ("del" in b.dataset && classNames().length > 1){ delete classes[c]; saveClasses(); d.cls = null; d.edit = false; save(); api.refreshAll(); }
+        } else if ("del" in b.dataset && c){ delete classes[c]; saveClasses(); d.cls = null; d.edit = false; save(); api.refreshAll(); }
       };
       return;
     }
@@ -797,7 +876,7 @@ W.draw = { title:"Zeichnen", w:520, h:400, init:{ img:"", color:"#1d2321", size:
     return () => ro.disconnect();
   }};
 
-W.qr = { title:"QR-Code", w:320, h:380, init:{ text:"https://pipoamchoche.ch" },
+W.qr = { title:"QR-Code", w:320, h:380, init:{ text:"" },
   render(el, d, save){
     el.innerHTML = `<div class="fill qr"></div><div class="bar"><input class="inp" style="flex:1" value="${esc(d.text)}" aria-label="Link oder Text" placeholder="Link oder Text"></div>`;
     const out = $(".qr", el), inp = $("input", el);
@@ -842,17 +921,16 @@ W.calendar = { title:"Kalender", w:340, h:360, init:{ off:0 },
     el.onclick = e => { const b = e.target.closest("[data-o]"); if (b){ d.off += +b.dataset.o; save(); api.rerender(); } };
   }};
 
-const EXIT = { q:"Wie gut hast du es heute verstanden?", o:["Alles klar","Fast alles","Noch unklar"] };
-W.poll = { title:"Umfrage", w:420, h:380, init:{ q:"Was machen wir als Nächstes?", o:["Spiel","Lesen","Experiment"], n:[0,0,0], edit:false, hide:false },
+W.poll = { title:"Umfrage", w:420, h:380, init:{ q:"", o:[], n:[], edit:true, hide:false },
   render(el, d, save, api){
     if (d.edit){
       el.innerHTML = `<div class="col"><input class="inp q1" value="${esc(d.q)}" aria-label="Frage" placeholder="Frage">
         <textarea class="inp ta" aria-label="Antworten" placeholder="Eine Antwort pro Zeile">${esc(d.o.join("\n"))}</textarea></div>
-        <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-exit>Vorlage Exit-Ticket</button></div>`;
+        <div class="bar"><button class="b p" data-ok>Fertig</button></div>`;
       el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-        if ("exit" in b.dataset){ $(".q1", el).value = EXIT.q; $(".ta", el).value = EXIT.o.join("\n"); return; }
-        d.q = $(".q1", el).value.trim() || "Frage"; d.o = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean).slice(0,8);
-        if (!d.o.length) d.o = ["Ja","Nein"]; d.n = d.o.map(() => 0); d.edit = false; save(); api.rerender(); };
+        const q = $(".q1", el).value.trim(), o = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean).slice(0,8);
+        if (!o.length){ $(".ta", el).focus(); return; }
+        d.q = q; d.o = o; d.n = d.o.map(() => 0); d.edit = false; save(); api.rerender(); };
       return;
     }
     const tot = d.n.reduce((a,b) => a+b, 0);
@@ -913,7 +991,7 @@ let state = { bg: "g1", widgets: [] };
 let z = 10;
 const live = new Map(); // id -> {el, cleanup}
 function saveBoards(){ return store.set("tafel.boards", boards); }
-function persist(){ if (!cur) return true; cur.state = state; cur.used = Date.now(); state.vw = board.clientWidth || innerWidth; state.vh = board.clientHeight || innerHeight; return saveBoards(); }
+function persist(){ if (!cur) return true; cur.pages[cur.pageIdx] = state; cur.used = Date.now(); state.vw = board.clientWidth || innerWidth; state.vh = board.clientHeight || innerHeight; return saveBoards(); }
 
 function defaultState(){
   const vw = innerWidth, vh = innerHeight, s = [];
@@ -1039,35 +1117,117 @@ $("#bgClose").onclick = () => $("#bgPop").hidden = true;
 /* ---------- Dock ---------- */
 const DOCK = [["timer","Timer"],["clock","Uhr"],["stopwatch","Stoppuhr"],["names","Name"],["groups","Gruppen"],["noise","Lärm"],["light","Ampel"],["symbol","Arbeitsform"],
   ["text","Notiz"],["draw","Zeichnen"],["qr","QR-Code"],["dice","Würfel"],["calendar","Kalender"],["poll","Umfrage"],["cam","Kamera"],["image","Bild"]];
-$("#dock").innerHTML =
-  DOCK.map(([k,l]) => `<button class="dk" data-add="${k}" title="${l} hinzufügen">${svg(k === "symbol" ? "symbol" : k)}${l}</button>`).join("") +
-  `<span class="sep"></span><button class="dk" data-bgp>${svg("bg")}Hintergrund</button><button class="dk" data-full>${svg("full")}Vollbild</button>
-   <button class="dk" data-clear>${svg("clear")}Leeren</button><button class="dk" data-keys title="Tastenkürzel (?)">${svg("keys")}Tasten</button><button class="dk" data-hide title="Ausblenden (L)">${svg("hide")}Ausblenden</button>`;
-let clearArmed = 0;
+const MAIN0 = ["poll","names","noise","image","text","symbol","light","timer","clock"];
+const TOOL_NAMES0 = Object.fromEntries(DOCK);
+let MAIN = store.get("tafel.dockTools", MAIN0).filter(k => TOOL_NAMES0[k]);
+let dockEdit = false;
+const dk = k => `<button class="dk" data-add="${k}" title="${TOOL_NAMES0[k]} hinzufügen">${svg(k)}${TOOL_NAMES0[k]}</button>`;
+function renderDock(){
+  const open = !$("#morePop").hidden;
+  $("#dock").innerHTML =
+    `<div class="modes"><button data-mode="ink" aria-pressed="${document.body.classList.contains("inking")}" title="Zeichnen (D)" aria-label="Zeichnen">${svg("pen")}</button><button data-mode="sel" aria-pressed="${!document.body.classList.contains("inking")}" title="Auswählen" aria-label="Auswählen">${svg("pointer")}</button></div>` +
+    `<button class="dk" data-bgp>${svg("bg")}Hintergrund</button>` + MAIN.map(dk).join("") +
+    `<button class="dk" data-more aria-pressed="${open}">${svg("apps")}Mehr</button><button class="dk collapse" data-hide title="Einklappen (L)" aria-label="Werkzeugleiste einklappen">${svg("collapse")}</button>`;
+  const list = dockEdit ? DOCK.map(x => x[0]) : DOCK.map(x => x[0]).filter(k => !MAIN.includes(k));
+  $("#moreGrid").innerHTML = list.map(k => dockEdit
+    ? `<button class="dk ed" data-pin="${k}" aria-pressed="${MAIN.includes(k)}">${svg(k)}${TOOL_NAMES0[k]}<em>${MAIN.includes(k) ? "−" : "+"}</em></button>`
+    : dk(k)).join("") || `<p class="mempty">Alle Werkzeuge sind in der Leiste.</p>`;
+  $("#moreEdit").textContent = dockEdit ? "Fertig" : "Leiste anpassen";
+  $("#morePop").classList.toggle("editing", dockEdit);
+  try { applyCaps(); } catch {}
+  placeMore();
+}
+function placeMore(){
+  const p = $("#morePop"), m = $("#dock [data-more]"); if (p.hidden || !m) return;
+  const r = m.getBoundingClientRect(), w = p.offsetWidth;
+  p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2)) + "px";
+}
+$("#moreEdit").onclick = () => { dockEdit = !dockEdit; renderDock(); };
+$("#morePop").onclick = e => {
+  const pin = e.target.closest("[data-pin]");
+  if (pin){ const k = pin.dataset.pin; MAIN = MAIN.includes(k) ? MAIN.filter(x => x !== k) : [...MAIN, k];
+    store.set("tafel.dockTools", MAIN); renderDock(); return; }
+  const b = e.target.closest("[data-add]"); if (b){ addWidget(b.dataset.add); $("#morePop").hidden = true; dockEdit = false; renderDock(); } };
+function toggleFull(){ if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); else document.documentElement.requestFullscreen?.().catch(()=>{}); }
+function closePops(){ ["#bgPop","#keysPop","#morePop","#tmenu"].forEach(x => $(x).hidden = true); }
 $("#dock").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.add) addWidget(b.dataset.add);
-  else if ("bgp" in b.dataset){ renderBgs(); $("#bgPop").hidden = !$("#bgPop").hidden; }
-  else if ("full" in b.dataset){ if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); else document.documentElement.requestFullscreen?.().catch(()=>{}); }
+  if (b.dataset.mode) setInk(b.dataset.mode === "ink");
+  else if (b.dataset.add) addWidget(b.dataset.add);
+  else if ("bgp" in b.dataset){ const o = $("#bgPop").hidden; closePops(); renderBgs(); $("#bgPop").hidden = !o; }
+  else if ("more" in b.dataset){ const o = $("#morePop").hidden; closePops(); dockEdit = false; $("#morePop").hidden = !o; renderDock(); }
   else if ("hide" in b.dataset) setBars(false);
-  else if ("keys" in b.dataset){ $("#keysPop").hidden = !$("#keysPop").hidden; $("#bgPop").hidden = true; }
-  else if ("clear" in b.dataset){
-    if (Date.now() - clearArmed < 3000){ [...live.keys()].forEach(remove); b.lastChild.textContent = "Leeren"; clearArmed = 0; }
-    else { clearArmed = Date.now(); b.lastChild.textContent = "Sicher?"; setTimeout(() => { b.lastChild.textContent = "Leeren"; }, 3000); }
-  }
 };
+renderDock();
+$("#fullBtn").onclick = toggleFull;
+$("#moreBtn").onclick = () => { const o = $("#tmenu").hidden; closePops(); $("#tmenu").hidden = !o;
+  if (cur){ $("#tmName").textContent = cur.name; $("#tmPages").textContent = cur.pages.length === 1 ? "1 Seite" : `${cur.pages.length} Seiten`; }
+  $('[data-m="delpage"]').hidden = !cur || cur.pages.length < 2; };
+let clearArmed = 0;
+$("#tmenu").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return;
+  if (b.dataset.m === "keys"){ closePops(); $("#keysPop").hidden = false; }
+  else if (b.dataset.m === "clear"){
+    if (Date.now() - clearArmed < 3000){ [...live.keys()].forEach(remove); state.ink = ""; drawInk(); persist(); clearArmed = 0; b.lastChild.textContent = "Seite leeren"; closePops(); }
+    else { clearArmed = Date.now(); b.lastChild.textContent = "Wirklich leeren?"; setTimeout(() => b.lastChild.textContent = "Seite leeren", 3000); } }
+  else if (b.dataset.m === "delpage"){
+    if (b.dataset.armed){ delete b.dataset.armed; b.lastChild.textContent = "Seite löschen"; deletePage(); closePops(); }
+    else { b.dataset.armed = 1; b.lastChild.textContent = "Seite wirklich löschen?"; setTimeout(() => { delete b.dataset.armed; b.lastChild.textContent = "Seite löschen"; }, 3000); } }
+  else if (b.dataset.m === "rename" && cur){ const i = document.createElement("input"); i.value = cur.name; i.setAttribute("aria-label","Name der Tafel"); $("#tmName").replaceWith(i); i.focus(); i.select();
+    const done = () => { if (!i.isConnected) return; cur.name = i.value.trim() || cur.name; persist(); const nb = document.createElement("b"); nb.id = "tmName"; nb.textContent = cur.name; i.replaceWith(nb); };
+    i.onkeydown = e => { if (e.key === "Enter") done(); }; i.onblur = done; }
+};
+$("#pager").onclick = e => { const b = e.target.closest("[data-pg]"); if (!b || b.disabled) return;
+  if (b.dataset.pg === "add") addPage(); else gotoPage(cur.pageIdx + +b.dataset.pg); };
+
+/* ---------- Seiten ---------- */
+function pagesOf(b){ if (!b.pages){ b.pages = [b.state || { bg:"g1", widgets:[] }]; b.pageIdx = 0; delete b.state; } return b.pages; }
+function renderPager(){ if (!cur) return; const n = cur.pages.length, i = cur.pageIdx;
+  $("#pgn").textContent = `${i+1} / ${n}`; $('[data-pg="-1"]').disabled = i === 0; $('[data-pg="1"]').disabled = i >= n-1; }
+function showPage(){ unmountAll(); state = cur.pages[cur.pageIdx]; z = 10; applyBg(); state.widgets.forEach(mount); drawInk(); renderPager(); persist(); }
+function gotoPage(i){ if (!cur || i < 0 || i >= cur.pages.length || i === cur.pageIdx) return; persist(); cur.pageIdx = i; showPage(); }
+function addPage(){ if (!cur) return; persist(); cur.pages.splice(cur.pageIdx + 1, 0, { bg: state.bg, widgets: [], ink: "" }); cur.pageIdx++; showPage(); }
+function deletePage(){ if (!cur || cur.pages.length < 2) return; cur.pages.splice(cur.pageIdx, 1); cur.pageIdx = Math.max(0, cur.pageIdx - 1); showPage(); }
+
+/* ---------- Zeichnen über die ganze Tafel ---------- */
+const ink = $("#ink"), ictx = ink.getContext("2d");
+const INK_COLS = ["#ffffff","#1d2321","#e5484d","#f2b632","#2f9e5b","#2d6a8f"];
+let inkColor = "#ffffff", inkSize = 5, inkErase = false;
+$("#inkbar").innerHTML = INK_COLS.map(c => `<button class="sw" data-ic="${c}" style="background:${c}" aria-label="Farbe"></button>`).join("") +
+  `<button class="b" data-is="4">Fein</button><button class="b" data-is="10">Dick</button><button class="b" data-ie>${svg("eraser").replace('<svg','<svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-4px"')} Radierer</button><button class="b" data-iclr>Alles löschen</button>`;
+function inkUi(){ document.querySelectorAll("#inkbar [data-ic]").forEach(b => b.setAttribute("aria-pressed", !inkErase && b.dataset.ic === inkColor));
+  document.querySelectorAll("#inkbar [data-is]").forEach(b => b.setAttribute("aria-pressed", !inkErase && +b.dataset.is === inkSize));
+  $("#inkbar [data-ie]").setAttribute("aria-pressed", inkErase); }
+$("#inkbar").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.ic){ inkColor = b.dataset.ic; inkErase = false; } else if (b.dataset.is){ inkSize = +b.dataset.is; inkErase = false; }
+  else if ("ie" in b.dataset) inkErase = true; else if ("iclr" in b.dataset){ ictx.clearRect(0,0,ink.width,ink.height); state.ink = ""; persist(); }
+  inkUi(); };
+function setInk(on){ document.body.classList.toggle("inking", on); $("#inkbar").hidden = !on;
+  document.querySelectorAll("#dock [data-mode]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.mode === "ink") === on)); if (on){ unfocus(); inkUi(); } }
+function sizeInk(){ const dpr = devicePixelRatio || 1; ink.width = innerWidth*dpr; ink.height = innerHeight*dpr; ictx.setTransform(dpr,0,0,dpr,0,0); }
+function drawInk(){ sizeInk(); ictx.clearRect(0,0,innerWidth,innerHeight); if (state.ink){ const im = new Image(); im.onload = () => ictx.drawImage(im, 0, 0, innerWidth, innerHeight); im.src = state.ink; } }
+let inkLast = null;
+ink.addEventListener("pointerdown", e => { inkLast = [e.clientX, e.clientY]; ink.setPointerCapture(e.pointerId); });
+ink.addEventListener("pointermove", e => { if (!inkLast) return;
+  ictx.globalCompositeOperation = inkErase ? "destination-out" : "source-over"; ictx.strokeStyle = inkColor; ictx.lineWidth = inkErase ? 36 : inkSize; ictx.lineCap = ictx.lineJoin = "round";
+  ictx.beginPath(); ictx.moveTo(...inkLast); ictx.lineTo(e.clientX, e.clientY); ictx.stroke(); inkLast = [e.clientX, e.clientY]; });
+const inkUp = () => { if (!inkLast) return; inkLast = null; state.ink = ink.toDataURL(); persist(); };
+ink.addEventListener("pointerup", inkUp); ink.addEventListener("pointercancel", inkUp);
+addEventListener("resize", () => { if (cur) drawInk(); });
 $("#showDock").onclick = () => setBars(true);
-board.addEventListener("pointerdown", e => { $("#keysPop").hidden = true; if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); $("#bgPop").hidden = true; } });
+board.addEventListener("pointerdown", e => { closePops(); if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); $("#bgPop").hidden = true; } });
 /* ---------- Tastenkürzel ---------- */
 const KEYS_TOOLS = { t:"timer", u:"clock", s:"stopwatch", n:"names", g:"groups", m:"noise", a:"light", r:"symbol", o:"text", z:"draw", q:"qr", w:"dice", k:"calendar", p:"poll", c:"cam", b:"image" };
 const KEY_HELP = [
-  ["L","Werkzeugleiste und Menü aus- oder einblenden"],["F","Vollbild ein oder aus"],["H","Hintergrund wählen"],
+  ["L","Werkzeugleiste und Menü aus- oder einblenden"],["F","Vollbild ein oder aus"],["H","Hintergrund wählen"],["D","Zeichnen über die ganze Tafel ein oder aus"],["← →","Vorherige oder nächste Seite"],
   ["Leertaste","Gewähltes Fenster bedienen: Timer starten, Name ziehen, würfeln …"],["Entf","Gewähltes Fenster schliessen"],
   ["Esc","Auswahl aufheben, Fenster wie diese schliessen"],["?","Diese Übersicht"]
 ];
 const TOOL_NAMES = Object.fromEntries(DOCK);
-Object.entries(KEYS_TOOLS).forEach(([k,t]) => { const b = document.querySelector(`[data-add="${t}"]`); if (b){ b.title = `${TOOL_NAMES[t]} hinzufügen (${k.toUpperCase()})`; b.insertAdjacentHTML("beforeend", `<kbd class="cap">${k.toUpperCase()}</kbd>`); } });
-[["bgp","H"],["full","F"],["keys","?"],["hide","L"]].forEach(([d,k]) => document.querySelector(`#dock [data-${d}]`)?.insertAdjacentHTML("beforeend", `<kbd class="cap">${k}</kbd>`));
+function applyCaps(){
+  Object.entries(KEYS_TOOLS).forEach(([k,t]) => document.querySelectorAll(`#dock [data-add="${t}"], #moreGrid [data-add="${t}"]`).forEach(b => { b.title = `${TOOL_NAMES[t]} hinzufügen (${k.toUpperCase()})`; b.insertAdjacentHTML("beforeend", `<kbd class="cap">${k.toUpperCase()}</kbd>`); }));
+  [["bgp","H"],["hide","L"]].forEach(([d,k]) => document.querySelector(`#dock [data-${d}]`)?.insertAdjacentHTML("beforeend", `<kbd class="cap">${k}</kbd>`));
+}
+applyCaps();
 /* Beim ersten Besuch die Übersicht einmal zeigen */
 function firstVisit(){
   if (store.get("tafel.keysSeen", false) || document.body.classList.contains("locked") || document.body.classList.contains("home")) return false;
@@ -1077,7 +1237,7 @@ if (!firstVisit()){ const mo = new MutationObserver(() => { if (firstVisit() || 
 $("#keysList").innerHTML = KEY_HELP.map(([k,t]) => `<kbd>${k}</kbd><span>${t}</span>`).join("") +
   `<span class="kh">Werkzeug öffnen</span>` + Object.entries(KEYS_TOOLS).map(([k,t]) => `<kbd>${k.toUpperCase()}</kbd><span>${TOOL_NAMES[t]}</span>`).join("");
 function setBars(show){
-  $("#dock").classList.toggle("hide", !show); $("#menu").classList.toggle("hide", !show); $("#showDock").hidden = show;
+  ["#dock","#menu","#tr","#pager"].forEach(x => $(x).classList.toggle("hide", !show)); $("#showDock").hidden = show; if (!show){ closePops(); setInk(false); }
 }
 function unfocus(){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); }
 addEventListener("keydown", e => {
@@ -1088,11 +1248,13 @@ addEventListener("keydown", e => {
   if (!$("#keysPop").hidden && !["Shift","Control","Alt","Meta","CapsLock"].includes(e.key)){ $("#keysPop").hidden = true; e.preventDefault(); return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const active = document.querySelector(".w.active");
-  if (k === "Escape"){ if (!$("#keysPop").hidden || !$("#bgPop").hidden){ $("#keysPop").hidden = true; $("#bgPop").hidden = true; } else unfocus(); return; }
+  if (k === "Escape"){ if (document.body.classList.contains("inking")) setInk(false); else if (["#keysPop","#bgPop","#morePop","#tmenu"].some(x => !$(x).hidden)) closePops(); else unfocus(); return; }
+  if (k === "d"){ setInk(!document.body.classList.contains("inking")); return; }
+  if ((k === "ArrowLeft" || k === "ArrowRight") && !active){ gotoPage(cur.pageIdx + (k === "ArrowRight" ? 1 : -1)); return; }
   if (k === "?"){ $("#keysPop").hidden = !$("#keysPop").hidden; $("#bgPop").hidden = true; e.preventDefault(); return; }
   if (k === "l"){ setBars($("#dock").classList.contains("hide")); return; }
-  if (k === "f"){ if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); else document.documentElement.requestFullscreen?.().catch(()=>{}); return; }
-  if (k === "h"){ renderBgs(); $("#bgPop").hidden = !$("#bgPop").hidden; $("#keysPop").hidden = true; return; }
+  if (k === "f"){ toggleFull(); return; }
+  if (k === "h"){ const o = $("#bgPop").hidden; closePops(); renderBgs(); $("#bgPop").hidden = !o; return; }
   if ((k === "Delete" || k === "Backspace") && active){ const id = [...live].find(([,L]) => L.el === active)?.[0]; if (id) remove(id); e.preventDefault(); return; }
   if (k === " " && active){ const b = active.querySelector("[data-go],[data-pick],[data-roll],[data-mix]"); if (b){ b.click(); e.preventDefault(); } return; }
   if (KEYS_TOOLS[k]) addWidget(KEYS_TOOLS[k]);
@@ -1115,15 +1277,15 @@ function unmountAll(){ live.forEach(L => { L.cleanup?.(); L.el.remove(); }); liv
 function openBoard(id){
   const b = boards.find(x => x.id === id); if (!b){ showHome(); return; }
   if (cur === b && !document.body.classList.contains("home")) return;
-  unmountAll(); cur = b; state = b.state; z = 10;
-  document.body.classList.remove("home"); $("#home").hidden = true; setBars(true);
-  applyBg(); state.widgets.forEach(mount); persist();
+  unmountAll(); cur = b; pagesOf(b); if (!(b.pageIdx < b.pages.length)) b.pageIdx = 0;
+  document.body.classList.remove("home"); $("#home").hidden = true; setBars(true); setInk(false);
+  showPage();
   if (location.hash !== "#tafel-" + id) history.replaceState(null, "", "#tafel-" + id);
   firstVisit();
 }
 function showHome(){
   if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
-  unmountAll(); cur = null; $("#keysPop").hidden = true; $("#bgPop").hidden = true;
+  unmountAll(); cur = null; closePops(); setInk(false);
   document.body.classList.add("home"); $("#home").hidden = false; renderHome();
 }
 function route(){
@@ -1139,33 +1301,10 @@ function layout(items){
   return items.map(([type, fx, fy, fw, fh, d]) => ({ id: uid(), type, x: Math.round(16 + fx*(vw-32)), y: Math.round(top + fy*H),
     w: Math.round(fw*(vw-32)), h: Math.round(fh*H), d: Object.assign(structuredClone(W[type].init), d || {}) }));
 }
-const TEMPLATES = [
-  { key:"tag", name:"Tagesablauf", bg:"p3", items:[
-    ["text", 0, 0, .42, 1, { size:30, bg:"#ffffff", html:"<b>Heute</b><br>8.00 Ankommen<br>8.15 Mathematik<br>9.00 Deutsch<br>9.45 Pause<br>10.15 NMG<br>11.00 Turnen" }],
-    ["clock", .46, 0, .3, .42, { secs:false }], ["calendar", .46, .47, .3, .53], ["light", .8, 0, .2, .7] ] },
-  { key:"exit", name:"Exit-Ticket", bg:"g2", items:[
-    ["poll", .2, 0, .5, 1, { q:"Wie gut hast du es heute verstanden?", o:["Alles klar","Fast alles","Noch unklar"], n:[0,0,0] }],
-    ["timer", .74, 0, .26, .55, { total:180, remain:180 }] ] },
-  { key:"geb", name:"Geburtstag", bg:"s3", items:[
-    ["text", .12, .05, .5, .5, { size:56, bg:"#ffe0e6", html:"<b>Alles Gute zum Geburtstag!</b>" }],
-    ["calendar", .66, .05, .26, .6], ["dice", .12, .6, .5, .4, { n:2 }] ] },
-  { key:"stat", name:"Stationen", bg:"p2", items:[
-    ["groups", 0, 0, .45, 1, { mode:"count", n:4 }], ["timer", .48, 0, .26, .6, { total:600, remain:600 }],
-    ["text", .48, .64, .52, .36, { size:24, bg:"#dceafe", html:"Station 1: Lesen<br>Station 2: Rechnen<br>Station 3: Schreiben<br>Station 4: Spielen" }],
-    ["light", .78, 0, .2, .6] ] },
-  { key:"gruppe", name:"Gruppenarbeit", bg:"g1", items:[
-    ["groups", 0, 0, .44, 1, { mode:"size", n:3 }], ["symbol", .47, 0, .28, .55, { k:"gruppe" }],
-    ["timer", .78, 0, .22, .55, { total:900, remain:900 }], ["noise", .47, .6, .53, .4] ] },
-  { key:"still", name:"Stillarbeit", bg:"u4", items:[
-    ["symbol", .05, .05, .34, .6, { k:"still" }], ["timer", .43, .05, .3, .6, { total:1200, remain:1200 }], ["light", .78, .05, .2, .75, { on:"r" }] ] },
-  { key:"wahl", name:"Wer ist dran?", bg:"u6", items:[
-    ["names", .28, 0, .44, 1] ] }
-];
-function newBoard(tpl){
-  const t = TEMPLATES.find(x => x.key === tpl);
-  const d = new Date(), name = t ? t.name : `Tafel vom ${d.getDate()}.${d.getMonth()+1}.`;
+function newBoard(){
+  const t = null, d = new Date(), name = `Tafel vom ${d.getDate()}.${d.getMonth()+1}.`;
   const b = { id: uid(), name, created: Date.now(), used: Date.now(),
-    state: { bg: t ? t.bg : store.get("tafel.defaultBg", "g1"), widgets: t ? layout(t.items) : [], vw: innerWidth, vh: innerHeight } };
+    pageIdx: 0, pages: [{ bg: t ? t.bg : store.get("tafel.defaultBg", "g1"), widgets: t ? layout(t.items) : [], vw: innerWidth, vh: innerHeight, ink: "" }] };
   boards.push(b); saveBoards(); location.hash = "tafel-" + b.id;
 }
 
@@ -1178,9 +1317,9 @@ function bgCss(v, w){
 function thumb(st){
   const vw = st.vw || 1440, vh = st.vh || 900;
   const rects = (st.widgets || []).map(w => `<i style="left:${(w.x/vw*100).toFixed(1)}%;top:${(w.y/vh*100).toFixed(1)}%;width:${(w.w/vw*100).toFixed(1)}%;height:${(w.h/vh*100).toFixed(1)}%">${ICON[w.type] ? svg(w.type) : ""}</i>`).join("");
-  return `<div class="thumb" style="background:${bgCss(st.bg, 480)}">${rects}</div>`;
+  const inkImg = st.ink ? `<img src="${st.ink}" alt="" style="position:absolute;inset:0;width:100%;height:100%">` : "";
+  return `<div class="thumb" style="background:${bgCss(st.bg, 480)}">${inkImg}${rects}</div>`;
 }
-const tplState = t => ({ bg: t.bg, vw: innerWidth, vh: innerHeight, widgets: layout(t.items) });
 function ago(ts){
   const d0 = new Date(); d0.setHours(0,0,0,0); const d = new Date(ts); d.setHours(0,0,0,0);
   const n = Math.round((d0 - d) / 864e5);
@@ -1207,17 +1346,17 @@ function renderHome(){
       <div class="hello"><span class="hi">${svg(ic)}</span><div style="position:relative;z-index:1"><h1>${g}, <button class="who" id="who" title="Namen ändern">${esc(who)}</button></h1>
         <div class="date">${new Date().toLocaleDateString("de-CH",{weekday:"long", day:"numeric", month:"long", year:"numeric"})}</div></div></div>
       <div class="hh"><h2>Neu erstellen</h2></div>
-      <div class="tpls"><button class="tpl new" data-new="">${svg("plus")}<b>Leere Tafel</b></button>
-        ${TEMPLATES.map(t => `<button class="tpl" data-new="${t.key}">${thumb(tplState(t))}<b>${t.name}</b></button>`).join("")}</div>
+      <div class="tpls"><button class="tpl new" data-new="">${svg("plus")}<b>Neue Tafel</b></button>
+</div>
       <div class="hh"><h2>Meine Tafeln</h2><div class="htools">
         <label class="hsearch">${svg("search")}<input id="hq" type="search" placeholder="Suchen" value="${esc(query)}" aria-label="Tafeln suchen"></label>
         <select class="hsel" id="hsort" aria-label="Sortieren"><option value="used" ${sortBy==="used"?"selected":""}>Zuletzt benutzt</option><option value="created" ${sortBy==="created"?"selected":""}>Neueste zuerst</option><option value="name" ${sortBy==="name"?"selected":""}>Name A–Z</option></select>
       </div></div>
       ${list.length ? `<div class="boards">${list.map(b => `<div class="bcard">
-          <button class="open" data-open="${b.id}" aria-label="${esc(b.name)} öffnen">${thumb(b.state)}</button>
+          <button class="open" data-open="${b.id}" aria-label="${esc(b.name)} öffnen">${thumb(pagesOf(b)[0])}</button>
           <div class="row">${renameId === b.id ? `<input class="nm" id="rn" value="${esc(b.name)}" aria-label="Name der Tafel">` : `<span class="nm">${esc(b.name)}</span>`}
             <button class="hb" data-more="${b.id}" aria-label="Weitere Aktionen">${svg("more")}</button></div>
-          <div class="meta">${b.state.widgets.length} Fenster · benutzt ${ago(b.used)}</div>
+          <div class="meta">${b.pages.length > 1 ? b.pages.length + " Seiten" : b.pages[0].widgets.length + " Fenster"} · benutzt ${ago(b.used)}</div>
           ${menuFor === b.id ? `<div class="bmenu"><button data-ren="${b.id}">${svg("pencil")}Umbenennen</button><button data-dup="${b.id}">${svg("copy")}Duplizieren</button>
             <button class="danger" data-del="${b.id}">${svg("trash")}${delArmed === b.id ? "Wirklich löschen?" : "Löschen"}</button></div>` : ""}
         </div>`).join("")}</div>` : `<div class="empty">${boards.length ? "Keine Tafel gefunden." : "Noch keine Tafel gespeichert."}</div>`}
@@ -1247,11 +1386,11 @@ function renderHome(){
         classes[c.dataset.cls] = names; saveClasses(); $(".row span", c).textContent = `${names.length} Namen`; };
       $(".cn", c).onchange = save; $(".ct", c).oninput = save;
       $("[data-cdel]", c).onclick = () => { const n = c.dataset.cls;
-        if (delArmed === "c:" + n){ if (classNames().length > 1){ delete classes[n]; saveClasses(); } delArmed = null; }
+        if (delArmed === "c:" + n){ delete classes[n]; saveClasses(); delArmed = null; }
         else { delArmed = "c:" + n; setTimeout(() => { if (delArmed === "c:" + n){ delArmed = null; if (sec === "klassen") renderHome(); } }, 3000); }
         renderHome(); };
     });
-    $("#addCls").onclick = () => { let i = classNames().length + 1, n = "Klasse " + i; while (classes[n]) n = "Klasse " + (++i); classes[n] = []; saveClasses(); renderHome(); m.querySelector(`.ccard[data-cls="${n}"] .ct`)?.focus(); };
+    $("#addCls").onclick = () => { let i = 1, n = "Neue Liste"; while (classes[n]) n = "Neue Liste " + (++i); classes[n] = []; saveClasses(); renderHome(); m.querySelector(`.ccard[data-cls="${n}"] .ct`)?.focus(); };
   } else {
     const def = store.get("tafel.defaultBg", "g1");
     m.innerHTML = `<section><div class="hello"><span class="hi" style="color:var(--basil)">${svg("bg")}</span><div style="position:relative;z-index:1"><h1>Hintergründe</h1></div></div>
