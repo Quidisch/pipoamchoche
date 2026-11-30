@@ -209,3 +209,4 @@ html[data-look="dark"] #home .tpl.new{color:#10231a}
 .gd-n{fill:#0f2a33;font-family:var(--body);font-weight:700;text-anchor:middle;dominant-baseline:middle}
 .gd-n.dim{fill:#0e7490;font-weight:400}
 .mtgeo .mtsvg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}
+@media (min-width:761px){ .hside > .torez:last-child{margin-top:10px} }

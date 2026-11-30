@@ -619,11 +619,13 @@ const side = $(".hside");
 if (side && !side.querySelector("[data-bk]")){
   side.insertAdjacentHTML("beforeend", `<button class="hnav" data-bk="theme"></button><button class="hnav" data-bk="save">${svg("download")}<span>Sichern</span></button>
     <button class="hnav" data-bk="load">${svg("upload")}<span>Laden</span></button><input type="file" id="bkFile" accept=".json,application/json" hidden>`);
+  /* Der kleine Link zu den Rezepten bleibt zuunterst, sonst wirkt er wie eine Überschrift über Hell/Sichern/Laden */
+  const rez = side.querySelector(".torez"); if (rez) side.append(rez);
   const dark = () => (store.get("tafel.look", "") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
   const look = () => { const v = store.get("tafel.look", ""); if (v) document.documentElement.dataset.look = v; else delete document.documentElement.dataset.look;
     $('[data-bk="theme"]', side).innerHTML = dark() ? `${svg("sun")}<span>Hell</span>` : `${svg("moon")}<span>Dunkel</span>`; };
   look(); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", look);
-  const flash = (b, t) => { const s = $("span", b), o = s.textContent; s.textContent = t; setTimeout(() => s.textContent = o, 3000); };
+  const flash = (b, t) => { const s = $("span", b), o = b.dataset.lbl ||= s.textContent; s.textContent = t; clearTimeout(b._ft); b._ft = setTimeout(() => s.textContent = o, 3000); };
   side.addEventListener("click", e => { const b = e.target.closest("[data-bk]"); if (!b) return;
     if (b.dataset.bk === "theme"){ store.set("tafel.look", dark() ? "light" : "dark"); look(); }
     else if (b.dataset.bk === "save"){
