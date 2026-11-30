@@ -11,3 +11,7 @@ export { firebaseConfig } from "../schulzimmer/anmeldung-config.js";
 /* Firebase App Check: Websiteschlüssel von reCAPTCHA v3 (öffentlich, darf im Code stehen).
    Leer = App Check aus. Anleitung: Firebase-Konsole → App Check → Web-App → reCAPTCHA v3. */
 export const appCheckKey = "";
+
+/* Kommentare unter den Rezepten: Diese Konten (Benutzer-UID aus Firebase → Authentication → Users)
+   dürfen alle Kommentare löschen, nicht nur die eigenen. Die gleichen UIDs gehören in firestore.rules (function admin). */
+export const kommentarAdmins = [];
