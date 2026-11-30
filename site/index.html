@@ -4,246 +4,293 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pipo am Choche</title>
+<meta name="description" content="Erprobte Rezepte aus Pipos Küche, zum Nachkochen.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: sticky header with two worlds (Küche / Schulzimmer), each a grid of working surfaces. */
+/* Ruhiges, klassisches Küchen-Design: warmes Papier, Serifen-Titel, viel Weissraum.
+   Startseite = Rezeptübersicht (Karten), #rezept/<id> = einzelnes Rezept. */
 :root{
-  --bg:#f6f7f4; --surface:#ffffff; --ink:#1d2321; --muted:#5d6762; --line:#dde2dc;
-  --basil:#2f6b4f; --basil-soft:#e2eee6; --saffron:#f2b632; --saffron-ink:#5a3f00; --berry:#7a2e5c;
-  --go:#2f9e5b; --wait:#e8a317; --stop:#d2443a; --off:#d9ddd8;
-  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
-  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
-  --r:14px;
+  --bg:#faf7f2; --surface:#ffffff; --ink:#24211d; --muted:#6e675d; --line:#e9e3d9; --soft:#f3eee6;
+  --apple:#b8432f; --basil:#2f6b4f; --basil-soft:#e6efe9;
+  --serif:"Fraunces", Georgia, "Times New Roman", serif;
+  --sans:"Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r:18px; --shadow:0 1px 2px rgba(60,45,25,.05), 0 8px 24px rgba(60,45,25,.06);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141917; --surface:#1d2421; --ink:#e9eeea; --muted:#a2ada7; --line:#2f3934;
-  --basil:#7cc79f; --basil-soft:#24352c; --saffron:#f2b632; --saffron-ink:#2a1d00; --berry:#e39ac6;
-  --go:#3fc074; --wait:#f0b232; --stop:#ee5d52; --off:#333c37; color-scheme:dark}}
+  --bg:#171513; --surface:#211e1b; --ink:#efe9e1; --muted:#aaa196; --line:#34302b; --soft:#2a2622;
+  --apple:#e0745f; --basil:#86c7a2; --basil-soft:#24332a; --shadow:none; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#141917; --surface:#1d2421; --ink:#e9eeea; --muted:#a2ada7; --line:#2f3934;
-  --basil:#7cc79f; --basil-soft:#24352c; --saffron:#f2b632; --saffron-ink:#2a1d00; --berry:#e39ac6;
-  --go:#3fc074; --wait:#f0b232; --stop:#ee5d52; --off:#333c37; color-scheme:dark}
+  --bg:#171513; --surface:#211e1b; --ink:#efe9e1; --muted:#aaa196; --line:#34302b; --soft:#2a2622;
+  --apple:#e0745f; --basil:#86c7a2; --basil-soft:#24332a; --shadow:none; color-scheme:dark}
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
 img{max-width:100%}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
-h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
-button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.12;text-wrap:balance;margin:0;font-optical-sizing:auto}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--apple);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+.ic{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--surface)}
-header{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.brand img{width:40px;height:40px;flex:none}
-.brand b{display:block;font-family:var(--display);font-weight:700;font-size:1.4rem;letter-spacing:-.01em;line-height:1.05;white-space:nowrap}
-.brand small{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-@media (max-width:420px){.brand small{display:none}.brand b{font-size:1.2rem}.brand img{width:34px;height:34px}}
-nav{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:999px;border:1px solid var(--line)}
-nav a{padding:8px 18px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:700}
-nav a[aria-current="page"]{background:var(--ink);color:var(--surface)}
+/* ---------- Kopfzeile ---------- */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:36px;height:36px;flex:none}
+.brand b{font-family:var(--serif);font-weight:500;font-size:1.4rem;letter-spacing:-.01em;white-space:nowrap}
+.brand b i{font-style:italic;color:var(--apple)}
+nav{display:flex;gap:22px}
+nav a{text-decoration:none;color:var(--muted);font-weight:500;font-size:.95rem;padding-block:6px;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--apple)}
 
-.intro{padding-block:36px 20px;display:grid;gap:10px}
-.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--berry)}
-.intro h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.02em;max-width:22ch}
-.intro p{margin:0;color:var(--muted);max-width:62ch}
-.sample{display:inline-block;font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:6px;background:var(--saffron);color:var(--saffron-ink);font-weight:700;letter-spacing:.04em}
+/* ---------- Übersicht ---------- */
+.hero{padding-block:clamp(40px,8vw,88px) clamp(28px,4vw,44px);display:grid;gap:14px;justify-items:start}
+.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--apple)}
+.hero h1{font-size:clamp(2.4rem,6.4vw,4.4rem);letter-spacing:-.025em;max-width:16ch}
+.hero h1 em{font-style:italic;color:var(--basil)}
+.hero p{margin:0;color:var(--muted);font-size:1.08rem;max-width:52ch}
 
-/* ---------- Rezepte ---------- */
-.tools-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-block:6px 18px}
-.search{flex:1 1 240px;min-width:0;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
-.chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:.9rem}
-.chip[aria-pressed="true"]{background:var(--basil);border-color:var(--basil);color:var(--surface)}
-.recipes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;padding-bottom:56px}
-.rlist{display:grid;gap:8px;align-content:start}
-.ritem{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;text-align:left;padding:10px;border-radius:var(--r);border:1px solid transparent;background:none}
-.ritem:hover{background:var(--surface);border-color:var(--line)}
-.ritem[aria-selected="true"]{background:var(--surface);border-color:var(--basil)}
-.swatch{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.3rem;color:#fff}
-.ritem h3{font-size:1.08rem}
-.meta{font-size:.86rem;color:var(--muted)}
-.rdetail{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;min-width:0}
-.rdetail h2{font-size:clamp(1.6rem,3.2vw,2.3rem);font-weight:800;letter-spacing:-.01em}
-.rhead{display:grid;gap:8px;margin-bottom:20px}
-.facts{display:flex;gap:18px;flex-wrap:wrap;font-size:.92rem;color:var(--muted)}
-.facts b{color:var(--ink);font-family:var(--mono);font-weight:700}
-.cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px}
-.cols h3{font-size:1.05rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.scaler{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;font-family:var(--mono);font-size:.85rem}
-.scaler button{width:32px;height:32px;border:0;background:none;font-weight:700;border-radius:999px}
-.scaler button:hover{background:var(--basil-soft)}
-.scaler span{min-width:74px;text-align:center}
-.ing{list-style:none;margin:0;padding:0;display:grid}
-.ing li{display:grid;grid-template-columns:88px 1fr;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
-.ing .q{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700;color:var(--basil);text-align:right}
-.steps{margin:0;padding-left:1.3em;display:grid;gap:10px}
-.steps li::marker{font-family:var(--mono);color:var(--berry);font-weight:700}
+.greet{font-size:1.08rem;color:var(--muted);max-width:54ch;margin:0}
+.sig{display:block;margin-top:6px;font-family:var(--serif);font-style:italic;font-size:1.35rem;color:var(--apple)}
+.random{margin-top:10px;display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;border:0;background:var(--basil);color:#fff;font-weight:600;font-size:1rem;box-shadow:var(--shadow);transition:transform .2s, filter .2s}
+.random:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.random .ic{width:1.25em;height:1.25em}
+.block{margin-bottom:clamp(40px,6vw,64px)}
+.block-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px;scroll-margin-top:90px}
+.block-head h2{font-size:clamp(1.5rem,3vw,1.9rem);letter-spacing:-.01em}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.mini{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;transition:border-color .2s}
+.mini:hover{border-color:var(--muted)}
+.mini .thumb{width:64px;height:64px;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb, var(--tint) 16%, var(--surface));color:var(--tint)}
+.mini .thumb .ic{width:28px;height:28px;stroke-width:1.4}
+.mini .thumb img,.art img{width:100%;height:100%;object-fit:cover}
+.mini b{display:block;font-family:var(--serif);font-weight:500;font-size:1.15rem;line-height:1.2}
+.mini small{color:var(--muted);font-size:.84rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.tile{display:grid;gap:10px;justify-items:start;padding:18px;border-radius:16px;border:1px solid color-mix(in srgb, var(--tint) 22%, var(--line));background:color-mix(in srgb, var(--tint) 10%, var(--surface));text-align:left;transition:transform .2s, border-color .2s}
+.tile:hover{transform:translateY(-2px);border-color:var(--tint)}
+.tile .ic{width:30px;height:30px;color:var(--tint);stroke-width:1.5}
+.tile b{font-family:var(--serif);font-weight:500;font-size:1.12rem;line-height:1.2}
+.tile small{color:var(--muted);font-size:.82rem}
+.tile[aria-pressed="true"]{border-color:var(--tint);box-shadow:inset 0 0 0 1px var(--tint)}
+.tools{display:flex;gap:12px 16px;flex-wrap:wrap;align-items:center;padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:32px}
+.search{position:relative;flex:1 1 280px;max-width:420px}
+.search .ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;padding:12px 16px 12px 44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);outline:none;transition:border-color .2s, box-shadow .2s}
+.search input:focus{border-color:var(--basil);box-shadow:0 0 0 4px var(--basil-soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:500;font-size:.9rem;color:var(--muted);transition:all .2s}
+.chip:hover{color:var(--ink);border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 
-/* ---------- Schulzimmer ---------- */
-.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding-bottom:56px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.panel:fullscreen{border-radius:0;justify-content:center;padding:5vh 5vw;font-size:1.4rem}
-.ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.ph h2{font-size:1.2rem;font-weight:700}
-.icon-btn{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 10px;font-size:.82rem;font-weight:700;color:var(--muted)}
-.icon-btn:hover{color:var(--ink)}
-.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-4{grid-column:span 4}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
-.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:var(--ink);color:var(--surface)}
-.btn.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
-.btn.go{background:var(--basil);color:var(--surface)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:28px;padding-bottom:80px}
+.card{display:flex;flex-direction:column;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);transition:transform .25s ease, box-shadow .25s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(60,45,25,.06), 0 16px 36px rgba(60,45,25,.10)}
+.art{aspect-ratio:3/2;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb, var(--tint) 16%, var(--surface));color:var(--tint);position:relative}
+.art .ic{width:30%;height:auto;stroke-width:1.1}
+.art::after{content:"";position:absolute;inset:12px;border:1px solid color-mix(in srgb, var(--tint) 22%, transparent);border-radius:12px}
+.card-body{padding:18px 20px 22px;display:grid;gap:6px}
+.card .cat{font-size:.74rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card h2{font-size:1.45rem;letter-spacing:-.01em}
+.card .meta{display:flex;gap:16px;color:var(--muted);font-size:.88rem;margin-top:4px}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.empty{color:var(--muted);grid-column:1/-1;padding:24px 0}
 
-/* Timer */
-.timer{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
-.ring{width:min(240px,60vw);aspect-ratio:1;max-width:100%;position:relative}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .time{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:clamp(2.2rem,6vw,3.4rem);font-variant-numeric:tabular-nums}
-.panel:fullscreen .ring{width:min(70vh,80vw)}
-.panel:fullscreen .ring .time{font-size:min(14vh,14vw)}
-.panel:fullscreen .timer{grid-template-columns:1fr;justify-items:center}
-.presets button{font-family:var(--mono);font-size:.9rem;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-weight:700}
-.presets button:hover{border-color:var(--basil)}
-.done .time{color:var(--stop);animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.35}}
+/* ---------- Einzelnes Rezept ---------- */
+.recipe{padding-block:28px 80px}
+.back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--muted);font-weight:500;font-size:.95rem}
+.back:hover{color:var(--ink)}
+.rhead{display:grid;gap:14px;padding-block:clamp(28px,5vw,52px) 32px;border-bottom:1px solid var(--line);margin-bottom:40px}
+.rhead h1{font-size:clamp(2.3rem,6vw,4rem);letter-spacing:-.025em;max-width:18ch}
+.facts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fact{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--soft);font-size:.92rem}
+.fact b{font-weight:600}
+.print{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:.9rem;font-weight:500}
+.print:hover{color:var(--ink);border-color:var(--muted)}
 
-/* Ampel */
-.ampel{display:flex;gap:18px;align-items:center}
-.lights{display:grid;gap:10px;padding:12px;background:var(--ink);border-radius:999px}
-.light{width:58px;height:58px;border-radius:50%;border:0;background:var(--off);opacity:.5;transition:all .2s}
-.light.on{opacity:1}
-.light.r.on{background:var(--stop);box-shadow:0 0 24px var(--stop)}
-.light.y.on{background:var(--wait);box-shadow:0 0 24px var(--wait)}
-.light.g.on{background:var(--go);box-shadow:0 0 24px var(--go)}
-.ampel-label{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1.15}
-.panel:fullscreen .light{width:18vh;height:18vh}
-.panel:fullscreen .ampel{justify-content:center;gap:6vw}
-.panel:fullscreen .ampel-label{font-size:8vh}
+.cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:start}
+.ingredients{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px;position:sticky;top:90px;box-shadow:var(--shadow)}
+.sec-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sec-title h2{font-size:1.6rem}
+.scaler{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.scaler button{width:34px;height:34px;border:0;background:none;font-size:1.1rem;border-radius:999px;color:var(--muted)}
+.scaler button:hover{background:var(--basil-soft);color:var(--basil)}
+.scaler span{min-width:72px;text-align:center;font-size:.9rem;font-weight:500;font-variant-numeric:tabular-nums}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{border-bottom:1px solid var(--line)}
+.ing li:last-child{border-bottom:0}
+.ing button{display:grid;grid-template-columns:22px 80px 1fr;gap:12px;align-items:baseline;width:100%;text-align:left;padding:11px 0;border:0;background:none}
+.box{width:18px;height:18px;border:1.5px solid var(--line);border-radius:5px;align-self:center;display:grid;place-items:center;transition:all .15s}
+.box .ic{width:13px;height:13px;stroke-width:3;opacity:0;color:var(--bg)}
+.ing .q{font-variant-numeric:tabular-nums;font-weight:600;color:var(--basil);text-align:right;white-space:nowrap}
+.ing [aria-pressed="true"] .box{background:var(--basil);border-color:var(--basil)}
+.ing [aria-pressed="true"] .box .ic{opacity:1}
+.ing [aria-pressed="true"] .q,.ing [aria-pressed="true"] .n{opacity:.45;text-decoration:line-through;text-decoration-thickness:1px}
+.hint{font-size:.82rem;color:var(--muted);margin:14px 0 0}
 
-/* Namen */
-textarea{width:100%;min-height:120px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:.95rem}
-.picked{min-height:86px;display:grid;place-items:center;border-radius:14px;background:var(--basil-soft);font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,5vw,2.8rem);text-align:center;padding:10px}
-.picked.spin{color:var(--muted)}
-.panel:fullscreen .picked{font-size:14vh;min-height:40vh}
-.small{font-size:.85rem;color:var(--muted)}
-label.chk{display:flex;gap:8px;align-items:center;font-size:.9rem}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s}
+.steps button{display:grid;grid-template-columns:44px 1fr;gap:18px;width:100%;text-align:left;border:0;background:none;padding:0 0 26px;position:relative;line-height:1.65;font-size:1.02rem}
+.steps button::before{content:counter(s);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font-family:var(--serif);font-size:1.15rem;color:var(--apple);transition:all .2s}
+.steps li:not(:last-child) button::after{content:"";position:absolute;left:21.5px;top:50px;bottom:6px;width:1px;background:var(--line)}
+.steps button span{padding-top:9px}
+.steps [aria-pressed="true"] span{color:var(--muted)}
+.steps [aria-pressed="true"]::before{content:"✓";background:var(--basil);border-color:var(--basil);color:var(--bg);font-family:var(--sans);font-size:1rem}
+.steps-title{font-size:1.6rem;margin-bottom:22px}
 
-/* Gruppen */
-.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.group{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
-.group b{font-family:var(--mono);font-size:.78rem;color:var(--berry);letter-spacing:.06em;text-transform:uppercase}
-.group ul{margin:6px 0 0;padding:0;list-style:none;font-weight:700}
-.num{width:64px;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-family:var(--mono)}
+/* ---------- Fusszeile ---------- */
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:.86rem}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap}
+.foot .brand img{width:24px;height:24px}
+.foot .brand b{font-size:1.05rem;color:var(--ink)}
+.legal{display:flex;gap:18px;flex-wrap:wrap}
+.legal a{color:var(--muted);text-decoration:none}
+.legal a:hover{color:var(--ink);text-decoration:underline}
 
-/* Arbeitsform */
-.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
-.mode{display:grid;gap:6px;justify-items:center;padding:12px 6px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:.9rem}
-.mode svg{width:56px;height:40px}
-.mode[aria-pressed="true"]{border-color:var(--basil);background:var(--basil-soft)}
-.mode-show{display:none}
-.panel:fullscreen .modes{display:none}
-.panel:fullscreen .mode-show{display:grid;justify-items:center;gap:3vh}
-.panel:fullscreen .mode-show svg{width:50vh;height:36vh}
-.mode-show span{font-family:var(--display);font-weight:800;font-size:10vh}
-
-/* Würfel */
-.dice{display:flex;gap:12px;flex-wrap:wrap}
-.die{width:76px;height:76px;border-radius:16px;background:var(--bg);border:2px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:2.2rem}
-.die.roll{animation:wob .35s ease}
-@keyframes wob{30%{transform:rotate(-14deg) scale(.9)}70%{transform:rotate(10deg)}}
-.panel:fullscreen .die{width:22vh;height:22vh;font-size:12vh}
-.panel:fullscreen .dice{justify-content:center}
-
-.tafel-cta{display:grid;gap:10px;margin-bottom:56px;padding:32px;border-radius:22px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#2f6b4f,#1f4a37)}
-.tafel-cta:hover{filter:brightness(1.08)}
-.tafel-title{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,4vw,2.6rem)}
-.tafel-title::after{content:" →";color:var(--saffron)}
-.tafel-list{max-width:70ch;opacity:.9}
-footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);font-size:.85rem}
-.foot{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
-.legal{display:flex;gap:14px;flex-wrap:wrap}
-.legal a{color:var(--muted)}
-
-@media (max-width:900px){
-  .recipes{grid-template-columns:1fr}
-  .span-7,.span-5,.span-4,.span-8{grid-column:span 12}
-}
-@media (max-width:560px){
+@media (max-width:820px){
   .cols{grid-template-columns:1fr}
-  .timer{grid-template-columns:1fr;justify-items:center}
-  .rdetail{padding:20px}
-  .ing li{grid-template-columns:76px 1fr}
-  nav a{padding:8px 12px}
+  .ingredients{position:static}
 }
-@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){
+  body{font-size:16px}
+  .bar{gap:10px}
+  nav{gap:14px}
+  nav a{font-size:.88rem}
+  .brand{gap:8px}
+  .brand b{font-size:1.08rem}
+  .brand img{width:28px;height:28px}
+  .art{aspect-ratio:16/9}
+  .ingredients{padding:20px}
+  .ing button{grid-template-columns:20px 70px 1fr;gap:10px}
+  .print{margin-left:0}
+  .search{max-width:none}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  header,footer,.back,.print,.scaler,.hint,.box{display:none!important}
+  body{background:#fff;color:#000;font-size:12pt}
+  .rhead{padding-top:0}
+  .ingredients{box-shadow:none;border:0;padding:0;position:static}
+  .ing button{grid-template-columns:70px 1fr}
+  .cols{grid-template-columns:.8fr 1.2fr}
+}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap bar">
-    <a class="brand" href="./"><img src="logo.svg" alt=""><span><b>Pipo am Choche</b><small>Rezepte · Schulzimmer</small></span></a>
+    <a class="brand" href="./"><img src="logo.svg" alt=""><b>Pipo <i>am</i> Choche</b></a>
     <nav aria-label="Bereiche">
-      <a href="./" id="nav-rezepte">Rezepte</a>
-      <a href="schulzimmer/" id="nav-schulzimmer">Schulzimmer</a>
+      <a href="./" aria-current="page">Rezepte</a>
+      <a href="schulzimmer/">Schulzimmer</a>
     </nav>
   </div>
 </header>
 
 <main>
-<!-- ===================== REZEPTE ===================== -->
-<section id="view-rezepte" class="wrap">
-  <div class="intro">
-    <span class="eyebrow">Küche</span>
-    <h1>Was heute in den Topf kommt</h1>
+<section id="view-list" class="wrap">
+  <div class="hero">
+    <span class="eyebrow">Aus Pipos Küche</span>
+    <h1>Was heute in den <em>Topf</em> kommt</h1>
+    <p class="greet">Grüezi! Hier sammle ich meine Lieblingsrezepte, vom Brot bis zum Dessert. Alles selbst ausprobiert und für gut befunden. En Guete!<span class="sig">Pipo</span></p>
+    <button class="random" id="random" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M8 8h.01"/><path d="M16 8h.01"/><path d="M12 12h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/></svg>Was koche ich heute?</button>
   </div>
-  <div class="tools-row">
-    <input class="search" id="q" type="search" placeholder="Rezept oder Zutat suchen …" aria-label="Rezepte durchsuchen">
-    <div class="row" id="tags"></div>
+
+  <section class="block" aria-labelledby="h-neu">
+    <div class="block-head"><h2 id="h-neu">Zuletzt hinzugefügt</h2></div>
+    <div class="recent" id="recent"></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-kat">
+    <div class="block-head"><h2 id="h-kat">Kategorien</h2></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <div class="block-head" id="alle"><h2>Alle Rezepte</h2></div>
+  <div class="tools">
+    <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="Rezept oder Zutat suchen" aria-label="Rezepte durchsuchen"></label>
+    <div class="chips" id="tags"></div>
   </div>
-  <div class="recipes">
-    <div class="rlist" id="rlist" role="listbox" aria-label="Rezepte"></div>
-    <article class="rdetail" id="rdetail" aria-live="polite"></article>
-  </div>
+  <div class="grid" id="grid"></div>
 </section>
 
-<!-- ===================== SCHULZIMMER ===================== -->
-
+<article id="view-recipe" class="wrap recipe" hidden aria-live="polite"></article>
 </main>
 
-<footer><div class="wrap foot"><span>pipoamchoche · Rezepte und Schulzimmer-Tafel</span><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">Nutzungsbedingungen</a></span></div></footer>
+<footer><div class="wrap foot"><a class="brand" href="./"><img src="logo.svg" alt=""><b>Pipo <i>am</i> Choche</b></a><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">Nutzungsbedingungen</a></span></div></footer>
 
 <script>
 const $ = s => document.querySelector(s);
-const store = {
-  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
-  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* Symbole: Lucide (ISC-Lizenz, lucide.dev) */
+const ICON = {
+  wheat:'<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/>',
+  soup:'<path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 21h10"/><path d="M19.5 12 22 6"/><path d="M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62"/><path d="M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62"/><path d="M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62"/>',
+  salad:'<path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"/>',
+  cake:'<circle cx="9" cy="7" r="2"/><path d="M7.2 7.9 3 11v9c0 .6.4 1 1 1h16c.6 0 1-.4 1-1v-9c0-2-3-6-7-8l-3.6 2.6"/><path d="M16 13H3"/><path d="M16 17H3"/>',
+  pot:'<path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>',
+  drink:'<path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path d="m12 8 1-6h2"/>',
+  meat:'<circle cx="12.5" cy="8.5" r="2.5"/><path d="M12.5 2a6.5 6.5 0 0 0-6.22 4.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2Z"/><path d="m18.5 6 2.19 4.5a6.48 6.48 0 0 1 .31 2 6.49 6.49 0 0 1-2.6 5.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5"/>',
+  fish:'<path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/>',
+  carrot:'<path d="M2.27 21.7s9.87-3.5 12.73-6.36a4.5 4.5 0 0 0-6.36-6.37C5.77 11.84 2.27 21.7 2.27 21.7zM8.64 14l-2.05-2.04M15.34 15l-2.46-2.46"/><path d="M22 9s-1.33-2-3.5-2C16.86 7 15 9 15 9s1.33 2 3.5 2S22 9 22 9z"/><path d="M15 2s-2 1.33-2 3.5S15 9 15 9s2-1.84 2-3.5C17 3.33 15 2 15 2z"/>',
+  dish:'<path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  list:'<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+  printer:'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>'
 };
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
-/* ================= ROUTING ================= */
-function route(){
-  if (location.hash === "#schulzimmer"){ location.replace("schulzimmer/"); return; }
-  $("#nav-rezepte").setAttribute("aria-current","page");
-}
-addEventListener("hashchange", route); route();
+/* Kategorien: Symbol und Farbe. Neue Kategorie hier ergänzen, sonst gilt das Standard-Symbol. */
+const CATS = {
+  "Brot & Backen": { icon:"wheat",  tint:"#a0742a" },
+  "Hauptgerichte": { icon:"pot",    tint:"#b8432f" },
+  "Suppen":        { icon:"soup",   tint:"#c07a2c" },
+  "Salate":        { icon:"salad",  tint:"#2f6b4f" },
+  "Gemüse":        { icon:"carrot", tint:"#c4662a" },
+  "Fleisch":       { icon:"meat",   tint:"#8f3b3b" },
+  "Fisch":         { icon:"fish",   tint:"#2f5f7a" },
+  "Desserts":      { icon:"cake",   tint:"#9a4d6e" },
+  "Getränke":      { icon:"drink",  tint:"#4a6fa0" }
+};
+const cat = t => CATS[t] || { icon:"dish", tint:"#6e675d" };
 
-/* ================= REZEPTE ================= */
 const RECIPES = [
-  { id:"focaccia", name:"Focaccia à la Pipo", tags:["Brot & Backen"], color:"#a0742a", time:"ca. 5 h", serves:1, unit:"Blech",
+  { id:"focaccia", name:"Focaccia à la Pipo", tags:["Brot & Backen"], added:"2026-11-30", color:"#a0742a", time:"ca. 5 h", serves:1, unit:"Blech",
     ing:[[500,"g","Weissmehl (evtl. Zopfmehl) · Teil 1"],[400,"g","Wasser, kalt · Teil 1"],[40,"g","Eiswürfel · Teil 2"],[45,"g","kaltes Wasser · Teil 2"],[15,"g","Hefe · Teil 2"],[15,"g","Salz"],[15,"g","Olivenöl"],[null,"","Olivenöl, grobes Salz und Rosmarin zum Belegen"]],
     steps:["Teil 1: Mehl und Wasser zusammengeben, 3–5 Minuten in der Küchenmaschine kneten und 30 Minuten ruhen lassen.","Teil 2: Eiswürfel, kaltes Wasser und Hefe in einen Massbecher geben und mischen, bis die Hefe aufgelöst ist.","Den Teig aus Teil 1 mit dem Salz 15–20 Minuten auf höchster Stufe kneten und die Flüssigkeit aus Teil 2 schrittweise beigeben.","Anschliessend das Olivenöl dazugeben und nochmals 15 Minuten kneten.","2–3× dehnen und falten, jeweils nach 30 Minuten. Danach 2 Stunden ruhen lassen.","Auf das Backblech geben und 30 Minuten ruhen lassen.","Mit Olivenöl, grobem Salz und Rosmarin belegen.","Bei 230 °C Ober-/Unterhitze 20 Minuten backen."] }
 ];
-let rState = { sel: RECIPES[0].id, tag: null, q: "", factor: {} };
+/* Rezept-Felder: added = Datum (JJJJ-MM-TT) für «Zuletzt hinzugefügt», img = optionales Foto (z. B. "rezepte/focaccia.jpg"). */
 const TAGS = [...new Set(RECIPES.flatMap(r => r.tags))];
+const TILE_CATS = [...new Set(["Brot & Backen","Hauptgerichte","Suppen","Salate","Desserts","Getränke", ...TAGS])];
+const art = (r, c) => r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : ic(c.icon);
+const anzahl = n => n === 0 ? "Bald mehr" : n === 1 ? "1 Rezept" : n + " Rezepte";
+function renderRecent(){
+  const list = [...RECIPES].sort((a, b) => (b.added || "").localeCompare(a.added || "")).slice(0, 3);
+  $("#recent").innerHTML = list.map(r => { const c = cat(r.tags[0]);
+    const d = r.added ? new Date(r.added + "T12:00").toLocaleDateString("de-CH", {day:"numeric", month:"long", year:"numeric"}) : "";
+    return `<a class="mini" href="#rezept/${r.id}"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small>${esc(r.tags[0])}${d ? " · " + d : ""}</small></span></a>`; }).join("");
+}
+function renderTiles(){
+  $("#tiles").innerHTML = TILE_CATS.map(t => { const c = cat(t), n = RECIPES.filter(r => r.tags.includes(t)).length;
+    return `<button class="tile" type="button" data-tile="${esc(t)}" aria-pressed="${state.tag === t}" style="--tint:${c.tint}">${ic(c.icon)}<b>${esc(t)}</b><small>${anzahl(n)}</small></button>`; }).join("");
+}
+const state = { tag:null, q:"", factor:{}, done:{} };
 
 function fmt(n){
   if (n >= 10) return String(Math.round(n));
@@ -252,63 +299,105 @@ function fmt(n){
   const f = {0:"",0.25:"¼",0.5:"½",0.75:"¾"}[frac];
   return (whole ? whole : (f ? "" : "0")) + f;
 }
+
+/* ---------- Übersicht ---------- */
 function renderTags(){
-  $("#tags").innerHTML = ["Alle", ...TAGS].map(t => {
-    const on = (t === "Alle" && !rState.tag) || t === rState.tag;
-    return `<button class="chip" aria-pressed="${on}" data-tag="${t}">${t}</button>`;
+  $("#tags").innerHTML = ["Alle", ...TAGS, ...(state.tag && !TAGS.includes(state.tag) ? [state.tag] : [])].map(t => {
+    const on = (t === "Alle" && !state.tag) || t === state.tag;
+    return `<button class="chip" aria-pressed="${on}" data-tag="${esc(t)}">${t === "Alle" ? "" : ic(cat(t).icon)}${esc(t)}</button>`;
   }).join("");
 }
+function setTag(t){ state.tag = t; renderTags(); renderTiles(); renderGrid(); }
 function filtered(){
-  const q = rState.q.toLowerCase();
-  return RECIPES.filter(r => (!rState.tag || r.tags.includes(rState.tag)) &&
+  const q = state.q.trim().toLowerCase();
+  return RECIPES.filter(r => (!state.tag || r.tags.includes(state.tag)) &&
     (!q || r.name.toLowerCase().includes(q) || r.ing.some(i => i[2].toLowerCase().includes(q))));
 }
-function renderList(){
+function renderGrid(){
   const list = filtered();
-  $("#rlist").innerHTML = list.length ? list.map(r => `
-    <button class="ritem" role="option" aria-selected="${r.id === rState.sel}" data-id="${r.id}">
-      <span class="swatch" style="background:${r.color}">${r.name[0]}</span>
-      <span><h3>${r.name}</h3><span class="meta">${r.tags.join(" · ")} · ${r.time}</span></span>
-    </button>`).join("") : `<p class="meta">Nichts gefunden. Anderer Suchbegriff?</p>`;
+  $("#grid").innerHTML = list.length ? list.map(r => {
+    const c = cat(r.tags[0]);
+    return `<a class="card" href="#rezept/${r.id}">
+      <div class="art" style="--tint:${c.tint}">${ic(c.icon)}</div>
+      <div class="card-body">
+        <span class="cat">${esc(r.tags.join(" · "))}</span>
+        <h2>${esc(r.name)}</h2>
+        <div class="meta"><span>${ic("clock")}${esc(r.time)}</span><span>${ic("list")}${r.ing.length} Zutaten</span></div>
+      </div></a>`;
+  }).join("") : `<p class="empty">${state.tag && !state.q ? "In dieser Kategorie gibt es noch keine Rezepte. Bald kommt etwas dazu!" : "Nichts gefunden. Vielleicht ein anderer Suchbegriff?"}</p>`;
 }
-function renderDetail(){
-  const r = RECIPES.find(x => x.id === rState.sel);
-  const serves = rState.factor[r.id] ?? r.serves;
+
+/* ---------- Einzelnes Rezept ---------- */
+function renderRecipe(r){
+  const serves = state.factor[r.id] ?? r.serves;
   const k = serves / r.serves;
   const unit = r.unit || (serves === 1 ? "Person" : "Personen");
-  $("#rdetail").innerHTML = `
+  const done = state.done[r.id] ||= { i:[], s:[] };
+  $("#view-recipe").innerHTML = `
+    <a class="back" href="#">${ic("back")}Alle Rezepte</a>
     <div class="rhead">
-      <span class="eyebrow">${r.tags.join(" · ")}</span>
-      <h2>${r.name}</h2>
-      <div class="facts"><span>Zeit <b>${r.time}</b></span><span>Zutaten <b>${r.ing.length}</b></span></div>
+      <span class="eyebrow">${esc(r.tags.join(" · "))}</span>
+      <h1>${esc(r.name)}</h1>
+      <div class="facts">
+        <span class="fact">${ic("clock")}<b>${esc(r.time)}</b></span>
+        <span class="fact">${ic("list")}<b>${r.ing.length}</b> Zutaten</span>
+        <button class="print" type="button" data-print>${ic("printer")}Drucken</button>
+      </div>
     </div>
     <div class="cols">
-      <div>
-        <h3>Zutaten
-          <span class="scaler">
-            <button data-s="-1" aria-label="Weniger">−</button><span>${serves} ${unit}</span><button data-s="1" aria-label="Mehr">+</button>
-          </span>
-        </h3>
-        <ul class="ing">${r.ing.map(([q,u,n]) => `<li><span class="q">${q == null ? "" : fmt(q*k) + (u ? " " + u : "")}</span><span>${n}</span></li>`).join("")}</ul>
-      </div>
-      <div>
-        <h3>Zubereitung</h3>
-        <ol class="steps">${r.steps.map(s => `<li>${s}</li>`).join("")}</ol>
-      </div>
+      <section class="ingredients" aria-label="Zutaten">
+        <div class="sec-title"><h2>Zutaten</h2>
+          <span class="scaler"><button data-s="-1" aria-label="Weniger">−</button><span>${serves} ${esc(unit)}</span><button data-s="1" aria-label="Mehr">+</button></span>
+        </div>
+        <ul class="ing">${r.ing.map(([q,u,n], i) => `<li><button type="button" data-i="${i}" aria-pressed="${done.i.includes(i)}"><span class="box">${ic("check")}</span><span class="q">${q == null ? "" : fmt(q*k) + (u ? " " + esc(u) : "")}</span><span class="n">${esc(n)}</span></button></li>`).join("")}</ul>
+        <p class="hint">Tipp: Zutaten und Schritte antippen, um sie abzuhaken.</p>
+      </section>
+      <section aria-label="Zubereitung">
+        <h2 class="steps-title">Zubereitung</h2>
+        <ol class="steps">${r.steps.map((s, i) => `<li><button type="button" data-st="${i}" aria-pressed="${done.s.includes(i)}"><span>${esc(s)}</span></button></li>`).join("")}</ol>
+      </section>
     </div>`;
 }
-$("#tags").addEventListener("click", e => { const b = e.target.closest("[data-tag]"); if(!b) return;
-  rState.tag = b.dataset.tag === "Alle" ? null : b.dataset.tag; renderTags(); renderList(); });
-$("#q").addEventListener("input", e => { rState.q = e.target.value; renderList(); });
-$("#rlist").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if(!b) return;
-  rState.sel = b.dataset.id; renderList(); renderDetail();
-  if (innerWidth < 900) $("#rdetail").scrollIntoView({behavior:"smooth", block:"start"}); });
-$("#rdetail").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if(!b) return;
-  const r = RECIPES.find(x => x.id === rState.sel);
-  const cur = rState.factor[r.id] ?? r.serves;
-  rState.factor[r.id] = Math.max(1, Math.min(40, cur + Number(b.dataset.s))); renderDetail(); });
-renderTags(); renderList(); renderDetail();
 
+/* ---------- Navigation ---------- */
+function route(){
+  if (location.hash === "#schulzimmer"){ location.replace("schulzimmer/"); return; }
+  const m = location.hash.match(/^#rezept\/(.+)$/);
+  const r = m && RECIPES.find(x => x.id === decodeURIComponent(m[1]));
+  $("#view-list").hidden = !!r;
+  $("#view-recipe").hidden = !r;
+  if (r){ renderRecipe(r); document.title = r.name + " · Pipo am Choche"; scrollTo(0, 0); }
+  else { document.title = "Pipo am Choche"; }
+}
+
+$("#tags").addEventListener("click", e => { const b = e.target.closest("[data-tag]"); if(!b) return;
+  setTag(b.dataset.tag === "Alle" ? null : b.dataset.tag); });
+$("#tiles").addEventListener("click", e => { const b = e.target.closest("[data-tile]"); if(!b) return;
+  setTag(state.tag === b.dataset.tile ? null : b.dataset.tile);
+  $("#alle").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); });
+$("#random").addEventListener("click", () => {
+  const cur = (location.hash.match(/^#rezept\/(.+)$/) || [])[1];
+  const pool = RECIPES.length > 1 ? RECIPES.filter(r => r.id !== cur) : RECIPES;
+  location.hash = "rezept/" + pool[Math.floor(Math.random() * pool.length)].id; });
+$("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
+$("#view-recipe").addEventListener("click", e => {
+  const m = location.hash.match(/^#rezept\/(.+)$/); if (!m) return;
+  const r = RECIPES.find(x => x.id === decodeURIComponent(m[1])); if (!r) return;
+  const t = e.target.closest("[data-s],[data-i],[data-st],[data-print]"); if (!t) return;
+  if (t.dataset.print !== undefined){ print(); return; }
+  if (t.dataset.s){ const cur = state.factor[r.id] ?? r.serves;
+    state.factor[r.id] = Math.max(1, Math.min(40, cur + Number(t.dataset.s))); }
+  const d = state.done[r.id];
+  const tog = (arr, v) => arr.includes(v) ? arr.splice(arr.indexOf(v), 1) : arr.push(v);
+  if (t.dataset.i) tog(d.i, Number(t.dataset.i));
+  if (t.dataset.st) tog(d.s, Number(t.dataset.st));
+  const key = ["s","i","st"].find(a => t.dataset[a] !== undefined);
+  const sel = `[data-${key}="${t.dataset[key]}"]`;
+  renderRecipe(r);
+  $("#view-recipe").querySelector(sel)?.focus({preventScroll:true});
+});
+addEventListener("hashchange", route);
+renderRecent(); renderTiles(); renderTags(); renderGrid(); route();
 </script>
 </body>
 </html>

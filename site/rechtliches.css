@@ -1,30 +1,30 @@
-/* Gemeinsames Aussehen für Impressum, Datenschutz und Nutzungsbedingungen. Farben wie auf der Startseite. */
+/* Gemeinsames Aussehen für Impressum, Datenschutz und Nutzungsbedingungen. Farben und Schriften wie auf der Startseite. */
 :root{
-  --bg:#f6f7f4; --surface:#ffffff; --ink:#1d2321; --muted:#5d6762; --line:#dde2dc;
-  --basil:#2f6b4f; --saffron:#f2b632; --saffron-ink:#5a3f00; --berry:#7a2e5c;
-  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
-  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  --bg:#faf7f2; --surface:#ffffff; --ink:#24211d; --muted:#6e675d; --line:#e9e3d9;
+  --basil:#2f6b4f; --saffron:#f2b632; --saffron-ink:#5a3f00; --berry:#b8432f;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono:"Inter", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141917; --surface:#1d2421; --ink:#e9eeea; --muted:#a2ada7; --line:#2f3934;
-  --basil:#7cc79f; --saffron:#f2b632; --saffron-ink:#2a1d00; --berry:#e39ac6; color-scheme:dark}}
+  --bg:#171513; --surface:#211e1b; --ink:#efe9e1; --muted:#aaa196; --line:#34302b;
+  --basil:#86c7a2; --saffron:#f2b632; --saffron-ink:#2a1d00; --berry:#e0745f; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#141917; --surface:#1d2421; --ink:#e9eeea; --muted:#a2ada7; --line:#2f3934;
-  --basil:#7cc79f; --saffron:#f2b632; --saffron-ink:#2a1d00; --berry:#e39ac6; color-scheme:dark}
+  --bg:#171513; --surface:#211e1b; --ink:#efe9e1; --muted:#aaa196; --line:#34302b;
+  --basil:#86c7a2; --saffron:#f2b632; --saffron-ink:#2a1d00; --berry:#e0745f; color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
 .wrap{max-width:760px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 header{background:var(--surface);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px;flex-wrap:wrap}
-.brand{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:1.45rem;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.brand{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:500;font-size:1.4rem;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
 .brand img{width:32px;height:32px}
-.brand .am{color:var(--basil);font-weight:500}
-.back{color:var(--basil);font-weight:700;text-decoration:none}
+.brand .am{color:var(--berry);font-style:italic}
+.back{color:var(--muted);font-weight:500;text-decoration:none}
 main{padding-block:36px 56px}
-.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--berry)}
-h1,h2{font-family:var(--display);line-height:1.15;text-wrap:balance}
+.eyebrow{font-family:var(--mono);font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--berry)}
+h1,h2{font-family:var(--display);font-weight:500;line-height:1.15;text-wrap:balance}
 h1{font-size:clamp(2rem,5vw,2.8rem);margin:6px 0 12px;letter-spacing:-.02em}
 h2{font-size:1.25rem;margin:32px 0 8px}
 p,ul{margin:0 0 12px;max-width:68ch}
