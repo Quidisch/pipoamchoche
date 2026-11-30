@@ -51,6 +51,8 @@ button{cursor:pointer}
 .pop{position:fixed;z-index:100001;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--card);border-radius:16px;padding:16px;
   box-shadow:0 16px 40px rgba(0,0,0,.3);width:min(520px,calc(100vw - 24px));display:grid;gap:12px}
 .pop h3{margin:0;font-family:var(--display);font-size:1.05rem}
+.legal{margin:0;display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem}
+.legal a{color:var(--muted)}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
 .bgs button{aspect-ratio:4/3;border-radius:10px;border:2px solid var(--line);background-size:cover;background-position:center}
 .bgs button[aria-pressed="true"]{border-color:var(--saffron);box-shadow:0 0 0 2px var(--saffron)}
@@ -173,6 +175,7 @@ video.cam,img.pic{flex:1;min-height:0;width:100%;object-fit:contain;background:#
     <input id="bgFile" type="file" accept="image/*" hidden>
     <button class="b" id="bgClose">Fertig</button>
   </div>
+  <p class="legal"><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="../nutzungsbedingungen/">Nutzungsbedingungen</a></p>
 </div>
 
 <script src="vendor/qrcode.js"></script>
