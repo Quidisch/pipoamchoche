@@ -2,6 +2,9 @@
    Diese Werte sind öffentlich und dürfen im Code stehen: Sie sagen dem Browser nur,
    bei welchem Firebase-Projekt er sich anmelden soll. Passwörter stehen hier nie.
    Steht hier null, ist die Anmeldung ausgeschaltet und die Tafel für alle offen. */
+/* Schalter: true = Anmeldung nötig, false = Tafel für alle offen (Firebase-Angaben bleiben gespeichert). */
+export const anmeldungAktiv = false;
+
 export const firebaseConfig = {
   apiKey: "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA",
   authDomain: "pipoamchoche.firebaseapp.com",
