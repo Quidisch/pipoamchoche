@@ -406,7 +406,8 @@ function mathTool(el, d, save, kind){
   el.innerHTML = `<div class="mtwrap"><div class="mtool" style="transform:rotate(${d.rot}deg)"><svg class="mtsvg" aria-hidden="true"></svg>
       <button class="mtrot" aria-label="Drehen" title="Drehen (mit Umschalttaste in 15°-Schritten)">${svg("rotate")}</button></div><span class="mtdeg" hidden></span></div>
     <div class="bar opt"><button class="b" data-r="-15">−15°</button><button class="b" data-r="0">0°</button><button class="b" data-r="15">+15°</button>
-      <button class="b" data-z="-1">Kleiner</button><button class="b" data-z="1">Grösser</button></div>`;
+      ${kind === "ruler" ? `<button class="b" data-z="-1">Kleiner</button><button class="b" data-z="1">Grösser</button>` : ""}</div>`;
+  el.closest(".w")?.classList.toggle("mtgeo", kind === "geo");
   const wrap = $(".mtwrap", el), tool = $(".mtool", el), sv = $(".mtsvg", el), deg = $(".mtdeg", el);
   function draw(){
     const pc = d.pxcm, fs = Math.max(10, Math.min(18, pc * .36));
@@ -420,19 +421,29 @@ function mathTool(el, d, save, kind){
         if (mm % 10 === 0) s += `<text x="${x}" y="${H * .36 + fs + 2}" font-size="${fs}" text-anchor="middle" class="mtn">${mm / 10}</text>`; }
       s += `<text x="${W - 10}" y="${H - 8}" font-size="${fs * .8}" text-anchor="end" class="mtn">cm</text>`;
     } else {
-      const B = 16 * pc, T = 8 * pc; W = B + 4; H = T + 4; const cx = W / 2, cy = T + 2;
-      s = `<path d="M2 ${cy}L${W - 2} ${cy}L${cx} 2Z" class="mtb" stroke-linejoin="round"/>`;
-      for (let mm = -70; mm <= 70; mm++){ if (pc < 22 && mm % 5) continue;
-        const x = cx + mm * pc / 10, len = mm % 10 === 0 ? pc * .42 : mm % 5 === 0 ? pc * .3 : pc * .18;
-        s += `<line x1="${x}" y1="${cy}" x2="${x}" y2="${cy - len}" class="mtk"/>`;
-        if (mm % 10 === 0 && mm) s += `<text x="${x}" y="${cy - pc * .42 - 3}" font-size="${fs * .85}" text-anchor="middle" class="mtn">${Math.abs(mm / 10)}</text>`; }
-      for (let a = 0; a <= 180; a++){ const r = a * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
-        const r1 = T * .56, r2 = a % 10 === 0 ? T * .66 : a % 5 === 0 ? T * .63 : T * .6;
-        s += `<line x1="${cx + r1 * c}" y1="${cy - r1 * sn}" x2="${cx + r2 * c}" y2="${cy - r2 * sn}" class="mtk thin"/>`;
+      /* Geodreieck: Grösse folgt dem Fenster, Zentimeter ab der 0 in der Mitte, Winkel 0–180° in beide Richtungen */
+      const g = Math.max(6, Math.min((wrap.clientWidth - 40) / 16.6, (wrap.clientHeight - 24) / 8.6)), T = 8 * g, m = g * .3;
+      W = 16 * g + 2 * m; H = T + 2 * m; const cx = W / 2, cy = T + m, f = n => (n * g).toFixed(2), P = (r, a) => [cx + r * Math.cos(a * Math.PI / 180), cy - r * Math.sin(a * Math.PI / 180)];
+      const R0 = T * .6, k = .3 * g;
+      s = `<defs><linearGradient id="gdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2fe" stop-opacity=".55"/><stop offset="1" stop-color="#bae6fd" stop-opacity=".42"/></linearGradient></defs>
+        <path d="M${m + k} ${cy}L${W - m - k} ${cy}Q${W - m} ${cy} ${W - m - k * .7} ${cy - k * .7}L${cx + k * .7} ${m + k * .7}Q${cx} ${m} ${cx - k * .7} ${m + k * .7}L${m + k * .7} ${cy - k * .7}Q${m} ${cy} ${m + k} ${cy}Z" class="gd-b"/>
+        <path d="M${m + 2.2 * k} ${cy - k * .9}L${cx} ${m + 2.6 * k}L${W - m - 2.2 * k} ${cy - k * .9}" class="gd-in"/>`;
+      /* Zentimeter an der langen Kante */
+      for (let mm = -75; mm <= 75; mm++){ if (g < 20 && mm % 5) continue;
+        const x = cx + mm * g / 10, len = mm % 10 === 0 ? .42 : mm % 5 === 0 ? .3 : .18;
+        s += `<line x1="${x.toFixed(2)}" y1="${cy}" x2="${x.toFixed(2)}" y2="${(cy - len * g).toFixed(2)}" class="${mm % 10 ? "gd-t" : "gd-t b"}"/>`;
+        if (mm % 10 === 0 && Math.abs(mm) <= 70) s += `<text x="${x.toFixed(2)}" y="${(cy - .5 * g).toFixed(2)}" font-size="${f(.3)}" class="gd-n">${Math.abs(mm / 10)}</text>`; }
+      /* Winkelskala */
+      s += `<path d="M${P(R0, 0).join(" ")}A${R0} ${R0} 0 0 0 ${P(R0, 180).join(" ")}" class="gd-t"/><path d="M${P(R0 - .5 * g, 0).join(" ")}A${R0 - .5 * g} ${R0 - .5 * g} 0 0 0 ${P(R0 - .5 * g, 180).join(" ")}" class="gd-t faint"/>`;
+      for (let a = 0; a <= 180; a++){
+        const len = a % 10 === 0 ? .42 : a % 5 === 0 ? .28 : .16, [x1, y1] = P(R0, a), [x2, y2] = P(R0 + len * g, a);
+        s += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" class="${a % 10 ? "gd-t" : "gd-t b"}"/>`;
         if (a % 10 === 0 && a > 0 && a < 180){
-          s += `<text x="${cx + T * .71 * c}" y="${cy - T * .71 * sn}" font-size="${fs * .7}" text-anchor="middle" dominant-baseline="middle" class="mtn">${a}</text>`;
-          s += `<text x="${cx + T * .5 * c}" y="${cy - T * .5 * sn}" font-size="${fs * .55}" text-anchor="middle" dominant-baseline="middle" class="mtn dim">${180 - a}</text>`; } }
-      s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - T * .45}" class="mtk thin"/><circle cx="${cx}" cy="${cy}" r="3" class="mtdot"/>`;
+          const [ox, oy] = P(R0 + .62 * g, a), [ix, iy] = P(R0 - .25 * g, a), rt = (90 - a).toFixed(1);
+          s += `<text x="${ox.toFixed(2)}" y="${oy.toFixed(2)}" font-size="${f(.26)}" transform="rotate(${rt} ${ox.toFixed(2)} ${oy.toFixed(2)})" class="gd-n">${a}</text>`;
+          s += `<text x="${ix.toFixed(2)}" y="${iy.toFixed(2)}" font-size="${f(.2)}" transform="rotate(${rt} ${ix.toFixed(2)} ${iy.toFixed(2)})" class="gd-n dim">${180 - a}</text>`; } }
+      /* Mittelpunkt und Senkrechte */
+      s += `<line x1="${cx}" y1="${cy - .5 * g}" x2="${cx}" y2="${(cy - R0 + .5 * g).toFixed(2)}" class="gd-t faint"/><path d="M${cx - .35 * g} ${cy}A${.35 * g} ${.35 * g} 0 0 1 ${cx + .35 * g} ${cy}" class="gd-t b"/><text x="${cx}" y="${(cy - .5 * g).toFixed(2)}" font-size="${f(.3)}" class="gd-n">0</text>`;
     }
     sv.setAttribute("width", W); sv.setAttribute("height", H); sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = s;
   }

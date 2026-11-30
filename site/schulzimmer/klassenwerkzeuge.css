@@ -200,3 +200,12 @@ html[data-look="light"] #home{--card:#ffffff;--ink:#1d2321;--muted:#5d6762;--lin
 .hside [data-bk="theme"]{margin-top:auto}
 html[data-look="dark"] #home .tpl.new{color:#10231a}
 @media (prefers-color-scheme: dark){ html:not([data-look="light"]) #home .tpl.new{color:#10231a} }
+/* Geodreieck */
+.gd-b{fill:url(#gdg);stroke:#0e7490;stroke-opacity:.75;stroke-width:1.2}
+.gd-in{fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1}
+.gd-t{stroke:#0f2a33;stroke-width:.7;fill:none;shape-rendering:geometricPrecision}
+.gd-t.b{stroke-width:1.15}
+.gd-t.faint{stroke-opacity:.35}
+.gd-n{fill:#0f2a33;font-family:var(--body);font-weight:700;text-anchor:middle;dominant-baseline:middle}
+.gd-n.dim{fill:#0e7490;font-weight:400}
+.mtgeo .mtsvg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}
