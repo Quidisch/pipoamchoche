@@ -31,6 +31,18 @@ service cloud.firestore {
       allow create, update: if eigene(uid) && teil.size() <= 210 && gueltig(request.resource.data);
     }
 
+    // Vergebene Namen (eindeutig, gross/klein egal). Dokument-ID = Name in Kleinbuchstaben, Inhalt { uid }.
+    // Jede Person darf nachsehen, ob ein bestimmter Name vergeben ist (aber nicht die Liste aller Namen lesen),
+    // einen freien Namen für sich selbst reservieren und den eigenen Namen wieder freigeben.
+    match /namen/{schluessel} {
+      allow get: if true;
+      allow create: if request.auth != null
+                    && schluessel.size() <= 200
+                    && request.resource.data.keys().hasOnly(["uid"])
+                    && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     // ---------- Kommentare unter den Rezepten (site/konto/kommentare.js) ----------
     // Lesen: alle. Schreiben: nur mit Konto und bestätigter E-Mail, unter dem eigenen Namen.
     // Löschen: eigene Kommentare, Admins (Pipo) alle.
