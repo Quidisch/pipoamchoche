@@ -4,6 +4,6 @@
            Tafeln, Klassenlisten, Favoriten usw. auf allen Geräten.
    Erst auf true stellen, wenn Pipo «Anmeldung wieder online» sagt.
    Die Firebase-Angaben kommen aus der Tafel-Anmeldung (schulzimmer/anmeldung-config.js), es gibt nur ein Firebase-Projekt. */
-export const kontoAktiv = false;
+export const kontoAktiv = true;
 
 export { firebaseConfig } from "../schulzimmer/anmeldung-config.js";

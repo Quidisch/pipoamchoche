@@ -1,16 +1,16 @@
-/* Gestaltung «Tafelgrün» (Pipo 2026-11-30): grünes Band für Kopfzeile und Titel, Elfenbein, Terrakotta. */
+/* Gestaltung (Farbwelt «Anthrazit mit Paprikarot», Pipo 2026-11-30; Dateiname noch von «Tafelgrün») (Pipo 2026-11-30): grünes Band für Kopfzeile und Titel, Elfenbein, Terrakotta. */
 :root{
-  --bg:#f7f3ea; --surface:#fffdf8; --ink:#1f2a25; --muted:#66706a; --line:#e5dfd1; --soft:#efe9dc;
-  --apple:#c25b3c; --basil:#1f3a30; --basil-soft:#e2e9e2;
-  --band:#1f3a30; --chalk:#f4efe3; --chalk-2:rgba(244,239,227,.75); --gold:#d9c58f; --peach:#e9a882;
-  --r:20px; --shadow:0 2px 4px rgba(31,58,48,.04), 0 14px 34px -14px rgba(31,58,48,.22);
+  --bg:#f6f2ec; --surface:#fffdf9; --ink:#221e1b; --muted:#6e675f; --line:#e5ddd2; --soft:#efe8df;
+  --apple:#c8452c; --basil:#2b2724; --basil-soft:#ece5dd;
+  --band:#2b2724; --chalk:#f3ede4; --chalk-2:rgba(244,239,227,.75); --gold:#c9b79a; --peach:#e2694a;
+  --r:20px; --shadow:0 2px 4px rgba(43,39,36,.04), 0 14px 34px -14px rgba(43,39,36,.22);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#131916; --surface:#1b2320; --ink:#ece8de; --muted:#a5ada6; --line:#2c3631; --soft:#222b27;
-  --apple:#e08a6c; --basil:#9fd0b4; --basil-soft:#22302a; --band:#17271f; --shadow:none; color-scheme:dark}}
+  --bg:#151311; --surface:#1f1c19; --ink:#efe9e1; --muted:#aba398; --line:#36312c; --soft:#28241f;
+  --apple:#ef8466; --basil:#eb9a80; --basil-soft:#2f2622; --band:#1c1917; --shadow:none; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#131916; --surface:#1b2320; --ink:#ece8de; --muted:#a5ada6; --line:#2c3631; --soft:#222b27;
-  --apple:#e08a6c; --basil:#9fd0b4; --basil-soft:#22302a; --band:#17271f; --shadow:none; color-scheme:dark}
+  --bg:#151311; --surface:#1f1c19; --ink:#efe9e1; --muted:#aba398; --line:#36312c; --soft:#28241f;
+  --apple:#ef8466; --basil:#eb9a80; --basil-soft:#2f2622; --band:#1c1917; --shadow:none; color-scheme:dark}
 
 @media screen{
   body::before{background:var(--band)}
@@ -19,9 +19,9 @@
   nav a{color:var(--chalk-2)} nav a:hover,nav a[aria-current="page"]{color:var(--chalk);border-bottom-color:var(--peach)}
   nav .count{background:var(--peach);color:var(--band)}
   /* Konto in der Kopfzeile (nur sichtbar, wenn das Konto eingeschaltet ist) */
-  .acct-reg{border-color:var(--chalk-2);color:var(--chalk)} .acct-reg:hover{background:var(--chalk);color:#1f3a30}
+  .acct-reg{border-color:var(--chalk-2);color:var(--chalk)} .acct-reg:hover{background:var(--chalk);color:var(--band)}
   .acct-in{background:transparent;border-color:var(--chalk-2);color:var(--chalk)} .acct-in:hover{border-color:var(--chalk)}
-  .acct-in.on{background:var(--peach);border-color:var(--peach);color:#1f3a30}
+  .acct-in.on{background:var(--peach);border-color:var(--peach);color:var(--band)}
 
   /* Startseite: Titel im grünen Band, Kategorien als Knöpfe direkt darunter */
   #view-list{display:flex;flex-direction:column}
@@ -32,12 +32,12 @@
   .hero{background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);color:var(--chalk);padding-block:clamp(40px,6vw,56px) clamp(52px,7vw,64px);margin:-1px 0 0}
   .hero h1{font-weight:400} .hero h1 em{color:var(--peach)}
   .hero .eyebrow{color:var(--gold)} .hero .greet{color:var(--chalk-2)}
-  .random{background:var(--chalk);color:#1f3a30;box-shadow:none}
+  .random{background:var(--chalk);color:#2b2724;box-shadow:none}
   #tiles{display:flex;gap:12px;flex-wrap:wrap}
   #tiles .tile{display:flex;align-items:center;gap:12px;padding:7px 20px 7px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
   #tiles .tile:hover{transform:translateY(-2px);border-color:var(--muted)}
   #tiles .tile[aria-pressed="true"]{border-color:var(--apple);box-shadow:inset 0 0 0 1px var(--apple)}
-  #tiles .tile .ic{width:44px;height:44px;padding:11px;box-sizing:border-box;border-radius:50%;background:#1f3a30;color:#f4efe3;stroke-width:1.6}
+  #tiles .tile .ic{width:44px;height:44px;padding:11px;box-sizing:border-box;border-radius:50%;background:#2b2724;color:#f3ede4;stroke-width:1.6}
   #tiles .tile b{font-family:var(--sans);font-weight:600;font-size:.95rem}
   #tiles .tile small{display:none}
 }
@@ -57,7 +57,7 @@
 .card h2{font-weight:400}
 .fridge,.ingredients,.s-col{border:0;box-shadow:var(--shadow)}
 .fridge{background:var(--surface)}
-.chip[aria-pressed="true"]{background:#1f3a30;border-color:#1f3a30;color:#f4efe3}
+.chip[aria-pressed="true"]{background:#2b2724;border-color:#2b2724;color:#f3ede4}
 @media (max-width:760px){
   .recent,.fridge-res{grid-template-columns:1fr}
   .mini{grid-template-columns:110px 1fr;gap:16px}
@@ -77,7 +77,7 @@
   .recipe .rhead .fact{background:rgba(255,255,255,.1);color:var(--chalk)}
   .recipe .rhead :is(.btn,.print,.heart){border-color:rgba(244,239,227,.3);color:var(--chalk);background:transparent}
   .recipe .rhead :is(.btn,.print):hover{border-color:var(--chalk)}
-  .recipe .rhead .btn.on{background:var(--chalk);color:#1f3a30;border-color:var(--chalk)}
+  .recipe .rhead .btn.on{background:var(--chalk);color:#2b2724;border-color:var(--chalk)}
   .recipe .rhead .heart[aria-pressed="true"]{color:var(--peach)}
   .recipe .rhead .times{color:var(--chalk-2)} .recipe .rhead .times b{color:var(--chalk)}
   .recipe .rdraw{background:var(--chalk);border-radius:50%;padding:clamp(22px,3vw,40px);box-sizing:border-box;aspect-ratio:1;object-fit:contain}
@@ -87,6 +87,13 @@
 }
 .sec-title h2{font-weight:400}
 .ing .q{color:var(--apple)}
-.steps button[data-st]::before{background:#1f3a30;color:#f4efe3;border:0}
+.steps button[data-st]::before{background:#2b2724;color:#f3ede4;border:0}
 .tchip{background:transparent;border-color:var(--line);color:var(--basil)}
 @media (max-width:759px){.recipe .rdraw{width:150px}}
+
+/* Grösseres, bewegtes Logo «Dampfender Topf» (Pipo 2026-11-30) */
+header .brand{gap:12px}
+header .brand b{font-size:1.6rem}
+@media (max-width:640px){header .brand b{font-size:1.25rem}}
+header .brand img{width:80px;height:80px;margin-block:-16px -12px}
+@media (max-width:640px){header .brand img{width:56px;height:56px;margin-block:-10px -6px}}

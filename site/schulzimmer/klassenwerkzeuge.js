@@ -658,7 +658,7 @@ if (side && !side.querySelector("[data-bk]")){
       const data = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith("tafel.")) data[k] = store.get(k, null); }
       const blob = new Blob([JSON.stringify({ app:"schulzimmertafel", version:1, saved:new Date().toISOString(), data })], { type:"application/json" });
       const a = document.createElement("a"), t = new Date(); a.href = URL.createObjectURL(blob);
-      a.download = `Schulzimmertafel ${t.getDate()}.${t.getMonth() + 1}.${t.getFullYear()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      a.download = `Klassenzimmer ${t.getDate()}.${t.getMonth() + 1}.${t.getFullYear()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       flash(b, "Gesichert");
     } else $("#bkFile").click(); });
   $("#bkFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const b = $('[data-bk="load"]', side);
