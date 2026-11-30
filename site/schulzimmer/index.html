@@ -2001,6 +2001,9 @@ addEventListener("keydown", e => {
 $("#keysClose").onclick = () => $("#keysPop").hidden = true;
 addEventListener("resize", () => setTimeout(syncWbar)); addEventListener("resize", () => allW().forEach(w => { const L = live.get(w.id); if (L){ clamp(w); place(w, L.el); } }));
 
+/* Konto (konto/konto.js): Nach dem Anmelden steht der Name aus dem Konto in «tafel.name», Begrüssung neu zeichnen */
+addEventListener("konto", () => { if (started && document.body.classList.contains("home")) renderHome(); });
+
 /* Die Tafel startet erst, wenn die Anmeldung (anmeldung.js) sie freigibt. */
 let started = false;
 window.startBoard = () => {

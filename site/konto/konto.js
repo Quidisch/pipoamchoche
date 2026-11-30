@@ -126,8 +126,27 @@ function beobachten(){
   document.addEventListener("visibilitychange", () => { if (document.hidden) hochladen(); else nachsehen(); });
 }
 function geaendert(k){
+  if (k === "tafel.name") nameInsKonto();
   const s = stand(); s.neu[k] = Math.max(Date.now(), (s.t[k] || 0) + 1); standSpeichern(s);
   clearTimeout(timer); timer = setTimeout(hochladen, 2000);
+}
+
+/* Name: im Konto als Anzeigename gespeichert, auf der Tafel unter «tafel.name» */
+const nameLokal = () => { try{ return JSON.parse(rawGet("tafel.name")) || ""; }catch(e){ return ""; } };
+function nameInsKonto(){
+  const u = fbAktiv?.auth.currentUser, n = nameLokal().slice(0, 60);
+  if (u && n && n !== (u.displayName || "")) fbAktiv.A.updateProfile(u, { displayName: n }).then(() => begruessen(u)).catch(() => {});
+}
+function nameAusKonto(user){
+  const n = (user.displayName || "").trim();
+  if (!n){ nameInsKonto(); return; }
+  if (n !== nameLokal()) LS.setItem("tafel.name", JSON.stringify(n));   /* läuft über die Beobachtung, kommt also auch ins Konto */
+}
+/* Begrüssung mit Namen: Elemente mit data-konto-gruss="En Guete" werden zu «En Guete, Name!» */
+function begruessen(user){
+  const n = bestaetigt(user) ? (user.displayName || "").trim() : "";
+  document.querySelectorAll("[data-konto-gruss]").forEach(el => { const g = el.dataset.kontoGruss; el.textContent = n ? `${g}, ${n}!` : `${g}!`; });
+  dispatchEvent(new CustomEvent("konto", { detail: { name: n } }));
 }
 
 export async function hochladen(){
@@ -251,7 +270,7 @@ async function start(){
   let fb; try{ fb = await firebase(); }catch(e){ return; }
   if (!fb) return;
   const user = await angemeldet(fb);
-  kopfzeile(user);
+  kopfzeile(user); begruessen(user);
   if (document.documentElement.dataset.kontoSeite) return;   /* die Kontoseite gleicht selbst ab */
   if (!bestaetigt(user)){
     /* Angemeldet war jemand, ist es aber nicht mehr (z. B. Browser geschlossen ohne «Angemeldet bleiben»):
@@ -265,7 +284,9 @@ async function start(){
   }
   beobachten();
   try{
-    if (await abgleichen(fb, user)){
+    const anders = await abgleichen(fb, user);
+    nameAusKonto(user);
+    if (anders){
       const k = "konto.neuGeladen", jetzt = Date.now();
       let vorher = 0; try{ vorher = +sessionStorage.getItem(k) || 0; }catch(e){}
       if (jetzt - vorher > 15000){ try{ sessionStorage.setItem(k, jetzt); }catch(e){} location.reload(); }

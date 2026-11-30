@@ -21,7 +21,7 @@ form{display:grid;gap:14px;margin-top:18px}
 form[hidden],[hidden]{display:none!important}
 h2{margin-top:0}
 label{display:grid;gap:6px;font-weight:500;font-size:.95rem}
-input[type=email],input[type=password]{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;outline:none}
+input[type=email],input[type=password],input[type=text]{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;outline:none}
 input:focus{border-color:var(--basil);box-shadow:0 0 0 4px color-mix(in srgb, var(--basil) 18%, transparent)}
 .check{display:flex;align-items:center;gap:8px;font-weight:400}
 .check input{width:18px;height:18px;accent-color:var(--basil)}
@@ -81,6 +81,7 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
     </form>
 
     <form id="fReg" novalidate hidden>
+      <label>Vorname<input type="text" name="name" autocomplete="given-name" maxlength="60" required></label>
       <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
       <label>Passwort<input type="password" name="pw" autocomplete="new-password" required></label>
       <ul class="regeln" id="regeln">
@@ -115,6 +116,10 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
 
   <div id="drin" hidden>
     <p style="margin:0">Angemeldet als <b id="dMail"></b></p>
+    <form id="fName" novalidate style="grid-template-columns:1fr auto;align-items:end">
+      <label>Vorname<input type="text" name="name" autocomplete="given-name" maxlength="60" required></label>
+      <button class="knopf leise" type="submit">Speichern</button>
+    </form>
     <p class="klein" id="dStand" style="margin-top:6px"></p>
     <div class="wohin" style="margin-top:16px"><a href="../">Rezepte</a><a href="../schulzimmer/">Schulzimmer</a></div>
     <div class="knoepfe">
@@ -217,11 +222,13 @@ async function main(){
   const reg = $("#fReg");
   reg.pw.addEventListener("input", () => { for (const li of $("#regeln").children) li.classList.toggle("ok", REGELN[li.dataset.r](reg.pw.value)); });
   reg.onsubmit = e => { e.preventDefault(); meldung();
-    const email = reg.email.value.trim(), pw = reg.pw.value;
+    const email = reg.email.value.trim(), pw = reg.pw.value, name = reg.name.value.trim();
+    if (!name) return meldung("Bitte gib deinen Vornamen ein.");
     if (!pwOk(pw)) return meldung("Das Passwort erfüllt noch nicht alle Regeln.");
     if (pw !== reg.pw2.value) return meldung("Die beiden Passwörter sind nicht gleich.");
     beschaeftigt(reg, async () => {
       const cred = await A.createUserWithEmailAndPassword(auth, email, pw);
+      await A.updateProfile(cred.user, { displayName: name }).catch(() => {});
       await A.sendEmailVerification(cred.user, { url: ZURUECK });
       reg.reset(); for (const li of $("#regeln").children) li.classList.remove("ok");
     }); };
@@ -242,6 +249,14 @@ async function main(){
     catch(e){ meldung(fehler(e)); } };
   $("#bAnders").onclick = () => A.signOut(auth);
 
+  $("#fName").onsubmit = e => { e.preventDefault(); const f = e.target; meldung();
+    const name = f.name.value.trim(); if (!name) return meldung("Bitte gib deinen Vornamen ein.");
+    beschaeftigt(f, async () => {
+      await A.updateProfile(auth.currentUser, { displayName: name });
+      try{ localStorage.setItem("tafel.name", JSON.stringify(name)); }catch(e){}
+      meldung("Gespeichert.", "ok");
+    }); };
+
   $("#dAb").onclick = async () => { meldung(); const b = $("#dAb"); b.disabled = true;
     try{ await abmelden(fb); abgeglichen = ""; ansicht("an"); meldung("Du bist abgemeldet.", "ok"); }catch(e){ meldung(fehler(e)); }finally{ b.disabled = false; } };
 
@@ -258,6 +273,7 @@ async function main(){
   async function drin(user){
     ansicht("drin");
     $("#dMail").textContent = user.email;
+    $("#fName").name.value = user.displayName || "";
     if (abgeglichen === user.uid) return;
     $("#dStand").textContent = "Deine Daten werden abgeglichen …";
     try{
