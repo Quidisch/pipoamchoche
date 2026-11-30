@@ -43,7 +43,13 @@ function banner(y, fill, dark, text, tfill = "#fff", w = 96){
 }
 const sq = (fill) => `<rect x="6" y="6" width="108" height="108" rx="26" fill="${fill}"/>`;
 const sign = (fill) => sq(fill) + `<rect x="13" y="13" width="94" height="94" rx="20" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5"/>`;
-const fach = (fill, icon, label) => sq(fill) + `<circle cx="60" cy="48" r="34" fill="#fff" opacity=".14"/>` + icon + tx(label, 96, 90, 19);
+function fach(fill, icon, label){
+  const L = Array.isArray(label) ? label : [label], n = L.length;
+  const fs = Math.min(n === 1 ? 19 : n === 2 ? 16 : 14, ...L.map(t => 90 / (t.length * .63)));
+  const ys = n === 1 ? [96] : n === 2 ? [86, 101] : [76, 90, 104], sc = n === 1 ? 1 : n === 2 ? .78 : .6, cy = n === 1 ? 48 : n === 2 ? 41 : 35;
+  return sq(fill) + `<g transform="translate(60 ${cy}) scale(${sc}) translate(-60 -48)"><circle cx="60" cy="48" r="34" fill="#fff" opacity=".14"/>${icon}</g>` +
+    L.map((t, i) => `<text x="60" y="${ys[i]}" dy=".35em" font-size="${fs.toFixed(1)}" fill="#fff" ${FONT}>${t}</text>`).join("");
+}
 const signal = (fill, icon, label) => sign(fill) + icon + tx(label, 92, 82, 19);
 const face = (fill = Y) => `<circle cx="60" cy="60" r="52" fill="${fill}"/><ellipse cx="42" cy="28" rx="14" ry="7" fill="#fff" opacity=".28" transform="rotate(-28 42 28)"/>`;
 const cheeks = `<circle cx="34" cy="70" r="7" fill="#f08a7a" opacity=".45"/><circle cx="86" cy="70" r="7" fill="#f08a7a" opacity=".45"/>`;
@@ -102,16 +108,21 @@ cat("lob", "Lob", [
 ]);
 
 cat("faecher", "Fächer", [
-  ["mathe", "Mathe", () => fach("#3b8fd8", `<path d="M34 34 h18 M43 25 v18 M68 34 h18 M37 55 l13 13 M50 55 l-13 13 M68 62 h18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="77" cy="54" r="3.4" fill="#fff"/><circle cx="77" cy="70" r="3.4" fill="#fff"/>`, "Mathe")],
   ["deutsch", "Deutsch", () => fach("#e8664f", `<path d="M22 30 Q40 22 58 31 L58 72 Q40 63 22 70Z M62 31 Q80 22 98 30 L98 70 Q80 63 62 72Z" fill="#fff"/><path d="M30 38 Q40 34 50 38 M30 46 Q40 42 50 46 M30 54 Q40 50 50 54 M70 38 Q80 34 90 38 M70 46 Q80 42 90 46 M70 54 Q80 50 90 54" fill="none" stroke="#f3b1a5" stroke-width="2.5" stroke-linecap="round"/>`, "Deutsch")],
-  ["nmg", "NMG", () => fach("#3fae84", `<path d="M44 44 C44 32 54 26 62 26 C62 38 56 46 44 44Z M44 44 L54 34" fill="#bfe8d2" stroke="#fff" stroke-width="2" transform="translate(-2 6)"/><circle cx="52" cy="46" r="18" fill="none" stroke="#fff" stroke-width="6"/><path d="M65 59 L80 74" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`, "NMG")],
-  ["musik", "Musik", () => fach("#8a5cc7", `<path d="M48 66 V30 L86 22 V58" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M48 30 L86 22 V32 L48 40Z" fill="#fff"/><ellipse cx="40" cy="67" rx="10" ry="7.5" fill="#fff" transform="rotate(-20 40 67)"/><ellipse cx="78" cy="59" rx="10" ry="7.5" fill="#fff" transform="rotate(-20 78 59)"/>`, "Musik")],
-  ["sport", "Sport", () => fach("#ec8a35", `<circle cx="60" cy="48" r="26" fill="#fff"/><polygon points="${P(pts(60, 48, 10, 10, 5).filter((_, i) => !(i % 2)))}" fill="#2a3140"/><path d="M60 38 V22 M69.5 45 L84 40 M66 56 L74 68 M54 56 L46 68 M50.5 45 L36 40" stroke="#2a3140" stroke-width="2.5"/>`, "Sport")],
-  ["gestalten", "Gestalten", () => fach("#e06a8f", `<path d="M58 22 C84 22 98 36 98 50 C98 62 86 62 78 60 C70 58 66 64 70 70 C74 78 66 80 56 80 C34 80 22 66 22 50 C22 34 36 22 58 22Z" fill="#fff"/><circle cx="40" cy="42" r="6" fill="#3b8fd8"/><circle cx="57" cy="34" r="6" fill="#f2b632"/><circle cx="76" cy="38" r="6" fill="#3fae84"/><circle cx="38" cy="60" r="6" fill="#e8664f"/>`, "Gestalten")],
-  ["werken", "Werken", () => fach("#b5773a", `<g transform="rotate(-35 60 48)"><rect x="55" y="34" width="10" height="46" rx="4" fill="#fff6dc"/><rect x="38" y="20" width="44" height="18" rx="4" fill="#fff"/><rect x="78" y="22" width="8" height="14" rx="2" fill="#fff"/></g>`, "Werken")],
   ["englisch", "Englisch", () => fach("#2f9c8f", `<rect x="20" y="24" width="80" height="42" rx="14" fill="#fff"/><path d="M38 64 L32 78 L52 64Z" fill="#fff"/>` + tx("Hello", 45, 64, 22, "#2f9c8f"), "Englisch")],
   ["franzoesisch", "Französisch", () => fach("#5a6fd1", `<rect x="16" y="24" width="88" height="42" rx="14" fill="#fff"/><path d="M80 64 L88 78 L68 64Z" fill="#fff"/>` + tx("Bonjour", 45, 74, 20, "#5a6fd1"), "Französisch")],
-  ["informatik", "Informatik", () => fach("#2a3d66", `<rect x="28" y="24" width="64" height="42" rx="5" fill="#fff"/><rect x="33" y="29" width="54" height="32" rx="2" fill="#3b8fd8"/>` + tx("&lt;/&gt;", 45, 120, 16) + `<path d="M20 68 H100 L94 76 H26Z" fill="#fff"/>`, "Informatik")]
+  ["mathe", "Mathematik", () => fach("#3b8fd8", `<path d="M34 34 h18 M43 25 v18 M68 34 h18 M37 55 l13 13 M50 55 l-13 13 M68 62 h18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="77" cy="54" r="3.4" fill="#fff"/><circle cx="77" cy="70" r="3.4" fill="#fff"/>`, "Mathematik")],
+  ["nmg", "Natur, Mensch, Gesellschaft", () => fach("#3fae84", `<path d="M44 44 C44 32 54 26 62 26 C62 38 56 46 44 44Z M44 44 L54 34" fill="#bfe8d2" stroke="#fff" stroke-width="2" transform="translate(-2 6)"/><circle cx="52" cy="46" r="18" fill="none" stroke="#fff" stroke-width="6"/><path d="M65 59 L80 74" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`, ["Natur, Mensch,", "Gesellschaft"])],
+  ["nt", "Natur und Technik", () => fach("#2f8fa8", `<path d="M50 22 H70 M54 22 V44 L36 72 Q34 78 40 78 H80 Q86 78 84 72 L66 44 V22" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M44 62 H76 L83 73 Q84 76 80 76 H40 Q36 76 37 73Z" fill="#7fd0e0"/><circle cx="56" cy="68" r="3" fill="#fff"/><circle cx="66" cy="64" r="2.2" fill="#fff"/>`, ["Natur und", "Technik"])],
+  ["wah", "Wirtschaft, Arbeit, Haushalt", () => fach("#d9822b", `<path d="M58 24 Q60 16 66 18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M48 26 Q50 18 56 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><rect x="30" y="38" width="60" height="8" rx="4" fill="#fff"/><path d="M34 46 H86 V66 Q86 76 76 76 H44 Q34 76 34 66Z" fill="#fff"/><path d="M20 50 H34 M86 50 H100" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`, ["Wirtschaft,", "Arbeit,", "Haushalt"])],
+  ["rzg", "Räume, Zeiten, Gesellschaften", () => fach("#3b7dd8", `<circle cx="60" cy="48" r="28" fill="#fff"/><path d="M44 30 Q52 34 50 42 Q46 48 52 54 Q56 60 50 70 M70 24 Q66 32 72 36 Q80 40 78 48 Q76 56 84 58" fill="none" stroke="#3fae84" stroke-width="6" stroke-linecap="round"/><path d="M32 48 H88 M60 20 Q46 48 60 76 Q74 48 60 20" fill="none" stroke="#3b7dd8" stroke-width="2" opacity=".5"/>`, ["Räume, Zeiten,", "Gesellschaften"])],
+  ["erg", "Ethik, Religionen, Gemeinschaft", () => fach("#8a5cc7", `<circle cx="40" cy="36" r="9" fill="#fff"/><circle cx="80" cy="36" r="9" fill="#fff"/><circle cx="60" cy="30" r="10" fill="#fff"/><path d="M26 70 Q26 50 40 50 Q54 50 54 70Z M66 70 Q66 50 80 50 Q94 50 94 70Z" fill="#fff" opacity=".8"/><path d="M44 74 Q44 44 60 44 Q76 44 76 74Z" fill="#fff"/>`, ["Ethik,", "Religionen,", "Gemeinschaft"])],
+  ["bg", "Bildnerisches Gestalten", () => fach("#e06a8f", `<path d="M58 22 C84 22 98 36 98 50 C98 62 86 62 78 60 C70 58 66 64 70 70 C74 78 66 80 56 80 C34 80 22 66 22 50 C22 34 36 22 58 22Z" fill="#fff"/><circle cx="40" cy="42" r="6" fill="#3b8fd8"/><circle cx="57" cy="34" r="6" fill="#f2b632"/><circle cx="76" cy="38" r="6" fill="#3fae84"/><circle cx="38" cy="60" r="6" fill="#e8664f"/>`, ["Bildnerisches", "Gestalten"])],
+  ["ttg", "Textiles und Technisches Gestalten", () => fach("#b5773a", `<g transform="rotate(-35 60 48)"><rect x="55" y="34" width="10" height="46" rx="4" fill="#fff6dc"/><rect x="38" y="20" width="44" height="18" rx="4" fill="#fff"/><rect x="78" y="22" width="8" height="14" rx="2" fill="#fff"/></g>`, ["Textiles und", "Technisches", "Gestalten"])],
+  ["musik", "Musik", () => fach("#8a5cc7", `<path d="M48 66 V30 L86 22 V58" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M48 30 L86 22 V32 L48 40Z" fill="#fff"/><ellipse cx="40" cy="67" rx="10" ry="7.5" fill="#fff" transform="rotate(-20 40 67)"/><ellipse cx="78" cy="59" rx="10" ry="7.5" fill="#fff" transform="rotate(-20 78 59)"/>`, "Musik")],
+  ["bs", "Bewegung und Sport", () => fach("#ec8a35", `<circle cx="60" cy="48" r="26" fill="#fff"/><polygon points="${P(pts(60, 48, 10, 10, 5).filter((_, i) => !(i % 2)))}" fill="#2a3140"/><path d="M60 38 V22 M69.5 45 L84 40 M66 56 L74 68 M54 56 L46 68 M50.5 45 L36 40" stroke="#2a3140" stroke-width="2.5"/>`, ["Bewegung", "und Sport"])],
+  ["mi", "Medien und Informatik", () => fach("#2a3d66", `<rect x="28" y="24" width="64" height="42" rx="5" fill="#fff"/><rect x="33" y="29" width="54" height="32" rx="2" fill="#3b8fd8"/>` + tx("&lt;/&gt;", 45, 120, 16) + `<path d="M20 68 H100 L94 76 H26Z" fill="#fff"/>`, ["Medien und", "Informatik"])],
+  ["bo", "Berufliche Orientierung", () => fach("#4a5568", `<rect x="56" y="20" width="8" height="60" rx="3" fill="#fff"/><path d="M38 28 H80 L90 36 L80 44 H38Z" fill="#f2b632"/><path d="M82 50 H40 L30 58 L40 66 H82Z" fill="#7fd0e0"/>`, ["Berufliche", "Orientierung"])]
 ]);
 
 cat("signale", "Signale", [
@@ -217,8 +228,9 @@ const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="t
   <feGaussianBlur in="d" stdDeviation="2.6" result="b"/><feOffset in="b" dy="2.4" result="o"/><feFlood flood-color="#1b2230" flood-opacity=".3"/><feComposite in2="o" operator="in" result="s"/>
   <feMerge><feMergeNode in="s"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>`;
 const cache = {};
+const ALIAS = { sport:"bs", gestalten:"bg", werken:"ttg", informatik:"mi" };
 function svg(k){
-  const s = S[k]; if (!s) return "";
+  k = ALIAS[k] || k; const s = S[k]; if (!s) return "";
   return cache[k] || (cache[k] = `<svg class="stksvg" viewBox="-8 -8 136 136" role="img" aria-label="${s.n}"><g filter="url(#stkCut)">${s.art()}</g></svg>`);
 }
 
