@@ -193,6 +193,8 @@ body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock,
 .gcard form{display:grid;gap:10px}
 .gcard label{display:grid;gap:4px;font-weight:700;font-size:.9rem}
 .gcard input{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:1rem;width:100%}
+.gcard .gcheck{display:flex;align-items:center;gap:8px;font-weight:700}
+.gcard .gcheck input{width:20px;height:20px;accent-color:var(--basil)}
 .gcard input:focus{border-color:var(--basil)}
 .gbtn{border:0;border-radius:10px;padding:11px 14px;background:var(--basil);color:var(--card);font-weight:700;font-size:1rem}
 .gbtn:disabled{opacity:.5;cursor:default}
@@ -246,6 +248,8 @@ body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock,
         <h1>Zur Tafel</h1>
         <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
         <label>Passwort<input type="password" name="pw" autocomplete="current-password" required></label>
+        <label class="gcheck"><input type="checkbox" name="stay" checked> Angemeldet bleiben</label>
+        <p class="mini" style="margin-top:-6px">Auf einem gemeinsamen Schulcomputer das Häkchen entfernen.</p>
         <button class="gbtn" type="submit">Anmelden</button>
         <button class="glink" type="button" id="toReset">Passwort vergessen?</button>
       </form>

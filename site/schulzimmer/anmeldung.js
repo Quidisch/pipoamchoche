@@ -83,7 +83,12 @@ async function main(){
 
   /* ---------- Anmelden ---------- */
   $("#fLogin").onsubmit = e => { e.preventDefault(); const f = e.target; msg();
-    busy(f, () => A.signInWithEmailAndPassword(auth, f.email.value.trim(), f.pw.value)); };
+    busy(f, async () => {
+      /* Angemeldet bleiben: Anmeldung bleibt in diesem Browser gespeichert, bis man abmeldet.
+         Sonst endet sie, wenn der Browser geschlossen wird. */
+      await A.setPersistence(auth, f.stay.checked ? A.browserLocalPersistence : A.browserSessionPersistence);
+      await A.signInWithEmailAndPassword(auth, f.email.value.trim(), f.pw.value);
+    }); };
 
   /* ---------- Registrieren ---------- */
   const su = $("#fSignup");
