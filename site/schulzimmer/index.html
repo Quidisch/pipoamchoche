@@ -94,6 +94,12 @@ button{cursor:pointer}
 .inp{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:6px 8px;font-size:.85rem;min-width:0}
 textarea.inp{width:100%;resize:none;flex:1}
 .col{display:flex;flex-direction:column;gap:8px;padding:10px;flex:1;min-height:0}
+.ced .nm{font-weight:700;font-size:1rem}
+.crows{flex:1;min-height:0;overflow:auto;display:grid;align-content:start;gap:4px}
+.crow{display:flex;align-items:center;gap:6px}
+.crow .inp{flex:1}
+.cno{width:22px;text-align:right;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.cadd{padding-left:28px}
 @container (max-height:170px){ .bar.opt{display:none} }
 
 /* Timer */
@@ -112,10 +118,14 @@ textarea.inp{width:100%;resize:none;flex:1}
 
 /* Lärm */
 .meter{width:100%;height:100%;display:grid;grid-template-rows:1fr auto;gap:8px;padding:10px}
-.mtrack{position:relative;border-radius:14px;background:var(--soft);overflow:hidden}
+.mtrack{position:relative;border-radius:14px;background:var(--soft);overflow:hidden;container-type:size;min-height:90px}
 .mfill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--go);transition:height .1s, background .3s}
-.mline{position:absolute;left:0;right:0;border-top:3px dashed var(--ink);opacity:.6}
-.mface{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:clamp(1rem,12cqmin,6rem);text-shadow:0 2px 0 rgba(255,255,255,.4)}
+.mline{position:absolute;left:0;right:0;border-top:3px dashed var(--ink);opacity:.45}
+.meter:not(.on) .mline{display:none}
+.mface{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:clamp(1rem,22cqmin,5rem);line-height:1.05;text-align:center;padding:10px;overflow-wrap:anywhere;text-shadow:0 2px 0 rgba(255,255,255,.4)}
+.mface.msg{font-family:var(--body);font-weight:700;font-size:.95rem;color:var(--muted);text-shadow:none;padding:14px}
+.meter input[type=range]{accent-color:var(--basil);margin:4px 0 0}
+.meter .mini{display:grid;gap:2px}
 
 /* Symbole */
 .sym svg{width:min(80cqw,62cqh);height:auto;color:var(--basil)}
@@ -574,6 +584,36 @@ if ("Beispielklasse" in classes){ delete classes["Beispielklasse"]; store.set("t
 const saveClasses = () => store.set("tafel.classes", classes);
 const classNames = () => Object.keys(classes);
 const classSelect = (cur) => `<select class="inp cls" aria-label="Klasse">${classNames().map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__new">+ Neue Klasse …</option></select>`;
+/* Klassenliste direkt im Fenster bearbeiten: Klasse umbenennen, Namen hinzufügen, ändern, entfernen */
+function classEditor(el, d, save, api){
+  let c = curClass(d);
+  if (!c){ let i = 1; c = "Neue Liste"; while (classes[c]) c = "Neue Liste " + (++i); classes[c] = []; saveClasses(); d.cls = c; save(); }
+  let names = (classes[c] || []).slice();
+  const commit = () => { classes[c] = names.map(x => x.trim()).filter(Boolean); saveClasses(); };
+  function draw(){
+    el.innerHTML = `<div class="col ced"><input class="inp nm" value="${esc(c)}" placeholder="Name der Klasse" aria-label="Name der Klasse">
+      <div class="crows">${names.map((n,i) => `<div class="crow"><span class="cno">${i+1}</span><input class="inp" data-i="${i}" value="${esc(n)}" aria-label="Name ${i+1}"><button class="hb" data-rm="${i}" aria-label="Entfernen">✕</button></div>`).join("")}</div>
+      <div class="crow cadd"><input class="inp add" placeholder="Name hinzufügen und Enter drücken" aria-label="Name hinzufügen"><button class="b" data-add1>Hinzufügen</button></div></div>
+      <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-del>Klasse löschen</button></div>`;
+    const add = $(".add", el);
+    const addNow = () => { const parts = add.value.split(/[\n,;]/).map(x => x.trim()).filter(Boolean); if (!parts.length) return; names.push(...parts); commit(); draw(); $(".add", el).focus(); $(".crows", el).scrollTop = 1e6; };
+    add.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); addNow(); } };
+    add.onpaste = e => { const t = e.clipboardData.getData("text"); if (/\n/.test(t)){ e.preventDefault(); add.value = t; addNow(); } };
+    el.querySelectorAll("[data-i]").forEach(inp => { inp.oninput = () => { names[+inp.dataset.i] = inp.value; commit(); };
+      inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); add.focus(); } }; });
+    $(".nm", el).onchange = e => { const nn = e.target.value.trim(); if (!nn || nn === c) return;
+      if (classes[nn]){ e.target.value = c; return; }
+      delete classes[c]; c = nn; commit(); d.cls = c; save(); };
+    el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.rm){ names.splice(+b.dataset.rm, 1); commit(); draw(); }
+      else if ("add1" in b.dataset) addNow();
+      else if ("ok" in b.dataset){ commit(); d.edit = false; d.drawn = []; save(); api.refreshAll(); api.rerender(); }
+      else if ("del" in b.dataset){ if (b.dataset.armed){ delete classes[c]; saveClasses(); d.cls = null; d.edit = false; save(); api.refreshAll(); api.rerender(); }
+        else { b.dataset.armed = 1; b.textContent = "Wirklich löschen?"; setTimeout(() => { if (b.isConnected){ delete b.dataset.armed; b.textContent = "Klasse löschen"; } }, 3000); } }
+    };
+  }
+  draw();
+}
 function handleClassSelect(sel, data, save, rerender){
   sel.onchange = () => {
     if (sel.value === "__new"){
@@ -692,19 +732,7 @@ W.stopwatch = { title:"Stoppuhr", w:320, h:260, init:{ acc:0, start:0, running:f
 W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepeat:true, edit:false, last:"", rot:0, autospin:false },
   render(el, d, save, api){
     const c = curClass(d); const list = classes[c] || [];
-    if (d.edit){
-      el.innerHTML = `<div class="col"><div style="display:flex;gap:6px"><input class="inp nm" value="${esc(c || "")}" placeholder="Name der Klasse" aria-label="Name der Klasse" style="flex:1"></div>
-        <textarea class="inp ta" placeholder="Ein Name pro Zeile" aria-label="Namen">${esc(list.join("\n"))}</textarea></div>
-        <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-del>Klasse löschen</button></div>`;
-      el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-        if ("ok" in b.dataset){
-          const nn = $(".nm", el).value.trim() || c || "Neue Liste", names = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean);
-          if (c && nn !== c){ delete classes[c]; }
-          classes[nn] = names; saveClasses(); d.cls = nn; d.drawn = []; d.edit = false; save(); api.refreshAll();
-        } else if ("del" in b.dataset && c){ delete classes[c]; saveClasses(); d.cls = null; d.edit = false; save(); api.refreshAll(); }
-      };
-      return;
-    }
+    if (d.edit){ classEditor(el, d, save, api); return; }
     /* Glücksrad: Zeiger oben, Rad dreht im Uhrzeigersinn */
     if (!list.length){
       el.innerHTML = `<div class="fill"></div><div class="bar opt">${classSelect(c)}<button class="b" data-edit>Liste bearbeiten</button></div>`;
@@ -771,13 +799,15 @@ W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepe
 
 W.groups = { title:"Gruppen", w:520, h:360, init:{ cls:null, mode:"size", n:3, result:[] },
   render(el, d, save, api){
+    if (d.edit){ classEditor(el, d, save, api); return; }
     const c = curClass(d);
-    el.innerHTML = `<div class="bar opt" style="border-top:0;border-bottom:1px solid var(--line)">${classSelect(c)}
+    el.innerHTML = `<div class="bar opt" style="border-top:0;border-bottom:1px solid var(--line)">${classSelect(c)}<button class="b" data-edit>Liste bearbeiten</button>
         <select class="inp md" aria-label="Art"><option value="size" ${d.mode === "size" ? "selected" : ""}>Personen pro Gruppe</option><option value="count" ${d.mode === "count" ? "selected" : ""}>Anzahl Gruppen</option></select>
         <input class="inp n" type="number" min="1" max="30" value="${d.n}" style="width:64px" aria-label="Zahl"></div>
       <div class="grps">${d.result.length ? d.result.map((g,i) => `<div class="grp"><b>Gruppe ${i+1}</b>${g.map(x => `<div>${esc(x)}</div>`).join("")}</div>`).join("") : ""}</div>
       <div class="bar"><button class="b p" data-mix>Mischen</button></div>`;
     handleClassSelect($(".cls", el), d, save, () => api.rerender());
+    $("[data-edit]", el).onclick = () => { d.edit = true; save(); api.rerender(); };
     $(".md", el).onchange = e => { d.mode = e.target.value; save(); };
     $(".n", el).onchange = e => { d.n = Math.max(1, Math.min(30, +e.target.value || 1)); save(); };
     $("[data-mix]", el).onclick = () => {
@@ -800,13 +830,24 @@ W.noise = { title:"Lärmmesser", w:300, h:380, init:{ limit:60, sens:5 },
     const setLine = () => line.style.bottom = d.limit + "%"; setLine();
     $(".lim", el).oninput = e => { d.limit = +e.target.value; setLine(); save(); };
     $(".sen", el).oninput = e => { d.sens = +e.target.value; save(); };
+    const meter = $(".meter", el);
+    const msg = t => { face.classList.add("msg"); face.textContent = t; };
+    msg("Mikrofon aus");
     function stop(){ cancelAnimationFrame(raf); stream?.getTracks().forEach(t => t.stop()); ac?.close?.(); stream = ac = null;
-      go.textContent = "Mikrofon starten"; face.textContent = "Mikrofon aus"; fill.style.height = 0; }
+      meter.classList.remove("on"); go.textContent = "Mikrofon starten"; msg("Mikrofon aus"); fill.style.height = 0; }
     go.onclick = async () => {
       if (stream){ stop(); return; }
+      if (!navigator.mediaDevices?.getUserMedia){ msg("Dieser Browser kann das Mikrofon nicht verwenden."); return; }
+      msg("Bitte den Zugriff aufs Mikrofon erlauben …");
+      try{ stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } }); }
+      catch(err){ stream = null;
+        msg(err.name === "NotFoundError" ? "Kein Mikrofon gefunden. Bitte eines anschliessen."
+          : err.name === "NotReadableError" ? "Das Mikrofon wird gerade von einem anderen Programm verwendet."
+          : "Das Mikrofon ist blockiert. Erlaube es im Browser über das Schloss neben der Adresse und lade die Seite neu. Am Mac zusätzlich: Systemeinstellungen › Datenschutz › Mikrofon.");
+        return; }
       try{
-        stream = await navigator.mediaDevices.getUserMedia({ audio:true });
-        ac = new (window.AudioContext || window.webkitAudioContext)();
+        ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") await ac.resume();
+        meter.classList.add("on"); face.classList.remove("msg");
         const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
         const buf = new Float32Array(an.fftSize); go.textContent = "Mikrofon stoppen";
         const loop = () => {
@@ -820,7 +861,7 @@ W.noise = { title:"Lärmmesser", w:300, h:380, init:{ limit:60, sens:5 },
           
           raf = requestAnimationFrame(loop);
         }; loop();
-      }catch(err){ face.textContent = "Kein Zugriff aufs Mikrofon"; stream = null; }
+      }catch(err){ stop(); msg("Das Mikrofon konnte nicht gestartet werden."); }
     };
     return stop;
   }};
