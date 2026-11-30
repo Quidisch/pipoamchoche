@@ -68,6 +68,17 @@ nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--apple)}
 .block{margin-bottom:clamp(40px,6vw,64px)}
 .block-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px;scroll-margin-top:90px}
 .block-head h2{font-size:clamp(1.5rem,3vw,1.9rem);letter-spacing:-.01em}
+.fridge{display:grid;gap:14px;padding:22px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.fridge-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.fridge-in:focus-within{border-color:var(--basil);box-shadow:0 0 0 4px var(--basil-soft)}
+.fridge-in input{flex:1 1 180px;min-width:0;border:0;background:none;outline:none;padding:6px 4px}
+.fchip{display:inline-flex;align-items:center;gap:4px;padding:5px 6px 5px 12px;border-radius:999px;background:var(--basil);color:#fff;font-size:.9rem;font-weight:500}
+.fchip button{width:22px;height:22px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:inherit;display:grid;place-items:center}
+.fchip button .ic{width:13px;height:13px}
+.fridge-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.fridge-res:empty{display:none}
+.mini .have{color:var(--basil);font-weight:600}
+.fridge .none{margin:0;color:var(--muted)}
 .recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .mini{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;transition:border-color .2s}
 .mini:hover{border-color:var(--muted)}
@@ -333,6 +344,14 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
     <div class="tiles" id="tiles"></div>
   </section>
 
+  <section class="block" aria-labelledby="h-fridge">
+    <div class="block-head"><h2 id="h-fridge">Was ist im Kühlschrank?</h2></div>
+    <div class="fridge">
+      <label class="fridge-in" id="fridge-in"><span id="fchips" style="display:contents"></span><input id="fridge-q" type="text" placeholder="Zutat eingeben, z. B. Mehl" aria-label="Vorhandene Zutat hinzufügen" enterkeyhint="done" autocomplete="off"></label>
+      <div class="fridge-res" id="fridge-res"></div>
+    </div>
+  </section>
+
   <div class="block-head" id="alle"><h2>Alle Rezepte</h2></div>
   <div class="tools">
     <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -375,6 +394,7 @@ const ICON = {
   heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
   cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
   x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
   timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
   chef:'<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>',
   leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
@@ -511,6 +531,7 @@ function renderRecipe(r){
         <span class="actions">
           <button class="btn on" type="button" data-cook>${ic("chef")}Kochmodus</button>${heart(r)}
           <button class="btn${inShop ? " on" : ""}" type="button" data-shop aria-pressed="${!!inShop}">${ic(inShop ? "check" : "cart")}${inShop ? "Auf der Einkaufsliste" : "Auf die Einkaufsliste"}</button>
+          <button class="btn" type="button" data-share>${ic("share")}Teilen</button>
           <button class="btn print" type="button" data-print>${ic("printer")}Drucken</button></span>
       </div>
     </div>
@@ -594,6 +615,44 @@ $("#timers").addEventListener("click", e => {
 });
 document.addEventListener("click", e => { const b = e.target.closest("[data-timer]"); if (!b) return;
   e.stopPropagation(); startTimer(b.dataset.timer, +b.dataset.sec, b.dataset.label); refreshChips(); }, true);
+
+/* ---------- Teilen ---------- */
+async function shareRecipe(r, btn){
+  const url = location.origin + location.pathname + "#rezept/" + r.id;
+  if (navigator.share){ try { await navigator.share({ title: r.name, text: r.name + " · Pipo am Choche", url }); return; } catch(e){ if (e.name === "AbortError") return; } }
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch(e) {
+    const ta = document.createElement("textarea"); ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.append(ta); ta.select(); try { ok = document.execCommand("copy"); } catch(_) {} ta.remove(); }
+  btn.innerHTML = ic(ok ? "check" : "share") + (ok ? "Link kopiert" : url);
+  setTimeout(() => { if (btn.isConnected) btn.innerHTML = ic("share") + "Teilen"; }, 2500);
+}
+
+/* ---------- Kühlschrank-Suche ---------- */
+/* Vorhandene Zutaten eingeben; Rezepte werden nach Anzahl passender Zutaten sortiert. */
+const fridge = [];
+const norm = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s*·\s*teil\s*\d+/g, "").trim();
+const stem = w => w.replace(/(en|er|e|n|s)$/, "");
+function ingMatches(ingName, want){ const a = norm(ingName), w = norm(want); return w.length > 1 && (a.includes(w) || a.split(/[^a-z0-9]+/).some(t => t && stem(t) === stem(w))); }
+function renderFridge(){
+  $("#fchips").innerHTML = fridge.map((f, i) => `<span class="fchip">${esc(f)}<button type="button" data-fdel="${i}" aria-label="${esc(f)} entfernen">${ic("x")}</button></span>`).join("");
+  const res = $("#fridge-res");
+  if (!fridge.length){ res.innerHTML = ""; return; }
+  const hits = RECIPES.map(r => { const names = r.ing.map(i => i[2]);
+      const have = names.filter(n => fridge.some(f => ingMatches(n, f))).length; return { r, have, total: names.length }; })
+    .filter(x => x.have).sort((a, b) => b.have / b.total - a.have / a.total || b.have - a.have);
+  res.innerHTML = hits.length ? hits.map(({ r, have, total }) => { const c = cat(r.tags[0]);
+    return `<a class="mini" href="#rezept/${r.id}"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small><span class="have">${have} von ${total}</span> Zutaten vorhanden</small></span></a>`; }).join("")
+    : `<p class="none">Kein Rezept mit diesen Zutaten.</p>`;
+}
+function addFridge(v){ v = v.trim().replace(/,$/, ""); if (v && !fridge.some(f => norm(f) === norm(v))) fridge.push(v); renderFridge(); }
+$("#fridge-q").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === ","){ e.preventDefault(); e.target.value.split(",").forEach(addFridge); e.target.value = ""; }
+  else if (e.key === "Backspace" && !e.target.value && fridge.length){ fridge.pop(); renderFridge(); }
+});
+$("#fridge-q").addEventListener("blur", e => { if (e.target.value.trim()){ e.target.value.split(",").forEach(addFridge); e.target.value = ""; } });
+$("#fridge-in").addEventListener("click", e => { const b = e.target.closest("[data-fdel]"); if (!b) return; e.preventDefault();
+  fridge.splice(+b.dataset.fdel, 1); renderFridge(); $("#fridge-q").focus(); });
 
 /* ---------- Kochmodus ---------- */
 const cook = { r:null, i:0, lock:null };
@@ -729,7 +788,8 @@ $("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid();
 $("#view-recipe").addEventListener("click", e => {
   const m = location.hash.match(/^#rezept\/(.+)$/); if (!m) return;
   const r = RECIPES.find(x => x.id === decodeURIComponent(m[1])); if (!r) return;
-  const t = e.target.closest("[data-s],[data-i],[data-st],[data-print],[data-fav],[data-shop],[data-cook]"); if (!t) return;
+  const t = e.target.closest("[data-s],[data-i],[data-st],[data-print],[data-fav],[data-shop],[data-cook],[data-share]"); if (!t) return;
+  if (t.dataset.share !== undefined){ shareRecipe(r, t); return; }
   if (t.dataset.print !== undefined){ print(); return; }
   if (t.dataset.cook !== undefined){ openCook(r); return; }
   if (t.dataset.fav){ toggleFav(r.id); }
