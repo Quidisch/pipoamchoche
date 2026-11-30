@@ -601,6 +601,8 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .pcnt{text-align:right;font-size:.8rem;color:var(--muted);margin-top:3px}.pqta{width:100%;resize:vertical}
 .tgl{display:flex;justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer}
 .pdanger{background:#e5484d!important;color:#fff!important;border-color:#e5484d!important;width:100%}
+.sym .symimg{display:block;margin:0 auto;width:auto;height:min(52cqh,62cqw);object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.12))}
+.symgrid button img{width:20px;height:20px;object-fit:contain;vertical-align:-5px;margin-right:5px}
 </style>
 </head>
 <body class="locked">
@@ -1125,8 +1127,9 @@ W.symbol = { title:"Arbeitsform", w:360, h:340, init:{ k:"einzel" },
   render(el, d, save, api){
     const s = SYMBOLS[d.k] || SYMBOLS.einzel, SC = { einzel:"#2f74d0", partner:"#0d9488", gruppe:"#ea6a2a", plenum:"#4f46e5", still:"#475569", fluestern:"#c026d3", melden:"#d4a106", aufraeumen:"#16a34a", pause:"#e11d48", kreis:"#9333ea" };
     el.style.setProperty("--sc", SC[d.k] || "var(--basil)");
-    el.innerHTML = `<div class="fill sym"><div><svg viewBox="0 0 56 40">${s.s}</svg><div class="huge" style="font-size:clamp(1rem,13cqmin,6rem)">${s.l}</div></div></div>
-      <div class="symgrid opt bar">${Object.entries(SYMBOLS).map(([k,v]) => `<button data-k="${k}" class="${k === d.k ? "on" : ""}">${v.l}</button>`).join("")}</div>`;
+    const k0 = SYMBOLS[d.k] ? d.k : "einzel";
+    el.innerHTML = `<div class="fill sym"><div><img class="symimg" src="arbeitsform/${k0}.png" alt="" draggable="false"><div class="huge" style="font-size:clamp(1rem,13cqmin,6rem)">${s.l}</div></div></div>
+      <div class="symgrid opt bar">${Object.entries(SYMBOLS).map(([k,v]) => `<button data-k="${k}" class="${k === d.k ? "on" : ""}"><img src="arbeitsform/${k}.png" alt="" draggable="false">${v.l}</button>`).join("")}</div>`;
     el.onclick = e => { const b = e.target.closest("[data-k]"); if (b){ d.k = b.dataset.k; save(); api.rerender(); } };
   }};
 
