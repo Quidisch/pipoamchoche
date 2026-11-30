@@ -476,21 +476,31 @@ W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, 
         <label class="mini nli">Schritt <input class="inp" data-k="step" type="number" min="0" value="${d.step}"></label>
         <button class="b ${d.jumps ? "on" : ""}" data-j>Sprünge</button><button class="b" data-clr>Markierungen löschen</button></div>`;
     const wrap = $(".nlw", el), sv = $(".nls", el);
-    let X, ok, tk = 1;
-    const NICE = []; for (let e = 1; e <= 1e9; e *= 10) NICE.push(e, 2 * e, 5 * e);
+    let X, ok, pad = 40;
+    /* Einteilung wie im Schulbuch: Haupt-, Mittel- und kleine Striche auf runden Zahlen, unabhängig vom Schritt */
+    const r6 = v => +v.toFixed(6);
     function draw(){
-      const W = wrap.clientWidth, H = wrap.clientHeight, steps = Math.round((d.to - d.from) / d.step);
+      const W = wrap.clientWidth, H = wrap.clientHeight, span = d.to - d.from;
       sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.setAttribute("width", W); sv.setAttribute("height", H);
-      ok = d.step > 0 && d.to > d.from && steps <= 1e7 && W > 80; if (!ok){ sv.innerHTML = ""; return; }
-      const pad = 34, y = Math.max(60, H * .62), fs = Math.max(12, Math.min(22, H * .07));
-      X = v => pad + (v - d.from) / (d.to - d.from) * (W - 2 * pad);
-      const gap0 = (W - 2 * pad) / steps; tk = NICE.find(k => gap0 * k >= 7) || 1;
-      const n = Math.floor(steps / tk), gap = gap0 * tk, lw = fs * .62 * Math.max(String(num(d.from)).length, String(num(d.to)).length) + fs * 1.2,
-        every = [1, 2, 5, 10, 20, 50, 100].find(k => gap * k >= lw) || 100;
-      let s = `<line x1="${pad - 16}" y1="${y}" x2="${W - 8}" y2="${y}" class="nlx"/><path d="M${W - 18} ${y - 8}L${W - 6} ${y}L${W - 18} ${y + 8}" class="nlx" fill="none"/>`;
-      for (let j = 0; j <= n; j++){ const i = j * tk, v = +(d.from + i * d.step).toFixed(6), x = X(v), big = j % 10 === 0, mid = j % 5 === 0;
-        s += `<line x1="${x}" y1="${y - (big ? 14 : mid ? 10 : 6)}" x2="${x}" y2="${y + (big ? 14 : mid ? 10 : 6)}" class="nlt"/>`;
-        if (j % every === 0) s += `<text x="${x}" y="${y + 18 + fs}" font-size="${fs}" text-anchor="middle" class="nln">${num(v)}</text>`; }
+      ok = d.to > d.from && W > 120 && isFinite(span); if (!ok){ sv.innerHTML = ""; return; }
+      const fs = Math.max(12, Math.min(22, H * .07)), y = Math.max(60, H * .62);
+      const wOf = t => fs * .58 * String(t).length + fs * .8;
+      const lwK = k => Math.max(wOf(num(d.from)), wOf(num(d.to)), wOf(num(r6(Math.round(d.to / k) * k - k))));
+      pad = Math.max(30, wOf(num(d.from)) / 2 + 6, wOf(num(d.to)) / 2 - 8);
+      const L = W - 2 * pad - 14; X = v => pad + (v - d.from) / span * L;
+      const px = L / span;
+      let M = 10 ** Math.ceil(Math.log10(span / 12)); while (M * px < 30 && M < 1e12) M *= 10;
+      const half = M / 2, minor = [M / 10, M / 5, M / 2].find(k => k * px >= 6) || M;
+      const lstep = [minor, half, M, 2 * M, 5 * M, 10 * M].find(k => k * px >= lwK(k)) || 10 * M;
+      let s = `<line x1="${pad - 18}" y1="${y}" x2="${W - 8}" y2="${y}" class="nlx"/><path d="M${W - 20} ${y - 9}L${W - 6} ${y}L${W - 20} ${y + 9}" class="nlx" fill="none"/>`;
+      const lab = (v, x) => `<text x="${x}" y="${y + 20 + fs}" font-size="${fs}" text-anchor="middle" class="nln">${num(v)}</text>`;
+      const on = (v, k) => Math.abs(v / k - Math.round(v / k)) < 1e-6, isM = v => on(v, M), isH = v => on(v, half);
+      const k0 = Math.ceil(r6(d.from / minor)), k1 = Math.floor(r6(d.to / minor));
+      for (let k = k0; k <= k1; k++){ const v = r6(k * minor), x = X(v), big = isM(v), mid = !big && isH(v), t = big ? 15 : mid ? 10 : 6;
+        s += `<line x1="${x}" y1="${y - t}" x2="${x}" y2="${y + t}" class="nlt"/>`;
+        const lw = lwK(lstep);
+        if (on(v, lstep) && Math.abs(x - X(d.from)) >= lw * .9 && Math.abs(X(d.to) - x) >= lw * .9) s += lab(v, x); }
+      [d.from, d.to].forEach(v => { const x = X(v); s += `<line x1="${x}" y1="${y - 15}" x2="${x}" y2="${y + 15}" class="nlt"/>` + lab(v, x); });
       if (d.jumps) for (let i = 1; i < d.marks.length; i++){ const a = d.marks[i - 1], b = d.marks[i], xa = X(a), xb = X(b), h = Math.min(y - 30, 18 + Math.abs(xb - xa) * .35), mx = (xa + xb) / 2;
         s += `<path d="M${xa} ${y - 8}Q${mx} ${y - 8 - h * 2} ${xb} ${y - 8}" class="nlj"/><path d="M${xb} ${y - 8}l${xb > xa ? -9 : 9} -6m${xb > xa ? 9 : -9} 6l${xb > xa ? -3 : 3} -10" class="nlj"/>
           <text x="${mx}" y="${y - 14 - h}" font-size="${fs}" text-anchor="middle" class="nlk">${b > a ? "+" : "−"}${num(Math.abs(b - a))}</text>`; }
@@ -498,10 +508,12 @@ W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, 
       sv.innerHTML = s;
     }
     const ro = new ResizeObserver(draw); ro.observe(wrap);
+    /* Antippen setzt eine Marke; «Schritt» bestimmt das Raster der Marken und damit die Sprungbögen */
     sv.addEventListener("click", e => { if (!ok) return; const r = sv.getBoundingClientRect(), x = e.clientX - r.left;
-      const W = r.width, pad = 34, raw = d.from + (x - pad) / (W - 2 * pad) * (d.to - d.from), i = Math.round((raw - d.from) / (d.step * tk)) * tk;
-      if (i < 0 || i > Math.round((d.to - d.from) / d.step)) return;
-      const v = +(d.from + i * d.step).toFixed(6), k = d.marks.indexOf(v);
+      const L = r.width - 2 * pad - 14, raw = d.from + (x - pad) / L * (d.to - d.from);
+      if (raw < d.from - (d.to - d.from) * .02 || raw > d.to + (d.to - d.from) * .02) return;
+      const st = d.step > 0 ? d.step : 1, v = r6(Math.min(d.to, Math.max(d.from, d.from + Math.round((raw - d.from) / st) * st)));
+      const k = d.marks.indexOf(v);
       if (k >= 0) d.marks.splice(k, 1); else d.marks.push(v); save(); draw(); });
     el.querySelectorAll("[data-k]").forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if (isNaN(v)) return; d[inp.dataset.k] = v; d.marks = d.marks.filter(m => m >= d.from && m <= d.to); save(); draw(); });
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
