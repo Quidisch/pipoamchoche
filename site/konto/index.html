@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="de-CH" data-konto-seite="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Konto · Pipo am choche</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../rechtliches.css">
+<style>
+main.wrap{max-width:480px}
+.karte{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px 22px;margin-top:18px}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.tabs button{flex:1;border:0;border-radius:999px;padding:9px 12px;background:transparent;color:var(--muted);font:500 .95rem var(--body);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--basil);color:#fff}
+form{display:grid;gap:14px;margin-top:18px}
+form[hidden],[hidden]{display:none!important}
+h2{margin-top:0}
+label{display:grid;gap:6px;font-weight:500;font-size:.95rem}
+input[type=email],input[type=password],input[type=text]{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;outline:none}
+input:focus{border-color:var(--basil);box-shadow:0 0 0 4px color-mix(in srgb, var(--basil) 18%, transparent)}
+.check{display:flex;align-items:center;gap:8px;font-weight:400}
+.check input{width:18px;height:18px;accent-color:var(--basil);flex:none}
+.check.agb{align-items:flex-start;font-size:.92rem;line-height:1.45}
+.check.agb input{margin-top:2px}
+.klein{color:var(--muted);font-size:.88rem;margin:0}
+.knopf{border:0;border-radius:999px;padding:12px 20px;background:var(--basil);color:#fff;font:600 1rem var(--body);cursor:pointer}
+.knopf:disabled{opacity:.6;cursor:default}
+.knopf.leise{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.knopf.rot{background:var(--berry)}
+.link{border:0;background:none;padding:0;color:var(--basil);font:500 .92rem var(--body);cursor:pointer;justify-self:start;text-decoration:underline;text-underline-offset:3px}
+.regeln{list-style:none;padding:0;margin:-4px 0 0;display:grid;gap:3px;font-size:.88rem;color:var(--muted)}
+.regeln li::before{content:"○";display:inline-block;width:1.3em}
+.regeln li.ok{color:var(--basil)}
+.regeln li.ok::before{content:"✓"}
+.meldung{border-radius:12px;padding:10px 14px;font-size:.92rem;line-height:1.4;margin-top:16px}
+.meldung.err{background:color-mix(in srgb, var(--berry) 14%, var(--surface));color:var(--ink)}
+.meldung.ok{background:color-mix(in srgb, var(--basil) 14%, var(--surface));color:var(--ink)}
+.knoepfe{display:grid;gap:10px;margin-top:18px}
+.wohin{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.wohin a{flex:1;text-align:center;text-decoration:none;padding:11px 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:500;background:var(--bg)}
+.wohin a:hover{border-color:var(--basil)}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+summary{cursor:pointer;color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="../"><img src="../logo.svg" alt="">Pipo <span class="am">am</span> choche</a>
+  <a class="back" href="../">← Zur Startseite</a>
+</div></header>
+
+<main class="wrap">
+<span class="eyebrow">Konto</span>
+<h1 id="titel">Konto</h1>
+
+<div class="karte">
+  <div id="laden"><p class="klein">Einen Moment …</p></div>
+
+  <div id="aus" hidden>
+    <h2>Noch nicht verfügbar</h2>
+    <p>Das Konto ist noch nicht eingeschaltet. Rezepte und Schulzimmertafel funktionieren ohne Anmeldung, alles bleibt in deinem Browser gespeichert.</p>
+    <div class="wohin"><a href="../">Rezepte</a><a href="../schulzimmer/">Schulzimmer</a></div>
+  </div>
+
+  <div id="formulare" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabAn" aria-selected="true">Anmelden</button>
+      <button type="button" role="tab" id="tabReg" aria-selected="false">Registrieren</button>
+    </div>
+
+    <form id="fAn" novalidate>
+      <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
+      <label>Passwort<input type="password" name="pw" autocomplete="current-password" required></label>
+      <label class="check"><input type="checkbox" name="bleiben" checked> Angemeldet bleiben</label>
+      <p class="klein">Auf einem gemeinsamen Schulcomputer das Häkchen entfernen.</p>
+      <button class="knopf" type="submit">Anmelden</button>
+      <button class="link" type="button" id="zuReset">Passwort vergessen?</button>
+    </form>
+
+    <form id="fReg" novalidate hidden>
+      <label>Vorname<input type="text" name="name" autocomplete="given-name" maxlength="60" required></label>
+      <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
+      <label>Passwort<input type="password" name="pw" autocomplete="new-password" required></label>
+      <ul class="regeln" id="regeln">
+        <li data-r="len">Mindestens 12 Zeichen</li>
+        <li data-r="low">Ein Kleinbuchstabe</li>
+        <li data-r="up">Ein Grossbuchstabe</li>
+        <li data-r="num">Eine Zahl</li>
+        <li data-r="sym">Ein Sonderzeichen wie ! ? # % &amp; @ - _</li>
+      </ul>
+      <label>Passwort wiederholen<input type="password" name="pw2" autocomplete="new-password" required></label>
+      <label class="check agb"><input type="checkbox" name="agb" required> <span>Ich akzeptiere die <a href="../nutzungsbedingungen/" target="_blank">Nutzungsbedingungen</a> und die <a href="../datenschutz/" target="_blank">Datenschutzerklärung</a>.</span></label>
+      <button class="knopf" type="submit">Konto erstellen</button>
+      <p class="klein">Du bekommst danach eine E-Mail mit einem Bestätigungslink. Was du bisher in diesem Browser gespeichert hast, wird ins Konto übernommen.</p>
+    </form>
+
+    <form id="fReset" novalidate hidden>
+      <p style="margin:0">Gib deine E-Mail-Adresse ein. Du bekommst einen Link, mit dem du ein neues Passwort wählen kannst.</p>
+      <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
+      <button class="knopf" type="submit">Link senden</button>
+      <button class="link" type="button" id="zuAn">Zurück zur Anmeldung</button>
+    </form>
+  </div>
+
+  <div id="bestaetigen" hidden>
+    <h2>Bitte E-Mail bestätigen</h2>
+    <p>Ich habe dir eine E-Mail an <b id="bMail"></b> geschickt. Klicke auf den Link darin. Danach kannst du hier weitermachen. Schau auch im Spam-Ordner nach.</p>
+    <div class="knoepfe">
+      <button class="knopf" type="button" id="bFertig">Ich habe bestätigt</button>
+      <button class="link" type="button" id="bNochmals">E-Mail nochmals senden</button>
+      <button class="link" type="button" id="bAnders">Mit anderer Adresse anmelden</button>
+    </div>
+  </div>
+
+  <div id="drin" hidden>
+    <p style="margin:0">Angemeldet als <b id="dMail"></b></p>
+    <form id="fName" novalidate style="grid-template-columns:1fr auto;align-items:end">
+      <label>Vorname<input type="text" name="name" autocomplete="given-name" maxlength="60" required></label>
+      <button class="knopf leise" type="submit">Speichern</button>
+    </form>
+    <p class="klein" id="dStand" style="margin-top:6px"></p>
+    <div class="wohin" style="margin-top:16px"><a href="../">Rezepte</a><a href="../schulzimmer/">Schulzimmer</a></div>
+    <div class="knoepfe">
+      <button class="knopf leise" type="button" id="dAb">Abmelden</button>
+      <p class="klein">Beim Abmelden werden deine Daten von diesem Gerät entfernt. Im Konto bleiben sie erhalten.</p>
+    </div>
+    <details>
+      <summary>Konto löschen</summary>
+      <form id="fLoeschen" novalidate>
+        <p style="margin:0">Dein Konto und alle Daten darin werden endgültig gelöscht. Was auf diesem Gerät gespeichert ist, bleibt hier.</p>
+        <label>Passwort zur Bestätigung<input type="password" name="pw" autocomplete="current-password" required></label>
+        <button class="knopf rot" type="submit">Konto endgültig löschen</button>
+      </form>
+    </details>
+  </div>
+
+  <div id="meldung" class="meldung" role="status" hidden></div>
+</div>
+</main>
+
+<footer><div class="wrap legal"><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="../nutzungsbedingungen/">Nutzungsbedingungen</a></div></footer>
+
+<script type="module">
+import { einstellungen, firebase, angemeldet, abgleichen, abmelden, kontoDatenLoeschen } from "./konto.js";
+
+const $ = s => document.querySelector(s);
+const zeigen = (el, an) => { el.hidden = !an; };
+const ZURUECK = location.origin + location.pathname;
+
+function meldung(text, art = "err"){ const m = $("#meldung"); m.textContent = text || ""; m.className = "meldung " + art; zeigen(m, !!text); }
+
+const FEHLER = {
+  "auth/invalid-email": "Diese E-Mail-Adresse ist ungültig.",
+  "auth/missing-email": "Bitte gib deine E-Mail-Adresse ein.",
+  "auth/missing-password": "Bitte gib dein Passwort ein.",
+  "auth/invalid-credential": "E-Mail-Adresse oder Passwort stimmt nicht.",
+  "auth/wrong-password": "Das Passwort stimmt nicht.",
+  "auth/user-not-found": "E-Mail-Adresse oder Passwort stimmt nicht.",
+  "auth/user-disabled": "Dieses Konto ist gesperrt.",
+  "auth/email-already-in-use": "Mit dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich an oder setze das Passwort zurück.",
+  "auth/weak-password": "Das Passwort ist zu schwach.",
+  "auth/password-does-not-meet-requirements": "Das Passwort erfüllt die Regeln nicht.",
+  "auth/too-many-requests": "Zu viele Versuche. Bitte warte ein paar Minuten.",
+  "auth/network-request-failed": "Keine Verbindung. Prüfe das Internet und versuche es nochmals.",
+  "auth/operation-not-allowed": "Die Anmeldung mit E-Mail ist noch nicht eingeschaltet.",
+  "auth/unauthorized-continue-uri": "Diese Adresse ist in Firebase noch nicht freigegeben.",
+  "auth/unauthorized-domain": "Diese Adresse ist in Firebase noch nicht freigegeben.",
+  "auth/requires-recent-login": "Bitte melde dich nochmals an und versuche es dann erneut.",
+  "permission-denied": "Das Konto hat keinen Zugriff auf die Daten. Bitte versuche es später nochmals.",
+  "unavailable": "Keine Verbindung. Prüfe das Internet und versuche es nochmals.",
+  "konto/offen": "Noch nicht alles ist im Konto gespeichert. Prüfe die Verbindung und versuche es nochmals."
+};
+const fehler = e => FEHLER[e?.code] || "Das hat nicht geklappt. Bitte versuche es nochmals.";
+
+const REGELN = {
+  len: p => p.length >= 12, low: p => /\p{Ll}/u.test(p), up: p => /\p{Lu}/u.test(p),
+  num: p => /\d/.test(p), sym: p => /[\^$*.[\]{}()?"!@#%&/\\,><':;|_~`-]/.test(p)
+};
+const pwOk = p => Object.values(REGELN).every(r => r(p));
+
+function ansicht(name){
+  zeigen($("#laden"), false);
+  for (const id of ["aus", "formulare", "bestaetigen", "drin"]) zeigen($("#" + id), false);
+  const formular = ["an", "reg", "reset"].includes(name);
+  zeigen($("#formulare"), formular);
+  zeigen($("#fAn"), name === "an"); zeigen($("#fReg"), name === "reg"); zeigen($("#fReset"), name === "reset");
+  $("#tabAn").setAttribute("aria-selected", name === "an" || name === "reset");
+  $("#tabReg").setAttribute("aria-selected", name === "reg");
+  if (name === "aus") zeigen($("#aus"), true);
+  if (name === "bestaetigen") zeigen($("#bestaetigen"), true);
+  if (name === "drin") zeigen($("#drin"), true);
+  $("#titel").textContent = { an:"Anmelden", reg:"Registrieren", reset:"Passwort zurücksetzen", bestaetigen:"Konto", drin:"Dein Konto", aus:"Konto" }[name];
+}
+
+const beschaeftigt = async (form, fn) => {
+  const b = form.querySelector("[type=submit]"); b.disabled = true;
+  try{ await fn(); }catch(e){ meldung(fehler(e)); }finally{ b.disabled = false; }
+};
+
+async function main(){
+  const c = await einstellungen();
+  if (!c.kontoAktiv || !c.firebaseConfig){ ansicht("aus"); return; }
+  let fb;
+  try{ fb = await firebase(); }catch(e){ zeigen($("#laden"), false); meldung("Die Anmeldung kann gerade nicht geladen werden. Bitte lade die Seite später neu."); return; }
+  const { A, auth } = fb;
+
+  const start = () => ansicht(location.hash === "#registrieren" ? "reg" : "an");
+  $("#tabAn").onclick = () => { meldung(); history.replaceState(null, "", "#anmelden"); ansicht("an"); };
+  $("#tabReg").onclick = () => { meldung(); history.replaceState(null, "", "#registrieren"); ansicht("reg"); };
+  $("#zuReset").onclick = () => { meldung(); $("#fReset").email.value = $("#fAn").email.value; ansicht("reset"); };
+  $("#zuAn").onclick = () => { meldung(); ansicht("an"); };
+
+  $("#fAn").onsubmit = e => { e.preventDefault(); const f = e.target; meldung();
+    beschaeftigt(f, async () => {
+      await A.setPersistence(auth, f.bleiben.checked ? A.browserLocalPersistence : A.browserSessionPersistence);
+      await A.signInWithEmailAndPassword(auth, f.email.value.trim(), f.pw.value);
+      f.pw.value = "";
+    }); };
+
+  const reg = $("#fReg");
+  reg.pw.addEventListener("input", () => { for (const li of $("#regeln").children) li.classList.toggle("ok", REGELN[li.dataset.r](reg.pw.value)); });
+  reg.onsubmit = e => { e.preventDefault(); meldung();
+    const email = reg.email.value.trim(), pw = reg.pw.value, name = reg.name.value.trim();
+    if (!name) return meldung("Bitte gib deinen Vornamen ein.");
+    if (!pwOk(pw)) return meldung("Das Passwort erfüllt noch nicht alle Regeln.");
+    if (pw !== reg.pw2.value) return meldung("Die beiden Passwörter sind nicht gleich.");
+    if (!reg.agb.checked) return meldung("Bitte akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.");
+    beschaeftigt(reg, async () => {
+      const cred = await A.createUserWithEmailAndPassword(auth, email, pw);
+      await A.updateProfile(cred.user, { displayName: name }).catch(() => {});
+      await A.sendEmailVerification(cred.user, { url: ZURUECK });
+      reg.reset(); for (const li of $("#regeln").children) li.classList.remove("ok");
+    }); };
+
+  $("#fReset").onsubmit = e => { e.preventDefault(); const f = e.target; meldung();
+    beschaeftigt(f, async () => {
+      await A.sendPasswordResetEmail(auth, f.email.value.trim(), { url: ZURUECK });
+      meldung("Falls es ein Konto mit dieser Adresse gibt, ist jetzt eine E-Mail unterwegs.", "ok");
+    }); };
+
+  $("#bFertig").onclick = async () => { meldung();
+    try{ await auth.currentUser?.reload(); }catch(e){ return meldung(fehler(e)); }
+    if (auth.currentUser?.emailVerified){ await auth.currentUser.getIdToken(true).catch(() => {}); drin(auth.currentUser); }
+    else meldung("Die Adresse ist noch nicht bestätigt. Klicke zuerst auf den Link in der E-Mail.");
+  };
+  $("#bNochmals").onclick = async () => { meldung();
+    try{ await A.sendEmailVerification(auth.currentUser, { url: ZURUECK }); meldung("Die E-Mail ist nochmals unterwegs.", "ok"); }
+    catch(e){ meldung(fehler(e)); } };
+  $("#bAnders").onclick = () => A.signOut(auth);
+
+  $("#fName").onsubmit = e => { e.preventDefault(); const f = e.target; meldung();
+    const name = f.name.value.trim(); if (!name) return meldung("Bitte gib deinen Vornamen ein.");
+    beschaeftigt(f, async () => {
+      await A.updateProfile(auth.currentUser, { displayName: name });
+      try{ localStorage.setItem("tafel.name", JSON.stringify(name)); }catch(e){}
+      meldung("Gespeichert.", "ok");
+    }); };
+
+  $("#dAb").onclick = async () => { meldung(); const b = $("#dAb"); b.disabled = true;
+    try{ await abmelden(fb); abgeglichen = ""; ansicht("an"); meldung("Du bist abgemeldet.", "ok"); }catch(e){ meldung(fehler(e)); }finally{ b.disabled = false; } };
+
+  $("#fLoeschen").onsubmit = e => { e.preventDefault(); const f = e.target; meldung();
+    beschaeftigt(f, async () => {
+      const u = auth.currentUser;
+      await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, f.pw.value));
+      await kontoDatenLoeschen(fb, u.uid);
+      await A.deleteUser(u);
+      f.reset(); abgeglichen = ""; ansicht("an"); meldung("Dein Konto ist gelöscht.", "ok");
+    }); };
+
+  let abgeglichen = "";
+  async function drin(user){
+    ansicht("drin");
+    $("#dMail").textContent = user.email;
+    $("#fName").name.value = user.displayName || "";
+    if (abgeglichen === user.uid) return;
+    $("#dStand").textContent = "Deine Daten werden abgeglichen …";
+    try{
+      await abgleichen(fb, user); abgeglichen = user.uid;
+      $("#dStand").textContent = "Tafeln, Klassenlisten, Favoriten und Einkaufsliste sind im Konto gespeichert.";
+    }catch(e){ $("#dStand").textContent = ""; meldung(fehler(e)); }
+  }
+
+  A.onAuthStateChanged(auth, user => {
+    if (!user){ abgeglichen = ""; start(); return; }
+    if (!user.emailVerified){ $("#bMail").textContent = user.email; ansicht("bestaetigen"); return; }
+    meldung(); drin(user);
+  });
+}
+main();
+</script>
+</body>
+</html>
