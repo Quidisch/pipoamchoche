@@ -236,9 +236,8 @@ body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock,
 <button id="showDock" hidden>Werkzeuge zeigen</button>
 
 <div class="pop" id="keysPop" hidden style="width:min(680px,calc(100vw - 24px))">
-  <h3>Tastenkürzel</h3>
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3>Tastenkürzel</h3><button class="hb" id="keysClose" aria-label="Schliessen" title="Schliessen">✕</button></div>
   <div class="keys" id="keysList"></div>
-  <div><button class="b" id="keysClose">Fertig</button></div>
 </div>
 <div class="pop" id="bgPop" hidden>
   <p class="mini" style="margin:0">Fotos von <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>, frei nutzbar unter der Unsplash-Lizenz.</p>
@@ -868,7 +867,7 @@ $("#dock").onclick = e => {
   }
 };
 $("#showDock").onclick = () => setBars(true);
-board.addEventListener("pointerdown", e => { if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); $("#bgPop").hidden = true; } });
+board.addEventListener("pointerdown", e => { $("#keysPop").hidden = true; if (e.target === board){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); $("#bgPop").hidden = true; } });
 /* ---------- Tastenkürzel ---------- */
 const KEYS_TOOLS = { t:"timer", u:"clock", s:"stopwatch", n:"names", g:"groups", m:"noise", a:"light", r:"symbol", o:"text", z:"draw", q:"qr", w:"dice", k:"calendar", p:"poll", c:"cam", b:"image" };
 const KEY_HELP = [
@@ -896,6 +895,7 @@ addEventListener("keydown", e => {
   const t = e.target;
   if (t.closest && (t.closest("input, textarea, select, [contenteditable='true']"))){ if (e.key === "Escape") t.blur(); return; }
   if (document.body.classList.contains("locked")) return;
+  if (!$("#keysPop").hidden && !["Shift","Control","Alt","Meta","CapsLock"].includes(e.key)){ $("#keysPop").hidden = true; e.preventDefault(); return; }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const active = document.querySelector(".w.active");
   if (k === "Escape"){ if (!$("#keysPop").hidden || !$("#bgPop").hidden){ $("#keysPop").hidden = true; $("#bgPop").hidden = true; } else unfocus(); return; }
