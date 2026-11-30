@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="hintergruende.css?v=2">
+<link rel="stylesheet" href="klassenwerkzeuge.css?v=1">
 <style>
 /* Layout: one full-screen board; widgets float on it; a dock at the bottom adds tools. */
 :root{
@@ -501,6 +502,7 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
   <div class="tmenu" id="tmenu" hidden>
     <div class="tmh"><b id="tmName"></b><span id="tmPages"></span></div>
     <button type="button" data-m="rename"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></svg><span>Tafel umbenennen</span></button>
+    <button type="button" data-m="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" /></svg><span>Lesezeichen setzen</span></button>
     <button type="button" data-m="png"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" /> <path d="m14 19 3 3v-5.5" /> <path d="m17 22 3-3" /> <circle cx="9" cy="9" r="2" /></svg><span>Als Bild speichern</span></button>
     <button type="button" data-m="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /> <rect x="6" y="14" width="12" height="8" rx="1" /></svg><span>Als PDF drucken</span></button>
     <button type="button" data-m="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></svg><span>Tastenkürzel</span></button>
@@ -746,6 +748,7 @@ const mmss = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s/3600),
    render returns an optional cleanup function.
    ===================================================================== */
 const W = {};
+const CLASS_TOOLS = ["names","groups","order"]; // Fenster, die Klassenlisten brauchen
 
 W.timer = { title:"Timer", w:340, h:360, init:{ total:300, remain:300, endAt:0, running:false, sound:true },
   render(el, d, save){
@@ -1267,7 +1270,7 @@ function mount(w){
   const body = $(".wb", el);
   const api = {
     rerender(){ const L = live.get(w.id); L.cleanup?.(); L.cleanup = def.render(body, w.d, save, api); },
-    refreshAll(){ live.forEach((L, id) => { const ww = findW(id); if (ww && (ww.type === "names" || ww.type === "groups" || ww.type === "order")) L.api.rerender(); }); }
+    refreshAll(){ live.forEach((L, id) => { const ww = findW(id); if (ww && CLASS_TOOLS.includes(ww.type)) L.api.rerender(); }); }
   };
   const save = () => persist() !== false;
   live.set(w.id, { el, api, cleanup: null, w });
@@ -1460,10 +1463,12 @@ renderDock();
 $("#fullBtn").onclick = toggleFull;
 $("#moreBtn").onclick = () => { const o = $("#tmenu").hidden; closePops(); $("#tmenu").hidden = !o;
   if (cur){ $("#tmName").textContent = cur.name; $("#tmPages").textContent = cur.pages.length === 1 ? "1 Seite" : `${cur.pages.length} Seiten`; }
-  $('[data-m="delpage"]').hidden = !cur || cur.pages.length < 2; };
+  $('[data-m="delpage"]').hidden = !cur || cur.pages.length < 2;
+  $('[data-m="fav"]').lastChild.textContent = cur?.fav ? "Lesezeichen entfernen" : "Lesezeichen setzen"; };
 let clearArmed = 0;
 $("#tmenu").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return;
   if (b.dataset.m === "keys"){ closePops(); $("#keysPop").hidden = false; }
+  else if (b.dataset.m === "fav" && cur){ cur.fav = !cur.fav; saveBoards(); closePops(); }
   else if (b.dataset.m === "clear"){
     if (Date.now() - clearArmed < 3000){ [...live.keys()].forEach(remove); state.ink = ""; drawInk(); persist(); clearArmed = 0; b.lastChild.textContent = "Seite leeren"; closePops(); }
     else { clearArmed = Date.now(); b.lastChild.textContent = "Wirklich leeren?"; setTimeout(() => b.lastChild.textContent = "Seite leeren", 3000); } }
@@ -1680,6 +1685,8 @@ function renderHome(){
     m.innerHTML = `<section>
       <div class="hello"><span class="hi">${svg(ic)}</span><div style="position:relative;z-index:1"><h1>${g}${who ? `, <button class="who" id="who" title="Namen ändern">${esc(who)}</button>` : ""}</h1>
         <div class="date">${new Date().toLocaleDateString("de-CH",{weekday:"long", day:"numeric", month:"long", year:"numeric"})}</div></div></div>
+      ${boards.some(b => b.fav) ? `<div class="hh"><h2>Lesezeichen</h2></div>
+      <div class="favs">${boards.filter(b => b.fav).sort((a,b) => a.name.localeCompare(b.name, "de")).map(b => `<button class="fav" data-open="${b.id}" aria-label="${esc(b.name)} öffnen">${thumb(pagesOf(b)[0])}<span>${esc(b.name)}</span></button>`).join("")}</div>` : ""}
       <div class="hh"><h2>Neu erstellen</h2></div>
       <div class="tpls"><button class="tpl new" data-new="">${svg("plus")}<b>Neue Tafel</b></button>
 </div>
@@ -1690,6 +1697,7 @@ function renderHome(){
       ${list.length ? `<div class="boards">${list.map(b => `<div class="bcard">
           <button class="open" data-open="${b.id}" aria-label="${esc(b.name)} öffnen">${thumb(pagesOf(b)[0])}</button>
           <div class="row">${renameId === b.id ? `<input class="nm" id="rn" value="${esc(b.name)}" aria-label="Name der Tafel">` : `<span class="nm">${esc(b.name)}</span>`}
+            <button class="hb bm" data-fav="${b.id}" aria-pressed="${!!b.fav}" title="${b.fav ? "Lesezeichen entfernen" : "Lesezeichen setzen"}" aria-label="Lesezeichen">${svg("bookmark")}</button>
             <button class="hb" data-more="${b.id}" aria-label="Weitere Aktionen">${svg("more")}</button></div>
           <div class="meta">${b.pages.length > 1 ? b.pages.length + " Seiten" : b.pages[0].widgets.length + " Fenster"} · benutzt ${ago(b.used)}</div>
           ${menuFor === b.id ? `<div class="bmenu"><button data-ren="${b.id}">${svg("pencil")}Umbenennen</button>
@@ -1738,6 +1746,7 @@ $("#home").addEventListener("click", e => {
   if (t.closest("#who")){ const b = t.closest("#who"); const i = document.createElement("input"); i.className = "who"; i.value = b.textContent; b.replaceWith(i); i.focus(); i.select();
     const done = () => { store.set("tafel.name", i.value.trim()); renderHome(); }; i.onblur = done; i.onkeydown = e => { if (e.key === "Enter") i.blur(); }; return; }
   const n = t.closest("[data-new]"); if (n){ newBoard(n.dataset.new); return; }
+  const fv = t.closest("#hmain [data-fav]"); if (fv){ const b = boards.find(x => x.id === fv.dataset.fav); if (b){ b.fav = !b.fav; saveBoards(); } renderHome(); return; }
   const o = t.closest("[data-open]"); if (o){ location.hash = "tafel-" + o.dataset.open; return; }
   const mo = t.closest("[data-more]"); if (mo){ menuFor = menuFor === mo.dataset.more ? null : mo.dataset.more; delArmed = null; renderHome(); return; }
   const r = t.closest("[data-ren]"); if (r){ renameId = r.dataset.ren; menuFor = null; renderHome(); return; }
@@ -1750,6 +1759,7 @@ $("#home").addEventListener("click", e => {
   if (menuFor && !t.closest(".bmenu")){ menuFor = null; renderHome(); }
 });
 </script>
+<script src="klassenwerkzeuge.js?v=1"></script>
 <script type="module" src="anmeldung.js?v=3"></script>
 </body>
 </html>
