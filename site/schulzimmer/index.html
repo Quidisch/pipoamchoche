@@ -257,7 +257,6 @@ body.focus #menu:hover, body.focus #menu:focus-within{opacity:1}
 .keys kbd{justify-self:start;min-width:28px;text-align:center;padding:3px 8px;border-radius:7px;border:1px solid var(--line);border-bottom-width:3px;background:var(--soft);font-family:var(--mono);font-size:.8rem;font-weight:700}
 .keys .kh{grid-column:1/-1;margin-top:8px;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 #menu.hide{opacity:0;pointer-events:none}
-.w.picked .bar.opt, .w.picked .symgrid{display:none}
 /* ---------- Fokus-Modus: ein Fenster ist gewählt, alles andere tritt zurück ---------- */
 body.focus .w:not(.active), body.focus #dock, body.focus #credit{opacity:0;transition:opacity .35s ease}
 body.focus .w:not(.active):hover, body.focus #dock:hover, body.focus #dock:focus-within{opacity:1}
@@ -1721,12 +1720,7 @@ function mount(w){
   api.rerender();
 
   el.addEventListener("pointerdown", () => { el.style.zIndex = Math.max(+el.style.zIndex, ++z); document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.toggle("focus", !def.bare); syncWbar(); }, true);
-  /* Nach einer Auswahl verschwinden die übrigen Optionen; Darüberfahren oder Antippen der Anzeige holt sie zurück */
-  body.addEventListener("click", e => {
-    if (e.target.closest(".bar.opt button, .symgrid button")) el.classList.add("picked");
-    else if (e.target.closest(".fill, .q, .who")) el.classList.remove("picked");
-  });
-  el.addEventListener("mouseenter", () => el.classList.remove("picked"));
+  /* Die Optionen bleiben sichtbar, solange das Widget ausgewählt ist (Pipo 30.11.) */
   $("[data-x]", el).onclick = () => remove(w.id);
   dragAnywhere(el, (dx, dy, s) => { if (w.locked) return; w.x = s.x + dx; w.y = s.y + dy; clamp(w); place(w, el); }, () => ({ x:w.x, y:w.y }));
   drag($(".rz", el), (dx, dy, s) => { if (w.locked) return; if (def.square){ const q = Math.max(56, s.w + (dx + dy)/2); w.w = w.h = Math.min(q, board.clientWidth, board.clientHeight); } else { w.w = s.w + dx; w.h = s.h + dy; } clamp(w); place(w, el); }, () => ({ w:w.w, h:w.h }));
