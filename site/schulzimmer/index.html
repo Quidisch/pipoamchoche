@@ -483,6 +483,7 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 .w{color:var(--ink)}
 .w.clear{box-shadow:none;backdrop-filter:none}
+.w.frost{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 4px 18px rgba(0,0,0,.1)}
 .w.clear.active{box-shadow:0 0 0 2px var(--saffron)}
 .w.spot{z-index:99980!important;box-shadow:0 0 0 200vmax rgba(10,14,12,.72),0 20px 60px rgba(0,0,0,.4)!important;opacity:1!important}
 .w.lockd{cursor:default}
@@ -560,6 +561,46 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 #eraseCur{position:fixed;left:0;top:0;z-index:99995;border-radius:50%;border:2px solid rgba(0,0,0,.55);box-shadow:0 0 0 1px rgba(255,255,255,.8);pointer-events:none}
 #inkbar .b[aria-pressed="true"]{background:var(--basil-soft);border-color:var(--basil)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* Umfrage */
+.pchoose{height:100%;display:flex;flex-direction:column;gap:14px;justify-content:center;padding:8px}
+.pch{display:flex;align-items:center;gap:8px;font-size:1.05rem;color:var(--ink)}.pch svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.pkinds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pkinds button{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 8px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.pkinds button:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08);border-color:var(--basil)}
+.pkinds button.sel{border-color:var(--basil);box-shadow:0 0 0 3px var(--basil-soft)}
+.pkinds span,.pfl{display:flex;gap:5px}
+.pkinds i,.pfl i,.prow i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;flex:none}
+.pkinds i b,.prow i b{font-size:.95rem}.pkinds i svg,.pfl i svg{width:24px;height:24px}
+.pkinds.small button{padding:14px 4px;font-size:.85rem}.pkinds.small i{width:22px;height:22px}.pkinds.small i svg{width:18px;height:18px}
+.wb:has(> .pq){padding-bottom:18px!important;display:flex;flex-direction:column;gap:10px;padding:14px}
+.pq{font-size:1.35rem;font-weight:600;text-align:center;color:var(--ink);outline:none;min-height:1.6em;padding:4px 8px;border-radius:8px}
+.pq:focus{background:var(--soft)}.pq.empty:before{content:attr(data-ph);color:var(--muted);font-weight:400}
+.pmid{flex:1;min-height:0;display:flex;gap:10px}
+.pchart{flex:1;min-width:0;display:grid;place-items:center}
+.ppie{height:100%;max-height:100%;aspect-ratio:1;max-width:100%}
+.pbars{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:100%;width:100%;border-bottom:2px solid var(--line)}
+.pbar{flex:0 1 64px;height:100%;display:flex;flex-direction:column-reverse;align-items:center}
+.pbar i{width:100%;border-radius:8px 8px 0 0;transition:height .35s;min-height:0}.pbar span{font-weight:700;color:var(--ink);font-size:.9rem}
+.pc-hidden{color:var(--muted)}.pc-hidden svg{width:56px;height:56px;stroke:currentColor;fill:none;stroke-width:1.6}
+.pside{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
+.pside button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.pside button:hover:not(:disabled){background:var(--soft)}.pside button.on{background:var(--basil);color:#fff;border-color:var(--basil)}.pside button:disabled{opacity:.4;cursor:default}
+.pside svg,.pcount svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.pcount{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:.85rem;margin-top:4px}.pcount b{color:var(--ink);font-size:1.1rem}
+.popts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.pbtn{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;color:var(--ink);font:inherit;max-width:110px}
+.pbtn i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:1.5rem;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .12s}
+.pbtn i svg{width:44px;height:44px}.pbtn span{font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pbtn:hover i{transform:scale(1.07)}.pbtn.pbump i{animation:ppop .3s}@keyframes ppop{50%{transform:scale(.85)}}
+.popts.locked .pbtn{opacity:.4;cursor:not-allowed}
+.wtabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line)}
+.wtabs button{border:0;background:none;padding:10px 10px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.wtabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--basil);font-weight:600}
+.prad{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer}
+.prow{display:flex;align-items:center;gap:8px;margin-bottom:6px}.prow .inp{flex:1}
+.pcnt{text-align:right;font-size:.8rem;color:var(--muted);margin-top:3px}.pqta{width:100%;resize:vertical}
+.tgl{display:flex;justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer}
+.pdanger{background:#e5484d!important;color:#fff!important;border-color:#e5484d!important;width:100%}
 </style>
 </head>
 <body class="locked">
@@ -762,7 +803,12 @@ const ICON = {
   apps:'<rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" />',
   sticker:'<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z" /> <path d="M15 3v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h.01" /> <path d="M16 13h.01" /> <path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" />',
   left:'<path d="m15 18-6-6 6-6" />',
-  right:'<path d="m9 18 6-6-6-6" />'
+  right:'<path d="m9 18 6-6-6-6" />',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6C3.9 8.3 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/>',
+  unlock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" />',
+  reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
@@ -1327,27 +1373,85 @@ W.calendar = { title:"Kalender", w:340, h:360, init:{ off:0 },
     el.onclick = e => { const b = e.target.closest("[data-o]"); if (b){ d.off += +b.dataset.o; save(); api.rerender(); } };
   }};
 
-W.poll = { title:"Umfrage", w:420, h:380, init:{ q:"", o:[], n:[], edit:true, hide:false },
+/* ---------- Umfrage: Auswahl (A, B, C …), Smileys oder Richtig/Falsch ---------- */
+const FACE = m => `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="16" r="2.2" fill="currentColor"/><circle cx="25" cy="16" r="2.2" fill="currentColor"/><path d="${m}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const FACES = { vgood:["#2f9e5b", FACE("M12 23q8 9 16 0")], good:["#8cc63f", FACE("M13 24q7 5 14 0")], mid:["#f2b632", FACE("M13 26h14")], bad:["#ef8a3c", FACE("M13 28q7-4 14 0")], vbad:["#e5484d", FACE("M12 29q8-8 16 0")] };
+const SMILE_SETS = { 2:["vgood","vbad"], 3:["vgood","mid","vbad"], 4:["vgood","good","bad","vbad"], 5:["vgood","good","mid","bad","vbad"] };
+const SMILE_NAMES = { vgood:"Sehr gut", good:"Gut", mid:"Mittel", bad:"Eher schlecht", vbad:"Schlecht" };
+const ABC_COLS = ["#2f9cc7","#8cc63f","#f2b632","#e5484d","#7c3aed","#ea6a2a"];
+function pollOpts(d){
+  if (d.kind === "smile") return SMILE_SETS[d.faces || 3].map(k => ({ c:FACES[k][0], ic:FACES[k][1], t:SMILE_NAMES[k] }));
+  if (d.kind === "tf") return [{ c:"#2f9e5b", ic:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 21l6 6 12-13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>', t:"Richtig" },
+    { c:"#e5484d", ic:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 13l14 14M27 13L13 27" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>', t:"Falsch" }];
+  return Array.from({ length: d.count || 3 }, (_, i) => ({ c:ABC_COLS[i], ic:`<b>${"ABCDEF"[i]}</b>`, t:(d.labels || [])[i] || "" }));
+}
+function pollChart(d, opts){
+  const n = opts.map((_, i) => d.n[i] || 0), tot = n.reduce((a,b) => a+b, 0);
+  if (d.hide) return `<div class="pc-hidden">${svg("eyeoff")}</div>`;
+  if (d.chart === "bar") return `<div class="pbars">${opts.map((o,i) => `<div class="pbar"><i style="height:${tot ? n[i]/tot*100 : 0}%;background:${o.c}"></i><span>${n[i]}</span></div>`).join("")}</div>`;
+  const mid = "pm" + Math.random().toString(36).slice(2, 8), ring = d.chart === "ring",
+    mk = ring ? `<mask id="${mid}"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="26" fill="#000"/></mask>` : "", ma = ring ? ` mask="url(#${mid})"` : "";
+  if (!tot) return `<svg class="ppie" viewBox="0 0 100 100">${mk}<circle cx="50" cy="50" r="46" fill="var(--soft)"${ma}/></svg>`;
+  let a0 = -Math.PI/2, seg = "";
+  n.forEach((v,i) => { if (!v) return; const a1 = a0 + v/tot*2*Math.PI;
+    if (v === tot) seg += `<circle cx="50" cy="50" r="46" fill="${opts[i].c}"/>`;
+    else seg += `<path d="M50 50L${50+46*Math.cos(a0)} ${50+46*Math.sin(a0)}A46 46 0 ${a1-a0 > Math.PI ? 1 : 0} 1 ${50+46*Math.cos(a1)} ${50+46*Math.sin(a1)}Z" fill="${opts[i].c}" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>`;
+    a0 = a1; });
+  return `<svg class="ppie" viewBox="0 0 100 100">${mk}<g${ma}>${seg}</g></svg>`;
+}
+W.poll = { title:"Umfrage", w:640, h:420, init:{ kind:null, q:"", count:3, labels:[], faces:3, n:[], locked:false, hide:false, chart:"pie" },
   render(el, d, save, api){
-    if (d.edit){
-      el.innerHTML = `<div class="col"><input class="inp q1" value="${esc(d.q)}" aria-label="Frage" placeholder="Frage">
-        <textarea class="inp ta" aria-label="Antworten" placeholder="Eine Antwort pro Zeile">${esc(d.o.join("\n"))}</textarea></div>
-        <div class="bar"><button class="b p" data-ok>Fertig</button></div>`;
-      el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-        const q = $(".q1", el).value.trim(), o = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean).slice(0,8);
-        if (!o.length){ $(".ta", el).focus(); return; }
-        d.q = q; d.o = o; d.n = d.o.map(() => 0); d.edit = false; save(); api.rerender(); };
+    if (!d.kind && d.o && d.o.length){ d.kind = "abc"; d.labels = d.o; d.count = Math.min(6, d.o.length); delete d.o; delete d.edit; }
+    if (!d.kind){
+      el.innerHTML = `<div class="pchoose"><div class="pch">${svg("poll")}<b>Umfrageart wählen</b></div><div class="pkinds">
+        <button data-kind="abc"><span>${pollOpts({ kind:"abc", count:3 }).map(o => `<i style="background:${o.c}">${o.ic}</i>`).join("")}</span>Auswahl</button>
+        <button data-kind="smile"><span>${pollOpts({ kind:"smile", faces:3 }).map(o => `<i style="background:${o.c}">${o.ic}</i>`).join("")}</span>Smileys</button>
+        <button data-kind="tf"><span>${pollOpts({ kind:"tf" }).map(o => `<i style="background:${o.c}">${o.ic}</i>`).join("")}</span>Richtig / Falsch</button></div></div>`;
+      el.onclick = e => { const b = e.target.closest("[data-kind]"); if (!b) return; d.kind = b.dataset.kind; d.n = []; save(); api.rerender(); };
       return;
     }
-    const tot = d.n.reduce((a,b) => a+b, 0);
-    el.innerHTML = `<div class="q">${esc(d.q)}</div><div class="votes">${d.o.map((o,i) => `<button class="vote" data-i="${i}"><i class="fillbar" style="width:${d.hide || !tot ? 0 : d.n[i]/tot*100}%"></i><span>${esc(o)}</span><span>${d.hide ? "" : d.n[i]}</span></button>`).join("")}</div>
-      <div class="bar"><button class="b ${d.hide ? "on" : ""}" data-hide>Ergebnis verdecken</button><button class="b" data-reset>Zurücksetzen</button><button class="b" data-edit>Bearbeiten</button></div>`;
+    const opts = pollOpts(d), tot = opts.reduce((a,_,i) => a + (d.n[i] || 0), 0);
+    el.innerHTML = `<div class="pq" contenteditable="true" data-ph="Frage eingeben …"></div>
+      <div class="pmid"><div class="pchart">${pollChart(d, opts)}</div>
+        <div class="pside"><button data-plock title="${d.locked ? "Abstimmung öffnen" : "Abstimmung schliessen"}" class="${d.locked ? "on" : ""}">${svg(d.locked ? "lock" : "unlock")}</button>
+          <button data-phide title="${d.hide ? "Ergebnisse zeigen" : "Ergebnisse verbergen"}" class="${d.hide ? "on" : ""}">${svg(d.hide ? "eyeoff" : "eye")}</button>
+          <button data-preset title="Zurücksetzen" ${tot ? "" : "disabled"}>${svg("reset")}</button><span class="pcount" title="Stimmen">${svg("user")}<b>${tot}</b></span></div></div>
+      <div class="popts${d.locked ? " locked" : ""}">${opts.map((o,i) => `<button class="pbtn" data-v="${i}" ${d.locked ? "disabled" : ""} title="${esc(o.t)}"><i style="background:${o.c}">${o.ic}</i>${o.t && d.kind === "abc" ? `<span>${esc(o.t)}</span>` : ""}</button>`).join("")}</div>`;
+    const q = $(".pq", el); q.textContent = d.q; q.classList.toggle("empty", !d.q);
+    q.oninput = () => { if (q.textContent.length > 160) q.textContent = q.textContent.slice(0, 160); d.q = q.textContent; q.classList.toggle("empty", !d.q); save(); };
+    q.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); q.blur(); } };
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.i) d.n[+b.dataset.i]++;
-      else if ("hide" in b.dataset) d.hide = !d.hide;
-      else if ("reset" in b.dataset) d.n = d.o.map(() => 0);
-      else if ("edit" in b.dataset) d.edit = true;
+      if (b.dataset.v != null){ if (d.locked) return; const i = +b.dataset.v; d.n[i] = (d.n[i] || 0) + 1; b.classList.remove("pbump"); void b.offsetWidth; b.classList.add("pbump");
+        save(); $(".pchart", el).innerHTML = pollChart(d, opts); const c = $(".pcount b", el); c.textContent = +c.textContent + 1; $("[data-preset]", el).disabled = false; return; }
+      if ("plock" in b.dataset) d.locked = !d.locked;
+      else if ("phide" in b.dataset) d.hide = !d.hide;
+      else if ("preset" in b.dataset) d.n = [];
+      else return;
       save(); api.rerender(); };
+  },
+  settings: {
+    tabs: [["typ","Fragetyp"],["einst","Einstellungen"]],
+    render(tab, w){ const d = w.d;
+      if (tab === "typ") return `<h3>Umfrageart</h3><div class="pkinds small">${[["abc","Auswahl"],["smile","Smileys"],["tf","Richtig / Falsch"]].map(([k,t]) => `<button data-skind="${k}" class="${d.kind === k ? "sel" : ""}"><span>${pollOpts({ kind:k, count:3, faces:3 }).map(o => `<i style="background:${o.c}">${o.ic}</i>`).join("")}</span>${t}</button>`).join("")}</div>
+        ${d.kind === "smile" ? `<h3>Anzahl Smileys</h3>${[2,3,4,5].map(f => `<label class="prad"><input type="radio" name="pfaces" value="${f}" ${(d.faces || 3) === f ? "checked" : ""}><span class="pfl">${pollOpts({ kind:"smile", faces:f }).map(o => `<i style="background:${o.c}">${o.ic}</i>`).join("")}</span></label>`).join("")}` : ""}
+        ${d.kind === "abc" ? `<h3>Antworten</h3><div class="pabc">${Array.from({ length: d.count || 3 }, (_, i) => `<label class="prow"><i style="background:${ABC_COLS[i]}"><b>${"ABCDEF"[i]}</b></i><input class="inp" data-lbl="${i}" value="${esc((d.labels || [])[i] || "")}" placeholder="Antwort ${"ABCDEF"[i]} (freiwillig)" maxlength="40"></label>`).join("")}</div>
+          <div style="display:flex;gap:6px;margin-top:8px"><button class="b" data-pcnt="-1" ${(d.count || 3) <= 2 ? "disabled" : ""}>− Antwort</button><button class="b" data-pcnt="1" ${(d.count || 3) >= 6 ? "disabled" : ""}>+ Antwort</button></div>` : ""}`;
+      return `<h3>Deine Frage</h3><textarea class="inp pqta" maxlength="160" rows="3" placeholder="Frage eingeben …">${esc(d.q)}</textarea><div class="pcnt"><span id="pqn">${d.q.length}</span> / 160</div>
+        <h3>Abstimmung</h3><label class="tgl">Abstimmung schliessen <input type="checkbox" data-popt="locked" ${d.locked ? "checked" : ""}></label><label class="tgl">Ergebnisse verbergen <input type="checkbox" data-popt="hide" ${d.hide ? "checked" : ""}></label>
+        <h3>Diagramm</h3>${[["bar","Balken"],["pie","Kreis"],["ring","Ring"]].map(([k,t]) => `<label class="prad"><input type="radio" name="pchart" value="${k}" ${d.chart === k ? "checked" : ""}> ${t}</label>`).join("")}
+        <h3>Zurücksetzen</h3><button class="b pdanger" data-preset2>Ergebnisse zurücksetzen</button>`;
+    },
+    bind(p, tab, w, L, again){ const d = w.d, up = () => { persist(); L.api.rerender(); };
+      p.querySelectorAll("[data-skind]").forEach(b => b.onclick = () => { if (d.kind !== b.dataset.skind){ d.kind = b.dataset.skind; d.n = []; up(); again(); } });
+      p.querySelectorAll('[name="pfaces"]').forEach(r => r.onchange = () => { d.faces = +r.value; d.n = []; up(); });
+      p.querySelectorAll("[data-lbl]").forEach(i => i.oninput = () => { d.labels = d.labels || []; d.labels[+i.dataset.lbl] = i.value; up(); });
+      p.querySelectorAll("[data-pcnt]").forEach(b => b.onclick = () => { d.count = Math.max(2, Math.min(6, (d.count || 3) + +b.dataset.pcnt)); d.n = d.n.slice(0, d.count); up(); again(); });
+      const ta = p.querySelector(".pqta"); if (ta) ta.oninput = () => { d.q = ta.value.slice(0, 160); $("#pqn").textContent = d.q.length; up(); };
+      p.querySelectorAll("[data-popt]").forEach(c => c.onchange = () => { d[c.dataset.popt] = c.checked; up(); });
+      p.querySelectorAll('[name="pchart"]').forEach(r => r.onchange = () => { d.chart = r.value; up(); });
+      const rs = p.querySelector("[data-preset2]"); if (rs) rs.onclick = () => { if (rs.dataset.armed){ d.n = []; up(); rs.textContent = "Zurückgesetzt"; delete rs.dataset.armed; setTimeout(() => { if (rs.isConnected) rs.textContent = "Ergebnisse zurücksetzen"; }, 1500); }
+        else { rs.dataset.armed = 1; rs.textContent = "Wirklich zurücksetzen?"; setTimeout(() => { if (rs.isConnected && rs.dataset.armed){ delete rs.dataset.armed; rs.textContent = "Ergebnisse zurücksetzen"; } }, 3000); } };
+    }
   }};
 
 W.cam = { title:"Kamera", w:480, h:380, init:{ mirror:true },
@@ -1428,11 +1532,18 @@ const THEMES = [
   ["#f2b632","#1d2321","#7a2e5c"],["#2f74d0","#ffffff","#f2b632"],["#7a2e5c","#ffffff","#f2b632"],["#b91c1c","#ffffff","#fde68a"],["#2f6b4f","#ffffff","#f2b632"],
   ["#0f766e","#ffffff","#fde68a"],["#1e3a8a","#ffffff","#7dd3fc"],["#1d2321","#ffffff","#f2b632"],["#111827","#ffffff","#5eead4"],["#2b2140","#ffffff","#f9a8d4"]
 ];
+const CLEAR_THEMES = [
+  ["transparent","#1d2321","#2f74d0"],["transparent","#1d2321","#e5484d"],["transparent","#1d2321","#e08a1e"],["transparent","#1d2321","#7c3aed"],["transparent","#1d2321","#0d9488"],
+  ["transparent","#ffffff","#7dd3fc"],["transparent","#ffffff","#86efac"],["transparent","#ffffff","#f9a8d4"],["transparent","#ffffff","#fde68a"],["transparent","#1e3a8a","#2f74d0"],
+  ["rgba(255,255,255,.55)","#1d2321","#2f6b4f"],["rgba(255,255,255,.55)","#1d2321","#2f74d0"],["rgba(255,255,255,.55)","#1d2321","#db2777"],["rgba(255,246,199,.6)","#1d2321","#b45309"],["rgba(232,240,254,.6)","#1e3a8a","#2f74d0"],
+  ["rgba(0,0,0,.35)","#ffffff","#f2b632"],["rgba(0,0,0,.35)","#ffffff","#5eead4"],["rgba(30,58,138,.45)","#ffffff","#7dd3fc"],["rgba(47,107,79,.45)","#ffffff","#fde68a"],["rgba(122,46,92,.45)","#ffffff","#f9a8d4"]
+];
 function applyTheme(w, el){
-  const t = w.theme; el.classList.toggle("clear", !!t && t[0] === "transparent"); el.classList.toggle("themed", !!t);
+  const t = w.theme; if (!t) el.classList.remove("frost"); el.classList.toggle("clear", !!t && t[0] === "transparent"); el.classList.toggle("themed", !!t);
   ["--card","--ink","--basil","--soft","--line","--muted","--basil-soft"].forEach(v => el.style.removeProperty(v));
   if (!t) return;
   const [bg, fg, ac] = t, tr = bg === "transparent";
+  el.classList.toggle("frost", bg.startsWith("rgba"));
   el.style.setProperty("--card", bg); el.style.setProperty("--ink", fg); el.style.setProperty("--basil", ac);
   el.style.setProperty("--soft", tr ? "color-mix(in srgb," + fg + " 10%,transparent)" : "color-mix(in srgb," + fg + " 6%," + bg + ")");
   el.style.setProperty("--line", "color-mix(in srgb," + fg + " 18%,transparent)");
@@ -1573,20 +1684,25 @@ let setTab = "farbe";
 function openSettings(L){
   const w = L.w, def = W[w.type], p = $("#wset");
   const mine = store.get("tafel.myThemes", []);
-  const sw = (t, i, own) => `<button class="th${t[0] === "transparent" ? " chk" : ""}${JSON.stringify(w.theme || THEMES[0]) === JSON.stringify(t) ? " sel" : ""}" data-th='${JSON.stringify(t)}' style="${t[0] === "transparent" ? "" : "background:" + t[0]}" aria-label="Farbthema">
+  const sw = (t, i, own) => `<button class="th${t[0] === "transparent" || t[0].startsWith("rgba") ? " chk" : ""}${JSON.stringify(w.theme || THEMES[0]) === JSON.stringify(t) ? " sel" : ""}" data-th='${JSON.stringify(t)}' style="${t[0] === "transparent" ? "" : t[0].startsWith("rgba") ? "box-shadow:inset 0 0 0 99px " + t[0] : "background:" + t[0]}" aria-label="Farbthema">
     <i style="background:${t[1]}"></i><i style="background:${t[2]}"></i>${own ? `<span class="rmv" data-rmth="${i}" aria-label="Entfernen">✕</span>` : ""}</button>`;
   const hasSound = "sound" in w.d;
+  if (p._for !== w.id){ p._for = w.id; setTab = def.settings ? def.settings.tabs[0][0] : "farbe"; }
+  const curTab = def.settings && [...def.settings.tabs.map(t => t[0]), "farbe"].includes(setTab) ? setTab : "farbe";
   p.innerHTML = `<div class="wsh" style="--ic:var(--ic-${w.type},#2f6b4f)"><span class="ic" style="--ic:${getComputedStyle(document.querySelector(`[data-add="${w.type}"],[data-pin="${w.type}"]`) || document.body).getPropertyValue("--ic") || "#2f6b4f"}">${svg(w.type)}</span><h2>${def.title}</h2><button class="xb" data-close aria-label="Schliessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-    <div class="wsb">${`
+    ${def.settings ? `<div class="wtabs" role="tablist">${[...def.settings.tabs, ["farbe","Farbe"]].map(([k,t]) => `<button role="tab" data-tab="${k}" aria-selected="${curTab === k}">${t}</button>`).join("")}</div>` : ""}
+    <div class="wsb">${curTab !== "farbe" ? def.settings.render(curTab, w, L) : `
       <h3>Farbthema</h3><div class="thg">${THEMES.map((t,i) => sw(t,i,false)).join("")}</div>
+      <h3>Durchsichtig</h3><div class="thg">${CLEAR_THEMES.map((t,i) => sw(t,i,false)).join("")}</div>
       <h3>Meine Farbthemen</h3><div class="thg">${mine.map((t,i) => sw(t,i,true)).join("")}</div>
       <div class="thnew" id="thnew" hidden><label>Hintergrund <input type="color" id="tnb" value="#ffffff"></label><label>Schrift <input type="color" id="tnf" value="#1d2321"></label><label>Akzent <input type="color" id="tna" value="#2f6b4f"></label>
         <label>Durchsichtig <input type="checkbox" id="tnt"></label><div style="display:flex;gap:6px"><button class="b p" data-thsave>Speichern</button><button class="b" data-thcancel>Abbrechen</button></div></div>
       <button class="b" data-thadd style="margin-top:10px">+ Farbthema hinzufügen</button>`}</div>`;
   p.hidden = false;
+  if (def.settings && curTab !== "farbe") def.settings.bind(p, curTab, w, L, () => openSettings(L));
   p.onclick = e => {
     const t = e.target;
-    if (t.closest("[data-close]")){ p.hidden = true; return; }
+    if (t.closest("[data-close]")){ p.hidden = true; p._for = null; return; }
     const tb = t.closest("[data-tab]"); if (tb){ setTab = tb.dataset.tab; openSettings(L); return; }
     const rm = t.closest("[data-rmth]"); if (rm){ e.stopPropagation(); const l = store.get("tafel.myThemes", []); l.splice(+rm.dataset.rmth, 1); store.set("tafel.myThemes", l); openSettings(L); return; }
     const th = t.closest("[data-th]"); if (th){ const v = JSON.parse(th.dataset.th); w.theme = JSON.stringify(v) === JSON.stringify(THEMES[0]) ? null : v; applyTheme(w, L.el); L.api.rerender(); persist(); openSettings(L); return; }
