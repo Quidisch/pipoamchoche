@@ -70,9 +70,16 @@ button{cursor:pointer}
 .wb{flex:1;min-height:0;position:relative;container-type:size;display:flex;flex-direction:column}
 .hb{border:0;background:none;width:28px;height:28px;border-radius:8px;color:var(--muted);display:grid;place-items:center;font-size:1rem}
 .hb:hover{background:var(--soft);color:var(--ink)}
-.rz{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;z-index:2;
+.rz{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;z-index:2;
   background:linear-gradient(135deg,transparent 50%,var(--line) 50%,var(--line) 60%,transparent 60%,transparent 72%,var(--line) 72%,var(--line) 82%,transparent 82%)}
 
+.w{touch-action:none;cursor:grab}
+.w.dragging{cursor:grabbing;box-shadow:0 18px 50px rgba(0,0,0,.4);opacity:.96}
+.w button,.w input,.w select,.w textarea,.w canvas,.w [contenteditable],.w .wheel{cursor:auto}
+.w button,.w .wheel{cursor:pointer}
+.wt{display:flex;align-items:center}
+.grps,.votes,.note{touch-action:pan-y}
+.grip{width:22px;height:14px;color:var(--muted);opacity:.7}
 /* ---------- Shared widget parts ---------- */
 .fill{flex:1;min-height:0;container-type:size;display:grid;place-items:center;text-align:center;padding:8px}
 .big{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;font-size:clamp(1.4rem,30cqmin,16rem)}
@@ -818,7 +825,7 @@ function mount(w){
   w.d = Object.assign(structuredClone(def.init), w.d || {});
   const el = document.createElement("section");
   el.className = "w"; el.style.zIndex = ++z; el.setAttribute("aria-label", def.title);
-  el.innerHTML = `<div class="wh"><span class="wt"></span>
+  el.innerHTML = `<div class="wh"><span class="wt"><svg class="grip" viewBox="0 0 16 10" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="2.5" r="1.4"/><circle cx="8" cy="2.5" r="1.4"/><circle cx="13" cy="2.5" r="1.4"/><circle cx="3" cy="7.5" r="1.4"/><circle cx="8" cy="7.5" r="1.4"/><circle cx="13" cy="7.5" r="1.4"/></g></svg></span>
     <button class="hb" data-dup title="Duplizieren" aria-label="Duplizieren">⧉</button>
     <button class="hb" data-x title="Schliessen" aria-label="Schliessen">✕</button></div><div class="wb"></div><div class="rz" aria-hidden="true"></div>`;
   board.appendChild(el); clamp(w); place(w, el);
@@ -840,8 +847,26 @@ function mount(w){
   el.addEventListener("mouseenter", () => el.classList.remove("picked"));
   $("[data-x]", el).onclick = () => remove(w.id);
   $("[data-dup]", el).onclick = () => { const c = structuredClone(w); c.id = Math.random().toString(36).slice(2); c.x += 30; c.y += 30; state.widgets.push(c); mount(c); persist(); };
-  drag($(".wh", el), (dx, dy, s) => { w.x = s.x + dx; w.y = s.y + dy; clamp(w); place(w, el); }, () => ({ x:w.x, y:w.y }));
+  dragAnywhere(el, (dx, dy, s) => { w.x = s.x + dx; w.y = s.y + dy; clamp(w); place(w, el); }, () => ({ x:w.x, y:w.y }));
   drag($(".rz", el), (dx, dy, s) => { w.w = s.w + dx; w.h = s.h + dy; clamp(w); place(w, el); }, () => ({ w:w.w, h:w.h }));
+}
+/* Fenster an jeder freien Stelle verschieben (Maus, Stift, Finger). Bedienelemente bleiben klickbar. */
+const NO_DRAG = "button, input, select, textarea, label, a, canvas, [contenteditable='true'], .wheel, .winner, .vote, .amp, .rz, .cal span, .laps, .grps, .votes";
+function dragAnywhere(el, move, snap){
+  el.addEventListener("pointerdown", e => {
+    if (e.button > 0 || e.target.closest(NO_DRAG)) return;
+    const sx = e.clientX, sy = e.clientY, s = snap(), id = e.pointerId; let on = false;
+    const mv = ev => {
+      if (ev.pointerId !== id) return;
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!on && Math.hypot(dx, dy) < 6) return;
+      if (!on){ on = true; el.classList.add("dragging"); try{ el.setPointerCapture(id); }catch(_){} }
+      move(dx, dy, s); ev.preventDefault();
+    };
+    const up = ev => { if (ev.pointerId !== id) return; el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
+      if (on){ el.classList.remove("dragging"); persist(); const stop = c => { c.stopPropagation(); c.preventDefault(); }; el.addEventListener("click", stop, { capture:true, once:true }); setTimeout(() => el.removeEventListener("click", stop, true), 0); } };
+    el.addEventListener("pointermove", mv); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  });
 }
 function drag(handle, move, snap){
   handle.addEventListener("pointerdown", e => {
