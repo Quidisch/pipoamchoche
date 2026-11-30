@@ -2,7 +2,7 @@
    Ablauf: Registrieren (E-Mail + sicheres Passwort) → Bestätigungs-E-Mail → Anmelden → Tafel.
    Hinweis: Die Website ist statisch. Die Anmeldung verdeckt die Tafel, der Programmcode selbst
    ist aber weiterhin öffentlich abrufbar. Es gibt auf dem Server keine geheimen Daten. */
-import { firebaseConfig } from "./anmeldung-config.js";
+import { firebaseConfig, adminHash } from "./anmeldung-config.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const $ = s => document.querySelector(s);
@@ -43,8 +43,31 @@ const RULES = {
 };
 const pwOk = p => Object.values(RULES).every(r => r(p));
 
+/* ---------- Admin-Zugang: Schlüssel im Link (#admin=...) merkt sich das Gerät ---------- */
+const ADMIN_KEY = "tafel.admin";
+async function sha256(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function adminOk(){
+  if (!adminHash) return false;
+  const m = location.hash.match(/^#admin=(.+)$/);
+  if (m){
+    history.replaceState(null, "", location.pathname + location.search);
+    try{ if (await sha256(decodeURIComponent(m[1])) === adminHash) localStorage.setItem(ADMIN_KEY, adminHash); }catch(e){}
+  }
+  try{ return localStorage.getItem(ADMIN_KEY) === adminHash; }catch(e){ return false; }
+}
+
 async function main(){
   if (!firebaseConfig){ window.startBoard(); $("#gate").remove(); return; }
+  if (await adminOk()){
+    $("#gate").remove();
+    const lo = $("#logout"); lo.textContent = "Admin abmelden"; lo.hidden = false;
+    lo.onclick = () => { try{ localStorage.removeItem(ADMIN_KEY); }catch(e){} location.reload(); };
+    window.startBoard();
+    return;
+  }
 
   let app, auth, A;
   try{

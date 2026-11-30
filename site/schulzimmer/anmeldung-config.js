@@ -10,3 +10,11 @@ export const firebaseConfig = {
   messagingSenderId: "350354463987",
   appId: "1:350354463987:web:26aa48960f47ffacf12b86"
 };
+
+/* Admin-Zugang ohne Anmeldung (auf Wunsch von Pipo).
+   Hier steht nur ein Fingerabdruck (SHA-256) des geheimen Schlüssels, nicht der Schlüssel selbst.
+   Wer pipoamchoche.ch/schulzimmer/#admin=SCHLÜSSEL öffnet, hat die Tafel auf diesem Gerät
+   dauerhaft ohne Anmeldung offen. Achtung: Wer sich mit Browser-Technik auskennt, kann das umgehen.
+   Neuer Schlüssel: neuen Fingerabdruck hier eintragen, dann gelten alte Admin-Geräte nicht mehr.
+   Leer lassen ("") schaltet den Admin-Zugang aus. */
+export const adminHash = "2613168bacc66ff34ad83147763878c115011445e81ea26a67503825804a76b8";
