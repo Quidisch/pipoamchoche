@@ -1371,17 +1371,12 @@ function openSettings(L){
     <i style="background:${t[1]}"></i><i style="background:${t[2]}"></i>${own ? `<span class="rmv" data-rmth="${i}" aria-label="Entfernen">✕</span>` : ""}</button>`;
   const hasSound = "sound" in w.d;
   p.innerHTML = `<div class="wsh" style="--ic:var(--ic-${w.type},#2f6b4f)"><span class="ic" style="--ic:${getComputedStyle(document.querySelector(`[data-add="${w.type}"],[data-pin="${w.type}"]`) || document.body).getPropertyValue("--ic") || "#2f6b4f"}">${svg(w.type)}</span><h2>${def.title}</h2><button class="xb" data-close aria-label="Schliessen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-    <div class="wtabs" role="tablist"><button role="tab" data-tab="farbe" aria-selected="${setTab === "farbe"}">Farbe</button><button role="tab" data-tab="allg" aria-selected="${setTab === "allg"}">Allgemein</button></div>
-    <div class="wsb">${setTab === "farbe" ? `
+    <div class="wsb">${`
       <h3>Farbthema</h3><div class="thg">${THEMES.map((t,i) => sw(t,i,false)).join("")}</div>
       <h3>Meine Farbthemen</h3><div class="thg">${mine.map((t,i) => sw(t,i,true)).join("")}</div>
       <div class="thnew" id="thnew" hidden><label>Hintergrund <input type="color" id="tnb" value="#ffffff"></label><label>Schrift <input type="color" id="tnf" value="#1d2321"></label><label>Akzent <input type="color" id="tna" value="#2f6b4f"></label>
         <label>Durchsichtig <input type="checkbox" id="tnt"></label><div style="display:flex;gap:6px"><button class="b p" data-thsave>Speichern</button><button class="b" data-thcancel>Abbrechen</button></div></div>
-      <button class="b" data-thadd style="margin-top:10px">+ Farbthema hinzufügen</button>` : `
-      ${hasSound ? `<label class="tgl">Ton <input type="checkbox" data-opt="sound" ${w.d.sound ? "checked" : ""}></label>` : ""}
-      <label class="tgl">Auf allen Seiten zeigen <input type="checkbox" data-opt="pin" ${cur.pinned?.includes(w) ? "checked" : ""}></label>
-      <label class="tgl">Position sperren <input type="checkbox" data-opt="lock" ${w.locked ? "checked" : ""}></label>
-      <label class="tgl">Hervorheben <input type="checkbox" data-opt="spot" ${L.el.classList.contains("spot") ? "checked" : ""}></label>`}</div>`;
+      <button class="b" data-thadd style="margin-top:10px">+ Farbthema hinzufügen</button>`}</div>`;
   p.hidden = false;
   p.onclick = e => {
     const t = e.target;
