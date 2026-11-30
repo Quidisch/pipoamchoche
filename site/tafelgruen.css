@@ -18,6 +18,10 @@
   .brand b{color:var(--chalk)} .brand b i{color:var(--peach)}
   nav a{color:var(--chalk-2)} nav a:hover,nav a[aria-current="page"]{color:var(--chalk);border-bottom-color:var(--peach)}
   nav .count{background:var(--peach);color:var(--band)}
+  /* Konto in der Kopfzeile (nur sichtbar, wenn das Konto eingeschaltet ist) */
+  .acct-reg{border-color:var(--chalk-2);color:var(--chalk)} .acct-reg:hover{background:var(--chalk);color:#1f3a30}
+  .acct-in{background:transparent;border-color:var(--chalk-2);color:var(--chalk)} .acct-in:hover{border-color:var(--chalk)}
+  .acct-in.on{background:var(--peach);border-color:var(--peach);color:#1f3a30}
 
   /* Startseite: Titel im grünen Band, Kategorien als Knöpfe direkt darunter */
   #view-list{display:flex;flex-direction:column}
