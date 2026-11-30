@@ -484,7 +484,7 @@ const state = { tag:null, q:"", fav:false, done:{},
   favs: store.get("rezepte.favoriten", []),
   shop: store.get("rezepte.einkauf", []),          /* [{id, n}] n = Menge (Personen/Blech) */
   shopDone: store.get("rezepte.einkauf.erledigt", []),
-  vorrat: store.get("rezepte.vorrat", []),            /* Zutaten, die man zu Hause hat */
+  vorrat: store.get("rezepte.vorrat", ["Salz", "Pfeffer", "Öl", "Wasser"]),            /* Zutaten, die man zu Hause hat */
   trotzdem: store.get("rezepte.einkauf.trotzdem", []) };  /* trotz Vorrat auf die Liste */
 const save = () => { store.set("rezepte.mengen", state.factor); store.set("rezepte.favoriten", state.favs);
   store.set("rezepte.vorrat", state.vorrat); store.set("rezepte.einkauf.trotzdem", state.trotzdem);
