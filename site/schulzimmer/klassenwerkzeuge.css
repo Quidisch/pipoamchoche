@@ -161,13 +161,14 @@ input.rwname:focus{background:var(--card);outline:1px solid var(--line)}
 /* Zahlenstrahl */
 .nlw{flex:1;min-height:0;position:relative}
 .nls{position:absolute;inset:0;cursor:pointer}
-.nlx{stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.nlt{stroke:var(--ink);stroke-width:2}
+.nlx{stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.nlt{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
 .nln{fill:var(--ink);font-family:var(--mono);font-weight:700}
 .nlm{fill:var(--mc);stroke:var(--card);stroke-width:3}
-.nlj{fill:none;stroke:#4338ca;stroke-width:2.5;stroke-linecap:round}
-.nlk{fill:#4338ca;font-family:var(--display);font-weight:800}
-.w.themed .nlj{stroke:var(--basil)} .w.themed .nlk{fill:var(--basil)}
+.nlj{fill:none;stroke:#4338ca;stroke-width:3;stroke-linecap:round}
+.nlj.plus{stroke:#2f9e44}.nlj.minus{stroke:#c92a2a}
+.nla{stroke:none}.nla.plus{fill:#2f9e44}.nla.minus{fill:#c92a2a}
+.nlk{fill:#4338ca;font-family:var(--display);font-weight:800}.nlk.plus{fill:#2f9e44}.nlk.minus{fill:#c92a2a}
 .nli{display:flex!important;align-items:center;gap:4px}
 .nli .inp{width:72px}
 
