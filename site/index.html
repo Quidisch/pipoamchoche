@@ -200,6 +200,7 @@ nav .count{display:inline-grid;place-items:center;min-width:20px;height:20px;pad
 .tchip:hover{border-color:var(--basil)}
 .tchip.run{background:var(--basil);color:#fff;border-color:var(--basil)}
 .tchip .ic{width:15px;height:15px}
+.tchip.alt{background:transparent;text-decoration:none}
 .season{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--basil-soft);color:var(--basil);font-size:.88rem;font-weight:500}
 .mini .tag{display:inline-block;margin-left:6px;color:var(--basil)}
 #timers{position:fixed;right:max(16px, env(safe-area-inset-right, 0px));bottom:max(16px, env(safe-area-inset-bottom, 0px));z-index:30;display:grid;gap:8px;justify-items:end}
@@ -410,6 +411,7 @@ const ICON = {
   cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
   x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  phone:'<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
   timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
   chef:'<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>',
@@ -586,42 +588,66 @@ function stepTimes(text){
   }
   return out;
 }
-const timers = [];
-let tick = null, audio = null;
+/* Laufende Timer werden mit ihrer Endzeit im Browser gespeichert und laufen nach dem Neuladen weiter.
+   Solange ein Timer läuft, bleibt der Bildschirm an (wo möglich). Am Ende: Ton, Vibration und – wenn erlaubt – eine Mitteilung. */
+const timers = store.get("rezepte.timer", []).filter(t => t && t.id && (t.paused || t.done || t.end > Date.now() - 6 * 3600e3));
+let tick = null, audio = null, timerLock = null;
+const isAndroid = /Android/i.test(navigator.userAgent);
 const fmtT = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
   return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
 const shortT = sec => sec >= 3600 ? String(sec / 3600).replace(".", ",") + " Std." : Math.round(sec / 60) + " Min.";
+const saveTimers = () => store.set("rezepte.timer", timers);
+/* Android: öffnet die Uhr-App mit einem fertig eingestellten Timer. */
+const androidTimer = (sec, label) => "intent:#Intent;action=android.intent.action.SET_TIMER;i.android.intent.extra.alarm.LENGTH=" + sec +
+  ";S.android.intent.extra.alarm.MESSAGE=" + encodeURIComponent(label) + ";B.android.intent.extra.alarm.SKIP_UI=false;end";
 function chips(text, rname, si){
   const ts = stepTimes(text); if (!ts.length) return "";
+  const label = rname + " · Schritt " + (si + 1);
   return `<div class="tchips">${ts.map((t, k) => { const id = `${rname}|${si}|${k}`, run = timers.find(x => x.id === id && !x.done);
-    return `<button class="tchip${run ? " run" : ""}" type="button" data-timer="${esc(id)}" data-sec="${t.sec}" data-label="${esc(rname + " · Schritt " + (si + 1))}">${ic("timer")}${run ? "Läuft" : shortT(t.sec) + " starten"}</button>`; }).join("")}</div>`;
+    return `<button class="tchip${run ? " run" : ""}" type="button" data-timer="${esc(id)}" data-sec="${t.sec}" data-label="${esc(label)}">${ic("timer")}${run ? "Läuft" : shortT(t.sec) + " starten"}</button>` +
+      (isAndroid ? `<a class="tchip alt" href="${esc(androidTimer(t.sec, label))}">${ic("phone")}${shortT(t.sec)} im Handy-Timer</a>` : ""); }).join("")}</div>`;
 }
 function startTimer(id, sec, label){
   if (timers.some(x => x.id === id && !x.done)) return;
   const old = timers.findIndex(x => x.id === id); if (old > -1) timers.splice(old, 1);
   timers.push({ id, label, end: Date.now() + sec * 1000, left: sec, paused: false, done: false });
-  try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e) {}
-  runTick(); renderTimers();
+  unlockAudio();
+  try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch(e) {}
+  saveTimers(); runTick(); renderTimers();
 }
+function unlockAudio(){ try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e) {} }
 function beep(){
-  navigator.vibrate?.([300, 150, 300]);
+  navigator.vibrate?.([300, 150, 300, 150, 300]);
   if (!audio) return;
   try { [0, .35, .7].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + d;
     o.frequency.value = 880; g.gain.setValueAtTime(.0001, t0);
-    g.gain.exponentialRampToValueAtTime(.3, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .28);
+    g.gain.exponentialRampToValueAtTime(.35, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .28);
     o.connect(g).connect(audio.destination); o.start(t0); o.stop(t0 + .3); }); } catch(e) {}
+}
+function notify(t){
+  try { if ("Notification" in window && Notification.permission === "granted")
+    new Notification("Timer fertig", { body: t.label, tag: t.id, requireInteraction: true }); } catch(e) {}
+}
+async function holdScreen(){
+  const running = timers.some(t => !t.done && !t.paused);
+  try {
+    if (running && !timerLock && !document.hidden && "wakeLock" in navigator){ timerLock = await navigator.wakeLock.request("screen"); timerLock.addEventListener("release", () => { timerLock = null; }); }
+    else if (!running && timerLock){ const l = timerLock; timerLock = null; l.release(); }
+  } catch(e) {}
 }
 let lastBeep = 0;
 function runTick(){
-  if (tick) return;
+  holdScreen();
+  if (tick || !timers.length) return;
   tick = setInterval(() => {
     let changed = false;
     for (const t of timers){ if (t.paused || t.done) continue;
       t.left = (t.end - Date.now()) / 1000;
-      if (t.left <= 0){ t.done = true; t.left = 0; changed = true; } }
+      if (t.left <= 0){ t.done = true; t.left = 0; changed = true; notify(t); } }
+    if (changed){ saveTimers(); holdScreen(); }
     if (timers.some(t => t.done) && Date.now() - lastBeep > 4000){ lastBeep = Date.now(); beep(); }
     renderTimers(changed);
-    if (!timers.length){ clearInterval(tick); tick = null; }
+    if (!timers.length){ clearInterval(tick); tick = null; holdScreen(); }
   }, 500);
 }
 function renderTimers(rerender){
@@ -633,14 +659,20 @@ function refreshChips(){
     b.classList.toggle("run", run); b.innerHTML = ic("timer") + (run ? "Läuft" : shortT(+b.dataset.sec) + " starten"); });
 }
 $("#timers").addEventListener("click", e => {
+  unlockAudio();
   const p = e.target.closest("[data-tpause]"), s = e.target.closest("[data-tstop]");
   if (p){ const t = timers.find(x => x.id === p.dataset.tpause); if (!t) return;
     if (t.paused){ t.end = Date.now() + t.left * 1000; t.paused = false; } else { t.left = (t.end - Date.now()) / 1000; t.paused = true; } }
   if (s){ const i = timers.findIndex(x => x.id === s.dataset.tstop); if (i > -1) timers.splice(i, 1); }
-  renderTimers(true);
+  saveTimers(); runTick(); renderTimers(true);
 });
 document.addEventListener("click", e => { const b = e.target.closest("[data-timer]"); if (!b) return;
   e.stopPropagation(); startTimer(b.dataset.timer, +b.dataset.sec, b.dataset.label); refreshChips(); }, true);
+/* Nach dem Neuladen: gespeicherte Timer weiterlaufen lassen; Ton geht erst nach dem nächsten Tippen (Browser-Regel). */
+document.addEventListener("pointerdown", unlockAudio, { once: true });
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ timers.forEach(t => { if (!t.paused && !t.done) t.left = (t.end - Date.now()) / 1000; }); holdScreen(); } });
+timers.forEach(t => { if (!t.paused && !t.done) t.left = (t.end - Date.now()) / 1000; });
+if (timers.length){ renderTimers(); runTick(); }
 
 /* ---------- Teilen ---------- */
 async function shareRecipe(r, btn){
