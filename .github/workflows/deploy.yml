@@ -1,42 +1,30 @@
-name: Website auf Hostpoint veröffentlichen
+name: Website auf GitHub Pages veröffentlichen
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 concurrency:
-  group: deploy
+  group: pages
   cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Prüfen, ob die FTP-Zugangsdaten hinterlegt sind
-        id: check
-        env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-        run: |
-          if [ -z "$FTP_SERVER" ]; then
-            echo "Die Secrets FTP_SERVER, FTP_USERNAME und FTP_PASSWORD fehlen noch. Es wird nichts hochgeladen." >> "$GITHUB_STEP_SUMMARY"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/checkout@v4
-        if: steps.check.outputs.ready == 'true'
-
-      - name: Per FTP zu Hostpoint hochladen
-        if: steps.check.outputs.ready == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./site/
-          # Ordner auf Hostpoint, auf den die Domain zeigt. Anpassbar über die
-          # Repository-Variable FTP_REMOTE_DIR (z. B. ./www/pipoamchoche.ch/).
-          server-dir: ${{ vars.FTP_REMOTE_DIR || './www/' }}
+          path: ./site
+      - id: deployment
+        uses: actions/deploy-pages@v4
