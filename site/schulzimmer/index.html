@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="hintergruende.css?v=1">
 <style>
 /* Layout: one full-screen board; widgets float on it; a dock at the bottom adds tools. */
 :root{
@@ -420,18 +421,10 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
   <div style="display:flex;justify-content:space-between;align-items:center"><h3>Tastenkürzel</h3><button class="hb" id="keysClose" aria-label="Schliessen" title="Schliessen">✕</button></div>
   <div class="keys" id="keysList"></div>
 </div>
-<div class="pop" id="bgPop" hidden>
-  <p class="mini" style="margin:0">Fotos von <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>, frei nutzbar unter der Unsplash-Lizenz.</p>
-  <h3>Fotos</h3>
-  <div class="bgs" id="photos"></div>
-  <h3>Farben und Muster</h3>
-  <div class="bgs" id="bgs"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <label class="b" for="bgFile">Eigenes Bild wählen</label>
-    <input id="bgFile" type="file" accept="image/*" hidden>
-    <button class="b" id="bgClose">Fertig</button>
-  </div>
-  <p class="legal"><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="../nutzungsbedingungen/">Nutzungsbedingungen</a></p>
+<div class="pop bgside" id="bgPop" hidden>
+  <div class="bgph"><h3>Hintergründe</h3><button class="hb" id="bgClose" aria-label="Schliessen">✕</button></div>
+  <div class="bgpb"><div id="bgList"></div>
+  <p class="legal"><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="../nutzungsbedingungen/">Nutzungsbedingungen</a></p></div>
 </div>
 
 <main id="gate" aria-live="polite">
@@ -493,6 +486,7 @@ body.inking #ink{z-index:99990;pointer-events:auto;cursor:crosshair}
 </main>
 
 <script src="vendor/qrcode.js"></script>
+<script src="hintergruende.js?v=2"></script>
 <script>
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
@@ -1086,38 +1080,14 @@ function addWidget(type){
   const el = live.get(w.id)?.el; if (el){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.add("focus"); }
 }
 
-/* ---------- Hintergründe ---------- */
-const BGS = {
-  g1:"linear-gradient(135deg,#2f6b4f,#1f4a37)", g2:"linear-gradient(135deg,#1e3a5f,#2d6a8f)", g5:"linear-gradient(160deg,#e9eef2,#c9d6df)",
-  g6:"linear-gradient(135deg,#232526,#414345)", s1:"#2a3b33", s2:"#f6f7f4", s3:"#24304a",
-  p2:"repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 32px),#25463a",
-  p3:"repeating-linear-gradient(0deg,#cfe0f5 0 1px,transparent 1px 34px),#fbfcfe"
-};
-/* Fotos von Unsplash (Unsplash-Lizenz: frei nutzbar). Werden direkt von Unsplash geladen. */
-const PHOTOS = {
-  u1:{ id:"photo-1755611532271-4ac09b51f2bc", by:"Pascal Debrunner", at:"debrupas", alt:"Bergsee", base:"#4b6b7a" },
-  u2:{ id:"photo-1752999050362-72db968b2fea", by:"Fabian Kleiser", at:"fabiankleiser", alt:"Kuh im Bergsee", base:"#5c7266" },
-  u3:{ id:"photo-1749330513873-09ffa91b0aae", by:"Dave Ruck", at:"daveruck", alt:"See mit Boot", base:"#5f7686" },
-  u4:{ id:"photo-1539917049388-3d5e27fe7a42", by:"Ryota Nomura", at:"nr3", alt:"Nebelwald", base:"#3f5a48" },
-  u5:{ id:"photo-1759405123475-46a3a7e1d374", by:"Corentin Jaunault", at:"crzsh", alt:"Wald im Nebel", base:"#4a5d4c" },
-  u6:{ id:"photo-1611072337226-1140ab367200", by:"Simon Berger", at:"simon_berger", alt:"Helles Eichenholz", base:"#cdb594" },
-  u7:{ id:"photo-1654167012494-cf327a77d02c", by:"Pawel Czerwinski", at:"pawel_czerwinski", alt:"Holzstruktur", base:"#b99a75" }
-};
-const photoUrl = (k, w) => `https://images.unsplash.com/${PHOTOS[k].id}?w=${w}&q=80&auto=format&fit=crop`;
+/* ---------- Hintergründe (siehe hintergruende.js) ---------- */
+const BG = Hintergruende.init({ store, shrink });
 function applyBg(){
-  const v = state.bg;
-  if (v && v.startsWith("img:")){ const src = store.get("tafel.bgimg", ""); board.style.background = src ? `center/cover no-repeat url("${src}")` : BGS.g1; }
-  else if (PHOTOS[v]) board.style.background = `center/cover no-repeat url("${photoUrl(v, Math.min(2560, Math.round(screen.width * (devicePixelRatio || 1))))}"), ${PHOTOS[v].base}`;
-  else board.style.background = BGS[v] || BGS.g1;
-  const p = PHOTOS[v]; $("#credit").innerHTML = p ? `Foto: <a href="https://unsplash.com/@${p.at}" target="_blank" rel="noopener">${esc(p.by)}</a> auf <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>` : "";
+  board.style.background = BG.css(state.bg, Math.min(2560, Math.round(screen.width * (devicePixelRatio || 1))));
+  $("#credit").innerHTML = BG.credit(state.bg);
 }
-function renderBgs(){
-  $("#bgs").innerHTML = Object.entries(BGS).map(([k,v]) => `<button data-bg="${k}" style="background:${v}" aria-pressed="${state.bg === k}" aria-label="Hintergrund ${k}"></button>`).join("");
-  $("#photos").innerHTML = Object.entries(PHOTOS).map(([k,p]) => `<button data-bg="${k}" style="background:center/cover url('${photoUrl(k, 240)}'), ${p.base}" aria-pressed="${state.bg === k}" aria-label="${p.alt}" title="${p.alt}, Foto: ${p.by}"></button>`).join("");
-}
-$("#bgPop").onclick = e => { const b = e.target.closest("[data-bg]"); if (!b) return; state.bg = b.dataset.bg; persist(); applyBg(); renderBgs(); };
-$("#bgFile").onchange = e => { const f = e.target.files[0]; if (!f) return;
-  shrink(f, 2200, url => { if (store.set("tafel.bgimg", url)){ state.bg = "img:1"; } else { board.style.background = `center/cover url("${url}")`; } persist(); applyBg(); renderBgs(); }); };
+function renderBgs(){ BG.render($("#bgList"), { current: state.bg, pick: k => { state.bg = k; persist(); applyBg(); renderBgs(); } }); }
+setInterval(() => { if (cur && state.bg === "auto") applyBg(); }, 36e5);
 $("#bgClose").onclick = () => $("#bgPop").hidden = true;
 
 /* ---------- Dock ---------- */
@@ -1310,16 +1280,12 @@ function layout(items){
 function newBoard(){
   const t = null, d = new Date(), name = `Tafel vom ${d.getDate()}.${d.getMonth()+1}.`;
   const b = { id: uid(), name, created: Date.now(), used: Date.now(),
-    pageIdx: 0, pages: [{ bg: t ? t.bg : store.get("tafel.defaultBg", "g1"), widgets: t ? layout(t.items) : [], vw: innerWidth, vh: innerHeight, ink: "" }] };
+    pageIdx: 0, pages: [{ bg: t ? t.bg : store.get("tafel.defaultBg", "auto"), widgets: t ? layout(t.items) : [], vw: innerWidth, vh: innerHeight, ink: "" }] };
   boards.push(b); saveBoards(); location.hash = "tafel-" + b.id;
 }
 
 /* ---------- Vorschaubildchen ---------- */
-function bgCss(v, w){
-  if (PHOTOS[v]) return `center/cover no-repeat url("${photoUrl(v, w)}"), ${PHOTOS[v].base}`;
-  if (v && v.startsWith("img:")){ const src = store.get("tafel.bgimg", ""); if (src) return `center/cover no-repeat url("${src}")`; }
-  return BGS[v] || BGS.g1;
-}
+function bgCss(v, w){ return BG.css(v, w); }
 function thumb(st){
   const vw = st.vw || 1440, vh = st.vh || 900;
   const rects = (st.widgets || []).map(w => `<i style="left:${(w.x/vw*100).toFixed(1)}%;top:${(w.y/vh*100).toFixed(1)}%;width:${(w.w/vw*100).toFixed(1)}%;height:${(w.h/vh*100).toFixed(1)}%">${ICON[w.type] ? svg(w.type) : ""}</i>`).join("");
@@ -1398,11 +1364,9 @@ function renderHome(){
     });
     $("#addCls").onclick = () => { let i = 1, n = "Neue Liste"; while (classes[n]) n = "Neue Liste " + (++i); classes[n] = []; saveClasses(); renderHome(); m.querySelector(`.ccard[data-cls="${n}"] .ct`)?.focus(); };
   } else {
-    const def = store.get("tafel.defaultBg", "g1");
     m.innerHTML = `<section><div class="hello"><span class="hi" style="color:var(--basil)">${svg("bg")}</span><div style="position:relative;z-index:1"><h1>Hintergründe</h1></div></div>
-      <div class="hh"><h2>Hintergrund für neue Tafeln</h2></div>
-      <div class="hbgs">${Object.keys(PHOTOS).concat(Object.keys(BGS)).map(k => `<button data-dbg="${k}" style="background:${bgCss(k, 400)}" aria-pressed="${def === k}" aria-label="${PHOTOS[k] ? PHOTOS[k].alt : "Hintergrund " + k}"></button>`).join("")}</div>
-      <p class="mini" style="margin:0">Fotos von <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p></section>`;
+      <div class="hh"><h2>Hintergrund für neue Tafeln</h2></div><div id="hbgList" class="bgwide"></div></section>`;
+    BG.render($("#hbgList"), { current: store.get("tafel.defaultBg", "auto"), wide: true, pick: k => { store.set("tafel.defaultBg", k); renderHome(); } });
   }
 }
 $("#home").addEventListener("click", e => {
