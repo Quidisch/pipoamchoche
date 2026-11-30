@@ -391,7 +391,7 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
 .rb:hover{color:var(--basil)}
 .rb svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #tr{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:100000;display:flex;gap:8px;transition:opacity .35s}
-.tmenu{position:absolute;right:0;top:50px;display:grid;min-width:200px;padding:6px;border-radius:14px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.tmenu{position:absolute;left:calc(100% + 10px);bottom:0;display:grid;min-width:200px;padding:6px;border-radius:14px;background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.28)}
 .tmenu button,.tmenu a,#logout{border:0;background:none;text-align:left;padding:10px 12px;border-radius:9px;font-weight:700;font-size:.92rem;color:var(--ink);text-decoration:none}
 .tmenu button:hover,.tmenu a:hover{background:var(--soft)}
 .tmenu button,.tmenu a{display:flex;align-items:center;gap:10px}
@@ -655,6 +655,13 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .plax{stroke:var(--ink);stroke-width:1.2}.plgr{stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2}
 .plln{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round}
 .plt{font-family:var(--display);font-weight:800;font-size:7px;text-anchor:middle;fill:var(--ink)}
+#corner{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100001;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:16px;background:var(--dock);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.14)}
+#corner .rb{box-shadow:none;background:transparent}
+#corner .rb:hover{background:var(--soft)}
+#miniBtn{border:1.5px solid var(--line)!important}
+#miniBtn.off{background:var(--soft)!important}
+body.home #corner, body.locked #corner{display:none!important}
+#wmenu.tmenu{left:auto;bottom:auto}
 </style>
 <link rel="stylesheet" href="tafelgruen.css?v=3">
 </head>
@@ -663,6 +670,8 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 <nav id="menu" aria-label="Hauptmenü"><a class="rb" href="#uebersicht" title="Alle Tafeln" aria-label="Alle Tafeln"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></a></nav>
 <div id="tr">
   <button class="rb" id="fullBtn" type="button" title="Vollbild (F)" aria-label="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg></button>
+</div>
+<div id="corner">
   <button class="rb" id="moreBtn" type="button" title="Menü" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button>
   <div class="tmenu" id="tmenu" hidden>
     <div class="tmh"><b id="tmName"></b><span id="tmPages"></span></div>
@@ -675,6 +684,7 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
     <button type="button" data-m="delpage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></svg><span>Seite löschen</span></button>
     <button id="logout" type="button" hidden>Abmelden</button>
   </div>
+  <button class="rb" id="miniBtn" type="button" title="Leisten ausblenden (L)" aria-label="Leisten ausblenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 6-6M10 19v-5H5M20 4l-6 6M14 5v5h5"/></svg></button>
 </div>
 <div id="pager" aria-label="Seiten">
   <button class="rb" type="button" data-pg="-1" aria-label="Vorherige Seite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
@@ -739,11 +749,8 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
         <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
         <label>Passwort<input type="password" name="pw" autocomplete="new-password" required></label>
         <ul class="rules" id="rules">
-          <li data-r="len">Mindestens 12 Zeichen</li>
-          <li data-r="low">Ein Kleinbuchstabe</li>
+          <li data-r="len">Mindestens 6 Zeichen</li>
           <li data-r="up">Ein Grossbuchstabe</li>
-          <li data-r="num">Eine Zahl</li>
-          <li data-r="sym">Ein Sonderzeichen wie ! ? # % &amp; @ - _</li>
         </ul>
         <label>Passwort wiederholen<input type="password" name="pw2" autocomplete="new-password" required></label>
         <button class="gbtn" type="submit">Konto erstellen</button>
@@ -778,8 +785,8 @@ body.focus .w.active{box-shadow:0 20px 60px rgba(0,0,0,.3)}
 <script src="hintergruende.js?v=7"></script>
 <script src="sticker.js?v=2"></script>
 <script type="module" src="../konto/konto.js"></script>
-<script src="tafel.js?v=1"></script>
+<script src="tafel.js?v=2"></script>
 <script src="klassenwerkzeuge.js?v=10"></script>
-<script type="module" src="anmeldung.js?v=3"></script>
+<script type="module" src="anmeldung.js?v=4"></script>
 </body>
 </html>
