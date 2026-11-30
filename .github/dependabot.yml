@@ -1,0 +1,9 @@
+# Dependabot hält die GitHub-Actions im Veröffentlichungs-Ablauf aktuell (Sicherheitsupdates).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "Sicherheit"

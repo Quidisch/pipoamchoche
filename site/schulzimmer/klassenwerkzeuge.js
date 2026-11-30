@@ -662,7 +662,11 @@ if (side && !side.querySelector("[data-bk]")){
       flash(b, "Gesichert");
     } else $("#bkFile").click(); });
   $("#bkFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const b = $('[data-bk="load"]', side);
-    f.text().then(txt => { const j = JSON.parse(txt); if (j?.app !== "schulzimmertafel" || !j.data) throw 0;
+    f.text().then(txt => { const j = JSON.parse(txt); if (j?.app !== "schulzimmertafel" || !j.data || typeof j.data !== "object") throw 0;
+      /* Fremde Dateien entschärfen: in Texten keine Zeichen, mit denen sich Code einschleusen liesse; Textfelder nur mit einfacher Formatierung */
+      const ent = (v, k) => typeof v === "string" ? (k === "html" || k === "orig" ? cleanHTML(v) : v.replace(/[<>"`]/g, ""))
+        : Array.isArray(v) ? v.map(x => ent(x, "")) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([kk]) => kk !== "__proto__" && kk !== "constructor" && kk !== "prototype").map(([kk, x]) => [kk, ent(x, kk)])) : v;
+      j.data = ent(j.data, ""); delete j.data["tafel.admin"];
       const inB = j.data["tafel.boards"] || [], have = store.get("tafel.boards", []) || [];
       inB.forEach(nb => { const i = have.findIndex(x => x.id === nb.id); if (i >= 0) have[i] = nb; else have.push(nb); });
       Object.entries(j.data).forEach(([k, v]) => { if (!k.startsWith("tafel.") || k === "tafel.boards") return;
