@@ -279,7 +279,7 @@ const NEXT_SEASON = { advent:"winter", weihnachten:"winter", chlausen:"winter", 
 const DEF = {}, NAME = {};
 const reg = list => list.map(([k, n, c]) => { NAME[k] = n; DEF[k] = c; return k; });
 const CATS = [
-  ["saison", "Jahreszeiten und Feste", [...new Set(SAISON_ORDER.flatMap(t => reg(SAISON[t][1])))]],
+  ["saison", "Jahreszeiten und Feste", [...new Set(SAISON_ORDER.flatMap(t => reg(SAISON[t][1])))].filter(k => k !== "j_ad1")],
   ["ar", "Appenzellerland", reg(AR)],
   ["natur", "Natur", reg(NATUR)],
   ["verlauf", "Farbverläufe", reg(VERLAUF)],
@@ -345,7 +345,9 @@ function render(el, o){
     const n = keys.length, isOpen = open.has(id), show = isOpen || n <= lim ? keys : keys.slice(0, lim - (pre ? 1 : 0));
     return `<div class="bgsec"><div class="bgsh"><h4>${title}</h4>${n > lim ? `<button class="bgmore" data-bgmore="${id}">${isOpen ? "Weniger" : `Alle anzeigen (${n})`}</button>` : ""}</div>
       <div class="bggrid">${pre}${show.map(k => tileHtml(k, cur)).join("")}</div>${extra}</div>`; };
-  const nowKeys = SAISON[th][1].map(x => x[0]).concat(NEXT_SEASON[th] ? SAISON[NEXT_SEASON[th]][1].map(x => x[0]) : []);
+  /* «Automatisch» zeigt schon das Bild dieser Woche: keine zweite gleiche Kachel */
+  const autoSame = th === "advent" ? ["j_ad1", "j_ad_k" + candles()] : [];
+  const nowKeys = SAISON[th][1].map(x => x[0]).concat(NEXT_SEASON[th] ? SAISON[NEXT_SEASON[th]][1].map(x => x[0]) : []).filter(k => !autoSame.includes(k));
   let h = "";
   if (fv.length) h += sec("fav", "Favoriten", fv.filter(k => k.startsWith("up:") ? ups().some(u => "up:" + u.id === k) : DEF[k] !== undefined));
   h += `<div class="bgsec"><div class="bgsh"><h4>Jetzt aktuell: ${SAISON[th][0]}</h4></div><div class="bggrid">${tileHtml("auto", cur, { cap: "Automatisch" })}${nowKeys.map(k => tileHtml(k, cur)).join("")}</div></div>`;
