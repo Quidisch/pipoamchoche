@@ -476,19 +476,21 @@ W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, 
         <label class="mini nli">Schritt <input class="inp" data-k="step" type="number" min="0" value="${d.step}"></label>
         <button class="b ${d.jumps ? "on" : ""}" data-j>Sprünge</button><button class="b" data-clr>Markierungen löschen</button></div>`;
     const wrap = $(".nlw", el), sv = $(".nls", el);
-    let X, ok;
+    let X, ok, tk = 1;
+    const NICE = []; for (let e = 1; e <= 1e9; e *= 10) NICE.push(e, 2 * e, 5 * e);
     function draw(){
       const W = wrap.clientWidth, H = wrap.clientHeight, steps = Math.round((d.to - d.from) / d.step);
       sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.setAttribute("width", W); sv.setAttribute("height", H);
-      ok = d.step > 0 && d.to > d.from && steps <= 1000; if (!ok){ sv.innerHTML = ""; return; }
+      ok = d.step > 0 && d.to > d.from && steps <= 1e7 && W > 80; if (!ok){ sv.innerHTML = ""; return; }
       const pad = 34, y = Math.max(60, H * .62), fs = Math.max(12, Math.min(22, H * .07));
       X = v => pad + (v - d.from) / (d.to - d.from) * (W - 2 * pad);
-      const gap = (W - 2 * pad) / steps, every = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(k => gap * k >= fs * 2.6) || 1000;
+      const gap0 = (W - 2 * pad) / steps; tk = NICE.find(k => gap0 * k >= 7) || 1;
+      const n = Math.floor(steps / tk), gap = gap0 * tk, lw = fs * .62 * Math.max(String(num(d.from)).length, String(num(d.to)).length) + fs * 1.2,
+        every = [1, 2, 5, 10, 20, 50, 100].find(k => gap * k >= lw) || 100;
       let s = `<line x1="${pad - 16}" y1="${y}" x2="${W - 8}" y2="${y}" class="nlx"/><path d="M${W - 18} ${y - 8}L${W - 6} ${y}L${W - 18} ${y + 8}" class="nlx" fill="none"/>`;
-      for (let i = 0; i <= steps; i++){ const v = d.from + i * d.step, x = X(v), big = i % 10 === 0, mid = i % 5 === 0;
-        if (gap < 3 && !mid) continue;
+      for (let j = 0; j <= n; j++){ const i = j * tk, v = +(d.from + i * d.step).toFixed(6), x = X(v), big = j % 10 === 0, mid = j % 5 === 0;
         s += `<line x1="${x}" y1="${y - (big ? 14 : mid ? 10 : 6)}" x2="${x}" y2="${y + (big ? 14 : mid ? 10 : 6)}" class="nlt"/>`;
-        if (i % every === 0) s += `<text x="${x}" y="${y + 18 + fs}" font-size="${fs}" text-anchor="middle" class="nln">${num(v)}</text>`; }
+        if (j % every === 0) s += `<text x="${x}" y="${y + 18 + fs}" font-size="${fs}" text-anchor="middle" class="nln">${num(v)}</text>`; }
       if (d.jumps) for (let i = 1; i < d.marks.length; i++){ const a = d.marks[i - 1], b = d.marks[i], xa = X(a), xb = X(b), h = Math.min(y - 30, 18 + Math.abs(xb - xa) * .35), mx = (xa + xb) / 2;
         s += `<path d="M${xa} ${y - 8}Q${mx} ${y - 8 - h * 2} ${xb} ${y - 8}" class="nlj"/><path d="M${xb} ${y - 8}l${xb > xa ? -9 : 9} -6m${xb > xa ? 9 : -9} 6l${xb > xa ? -3 : 3} -10" class="nlj"/>
           <text x="${mx}" y="${y - 14 - h}" font-size="${fs}" text-anchor="middle" class="nlk">${b > a ? "+" : "−"}${num(Math.abs(b - a))}</text>`; }
@@ -497,7 +499,7 @@ W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, 
     }
     const ro = new ResizeObserver(draw); ro.observe(wrap);
     sv.addEventListener("click", e => { if (!ok) return; const r = sv.getBoundingClientRect(), x = e.clientX - r.left;
-      const W = r.width, pad = 34, raw = d.from + (x - pad) / (W - 2 * pad) * (d.to - d.from), i = Math.round((raw - d.from) / d.step);
+      const W = r.width, pad = 34, raw = d.from + (x - pad) / (W - 2 * pad) * (d.to - d.from), i = Math.round((raw - d.from) / (d.step * tk)) * tk;
       if (i < 0 || i > Math.round((d.to - d.from) / d.step)) return;
       const v = +(d.from + i * d.step).toFixed(6), k = d.marks.indexOf(v);
       if (k >= 0) d.marks.splice(k, 1); else d.marks.push(v); save(); draw(); });
