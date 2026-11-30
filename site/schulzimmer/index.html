@@ -178,12 +178,43 @@ body.focus .w.active:hover .wh, body.focus .w.active:hover .bar, body.focus .w.a
 body.focus .w.active:focus-within .bar{opacity:1}
 .w{transition:opacity .35s ease, box-shadow .2s}
 @media (hover: none){ body.focus .w.active .wh, body.focus .w.active .bar, body.focus .w.active .symgrid, body.focus .w.active .rz{opacity:1} }
+/* ---------- Anmeldung: solange niemand angemeldet ist, bleibt die Tafel verdeckt ---------- */
+body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock, body.locked #credit, body.locked .pop{display:none!important}
+#gate{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;padding:16px;overflow:auto;background:linear-gradient(135deg,#2f6b4f,#1f4a37)}
+.gcard{width:min(420px,100%);background:var(--card);border-radius:20px;padding:24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:grid;gap:14px}
+.gcard .brand{display:inline-flex;align-items:center;gap:8px;justify-self:start;font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--ink);text-decoration:none}
+.gcard .brand img{width:28px;height:28px}
+.gcard .brand i{font-style:normal;color:var(--basil);font-weight:500}
+.gcard h1{margin:0;font-family:var(--display);font-size:1.5rem;line-height:1.15}
+.gcard p{margin:0;line-height:1.45}
+.gtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
+.gtabs button{border:0;border-radius:9px;padding:8px;background:none;font-weight:700;color:var(--muted)}
+.gtabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.gcard form{display:grid;gap:10px}
+.gcard label{display:grid;gap:4px;font-weight:700;font-size:.9rem}
+.gcard input{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:1rem;width:100%}
+.gcard .gcheck{display:flex;align-items:center;gap:8px;font-weight:700}
+.gcard .gcheck input{width:20px;height:20px;accent-color:var(--basil)}
+.gcard input:focus{border-color:var(--basil)}
+.gbtn{border:0;border-radius:10px;padding:11px 14px;background:var(--basil);color:var(--card);font-weight:700;font-size:1rem}
+.gbtn:disabled{opacity:.5;cursor:default}
+.glink{border:0;background:none;padding:0;color:var(--basil);font-weight:700;text-decoration:underline;font-size:.9rem;justify-self:start}
+.gmsg{border-radius:10px;padding:10px 12px;font-size:.92rem;line-height:1.4}
+.gmsg.err{background:#fde8e6;color:#8a1f17}
+.gmsg.ok{background:var(--basil-soft);color:var(--ink)}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:.85rem;color:var(--muted)}
+.rules li::before{content:"○ ";font-weight:700}
+.rules li.ok{color:var(--go)}
+.rules li.ok::before{content:"✓ "}
+.gcard .legal{justify-content:center}
+#logout{border:0;background:none;padding:7px 12px;border-radius:10px;color:var(--muted);font-weight:700;font-size:.88rem;white-space:nowrap}
+#logout:hover{background:var(--soft);color:var(--ink)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
 <div id="board" aria-label="Tafel"></div>
-<nav id="menu" aria-label="Hauptmenü"><a class="brand" href="../"><img src="../logo.svg" alt="">Pipo <i>am</i> Choche</a><a href="../">Rezepte</a><a href="./" aria-current="page">Schulzimmer</a></nav>
+<nav id="menu" aria-label="Hauptmenü"><a class="brand" href="../"><img src="../logo.svg" alt="">Pipo <i>am</i> Choche</a><a href="../">Rezepte</a><a href="./" aria-current="page">Schulzimmer</a><button id="logout" type="button" hidden>Abmelden</button></nav>
 <div id="credit"></div>
 
 <nav id="dock" aria-label="Werkzeuge"></nav>
@@ -202,6 +233,64 @@ body.focus .w.active:focus-within .bar{opacity:1}
   </div>
   <p class="legal"><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="../nutzungsbedingungen/">Nutzungsbedingungen</a></p>
 </div>
+
+<main id="gate" aria-live="polite">
+  <div class="gcard">
+    <a class="brand" href="../"><img src="../logo.svg" alt="">Pipo <i>am</i> Choche</a>
+    <div id="gLoading"><p>Einen Moment …</p></div>
+
+    <div id="gForms" hidden>
+      <div class="gtabs" role="tablist">
+        <button type="button" role="tab" id="tabLogin" aria-selected="true">Anmelden</button>
+        <button type="button" role="tab" id="tabSignup" aria-selected="false">Registrieren</button>
+      </div>
+      <form id="fLogin" novalidate style="margin-top:14px">
+        <h1>Zur Tafel</h1>
+        <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
+        <label>Passwort<input type="password" name="pw" autocomplete="current-password" required></label>
+        <label class="gcheck"><input type="checkbox" name="stay" checked> Angemeldet bleiben</label>
+        <p class="mini" style="margin-top:-6px">Auf einem gemeinsamen Schulcomputer das Häkchen entfernen.</p>
+        <button class="gbtn" type="submit">Anmelden</button>
+        <button class="glink" type="button" id="toReset">Passwort vergessen?</button>
+      </form>
+      <form id="fSignup" novalidate hidden style="margin-top:14px">
+        <h1>Konto erstellen</h1>
+        <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
+        <label>Passwort<input type="password" name="pw" autocomplete="new-password" required></label>
+        <ul class="rules" id="rules">
+          <li data-r="len">Mindestens 12 Zeichen</li>
+          <li data-r="low">Ein Kleinbuchstabe</li>
+          <li data-r="up">Ein Grossbuchstabe</li>
+          <li data-r="num">Eine Zahl</li>
+          <li data-r="sym">Ein Sonderzeichen wie ! ? # % &amp; @ - _</li>
+        </ul>
+        <label>Passwort wiederholen<input type="password" name="pw2" autocomplete="new-password" required></label>
+        <button class="gbtn" type="submit">Konto erstellen</button>
+        <p class="mini">Du bekommst danach eine E-Mail mit einem Bestätigungslink.</p>
+      </form>
+      <form id="fReset" novalidate hidden style="margin-top:14px">
+        <h1>Passwort zurücksetzen</h1>
+        <p>Gib deine E-Mail-Adresse ein. Du bekommst einen Link, mit dem du ein neues Passwort wählen kannst.</p>
+        <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
+        <button class="gbtn" type="submit">Link senden</button>
+        <button class="glink" type="button" id="backLogin">Zurück zur Anmeldung</button>
+      </form>
+    </div>
+
+    <div id="gVerify" hidden>
+      <h1>Bitte E-Mail bestätigen</h1>
+      <p style="margin-top:10px">Ich habe dir eine E-Mail an <b id="vMail"></b> geschickt. Klicke auf den Link darin. Danach kannst du hier weitermachen. Schau auch im Spam-Ordner nach.</p>
+      <div style="display:grid;gap:8px;margin-top:14px">
+        <button class="gbtn" type="button" id="vDone">Ich habe bestätigt</button>
+        <button class="glink" type="button" id="vResend">E-Mail nochmals senden</button>
+        <button class="glink" type="button" id="vOut">Mit anderer Adresse anmelden</button>
+      </div>
+    </div>
+
+    <div id="gMsg" class="gmsg" role="status" hidden></div>
+    <p class="legal"><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="../nutzungsbedingungen/">Nutzungsbedingungen</a></p>
+  </div>
+</main>
 
 <script src="vendor/qrcode.js"></script>
 <script>
@@ -754,9 +843,16 @@ board.addEventListener("pointerdown", e => { if (e.target === board){ document.q
 addEventListener("keydown", e => { if (e.key === "Escape"){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); } });
 addEventListener("resize", () => state.widgets.forEach(w => { const L = live.get(w.id); if (L){ clamp(w); place(w, L.el); } }));
 
-applyBg();
-state.widgets.forEach(mount);
-persist();
+/* Die Tafel startet erst, wenn die Anmeldung (anmeldung.js) sie freigibt. */
+let started = false;
+window.startBoard = () => {
+  if (started) return; started = true;
+  document.body.classList.remove("locked");
+  applyBg();
+  state.widgets.forEach(mount);
+  persist();
+};
 </script>
+<script type="module" src="anmeldung.js"></script>
 </body>
 </html>
