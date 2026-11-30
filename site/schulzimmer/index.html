@@ -1339,11 +1339,11 @@ function renderHome(){
   document.querySelectorAll(".hnav[data-sec]").forEach(b => b.setAttribute("aria-current", b.dataset.sec === sec));
   const m = $("#hmain");
   if (sec === "tafeln"){
-    const [g, ic] = greet(), who = store.get("tafel.name", "Pipo");
+    const [g, ic] = greet(), who = store.get("tafel.name", "");
     let list = boards.filter(b => b.name.toLowerCase().includes(query.toLowerCase()));
     list.sort(sortBy === "name" ? (a,b) => a.name.localeCompare(b.name, "de") : sortBy === "created" ? (a,b) => b.created - a.created : (a,b) => b.used - a.used);
     m.innerHTML = `<section>
-      <div class="hello"><span class="hi">${svg(ic)}</span><div style="position:relative;z-index:1"><h1>${g}, <button class="who" id="who" title="Namen ändern">${esc(who)}</button></h1>
+      <div class="hello"><span class="hi">${svg(ic)}</span><div style="position:relative;z-index:1"><h1>${g}${who ? `, <button class="who" id="who" title="Namen ändern">${esc(who)}</button>` : ""}</h1>
         <div class="date">${new Date().toLocaleDateString("de-CH",{weekday:"long", day:"numeric", month:"long", year:"numeric"})}</div></div></div>
       <div class="hh"><h2>Neu erstellen</h2></div>
       <div class="tpls"><button class="tpl new" data-new="">${svg("plus")}<b>Neue Tafel</b></button>
@@ -1403,7 +1403,7 @@ $("#home").addEventListener("click", e => {
   const t = e.target;
   const nav = t.closest(".hnav[data-sec]"); if (nav){ sec = nav.dataset.sec; menuFor = null; renderHome(); return; }
   if (t.closest("#who")){ const b = t.closest("#who"); const i = document.createElement("input"); i.className = "who"; i.value = b.textContent; b.replaceWith(i); i.focus(); i.select();
-    const done = () => { store.set("tafel.name", i.value.trim() || "Pipo"); renderHome(); }; i.onblur = done; i.onkeydown = e => { if (e.key === "Enter") i.blur(); }; return; }
+    const done = () => { store.set("tafel.name", i.value.trim()); renderHome(); }; i.onblur = done; i.onkeydown = e => { if (e.key === "Enter") i.blur(); }; return; }
   const n = t.closest("[data-new]"); if (n){ newBoard(n.dataset.new); return; }
   const o = t.closest("[data-open]"); if (o){ location.hash = "tafel-" + o.dataset.open; return; }
   const mo = t.closest("[data-more]"); if (mo){ menuFor = menuFor === mo.dataset.more ? null : mo.dataset.more; delArmed = null; renderHome(); return; }
