@@ -159,6 +159,11 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:.9rem}
 .panel:fullscreen .die{width:22vh;height:22vh;font-size:12vh}
 .panel:fullscreen .dice{justify-content:center}
 
+.tafel-cta{display:grid;gap:10px;margin-bottom:56px;padding:32px;border-radius:22px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#2f6b4f,#1f4a37)}
+.tafel-cta:hover{filter:brightness(1.08)}
+.tafel-title{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,4vw,2.6rem)}
+.tafel-title::after{content:" →";color:var(--saffron)}
+.tafel-list{max-width:70ch;opacity:.9}
 footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);font-size:.85rem}
 
 @media (max-width:900px){
@@ -193,7 +198,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);fo
   <div class="intro">
     <span class="eyebrow">Küche</span>
     <h1>Was heute in den Topf kommt</h1>
-    <p>Meine Rezeptsammlung. Portionen lassen sich umrechnen, Mengen in Gramm, Deziliter und Löffeln. <span class="sample">BEISPIELREZEPTE</span></p>
+    <p>Meine Rezeptsammlung. Portionen lassen sich umrechnen, Mengen in Gramm, Deziliter und Löffeln. <span class="sample">AUSSER DER FOCACCIA NOCH BEISPIELE</span></p>
   </div>
   <div class="tools-row">
     <input class="search" id="q" type="search" placeholder="Rezept oder Zutat suchen …" aria-label="Rezepte durchsuchen">
@@ -209,99 +214,17 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);fo
 <section id="view-schulzimmer" class="wrap" hidden>
   <div class="intro">
     <span class="eyebrow">Schulzimmer</span>
-    <h1>Werkzeuge für die Lektion</h1>
-    <p>Alles läuft direkt im Browser. Jedes Werkzeug lässt sich mit «Gross» auf den ganzen Bildschirm holen, ideal für den Beamer.</p>
+    <h1>Die Tafel für die Lektion</h1>
+    <p>Eine ganze Bildschirmfläche für den Beamer: Werkzeuge hinzufügen, verschieben, grösser ziehen. Alles bleibt in deinem Browser gespeichert.</p>
   </div>
-
-  <div class="board">
-    <!-- Timer -->
-    <div class="panel span-7" id="p-timer">
-      <div class="ph"><h2>Timer</h2><button class="icon-btn" data-fs="p-timer">Gross ⤢</button></div>
-      <div class="timer" id="timerBox">
-        <div class="ring">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="8"/>
-            <circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--basil)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0"/>
-          </svg>
-          <div class="time" id="tDisplay">05:00</div>
-        </div>
-        <div style="display:grid;gap:14px;min-width:0">
-          <div class="row presets" id="presets"></div>
-          <div class="row">
-            <button class="btn alt" id="tMinus" aria-label="Eine Minute weniger">− 1 min</button>
-            <button class="btn alt" id="tPlus" aria-label="Eine Minute mehr">+ 1 min</button>
-          </div>
-          <div class="row">
-            <button class="btn go" id="tStart">Start</button>
-            <button class="btn alt" id="tReset">Zurücksetzen</button>
-          </div>
-          <label class="chk"><input type="checkbox" id="tSound" checked> Gong am Schluss</label>
-        </div>
-      </div>
-    </div>
-
-    <!-- Ampel -->
-    <div class="panel span-5" id="p-ampel">
-      <div class="ph"><h2>Lautstärke-Ampel</h2><button class="icon-btn" data-fs="p-ampel">Gross ⤢</button></div>
-      <div class="ampel">
-        <div class="lights">
-          <button class="light r" data-l="r" aria-label="Rot: Ruhe"></button>
-          <button class="light y" data-l="y" aria-label="Gelb: Flüstern"></button>
-          <button class="light g on" data-l="g" aria-label="Grün: Normal reden"></button>
-        </div>
-        <div>
-          <div class="ampel-label" id="ampelLabel">Normal reden erlaubt</div>
-          <p class="small" style="margin:.4em 0 0">Antippen zum Umschalten. Ein automatisches Lärm-Messgerät über das Mikrofon folgt mit der eigenen Website.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Namen ziehen -->
-    <div class="panel span-5" id="p-namen">
-      <div class="ph"><h2>Zufallsname</h2><button class="icon-btn" data-fs="p-namen">Gross ⤢</button></div>
-      <div class="picked" id="picked">Wer ist dran?</div>
-      <div class="row">
-        <button class="btn go" id="pick">Name ziehen</button>
-        <label class="chk"><input type="checkbox" id="noRepeat" checked> Gezogene nicht wiederholen</label>
-      </div>
-      <label for="names" class="small">Klassenliste (ein Name pro Zeile) · <span id="left"></span></label>
-      <textarea id="names"></textarea>
-    </div>
-
-    <!-- Gruppen -->
-    <div class="panel span-7" id="p-gruppen">
-      <div class="ph"><h2>Gruppen bilden</h2><button class="icon-btn" data-fs="p-gruppen">Gross ⤢</button></div>
-      <div class="row">
-        <label for="gsize" class="small">Personen pro Gruppe</label>
-        <input class="num" id="gsize" type="number" min="2" max="10" value="3">
-        <button class="btn go" id="mkGroups">Mischen</button>
-        <span class="small">nutzt die Klassenliste vom Zufallsnamen</span>
-      </div>
-      <div class="groups" id="groups"></div>
-    </div>
-
-    <!-- Arbeitsform -->
-    <div class="panel span-8" id="p-modus">
-      <div class="ph"><h2>Arbeitsform</h2><button class="icon-btn" data-fs="p-modus">Gross ⤢</button></div>
-      <div class="modes" id="modes"></div>
-      <div class="mode-show" id="modeShow"></div>
-    </div>
-
-    <!-- Würfel -->
-    <div class="panel span-4" id="p-wuerfel">
-      <div class="ph"><h2>Würfel</h2><button class="icon-btn" data-fs="p-wuerfel">Gross ⤢</button></div>
-      <div class="dice" id="dice"></div>
-      <div class="row">
-        <button class="btn go" id="roll">Würfeln</button>
-        <button class="btn alt" id="dMinus" aria-label="Würfel entfernen">−</button>
-        <button class="btn alt" id="dPlus" aria-label="Würfel hinzufügen">+</button>
-      </div>
-    </div>
-  </div>
+  <a class="tafel-cta" href="schulzimmer/">
+    <span class="tafel-title">Tafel öffnen</span>
+    <span class="tafel-list">Timer · Uhr · Stoppuhr · Zufallsname · Gruppen · Lärmmesser · Ampel · Arbeitsform · Notiz · Zeichnen · QR-Code · Würfel · Kalender · Umfrage und Exit-Ticket · Kamera · Bild</span>
+  </a>
 </section>
 </main>
 
-<footer><div class="wrap">pipoamchoche · Prototyp vom 30. November 2026 · Klassenliste wird nur in diesem Browser gespeichert.</div></footer>
+<footer><div class="wrap">pipoamchoche · Rezepte und Schulzimmer-Tafel</div></footer>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -323,6 +246,10 @@ addEventListener("hashchange", route); route();
 
 /* ================= REZEPTE ================= */
 const RECIPES = [
+  { id:"focaccia", name:"Focaccia à la Pipo", tags:["Backen","Brot"], color:"#a0742a", time:"ca. 5 h", serves:1, unit:"Blech",
+    ing:[[500,"g","Weissmehl (evtl. Zopfmehl) · Teil 1"],[400,"g","Wasser, kalt · Teil 1"],[40,"g","Eiswürfel · Teil 2"],[45,"g","kaltes Wasser · Teil 2"],[15,"g","Hefe · Teil 2"],[15,"g","Salz"],[15,"g","Olivenöl"],[null,"","Olivenöl, grobes Salz und Rosmarin zum Belegen"]],
+    steps:["Teil 1: Mehl und Wasser zusammengeben, 3–5 Minuten in der Küchenmaschine kneten und 30 Minuten ruhen lassen.","Teil 2: Eiswürfel, kaltes Wasser und Hefe in einen Massbecher geben und mischen, bis die Hefe aufgelöst ist.","Den Teig aus Teil 1 mit dem Salz 15–20 Minuten auf höchster Stufe kneten und die Flüssigkeit aus Teil 2 schrittweise beigeben.","Anschliessend das Olivenöl dazugeben und nochmals 15 Minuten kneten.","2–3× dehnen und falten, jeweils nach 30 Minuten. Danach 2 Stunden ruhen lassen.","Auf das Backblech geben und 30 Minuten ruhen lassen.","Mit Olivenöl, grobem Salz und Rosmarin belegen.","Bei 230 °C Ober-/Unterhitze 20 Minuten backen."],
+    note:"Aus Pipos Rezeptbüchlein, 18.10.2026." },
   { id:"aelpler", name:"Älplermagronen", tags:["Hauptgang","Vegetarisch"], color:"#2f6b4f", time:"35 min", serves:4,
     ing:[[400,"g","Hörnli oder Magronen"],[400,"g","Kartoffeln, festkochend"],[2.5,"dl","Rahm"],[1.5,"dl","Milch"],[200,"g","Bergkäse, gerieben"],[2,"","Zwiebeln"],[1,"EL","Butter"],[4,"","Äpfel für das Apfelmus"]],
     steps:["Kartoffeln schälen, in 2 cm Würfel schneiden und in Salzwasser 5 Minuten vorkochen.","Hörnli dazugeben und zusammen al dente kochen, abgiessen.","Rahm und Milch aufkochen, Käse einrühren, mit Pfeffer und Muskat würzen.","Zwiebeln in Ringe schneiden und in Butter goldbraun braten.","Teigwaren und Kartoffeln mit der Sauce mischen, Zwiebeln darüber, mit Apfelmus servieren."],
@@ -387,7 +314,7 @@ function renderDetail(){
             <button data-s="-1" aria-label="Weniger">−</button><span>${serves} ${unit}</span><button data-s="1" aria-label="Mehr">+</button>
           </span>
         </h3>
-        <ul class="ing">${r.ing.map(([q,u,n]) => `<li><span class="q">${fmt(q*k)}${u ? " " + u : ""}</span><span>${n}</span></li>`).join("")}</ul>
+        <ul class="ing">${r.ing.map(([q,u,n]) => `<li><span class="q">${q == null ? "" : fmt(q*k) + (u ? " " + u : "")}</span><span>${n}</span></li>`).join("")}</ul>
       </div>
       <div>
         <h3>Zubereitung</h3>
@@ -408,133 +335,6 @@ $("#rdetail").addEventListener("click", e => { const b = e.target.closest("[data
   rState.factor[r.id] = Math.max(1, Math.min(40, cur + Number(b.dataset.s))); renderDetail(); });
 renderTags(); renderList(); renderDetail();
 
-/* ================= FULLSCREEN ================= */
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-fs]"); if(!b) return;
-  const p = document.getElementById(b.dataset.fs);
-  if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{});
-  else p.requestFullscreen?.().catch(()=>{});
-});
-document.addEventListener("fullscreenchange", () => {
-  document.querySelectorAll("[data-fs]").forEach(b => b.textContent = document.fullscreenElement ? "Schliessen ✕" : "Gross ⤢");
-});
-
-/* ================= TIMER ================= */
-const C = 276.46;
-let total = 300, remain = 300, running = false, endAt = 0, tick = null;
-const PRESETS = [1,3,5,10,15,20];
-$("#presets").innerHTML = PRESETS.map(m => `<button data-m="${m}">${m} min</button>`).join("");
-function showTime(){
-  const s = Math.max(0, Math.ceil(remain));
-  $("#tDisplay").textContent = String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
-  $("#arc").setAttribute("stroke-dashoffset", (C * (1 - (total ? remain/total : 0))).toFixed(2));
-  const ratio = total ? remain/total : 0;
-  $("#arc").setAttribute("stroke", ratio < .1 ? "var(--stop)" : ratio < .25 ? "var(--wait)" : "var(--basil)");
-}
-function setTotal(sec){ stop(); total = remain = Math.max(0, sec); $("#timerBox").classList.remove("done"); showTime(); }
-function stop(){ running = false; clearInterval(tick); $("#tStart").textContent = "Start"; }
-function gong(){
-  if (!$("#tSound").checked) return;
-  try{
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    [0, .6, 1.2].forEach((t,i) => {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = [660, 550, 440][i]; o.type = "sine";
-      g.gain.setValueAtTime(.0001, ac.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(.4, ac.currentTime + t + .02);
-      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + 1.4);
-      o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 1.5);
-    });
-  }catch(e){}
-}
-$("#tStart").onclick = () => {
-  if (running){ remain = (endAt - Date.now())/1000; stop(); return; }
-  if (remain <= 0) return;
-  running = true; endAt = Date.now() + remain*1000; $("#tStart").textContent = "Pause";
-  $("#timerBox").classList.remove("done");
-  tick = setInterval(() => {
-    remain = (endAt - Date.now())/1000;
-    if (remain <= 0){ remain = 0; stop(); $("#timerBox").classList.add("done"); gong(); }
-    showTime();
-  }, 200);
-};
-$("#tReset").onclick = () => setTotal(total);
-$("#tPlus").onclick = () => { if (running){ endAt += 60000; total += 60; } else { total += 60; remain += 60; } showTime(); };
-$("#tMinus").onclick = () => { if (!running && remain > 60){ total = Math.max(60, total - 60); remain -= 60; showTime(); } };
-$("#presets").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) setTotal(b.dataset.m * 60); });
-showTime();
-
-/* ================= AMPEL ================= */
-const AMPEL = { r:"Ruhe, leise arbeiten", y:"Nur flüstern", g:"Normal reden erlaubt" };
-document.querySelectorAll(".light").forEach(l => l.onclick = () => {
-  document.querySelectorAll(".light").forEach(x => x.classList.toggle("on", x === l));
-  $("#ampelLabel").textContent = AMPEL[l.dataset.l];
-});
-
-/* ================= NAMEN ================= */
-const SAMPLE = ["Lina","Noah","Mia","Elias","Emma","Luca","Sofia","Levin","Lea","Matteo","Nina","Jan","Alina","Gian","Selina","Timo","Ayla","Nils","Lara","Dario"];
-const names = $("#names");
-names.value = store.get("pipo.names", SAMPLE).join("\n");
-let drawn = [];
-const list = () => names.value.split("\n").map(s => s.trim()).filter(Boolean);
-function updLeft(){ const all = list(); const left = all.filter(n => !drawn.includes(n)).length;
-  $("#left").textContent = $("#noRepeat").checked ? `${left} von ${all.length} übrig` : `${all.length} Namen`; }
-names.addEventListener("input", () => { store.set("pipo.names", list()); drawn = []; updLeft(); });
-$("#noRepeat").onchange = updLeft;
-$("#pick").onclick = () => {
-  let pool = list(); if (!pool.length) return;
-  if ($("#noRepeat").checked){ pool = pool.filter(n => !drawn.includes(n)); if (!pool.length){ drawn = []; pool = list(); } }
-  const winner = pool[Math.floor(Math.random()*pool.length)];
-  const el = $("#picked"); el.classList.add("spin"); let i = 0;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const t = setInterval(() => {
-    el.textContent = pool[Math.floor(Math.random()*pool.length)];
-    if (++i > (reduce ? 0 : 14)){ clearInterval(t); el.textContent = winner; el.classList.remove("spin");
-      if ($("#noRepeat").checked) drawn.push(winner); updLeft(); }
-  }, 60);
-};
-updLeft();
-
-/* ================= GRUPPEN ================= */
-function makeGroups(){
-  const all = list().slice(); for (let i = all.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [all[i], all[j]] = [all[j], all[i]]; }
-  const size = Math.max(2, Math.min(10, Number($("#gsize").value) || 3));
-  const n = Math.max(1, Math.round(all.length / size));
-  const gs = Array.from({length:n}, () => []);
-  all.forEach((name, i) => gs[i % n].push(name));
-  $("#groups").innerHTML = gs.map((g, i) => `<div class="group"><b>Gruppe ${i+1}</b><ul>${g.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
-}
-$("#mkGroups").onclick = makeGroups; makeGroups();
-
-/* ================= ARBEITSFORM ================= */
-const person = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="currentColor"><circle cx="0" cy="-9" r="5"/><path d="M-8 9 Q-8 -2 0 -2 Q8 -2 8 9 Z"/></g>`;
-const MODES = [
-  { id:"einzel", label:"Einzelarbeit", svg: person(28, 22, 1.3) },
-  { id:"partner", label:"Partnerarbeit", svg: person(18, 22, 1.2) + person(38, 22, 1.2) },
-  { id:"gruppe", label:"Gruppenarbeit", svg: person(14, 16, .9) + person(42, 16, .9) + person(14, 32, .9) + person(42, 32, .9) + `<rect x="22" y="18" width="12" height="12" rx="2" fill="currentColor" opacity=".35"/>` },
-  { id:"plenum", label:"Plenum", svg: `<rect x="4" y="2" width="48" height="10" rx="2" fill="currentColor" opacity=".35"/>` + person(10, 30, .7) + person(22, 30, .7) + person(34, 30, .7) + person(46, 30, .7) },
-  { id:"leise", label:"Still arbeiten", svg: person(22, 22, 1.3) + `<path d="M40 10 v20 M35 20 h10" stroke="currentColor" stroke-width="0" /><text x="36" y="18" font-size="10" font-family="monospace" fill="currentColor">zZ</text>` },
-  { id:"pause", label:"Pause", svg: `<rect x="16" y="8" width="8" height="26" rx="2" fill="currentColor"/><rect x="32" y="8" width="8" height="26" rx="2" fill="currentColor"/>` }
-];
-let mode = "einzel";
-function renderModes(){
-  $("#modes").innerHTML = MODES.map(m => `<button class="mode" aria-pressed="${m.id === mode}" data-mode="${m.id}"><svg viewBox="0 0 56 40" aria-hidden="true">${m.svg}</svg>${m.label}</button>`).join("");
-  const m = MODES.find(x => x.id === mode);
-  $("#modeShow").innerHTML = `<svg viewBox="0 0 56 40" aria-hidden="true" style="color:var(--basil)">${m.svg}</svg><span>${m.label}</span>`;
-}
-$("#modes").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (b){ mode = b.dataset.mode; renderModes(); } });
-renderModes();
-
-/* ================= WÜRFEL ================= */
-let nDice = 2;
-function renderDice(vals){ $("#dice").innerHTML = Array.from({length:nDice}, (_, i) => `<div class="die">${vals ? vals[i] : "·"}</div>`).join(""); }
-$("#roll").onclick = () => {
-  const vals = Array.from({length:nDice}, () => 1 + Math.floor(Math.random()*6));
-  renderDice(vals); document.querySelectorAll(".die").forEach(d => d.classList.add("roll"));
-};
-$("#dPlus").onclick = () => { nDice = Math.min(6, nDice + 1); renderDice(); };
-$("#dMinus").onclick = () => { nDice = Math.max(1, nDice - 1); renderDice(); };
-renderDice([3, 5]);
 </script>
 </body>
 </html>
