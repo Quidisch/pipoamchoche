@@ -62,11 +62,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .s-card:active{transform:scale(.98)}
 .s-sterne{color:#e0a100;font-size:1.1rem;letter-spacing:.08em;line-height:1}.s-sterne i{font-style:normal;color:var(--muted);opacity:.35}
 .s-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.s-top b{font-family:var(--display);font-weight:800;font-size:1.15rem;line-height:1.2;overflow-wrap:anywhere}
+.s-top b{font-family:var(--display);font-weight:800;font-size:1.15rem;line-height:1.2;overflow-wrap:break-word;text-wrap:balance}
 .s-stufe{flex:none;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
 .s-thema{color:var(--muted);font-size:.92rem}
-.s-meta{color:var(--muted);font-size:.85rem}
-.s-card .kst{margin:4px 0 0}
+.s-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);font-size:.85rem}
+/* Balken und Fuss immer unten, damit alle Karten einer Reihe gleich ausgerichtet sind (Pipo 1.12.) */
+.s-card .kst{margin-top:auto}
+.s-card .kst + .s-foot{margin-top:0}
+.s-card .kst{margin-bottom:0}
 .s-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:8px}
 .s-best{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:#b07a0c}
 .s-best svg{width:18px;height:18px;fill:#f2b632;stroke:#d99412;stroke-width:1.5;stroke-linejoin:round}

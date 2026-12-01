@@ -63,18 +63,18 @@ function examCard(p){
   const s = pstand()[p.id], best = s && s.b ? Math.round(s.b[0] / s.b[1] * 100) : null;
   const n = p.tasks.filter(a => T[a.typ] && !T[a.typ].ok?.(a)).length;
   return `<button class="s-card" data-ex="${E(p.id)}" aria-label="${E(p.name)} starten">
-    <span class="s-top"><b>${E(p.name)}</b>${stufeOf(p) ? `<span class="s-stufe">${E(stufeOf(p))}</span>` : ""}</span>
+    <span class="s-top"><b>${E(p.name)}</b></span>
     ${p.thema ? `<span class="s-thema">${E(p.thema)}</span>` : ""}
     ${sterneHTML(p)}
-    <span class="s-meta">${nA(n)}</span>
+    <span class="s-meta">${nA(n)}${stufeOf(p) ? `<span class="s-stufe">${E(stufeOf(p))}</span>` : ""}</span>
     <span class="s-foot">${best != null ? `<span class="s-best" title="Dein bestes Ergebnis">${IC.star}${best} %</span>` : `<span class="s-neu">Noch nicht gemacht</span>`}
       <span class="s-go">${IC.play}${best != null ? "Nochmals" : "Los"}</span></span></button>`;
 }
 function deckCard(d){
   const cards = D.usable(d), st = D.stand(cards);
   return `<button class="s-card" data-dk="${E(d.id)}" aria-label="${E(d.name)} üben">
-    <span class="s-top"><b>${E(d.name)}</b>${stufeOf(d) ? `<span class="s-stufe">${E(stufeOf(d))}</span>` : ""}</span>
-    <span class="s-meta">${KU.nK(cards.length)}</span>
+    <span class="s-top"><b>${E(d.name)}</b></span>
+    <span class="s-meta">${KU.nK(cards.length)}${stufeOf(d) ? `<span class="s-stufe">${E(stufeOf(d))}</span>` : ""}</span>
     ${KU.standBar(st, false)}
     <span class="s-foot"><span class="s-pct">${st.pct ? `${st.pct} % gelernt` : "Noch nicht geübt"}</span>
       <span class="s-go">${IC.play}Üben</span></span></button>`;
