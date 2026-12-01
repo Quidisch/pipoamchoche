@@ -119,14 +119,16 @@ body.pov-open{overflow:hidden}
 .pf{display:grid;place-items:center;width:100%;height:100%;border:0;border-radius:6px;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;font-size:inherit;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .pf.cur{background:color-mix(in srgb,var(--p-sel) 14%,var(--card));box-shadow:inset 0 0 0 3px var(--p-sel)}
 /* Lösung (bei falscher Antwort) */
-.pf.pfix,.pgap.pfix{background:var(--card);box-shadow:inset 0 0 0 2px var(--p-ok);outline:2px dashed var(--p-no);outline-offset:-6px;color:var(--p-ok)}
+.pf.pfix,.pgap.pfix{background:color-mix(in srgb,var(--p-ok) 10%,var(--card));box-shadow:inset 0 0 0 2px var(--p-ok);outline:2px dashed var(--p-no);outline-offset:1px;color:color-mix(in srgb,var(--p-ok) 75%,var(--ink))}
 .pf.ok,.pchip.ok,.pgap.ok,.pqin input.ok,.popt.ok,.pseg .ok{background:color-mix(in srgb,var(--p-ok) 20%,var(--card));box-shadow:inset 0 0 0 2px var(--p-ok);color:var(--ink)}
 .pf.bad,.pchip.bad,.pgap.bad,.pqin input.bad,.popt.bad,.pseg .bad{background:color-mix(in srgb,var(--p-no) 16%,var(--card));box-shadow:inset 0 0 0 2px var(--p-no);color:var(--ink)}
 .pf:disabled{cursor:default}
 .pfw{width:auto;min-width:3.2em;height:1.9em;padding:0 .4em;font-size:1.35rem;border-radius:10px;display:inline-grid}
 
 /* Raster für schriftliche Verfahren */
-.pgrid{--cs:min(52px,calc((100vw - 36px) / var(--cols)));display:grid;grid-template-columns:repeat(var(--cols),var(--cs));grid-auto-rows:var(--cs);font-size:calc(var(--cs) * .5);border-top:1px solid var(--grid);border-left:1px solid var(--grid);user-select:none;-webkit-user-select:none}
+/* Breite Rechnungen (z. B. 624024 : 729) auf dem Handy: Felder nie kleiner als 30px, dann seitlich wischen */
+.pgwrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.pgrid{--cs:max(30px,min(52px,calc((100vw - 36px) / var(--cols))));width:max-content;display:grid;grid-template-columns:repeat(var(--cols),var(--cs));grid-auto-rows:var(--cs);font-size:calc(var(--cs) * .5);border-top:1px solid var(--grid);border-left:1px solid var(--grid);user-select:none;-webkit-user-select:none}
 .pgr{display:contents}
 .pgc,.pgr.phd>span{display:grid;place-items:center;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);padding:3px;font-weight:600;font-variant-numeric:tabular-nums;position:relative}
 .pgr.phd>span{color:var(--muted);font-size:.8em;font-weight:700}

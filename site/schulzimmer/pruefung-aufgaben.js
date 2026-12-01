@@ -71,11 +71,11 @@ const kfType = (o) => Object.assign({ pad: true, n: (a, st) => KF.n(st), on: (e,
 /* Raster für schriftliche Verfahren: rows = [{ cells: {spalte: {g|f|t}}, line: [spalten], small }] */
 function gridHTML(m, st, c){
   const head = m.head ? `<div class="pgr phd">${Array.from({ length: m.cols }, (_, i) => `<span>${m.head[i] || ""}</span>`).join("")}</div>` : "";
-  return `<div class="pgrid" style="--cols:${m.cols}">${head}${m.rows.map(r => `<div class="pgr${r.small ? " psm" : ""}">${Array.from({ length: m.cols }, (_, i) => {
+  return `<div class="pgwrap"><div class="pgrid" style="--cols:${m.cols}">${head}${m.rows.map(r => `<div class="pgr${r.small ? " psm" : ""}">${Array.from({ length: m.cols }, (_, i) => {
     const x = r.cells[i], ln = r.line?.includes(i) ? " pln" : "", top = r.top?.includes(i) ? " ptop" : "";
     if (!x) return `<span class="pgc${ln}${top}"></span>`;
     if (x.f) return `<span class="pgc${ln}${top}">${KF.cell(st, x.f, c, r.small ? "pfs" : "")}</span>`;
-    return `<span class="pgc${ln}${top}${x.op ? " pgop" : ""}">${E(x.g ?? x.t)}</span>`; }).join("")}</div>`).join("")}</div>`;
+    return `<span class="pgc${ln}${top}${x.op ? " pgop" : ""}">${E(x.g ?? x.t)}</span>`; }).join("")}</div>`).join("")}</div></div>`;
 }
 const digits = n => String(n).split("");
 /* Schriftliche Division wie von Hand: Teilprodukte, Differenzen mit heruntergeholter Ziffer, Quotient und Rest */
