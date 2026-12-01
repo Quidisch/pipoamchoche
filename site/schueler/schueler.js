@@ -1,0 +1,118 @@
+/* Schülerbereich (Pipo 1.12.): eine einfache Seite für Schülerinnen und Schüler mit den veröffentlichten
+   Übungsprüfungen und Karteikarten. Ohne Anmeldung, ohne Bearbeiten. Der Fortschritt bleibt auf dem Gerät
+   (dieselben Speicher wie im Klassenzimmer: tafel.pruefStand, tafel.karten).
+   Durchführen und Üben laufen mit denselben Dateien wie im Klassenzimmer (pruefungen.js, karten-ueben.js). */
+"use strict";
+(() => {
+const KU = window.KartenUeben, D = KU.D, E = D.esc;
+const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC = {
+  pruef: ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 10 1.5 1.5L14 8"/><path d="M9 16h6"/>'),
+  karten: ic('<rect x="2" y="7" width="15" height="13" rx="2"/><path d="M6 7V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M6 12h7"/><path d="M6 15.5h4"/>'),
+  play: ic('<path d="M7 4v16l13-8z"/>'),
+  star: ic('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>')
+};
+/* Gleiche Fachfarben wie in den Übungsprüfungen */
+const FAECHER = [["Mathematik", "#2f6fb0"], ["Deutsch", "#c8452c"], ["Französisch", "#2f7d6d"], ["Englisch", "#7b5ea7"], ["NMG", "#5f8a3a"],
+  ["Musik", "#b5527a"], ["Bildnerisches Gestalten", "#c27c1e"], ["Medien und Informatik", "#3d7f95"], ["Sport", "#8a6a3a"]];
+const NOF = "Weitere";
+const fachOf = x => String(x.fach || "").trim() || NOF;
+const colOf = f => (FAECHER.find(x => x[0] === f) || [0, "#8a7a68"])[1];
+const fachOrder = f => { const i = FAECHER.findIndex(x => x[0] === f); return i < 0 ? (f === NOF ? 999 : 100) : i; };
+const byFach = (x, y) => fachOrder(x) - fachOrder(y) || x.localeCompare(y, "de");
+const stufeOf = x => String(x.stufe || "").trim();
+const nA = n => `${n} ${n === 1 ? "Aufgabe" : "Aufgaben"}`;
+
+/* ---------- Daten: nur Veröffentlichtes ---------- */
+const PA = window.PruefAufgaben, T = PA.TYPEN;
+const exams = () => (Array.isArray(window.PRUEFUNGEN_OEFFENTLICH) ? window.PRUEFUNGEN_OEFFENTLICH : [])
+  .filter(p => p && Array.isArray(p.tasks) && !p.offline && p.tasks.some(a => T[a.typ] && !T[a.typ].ok?.(a)));
+const decks = () => D.all().filter(d => d.pub && D.usable(d).length);
+const pstand = () => LS.get("tafel.pruefStand", {}) || {};
+
+let tab = LS.get("schueler.tab", "pruefungen"), stufe = LS.get("schueler.stufe", "");
+const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen") tab = h; };
+fromHash();
+const main = document.getElementById("smain");
+
+function render(){
+  const P = exams(), K = decks();
+  const stufen = [...new Set([...P, ...K].map(stufeOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de", { numeric: true }));
+  if (stufe && !stufen.includes(stufe)) stufe = "";
+  const fit = x => !stufe || !stufeOf(x) || stufeOf(x) === stufe;
+  const list = (tab === "karten" ? K : P).filter(fit);
+  const faecher = [...new Set(list.map(fachOf))].sort(byFach);
+  const nP = P.filter(fit).length, nK = K.filter(fit).length;
+  main.innerHTML = `
+    ${stufen.length ? `<div class="s-klasse" role="group" aria-label="Meine Klasse"><span>Meine Klasse</span>
+      <button data-st="" aria-pressed="${!stufe}">Alle</button>${stufen.map(s => `<button data-st="${E(s)}" aria-pressed="${stufe === s}">${E(s)}</button>`).join("")}</div>` : ""}
+    <div class="s-tabs" role="tablist" aria-label="Was möchtest du üben?">
+      <button role="tab" data-tab="pruefungen" aria-selected="${tab === "pruefungen"}">${IC.pruef}<b>Übungsprüfungen</b><small>${nP}</small></button>
+      <button role="tab" data-tab="karten" aria-selected="${tab === "karten"}">${IC.karten}<b>Karteikarten</b><small>${nK}</small></button>
+    </div>
+    <p class="s-hint">${tab === "karten" ? "Wähle einen Stapel und übe die Wörter. Je öfter du richtig liegst, desto voller wird der Balken."
+      : "Wähle eine Übungsprüfung. Am Schluss siehst du deine Punkte und kannst die Fehler nochmals üben."}</p>
+    ${faecher.map(f => `<section class="s-fach" style="--fc:${colOf(f)}"><h2><i></i>${E(f)}</h2>
+      <div class="s-grid">${list.filter(x => fachOf(x) === f).map(tab === "karten" ? deckCard : examCard).join("")}</div></section>`).join("")}
+    ${list.length ? "" : `<div class="s-leer"><p>${tab === "karten" ? "Hier gibt es noch keine Karteikarten" : "Hier gibt es noch keine Übungsprüfungen"}${stufe ? ` für die ${E(stufe)}` : ""}.</p></div>`}`;
+}
+function examCard(p){
+  const s = pstand()[p.id], best = s && s.b ? Math.round(s.b[0] / s.b[1] * 100) : null;
+  const n = p.tasks.filter(a => T[a.typ] && !T[a.typ].ok?.(a)).length;
+  return `<button class="s-card" data-ex="${E(p.id)}" aria-label="${E(p.name)} starten">
+    <span class="s-top"><b>${E(p.name)}</b>${stufeOf(p) ? `<span class="s-stufe">${E(stufeOf(p))}</span>` : ""}</span>
+    ${p.thema ? `<span class="s-thema">${E(p.thema)}</span>` : ""}
+    <span class="s-meta">${nA(n)}</span>
+    <span class="s-foot">${best != null ? `<span class="s-best" title="Dein bestes Ergebnis">${IC.star}${best} %</span>` : `<span class="s-neu">Noch nicht gemacht</span>`}
+      <span class="s-go">${IC.play}${best != null ? "Nochmals" : "Los"}</span></span></button>`;
+}
+function deckCard(d){
+  const cards = D.usable(d), st = D.stand(cards);
+  return `<button class="s-card" data-dk="${E(d.id)}" aria-label="${E(d.name)} üben">
+    <span class="s-top"><b>${E(d.name)}</b>${stufeOf(d) ? `<span class="s-stufe">${E(stufeOf(d))}</span>` : ""}</span>
+    <span class="s-meta">${KU.nK(cards.length)}</span>
+    ${KU.standBar(st, false)}
+    <span class="s-foot"><span class="s-pct">${st.pct ? `${st.pct} % gelernt` : "Noch nicht geübt"}</span>
+      <span class="s-go">${IC.play}Üben</span></span></button>`;
+}
+
+main.addEventListener("click", e => {
+  const st = e.target.closest("[data-st]"); if (st){ stufe = st.dataset.st; LS.set("schueler.stufe", stufe); render(); return; }
+  const tb = e.target.closest("[data-tab]"); if (tb){ tab = tb.dataset.tab; LS.set("schueler.tab", tab); history.replaceState(null, "", "#" + tab); render(); return; }
+  const ex = e.target.closest("[data-ex]"); if (ex){ const id = ex.dataset.ex; window.Pruefungen.start(id, null, !!pstand()[id]); return; }
+  const dk = e.target.closest("[data-dk]"); if (dk){ openDeck(dk.dataset.dk); return; }
+});
+/* Pfeiltasten zwischen den beiden Reitern */
+main.addEventListener("keydown", e => {
+  const tb = e.target.closest("[data-tab]"); if (!tb || !/^Arrow(Left|Right)$/.test(e.key)) return;
+  tab = tab === "karten" ? "pruefungen" : "karten"; LS.set("schueler.tab", tab); history.replaceState(null, "", "#" + tab); render();
+  main.querySelector(`[data-tab="${tab}"]`)?.focus();
+});
+addEventListener("hashchange", () => { fromHash(); render(); });
+
+/* ---------- Karteikarten üben (Vollbild, wie im Klassenzimmer, aber ohne Bearbeiten) ---------- */
+let ov = null, ovS = null, ovCtx = null, back = null;
+function openDeck(id){
+  closeDeck(true); back = document.activeElement;
+  ovS = KU.newState(id);
+  ov = document.createElement("div"); ov.className = "kov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Karteikarten üben");
+  ov.innerHTML = `<div class="kp kfull"></div>`; document.body.append(ov); document.body.classList.add("kov-open");
+  ovCtx = { onClose: () => closeDeck() };
+  KU.render(ov.firstChild, ovS, ovCtx);
+}
+function closeDeck(quiet){ if (!ov) return; ovCtx?.cleanup?.(); ov.remove(); ov = null; ovS = null; ovCtx = null; document.body.classList.remove("kov-open"); if (!quiet){ render(); refocus(); } }
+addEventListener("keydown", e => { if (!ov) return; if (e.key === "Escape"){ e.preventDefault(); closeDeck(); return; } KU.keys(ov.firstChild, e); }, true);
+
+/* Nach einer Übungsprüfung die Karten neu zeichnen (bestes Ergebnis) */
+let wasOpen = false;
+new MutationObserver(() => { const open = document.body.classList.contains("pov-open");
+  if (open && !wasOpen) back = document.activeElement;
+  if (wasOpen && !open){ render(); refocus(); } wasOpen = open; }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+function refocus(){ const k = back?.dataset?.ex || back?.dataset?.dk; back = null; if (!k) return;
+  main.querySelector(`[data-ex="${CSS.escape(k)}"],[data-dk="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
+
+window.Schueler = { render };
+render();
+})();
