@@ -102,7 +102,7 @@ body.kov-open{overflow:hidden}
 .kpos{margin-left:auto;color:var(--muted);font-weight:700;font-size:.9rem;white-space:nowrap;padding-inline:6px}
 .kprogbar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;flex:none;margin-bottom:10px}
 .kprogbar i{display:block;height:100%;background:var(--k-ok);border-radius:99px;transition:width .35s ease}
-.kstart,.kmenu{flex:1;display:grid;align-content:center;gap:16px;padding:10px 0;width:min(620px,100%);margin:0 auto}
+.kstart,.kmenu{flex:1;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:16px;padding:10px 0;width:min(620px,100%);margin:0 auto}
 .kmenu{align-content:start}
 .kempty{text-align:center;justify-items:center;color:var(--muted)}
 .kstand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
@@ -174,10 +174,12 @@ body.kov-open{overflow:hidden}
 .kfb .kendb{justify-content:flex-start}
 .kendb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .kres{display:flex;gap:12px;justify-content:center}
-.kr{display:grid;justify-items:center;min-width:120px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-weight:700;color:var(--muted);font-size:.85rem}
+.kr{display:grid;justify-items:center;text-align:center;min-width:120px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-weight:700;color:var(--muted);font-size:.85rem}
 .kr b{font-size:2.2rem;line-height:1.05}
 .kryes b{color:var(--k-ok)}.krno b{color:var(--k-no)}
-.kend{text-align:center}
+.kend{text-align:center;white-space:normal;min-width:0}
+.kend>*{min-width:0}
+.kres{flex-wrap:wrap}
 .kend p{margin:0}
 
 /* Test */
