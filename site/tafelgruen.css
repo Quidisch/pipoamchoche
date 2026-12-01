@@ -107,3 +107,28 @@ header .brand img{width:80px;height:80px;margin-block:-16px -12px}
 #view-list > .block .block-head{margin-bottom:14px}
 #view-list > .block:has(#tiles){margin-top:-24px}
 #tiles{gap:10px}
+
+/* Ruhige Rezeptübersicht (Pipo 2026-12-01: «zu wild»): keine Schatten, keine Rahmen
+   im Rahmen, Zeichnung auf schlichter Fläche, Text darunter ohne Kasten. */
+.card,.card:hover{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible;transform:none}
+.card .art{border-radius:var(--r);background:var(--surface)!important}
+.art::after{display:none}
+.card-body{padding:14px 4px 0;gap:4px}
+.card:hover h2{color:var(--apple)}
+.card h2{transition:color .2s}
+.card .heart{top:12px;right:12px;box-shadow:none;background:transparent;border-color:transparent}
+.grid{gap:40px 28px}
+.chip{border-color:transparent;background:transparent}
+.chip .ic{display:none}
+.chip:hover{border-color:transparent;background:var(--soft)}
+.mini,.fridge,.ingredients,.s-col{box-shadow:none}
+.mini{background:var(--surface);border:0}
+.mini .thumb:has(.draw){background:var(--surface)}
+.mini:hover{background:var(--soft)}
+#tiles .tile{box-shadow:none}
+.random{box-shadow:none}
+.chip{padding:7px 12px}
+.chips{gap:4px 2px}
+@media (max-width:640px){.chip{min-height:36px;padding:6px 11px}}
+#tiles .tile .ic{background:var(--soft);color:var(--ink)}
+#tiles .tile:hover{transform:none}
