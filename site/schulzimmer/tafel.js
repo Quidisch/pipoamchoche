@@ -1018,6 +1018,8 @@ function persist(){ if (!cur) return true; cur.pages[cur.pageIdx] = state; cur.u
 /* Handy: Eine am Computer gebaute Seite wird als Ganzes verkleinert, statt die Fenster zusammenzuschieben.
    VZ = Massstab der Tafel (1 = normal). Alle Ziehbewegungen werden durch VZ geteilt. */
 function fitBoard(){
+  /* Beim Schreiben schiebt die Bildschirmtastatur die Höhe zusammen: dann den Massstab nicht ändern */
+  const ae = document.activeElement; if (ae && (ae.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) && board.contains(ae)) return;
   const small = Math.min(innerWidth, innerHeight) < 600, vw = state?.vw || innerWidth, vh = state?.vh || innerHeight;
   const z = small ? Math.min(1, innerWidth / vw, innerHeight / vh) : 1;
   VZ = z > .98 ? 1 : z; const s = board.style;
@@ -1150,8 +1152,9 @@ function syncWbar(){
 function placeWmenu(){ const b = $("#wbar").getBoundingClientRect(), m = $("#wmenu"), mh = m.offsetHeight;
   m.style.left = Math.min(innerWidth - m.offsetWidth - 8, b.right - 40) + "px"; m.style.top = (b.bottom + mh + 8 < innerHeight ? b.bottom + 6 : Math.max(8, b.top - mh - 6)) + "px"; }
 const MOD = /Mac|iP/.test(navigator.platform) ? "⌘" : "Strg";
-function wAction(a, L = activeW()){
-  if (!L) return; const w = L.w, el = L.el;
+function wAction(a, L = activeW() || live.get($("#wbar").dataset.for)){
+  if (!L) return;
+  if (a === "del" && L.el.contains(document.activeElement)) document.activeElement.blur(); const w = L.w, el = L.el;
   if (a === "del") remove(w.id);
   else if (a === "set") openSettings(L);
   else if (a === "copy") dupW(w);
@@ -1196,6 +1199,10 @@ $("#wbar").addEventListener("pointerdown", e => e.stopPropagation());
 $("#wmenu").addEventListener("pointerdown", e => e.stopPropagation());
 $("#wbar").addEventListener("click", e => { const b = e.target.closest("[data-wb]"); if (!b) return;
   if (b.dataset.wb === "more"){ const m = $("#wmenu"); m.hidden = !m.hidden; if (!m.hidden){ renderWmenu(); placeWmenu(); } } else wAction(b.dataset.wb); });
+/* Handy: Löschen schon beim Loslassen des Fingers ausführen. Sonst kann die Tastatur des Textfelds beim Antippen
+   alles verschieben, und das Antippen geht verloren (Pipo 1.12.). Das spätere click findet das Fenster nicht mehr und tut nichts. */
+["#wbar", "#wmenu"].forEach(id => $(id).addEventListener("pointerup", e => { if (e.pointerType !== "touch") return;
+  const b = e.target.closest('[data-wb="del"],[data-wa="del"]'); if (!b) return; $("#wmenu").hidden = true; wAction("del"); }));
 $("#wmenu").onclick = e => { const b = e.target.closest("[data-wa]"); if (!b) return; const a = b.dataset.wa; if (a === "del" || a === "set") $("#wmenu").hidden = true; wAction(a); };
 /* ---------- Einstellungen eines Fensters (Seitenleiste) ---------- */
 let setTab = "farbe";
