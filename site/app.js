@@ -42,7 +42,7 @@
    Andere Hash-Teile (z.B. #admin=… im Klassenzimmer) werden nie übertragen.
    Eigene Besuche nicht zählen: einmal pipoamchoche.ch/#nicht-zaehlen öffnen (rückgängig: #zaehlen). */
 (function(){
-  var ZAEHLER = "https://pipoamchoche.goatcounter.com/count";
+  var ZAEHLER = "https://pipo.goatcounter.com/count";
   if (location.protocol !== "https:" || location.hostname !== "pipoamchoche.ch") return;
   if (navigator.webdriver) return;
   function lesen(){ try { return localStorage.getItem("skipgc") === "t"; } catch (e){ return false; } }
