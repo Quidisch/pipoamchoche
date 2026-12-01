@@ -17,8 +17,8 @@ const lines = t => String(t || "").split(/\r?\n/).map(x => x.trim()).filter(Bool
 const num = v => { const n = Number(String(v ?? "").replace(/['’\s]/g, "").replace(",", ".")); return Number.isFinite(n) ? n : NaN; };
 const fmt = n => String(Math.round(n * 1e6) / 1e6).replace(".", ",");
 const PLACES = ["E", "Z", "H", "T", "ZT", "HT", "M"];
-/* Antwort vergleichen: Leerzeichen und Satzzeichen am Ende egal, Gross/klein zählt (wie bei den Karteikarten) */
-const clean = s => String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "").trim();
+/* Antwort vergleichen: Apostroph-Formen (’ ') gleich, Leerzeichen und Satzzeichen am Ende egal, Gross/klein zählt (wie bei den Karteikarten) */
+const clean = s => String(s ?? "").normalize("NFC").replace(/[’‘´`]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "").trim();
 const alts = a => String(a ?? "").split("|").map(clean).filter(Boolean);
 const same = (g, a, gross = true) => { const x = clean(g); if (!x) return false; return alts(a).some(y => gross ? y === x : y.toLowerCase() === x.toLowerCase()); };
 const caseOnly = (g, a) => !same(g, a) && same(g, a, false);
