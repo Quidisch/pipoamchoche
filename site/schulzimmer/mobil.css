@@ -124,3 +124,19 @@
 @media (prefers-reduced-motion:reduce){#home .ccard .cbody{transition:none}#home .ccard.fresh,#home .ccard.fresh *{animation:none!important;stroke-dashoffset:0!important}}
 #home .ccard.closed{gap:0}
 #home .cnew{min-height:110px}
+
+/* Übersicht am Computer: unten nur eine schlichte Zeile mit Symbolen */
+.hfoot{display:contents}
+@media (min-width:761px){
+  #home .hfoot{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:0;margin-top:8px;padding-top:10px;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+  #home .hfoot .hnav,#home .hfoot .torez{position:relative;width:34px;height:34px;padding:0;margin:0;justify-content:center;align-items:center;border-radius:10px}
+  #home .hfoot .hnav svg{width:18px;height:18px}
+  #home .hfoot .hnav > span,#home .hfoot .hnav > .lbl,#home .hfoot .torez::after{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:5;padding:4px 8px;border-radius:7px;
+    background:#f3ede4;color:#2b2724;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:.75rem;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+  #home .hfoot .hnav:hover > span,#home .hfoot .hnav:focus-visible > span,#home .hfoot .hnav:hover > .lbl,#home .hfoot .hnav:focus-visible > .lbl,
+  #home .hfoot .torez:hover::after,#home .hfoot .torez:focus-visible::after{opacity:1}
+  #home .hfoot .torez{display:inline-flex;font-size:0;border:0;background:none;color:#b8432f}
+  #home .hfoot .torez::after{content:"Rezepte"}
+  #home .hfoot .torez:hover{background:var(--soft);color:#b8432f}
+  #home .hfoot .torez svg{width:18px;height:18px}
+}
