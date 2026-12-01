@@ -36,6 +36,7 @@ jobs:
           cp site/gleitschirm/dabs.json vorschau/ || true
           (cd site && python3 -m http.server 8080 >/dev/null 2>&1 &)
           npm i -s playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null 2>&1
+          node tools/ms-netz.js > vorschau/ms-netz.txt 2>&1 || true
           node tools/flug-vorschau.js 2>&1 | grep -v Deprecation || true
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add -f vorschau && git commit -qm "Vorschau-Bilder [skip ci]" && git push -q

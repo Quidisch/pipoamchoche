@@ -21,6 +21,11 @@ const { chromium } = require("playwright");
     await p.click('.leaflet-control-zoom-in'); await p.waitForTimeout(400);
     await p.click('.leaflet-control-zoom-in'); await p.waitForTimeout(2500);
     await p.screenshot({ path:`vorschau/${name}-karte-zoom.png` });
+    await p.click('#modi [data-modus="gebiete"]'); await p.waitForTimeout(1500);
+    await p.screenshot({ path:`vorschau/${name}-karte-gebiete.png` });
+    await p.keyboard.press("Escape");
+    await p.click('#reiter [data-tab="temps"]'); await p.waitForTimeout(3000);
+    await p.screenshot({ path:`vorschau/${name}-temps.png`, fullPage:true });
     await c.close();
   }
   await b.close();
