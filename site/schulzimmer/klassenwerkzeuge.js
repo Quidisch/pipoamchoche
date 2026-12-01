@@ -710,6 +710,55 @@ if (side && !side.querySelector("[data-bk]")){
     }).catch(() => flash(b, "Datei ungültig")); };
 }
 
+/* =====================================================================
+   PAUSEN für alle Tafeln: Zeiten einmal in der Übersicht eintragen,
+   dann steht während der Pause gross der Pausentext auf jeder offenen Tafel
+   (ohne Pausenglocken-Fenster). Gespeichert unter «tafel.pausen», mit dem Konto abgeglichen.
+   ===================================================================== */
+ICON.coffee = '<path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" />';
+const PZ = () => { const v = store.get("tafel.pausen", null) || {}; return { list: Array.isArray(v.list) ? v.list : [], text: v.text || "Schöne Pause", weekdays: v.weekdays !== false }; };
+function pauseTick(){
+  const P = PZ(), now = new Date(), m = now.getHours() * 60 + now.getMinutes(), wd = now.getDay();
+  const off = P.weekdays && (wd === 0 || wd === 6);
+  const p = off ? null : P.list.find(x => hm(x.s) !== null && hm(x.e) !== null && hm(x.s) <= m && m < hm(x.e));
+  setPause("alle", p ? { key: now.toDateString() + " " + p.s, text: P.text } : null);
+}
+pauseTick(); setInterval(pauseTick, 5000);
+addEventListener("storage", e => { if (e.key === "tafel.pausen") pauseTick(); });
+function openPausen(P = PZ()){
+  document.getElementById("pausePop")?.remove();
+  const rows = P.list.length ? P.list : [{ s:"", e:"" }];
+  const pop = document.createElement("div"); pop.id = "pausePop";
+  pop.innerHTML = `<div class="ppbox" role="dialog" aria-modal="true" aria-labelledby="ppT"><h3 id="ppT">Pausen</h3>
+    <p class="mini">Während dieser Zeiten steht auf jeder offenen Tafel gross:</p>
+    <input class="inp ppt" value="${esc(P.text)}" aria-label="Text während der Pause" placeholder="Schöne Pause" maxlength="40">
+    <div class="pphead"><span>von</span><span>bis</span></div>
+    <div class="pprows">${rows.map((x, i) => `<div class="crow"><input class="inp pps" type="time" value="${esc(x.s)}" aria-label="Pause ${i + 1} von"><span>–</span><input class="inp ppe" type="time" value="${esc(x.e)}" aria-label="Pause ${i + 1} bis"><button class="hb" data-rm="${i}" aria-label="Pause entfernen">✕</button></div>`).join("")}</div>
+    <label class="tgl" style="border:0">Nur Montag bis Freitag <input type="checkbox" class="ppwd" ${P.weekdays ? "checked" : ""}></label>
+    <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-add>Pause +</button><button class="b" data-x>Abbrechen</button></div></div>`;
+  document.body.append(pop);
+  const read = () => [...pop.querySelectorAll(".pprows .crow")].map(r => ({ s: $(".pps", r).value, e: $(".ppe", r).value }));
+  /* Neu zeichnen mit dem Entwurf; gespeichert wird erst mit «Fertig» */
+  const redraw = list => openPausen({ list, text: $(".ppt", pop).value, weekdays: $(".ppwd", pop).checked });
+  pop.addEventListener("click", e => {
+    if (e.target === pop || e.target.closest("[data-x]")){ pop.remove(); return; }
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.rm){ const l = read(); l.splice(+b.dataset.rm, 1); redraw(l); }
+    else if ("add" in b.dataset){ const l = read(); l.push({ s:"", e:"" }); redraw(l); [...document.querySelectorAll("#pausePop .pps")].pop()?.focus(); }
+    else if ("ok" in b.dataset){
+      const l = read().filter(x => hm(x.s) !== null && hm(x.e) !== null && hm(x.e) > hm(x.s)).sort((a, b) => hm(a.s) - hm(b.s));
+      store.set("tafel.pausen", { list: l, text: $(".ppt", pop).value.trim() || "Schöne Pause", weekdays: $(".ppwd", pop).checked });
+      pauseHidden = ""; pauseTick(); pop.remove(); }
+  });
+  pop.addEventListener("keydown", e => { if (e.key === "Escape") pop.remove(); });
+  $(".pps", pop)?.focus();
+}
+if (side && !side.querySelector("[data-pz]")){
+  const at = side.querySelector('[data-bk="theme"]');
+  const btn = document.createElement("button"); btn.className = "hnav"; btn.dataset.pz = ""; btn.innerHTML = `${svg("coffee")}<span>Pausen</span>`;
+  btn.onclick = () => openPausen(); if (at) at.before(btn); else side.append(btn);
+}
+
 /* ---------- In die Werkzeugleiste und ins «Mehr»-Fenster einhängen ---------- */
 const NEU = [["seats","Sitzplan"],["jobs","Ämtli"],["schedule","Stundenplan"],["reward","Belohnung"],["hands","Abstimmen"],["ruler","Lineal"],["geo","Geodreieck"],["numline","Zahlenstrahl"],["cards","Wortkarten"],["bell","Pausenglocke"]];
 NEU.forEach(([k, l]) => { if (!DOCK.some(x => x[0] === k)) DOCK.push([k, l]); TOOL_NAMES0[k] = l; TOOL_NAMES[k] = l; });
