@@ -14,14 +14,7 @@ jobs:
           which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null)
           rm -rf vorschau && mkdir vorschau
           set +e
-          curl -s -m 60 https://map.shv-fsvl.ch/api/v2/geojson/airspaces -o /tmp/as.json; ls -la /tmp/as.json
-          python3 -c "
-          import json,collections;d=json.load(open('/tmp/as.json'));f=d['features'];print(len(f))
-          print(collections.Counter(x['properties'].get('ASType') for x in f))
-          print(json.dumps(f[0]['properties'])[:1500])
-          print(collections.Counter(x['geometry']['type'] for x in f))
-          print(sum(len(json.dumps(x['geometry'])) for x in f))
-          " > vorschau/shv-as.txt
+          curl -s -m 30 "https://api.github.com/users/burnair/repos?per_page=100" | python3 -c "import sys,json;[print(r['name'],'|',r.get('description'),'|',(r.get('license') or {}).get('spdx_id'),'|',r['pushed_at'][:10]) for r in json.load(sys.stdin)]" > vorschau/burnair.txt
           set -e
           for d in today tomorrow; do curl -sL -m 60 "https://www.skybriefing.com/o/dabs?$d" -o /tmp/dabs-$d.pdf; pdftotext -layout /tmp/dabs-$d.pdf vorschau/dabs-$d.txt || true; done
           bash tools/flugdaten.sh
