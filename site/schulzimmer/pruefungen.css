@@ -259,3 +259,4 @@ input.pgap:focus{outline:none;box-shadow:inset 0 0 0 3px var(--p-sel)}
 }
 .mnav.p6{grid-template-columns:repeat(6,1fr)!important}
 .mnav.p6 button span{font-size:.64rem;letter-spacing:-.01em}
+.pschnitt{color:var(--muted);font-weight:600!important;font-size:.8rem}

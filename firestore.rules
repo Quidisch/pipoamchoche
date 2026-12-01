@@ -82,6 +82,25 @@ service cloud.firestore {
       allow delete: if eigene(uid) && request.time > resource.data.t + duration.value(20, "s");
     }
 
+    // ---------- Durchschnitt aller bei den Übungsprüfungen (site/schulzimmer/pruefung-schnitt.js) ----------
+    // Auch ohne Anmeldung. Pro Übungsprüfung nur { n: Anzahl Durchgänge, s: Summe der Prozente }.
+    // Jeder Schreibvorgang darf nur einen Durchgang mit 0 bis 100 Prozent dazuzählen.
+    function schnittGueltig(d) {
+      return d.keys().hasOnly(["n", "s"]) && d.keys().hasAll(["n", "s"])
+          && d.n is int && d.s is int && d.s >= 0 && d.s <= d.n * 100;
+    }
+    match /pruefSchnitt/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 300;
+      allow create: if id.matches('^pub-[a-z0-9-]{1,80}$')
+                    && schnittGueltig(request.resource.data)
+                    && request.resource.data.n == 1;
+      allow update: if schnittGueltig(request.resource.data)
+                    && request.resource.data.n == resource.data.n + 1
+                    && request.resource.data.s >= resource.data.s
+                    && request.resource.data.s <= resource.data.s + 100;
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;

@@ -121,7 +121,8 @@ function finishTask(){
 function toEnd(){
   P.end = true;
   if (P.full){ const tot = P.res.reduce((s, r) => s + r.p, 0), max = P.res.reduce((s, r) => s + r.max, 0), s = stand(), o = s[P.id] || {};
-    o.l = [PA.half(tot), max]; if (!o.b || tot / max > o.b[0] / o.b[1]) o.b = [PA.half(tot), max]; s[P.id] = o; LS.set(SKEY, s); }
+    o.l = [PA.half(tot), max]; if (!o.b || tot / max > o.b[0] / o.b[1]) o.b = [PA.half(tot), max]; s[P.id] = o; LS.set(SKEY, s); 
+    if (P.p.pub && max) window.PruefSchnitt?.eintragen(P.id, tot / max * 100); }
   draw(); ov.querySelector(".pbody")?.scrollTo(0, 0);
 }
 function onEvt(e){
@@ -161,6 +162,7 @@ addEventListener("keydown", e => {
    BEREICH «PRÜFUNGEN» IN DER ÜBERSICHT
    ===================================================================== */
 let fachSel = LS.get(FKEY, ""), editId = null, delArm = null, flash = "", openTask = null;
+document.addEventListener("pschnitt", () => { if (!P && !editId) refresh(); });
 const refresh = () => { if (typeof sec !== "undefined" && sec === "pruefungen" && !$("#home").hidden) renderHome(); };
 
 function render(m){
@@ -205,6 +207,7 @@ function card(p){
       ${p.thema ? `<span class="pthema">${E(p.thema)}</span>` : ""}
       ${sterneHTML(p)}
       <small>${nA(n)} · ${pts(max)} Punkte${p.pub ? ` · <span class="kpub">Veröffentlicht</span>` : ""}</small>
+      ${window.PruefSchnitt?.text(p.id) ? `<small class="pschnitt">${window.PruefSchnitt.text(p.id)}</small>` : ""}
       ${s ? `<small class="pres">Zuletzt ${pts(s.l[0])} von ${pts(s.l[1])} · Bestes ${pts(s.b[0])} von ${pts(s.b[1])}</small>` : ""}</button>
     <div class="krowb"><button class="kbtn kpri" data-ps ${n ? "" : "disabled"}>${IC.play}Starten</button>
       ${p.pub ? `<button class="kbtn" data-pc title="Eine eigene Kopie zum Bearbeiten anlegen">${IC.copy}Kopie</button>` : `<button class="kbtn" data-pe>${IC.pen}Bearbeiten</button>
