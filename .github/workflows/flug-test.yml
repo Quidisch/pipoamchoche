@@ -7,24 +7,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          O="Origin: https://pipoamchoche.ch"
-          h(){ echo "=== $1"; curl -s -D - -o /tmp/b -H "$O" "$1" | grep -iE "^HTTP|access-control|content-type"; head -c ${2:-600} /tmp/b; echo; }
-          h "https://api.open-meteo.com/v1/forecast?latitude=47.4&longitude=9.4&hourly=wind_speed_850hPa,wind_direction_850hPa,wind_speed_700hPa,cape,boundary_layer_height,freezing_level_height,pressure_msl,dew_point_2m,lifted_index&models=meteoswiss_icon_ch2&forecast_days=1" 900
-          h "https://api.open-meteo.com/v1/forecast?latitude=47.4,46.0&longitude=9.4,8.9&hourly=pressure_msl&forecast_days=1" 400
-          h "https://data.geo.admin.ch/ch.meteoschweiz.messwerte-windgeschwindigkeit-kmh-10min/ch.meteoschweiz.messwerte-windgeschwindigkeit-kmh-10min_de.json" 1500
-          h "https://data.geo.admin.ch/ch.meteoschweiz.messwerte-wind-boeenspitze-kmh-10min/ch.meteoschweiz.messwerte-wind-boeenspitze-kmh-10min_de.json" 800
-          h "https://data.geo.admin.ch/ch.meteoschweiz.messwerte-luftdruck-qff-10min/ch.meteoschweiz.messwerte-luftdruck-qff-10min_de.json" 800
-          h "https://data.geo.admin.ch/ch.meteoschweiz.messwerte-lufttemperatur-10min/ch.meteoschweiz.messwerte-lufttemperatur-10min_de.json" 500
-          h "https://api.rainviewer.com/public/weather-maps.json" 800
-          P=$(curl -s https://api.rainviewer.com/public/weather-maps.json | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['host']+d['radar']['past'][-1]['path'])")
-          h "$P/256/7/67/45/2/1_1.png" 50
-          h "https://tile.openstreetmap.org/7/67/45.png" 50
-          h "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/sma/ogd-smn_sma_t_now.csv" 600
-          h "https://www.meteoschweiz.admin.ch/product/output/radar/rzc/radar_rzc.20250101_0000.json" 300
-          h "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/7/67/45.jpeg" 50
-          h "https://winds.mobi/api/2.3/stations/?limit=3&near-lat=47.25&near-lon=9.4&near-distance=30000" 1500
-          h "https://www.skybriefing.com/o/dabs?today" 300
-          h "https://www.skybriefing.com/o/dabs?tomorrow" 100
-          h "https://api.open-meteo.com/v1/forecast?latitude=47.4&longitude=9.4&hourly=wind_speed_850hPa&models=meteoswiss_icon_ch1&forecast_days=1" 300
-          curl -s https://data.geo.admin.ch/ch.meteoschweiz.messwerte-windgeschwindigkeit-kmh-10min/ch.meteoschweiz.messwerte-windgeschwindigkeit-kmh-10min_de.json | python3 -c "
-          import sys,json;d=json.load(sys.stdin);print(d.keys() if isinstance(d,dict) else '');f=d['features'];print(len(f));print(json.dumps(f[0])[:800]);print([x['id'] for x in f])"
+          V="wind_speed_10m,wind_gusts_10m,wind_direction_10m,wind_speed_850hPa,wind_direction_850hPa,wind_speed_700hPa,wind_direction_700hPa,temperature_850hPa,temperature_700hPa,temperature_2m,dew_point_2m,cape,boundary_layer_height,freezing_level_height,pressure_msl,precipitation,cloud_cover_low,sunshine_duration,lifted_index,weather_code"
+          for M in best_match meteoswiss_icon_ch2 icon_d2 icon_seamless; do
+            echo "=== $M"
+            curl -s "https://api.open-meteo.com/v1/forecast?latitude=47.28&longitude=9.41&hourly=$V&models=$M&forecast_days=5&timezone=Europe%2FZurich" | python3 -c "
+          import sys,json;d=json.load(sys.stdin)
+          if 'hourly' not in d: print(d); sys.exit()
+          h=d['hourly'];print(d.get('elevation'),len(h['time']))
+          for k,v in h.items():
+            if k=='time':continue
+            n=sum(x is None for x in v);print(k,'null',n,'first',v[12])"
+          done
+          for q in "is-peak=true&limit=5" "limit=2&near-lat=46.8&near-lon=8.2&near-distance=200000&is-peak=true" "limit=500&near-lat=46.8&near-lon=8.2&near-distance=200000"; do
+            echo "=== winds $q"; curl -s "https://winds.mobi/api/2.3/stations/?$q" -o /tmp/w; wc -c /tmp/w; python3 -c "
+          import json;d=json.load(open('/tmp/w'));print(len(d),sum(1 for s in d if s.get('peak')));print(set(s.get('pv-name') for s in d));print([s['short'] for s in d][:20])"
+          done
