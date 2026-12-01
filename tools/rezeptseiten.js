@@ -19,16 +19,25 @@ function seite(r, n, ing, dir){
   /* Bring! braucht Titel, Autor und Zutaten; ein Bild (PNG/JPG, kein SVG) wird empfohlen. */
   const png = r.draw && r.draw.replace(/^zeichnungen\/(.*)\.svg$/, "zeichnungen/png/$1.png");
   const image = "https://pipoamchoche.ch/" + (png && fs.existsSync(path.join(root, png)) ? png : "icon-512.png");
+  /* Kurzbeschreibung für Google (Suchergebnis) und Vorschauen beim Teilen */
+  const namen = r.ing.map(([, , t]) => t.replace(/\s*·\s*Teil\s*\d+\s*$/i, "").replace(/\s*\(.*?\)\s*/g, " ").split(",")[0].replace(/^\d+\s+(prise|msp\.?|stk\.?)\s+/i, "").trim())
+    .filter((t, i, a) => t && !/^(wasser|salz|pfeffer|neutrales öl)$/i.test(t) && a.indexOf(t) === i);
+  const beschreibung = r.name + ": Rezept für " + yieldText + " von Pipo am choche. Zutaten: " + namen.slice(0, 6).join(", ") + (namen.length > 6 ? " und mehr." : ".");
   const ld = { "@context":"https://schema.org", "@type":"Recipe", name:r.name, url, image:[image],
-    author:{ "@type":"Person", name:r.von || "Pipo am choche" }, description:r.name + " · Rezept von Pipo am choche",
+    author:{ "@type":"Person", name:r.von || "Pipo am choche" }, description:beschreibung,
     recipeYield:[String(n), yieldText], recipeCategory:r.tags[0], recipeIngredient:ing,
     ...(dir === r.id ? { recipeInstructions:r.steps.map(t => ({ "@type":"HowToStep", text:t })) } : {}) };
   const html = `<!doctype html>
 <html lang="de-CH"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'self'">
-<title>${esc(r.name)} · Pipo am choche</title>
-<link rel="canonical" href="${esc(url)}">
+<title>${esc(r.name)} · Rezept · Pipo am choche</title>
+<meta name="description" content="${esc(beschreibung)}">
+${dir === r.id ? "" : '<meta name="robots" content="noindex">\n'}<link rel="canonical" href="${esc(url)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(r.name)}">
+<meta property="og:description" content="${esc(beschreibung)}">
+<meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(image)}">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
@@ -59,6 +68,12 @@ for (const r of RECIPES){
     anzahl++;
   }
 }
+/* sitemap.xml für Suchmaschinen: Hauptseiten und je Rezept die Originalseite (nicht die Einkaufsseiten) */
+const basis = "https://pipoamchoche.ch/";
+const urls = ["", "schulzimmer/", "schueler/", "impressum/", "datenschutz/", "nutzungsbedingungen/"].map(u => basis + u)
+  .concat(RECIPES.map(r => basis + "rezept/" + r.id + "/"));
+fs.writeFileSync(path.join(root, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + urls.map(u => "  <url><loc>" + esc(u) + "</loc></url>").join("\n") + "\n</urlset>\n");
 /* Hinweise für neue Rezepte: Zutaten ohne Regal/Packung (Regel in site/einkauf.js ergänzen) und Zeichnungen ohne PNG */
 const ohne = [...new Set(E.einkaufPosten(RECIPES.map(r => ({ id:r.id, n:r.serves })), RECIPES).filter(i => i.gang === 10 && !/^wasser/i.test(i.name)).map(i => i.name))];
 if (ohne.length) console.log("Ohne Regal (Sonstiges): " + ohne.join(", "));

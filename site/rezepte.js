@@ -728,7 +728,7 @@ function route(){
   if (r){ renderRecipe(r); document.title = r.name + " · Pipo am choche"; scrollTo(0, 0); }
   else if (saison){ renderSaison(); document.title = "Saisonkalender · Pipo am choche"; scrollTo(0, 0); }
   else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am choche"; scrollTo(0, 0); }
-  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche"; if (vm) $("#alle").scrollIntoView(); }
+  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche · Rezepte zum Nachkochen"; if (vm) $("#alle").scrollIntoView(); }
 }
 
 $("#tags").addEventListener("click", e => {
