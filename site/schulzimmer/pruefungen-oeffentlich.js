@@ -1,6 +1,6 @@
 /* Veröffentlichte Übungsprüfungen (Pipo 1.12.): für alle frei zugänglich (ohne Passwort).
    Aufbau einer Aufgabe: { typ, auftrag?, punkte?, tipp?, ...Felder des Typs } (siehe pruefung-aufgaben.js).
-   offline: true blendet eine Übungsprüfung aus, ohne sie zu löschen.
+   stufe: "5. Klasse" zeigt die Klassenstufe als Etikett. offline: true blendet eine Übungsprüfung aus, ohne sie zu löschen.
    Neue Prüfung: eindeutige id. Pipo schickt ein Foto oder Dokument, daraus wird hier eine Prüfung. */
 "use strict";
 window.PRUEFUNGEN_OEFFENTLICH = [
@@ -12,7 +12,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
   tasks: [
    { typ: "division", a: "896", b: "7", tipp: "Wie oft passt die 7 in die 8? Schreib das Ergebnis oben hin, rechne 1 · 7 und ziehe ab." },
    { typ: "division", a: "672", b: "4" },
-   { typ: "division", a: "935", b: "6", tipp: "Was am Schluss übrig bleibt, ist der Rest (R)." },
+   { typ: "division", a: "936", b: "6", tipp: "Ganz am Schluss muss 0 herauskommen." },
    { typ: "division", a: "714", b: "7", tipp: "Passt die 7 nicht in die Zahl, schreibst du eine 0 ins Ergebnis und holst die nächste Ziffer herunter." },
    { typ: "rechnen", auftrag: "Rechne im Kopf.", liste: "56 : 7\n81 : 9\n64 : 8\n120 : 4\n__ : 6 = 9" }
   ]
@@ -63,6 +63,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-franz-disdonc-u1",
   name: "Dis donc! Unité 1",
+  stufe: "5. Klasse", /* Pipo: Unité 1 = 5. Klasse, Unité 2 = 6. Klasse */
   fach: "Französisch",
   thema: "Schulsachen, Artikel, Wochentage, Schulfächer und was man darin macht",
   tasks: [
