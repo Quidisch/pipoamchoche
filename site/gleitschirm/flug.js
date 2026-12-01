@@ -453,7 +453,9 @@ function shvZeichnen(){
   shvGez = true;
   L.geoJSON(D.shv, {
     pane:"luftraum",
-    style:f => { const t = f.properties.ASType, c = AS_FARBE(t); return { color:c, weight:/R|Q/.test(t) ? 1.6 : 1.1, fillColor:c, fillOpacity:/R|Q|CTR/.test(t) ? 0.12 : 0.04, dashArray:t === "W" ? "4 3" : null }; },
+    filter:f => !["Airfield", "Heliport", "AWY"].includes(f.properties.ASType),
+    style:f => { const t = f.properties.ASType, c = AS_FARBE(t), sperr = t === "R" || t === "Q";
+      return { color:c, weight:sperr ? 1.4 : 0.9, opacity:sperr || t === "CTR" ? 0.9 : 0.55, fillColor:c, fillOpacity:sperr ? 0.1 : t === "CTR" ? 0.08 : 0, dashArray:t === "W" ? "4 3" : null }; },
     onEachFeature:(f, l) => { const p = f.properties || {};
       l.bindPopup(`<div class="pop"><b>${esc(p.Name)}</b><small>${esc(AS_NAME[p.ASType] || p.ASType || "")}${p.Frequency ? " · " + esc(p.Frequency) : ""}</small><div>${esc(p.unten || "")}${p.oben ? " bis " + esc(p.oben) : ""}</div>${p.DABS ? "<p>Aktivierung im DABS</p>" : ""}${p.info ? `<p>${esc(p.info)}</p>` : ""}</div>`); },
   }).addTo(EB.shv);

@@ -24,10 +24,10 @@ async function station(s){
     const url = `https://weather.uwyo.edu/wsgi/sounding?datetime=${encodeURIComponent(iso(d))}&id=${s.id}&type=TEXT:CSV`;
     try{
       const r = await fetch(url, { signal:AbortSignal.timeout(30000), headers:{ "User-Agent":"pipoamchoche.ch Gleitschirm (privat)" } });
-      if (!r.ok) continue;
+      if (!r.ok){ console.log("Sonde", s.id, iso(d), r.status); continue; }
       const txt = await r.text();
       const z = txt.trim().split(/\r?\n/);
-      if (z.length < 20 || !/pressure/.test(z[0])) continue;
+      if (z.length < 20 || !/pressure/.test(z[0])){ console.log("Sonde", s.id, iso(d), "leer", z.length); continue; }
       const kopf = z[0].split(",").map(x => x.trim());
       const col = n => kopf.findIndex(k => k.startsWith(n));
       const c = { z:col("geopotential"), T:col("temperature"), Td:col("dew point"), dir:col("wind direction"), w:col("wind speed") };
@@ -38,7 +38,7 @@ async function station(s){
       for (const x of roh){ if (x.z > 7000) break; if (x.z >= next){ lv.push({ z:Math.round(x.z), T:+x.T.toFixed(1), Td:isFinite(x.Td) ? +x.Td.toFixed(1) : null, dir:isFinite(x.dir) ? x.dir : null, w:isFinite(x.w) ? Math.round(x.w) : null }); next = x.z + 100; } }
       if (lv.length < 10) continue;
       return { ...s, zeit:d.toISOString(), stufen:lv };
-    }catch(e){}
+    }catch(e){ console.log("Sonde", s.id, iso(d), e.message); }
   }
   return null;
 }
