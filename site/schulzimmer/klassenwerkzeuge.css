@@ -217,3 +217,20 @@ html[data-look="dark"] #home .tpl.new{color:#10231a}
 .nlfw.p{background:#2f8a4a;border-color:#2f8a4a}
 .nlno{animation:nlno .35s}
 @keyframes nlno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* Pause gross auf der ganzen Tafel (Pausenglocke mit «Pause bis») */
+.bhead{display:flex;gap:6px;padding:0 36px 2px 2px;font-size:.75rem;color:var(--muted)}
+.bhead span{flex:0 0 auto;width:6.2em}.bhead span:last-child{flex:1;width:auto}
+.bl .crow .bt{width:6.2em}
+.bhint{margin:8px 0 4px}
+#pauseOv{position:fixed;inset:0;z-index:99995;display:grid;place-items:center;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:rgba(29,31,33,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pin .6s ease}
+#pauseOv .pov{display:grid;justify-items:center;gap:2vmin;text-align:center}
+#pauseOv .ptxt{font-family:var(--display);font-weight:800;line-height:1;color:#fff;font-size:clamp(3rem,15vw,13rem);max-width:92vw;overflow-wrap:anywhere;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+#pauseOv .psun{width:clamp(80px,22vmin,220px);height:auto;fill:none;stroke:#f2b632;stroke-width:4;stroke-linecap:round}
+#pauseOv .psun circle{fill:#f2b63233}
+#pauseOv .prays{transform-origin:60px 60px;animation:prot 24s linear infinite}
+#pauseOv .phide{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);opacity:.8}
+@keyframes pin{from{opacity:0}to{opacity:1}}
+@keyframes prot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#pauseOv,#pauseOv .prays{animation:none}}
+.bhint{white-space:normal}
