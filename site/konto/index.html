@@ -81,12 +81,12 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
       <label>Passwort<input type="password" name="pw" autocomplete="current-password" required></label>
       <label class="check"><input type="checkbox" name="bleiben" checked> Angemeldet bleiben</label>
       <button class="knopf" type="submit">Anmelden</button>
-      <button class="link" type="button" id="zuReset">Passwort vergessen?</button>
+      <button class="knopf leise" type="button" id="zuReset">Passwort vergessen</button>
       <p class="klein">Es gelten die <a href="../nutzungsbedingungen/">AGB</a> und die <a href="../datenschutz/">Datenschutzerklärung</a>.</p>
     </form>
 
     <form id="fReg" novalidate hidden>
-      <label>Vorname<input type="text" name="name" autocomplete="given-name" maxlength="60" required></label>
+      <label>Name<input type="text" name="name" autocomplete="nickname" maxlength="60" required></label>
       <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
       <label>Passwort<input type="password" name="pw" autocomplete="new-password" required></label>
       <ul class="regeln" id="regeln">
@@ -120,7 +120,7 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
   <div id="drin" hidden>
     <p style="margin:0">Angemeldet als <b id="dMail"></b></p>
     <form id="fName" novalidate style="grid-template-columns:1fr auto;align-items:end">
-      <label>Vorname<input type="text" name="name" autocomplete="given-name" maxlength="60" required></label>
+      <label>Name<input type="text" name="name" autocomplete="nickname" maxlength="60" required></label>
       <button class="knopf leise" type="submit">Speichern</button>
     </form>
     <p class="klein" id="dStand" style="margin-top:6px"></p>
@@ -145,6 +145,6 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
 
 <footer><div class="wrap legal"><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="../nutzungsbedingungen/">AGB</a></div></footer>
 
-<script type="module" src="seite.js?v=2"></script>
+<script type="module" src="seite.js?v=4"></script>
 </body>
 </html>

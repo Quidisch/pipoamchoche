@@ -40,12 +40,12 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 <h2>Benutzerkonto</h2>
 <p>Ein Konto ist freiwillig. Für die Anmeldung verwende ich den Dienst Firebase Authentication von Google (Google Ireland Limited, Irland, und Google LLC, USA). Dabei werden folgende Daten bei Google gespeichert:</p>
 <ul>
-<li>dein Vorname (bzw. dein Name im Konto) und deine E-Mail-Adresse,</li>
+<li>dein Name und deine E-Mail-Adresse,</li>
 <li>dein Passwort, aber nur verschlüsselt (als sogenannter Hash, niemand kann es lesen, auch ich nicht),</li>
 <li>ob deine E-Mail-Adresse bestätigt ist, wann das Konto erstellt wurde und wann du dich zuletzt angemeldet hast,</li>
 <li>technische Daten bei der Anmeldung, zum Beispiel deine IP-Adresse, um Missbrauch zu verhindern.</li>
 </ul>
-<p>Ich verwende diese Daten nur, um dir den Zugang zu deinem Konto zu geben, dich mit deinem Vornamen zu begrüssen, dir die Bestätigungs-E-Mail und auf Wunsch einen Link zum Zurücksetzen des Passworts zu schicken. Diese E-Mails verschickt Google in meinem Auftrag. Ich schicke dir keine Werbung und gebe deine Adresse nicht weiter.</p>
+<p>Ich verwende diese Daten nur, um dir den Zugang zu deinem Konto zu geben, dich mit deinem Namen zu begrüssen, dir die Bestätigungs-E-Mail und auf Wunsch einen Link zum Zurücksetzen des Passworts zu schicken. Diese E-Mails verschickt Google in meinem Auftrag. Ich schicke dir keine Werbung und gebe deine Adresse nicht weiter.</p>
 <p>Google kann die Daten auch in den USA bearbeiten. Google stützt sich dabei auf die Standardvertragsklauseln der EU und das Swiss-U.S. Data Privacy Framework. Mehr dazu im <a href="https://firebase.google.com/support/privacy?hl=de" rel="noopener">Datenschutzhinweis von Firebase</a> und in der <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Datenschutzerklärung von Google</a>.</p>
 <p>Damit du angemeldet bleibst, speichert dein Browser ein Anmeldezeichen im Browserspeicher (IndexedDB). Das ist kein Cookie. Mit «Abmelden» wird es gelöscht.</p>
 <p>Dein Konto bleibt bestehen, bis du es löschst. Das kannst du jederzeit selbst auf der Kontoseite tun, oder du schreibst mir eine E-Mail. Dann werden das Konto und alle dazugehörigen Daten gelöscht. Du hast nach dem DSG das Recht, Auskunft über deine Daten zu verlangen und sie berichtigen oder löschen zu lassen.</p>
@@ -53,6 +53,7 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 <h2>Daten im Konto (Abgleich zwischen Geräten)</h2>
 <p>Wenn du ein Konto hast und angemeldet bist, wird eine Kopie deiner Eingaben aus Rezeptseite und Schulzimmer-Tafel in deinem Konto gespeichert, damit du sie auf anderen Geräten wieder hast. Dazu gehören zum Beispiel Tafeln, Klassenlisten, eigene Hintergründe, Favoriten, Einkaufsliste und Vorrat. Ohne Anmeldung bleibt alles nur in deinem Browser.</p>
 <p>Gespeichert werden diese Daten im Dienst Cloud Firestore von Google (Google Ireland Limited, Irland, und Google LLC, USA) in einem Rechenzentrum in Zürich. Nur du kannst mit deinem Konto auf deine Daten zugreifen. Für die Übermittlung in die USA gilt dasselbe wie oben bei der Anmeldung.</p>
+<p>Damit jeder Name nur einmal vorkommt, wird dein Name zusätzlich in einer Liste der vergebenen Namen gespeichert, zusammen mit einer zufälligen Kennnummer deines Kontos, aber ohne E-Mail-Adresse. Beim Löschen des Kontos wird der Name wieder freigegeben.</p>
 <p>Beim Abmelden werden die Daten von deinem Gerät entfernt, im Konto bleiben sie erhalten. Unter «Konto löschen» kannst du dein Konto mit allen Daten darin jederzeit selbst endgültig löschen.</p>
 
 <h2>Kommentare unter Rezepten</h2>
