@@ -4,7 +4,7 @@
 const fs = require("fs");
 const ZIEL = "site/gleitschirm/sonden.json";
 const STATIONEN = [
-  { id:"06610", n:"Payerne" }, { id:"10739", n:"Stuttgart" }, { id:"10868", n:"München" }, { id:"16080", n:"Mailand" },
+  { id:"06610", n:"Payerne" }, { id:"10739", n:"Stuttgart" }, { id:"10868", n:"München" },
 ];
 
 async function alt(){

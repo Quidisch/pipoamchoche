@@ -248,3 +248,4 @@ h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .ebenen-liste b{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:4px}
 .ebenen-liste label{display:flex;align-items:center;gap:8px;font-size:.92rem;cursor:pointer}
 .ebenen-liste input{width:18px;height:18px;accent-color:var(--akzent)}
+.dg details summary{font-size:.78rem;color:var(--muted);cursor:pointer;margin-top:2px}
