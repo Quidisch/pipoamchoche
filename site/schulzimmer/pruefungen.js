@@ -190,11 +190,13 @@ function render(m){
       renderHome(); }
   };
 }
+const sterneHTML = p => { const n = Math.max(0, Math.min(3, Math.round(+p.sterne || 0))); return n ? `<span class="psterne" role="img" aria-label="Schwierigkeit ${n} von 3" title="Schwierigkeit ${n} von 3">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>` : ""; };
 function card(p){
   const n = usable(p).length, max = maxOf(p), s = stand()[p.id];
   return `<div class="kdeck pcard" data-id="${p.id}" style="--fc:${colOf(fachOf(p))}">
     <button class="kdhead" data-ps ${n ? "" : "disabled"} aria-label="${E(p.name)} starten"><span class="kdt"><b>${E(p.name)}</b>${p.stufe ? `<span class="pstufe">${E(p.stufe)}</span>` : ""}${s ? `<span class="kdpct" title="Bestes Ergebnis">${Math.round(s.b[0] / s.b[1] * 100)} %</span>` : ""}</span>
       ${p.thema ? `<span class="pthema">${E(p.thema)}</span>` : ""}
+      ${sterneHTML(p)}
       <small>${nA(n)} · ${pts(max)} Punkte${p.pub ? ` · <span class="kpub">Veröffentlicht</span>` : ""}</small>
       ${s ? `<small class="pres">Zuletzt ${pts(s.l[0])} von ${pts(s.l[1])} · Bestes ${pts(s.b[0])} von ${pts(s.b[1])}</small>` : ""}</button>
     <div class="krowb"><button class="kbtn kpri" data-ps ${n ? "" : "disabled"}>${IC.play}Starten</button>
