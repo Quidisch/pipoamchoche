@@ -3,8 +3,13 @@
    Die Packungsgrössen sind Richtwerte (Migros-Sortiment), keine Preise oder Live-Daten. */
 
 /* Reihenfolge im Laden: oben anfangen, unten an der Kasse ankommen. */
-const GANG = ["Früchte & Gemüse", "Brot & Backwaren", "Fleisch & Fisch", "Milchprodukte, Käse & Eier",
+const GANG = ["Früchte & Gemüse", "Brot & Backwaren", "Fleisch, Wurst & Fisch", "Milchprodukte, Käse & Eier",
   "Backen: Mehl, Zucker & Co.", "Frühstück & Nüsse", "Teigwaren, Reis, Öl & Saucen", "Gewürze", "Getränke", "Tiefkühl", "Sonstiges"];
+
+/* Weg durch die Filiale (Pipo): 1. Früchte & Gemüse, 2. Kühlregale & Frische (Milch, Fleisch/Wurst, Brot, Tiefkühl),
+   3. Trockenware (Backen, Frühstück, Teigwaren, Gewürze, Getränke). Zahlen = Stellen in GANG, in Laufreihenfolge. */
+const WEG = [0, 3, 2, 1, 9, 4, 5, 6, 7, 8, 10];
+const RANG = WEG.reduce((m, g, i) => (m[g] = i, m), {});
 
 /* Packung: per = Inhalt in Grundeinheit (g, ml oder Stück), label = wie eine Packung heisst.
    «klein» = kleine Menge aus einer Packung (Gewürze, Backpulver …): es reicht 1 Packung.
@@ -182,6 +187,6 @@ function einkaufPosten(shop, rezepte){
   }
   return [...map.values()].map(it => ({ ...it, kauf:kaufText(it),
     genau: it.q == null ? "" : it.dim && it.dim.startsWith("x:") ? fmtZahl(it.q) + " " + it.dim.slice(2) : mengeText(it.q, it.dim) + Object.entries(it.mehr || {}).map(([d, q]) => " + " + (d.startsWith("x:") ? fmtZahl(q) + " " + d.slice(2) : mengeText(q, d))).join("") }))
-    .sort((a, b) => a.gang - b.gang || a.name.localeCompare(b.name, "de"));
+    .sort((a, b) => RANG[a.gang] - RANG[b.gang] || a.name.localeCompare(b.name, "de"));
 }
 const fmtZahl = q => String(Math.round(q * 4) / 4).replace(".", ",");
