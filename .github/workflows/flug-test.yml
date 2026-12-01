@@ -22,5 +22,9 @@ jobs:
           h "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/sma/ogd-smn_sma_t_now.csv" 600
           h "https://www.meteoschweiz.admin.ch/product/output/radar/rzc/radar_rzc.20250101_0000.json" 300
           h "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/7/67/45.jpeg" 50
+          h "https://winds.mobi/api/2.3/stations/?limit=3&near-lat=47.25&near-lon=9.4&near-distance=30000" 1500
+          h "https://www.skybriefing.com/o/dabs?today" 300
+          h "https://www.skybriefing.com/o/dabs?tomorrow" 100
+          h "https://api.open-meteo.com/v1/forecast?latitude=47.4&longitude=9.4&hourly=wind_speed_850hPa&models=meteoswiss_icon_ch1&forecast_days=1" 300
           curl -s https://data.geo.admin.ch/ch.meteoschweiz.messwerte-windgeschwindigkeit-kmh-10min/ch.meteoschweiz.messwerte-windgeschwindigkeit-kmh-10min_de.json | python3 -c "
           import sys,json;d=json.load(sys.stdin);print(d.keys() if isinstance(d,dict) else '');f=d['features'];print(len(f));print(json.dumps(f[0])[:800]);print([x['id'] for x in f])"
