@@ -1,0 +1,75 @@
+/* Klassenzimmer auf dem Handy (Dezember 2026). Nur schmale Bildschirme; am Computer bleibt alles gleich. */
+.mtop,.mnav,.mscrim{display:none}
+
+@media (max-width:760px){
+  #home{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-areas:"top" "main" "nav"}
+  .mtop{grid-area:top;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--side,#2b2724);color:var(--chalk,#f3ede4)}
+  .mbrand{display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none}
+  .mbrand img{width:40px;height:auto}
+  .mbrand b{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:1.15rem}
+  #home .hmain{grid-area:main;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #home .hmain section{gap:16px}
+
+  /* Leiste unten */
+  .mnav{grid-area:nav;display:grid;grid-template-columns:repeat(4,1fr);padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));background:var(--side,#2b2724);box-shadow:0 -6px 24px rgba(0,0,0,.18);position:relative;z-index:3}
+  .mnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;border-radius:14px;background:none;color:rgba(244,239,227,.72);font-size:.7rem;font-weight:700;-webkit-tap-highlight-color:transparent}
+  .mnav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  .mnav button[aria-current="true"],.mnav button[aria-expanded="true"]{color:var(--chalk,#f3ede4);background:rgba(244,239,227,.1)}
+  .mnav button[aria-current="true"] svg{color:var(--peach,#e2694a)}
+
+  /* Seitenleiste wird zum Blatt «Mehr» */
+  #home .hside{position:fixed!important;left:0;right:0;bottom:0;z-index:2;flex-direction:column!important;align-items:stretch!important;gap:2px!important;overflow:auto;max-height:70vh;
+    padding:14px max(14px,env(safe-area-inset-right,0px)) calc(84px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))!important;border-radius:22px 22px 0 0;
+    transform:translateY(105%);transition:transform .25s ease;visibility:hidden;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+  #home.more-open .hside{transform:none;visibility:visible}
+  #home .hside::before{content:"";align-self:center;width:40px;height:4px;border-radius:4px;background:rgba(244,239,227,.25);margin-bottom:8px}
+  #home .hside .hbrand,#home .hside .hnav[data-sec],#home .hside .grow{display:none!important}
+  #home .hside .hnav,#home .hside .torez{min-height:50px;font-size:1rem;margin:0!important}
+  #home .hside .torez{justify-content:flex-start}
+  .mscrim{display:block;position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.35)}
+  .mscrim[hidden]{display:none}
+
+  /* Begrüssung kompakter */
+  #home .hello{padding:14px 16px;gap:12px;border-radius:18px}
+  #home .hello .hi{width:34px;height:34px}
+  #home .hello h1{font-size:1.35rem}
+  #home .hello .date{font-size:.85rem;margin-top:2px}
+  #home .hh h2{font-size:1.15rem}
+
+  /* «Neue Tafel» als breiter Knopf statt grosser Karte */
+  #home .tpls{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;overflow:visible;padding:0}
+  #home .tpl.new{min-height:56px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:10px 16px;border-radius:16px}
+  #home .tpl.new svg{width:24px;height:24px}
+  #home .tpl.new b{font-size:1rem}
+
+  /* Suchen und Sortieren nebeneinander */
+  #home .htools{flex-wrap:nowrap;width:100%;gap:8px}
+  #home .hh{gap:10px}
+  #home .hsearch{flex:1;min-width:0;min-height:44px}
+  #home .hsearch input{width:100%;min-width:0;font-size:16px;padding:10px 0}
+  #home .hsel{min-height:44px;max-width:46%;font-size:.9rem}
+
+  /* Tafeln zu zweit */
+  #home .boards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #home .bcard{padding:6px;border-radius:16px;gap:4px}
+  #home .bcard .row{padding:0 2px 2px;gap:2px}
+  #home .bcard .nm{font-size:.9rem}
+  #home .bcard .row button{min-width:36px;min-height:40px}
+  #home .bcard .meta{display:none}
+  #home .bmenu{right:6px;left:6px;min-width:0}
+  #home .bmenu button{min-height:44px}
+
+  #home .clist{grid-template-columns:1fr}
+  #home .cnew{min-height:110px}
+  #home .hbgs{grid-template-columns:repeat(2,1fr);gap:10px}
+  #home input,#home select,#home textarea{font-size:16px}
+  #home .hbtn{min-height:44px}
+}
+
+/* Tafel selbst auf dem Handy */
+@media (max-width:760px), (max-height:500px){
+  .rb{width:44px;height:44px}
+  #pager .rb{width:40px;height:40px}
+  #dock{max-width:calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  #dock .dk{scroll-snap-align:start;min-height:56px}
+}

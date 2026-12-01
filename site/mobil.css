@@ -1,0 +1,91 @@
+/* Handy-Ansicht der Rezeptseiten (Dezember 2026).
+   Alles hier greift nur auf schmalen Bildschirmen; am Computer bleibt die Seite wie sie ist. */
+nav .tab-ic{display:none}
+
+@media screen and (max-width:640px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+  body.cooking{padding-bottom:0}
+  button,a{-webkit-tap-highlight-color:transparent}
+
+  /* Kopfzeile: nur Logo, Name und Konto. Die Bereiche wandern in die Leiste unten. */
+  header .bar,header .bar:has(.acct:not([hidden])){flex-wrap:nowrap!important;min-height:58px;gap:8px;padding-block:6px!important}
+  header .bar nav{width:auto!important}
+  .acct{flex:none;gap:6px!important}
+  .acct-reg{padding:0 12px!important;font-size:.82rem!important}
+  header .brand{gap:8px;margin-right:auto}
+  header .brand b{display:inline!important;font-size:1.12rem!important;white-space:nowrap}
+  header .brand img{width:46px!important;height:46px!important;margin-block:-8px -4px!important}
+  .acct-reg{min-height:40px}
+  .acct-in{width:44px!important;height:44px!important}
+
+  /* Leiste unten mit vier Bereichen, gut mit dem Daumen erreichbar */
+  header nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));
+    background:var(--band,#2b2724);box-shadow:0 -6px 24px rgba(0,0,0,.18);border-top:1px solid rgba(244,239,227,.08)}
+  header nav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;border:0!important;border-radius:14px;
+    font-size:.7rem!important;font-weight:600;letter-spacing:.01em;opacity:1!important;color:var(--chalk-2,#cfc6ba)}
+  header nav a .tab-ic,header nav a .cart-ic{display:block!important;width:24px!important;height:24px!important;stroke-width:1.7}
+  header nav a[aria-current="page"]{color:var(--chalk,#f3ede4);background:rgba(244,239,227,.09)}
+  header nav a[aria-current="page"] .ic{color:var(--peach,#e2694a)}
+  header nav .nav-sep{display:none}
+  header nav a.nav-side{font-size:.7rem!important}
+  header nav .lbl{display:none!important}
+  header nav .lbl-s{display:inline!important}
+  header nav .count{position:absolute;top:4px;left:calc(50% + 6px);margin:0!important;min-width:18px;height:18px;font-size:.66rem;padding:0 5px}
+  body.cooking header nav{display:none}
+
+  /* Startseite */
+  .hero{padding-block:26px 44px!important}
+  .hero h1{font-size:2.15rem}
+  .random{min-height:48px}
+  #tiles{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important}
+  #tiles .tile{min-height:52px;padding:5px 12px 5px 5px!important;gap:10px!important;min-width:0}
+  #tiles .tile .ic{width:40px!important;height:40px!important;padding:10px!important}
+  #tiles .tile b{font-size:.9rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip{min-height:40px}
+  .search input{min-height:48px;font-size:16px}
+  input,select,textarea{font-size:16px}
+
+  /* Einzelnes Rezept: Kochmodus gross, die anderen Knöpfe in einem Raster */
+  .rhead .actions{display:grid!important;grid-template-columns:1fr 1fr 48px;gap:8px;width:100%;margin:6px 0 0!important;flex-basis:100%}
+  .rhead .actions .btn{justify-content:center;min-height:48px;margin:0;padding:8px 10px;font-size:.92rem}
+  .rhead .actions [data-cook]{grid-column:1/3;font-size:1.02rem;font-weight:600}
+  .rhead .actions .heart{position:static;width:48px;height:48px;margin:0}
+  .rhead .actions [data-shop]{grid-column:1/3}
+  .rhead .actions [data-share]{grid-column:3/4;padding:0;font-size:0;gap:0}
+  .rhead .actions [data-share] .ic{width:20px;height:20px}
+  .rhead .actions .print{display:none}
+  .facts{row-gap:8px}
+
+  .ingredients{padding:16px 16px 8px!important}
+  .ing button{min-height:48px;align-items:center;padding:8px 0}
+  .ing .box{width:22px;height:22px}
+  .scaler button{width:44px;height:44px}
+  .steps li > button{min-height:48px}
+  .tchip{min-height:40px}
+  .back{display:inline-flex;align-items:center;min-height:44px}
+
+  /* Einkaufsliste */
+  .ing .home-btn{width:44px;height:44px;padding:0!important;display:grid;place-items:center}
+  .athome .home-btn{min-height:40px}
+  .srcs button{width:44px;height:44px}
+
+  /* Timer über der Leiste unten */
+  #timers{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+  body.cooking #timers{bottom:auto!important}
+
+  /* Kochmodus: grosse Daumenknöpfe unten */
+  #cook{padding-top:max(12px,env(safe-area-inset-top,0px))}
+  .cook-x{width:48px;height:48px}
+  .cook-step{font-size:clamp(1.35rem,6.2vw,1.8rem)}
+  .cook-nav{gap:10px}
+  .cook-nav button{min-width:64px;min-height:64px;justify-content:center;padding:0 20px!important}
+  .cook-nav button.next{flex:0 0 auto;min-width:96px}
+  .cook-nav .dots{flex:1;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+  .cook-ing summary{min-height:44px;display:flex;align-items:center}
+
+  footer{padding-bottom:12px}
+  footer .legal a{display:inline-block;padding-block:8px}
+}
+@media print{header nav{display:none!important}}

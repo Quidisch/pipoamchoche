@@ -1,4 +1,5 @@
 "use strict";
+var VZ = 1; /* Massstab der Tafel auf dem Handy, siehe fitBoard() */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Schutz vor eingeschleustem Code (z. B. aus einer fremden Sicherungsdatei):
@@ -693,7 +694,7 @@ function textBarEvents(b, L){
   const sz = b.querySelector(".tsize"); sz.oninput = () => { const v = +sz.value; if (v >= 8 && v <= 200){ d.size = v; L.el._look(); persist(); } };
   sz.onkeydown = e => { if (e.key === "Enter") sz.blur(); };
   const mv = b.querySelector("[data-wmove]"); mv.onpointerdown = e => { e.preventDefault(); const sx = e.clientX, sy = e.clientY, s0 = { x:L.w.x, y:L.w.y }; mv.setPointerCapture(e.pointerId);
-    const m = ev => { if (L.w.locked) return; L.w.x = s0.x + ev.clientX - sx; L.w.y = s0.y + ev.clientY - sy; clamp(L.w); place(L.w, L.el); };
+    const m = ev => { if (L.w.locked) return; L.w.x = s0.x + (ev.clientX - sx) / VZ; L.w.y = s0.y + (ev.clientY - sy) / VZ; clamp(L.w); place(L.w, L.el); };
     const u = () => { mv.removeEventListener("pointermove", m); mv.removeEventListener("pointerup", u); persist(); }; mv.addEventListener("pointermove", m); mv.addEventListener("pointerup", u); };
 }
 
@@ -704,13 +705,13 @@ W.draw = { title:"Zeichnen", w:520, h:400, init:{ img:"", color:"#1d2321", size:
       <button class="b" data-w="3">Fein</button><button class="b" data-w="8">Dick</button><button class="b" data-er>Radierer</button><button class="b" data-clr>Leeren</button></div>`;
     const cv = $("canvas", el), cx = cv.getContext("2d"); let drawing = false, last, erase = false;
     function fit(){
-      const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+      const r = { width: cv.offsetWidth, height: cv.offsetHeight }, dpr = devicePixelRatio || 1;
       const snap = cv.width ? cv.toDataURL() : d.img;
       cv.width = Math.max(1, r.width*dpr); cv.height = Math.max(1, r.height*dpr); cx.setTransform(dpr,0,0,dpr,0,0);
       if (snap){ const im = new Image(); im.onload = () => cx.drawImage(im, 0, 0, r.width, r.height); im.src = snap; }
     }
     const ro = new ResizeObserver(fit); ro.observe(cv);
-    const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / VZ, (e.clientY - r.top) / VZ]; };
     cv.onpointerdown = e => { drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId); e.stopPropagation(); };
     cv.onpointermove = e => { if (!drawing) return; const p = pos(e);
       cx.globalCompositeOperation = erase ? "destination-out" : "source-over";
@@ -1013,7 +1014,17 @@ let state = { bg: "g1", widgets: [] };
 let z = 10;
 const live = new Map(); // id -> {el, cleanup}
 function saveBoards(){ return store.set("tafel.boards", boards); }
-function persist(){ if (!cur) return true; cur.pages[cur.pageIdx] = state; cur.used = Date.now(); state.vw = board.clientWidth || innerWidth; state.vh = board.clientHeight || innerHeight; return saveBoards(); }
+function persist(){ if (!cur) return true; cur.pages[cur.pageIdx] = state; cur.used = Date.now(); if (VZ === 1){ state.vw = board.clientWidth || innerWidth; state.vh = board.clientHeight || innerHeight; } return saveBoards(); }
+/* Handy: Eine am Computer gebaute Seite wird als Ganzes verkleinert, statt die Fenster zusammenzuschieben.
+   VZ = Massstab der Tafel (1 = normal). Alle Ziehbewegungen werden durch VZ geteilt. */
+function fitBoard(){
+  const small = Math.min(innerWidth, innerHeight) < 600, vw = state?.vw || innerWidth, vh = state?.vh || innerHeight;
+  const z = small ? Math.min(1, innerWidth / vw, innerHeight / vh) : 1;
+  VZ = z > .98 ? 1 : z; const s = board.style;
+  if (VZ === 1){ s.width = s.height = s.transform = s.transformOrigin = s.right = s.bottom = ""; }
+  else { s.right = s.bottom = "auto"; s.width = innerWidth / VZ + "px"; s.height = innerHeight / VZ + "px"; s.transformOrigin = "0 0"; s.transform = `scale(${VZ})`; }
+  document.body.classList.toggle("fitted", VZ < 1);
+}
 
 function defaultState(){
   const vw = innerWidth, vh = innerHeight, s = [];
@@ -1095,7 +1106,7 @@ function dragAnywhere(el, move, snap){
       const dx = ev.clientX - sx, dy = ev.clientY - sy;
       if (!on && Math.hypot(dx, dy) < 6) return;
       if (!on){ on = true; el.classList.add("dragging"); try{ el.setPointerCapture(id); }catch(_){} }
-      move(dx, dy, s); ev.preventDefault();
+      move(dx / VZ, dy / VZ, s); ev.preventDefault();
     };
     const up = ev => { if (ev.pointerId !== id) return; el.removeEventListener("pointermove", mv); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
       if (!on && note){ note.focus(); const r = document.caretRangeFromPoint?.(ev.clientX, ev.clientY); if (r && note.contains(r.startContainer)){ const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
@@ -1109,7 +1120,7 @@ function drag(handle, move, snap){
     if (e.target.closest("button")) return;
     e.preventDefault(); handle.setPointerCapture(e.pointerId);
     const sx = e.clientX, sy = e.clientY, s = snap();
-    const mv = ev => move(ev.clientX - sx, ev.clientY - sy, s);
+    const mv = ev => move((ev.clientX - sx) / VZ, (ev.clientY - sy) / VZ, s);
     const up = () => { handle.removeEventListener("pointermove", mv); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up); persist(); };
     handle.addEventListener("pointermove", mv); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
   });
@@ -1162,7 +1173,7 @@ function renderWmenu(){ const L = activeW(); if (!L) return; const w = L.w;
 /* Auswahlrahmen mit Griffen an allen Seiten und Drehgriff */
 function syncSel(L){ const b = $("#selbox"); if (!L || L.w.locked){ b.hidden = true; b._L = null; return; }
   b.hidden = false; b._L = L; const w = L.w, br = board.getBoundingClientRect();
-  b.style.left = (br.left + w.x) + "px"; b.style.top = (br.top + w.y) + "px"; b.style.width = w.w + "px"; b.style.height = w.h + "px"; b.style.rotate = w.rot ? w.rot + "deg" : ""; }
+  b.style.left = (br.left + w.x * VZ) + "px"; b.style.top = (br.top + w.y * VZ) + "px"; b.style.width = w.w * VZ + "px"; b.style.height = w.h * VZ + "px"; b.style.rotate = w.rot ? w.rot + "deg" : ""; }
 $("#selbox").addEventListener("pointerdown", e => {
   const L = $("#selbox")._L; if (!L) return; const h = e.target.closest("[data-h]"), ro = e.target.closest("[data-rot]"); if (!h && !ro) return;
   e.preventDefault(); e.stopPropagation(); const t = e.target; t.setPointerCapture(e.pointerId);
@@ -1171,7 +1182,7 @@ $("#selbox").addEventListener("pointerdown", e => {
   const mv = ev => {
     if (ro){ let a = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI - 90; a = ((a % 360) + 360) % 360; if (a > 180) a -= 360;
       if (ev.shiftKey) a = Math.round(a / 15) * 15; else if (Math.abs(a) < 4) a = 0; w.rot = Math.round(a); place(w, L.el); syncSel(L); return; }
-    const k = h.dataset.h, dx = ev.clientX - sx, dy = ev.clientY - sy;
+    const k = h.dataset.h, dx = (ev.clientX - sx) / VZ, dy = (ev.clientY - sy) / VZ;
     if (k.includes("e")) w.w = Math.max(MINW, s0.w + dx);
     if (k.includes("s")) w.h = Math.max(MINH, s0.h + dy);
     if (k.includes("w")){ w.w = Math.max(MINW, s0.w - dx); w.x = s0.x + s0.w - w.w; }
@@ -1224,8 +1235,11 @@ function openSettings(L){
 function addWidget(type, data){
   if (type === "sticker" && !data) return openStickers();
   const def = W[type], n = state.widgets.length % 6;
-  const w = { id: Math.random().toString(36).slice(2), type, w: def.w, h: def.h, d: Object.assign(structuredClone(def.init), data || {}),
-    x: Math.max(0, (board.clientWidth - def.w)/2 + n*24 - 60), y: Math.max(0, (board.clientHeight - def.h)/2 + n*24 - 80) };
+  /* Schmaler Bildschirm (Handy): neues Fenster so gross, dass es ganz zu sehen ist */
+  let fw = def.w, fh = def.h; const bw = board.clientWidth, bh = board.clientHeight;
+  if (bw < 600){ const k = Math.min(1, (bw - 16) / fw, (bh - 170) / fh); if (k < 1){ fw = Math.round(fw * k); fh = Math.round(fh * k); } }
+  const w = { id: Math.random().toString(36).slice(2), type, w: fw, h: fh, d: Object.assign(structuredClone(def.init), data || {}),
+    x: Math.max(0, bw < 600 ? Math.min(bw - fw, 8 + n*14) : (bw - def.w)/2 + n*24 - 60), y: Math.max(0, bw < 600 ? 64 + n*28 : (bh - fh)/2 + n*24 - 80) };
   state.widgets.push(w); mount(w); persist();
   const el = live.get(w.id)?.el; if (el){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); el.classList.add("active"); document.body.classList.toggle("focus", !def.bare); syncWbar(); if (type === "text") setTimeout(() => el._note?.focus(), 30); }
 }
@@ -1359,7 +1373,7 @@ $("#pager").onclick = e => { const b = e.target.closest("[data-pg]"); if (!b || 
 function pagesOf(b){ if (!b.pages){ b.pages = [b.state || { bg:"g1", widgets:[] }]; b.pageIdx = 0; delete b.state; } return b.pages; }
 function renderPager(){ if (!cur) return; const n = cur.pages.length, i = cur.pageIdx;
   $("#pgn").textContent = `${i+1} / ${n}`; const del = $('[data-pg="del"]'); del.hidden = n < 2; del.classList.remove("armed"); $('[data-pg="-1"]').disabled = i === 0; $('[data-pg="1"]').disabled = i >= n-1; }
-function showPage(){ unmountAll(); state = cur.pages[cur.pageIdx]; z = 10; applyBg(); state.widgets.forEach(mount); (cur.pinned || []).forEach(mount); drawInk(); renderPager(); persist(); }
+function showPage(){ unmountAll(); state = cur.pages[cur.pageIdx]; z = 10; fitBoard(); applyBg(); state.widgets.forEach(mount); (cur.pinned || []).forEach(mount); drawInk(); renderPager(); persist(); }
 function gotoPage(i){ if (!cur || i < 0 || i >= cur.pages.length || i === cur.pageIdx) return; persist(); cur.pageIdx = i; showPage(); }
 function addPage(){ if (!cur) return; persist(); cur.pages.splice(cur.pageIdx + 1, 0, { bg: state.bg, widgets: [], ink: "" }); cur.pageIdx++; showPage(); }
 function deletePage(){ if (!cur || cur.pages.length < 2) return; cur.pages.splice(cur.pageIdx, 1); cur.pageIdx = Math.max(0, cur.pageIdx - 1); showPage(); }
@@ -1411,7 +1425,7 @@ renderInkbar();
 function setInk(on){ document.body.classList.toggle("inking", on); $("#inkbar").hidden = !on;
   document.querySelectorAll("#dock [data-mode]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.mode === "ink") === on)); if (on){ unfocus(); inkUi(); } }
 function sizeInk(){ const dpr = devicePixelRatio || 1; ink.width = innerWidth*dpr; ink.height = innerHeight*dpr; ictx.setTransform(dpr,0,0,dpr,0,0); }
-function drawInk(){ sizeInk(); ictx.clearRect(0,0,innerWidth,innerHeight); if (state.ink){ const im = new Image(); im.onload = () => ictx.drawImage(im, 0, 0, innerWidth, innerHeight); im.src = state.ink; } }
+function drawInk(){ sizeInk(); ictx.clearRect(0,0,innerWidth,innerHeight); if (state.ink){ const im = new Image(); im.onload = () => ictx.drawImage(im, 0, 0, VZ < 1 ? (state.vw || innerWidth) * VZ : innerWidth, VZ < 1 ? (state.vh || innerHeight) * VZ : innerHeight); im.src = state.ink; } }
 let inkLast = null;
 ink.addEventListener("pointerdown", e => { inkLast = [e.clientX, e.clientY]; ink.setPointerCapture(e.pointerId); });
 ink.addEventListener("pointermove", e => { moveEraseCur(e); if (!inkLast) return;
@@ -1441,7 +1455,7 @@ function applyCaps(){
 applyCaps();
 /* Beim ersten Besuch die Übersicht einmal zeigen */
 function firstVisit(){
-  if (store.get("tafel.keysSeen", false) || document.body.classList.contains("locked") || document.body.classList.contains("home")) return false;
+  if (store.get("tafel.keysSeen", false) || matchMedia("(hover: none)").matches || document.body.classList.contains("locked") || document.body.classList.contains("home")) return false;
   $("#keysPop").hidden = false; store.set("tafel.keysSeen", true); return true;
 }
 if (!firstVisit()){ const mo = new MutationObserver(() => { if (firstVisit() || store.get("tafel.keysSeen", false)) mo.disconnect(); }); mo.observe(document.body, { attributes:true, attributeFilter:["class"] }); }
@@ -1480,6 +1494,7 @@ addEventListener("keydown", e => {
   if (KEYS_TOOLS[k]) addWidget(KEYS_TOOLS[k]);
 });
 $("#keysClose").onclick = () => $("#keysPop").hidden = true;
+addEventListener("resize", () => { if (cur && !document.body.classList.contains("home")) fitBoard(); });
 addEventListener("resize", () => setTimeout(syncWbar)); addEventListener("resize", () => allW().forEach(w => { const L = live.get(w.id); if (L){ clamp(w); place(w, L.el); } }));
 
 /* Konto (konto/konto.js): Nach dem Anmelden steht der Name aus dem Konto in «tafel.name», Begrüssung neu zeichnen */
