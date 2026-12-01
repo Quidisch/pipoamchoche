@@ -32,7 +32,9 @@ const exams = () => (Array.isArray(window.PRUEFUNGEN_OEFFENTLICH) ? window.PRUEF
 const decks = () => D.all().filter(d => d.pub && D.usable(d).length);
 /* «Neu» = weiter hinten in der veröffentlichten Liste (es gibt bewusst keine Zeitstempel) */
 const ageOf = x => { const L = (tab === "karten" ? window.KARTEN_OEFFENTLICH : window.PRUEFUNGEN_OEFFENTLICH) || []; return L.findIndex(y => y.id === x.id); };
-const newestFirst = (a, b) => ageOf(b) - ageOf(a);
+/* Pipo 1.12.: einfache zuerst (★ vor ★★ vor ★★★), ohne Sterne danach; sonst die neusten zuerst */
+const starsOf = x => { const n = Math.round(+x.sterne || 0); return n >= 1 && n <= 3 ? n : 9; };
+const newestFirst = (a, b) => starsOf(a) - starsOf(b) || ageOf(b) - ageOf(a);
 /* Pipo 1.12.: pro Fach nur die 3 neusten zeigen, den Rest aufklappen oder suchen */
 const MAX = 3;
 const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'");
@@ -68,7 +70,7 @@ function render(){
     <p class="s-hint">${tab === "karten" ? "Wähle einen Stapel und übe die Wörter. Je öfter du richtig liegst, desto voller wird der Balken."
       : "Wähle eine Übungsprüfung. Am Schluss siehst du deine Punkte und kannst die Fehler nochmals üben."}</p>
     ${faecher.map(f => { const xs = list.filter(x => fachOf(x) === f), auf = words.length || open.has(f), shown = auf ? xs : xs.slice(0, MAX);
-      return `<section class="s-fach" style="--fc:${colOf(f)}"><h2><i></i>${E(f)}${xs.length > MAX && !words.length ? `<small>${auf ? `alle ${xs.length}` : `die ${MAX} neusten von ${xs.length}`}</small>` : ""}</h2>
+      return `<section class="s-fach" style="--fc:${colOf(f)}"><h2><i></i>${E(f)}${xs.length > MAX && !words.length ? `<small>${auf ? `alle ${xs.length}` : `die ersten ${MAX} von ${xs.length}`}</small>` : ""}</h2>
       <div class="s-grid">${shown.map(tab === "karten" ? deckCard : examCard).join("")}</div>
       ${xs.length > MAX && !words.length ? `<button class="s-mehr" data-mehr="${E(f)}" aria-expanded="${auf}">${auf ? "Weniger anzeigen" : `Alle ${xs.length} anzeigen`}</button>` : ""}</section>`; }).join("")}
     ${list.length ? "" : `<div class="s-leer"><p>${words.length ? `Nichts gefunden für «${E(q)}».` : `${tab === "karten" ? "Hier gibt es noch keine Karteikarten" : "Hier gibt es noch keine Übungsprüfungen"}${stufe ? ` für die ${E(stufe)}` : ""}.`}</p></div>`}`;
