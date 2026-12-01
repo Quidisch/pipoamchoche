@@ -131,10 +131,11 @@ body.kov-open{overflow:hidden}
 .kcard{border:0;padding:0;background:none;cursor:pointer;width:100%;height:100%;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .kin{position:relative;display:block;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
 .kcard.flip .kin{transform:rotateY(180deg)}
-.kface{position:absolute;inset:0;display:grid;place-items:center;padding:28px 22px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 4px rgba(43,39,36,.05),0 22px 44px -22px rgba(43,39,36,.4);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:auto}
+.kface{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:28px 22px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 4px rgba(43,39,36,.05),0 22px 44px -22px rgba(43,39,36,.4);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:auto}
 .kback{transform:rotateY(180deg);background:color-mix(in srgb,var(--terra,#c8452c) 7%,var(--card))}
 .kface small{position:absolute;top:12px;left:16px;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.ktxt{font-family:var(--display,system-ui);font-weight:700;line-height:1.15;overflow-wrap:anywhere;text-align:center}
+.ktxt{display:block;max-width:100%;min-width:0;white-space:normal;font-family:var(--display,system-ui);font-weight:700;line-height:1.15;overflow-wrap:break-word;text-align:center}
+.kqt{max-width:100%;min-width:0;overflow-wrap:break-word}
 .k1 .ktxt,.kqt.k1{font-size:clamp(1.6rem,14cqmin,6rem)}
 .k2 .ktxt,.kqt.k2{font-size:clamp(1.3rem,9cqmin,4rem)}
 .k3 .ktxt,.kqt.k3{font-size:clamp(1.05rem,6cqmin,2.6rem)}

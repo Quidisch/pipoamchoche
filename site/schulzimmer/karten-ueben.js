@@ -92,6 +92,19 @@ const MODES = [
   ["test", "Test", "Gemischte Fragen mit Auswertung"],
   ["zuordnen", "Zuordnen", "Paare so schnell wie möglich finden"]
 ];
+/* Schrift so gross wie möglich, aber nie über die Karte hinaus (Pipo: «Text geht drüber»): verkleinern, bis alles passt */
+function fit(root){
+  root.querySelectorAll(".kface .ktxt, .kqt").forEach(t => {
+    t.style.fontSize = ""; const box = t.closest(".kface");
+    let fs = parseFloat(getComputedStyle(t).fontSize) || 16, n = 0;
+    const over = () => t.scrollWidth > t.clientWidth + 1 || (box && box.scrollHeight > box.clientHeight + 1);
+    while (over() && fs > 12 && n++ < 60){ fs = Math.max(12, fs * .92); t.style.fontSize = fs + "px"; }
+  });
+}
+/* Auch wenn sich die Grösse ändert (Fenster, Drehen des Handys, Fenster auf der Tafel grösser ziehen) */
+const fitRO = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => { clearTimeout(e.target._fitT); e.target._fitT = setTimeout(() => fit(e.target), 100); })) : null;
+const fitWatch = new WeakSet();
+function fitOn(el){ fit(el); if (fitRO && !fitWatch.has(el)){ fitWatch.add(el); fitRO.observe(el); } }
 const size = t => { const n = String(t || "").length; return n <= 14 ? "k1" : n <= 40 ? "k2" : n <= 110 ? "k3" : "k4"; };
 const face = t => E(t).replace(/\n/g, "<br>") || '<span class="kleer">(leer)</span>';
 
@@ -182,6 +195,7 @@ function render(el, s, ctx = {}){
     }
   }
   el.innerHTML = html;
+  fitOn(el);
   after?.();
 
   function progress(f){ return `<div class="kprogbar"><i style="width:${Math.round(f * 100)}%"></i></div>`; }
