@@ -254,6 +254,8 @@ const utc = (datum, hhmm) => new Date(`${datum}T${hhmm.slice(0, 2)}:${hhmm.slice
 function dabsAktiv(g, datum, jetzt = Date.now()){
   return g.zeiten.some(([a, b]) => { const A = utc(datum, a), B = utc(datum, b); if (B < A) B.setUTCDate(B.getUTCDate() + 1); return jetzt >= +A && jetzt <= +B; });
 }
+const heuteISO = (plus = 0) => { const d = new Date(Date.now() + plus * 864e5); return new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Zurich" }).format(d); };
+const dabsName = datum => datum === heuteISO() ? "Heute" : datum === heuteISO(1) ? "Morgen" : datum === heuteISO(-1) ? "Gestern" : new Date(datum + "T12:00").toLocaleDateString("de-CH", { weekday:"short", day:"numeric", month:"numeric" });
 function dabsTageListe(){ return (D.dabs && D.dabs.tage || []).filter(t => t.datum); }
 function dabsZeigen(){
   const T = dabsTageListe();
@@ -263,11 +265,11 @@ function dabsZeigen(){
     return;
   }
   if (dabsTag >= T.length) dabsTag = 0;
-  $("#dabsTage").innerHTML = T.map((t, i) => `<button type="button" data-dt="${i}" aria-pressed="${i === dabsTag}">${i === 0 ? "Heute" : "Morgen"}</button>`).join("");
+  $("#dabsTage").innerHTML = T.map((t, i) => `<button type="button" data-dt="${i}" aria-pressed="${i === dabsTag}">${dabsName(t.datum)}</button>`).join("");
   const t = T[dabsTag], bild = dabsTag === 0 ? "dabs-heute.png" : "dabs-morgen.png";
   const geb = [...t.gebiete].sort((a, b) => (a.zeiten[0] || [""])[0].localeCompare((b.zeiten[0] || [""])[0]));
   const liste = geb.length ? geb.map(g => {
-    const akt = dabsTag === 0 && dabsAktiv(g, t.datum);
+    const akt = dabsAktiv(g, t.datum);
     const zeiten = g.zeiten.map(([a, b]) => `${zeit(utc(t.datum, a))}–${zeit(utc(t.datum, b))}`).join(", ");
     return `<div class="dg${akt ? " akt" : ""}${g.karte ? "" : " gross"}">
       <div class="dg-k"><b>${esc(g.name)}</b>${akt ? `<span class="badge">aktiv</span>` : ""}<span class="dz">${esc(zeiten)}</span></div>
@@ -275,7 +277,7 @@ function dabsZeigen(){
       <p>${esc(g.text)}</p></div>`;
   }).join("") : `<p class="leer">Keine Einträge.</p>`;
   $("#dabs").innerHTML = `<div class="dabs-liste">${liste}</div>
-    <a class="dabs-bild" href="${bild}?v=${esc(t.version)}" target="_blank" rel="noopener"><img src="${bild}?v=${esc(t.version)}" alt="DABS-Karte ${dabsTag === 0 ? "heute" : "morgen"}" loading="lazy"></a>
+    <a class="dabs-bild" href="${bild}?v=${esc(t.version)}" target="_blank" rel="noopener"><img src="${bild}?v=${esc(t.version)}" alt="DABS-Karte ${esc(dabsName(t.datum))}" loading="lazy"></a>
     <p class="hinweis">Zeiten in Schweizer Zeit. DABS-Version ${esc(t.version)} von Skyguide. Massgebend ist immer das <a href="https://www.skybriefing.com/o/dabs?${dabsTag === 0 ? "today" : "tomorrow"}" target="_blank" rel="noopener">Original-PDF</a>.</p>`;
 }
 
@@ -381,7 +383,7 @@ function karte(){
   const punkt = (s, cls) => inCH(s.lat, s.lon) ? `<span class="mp ${cls}" style="left:${pct(px(s.lon), X0, KW)};top:${pct(py(s.lat), Y0, KH)}" title="${esc(s.name)} ${rund(s.alt)} m: ${rund(s.w)} km/h, Böen ${rund(s.g)}">${pfeil(s.dir, s.w, cls === "wm" ? 14 : 18)}${cls === "msw" && s.alt >= 1500 ? `<em>${rund(s.w)}</em>` : ""}</span>` : "";
   if (kart.wm) h += D.wm.map(s => punkt(s, "wm")).join("");
   if (kart.dabs){
-    const t = dabsTageListe()[0];
+    const t = dabsTageListe().find(x => x.datum === heuteISO()) || dabsTageListe()[0];
     if (t) h += t.gebiete.filter(g => g.karte && g.km && g.km < 60).map(g => {
       const r = px(g.lon + g.km / (111.32 * Math.cos(g.lat * Math.PI / 180))) - px(g.lon);
       const akt = dabsAktiv(g, t.datum);
