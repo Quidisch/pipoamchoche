@@ -280,6 +280,16 @@ function renderGrid(){
 
 /* ---------- Einzelnes Rezept ---------- */
 const grpRow = (ing, i, tag) => ing[i][3] && ing[i][3] !== (ing[i-1] || [])[3] ? `<${tag} class="grp">${esc(ing[i][3])}</${tag}>` : "";
+/* «Zu Hause vorhanden» (gemerkter Vorrat): auf der Rezeptseite markiert, kommt nicht auf die Einkaufsliste */
+const zuHause = name => inVorrat(produktVon(name).name) || inVorrat(name);
+function toggleZuHause(name){
+  const pn = produktVon(name).name;
+  if (zuHause(name)){
+    const alle = state.vorrat;
+    state.vorrat = alle.filter(v => { state.vorrat = [v]; const m = inVorrat(pn) || inVorrat(name); state.vorrat = alle; return !m; });
+  } else addVorrat(pn);
+  save();
+}
 function renderRecipe(r){
   const serves = state.factor[r.id] ?? r.serves;
   const k = serves / r.serves;
@@ -302,10 +312,11 @@ function renderRecipe(r){
         <div class="sec-title"><h2>Zutaten</h2>
           <span class="scaler"><button data-s="-1" aria-label="Weniger">−</button><span>${serves} ${esc(unit)}</span><button data-s="1" aria-label="Mehr">+</button></span>
         </div>
-        <ul class="ing">${r.ing.map(([q,u,n], i) => `${grpRow(r.ing, i, "li")}<li><button type="button" data-i="${i}" aria-pressed="${done.i.includes(i)}"><span class="box">${ic("check")}</span><span class="q">${q == null ? "" : fmt(q*k) + (u ? " " + esc(u) : "")}</span><span class="n">${esc(n)}</span></button></li>`).join("")}</ul>
+        <ul class="ing">${r.ing.map(([q,u,n], i) => { const h = zuHause(n); return `${grpRow(r.ing, i, "li")}<li class="has-home${h ? " zuhause" : ""}"><button type="button" data-i="${i}" aria-pressed="${done.i.includes(i)}"><span class="box">${ic("check")}</span><span class="q">${q == null ? "" : fmt(q*k) + (u ? " " + esc(u) : "")}</span><span class="n">${esc(n)}${h ? `<span class="from">zuhause</span>` : ""}</span></button><button type="button" class="home-btn" data-home="${i}" aria-pressed="${h}" title="${h ? "Doch kaufen" : "Habe ich zuhause"}" aria-label="${esc(n)}: ${h ? "doch kaufen" : "habe ich zuhause"}">${ic("home")}<span class="hl">${h ? "Zuhause" : "Habe ich"}</span></button></li>`; }).join("")}</ul>
         <div class="ing-shop no-print">
           <button class="btn${inShop ? " on" : ""}" type="button" data-shop aria-pressed="${!!inShop}">${ic(inShop ? "check" : "cart")}${inShop ? `Auf der Einkaufsliste (${serves} ${esc(unit)})` : `Für ${serves} ${esc(unit)} auf die Einkaufsliste`}</button>
           <a class="bring" href="${esc(bringLink(r, serves))}" target="_blank" rel="noopener">oder in Bring! übernehmen</a>
+          ${r.ing.some(z => zuHause(z[2])) ? `<p class="ing-hint">Was du zuhause hast, kommt nicht auf die Einkaufsliste. In Bring! kannst du es beim Übernehmen antippen und abwählen.</p>` : ""}
         </div>
       </section>
       <section aria-label="Zubereitung">
@@ -741,11 +752,12 @@ $("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid();
 $("#view-recipe").addEventListener("click", e => {
   const m = location.hash.match(/^#rezept\/(.+)$/); if (!m) return;
   const r = RECIPES.find(x => x.id === decodeURIComponent(m[1])); if (!r) return;
-  const t = e.target.closest("[data-s],[data-i],[data-st],[data-print],[data-fav],[data-shop],[data-cook],[data-share]"); if (!t) return;
+  const t = e.target.closest("[data-s],[data-i],[data-st],[data-print],[data-fav],[data-shop],[data-cook],[data-share],[data-home]"); if (!t) return;
   if (t.dataset.share !== undefined){ shareRecipe(r, t); return; }
   if (t.dataset.print !== undefined){ print(); return; }
   if (t.dataset.cook !== undefined){ openCook(r); return; }
   if (t.dataset.fav){ toggleFav(r.id); }
+  if (t.dataset.home){ toggleZuHause(r.ing[+t.dataset.home][2]); }
   if (t.dataset.shop !== undefined){ const n = state.factor[r.id] ?? r.serves;
     state.shop = onShop(r.id) ? state.shop.filter(x => x.id !== r.id) : [...state.shop, { id:r.id, n }]; save(); }
   if (t.dataset.s){ const cur = state.factor[r.id] ?? r.serves;
@@ -756,7 +768,7 @@ $("#view-recipe").addEventListener("click", e => {
   const tog = (arr, v) => arr.includes(v) ? arr.splice(arr.indexOf(v), 1) : arr.push(v);
   if (t.dataset.i) tog(d.i, Number(t.dataset.i));
   if (t.dataset.st) tog(d.s, Number(t.dataset.st));
-  const key = ["s","i","st","fav","shop"].find(a => t.dataset[a] !== undefined);
+  const key = ["s","i","st","fav","shop","home"].find(a => t.dataset[a] !== undefined);
   const sel = t.dataset[key] ? `[data-${key}="${t.dataset[key]}"]` : `[data-${key}]`;
   renderRecipe(r);
   $("#view-recipe").querySelector(sel)?.focus({preventScroll:true});
