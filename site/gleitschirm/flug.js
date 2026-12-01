@@ -406,13 +406,27 @@ function kartenStart(){
   KARTE.createPane("luftraum").style.zIndex = 390;
   EB.ort = L.layerGroup().addTo(KARTE);
   KARTE.on("click", e => ortWaehlen(e.latlng.lat, e.latlng.lng, "Gewählter Ort"));
-  KARTE.on("zoomend", () => $("#karte").classList.toggle("nah", KARTE.getZoom() >= 9));
+  const zoomKlasse = () => { const z = KARTE.getZoom(); $("#karte").classList.toggle("nah", z >= 8.5); $("#karte").classList.toggle("sehrnah", z >= 10); };
+  KARTE.on("zoomend", zoomKlasse); zoomKlasse();
+  /* Knöpfe: Vollbild und eigener Standort */
+  const Knopf = L.Control.extend({ options:{ position:"topleft" }, onAdd(){
+    const d = L.DomUtil.create("div", "leaflet-bar kknopf");
+    d.innerHTML = `<a href="#" role="button" data-kk="voll" title="Vollbild" aria-label="Vollbild"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></a><a href="#" role="button" data-kk="ich" title="Mein Standort" aria-label="Mein Standort"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></a>`;
+    L.DomEvent.disableClickPropagation(d);
+    d.addEventListener("click", e => { const a = e.target.closest("[data-kk]"); if (!a) return; e.preventDefault();
+      if (a.dataset.kk === "voll"){ document.querySelector(".karte-box").classList.toggle("voll"); document.body.classList.toggle("kvoll"); setTimeout(() => KARTE.invalidateSize(), 50); }
+      else if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { KARTE.setView([p.coords.latitude, p.coords.longitude], 11); ortWaehlen(p.coords.latitude, p.coords.longitude, "Mein Standort", true); }, () => {}, { timeout:10000 });
+    });
+    return d; } });
+  new Knopf().addTo(KARTE);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("kvoll")){ document.querySelector(".karte-box").classList.remove("voll"); document.body.classList.remove("kvoll"); setTimeout(() => KARTE.invalidateSize(), 50); } });
 }
 
+/* Windanzeige als kleine Pille: Pfeil (wohin der Wind weht) + km/h. Tiefe Stationen erst beim Hineinzoomen. */
 function windIcon(s, klein){
-  const g = klein ? 14 : 18;
-  return L.divIcon({ className:"mp" + (klein ? " wm" : ""), iconSize:[34, 34], iconAnchor:[17, 17],
-    html:`${pfeil(s.dir, s.w, g)}<em>${rund(s.w)}</em>` });
+  const wichtig = !klein && s.alt >= 1800;
+  return L.divIcon({ className:`wp ${windKl(s.w)}${klein ? " wm" : ""}${wichtig ? "" : " tief"}`, iconSize:null, iconAnchor:[0, 0],
+    html:`<span>${pfeil(s.dir, s.w, 13)}<b>${rund(s.w)}</b>${s.g != null && s.g - s.w >= 10 ? `<i>${rund(s.g)}</i>` : ""}</span>` });
 }
 function stationPopup(s){
   return `<div class="pop"><b>${esc(s.name)}</b><small>${rund(s.alt)} m · ${esc(s.quelle || "MeteoSchweiz")} · ${vor(s.t)}</small>
@@ -455,7 +469,7 @@ function shvZeichnen(){
     pane:"luftraum",
     filter:f => !["Airfield", "Heliport", "AWY"].includes(f.properties.ASType),
     style:f => { const t = f.properties.ASType, c = AS_FARBE(t), sperr = t === "R" || t === "Q";
-      return { color:c, weight:sperr ? 1.4 : 0.9, opacity:sperr || t === "CTR" ? 0.9 : 0.55, fillColor:c, fillOpacity:sperr ? 0.1 : t === "CTR" ? 0.08 : 0, dashArray:t === "W" ? "4 3" : null }; },
+      return { color:c, weight:sperr ? 1.3 : 0.8, opacity:sperr || t === "CTR" ? 0.8 : 0.35, fillColor:c, fillOpacity:sperr ? 0.08 : t === "CTR" ? 0.06 : 0, dashArray:t === "W" ? "4 3" : null }; },
     onEachFeature:(f, l) => { const p = f.properties || {};
       l.bindPopup(`<div class="pop"><b>${esc(p.Name)}</b><small>${esc(AS_NAME[p.ASType] || p.ASType || "")}${p.Frequency ? " · " + esc(p.Frequency) : ""}</small><div>${esc(p.unten || "")}${p.oben ? " bis " + esc(p.oben) : ""}</div>${p.DABS ? "<p>Aktivierung im DABS</p>" : ""}${p.info ? `<p>${esc(p.info)}</p>` : ""}</div>`); },
   }).addTo(EB.shv);
@@ -490,12 +504,12 @@ const ORT = (() => { try{ const o = JSON.parse(lies("flug.ort")); if (o && isFin
 function ortKnoepfe(){
   $("#orte").innerHTML = ORTE.map((o, i) => `<button type="button" data-ort="${i}" aria-pressed="${o.n === ORT.n}">${esc(o.n)}</button>`).join("");
 }
-function ortWaehlen(lat, lon, n){
+function ortWaehlen(lat, lon, n, bleiben){
   ORT.lat = +lat.toFixed(4); ORT.lon = +lon.toFixed(4); ORT.n = n; ORT.daten = null;
   schreib("flug.ort", JSON.stringify({ lat:ORT.lat, lon:ORT.lon, n }));
   ortKnoepfe(); ortLaden();
   if (KARTE) KARTE.closePopup();
-  $("#ortBox").scrollIntoView({ behavior:"smooth", block:"start" });
+  if (!bleiben && !document.body.classList.contains("kvoll")) $("#ortBox").scrollIntoView({ behavior:"smooth", block:"start" });
 }
 async function ortLaden(){
   if (ORT.lat == null) return;
