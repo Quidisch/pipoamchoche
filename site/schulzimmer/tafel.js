@@ -1549,6 +1549,7 @@ function showHome(){
 function route(){
   if (!started) return;
   const m = location.hash.match(/^#tafel-([a-z0-9]+)$/);
+  if (location.hash === "#klassenlisten"){ sec = "klassen"; history.replaceState(null, "", location.pathname); }
   if (m && boards.some(b => b.id === m[1])) openBoard(m[1]); else showHome();
 }
 addEventListener("hashchange", route);

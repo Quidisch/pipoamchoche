@@ -9,11 +9,14 @@ try{
   const r = document.referrer ? new URL(document.referrer) : null;
   if (r && r.origin === location.origin && !r.pathname.startsWith("/konto/")) sessionStorage.setItem(HERKUNFT, r.pathname + r.search + r.hash);
 }catch(e){}
-function zurueck(){
-  let z = "/"; try{ z = sessionStorage.getItem(HERKUNFT) || "/"; sessionStorage.removeItem(HERKUNFT); }catch(e){}
-  if (!z.startsWith("/") || z.startsWith("//")) z = "/";
-  location.replace(z);
+function herkunft(){
+  let z = "/"; try{ z = sessionStorage.getItem(HERKUNFT) || "/"; }catch(e){}
+  return (!z.startsWith("/") || z.startsWith("//")) ? "/" : z;
 }
+function zurueck(){ location.replace(herkunft()); }
+/* «Zurück» oben führt dorthin, woher man kam (Klassenzimmer bleibt Klassenzimmer) */
+{ const a = document.getElementById("zurueckLink"), z = herkunft();
+  if (a){ a.href = z; a.textContent = z.startsWith("/schulzimmer") ? "← Zurück zum Klassenzimmer" : "← Zurück zu den Rezepten"; } }
 let frischAngemeldet = false;
 
 function meldung(text, art = "err"){ const m = $("#meldung"); m.textContent = text || ""; m.className = "meldung " + art; zeigen(m, !!text); }
@@ -59,6 +62,8 @@ function ansicht(name){
   if (name === "aus") zeigen($("#aus"), true);
   if (name === "bestaetigen") zeigen($("#bestaetigen"), true);
   if (name === "drin") zeigen($("#drin"), true);
+  document.querySelector("main").classList.toggle("breit", name === "drin");
+  document.querySelector(".karte").classList.toggle("offen", name === "drin");
   $("#titel").textContent = { an:"Anmelden", reg:"Registrieren", reset:"Passwort zurücksetzen", bestaetigen:"Konto", drin:"Dein Konto", aus:"Konto" }[name];
 }
 
@@ -145,7 +150,9 @@ async function main(){
   let abgeglichen = "";
   async function drin(user){
     ansicht("drin");
-    $("#dMail").textContent = user.email;
+    $("#dMail").textContent = user.email; $("#dMail2").textContent = user.email;
+    $("#dName").textContent = user.displayName || "Dein Konto";
+    teilZeigen(); inhalte();
     $("#fName").name.value = user.displayName || "";
     if (abgeglichen === user.uid) return;
     $("#dStand").textContent = "Deine Daten werden abgeglichen …";
@@ -153,6 +160,7 @@ async function main(){
       await abgleichen(fb, user); abgeglichen = user.uid;
       if (frischAngemeldet){ frischAngemeldet = false; zurueck(); return; }
       $("#dStand").textContent = "Tafeln, Klassenlisten, Favoriten und Einkaufsliste sind im Konto gespeichert.";
+      inhalte();
     }catch(e){ $("#dStand").textContent = ""; meldung(fehler(e)); }
   }
 
@@ -163,3 +171,60 @@ async function main(){
   });
 }
 main();
+
+/* ---------- Kontoübersicht: eigene Inhalte aus dem Browserspeicher (mit dem Konto abgeglichen) ---------- */
+const TEILE = ["uebersicht", "favoriten", "einkaufsliste", "tafeln", "klassenlisten", "einstellungen"];
+function teilZeigen(){
+  let t = location.hash.slice(1); if (!TEILE.includes(t)) t = "uebersicht";
+  document.querySelectorAll("[data-bereich]").forEach(s => { s.hidden = s.dataset.bereich !== t; });
+  document.querySelectorAll(".kmenu [data-teil]").forEach(a => { if (a.dataset.teil === t) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+}
+addEventListener("hashchange", () => { if (!$("#drin").hidden) teilZeigen(); });
+
+const lies = (k, d) => { try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function zeile(href, titel, rechts){
+  const li = el("li"), a = el("a"); a.href = href;
+  a.append(el("b", "", titel)); if (rechts) a.append(el("small", "", rechts));
+  li.append(a); return li;
+}
+function fuellen(ul, zeilen, leer){
+  ul.replaceChildren(...(zeilen.length ? zeilen : [Object.assign(el("li"), { }).appendChild(el("span", "leer", leer)).parentNode]));
+}
+/* Rezeptnamen aus der Rezeptsammlung lesen (nur id und name) */
+let rezeptNamen = null;
+async function namen(){
+  if (rezeptNamen) return rezeptNamen;
+  rezeptNamen = {};
+  try{
+    const t = await (await fetch("../rezepte.js", { cache:"no-cache" })).text();
+    for (const m of t.matchAll(/\{\s*id:"([^"]+)"[^\n]*?\bname:"([^"]+)"/g)) rezeptNamen[m[1]] = m[2];
+  }catch(e){}
+  return rezeptNamen;
+}
+const anzahl = (n, eins, viele) => n + " " + (n === 1 ? eins : viele);
+
+async function inhalte(){
+  const favs = lies("rezepte.favoriten", []) || [], shop = lies("rezepte.einkauf", []) || [];
+  const boards = (lies("tafel.boards", []) || []).filter(b => b && b.id);
+  const klassen = lies("tafel.classes", {}) || {};
+  const kl = Object.keys(klassen);
+  const N = await namen();
+  const rn = id => N[id] || id;
+
+  const zahlen = { favoriten: favs.length, einkaufsliste: shop.length, tafeln: boards.length, klassenlisten: kl.length };
+  document.querySelectorAll("[data-zahl]").forEach(s => { s.textContent = zahlen[s.dataset.zahl] || ""; });
+
+  const K = [["favoriten", favs.length, "Favorit", "Favoriten"], ["einkaufsliste", shop.length, "Rezept auf der Einkaufsliste", "Rezepte auf der Einkaufsliste"],
+             ["tafeln", boards.length, "Tafel", "Tafeln"], ["klassenlisten", kl.length, "Klassenliste", "Klassenlisten"]];
+  $("#kacheln").replaceChildren(...K.map(([t, n, eins, viele]) => {
+    const a = el("a", "kachel"); a.href = "#" + t; a.append(el("b", "", String(n)), el("span", "", n === 1 ? eins : viele)); return a; }));
+
+  fuellen($("#lFavoriten"), favs.map(id => zeile("../#rezept/" + encodeURIComponent(id), rn(id))), "Noch keine Favoriten.");
+  fuellen($("#lEinkauf"), shop.filter(x => x && x.id).map(x => zeile("../#rezept/" + encodeURIComponent(x.id), rn(x.id), x.n ? "für " + x.n : "")), "Die Einkaufsliste ist leer.");
+  const sortiert = boards.slice().sort((a, b) => (b.used || 0) - (a.used || 0));
+  fuellen($("#lTafeln"), sortiert.map(b => zeile("../schulzimmer/#tafel-" + encodeURIComponent(b.id), b.name || "Ohne Titel",
+    Array.isArray(b.pages) && b.pages.length > 1 ? anzahl(b.pages.length, "Seite", "Seiten") : "")), "Noch keine Tafel gespeichert.");
+  fuellen($("#lKlassen"), kl.sort((a, b) => a.localeCompare(b, "de")).map(n => zeile("../schulzimmer/#klassenlisten", n,
+    Array.isArray(klassen[n]) ? anzahl(klassen[n].length, "Name", "Namen") : "")), "Noch keine Klassenliste.");
+}
