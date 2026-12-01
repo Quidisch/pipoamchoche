@@ -3,6 +3,18 @@ import { einstellungen, firebase, angemeldet, abgleichen, abmelden, kontoDatenLo
 const $ = s => document.querySelector(s);
 const zeigen = (el, an) => { el.hidden = !an; };
 const ZURUECK = location.origin + location.pathname;
+/* Nach dem Anmelden zurück zur Seite, von der man kam (nur eigene Seiten, nie die Kontoseite selbst) */
+const HERKUNFT = "konto.herkunft";
+try{
+  const r = document.referrer ? new URL(document.referrer) : null;
+  if (r && r.origin === location.origin && !r.pathname.startsWith("/konto/")) sessionStorage.setItem(HERKUNFT, r.pathname + r.search + r.hash);
+}catch(e){}
+function zurueck(){
+  let z = "/"; try{ z = sessionStorage.getItem(HERKUNFT) || "/"; sessionStorage.removeItem(HERKUNFT); }catch(e){}
+  if (!z.startsWith("/") || z.startsWith("//")) z = "/";
+  location.replace(z);
+}
+let frischAngemeldet = false;
 
 function meldung(text, art = "err"){ const m = $("#meldung"); m.textContent = text || ""; m.className = "meldung " + art; zeigen(m, !!text); }
 
@@ -71,7 +83,8 @@ async function main(){
   $("#fAn").onsubmit = e => { e.preventDefault(); const f = e.target; meldung();
     beschaeftigt(f, async () => {
       await A.setPersistence(auth, f.bleiben.checked ? A.browserLocalPersistence : A.browserSessionPersistence);
-      await A.signInWithEmailAndPassword(auth, f.email.value.trim(), f.pw.value);
+      frischAngemeldet = true;
+      try{ await A.signInWithEmailAndPassword(auth, f.email.value.trim(), f.pw.value); }catch(e){ frischAngemeldet = false; throw e; }
       f.pw.value = "";
     }); };
 
@@ -101,7 +114,7 @@ async function main(){
 
   $("#bFertig").onclick = async () => { meldung();
     try{ await auth.currentUser?.reload(); }catch(e){ return meldung(fehler(e)); }
-    if (auth.currentUser?.emailVerified){ await auth.currentUser.getIdToken(true).catch(() => {}); drin(auth.currentUser); }
+    if (auth.currentUser?.emailVerified){ await auth.currentUser.getIdToken(true).catch(() => {}); frischAngemeldet = true; drin(auth.currentUser); }
     else meldung("Die Adresse ist noch nicht bestätigt. Klicke zuerst auf den Link in der E-Mail.");
   };
   $("#bNochmals").onclick = async () => { meldung();
@@ -138,6 +151,7 @@ async function main(){
     $("#dStand").textContent = "Deine Daten werden abgeglichen …";
     try{
       await abgleichen(fb, user); abgeglichen = user.uid;
+      if (frischAngemeldet){ frischAngemeldet = false; zurueck(); return; }
       $("#dStand").textContent = "Tafeln, Klassenlisten, Favoriten und Einkaufsliste sind im Konto gespeichert.";
     }catch(e){ $("#dStand").textContent = ""; meldung(fehler(e)); }
   }
