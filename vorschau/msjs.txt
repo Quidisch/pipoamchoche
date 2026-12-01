@@ -169,3 +169,171 @@
     <title>404 Error - Page Not Found</title>
     <style>
   
+== https://www.meteoschweiz.admin.ch/product/output/weather-report/de/north/version__20261201_2301/textproduct_de.xml 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/weather-report/de/north/version__20261201_2301/textproduct_de.json 404 application/json 46
+{
+  "status": 404,
+  "message": "NOT FOUND"
+}
+
+== https://www.meteoschweiz.admin.ch/product/output/weather-report/de/north/version__20261201_2301/textproduct.xml 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/weather-report/de/north/version__20261201_2301/index.json 404 application/json 46
+{
+  "status": 404,
+  "message": "NOT FOUND"
+}
+
+== https://www.meteoschweiz.admin.ch/product/output/weather-report/de/north/version__20261201_2301/ 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/generalsituation/text/de/version__20261201_2301/textproduct_de.xml 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/generalsituation/text/de/version__20261201_2301/textproduct_de.json 404 application/json 46
+{
+  "status": 404,
+  "message": "NOT FOUND"
+}
+
+== https://www.meteoschweiz.admin.ch/product/output/generalsituation/text/de/version__20261201_2301/textproduct.xml 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/generalsituation/text/de/version__20261201_2301/index.json 404 application/json 46
+{
+  "status": 404,
+  "message": "NOT FOUND"
+}
+
+== https://www.meteoschweiz.admin.ch/product/output/generalsituation/text/de/version__20261201_2301/ 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/generalsituation/map/de/version__20261201_1256/textproduct_de.xml 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/generalsituation/map/de/version__20261201_1256/textproduct_de.json 404 application/json 46
+{
+  "status": 404,
+  "message": "NOT FOUND"
+}
+
+== https://www.meteoschweiz.admin.ch/product/output/generalsituation/map/de/version__20261201_1256/textproduct.xml 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/generalsituation/map/de/version__20261201_1256/index.json 404 application/json 46
+{
+  "status": 404,
+  "message": "NOT FOUND"
+}
+
+== https://www.meteoschweiz.admin.ch/product/output/generalsituation/map/de/version__20261201_1256/ 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/weather-outlook/de/north/version__20261201_2301/textproduct_de.xml 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/weather-outlook/de/north/version__20261201_2301/textproduct_de.json 404 application/json 46
+{
+  "status": 404,
+  "message": "NOT FOUND"
+}
+
+== https://www.meteoschweiz.admin.ch/product/output/weather-outlook/de/north/version__20261201_2301/textproduct.xml 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  
+== https://www.meteoschweiz.admin.ch/product/output/weather-outlook/de/north/version__20261201_2301/index.json 404 application/json 46
+{
+  "status": 404,
+  "message": "NOT FOUND"
+}
+
+== https://www.meteoschweiz.admin.ch/product/output/weather-outlook/de/north/version__20261201_2301/ 404 text/html 44255
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>404 Error - Page Not Found</title>
+    <style>
+  

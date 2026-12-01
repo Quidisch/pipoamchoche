@@ -1,0 +1,46 @@
+PAGE https://www.meteoschweiz.admin.ch/ Startseite - MeteoSchweiz
+PAGE https://www.meteoschweiz.admin.ch/wetter/wetterbericht.html 404 Error - Page Not Found
+PAGE https://www.meteoschweiz.admin.ch/wetter/wetter-und-klima-von-a-bis-z/wetterlage.html Wetterlage - MeteoSchweiz
+PAGE https://www.meteoschweiz.admin.ch/wetter/messwerte/radiosondierungen.html 404 Error - Page Not Found
+REQ https://www.meteoschweiz.admin.ch/static/css/mch/weather-report-composition.60697943.css
+REQ https://www.meteoschweiz.admin.ch/product/output/versioned/active-versions.json
+REQ https://www.meteoschweiz.admin.ch/product/output/versions.json
+REQ https://www.meteoschweiz.admin.ch/product/output/sov/version__20260106_0811/sovMessage_de.json
+REQ https://www.meteoschweiz.admin.ch/product/output/climate-monitor/temperature/version__20261201_1633/data.json
+REQ https://www.meteoschweiz.admin.ch/product/output/climate-monitor/precipitation/version__20261201_1633/data.json
+REQ https://www.meteoschweiz.admin.ch/product/output/climate-monitor/sunshine/version__20261201_1633/data.json
+REQ https://www.meteoschweiz.admin.ch/product/output/weather-report/de/north/version__20261201_2301/textproduct_de.xhtml
+REQ https://www.meteoschweiz.admin.ch/product/output/weather-outlook/de/north/version__20261201_2301/textproduct_de.xhtml
+REQ https://www.meteoschweiz.admin.ch/product/output/weather-report/de/west/version__20261201_2301/textproduct_de.xhtml
+REQ https://www.meteoschweiz.admin.ch/product/output/weather-outlook/de/west/version__20261201_2301/textproduct_de.xhtml
+REQ https://www.meteoschweiz.admin.ch/product/output/weather-report/de/south/version__20261201_2301/textproduct_de.xhtml
+REQ https://www.meteoschweiz.admin.ch/product/output/weather-outlook/de/south/version__20261201_2301/textproduct_de.xhtml
+REQ https://www.meteoschweiz.admin.ch/product/output/generalsituation/text/de/version__20261201_2301/textproduct_de.xhtml
+REQ https://www.meteoschweiz.admin.ch/product/output/versioned/natural-hazard-bulletin/v2/version__20261126_1800/naturalhazardbulletin_de.json
+REQ https://www.meteoschweiz.admin.ch/product/output/versioned/danger/v3/version__20261201_2335/de/dangers.json
+REQ https://www.meteoschweiz.admin.ch/product/output/forecast-map-v2/version__20261201_2340/de/chmap_current.json
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/precipitation-map/version__20261201_2340/precipitation-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/precipitation-probability-map/version__20261201_2307/precipitation-probability-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/measurement-values/version__20261201_2337/measurement-values-temperature-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/measurement-values/version__20261201_2337/measurement-values-precipitation-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/measurement-values/version__20261201_2337/measurement-values-wind-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/measurement-values/version__20261201_2337/measurement-values-sunshine-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/temperature-map/version__20261201_2336/temperature-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/animation-wind-10m/version__20260325_1401/animation-wind-10m-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/animation-wind-2000m/version__20260325_1401/animation-wind-2000m-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/animation-wind-gusts/version__20260325_1302/animation-wind-gusts-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/cloud-coverage/version__20261201_2246/cloud-coverage-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/cloud-cover-map/version__20261201_2340/cloud-cover-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/snow-height-map/version__20261201_0953/snow-height-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/snow-forecast-map/version__20261201_1543/snow-forecast-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/meteo-reports-map/version__20261201_2341/meteo-reports-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/climate-monitor-temperature-map/version__20261201_1633/climate-monitor-temperature-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/climate-monitor-precipitation-map/version__20261201_1633/climate-monitor-precipitation-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/teaser-image/climate-monitor-sunshine-map/version__20261201_1633/climate-monitor-sunshine-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/versioned/teaser-image/severe-weather-map/v2/version__20261201_2335/severe-weather-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/versioned/teaser-image/natural-hazards-map/v2/version__20261201_2335/natural-hazards-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/versioned/teaser-image/lakes-and-airfields-map/v2/version__20261201_2335/lakes-and-airfields-map-teaser-xl.avif
+REQ https://www.meteoschweiz.admin.ch/product/output/weather-pill-v2/version__20261201_2340/de/120100.json
+REQ https://www.meteoschweiz.admin.ch/product/output/weather-pill-v2/version__20261201_2340/de/690000.json
+REQ https://www.meteoschweiz.admin.ch/product/output/weather-pill-v2/version__20261201_2340/de/800100.json
+REQ https://www.meteoschweiz.admin.ch/product/output/climate-monitor/diagram/version__20261110_0512/regions/NWZOM.json
