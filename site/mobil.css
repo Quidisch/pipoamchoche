@@ -18,6 +18,9 @@ nav .tab-ic{display:none}
   header .brand img{width:46px!important;height:46px!important;margin-block:-8px -4px!important}
   .acct-reg{min-height:40px}
   .acct-in{width:44px!important;height:44px!important}
+  /* Hell/Dunkel-Knopf neben dem Konto: etwas kleiner, damit alles auf eine Zeile passt */
+  header .look-btn{width:40px!important;height:40px!important}
+  header .look-btn .ic{width:19px;height:19px}
 
   /* Leiste unten mit vier Bereichen, gut mit dem Daumen erreichbar */
   header nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
@@ -90,3 +93,20 @@ nav .tab-ic{display:none}
   footer .legal a{display:inline-block;padding-block:8px}
 }
 @media print{header nav{display:none!important}}
+@media (max-width:400px){
+  header .bar,header .bar:has(.acct:not([hidden])){gap:4px}
+  .acct{gap:4px!important}
+  header .brand{gap:5px}
+  header .brand b{font-size:.98rem!important}
+  header .brand img{width:40px!important;height:40px!important;margin-block:-6px -2px!important}
+  .acct-reg{padding:0 9px!important;font-size:.78rem!important}
+  .acct-in{width:38px!important;height:38px!important}
+  header .look-btn{width:36px!important;height:36px!important}
+}
+@media (max-width:350px){header .brand b{display:none!important}}
+/* Tablet / schmales Fenster: Bereiche auf eine eigene Zeile, damit nichts über den Rand ragt */
+@media screen and (min-width:641px) and (max-width:1060px){
+  header .bar{flex-wrap:wrap;row-gap:2px}
+  header .bar nav{order:3;width:100%;margin-left:0!important;justify-content:flex-start}
+  header .brand{margin-right:auto}
+}
