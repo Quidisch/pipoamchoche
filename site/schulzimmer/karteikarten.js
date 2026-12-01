@@ -35,7 +35,7 @@ function exportDecks(decks, kind){
   if (kind === "txt") download(name + ".txt", cards.map(c => one(c.f).replace(/\t/g, " ") + "\t" + one(c.b).replace(/\t/g, " ")).join("\n") + "\n", "text/plain;charset=utf-8");
   else if (kind === "csv"){ const q = t => '"' + one(t).replace(/"/g, '""') + '"';
     download(name + ".csv", "\ufeff" + cards.map(c => q(c.f) + "," + q(c.b)).join("\r\n") + "\r\n", "text/csv;charset=utf-8"); }
-  else download(name + ".json", JSON.stringify({ app: "karteikarten", version: 1, decks: decks.map(d => ({ name: d.name, fach: d.fach || "", cards: D.usable(d).map(c => ({ f: c.f, b: c.b, l: D.lvl(c) })) })) }, null, 1), "application/json");
+  else download(name + ".json", JSON.stringify({ app: "karteikarten", version: 1, decks: decks.map(d => ({ name: d.name, fach: d.fach || "", stufe: d.stufe || "", cards: D.usable(d).map(c => ({ f: c.f, b: c.b, l: D.lvl(c) })) })) }, null, 1), "application/json");
 }
 const dlMenu = (attr) => `<span class="kdlw"><button class="kbtn" ${attr} aria-expanded="false">${IC.dl}Herunterladen</button>
   <span class="kdlm" hidden><button data-kx-kind="txt"><b>Text mit Tabulator (.txt)</b><small>Zum Importieren in andere Lernplattformen und Anki</small></button>
@@ -59,7 +59,8 @@ addEventListener("keydown", e => { if (!ov) return; if (e.key === "Escape"){ e.p
 /* =====================================================================
    BEREICH «KARTEIKARTEN» IN DER ÜBERSICHT
    ===================================================================== */
-let editId = null, delArm = null, fachSel = store.get("tafel.kartenFach", ""), flash = "";
+let editId = null, delArm = null, fachSel = store.get("tafel.kartenFach", ""), stufeSel = store.get("tafel.kartenStufe", ""), flash = "";
+const stufeOf = d => (d.stufe || "").trim();
 function goManage(deckId){
   editId = deckId || null; location.hash = "#uebersicht";
   setTimeout(() => document.querySelector('.hnav[data-sec="karten"]')?.click(), 30);
@@ -67,7 +68,7 @@ function goManage(deckId){
 function importNew(file){
   KartenImport.open({ file, title: file ? "Hochladen" : "Neuen Stapel einlesen", onDecks: list => {
     const all = D.all(); list.slice().reverse().forEach(d => { let nm = d.name, i = 1; while (all.some(x => x.name === nm)) nm = d.name + " (" + (++i) + ")";
-      all.unshift({ id: D.uid(), name: nm, fach: d.fach, cards: d.cards.map(c => ({ id: D.uid(), f: c.f, b: c.b, l: c.l })) }); });
+      all.unshift({ id: D.uid(), name: nm, fach: d.fach, ...(d.stufe ? { stufe: d.stufe } : {}), cards: d.cards.map(c => ({ id: D.uid(), f: c.f, b: c.b, l: c.l })) }); });
     D.save(all); editId = null; renderHome(); },
     onAdd: list => {
     const all = D.all(); let i = 1, nm = "Neuer Stapel"; while (all.some(x => x.name === nm)) nm = "Neuer Stapel " + (++i);
@@ -83,14 +84,18 @@ function render(m){
   const faecher = D.faecher(), hasNo = all.some(d => !fachOf(d));
   if (fachSel && fachSel !== NOF && !faecher.includes(fachSel)) fachSel = "";
   if (fachSel === NOF && !hasNo) fachSel = "";
+  /* Klasse (Pipo: Unité 1 = 5. Klasse, Unité 2 = 6. Klasse): Filter erst ab zwei verschiedenen Klassen */
+  const stufen = D.stufen(); if (stufeSel && !stufen.includes(stufeSel)) stufeSel = "";
+  const shown = all.filter(d => !stufeSel || stufeOf(d) === stufeSel);
   const groups = [...faecher, ...(hasNo ? [NOF] : [])].filter(f => !fachSel || f === fachSel)
-    .map(f => ({ f, decks: all.filter(d => (fachOf(d) || NOF) === f) }));
+    .map(f => ({ f, decks: shown.filter(d => (fachOf(d) || NOF) === f) })).filter(g => g.decks.length || !stufeSel);
   const allCards = all.flatMap(D.usable), tot = D.stand(allCards);
   m.innerHTML = `<section class="ksec">
     <div class="hello"><span class="hi" style="color:var(--peach)">${svg("karten")}</span><div style="position:relative;z-index:1;flex:1;min-width:0"><h1>Karteikarten</h1>
       ${allCards.length ? `<div class="date">Lernstand gesamt: <b>${pctTxt(tot)}</b> · ${nK(allCards.length)} in ${all.length} ${all.length === 1 ? "Stapel" : "Stapeln"}</div>` : ""}</div></div>
     <div class="kacts"><button class="kbtn kpri" data-kn>${IC.plus}Neuer Stapel</button><button class="kbtn" data-kimp>${IC.scan}Foto oder Datei einlesen</button>${all.length ? dlMenu("data-kdlall") : ""}<button class="kbtn" data-kup title="Stapel-Datei oder Datei aus einer anderen Lernplattform (.txt, .csv)">${IC.up}Hochladen</button></div>
     ${faecher.length ? `<div class="kchips" role="group" aria-label="Nach Fach filtern"><button data-kf="" aria-pressed="${!fachSel}">Alle Fächer</button>${faecher.map(f => `<button data-kf="${D.esc(f)}" aria-pressed="${fachSel === f}">${D.esc(f)}</button>`).join("")}${hasNo ? `<button data-kf="${NOF}" aria-pressed="${fachSel === NOF}">${NOF}</button>` : ""}</div>` : ""}
+    ${stufen.length > 1 ? `<div class="kchips kchips2" role="group" aria-label="Nach Klasse filtern"><button data-ks="" aria-pressed="${!stufeSel}">Alle Klassen</button>${stufen.map(x => `<button data-ks="${D.esc(x)}" aria-pressed="${stufeSel === x}">${D.esc(x)}</button>`).join("")}</div>` : ""}
     ${groups.map(g => { const st = D.stand(g.decks.flatMap(D.usable)); return `<div class="kgroup">
       ${faecher.length ? `<div class="kgh"><h2>${D.esc(g.f)}</h2><span class="kgpct" title="Lernstand ${D.esc(g.f)}">${pctTxt(st)}</span>${KU.standBar(st, false)}</div>` : `<div class="hh"><h2>Meine Stapel</h2></div>`}
       <div class="klist">${g.decks.map(deckCard).join("")}</div></div>`; }).join("")}
@@ -103,6 +108,7 @@ function render(m){
     if (e.target.closest("[data-kimp]")){ importNew(); return; }
     if (e.target.closest("[data-kup]")){ KartenImport.pickUpload(f => importNew(f)); return; }
     if (dlClick(e, () => D.all())) return;
+    const sc = e.target.closest("[data-ks]"); if (sc){ stufeSel = sc.dataset.ks; store.set("tafel.kartenStufe", stufeSel); renderHome(); return; }
     const fc = e.target.closest("[data-kf]"); if (fc){ fachSel = fc.dataset.kf; store.set("tafel.kartenFach", fachSel); renderHome(); return; }
     const card = e.target.closest(".kdeck"); if (!card) return; const did = card.dataset.id;
     if (e.target.closest("[data-kp]")){ if (D.usable(D.get(did)).length) openPractice(did); else { editId = did; renderHome(); } return; }
@@ -123,7 +129,7 @@ function deckCard(d){
   const cards = D.usable(d), st = D.stand(cards), n = cards.length;
   return `<div class="kdeck" data-id="${d.id}">
     <button class="kdhead" data-kp aria-label="${D.esc(d.name)} üben"><span class="kdt"><b>${D.esc(d.name)}</b>${n ? `<span class="kdpct">${pctTxt(st)}</span>` : ""}</span>
-      <small>${nK(n)}${fachOf(d) ? ` · ${D.esc(fachOf(d))}` : ""}${d.pub ? ` · <span class="kpub">Für alle</span>` : ""}</small>${KU.standBar(st, false)}</button>
+      <small>${nK(n)}${fachOf(d) ? ` · ${D.esc(fachOf(d))}` : ""}${stufeOf(d) ? ` · <span class="kstufe">${D.esc(stufeOf(d))}</span>` : ""}${d.pub ? ` · <span class="kpub">Für alle</span>` : ""}</small>${KU.standBar(st, false)}</button>
     <div class="krowb"><button class="kbtn kpri" data-kp ${n ? "" : "disabled"}>${IC.play}Üben</button><button class="kbtn" data-ke>${IC.pen}Bearbeiten</button>
       ${d.pub && !loggedIn() ? "" : `<button class="kbtn kdel" data-kd aria-label="Stapel löschen" title="Löschen">${delArm === d.id ? "Wirklich löschen?" : IC.trash}</button>`}</div></div>`;
 }
@@ -139,7 +145,8 @@ function renderEdit(m){
     <button class="kbackl" data-kback>${IC.back}Alle Stapel</button>
     <div class="kecard">
       <div class="kemeta"><label class="kelbl">Name des Stapels<input class="kename" value="${D.esc(d.name)}" maxlength="80"></label>
-        <label class="kelbl">Fach<input class="kefach" value="${D.esc(d.fach || "")}" maxlength="40" list="kFaecher" placeholder="z. B. Englisch"><datalist id="kFaecher">${faecher.map(f => `<option value="${D.esc(f)}">`).join("")}</datalist></label></div>
+        <label class="kelbl">Fach<input class="kefach" value="${D.esc(d.fach || "")}" maxlength="40" list="kFaecher" placeholder="z. B. Englisch"><datalist id="kFaecher">${faecher.map(f => `<option value="${D.esc(f)}">`).join("")}</datalist></label>
+        <label class="kelbl">Klasse (freiwillig)<input class="kestufe" value="${D.esc(d.stufe || "")}" maxlength="30" list="kStufen" placeholder="z. B. 5. Klasse"><datalist id="kStufen">${D.stufen().map(f => `<option value="${D.esc(f)}">`).join("")}</datalist></label></div>
       ${D.usable(d).length ? `<div class="kestand"><span>Lernstand <b>${st.pct} %</b></span>${KU.standBar(st, true)}</div>` : ""}
       <div class="kehead"><h2>Karten <span class="kcount">${D.usable(d).length}</span></h2>
         <div class="ketools"><button class="kbtn" data-kimp>${IC.scan}Einlesen (Foto, Datei, Text)</button></div></div>
@@ -160,6 +167,7 @@ function renderEdit(m){
     const t = e.target, [a, dd] = get(); if (!dd) return;
     if (t.classList.contains("kename")){ dd.name = t.value.trim() || "Ohne Namen"; D.save(a); return; }
     if (t.classList.contains("kefach")){ dd.fach = t.value.trim(); D.save(a); return; }
+    if (t.classList.contains("kestufe")){ dd.stufe = t.value.trim(); D.save(a); return; }
     const r = t.closest(".krow"); if (!r) return;
     const c = dd.cards.find(x => x.id === r.dataset.c); if (!c) return;
     if (t.classList.contains("kf")) c.f = t.value; else if (t.classList.contains("kb")) c.b = t.value;

@@ -70,7 +70,7 @@ html[data-look="dark"] .kov{--card:#35373b;--ink:#ececec;--muted:#b4b7bc;--line:
 .kbackl{justify-self:start;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;padding:6px 4px;min-height:40px}
 .kbackl:hover{color:var(--ink)}
 .kecard{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.kemeta{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.kemeta{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
 .kelbl{display:grid;gap:5px;font-size:.82rem;font-weight:700;color:var(--muted)}
 .kelbl input{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-weight:700;font-size:1rem;color:var(--ink);background:var(--card);min-width:0}
 .kestand{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;font-size:.9rem;padding:10px 12px;border-radius:12px;background:var(--soft)}
@@ -276,3 +276,5 @@ body.kov-open{overflow:hidden}
   .kact .kbtn{min-height:58px}
 }
 .kpub{display:inline-block;padding:0 .45em;border-radius:99px;background:color-mix(in srgb,var(--peach,#d9573b) 16%,transparent);color:inherit;font-weight:700}
+.kstufe{display:inline-block;padding:0 .45em;border-radius:99px;border:1px solid var(--line);font-weight:700;color:var(--ink)}
+.kchips2{margin-top:-4px}
