@@ -607,27 +607,45 @@ W.cards = { title:"Wortkarten", w:560, h:400, init:{ cards:[], setup:true, mode:
    PAUSENGLOCKE: Gong zu festen Zeiten
    ===================================================================== */
 const hm = s => { const m = String(s || "").match(/^(\d{1,2}):(\d{2})/); return m ? m[1] * 60 + +m[2] : null; };
-W.bell = { title:"Pausenglocke", w:380, h:400, init:{ times:[], setup:true, weekdays:true, sound:true, last:"" },
+/* Pause auf der ganzen Tafel: Hat ein Eintrag eine «bis»-Zeit, steht dazwischen gross der Pausentext.
+   Mehrere Glocken auf einer Tafel teilen sich eine Anzeige; ausblenden gilt nur für die laufende Pause. */
+const pauseOwners = new Map(); let pauseHidden = "";
+function setPause(owner, info){
+  if (info) pauseOwners.set(owner, info); else pauseOwners.delete(owner);
+  const cur = [...pauseOwners.values()].find(x => x.key !== pauseHidden);
+  let ov = document.getElementById("pauseOv");
+  if (!cur){ if (ov) ov.remove(); return; }
+  if (!ov){
+    ov = document.createElement("div"); ov.id = "pauseOv"; ov.setAttribute("role", "status");
+    ov.innerHTML = `<div class="pov"><svg class="psun" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="22"/><g class="prays">${Array.from({ length: 12 }, (_, i) => `<path d="M60 ${i % 2 ? 24 : 18}V${i % 2 ? 32 : 30}" transform="rotate(${i * 30} 60 60)"/>`).join("")}</g></svg><div class="ptxt"></div></div><button class="b phide" type="button">Ausblenden</button>`;
+    ov.querySelector(".phide").onclick = () => { pauseHidden = ov.dataset.key; setPause(null, null); };
+    document.body.append(ov);
+  }
+  ov.dataset.key = cur.key; $(".ptxt", ov).textContent = cur.text;
+}
+W.bell = { title:"Pausenglocke", w:400, h:420, init:{ times:[], setup:true, weekdays:true, sound:true, last:"", ptext:"Schöne Pause" },
   render(el, d, save, api){
     if (d.setup || !d.times.length){
       el.onclick = null;
-      const rows = d.times.length ? d.times : [{ t:"", l:"" }];
-      el.innerHTML = `<div class="col"><div class="crows bl">${rows.map((x, i) => `<div class="crow"><input class="inp bt" type="time" value="${esc(x.t)}" aria-label="Zeit ${i + 1}"><input class="inp bll" value="${esc(x.l)}" aria-label="Bezeichnung ${i + 1}" placeholder="Bezeichnung"><button class="hb" data-rm="${i}" aria-label="Entfernen">✕</button></div>`).join("")}</div>
+      const rows = d.times.length ? d.times : [{ t:"", e:"", l:"" }];
+      el.innerHTML = `<div class="col"><div class="bhead"><span>Gong</span><span>Pause bis</span><span>Bezeichnung</span></div><div class="crows bl">${rows.map((x, i) => `<div class="crow"><input class="inp bt" type="time" value="${esc(x.t)}" aria-label="Zeit ${i + 1}"><input class="inp bt be" type="time" value="${esc(x.e || "")}" aria-label="Pause bis, Zeile ${i + 1} (freiwillig)"><input class="inp bll" value="${esc(x.l)}" aria-label="Bezeichnung ${i + 1}" placeholder="Bezeichnung"><button class="hb" data-rm="${i}" aria-label="Entfernen">✕</button></div>`).join("")}</div>
+        <p class="mini bhint">Während «Pause bis» steht gross auf der Tafel:</p><input class="inp bpt" value="${esc(d.ptext ?? "Schöne Pause")}" aria-label="Text während der Pause" placeholder="Schöne Pause" maxlength="40">
         <label class="tgl" style="border:0">Nur Montag bis Freitag <input type="checkbox" class="bwd" ${d.weekdays ? "checked" : ""}></label></div>
         <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-add1>Zeit +</button><button class="b" data-test>Gong testen</button></div>`;
-      const read = () => [...el.querySelectorAll(".bl .crow")].map(r => ({ t: $(".bt", r).value, l: $(".bll", r).value.trim() }));
+      const read = () => [...el.querySelectorAll(".bl .crow")].map(r => ({ t: $(".bt", r).value, e: $(".be", r).value, l: $(".bll", r).value.trim() }));
       el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
         if ("test" in b.dataset){ gong(); return; }
         let t = read();
         if (b.dataset.rm){ t.splice(+b.dataset.rm, 1); d.times = t; api.rerender(); return; }
-        if ("add1" in b.dataset){ t.push({ t:"", l:"" }); d.times = t; api.rerender(); el.querySelectorAll(".bt")[t.length - 1]?.focus(); return; }
+        if ("add1" in b.dataset){ t.push({ t:"", e:"", l:"" }); d.times = t; api.rerender(); el.querySelectorAll(".bt")[t.length - 1]?.focus(); return; }
         if ("ok" in b.dataset){ t = t.filter(x => hm(x.t) !== null).sort((a, b) => hm(a.t) - hm(b.t));
           if (!t.length){ $(".bt", el)?.focus(); return; }
-          d.times = t; d.weekdays = $(".bwd", el).checked; d.setup = false; save(); api.rerender(); } };
-      return;
+          t.forEach(x => { if (hm(x.e) === null || hm(x.e) <= hm(x.t)) delete x.e; });
+          d.times = t; d.ptext = $(".bpt", el).value.trim() || "Schöne Pause"; d.weekdays = $(".bwd", el).checked; d.setup = false; save(); api.rerender(); } };
+      return () => setPause(el, null);
     }
     el.innerHTML = `<div class="fill bnext"><div><div class="bico">${svg("bell")}</div><div class="big btime"></div><div class="cdl blab"></div><div class="mini bin"></div></div></div>
-      <ul class="blist">${d.times.map(x => `<li data-m="${hm(x.t)}"><b>${esc(x.t)}</b><span>${esc(x.l)}</span></li>`).join("")}</ul>
+      <ul class="blist">${d.times.map(x => `<li data-m="${hm(x.t)}"><b>${esc(x.t)}${x.e ? "–" + esc(x.e) : ""}</b><span>${esc(x.l)}</span></li>`).join("")}</ul>
       <div class="bar"><button class="b ${d.sound ? "on" : ""}" data-snd>Ton</button><button class="b" data-test>Gong testen</button><button class="b" data-setup>Bearbeiten</button></div>`;
     const box = $(".bnext", el); let ringUntil = 0;
     function tick(){
@@ -635,6 +653,8 @@ W.bell = { title:"Pausenglocke", w:380, h:400, init:{ times:[], setup:true, week
       const today = now.toISOString().slice(0, 10);
       if (!off) for (const x of d.times){ const k = today + " " + x.t;
         if (hm(x.t) === m && d.last !== k && now.getSeconds() < 50){ d.last = k; save(); ringUntil = Date.now() + 60000; if (d.sound){ gong(); setTimeout(gong, 4300); } $(".blab", el).dataset.ring = x.l; } }
+      const p = off ? null : d.times.find(x => x.e && hm(x.t) <= m && m < hm(x.e));
+      setPause(el, p ? { key: today + " " + p.t, text: d.ptext || "Schöne Pause" } : null);
       const ringing = Date.now() < ringUntil; box.classList.toggle("ring", ringing);
       const next = off ? null : d.times.find(x => hm(x.t) > m);
       el.querySelectorAll(".blist li").forEach(li => li.classList.toggle("past", !off && +li.dataset.m <= m));
@@ -649,7 +669,7 @@ W.bell = { title:"Pausenglocke", w:380, h:400, init:{ times:[], setup:true, week
       if ("snd" in b.dataset){ d.sound = !d.sound; b.classList.toggle("on", d.sound); save(); }
       else if ("test" in b.dataset) gong();
       else if ("setup" in b.dataset){ d.setup = true; save(); api.rerender(); } };
-    return () => clearInterval(iv);
+    return () => { clearInterval(iv); setPause(el, null); };
   }};
 
 /* =====================================================================
