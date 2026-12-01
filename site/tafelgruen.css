@@ -161,3 +161,5 @@ nav a.nav-icon .side-ic{width:22px;height:22px;stroke-width:1.6}
 @media print{:root,:root[data-theme="dark"],:root:not([data-theme="light"]){
   --bg:#fff; --surface:#fff; --ink:#24211d; --muted:#6e675d; --line:#e2dccf; --soft:#f3eee6;
   --apple:#b8432f; --basil:#2b2724; --basil-soft:#ece5dd; --shadow:none; color-scheme:light}}
+/* Breite besser nutzen, weniger leerer Raum (Pipo 2026-12-01: «zu viel freien Raum») */
+@media (min-width:1180px){.wrap{max-width:1440px;padding-left:max(40px, env(safe-area-inset-left, 0px));padding-right:max(40px, env(safe-area-inset-right, 0px))}}
