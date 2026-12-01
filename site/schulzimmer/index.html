@@ -290,6 +290,7 @@ body.locked #board, body.locked #menu, body.locked #dock, body.locked #showDock,
 .gcard .gcheck input{width:20px;height:20px;accent-color:var(--basil)}
 .gcard input:focus{border-color:var(--basil)}
 .gbtn{border:0;border-radius:10px;padding:11px 14px;background:var(--basil);color:var(--card);font-weight:700;font-size:1rem}
+.gbtn.gbtn2{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .gbtn:disabled{opacity:.5;cursor:default}
 .glink{border:0;background:none;padding:0;color:var(--basil);font-weight:700;text-decoration:underline;font-size:.9rem;justify-self:start}
 .gmsg{border-radius:10px;padding:10px 12px;font-size:.92rem;line-height:1.4}
@@ -742,7 +743,7 @@ body.home #corner, body.locked #corner{display:none!important}
         <label>Passwort<input type="password" name="pw" autocomplete="current-password" required></label>
         <label class="gcheck"><input type="checkbox" name="stay" checked> Angemeldet bleiben</label>
         <button class="gbtn" type="submit">Anmelden</button>
-        <button class="glink" type="button" id="toReset">Passwort vergessen?</button>
+        <button class="gbtn gbtn2" type="button" id="toReset">Passwort vergessen</button>
       </form>
       <form id="fSignup" novalidate hidden style="margin-top:14px">
         <h1>Konto erstellen</h1>
