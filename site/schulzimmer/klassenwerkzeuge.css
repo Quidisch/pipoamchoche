@@ -182,19 +182,6 @@ input.rwname:focus{background:var(--card);outline:1px solid var(--line)}
 .wlay{position:relative;flex:1;min-height:0;container-type:size}
 .wtile{position:absolute;transform:translate(-50%,-50%);padding:.3em .6em;border-radius:10px;border:2px solid #c2410c;background:#fff8ec;color:#1d2321;font-family:var(--display);font-weight:800;font-size:clamp(1rem,7cqmin,3.4rem);line-height:1.1;white-space:nowrap;touch-action:none;cursor:grab!important;box-shadow:0 3px 0 #c2410c44}
 
-/* Pausenglocke */
-.bl .crow .bt{flex:0 0 auto;width:auto}
-.bico{display:inline-grid;width:clamp(28px,12cqmin,64px);height:clamp(28px,12cqmin,64px);color:#b91c1c}
-.bico svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bnext .big{font-size:clamp(1.6rem,22cqmin,9rem)}
-.bnext.ring .bico{animation:swing .5s ease-in-out infinite}
-.bnext.ring .big{color:#b91c1c}
-@keyframes swing{25%{transform:rotate(18deg)}75%{transform:rotate(-18deg)}}
-.blist{list-style:none;margin:0;padding:0 12px 8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:30%;overflow:auto}
-.blist li{display:flex;gap:6px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,#b91c1c 10%,transparent);font-size:.85rem}
-.blist b{font-family:var(--mono)}
-.blist li.past{opacity:.45}
-
 /* Übersicht: hell oder dunkel wählbar */
 html[data-look="dark"] #home{--card:#35373b;--ink:#ececec;--muted:#b4b7bc;--line:#4a4d52;--soft:#3e4145;--basil:#7cc79f;--basil-soft:#33423a;--berry:#e39ac6;--off:#4a4d52;--hbg:#2b2d30;color-scheme:dark;color:var(--ink)}
 html[data-look="light"] #home{--card:#ffffff;--ink:#1d2321;--muted:#5d6762;--line:#dde2dc;--soft:#f1f4f0;--basil:#2f6b4f;--basil-soft:#e2eee6;--berry:#7a2e5c;--off:#cfd5d0;--hbg:#f3f5f1;color-scheme:light;color:var(--ink)}
@@ -217,37 +204,3 @@ html[data-look="dark"] #home .tpl.new{color:#10231a}
 .nlfw.p{background:#2f8a4a;border-color:#2f8a4a}
 .nlno{animation:nlno .35s}
 @keyframes nlno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-
-/* Pause gross auf der ganzen Tafel (Pausenglocke mit «Pause bis») */
-.bhead{display:flex;gap:6px;padding:0 36px 2px 2px;font-size:.75rem;color:var(--muted)}
-.bhead span{flex:0 0 auto;width:6.2em}.bhead span:last-child{flex:1;width:auto}
-.bl .crow .bt{width:6.2em}
-.bhint{margin:8px 0 4px}
-#pauseOv{position:fixed;inset:0;z-index:99995;display:grid;place-items:center;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));background:rgba(29,31,33,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pin .6s ease}
-#pauseOv .pov{display:grid;justify-items:center;gap:2vmin;text-align:center}
-#pauseOv .ptxt{font-family:var(--display);font-weight:800;line-height:1;color:#fff;font-size:clamp(3rem,15vw,13rem);max-width:92vw;overflow-wrap:anywhere;text-shadow:0 4px 24px rgba(0,0,0,.35)}
-#pauseOv .psun{width:clamp(80px,22vmin,220px);height:auto;fill:none;stroke:#f2b632;stroke-width:4;stroke-linecap:round}
-#pauseOv .psun circle{fill:#f2b63233}
-#pauseOv .prays{transform-origin:60px 60px;animation:prot 24s linear infinite}
-#pauseOv .phide{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);opacity:.8}
-@keyframes pin{from{opacity:0}to{opacity:1}}
-@keyframes prot{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#pauseOv,#pauseOv .prays{animation:none}}
-.bhint{white-space:normal}
-
-/* Pausen für alle Tafeln (Übersicht) */
-#pausePop{position:fixed;inset:0;z-index:160000;display:grid;place-items:center;padding:16px;background:rgba(20,22,24,.45)}
-#pausePop .ppbox{width:min(380px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card,#fff);color:var(--ink,#1d2321);border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:grid;gap:8px}
-#pausePop h3{margin:0;font-family:var(--display);font-size:1.15rem}
-#pausePop .mini{margin:0}
-#pausePop .pprows{display:grid;gap:6px}
-#pausePop .crow span{color:var(--muted)}
-#pausePop .pps,#pausePop .ppe{flex:1;min-width:0}
-#pausePop .pphead{display:flex;gap:6px;padding:0 40px 0 2px;font-size:.75rem;color:var(--muted)}
-#pausePop .pphead span{flex:1}
-#pausePop .bar{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 0}
-#pausePop .ppbox>*{min-width:0}
-#pausePop .inp{width:100%;box-sizing:border-box;font-size:1rem;min-width:0}
-#pausePop .crow{min-width:0}
-#pausePop .bar{background:none;justify-content:flex-start;padding:4px 0 0}
-#pausePop .mini{white-space:normal}

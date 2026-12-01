@@ -64,7 +64,7 @@
   fit();
 })();
 
-/* Seitenleiste der Übersicht am Computer: Konto, Pausen, Hell/Dunkel, Sichern, Laden und Rezepte unten
+/* Seitenleiste der Übersicht am Computer: Konto, Hell/Dunkel, Sichern, Laden und Rezepte unten
    nur als kleine Symbole in einer Zeile (Name erscheint beim Darüberfahren). Auf dem Handy bleiben sie im «Mehr»-Blatt mit Text. */
 (() => {
   "use strict";
