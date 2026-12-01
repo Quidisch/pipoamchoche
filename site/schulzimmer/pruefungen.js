@@ -181,7 +181,7 @@ function render(m){
 function card(p){
   const n = usable(p).length, max = maxOf(p), s = stand()[p.id];
   return `<div class="kdeck pcard" data-id="${p.id}" style="--fc:${colOf(fachOf(p))}">
-    <button class="kdhead" data-ps ${n ? "" : "disabled"} aria-label="${E(p.name)} starten"><span class="kdt"><b>${E(p.name)}</b>${s ? `<span class="kdpct" title="Bestes Ergebnis">${Math.round(s.b[0] / s.b[1] * 100)} %</span>` : ""}</span>
+    <button class="kdhead" data-ps ${n ? "" : "disabled"} aria-label="${E(p.name)} starten"><span class="kdt"><b>${E(p.name)}</b>${p.stufe ? `<span class="pstufe">${E(p.stufe)}</span>` : ""}${s ? `<span class="kdpct" title="Bestes Ergebnis">${Math.round(s.b[0] / s.b[1] * 100)} %</span>` : ""}</span>
       ${p.thema ? `<span class="pthema">${E(p.thema)}</span>` : ""}
       <small>${nA(n)} · ${pts(max)} Punkte${p.pub ? ` · <span class="kpub">Veröffentlicht</span>` : ""}</small>
       ${s ? `<small class="pres">Zuletzt ${pts(s.l[0])} von ${pts(s.l[1])} · Bestes ${pts(s.b[0])} von ${pts(s.b[1])}</small>` : ""}</button>
@@ -226,7 +226,7 @@ function renderEdit(m){
     <div class="kecard">
       <div class="kemeta"><label class="kelbl">Name der Übungsprüfung<input class="pename" data-pk="name" value="${E(p.name)}" maxlength="100"></label>
         <label class="kelbl">Fach<input data-pk="fach" value="${E(p.fach || "")}" maxlength="40" list="pFaecher" placeholder="z. B. Mathematik"><datalist id="pFaecher">${faecher.map(f => `<option value="${E(f)}">`).join("")}</datalist></label></div>
-      <label class="kelbl">Thema (freiwillig)<input data-pk="thema" value="${E(p.thema || "")}" maxlength="120" placeholder="z. B. Division mit Rest"></label>
+      <label class="kelbl">Thema (freiwillig)<input data-pk="thema" value="${E(p.thema || "")}" maxlength="120" placeholder="z. B. Division mit zweistelligem Teiler"></label>
       <div class="kehead"><h2>Aufgaben <span class="kcount">${p.tasks.length}</span></h2><span class="kmini">${pts(maxOf(p))} Punkte</span></div>
       <p class="kmini kfmsg"${flash ? "" : " hidden"}>${E(flash)}</p>
       <div class="ptasks">${p.tasks.map((a, i) => taskEditor(a, i, p.tasks.length)).join("")}</div>

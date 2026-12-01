@@ -17,8 +17,8 @@ const lines = t => String(t || "").split(/\r?\n/).map(x => x.trim()).filter(Bool
 const num = v => { const n = Number(String(v ?? "").replace(/['’\s]/g, "").replace(",", ".")); return Number.isFinite(n) ? n : NaN; };
 const fmt = n => String(Math.round(n * 1e6) / 1e6).replace(".", ",");
 const PLACES = ["E", "Z", "H", "T", "ZT", "HT", "M"];
-/* Antwort vergleichen: Leerzeichen und Satzzeichen am Ende egal, Gross/klein zählt (wie bei den Karteikarten) */
-const clean = s => String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "").trim();
+/* Antwort vergleichen: Apostroph-Formen (’ ') gleich, Leerzeichen und Satzzeichen am Ende egal, Gross/klein zählt (wie bei den Karteikarten) */
+const clean = s => String(s ?? "").normalize("NFC").replace(/[’‘´`]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "").trim();
 const alts = a => String(a ?? "").split("|").map(clean).filter(Boolean);
 const same = (g, a, gross = true) => { const x = clean(g); if (!x) return false; return alts(a).some(y => gross ? y === x : y.toLowerCase() === x.toLowerCase()); };
 const caseOnly = (g, a) => !same(g, a) && same(g, a, false);
@@ -78,47 +78,43 @@ function gridHTML(m, st, c){
     return `<span class="pgc${ln}${top}${x.op ? " pgop" : ""}">${E(x.g ?? x.t)}</span>`; }).join("")}</div>`).join("")}</div></div>`;
 }
 const digits = n => String(n).split("");
-/* Schriftliche Division wie von Hand: Teilprodukte, Differenzen mit heruntergeholter Ziffer, Quotient und Rest */
+/* Schriftliche Division wie Pipos Vorlage (1.12.): Kopfzeile «a : b = Quotient» mit Strich darunter,
+   dann der erste Teil-Dividend, «− Produkt», Strich, Differenz mit heruntergeholter Ziffer, … bis 0.
+   Alles unter dem Strich schreibt das Kind selbst. Übungsprüfungen gehen immer ohne Rest auf. */
 function divModel(a, b){
-  const ds = digits(a).map(Number), n = ds.length, fields = [], rows = [];
+  const ds = digits(a).map(Number), n = ds.length, fields = [], rows = [], order = [];
   let start = 0, cur = ds[0]; while (cur < b && start < n - 1){ start++; cur = cur * 10 + ds[start]; }
-  const quot = [], C = i => i + 1; let fid = 0; const F = (ans) => { const id = "f" + (fid++); fields.push({ id, a: String(ans) }); return id; };
-  const qIds = [];
+  const C = i => i + 1; let fid = 0; const F = (ans) => { const id = "f" + (fid++); fields.push({ id, a: String(ans) }); order.push(id); return id; };
+  const qIds = [], quot = [];
+  /* erster Teil-Dividend (z. B. 117) */
+  const first = { cells: {} }; for (let i = 0; i <= start; i++) first.cells[C(i)] = { f: F(ds[i]) };
+  rows.push(first);
+  let last = first;
   for (let pos = start; pos < n; pos++){
-    const q = Math.floor(cur / b); quot.push(q); qIds.push(null);
-    const qi = quot.length - 1;
+    const q = Math.floor(cur / b); quot.push(q); qIds.push(F(q));
     if (q > 0 || pos === start){
-      qIds[qi] = F(q);
       const ps = digits(q * b), pr = { cells: {}, line: [] };
+      pr.cells[C(pos - ps.length)] = { t: "−", op: 1 };
       ps.forEach((d, k) => { const col = C(pos - ps.length + 1 + k); pr.cells[col] = { f: F(d) }; pr.line.push(col); });
-      pr.cells[C(pos - ps.length)] = { t: "−", op: 1 }; rows.push(pr);
-      const r = cur - q * b, rs = r > 0 ? digits(r) : [];
-      const dr = { cells: {} };
-      if (pos < n - 1){ const d = ds[pos + 1]; rs.forEach((x, k) => dr.cells[C(pos - rs.length + 1 + k)] = { f: F(x) }); dr.cells[C(pos + 1)] = { g: d }; cur = r * 10 + d; }
+      pr.line.push(C(pos - ps.length));
+      rows.push(pr);
+      const r = cur - q * b, dr = { cells: {} };
+      if (pos < n - 1){ const rs = r > 0 ? digits(r) : []; rs.forEach((x, k) => dr.cells[C(pos - rs.length + 1 + k)] = { f: F(x) });
+        const d = ds[pos + 1]; dr.cells[C(pos + 1)] = { f: F(d) }; cur = r * 10 + d; }
       else digits(r).forEach((x, k, arr) => dr.cells[C(pos - arr.length + 1 + k)] = { f: F(x) });
-      rows.push(dr);
-    } else {
-      qIds[qi] = F(0);
-      if (pos < n - 1){ const d = ds[pos + 1], last = rows[rows.length - 1]; if (last) last.cells[C(pos + 1)] = { g: d }; cur = cur * 10 + d; }
-    }
+      rows.push(dr); last = dr;
+    } else if (pos < n - 1){ const d = ds[pos + 1]; last.cells[C(pos + 1)] = { f: F(d) }; cur = cur * 10 + d; }
   }
-  /* Kopfzeile: a : b = Quotient (R Rest) */
-  const bs = digits(b), rest = a % b, qd = quot.length;
-  let col = 1 + n; const top = { cells: {} };
+  /* Kopfzeile: a : b = Quotient (R Rest, nur bei eigenen Prüfungen mit Rest) */
+  const bs = digits(b), rest = a % b;
+  let col = 1 + n; const top = { cells: {}, line: [] };
   ds.forEach((d, i) => top.cells[C(i)] = { g: d });
   top.cells[col++] = { t: ":", op: 1 }; bs.forEach(d => top.cells[col++] = { g: d }); top.cells[col++] = { t: "=", op: 1 };
-  const head = {}; ds.forEach((d, i) => head[C(i)] = PLACES[n - 1 - i] || "");
-  const q0 = col; qIds.forEach((id, i) => { top.cells[col] = { f: id }; head[col] = PLACES[qd - 1 - i] || ""; col++; });
-  let restIds = [];
-  if (rest){ top.cells[col++] = { t: "R", op: 1 }; digits(rest).forEach(d => { const id = F(d); restIds.push(id); top.cells[col++] = { f: id }; }); }
-  /* Reihenfolge zum Ausfüllen: Quotientenziffer, Produkt, Differenz, ... dann Rest */
-  const order = [];
-  const byRow = rows.map(r => Object.keys(r.cells).sort((x, y) => x - y).map(k => r.cells[k].f).filter(Boolean));
-  let ri = 0;
-  quot.forEach((q, i) => { order.push(qIds[i]); if (q > 0 || i === 0){ (byRow[ri++] || []).forEach(x => order.push(x)); (byRow[ri++] || []).forEach(x => order.push(x)); } });
-  restIds.forEach(x => order.push(x));
-  void q0;
-  return { cols: col, head: Array.from({ length: col }, (_, i) => head[i] || ""), rows: [top, ...rows], fields, order };
+  qIds.forEach(id => { top.cells[col++] = { f: id }; });
+  if (rest){ top.cells[col++] = { t: "R", op: 1 }; digits(rest).forEach(d => { top.cells[col++] = { f: F(d) }; }); }
+  for (let i = 0; i < col; i++) top.line.push(i);
+  /* Ausfüllen in Schreib-Reihenfolge: Teil-Dividend, Quotientenziffer, Produkt, Differenz … */
+  return { cols: col, head: null, rows: [top, ...rows], fields, order };
 }
 /* Schriftliche Addition / Subtraktion (untereinander) mit Übertrag-Zeile (wird nicht bewertet) */
 function addModel(nums, op){
@@ -224,7 +220,8 @@ const TYPEN = {
 /* ---------- Mathematik ---------- */
 division: kfType({ name: "Schriftlich dividieren", gruppe: "Mathematik", auftrag: "Dividiere schriftlich.", punkte: 3,
   felder: [{ k: "a", l: "Dividend (Zahl, die geteilt wird)", t: "num" }, { k: "b", l: "Divisor (geteilt durch)", t: "num" }],
-  ok: a => num(a.a) > 0 && num(a.b) > 0 && Number.isInteger(num(a.a)) && Number.isInteger(num(a.b)) && num(a.a) < 1e9 && num(a.b) < 1e5 ? "" : "Dividend und Divisor müssen ganze Zahlen grösser als 0 sein.",
+  ok: a => !(num(a.a) > 0 && num(a.b) > 0 && Number.isInteger(num(a.a)) && Number.isInteger(num(a.b)) && num(a.a) < 1e9 && num(a.b) < 1e5) ? "Dividend und Divisor müssen ganze Zahlen grösser als 0 sein."
+    : num(a.a) % num(a.b) ? "Die Division muss ohne Rest aufgehen (Pipos Regel). Wähle eine andere Zahl." : "",
   init: a => modelInit(divModel(num(a.a), num(a.b))),
   view: (a, st, c) => gridHTML(st.m, st, c) }),
 addition: kfType({ name: "Schriftlich addieren", gruppe: "Mathematik", auftrag: "Addiere schriftlich.", punkte: 2,
