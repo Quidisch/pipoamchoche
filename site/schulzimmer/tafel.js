@@ -1600,9 +1600,11 @@ function ago(ts){
 /* ---------- Seiten der Übersicht ---------- */
 const openCls = new Set(); /* Klassenlisten, die gerade bearbeitet werden; alle anderen stehen zugeklappt als «Gespeichert» */
 let sec = "tafeln", query = "", sortBy = store.get("tafel.sort", "used"), menuFor = null, renameId = null, delArmed = null;
-const SECS = { tafeln:["grid","Alle Tafeln"], klassen:["lists","Klassenlisten"], karten:["karten","Karteikarten"], hintergruende:["bg","Hintergründe"] };
+const SECS = { tafeln:["grid","Alle Tafeln"], klassen:["lists","Klassenlisten"], pruefungen:["pruefung","Prüfungen"], karten:["karten","Karteikarten"], hintergruende:["bg","Hintergründe"] };
 /* Symbol für Karteikarten (Stapel); karteikarten.js nutzt es auch für das Tafel-Fenster */
 ICON.karten = '<rect x="2" y="7" width="15" height="13" rx="2" /> <path d="M6 7V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /> <path d="M6 12h7" /> <path d="M6 15.5h4" />';
+/* Symbol für Übungsprüfungen (Klemmbrett mit Haken), pruefungen.js */
+ICON.pruefung = '<rect x="5" y="4" width="14" height="17" rx="2" /> <path d="M9 4V2.8h6V4" /> <path d="m9 11.5 2 2 4-4" /> <path d="M9 17h6" />';
 /* Unbekannte Bereiche überspringen, damit eine alte und eine neue Datei zusammen nie die ganze Leiste leeren */
 document.querySelectorAll(".hnav[data-sec]").forEach(b => { const x = SECS[b.dataset.sec]; if (x && ICON[x[0]]) b.innerHTML = svg(x[0]) + x[1]; });
 function greet(){
@@ -1690,6 +1692,8 @@ function renderHome(){
     $("#addCls").onclick = () => { let i = 1, n = "Neue Liste"; while (classes[n]) n = "Neue Liste " + (++i); classes[n] = []; openCls.add(n); saveClasses(); renderHome(); m.querySelector(`.ccard[data-cls="${n}"] .ct`)?.focus(); };
   } else if (sec === "karten"){
     if (window.Karten) Karten.render(m); else m.innerHTML = "";
+  } else if (sec === "pruefungen"){
+    if (window.Pruefungen) Pruefungen.render(m); else m.innerHTML = "";
   } else {
     m.innerHTML = `<section><div class="hello"><span class="hi" style="color:var(--basil)">${svg("bg")}</span><div style="position:relative;z-index:1"><h1>Hintergründe</h1></div></div>
       <div class="hh"><h2>Hintergrund für neue Tafeln</h2></div><div id="hbgList" class="bgwide"></div></section>`;

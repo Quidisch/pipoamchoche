@@ -1,0 +1,313 @@
+/* Übungsprüfungen (Pipo 1.12.): eigener Bereich «Prüfungen» in der Klassenzimmer-Übersicht.
+   - Prüfungen nach Fächern geordnet, Durchführen im Vollbild (eine Aufgabe pro Seite, «Prüfen», Punkte, Note)
+   - Eigene Prüfungen erstellen und bearbeiten (localStorage «tafel.pruefungen», geht mit dem Konto mit)
+   - Veröffentlichte Prüfungen (pruefungen-oeffentlich.js) nur nach Freischalten mit Benutzer und Passwort (zugang.js)
+   Aufgabentypen: pruefung-aufgaben.js. Läuft nach tafel.js, mobil.js und karteikarten.js. */
+"use strict";
+(() => {
+const PA = window.PruefAufgaben, T = PA.TYPEN, E = PA.E, md = PA.md;
+const KEY = "tafel.pruefungen", SKEY = "tafel.pruefStand", FKEY = "tafel.pruefFach";
+const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } } };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC = {
+  x: ic('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'), back: ic('<path d="m15 18-6-6 6-6"/>'), play: ic('<path d="M7 4v16l13-8z"/>'),
+  pen: ic('<path d="M21.2 6.8a2.8 2.8 0 0 0-4-4L4 16v4h4z"/><path d="m15 5 4 4"/>'), plus: ic('<path d="M5 12h14"/><path d="M12 5v14"/>'),
+  trash: ic('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+  up: ic('<path d="m18 15-6-6-6 6"/>'), down: ic('<path d="m6 9 6 6 6-6"/>'), ok: ic('<path d="M20 6 9 17l-5-5"/>'),
+  copy: ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+  sound: ic('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>'),
+  bulb: ic('<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>'),
+  again: ic('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'),
+  upl: ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
+  dl: ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'),
+  eye: ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')
+};
+/* Fächer mit eigener Farbe; andere Fächer (frei eingegeben) kommen danach in Grau */
+const FAECHER = [["Mathematik", "#2f6fb0"], ["Deutsch", "#c8452c"], ["Französisch", "#2f7d6d"], ["Englisch", "#7b5ea7"], ["NMG", "#5f8a3a"],
+  ["Musik", "#b5527a"], ["Bildnerisches Gestalten", "#c27c1e"], ["Medien und Informatik", "#3d7f95"], ["Sport", "#8a6a3a"]];
+const NOF = "Ohne Fach";
+const colOf = f => (FAECHER.find(x => x[0] === f) || [0, "#8a7a68"])[1];
+const fachOf = p => String(p.fach || "").trim() || NOF;
+const fachOrder = f => { const i = FAECHER.findIndex(x => x[0] === f); return i < 0 ? (f === NOF ? 999 : 100) : i; };
+const nA = n => `${n} ${n === 1 ? "Aufgabe" : "Aufgaben"}`;
+const pts = x => String(x).replace(".", ",");
+const note = (p, max) => max ? Math.round((1 + 5 * p / max) * 2) / 2 : 0;
+
+/* ---------- Daten ---------- */
+const own = () => { const v = LS.get(KEY, []); return Array.isArray(v) ? v.filter(p => p && Array.isArray(p.tasks)) : []; };
+const saveOwn = v => LS.set(KEY, v);
+const pubAll = () => (Array.isArray(window.PRUEFUNGEN_OEFFENTLICH) ? window.PRUEFUNGEN_OEFFENTLICH : []).filter(p => p && Array.isArray(p.tasks));
+const pubVisible = () => window.Zugang ? pubAll().filter(p => Zugang.allowed(p.fuer)) : [];
+const all = () => [...own(), ...pubVisible().map(p => ({ ...p, pub: 1 }))];
+const get = id => all().find(p => p.id === id);
+const usable = p => p.tasks.filter(a => T[a.typ] && !T[a.typ].ok?.(a));
+const stand = () => LS.get(SKEY, {}) || {};
+function maxOf(p){ return usable(p).reduce((s, a) => { try{ return s + PA.punkte(a, T[a.typ].init(a)); }catch(e){ return s; } }, 0); }
+
+/* =====================================================================
+   DURCHFÜHREN (Vollbild)
+   ===================================================================== */
+let ov = null, P = null, quitArm = false;
+function start(id, onlyIdx){
+  const p = get(id); if (!p) return;
+  const tasks = usable(p).filter((a, i) => !onlyIdx || onlyIdx.includes(i));
+  if (!tasks.length) return;
+  close(true);
+  P = { p, id, full: !onlyIdx, idx: tasks.map(a => usable(p).indexOf(a)), tasks, i: 0, st: tasks.map(a => T[a.typ].init(a)), done: [], loes: [], res: [], tipp: false, end: false };
+  ov = document.createElement("div"); ov.className = "pov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", p.name);
+  ov.style.setProperty("--fc", colOf(fachOf(p)));
+  document.body.append(ov); document.body.classList.add("pov-open");
+  ["click", "input", "pointerdown", "pointermove", "pointerup"].forEach(t => ov.addEventListener(t, onEvt));
+  draw();
+}
+function close(quiet){ if (!ov) return; try{ speechSynthesis.cancel(); }catch(e){} ov.remove(); ov = null; P = null; quitArm = false; document.body.classList.remove("pov-open"); if (!quiet) refresh(); }
+const plain = s => String(s || "").replace(/\*+/g, "");
+function say(t){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(plain(t)); u.lang = "de-CH"; u.rate = .95; speechSynthesis.speak(u); }catch(e){} }
+
+function draw(){
+  if (!ov) return;
+  const keep = ov.querySelector(".pbody")?.scrollTop || 0;
+  const n = P.tasks.length, doneN = P.done.filter(Boolean).length;
+  const head = `<header class="phead"><button class="picon" data-p="quit" aria-label="Prüfung beenden" title="Beenden (Esc)">${quitArm ? "<span class=\"pquit\">Wirklich beenden?</span>" : IC.x}</button>
+    <div class="pprog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${doneN}"><i style="width:${(P.end ? 1 : doneN / n) * 100}%"></i></div>
+    <span class="ppos">${P.end ? "Auswertung" : `${P.i + 1} / ${n}`}</span></header>`;
+  if (P.end){ ov.innerHTML = head + endView(); return; }
+  const a = P.tasks[P.i], Ty = T[a.typ], st = P.st[P.i], c = { done: !!P.done[P.i], loes: !!P.loes[P.i] };
+  const auftrag = a.auftrag || Ty.auftrag, r = P.res[P.i];
+  let fb = "";
+  if (c.done){ const full = r.p >= r.max;
+    fb = `<div class="pfb ${full ? "pgood" : r.p > 0 ? "phalf" : "pbadf"}" role="status"><b>${full ? "Richtig!" : r.p > 0 ? "Teilweise richtig" : "Leider nicht richtig"}</b><span>${pts(r.p)} von ${pts(r.max)} ${r.max === 1 ? "Punkt" : "Punkten"}</span></div>`; }
+  const acts = c.done ? `${r.p < r.max ? `<button class="pxbtn" data-p="loes" aria-pressed="${c.loes}">${IC.eye}${c.loes ? "Lösung verbergen" : "Lösung zeigen"}</button>` : ""}<button class="pxbtn pgo" data-p="next">${P.i < n - 1 ? "Weiter" : "Auswertung"}</button>`
+    : `<button class="pxbtn pgo" data-p="check">Prüfen</button>`;
+  const foot = Ty.foot ? Ty.foot(a, st, c) : "";
+  ov.innerHTML = head + `<div class="pbody"><div class="ptask pt-${a.typ}">
+      <div class="pauf"><button class="picon psay" data-p="say" aria-label="Vorlesen" title="Vorlesen">${IC.sound}</button><h2>${md(auftrag)}</h2></div>
+      ${a.tipp ? `<button class="ptippb" data-p="tipp" aria-expanded="${P.tipp}">${IC.bulb}Tipp</button>` : ""}
+      ${a.tipp && P.tipp ? `<p class="ptipp">${md(a.tipp)}</p>` : ""}
+      <div class="pwork">${Ty.view(a, st, c)}</div></div></div>
+    <footer class="pfoot${Ty.pad && !c.done ? " ppadf" : ""}">${foot ? `<div class="pfx">${foot}</div>` : ""}${fb}<div class="pacts">${acts}</div></footer>`;
+  const b = ov.querySelector(".pbody"); if (b) b.scrollTop = keep;
+}
+function endView(){
+  const tot = P.res.reduce((s, r) => s + (r?.p || 0), 0), max = P.res.reduce((s, r) => s + (r?.max || 0), 0), pct = max ? Math.round(tot / max * 100) : 0, nt = note(tot, max);
+  const wrong = P.res.map((r, i) => r && r.p < r.max ? P.idx[i] : null).filter(x => x != null);
+  return `<div class="pbody"><div class="pend">
+    <div class="pring" style="--v:${pct}"><b>${pct} %</b></div>
+    <h2>${pct >= 90 ? "Hervorragend!" : pct >= 70 ? "Gut gemacht!" : pct >= 50 ? "Schon recht gut!" : "Weiter üben!"}</h2>
+    <p class="pscore"><b>${pts(PA.half(tot))}</b> von ${pts(max)} Punkten${P.full ? ` · Note <b>${pts(nt)}</b>` : ""}</p>
+    <ol class="plist">${P.tasks.map((a, i) => { const r = P.res[i]; return `<li class="${r.p >= r.max ? "ok" : r.p > 0 ? "half" : "bad"}"><span>${md(a.auftrag || T[a.typ].auftrag)}</span><b>${pts(r.p)} / ${pts(r.max)}</b></li>`; }).join("")}</ol>
+    <div class="pendb">${wrong.length ? `<button class="pxbtn pgo" data-p="wrong">${IC.again}Fehler nochmals üben</button>` : ""}<button class="pxbtn${wrong.length ? "" : " pgo"}" data-p="again">${IC.again}Ganze Prüfung nochmals</button><button class="pxbtn" data-p="quitnow">Fertig</button></div>
+  </div></div>`;
+}
+function finishTask(){
+  const a = P.tasks[P.i]; P.res[P.i] = PA.score(a, P.st[P.i]); P.done[P.i] = true; draw();
+}
+function toEnd(){
+  P.end = true;
+  if (P.full){ const tot = P.res.reduce((s, r) => s + r.p, 0), max = P.res.reduce((s, r) => s + r.max, 0), s = stand(), o = s[P.id] || {};
+    o.l = [PA.half(tot), max]; if (!o.b || tot / max > o.b[0] / o.b[1]) o.b = [PA.half(tot), max]; s[P.id] = o; LS.set(SKEY, s); }
+  draw(); ov.querySelector(".pbody")?.scrollTo(0, 0);
+}
+function onEvt(e){
+  if (!P) return;
+  const b = e.type === "click" ? e.target.closest("[data-p]") : null;
+  if (b){ const k = b.dataset.p;
+    if (k === "quit"){ if (P.end || quitArm || !P.done.some(Boolean)) close(); else { quitArm = true; draw(); setTimeout(() => { if (quitArm){ quitArm = false; draw(); } }, 3000); } return; }
+    if (k === "quitnow"){ close(); return; }
+    if (k === "say"){ const a = P.tasks[P.i]; say(a.auftrag || T[a.typ].auftrag); return; }
+    if (k === "tipp"){ P.tipp = !P.tipp; draw(); return; }
+    if (k === "check"){ finishTask(); return; }
+    if (k === "loes"){ P.loes[P.i] = !P.loes[P.i]; draw(); return; }
+    if (k === "next"){ if (P.i < P.tasks.length - 1){ P.i++; P.tipp = false; draw(); ov.querySelector(".pbody")?.scrollTo(0, 0); } else toEnd(); return; }
+    if (k === "again"){ start(P.id); return; }
+    if (k === "wrong"){ const w = P.res.map((r, i) => r.p < r.max ? P.idx[i] : null).filter(x => x != null); start(P.id, w); return; }
+  }
+  if (P.end) return;
+  const a = P.tasks[P.i], Ty = T[a.typ], c = { done: !!P.done[P.i], loes: !!P.loes[P.i] };
+  if (c.done && e.type !== "click") return;
+  /* Zeigerereignisse nur für Typen, die Ziehen brauchen (Wortgitter); alle anderen reagieren auf Klicks */
+  if (e.type.startsWith("pointer") && !Ty.pointer) return;
+  if (!e.type.startsWith("pointer") && Ty.pointer && e.type !== "input") return;
+  if (e.type === "pointerdown" && e.target.closest?.("[data-rc]")) e.preventDefault();
+  const r = Ty.on?.(e, a, P.st[P.i], c);
+  if (r) draw();
+}
+addEventListener("keydown", e => {
+  if (!ov || !P) return;
+  if (e.key === "Escape"){ e.preventDefault(); ov.querySelector('[data-p="quit"]')?.click(); return; }
+  if (P.end) return;
+  const a = P.tasks[P.i], Ty = T[a.typ], done = !!P.done[P.i];
+  if (!done && Ty.key?.(e, a, P.st[P.i], { done })){ e.preventDefault(); e.stopPropagation(); if (Ty.pad) draw(); return; }
+  if (e.key === "Enter" && !e.shiftKey){ const go = ov.querySelector(".pacts .pgo"); if (go){ e.preventDefault(); go.click(); } }
+  e.stopPropagation();
+}, true);
+
+/* =====================================================================
+   BEREICH «PRÜFUNGEN» IN DER ÜBERSICHT
+   ===================================================================== */
+let fachSel = LS.get(FKEY, ""), editId = null, delArm = null, flash = "", openTask = null;
+const refresh = () => { if (typeof sec !== "undefined" && sec === "pruefungen" && !$("#home").hidden) renderHome(); };
+window.Zugang?.onChange(refresh);
+
+function render(m){
+  if (editId && !own().some(p => p.id === editId)) editId = null;
+  if (editId) return renderEdit(m);
+  const list = all(), faecher = [...new Set(list.map(fachOf))].sort((x, y) => fachOrder(x) - fachOrder(y) || x.localeCompare(y, "de"));
+  if (fachSel && !faecher.includes(fachSel)) fachSel = "";
+  const groups = faecher.filter(f => !fachSel || f === fachSel).map(f => ({ f, ps: list.filter(p => fachOf(p) === f) }));
+  const locked = pubAll().length && !(window.Zugang && Zugang.user());
+  m.innerHTML = `<section class="psec">
+    <div class="hello"><span class="hi" style="color:var(--peach)">${svg("pruefung")}</span><div style="position:relative;z-index:1;flex:1;min-width:0"><h1>Prüfungen</h1>
+      <div class="date">Übungsprüfungen nach Fächern${list.length ? ` · ${list.length} ${list.length === 1 ? "Prüfung" : "Prüfungen"}` : ""}</div></div></div>
+    ${window.Zugang ? Zugang.bar("Die veröffentlichten Prüfungen") : ""}
+    <div class="kacts"><button class="kbtn kpri" data-pn>${IC.plus}Neue Prüfung</button><button class="kbtn" data-pup title="Prüfungsdatei (.json) hochladen">${IC.upl}Hochladen</button></div>
+    ${faecher.length > 1 ? `<div class="kchips" role="group" aria-label="Nach Fach filtern"><button data-pf="" aria-pressed="${!fachSel}">Alle Fächer</button>${faecher.map(f => `<button data-pf="${E(f)}" aria-pressed="${fachSel === f}" style="--fc:${colOf(f)}"><i class="pfdot"></i>${E(f)}</button>`).join("")}</div>` : ""}
+    <p class="kmini kfmsg"${flash ? "" : " hidden"}>${E(flash)}</p>
+    ${groups.map(g => `<div class="kgroup"><div class="pgh" style="--fc:${colOf(g.f)}"><i class="pfdot"></i><h2>${E(g.f)}</h2></div>
+      <div class="klist">${g.ps.map(card).join("")}</div></div>`).join("")}
+    ${list.length ? "" : `<div class="kempty2"><p>${locked ? "Schalte die veröffentlichten Prüfungen mit Benutzer und Passwort frei oder erstelle eine eigene Prüfung." : "Noch keine Prüfungen. Erstelle eine eigene Prüfung mit Aufgaben für jedes Fach."}</p></div>`}
+  </section>`;
+  flash = "";
+  m.onclick = e => {
+    if (e.target.closest("[data-pn]")){ const p = { id: uid(), name: "Neue Prüfung", fach: fachSel && fachSel !== NOF ? fachSel : "", thema: "", tasks: [] }; saveOwn([p, ...own()]); editId = p.id; openTask = null; renderHome(); setTimeout(() => { const n = $(".pename"); n?.focus(); n?.select(); }, 30); return; }
+    if (e.target.closest("[data-pup]")){ upload(); return; }
+    const fc = e.target.closest("[data-pf]"); if (fc){ fachSel = fc.dataset.pf; LS.set(FKEY, fachSel); renderHome(); return; }
+    const cd = e.target.closest(".pcard"); if (!cd) return; const id = cd.dataset.id;
+    if (e.target.closest("[data-ps]")){ start(id); return; }
+    if (e.target.closest("[data-pe]")){ editId = id; openTask = null; renderHome(); m.scrollTo?.({ top: 0 }); return; }
+    if (e.target.closest("[data-pc]")){ const p = get(id); if (!p) return; const c = JSON.parse(JSON.stringify(p)); delete c.pub; delete c.fuer; c.id = uid(); c.name = p.name + " (Kopie)";
+      saveOwn([c, ...own()]); editId = c.id; openTask = null; renderHome(); m.scrollTo?.({ top: 0 }); return; }
+    if (e.target.closest("[data-pd]")){
+      if (delArm === id){ saveOwn(own().filter(p => p.id !== id)); const s = stand(); delete s[id]; LS.set(SKEY, s); delArm = null; }
+      else { delArm = id; setTimeout(() => { if (delArm === id){ delArm = null; refresh(); } }, 3000); }
+      renderHome(); }
+  };
+}
+function card(p){
+  const n = usable(p).length, max = maxOf(p), s = stand()[p.id];
+  return `<div class="kdeck pcard" data-id="${p.id}" style="--fc:${colOf(fachOf(p))}">
+    <button class="kdhead" data-ps ${n ? "" : "disabled"} aria-label="${E(p.name)} starten"><span class="kdt"><b>${E(p.name)}</b>${s ? `<span class="kdpct" title="Bestes Ergebnis">${Math.round(s.b[0] / s.b[1] * 100)} %</span>` : ""}</span>
+      ${p.thema ? `<span class="pthema">${E(p.thema)}</span>` : ""}
+      <small>${nA(n)} · ${pts(max)} Punkte${p.pub ? ` · <span class="kpub">Veröffentlicht</span>` : ""}</small>
+      ${s ? `<small class="pres">Zuletzt ${pts(s.l[0])} von ${pts(s.l[1])} · Bestes ${pts(s.b[0])} von ${pts(s.b[1])}</small>` : ""}</button>
+    <div class="krowb"><button class="kbtn kpri" data-ps ${n ? "" : "disabled"}>${IC.play}Starten</button>
+      ${p.pub ? `<button class="kbtn" data-pc title="Eine eigene Kopie zum Bearbeiten anlegen">${IC.copy}Kopie</button>` : `<button class="kbtn" data-pe>${IC.pen}Bearbeiten</button>
+      <button class="kbtn kdel" data-pd aria-label="Prüfung löschen" title="Löschen">${delArm === p.id ? "Wirklich löschen?" : IC.trash}</button>`}</div></div>`;
+}
+
+/* ---------- Hochladen / Herunterladen ---------- */
+const fname = n => String(n || "Pruefung").replace(/[\\/:*?"<>|]+/g, "-").trim() || "Pruefung";
+function download(p){
+  const c = JSON.parse(JSON.stringify(p)); delete c.pub;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "pruefungen", version: 1, pruefungen: [c] }, null, 1)], { type: "application/json" }));
+  a.download = fname(p.name) + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const str = (v, n) => typeof v === "string" ? v.slice(0, n) : typeof v === "number" || typeof v === "boolean" ? v : undefined;
+function cleanTask(a){
+  if (!a || !T[a.typ]) return null; const o = { id: uid(), typ: a.typ };
+  ["auftrag", "tipp", "punkte", ...T[a.typ].felder.map(f => f.k)].forEach(k => { const v = str(a[k], 20000); if (v !== undefined && v !== "") o[k] = v; });
+  return o;
+}
+function upload(){
+  const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json";
+  i.onchange = async () => { const f = i.files[0]; if (!f) return;
+    try{ const j = JSON.parse(await f.text()), list = Array.isArray(j) ? j : j.pruefungen || (j.tasks ? [j] : []);
+      const ps = list.map(p => ({ id: uid(), name: String(p.name || "Prüfung").slice(0, 100), fach: String(p.fach || "").slice(0, 40), thema: String(p.thema || "").slice(0, 120), tasks: (p.tasks || []).map(cleanTask).filter(Boolean) })).filter(p => p.tasks.length);
+      if (!ps.length) throw 0;
+      saveOwn([...ps, ...own()]); flash = ps.length === 1 ? `«${ps[0].name}» hochgeladen.` : `${ps.length} Prüfungen hochgeladen.`;
+    }catch(e){ flash = "Diese Datei ist keine Prüfungsdatei."; }
+    renderHome(); };
+  i.click();
+}
+
+/* ---------- Bearbeiten ---------- */
+const GRUPPEN = ["Mathematik", "Sprache", "Alle Fächer"];
+function renderEdit(m){
+  const p = own().find(x => x.id === editId);
+  const typeOpts = GRUPPEN.map(g => `<optgroup label="${g}">${Object.entries(T).filter(([, t]) => t.gruppe === g).map(([k, t]) => `<option value="${k}">${E(t.name)}</option>`).join("")}</optgroup>`).join("");
+  const faecher = [...new Set([...FAECHER.map(f => f[0]), ...all().map(x => String(x.fach || "").trim()).filter(Boolean)])];
+  m.innerHTML = `<section class="psec pedit">
+    <button class="kbackl" data-pback>${IC.back}Alle Prüfungen</button>
+    <div class="kecard">
+      <div class="kemeta"><label class="kelbl">Name der Prüfung<input class="pename" data-pk="name" value="${E(p.name)}" maxlength="100"></label>
+        <label class="kelbl">Fach<input data-pk="fach" value="${E(p.fach || "")}" maxlength="40" list="pFaecher" placeholder="z. B. Mathematik"><datalist id="pFaecher">${faecher.map(f => `<option value="${E(f)}">`).join("")}</datalist></label></div>
+      <label class="kelbl">Thema (freiwillig)<input data-pk="thema" value="${E(p.thema || "")}" maxlength="120" placeholder="z. B. Division mit Rest"></label>
+      <div class="kehead"><h2>Aufgaben <span class="kcount">${p.tasks.length}</span></h2><span class="kmini">${pts(maxOf(p))} Punkte</span></div>
+      <p class="kmini kfmsg"${flash ? "" : " hidden"}>${E(flash)}</p>
+      <div class="ptasks">${p.tasks.map((a, i) => taskEditor(a, i, p.tasks.length)).join("")}</div>
+      <div class="padd"><select class="hsel" id="pType" aria-label="Aufgabentyp">${typeOpts}</select><button class="kbtn kpri" data-padd>${IC.plus}Aufgabe hinzufügen</button></div>
+    </div>
+    <div class="kfoot"><button class="kbtn kpri" data-pback>${IC.ok}Fertig</button><button class="kbtn" data-pplay ${usable(p).length ? "" : "disabled"}>${IC.play}Starten</button><button class="kbtn" data-pdl>${IC.dl}Herunterladen</button></div>
+  </section>`;
+  flash = "";
+  const cur = () => { const a = own(); return [a, a.find(x => x.id === editId)]; };
+  m.querySelectorAll("textarea").forEach(grow);
+  m.oninput = m.onchange = e => {
+    const t = e.target, [a, pp] = cur(); if (!pp) return;
+    if (t.dataset.pk){ pp[t.dataset.pk] = t.value.trim() || (t.dataset.pk === "name" ? "Ohne Namen" : ""); saveOwn(a); return; }
+    const box = t.closest(".pte"); if (!box) return; const task = pp.tasks.find(x => x.id === box.dataset.t); if (!task) return;
+    const k = t.dataset.tk; if (!k) return;
+    task[k] = t.type === "checkbox" ? t.checked : t.value;
+    if (t.tagName === "TEXTAREA") grow(t);
+    saveOwn(a);
+    const err = T[task.typ].ok?.(task) || ""; const em = box.querySelector(".pterr"); em.textContent = err; em.hidden = !err;
+    box.querySelector(".ptsum small").textContent = summary(task);
+    const pl = m.querySelector("[data-pplay]"); if (pl) pl.disabled = !usable(pp).length;
+  };
+  m.onclick = e => {
+    const b = e.target.closest("button,summary"); if (!b) return;
+    const [a, pp] = cur(); if (!pp) return;
+    if ("pback" in b.dataset){ editId = null; renderHome(); m.scrollTo?.({ top: 0 }); return; }
+    if ("pplay" in b.dataset){ start(pp.id); return; }
+    if ("pdl" in b.dataset){ download(pp); return; }
+    if ("padd" in b.dataset){ const typ = $("#pType", m).value, t = { id: uid(), typ };
+      T[typ].felder.forEach(f => { if (f.def) t[f.k] = f.def; if (f.t === "select") t[f.k] = f.opts[0][0]; });
+      pp.tasks.push(t); saveOwn(a); openTask = t.id; renderHome(); setTimeout(() => m.querySelector(`.pte[data-t="${t.id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 30); return; }
+    const box = b.closest(".pte"); if (!box) return; const i = pp.tasks.findIndex(x => x.id === box.dataset.t); if (i < 0) return;
+    if (b.tagName === "SUMMARY"){ setTimeout(() => { openTask = box.open ? box.dataset.t : null; }, 0); return; }
+    if ("tup" in b.dataset && i > 0){ [pp.tasks[i - 1], pp.tasks[i]] = [pp.tasks[i], pp.tasks[i - 1]]; saveOwn(a); renderHome(); return; }
+    if ("tdown" in b.dataset && i < pp.tasks.length - 1){ [pp.tasks[i + 1], pp.tasks[i]] = [pp.tasks[i], pp.tasks[i + 1]]; saveOwn(a); renderHome(); return; }
+    if ("tdel" in b.dataset){ if (delArm === box.dataset.t){ pp.tasks.splice(i, 1); saveOwn(a); delArm = null; } else { delArm = box.dataset.t; setTimeout(() => { if (delArm === box.dataset.t){ delArm = null; refresh(); } }, 3000); } renderHome(); return; }
+    if ("ttry" in b.dataset){ if (!T[pp.tasks[i].typ].ok?.(pp.tasks[i])) start(pp.id, [usable(pp).indexOf(pp.tasks[i])]); return; }
+  };
+}
+const grow = t => { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 2, 420) + "px"; };
+function summary(a){ const t = T[a.typ]; return (a.auftrag || t.auftrag) + (t.ok?.(a) ? " · unvollständig" : ""); }
+function taskEditor(a, i, n){
+  const t = T[a.typ], err = t.ok?.(a) || "";
+  const field = f => { const v = a[f.k] ?? "";
+    if (f.t === "check") return `<label class="pcheck"><input type="checkbox" data-tk="${f.k}" ${v ? "checked" : ""}> ${E(f.l)}</label>`;
+    if (f.t === "select") return `<label class="kelbl">${E(f.l)}<select class="hsel" data-tk="${f.k}">${f.opts.map(([k, l]) => `<option value="${k}" ${v === k ? "selected" : ""}>${E(l)}</option>`).join("")}</select></label>`;
+    if (f.t === "area") return `<label class="kelbl">${E(f.l)}<textarea data-tk="${f.k}" rows="4" placeholder="${E(f.ph || "")}" spellcheck="false">${E(v)}</textarea>${f.help ? `<small class="kmini">${E(f.help)}</small>` : ""}</label>`;
+    return `<label class="kelbl">${E(f.l)}<input data-tk="${f.k}" value="${E(v)}" ${f.t === "num" ? 'inputmode="decimal"' : ""} placeholder="${E(f.ph || "")}"></label>`; };
+  return `<details class="pte" data-t="${a.id}" ${openTask === a.id ? "open" : ""}>
+    <summary class="ptsum"><span class="ptn">${i + 1}</span><span class="ptl"><b>${E(t.name)}</b><small>${E(summary(a))}</small></span>${IC.down}</summary>
+    <div class="ptbody">
+      <div class="ptgrid">${t.felder.map(field).join("")}</div>
+      <p class="pterr"${err ? "" : " hidden"}>${E(err)}</p>
+      <div class="ptgrid ptmeta"><label class="kelbl">Auftrag<input data-tk="auftrag" value="${E(a.auftrag || "")}" placeholder="${E(t.auftrag)}"></label>
+        <label class="kelbl">Punkte<input data-tk="punkte" value="${E(a.punkte ?? "")}" inputmode="decimal" placeholder="automatisch"></label>
+        <label class="kelbl ptwide">Tipp (freiwillig)<input data-tk="tipp" value="${E(a.tipp || "")}" placeholder="Hilfe, die man aufdecken kann"></label></div>
+      <div class="krowb"><button class="kbtn" data-ttry>${IC.play}Ausprobieren</button><span style="flex:1"></span>
+        <button class="kicon" data-tup ${i ? "" : "disabled"} aria-label="Nach oben" title="Nach oben">${IC.up}</button><button class="kicon" data-tdown ${i < n - 1 ? "" : "disabled"} aria-label="Nach unten" title="Nach unten">${IC.down}</button>
+        <button class="kbtn kdel" data-tdel aria-label="Aufgabe löschen">${delArm === a.id ? "Wirklich löschen?" : IC.trash}</button></div>
+    </div></details>`;
+}
+
+window.Pruefungen = { render, start };
+/* Eintrag in der Seitenleiste (falls tafel.js aus einem alten Zwischenspeicher ihn nicht kennt) */
+{ const hb = document.querySelector('.hnav[data-sec="pruefungen"]'); if (hb && !hb.textContent.trim()) hb.innerHTML = `${svg("pruefung")}Prüfungen`; }
+document.querySelector('.hnav[data-sec="pruefungen"]')?.addEventListener("click", () => { if (sec !== "pruefungen") editId = null; }, true);
+$("#home")?.addEventListener("click", e => { const hb = e.target.closest('.hnav[data-sec="pruefungen"]'); if (!hb) return;
+  setTimeout(() => { const m = $("#hmain"); if (m && !m.querySelector(".psec")){ document.querySelectorAll(".hnav[data-sec]").forEach(b => b.setAttribute("aria-current", b === hb)); render(m); } }, 0); });
+/* Auch in der unteren Leiste auf dem Handy */
+const mnav = document.querySelector("#home .mnav");
+if (mnav && !mnav.querySelector('[data-m="pruefungen"]')){
+  const b = document.createElement("button"); b.type = "button"; b.dataset.m = "pruefungen";
+  b.innerHTML = `${svg("pruefung")}<span>Prüfungen</span>`;
+  mnav.insertBefore(b, mnav.querySelector('[data-m="karten"]') || mnav.querySelector('[data-m="mehr"]'));
+  mnav.classList.add("p6");
+}
+})();
