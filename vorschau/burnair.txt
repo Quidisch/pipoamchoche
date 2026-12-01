@@ -1,0 +1,3 @@
+fanet-stm32 | None | None | 2025-07-28
+Leaflet.heat | A tiny, simple and fast heatmap plugin for Leaflet. | BSD-2-Clause | 2019-11-01
+winds-mobi-providers | Real-time weather observations: weather data providers | AGPL-3.0 | 2026-11-05

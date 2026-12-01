@@ -1,5 +1,0 @@
-365
-Counter({'TMA': 108, 'Airfield': 95, 'R': 52, 'Heliport': 33, 'W': 31, 'CTR': 24, 'CTA': 9, 'Q': 7, 'FIZ': 3, 'AWY': 2, 'RMZ': 1})
-{"ID": "97c2adc7-a567-422c-8160-7c09cd5f7a9e", "Name": "Amlikon", "ASType": "Airfield", "HX": false, "DABS": false, "Dropzone": false, "InactiveByAgreement": false, "Informational": false, "Frequency": "120.130", "Callsign": "AIRPORT AMLIKON", "AdditionalInfos": "", "Upper": {"Metric": {"Alt": {"Type": "m QNH", "Altitude": 2000}}, "Imperial": {"Alt": {"Type": "ft QNH", "Altitude": 6500}}}, "Lower": {"Metric": {"Alt": {"Type": "m AGL", "Altitude": 0}}, "Imperial": {"Alt": {"Type": "ft AGL", "Altitude": 0}}}}
-Counter({'Polygon': 365})
-461355
