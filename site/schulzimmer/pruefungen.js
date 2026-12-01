@@ -49,12 +49,24 @@ function maxOf(p){ return usable(p).reduce((s, a) => { try{ return s + PA.punkte
    DURCHFÜHREN (Vollbild)
    ===================================================================== */
 let ov = null, P = null, quitArm = false;
-function start(id, onlyIdx){
+/* Pipo 1.12.: wer eine Übungsprüfung schon abgeschlossen hat, bekommt beim Wiederholen die Aufgaben gemischt
+   (Reihenfolge der Aufgaben und der Fragen in Eingabe, Auswahl und Richtig/falsch; Paare, Sortieren usw. mischen sich ohnehin) */
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const shufLines = t => shuf(String(t || "").split(/\r?\n/).filter(x => x.trim())).join("\n");
+function mixTask(a){
+  if (a.typ === "eingabe") return { ...a, fragen: shufLines(a.fragen) };
+  if (a.typ === "richtigfalsch") return { ...a, aussagen: shufLines(a.aussagen) };
+  if (a.typ === "auswahl") return { ...a, fragen: shuf(String(a.fragen || "").split(/\n\s*\n/).filter(x => x.trim())).join("\n\n") };
+  return a;
+}
+function start(id, onlyIdx, mixed){
   const p = get(id); if (!p) return;
-  const tasks = usable(p).filter((a, i) => !onlyIdx || onlyIdx.includes(i));
+  let tasks = usable(p).filter((a, i) => !onlyIdx || onlyIdx.includes(i));
   if (!tasks.length) return;
+  let idx = tasks.map(a => usable(p).indexOf(a));
+  if (mixed){ const o = shuf(tasks.map((a, i) => i)); idx = o.map(i => idx[i]); tasks = o.map(i => mixTask(tasks[i])); }
   close(true);
-  P = { p, id, full: !onlyIdx, idx: tasks.map(a => usable(p).indexOf(a)), tasks, i: 0, st: tasks.map(a => T[a.typ].init(a)), done: [], loes: [], res: [], tipp: false, end: false };
+  P = { p, id, full: !onlyIdx, idx, tasks, i: 0, st: tasks.map(a => T[a.typ].init(a)), done: [], loes: [], res: [], tipp: false, end: false };
   ov = document.createElement("div"); ov.className = "pov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", p.name);
   ov.style.setProperty("--fc", colOf(fachOf(p)));
   document.body.append(ov); document.body.classList.add("pov-open");
@@ -117,8 +129,8 @@ function onEvt(e){
     if (k === "check"){ finishTask(); return; }
     if (k === "loes"){ P.loes[P.i] = !P.loes[P.i]; draw(); return; }
     if (k === "next"){ if (P.i < P.tasks.length - 1){ P.i++; P.tipp = false; draw(); ov.querySelector(".pbody")?.scrollTo(0, 0); } else toEnd(); return; }
-    if (k === "again"){ start(P.id); return; }
-    if (k === "wrong"){ const w = P.res.map((r, i) => r.p < r.max ? P.idx[i] : null).filter(x => x != null); start(P.id, w); return; }
+    if (k === "again"){ start(P.id, null, true); return; }
+    if (k === "wrong"){ const w = P.res.map((r, i) => r.p < r.max ? P.idx[i] : null).filter(x => x != null); start(P.id, w, true); return; }
   }
   if (P.end) return;
   const a = P.tasks[P.i], Ty = T[a.typ], c = { done: !!P.done[P.i], loes: !!P.loes[P.i] };
@@ -168,7 +180,7 @@ function render(m){
     if (e.target.closest("[data-pup]")){ upload(); return; }
     const fc = e.target.closest("[data-pf]"); if (fc){ fachSel = fc.dataset.pf; LS.set(FKEY, fachSel); renderHome(); return; }
     const cd = e.target.closest(".pcard"); if (!cd) return; const id = cd.dataset.id;
-    if (e.target.closest("[data-ps]")){ start(id); return; }
+    if (e.target.closest("[data-ps]")){ start(id, null, !!stand()[id]); return; }
     if (e.target.closest("[data-pe]")){ editId = id; openTask = null; renderHome(); m.scrollTo?.({ top: 0 }); return; }
     if (e.target.closest("[data-pc]")){ const p = get(id); if (!p) return; const c = JSON.parse(JSON.stringify(p)); delete c.pub; delete c.fuer; c.id = uid(); c.name = p.name + " (Kopie)";
       saveOwn([c, ...own()]); editId = c.id; openTask = null; renderHome(); m.scrollTo?.({ top: 0 }); return; }
