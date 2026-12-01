@@ -234,3 +234,20 @@ html[data-look="dark"] #home .tpl.new{color:#10231a}
 @keyframes prot{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#pauseOv,#pauseOv .prays{animation:none}}
 .bhint{white-space:normal}
+
+/* Pausen für alle Tafeln (Übersicht) */
+#pausePop{position:fixed;inset:0;z-index:160000;display:grid;place-items:center;padding:16px;background:rgba(20,22,24,.45)}
+#pausePop .ppbox{width:min(380px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--card,#fff);color:var(--ink,#1d2321);border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);display:grid;gap:8px}
+#pausePop h3{margin:0;font-family:var(--display);font-size:1.15rem}
+#pausePop .mini{margin:0}
+#pausePop .pprows{display:grid;gap:6px}
+#pausePop .crow span{color:var(--muted)}
+#pausePop .pps,#pausePop .ppe{flex:1;min-width:0}
+#pausePop .pphead{display:flex;gap:6px;padding:0 40px 0 2px;font-size:.75rem;color:var(--muted)}
+#pausePop .pphead span{flex:1}
+#pausePop .bar{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 0}
+#pausePop .ppbox>*{min-width:0}
+#pausePop .inp{width:100%;box-sizing:border-box;font-size:1rem;min-width:0}
+#pausePop .crow{min-width:0}
+#pausePop .bar{background:none;justify-content:flex-start;padding:4px 0 0}
+#pausePop .mini{white-space:normal}

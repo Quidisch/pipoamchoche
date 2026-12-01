@@ -604,7 +604,7 @@ W.cards = { title:"Wortkarten", w:560, h:400, init:{ cards:[], setup:true, mode:
   }};
 
 /* =====================================================================
-   PAUSENGLOCKE: Gong zu festen Zeiten
+   PAUSEN: «Schöne Pause» gross auf der Tafel
    ===================================================================== */
 const hm = s => { const m = String(s || "").match(/^(\d{1,2}):(\d{2})/); return m ? m[1] * 60 + +m[2] : null; };
 /* Pause auf der ganzen Tafel: Hat ein Eintrag eine «bis»-Zeit, steht dazwischen gross der Pausentext.
@@ -623,54 +623,23 @@ function setPause(owner, info){
   }
   ov.dataset.key = cur.key; $(".ptxt", ov).textContent = cur.text;
 }
-W.bell = { title:"Pausenglocke", w:400, h:420, init:{ times:[], setup:true, weekdays:true, sound:true, last:"", ptext:"Schöne Pause" },
-  render(el, d, save, api){
-    if (d.setup || !d.times.length){
-      el.onclick = null;
-      const rows = d.times.length ? d.times : [{ t:"", e:"", l:"" }];
-      el.innerHTML = `<div class="col"><div class="bhead"><span>Gong</span><span>Pause bis</span><span>Bezeichnung</span></div><div class="crows bl">${rows.map((x, i) => `<div class="crow"><input class="inp bt" type="time" value="${esc(x.t)}" aria-label="Zeit ${i + 1}"><input class="inp bt be" type="time" value="${esc(x.e || "")}" aria-label="Pause bis, Zeile ${i + 1} (freiwillig)"><input class="inp bll" value="${esc(x.l)}" aria-label="Bezeichnung ${i + 1}" placeholder="Bezeichnung"><button class="hb" data-rm="${i}" aria-label="Entfernen">✕</button></div>`).join("")}</div>
-        <p class="mini bhint">Während «Pause bis» steht gross auf der Tafel:</p><input class="inp bpt" value="${esc(d.ptext ?? "Schöne Pause")}" aria-label="Text während der Pause" placeholder="Schöne Pause" maxlength="40">
-        <label class="tgl" style="border:0">Nur Montag bis Freitag <input type="checkbox" class="bwd" ${d.weekdays ? "checked" : ""}></label></div>
-        <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-add1>Zeit +</button><button class="b" data-test>Gong testen</button></div>`;
-      const read = () => [...el.querySelectorAll(".bl .crow")].map(r => ({ t: $(".bt", r).value, e: $(".be", r).value, l: $(".bll", r).value.trim() }));
-      el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-        if ("test" in b.dataset){ gong(); return; }
-        let t = read();
-        if (b.dataset.rm){ t.splice(+b.dataset.rm, 1); d.times = t; api.rerender(); return; }
-        if ("add1" in b.dataset){ t.push({ t:"", e:"", l:"" }); d.times = t; api.rerender(); el.querySelectorAll(".bt")[t.length - 1]?.focus(); return; }
-        if ("ok" in b.dataset){ t = t.filter(x => hm(x.t) !== null).sort((a, b) => hm(a.t) - hm(b.t));
-          if (!t.length){ $(".bt", el)?.focus(); return; }
-          t.forEach(x => { if (hm(x.e) === null || hm(x.e) <= hm(x.t)) delete x.e; });
-          d.times = t; d.ptext = $(".bpt", el).value.trim() || "Schöne Pause"; d.weekdays = $(".bwd", el).checked; d.setup = false; save(); api.rerender(); } };
-      return () => setPause(el, null);
-    }
-    el.innerHTML = `<div class="fill bnext"><div><div class="bico">${svg("bell")}</div><div class="big btime"></div><div class="cdl blab"></div><div class="mini bin"></div></div></div>
-      <ul class="blist">${d.times.map(x => `<li data-m="${hm(x.t)}"><b>${esc(x.t)}${x.e ? "–" + esc(x.e) : ""}</b><span>${esc(x.l)}</span></li>`).join("")}</ul>
-      <div class="bar"><button class="b ${d.sound ? "on" : ""}" data-snd>Ton</button><button class="b" data-test>Gong testen</button><button class="b" data-setup>Bearbeiten</button></div>`;
-    const box = $(".bnext", el); let ringUntil = 0;
-    function tick(){
-      const now = new Date(), m = now.getHours() * 60 + now.getMinutes(), wd = now.getDay(), off = d.weekdays && (wd === 0 || wd === 6);
-      const today = now.toISOString().slice(0, 10);
-      if (!off) for (const x of d.times){ const k = today + " " + x.t;
-        if (hm(x.t) === m && d.last !== k && now.getSeconds() < 50){ d.last = k; save(); ringUntil = Date.now() + 60000; if (d.sound){ gong(); setTimeout(gong, 4300); } $(".blab", el).dataset.ring = x.l; } }
-      const p = off ? null : d.times.find(x => x.e && hm(x.t) <= m && m < hm(x.e));
-      setPause(el, p ? { key: today + " " + p.t, text: d.ptext || "Schöne Pause" } : null);
-      const ringing = Date.now() < ringUntil; box.classList.toggle("ring", ringing);
-      const next = off ? null : d.times.find(x => hm(x.t) > m);
-      el.querySelectorAll(".blist li").forEach(li => li.classList.toggle("past", !off && +li.dataset.m <= m));
-      if (ringing){ $(".btime", el).textContent = "Gong!"; $(".blab", el).textContent = $(".blab", el).dataset.ring || ""; $(".bin", el).textContent = ""; return; }
-      if (!next){ $(".btime", el).textContent = "–"; $(".blab", el).textContent = ""; $(".bin", el).textContent = off ? "Wochenende" : "Heute keine Glocke mehr"; return; }
-      const left = hm(next.t) * 60 - (m * 60 + now.getSeconds());
-      $(".btime", el).textContent = next.t; $(".blab", el).textContent = next.l;
-      $(".bin", el).textContent = left >= 3600 ? `in ${Math.floor(left / 3600)} h ${Math.floor(left % 3600 / 60)} min` : left >= 60 ? `in ${Math.ceil(left / 60)} min` : `in ${left} s`;
-    }
-    tick(); const iv = setInterval(tick, 1000);
-    el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-      if ("snd" in b.dataset){ d.sound = !d.sound; b.classList.toggle("on", d.sound); save(); }
-      else if ("test" in b.dataset) gong();
-      else if ("setup" in b.dataset){ d.setup = true; save(); api.rerender(); } };
-    return () => { clearInterval(iv); setPause(el, null); };
-  }};
+/* Die Pausenglocke (Gong zu festen Zeiten) wurde auf Pipos Wunsch entfernt (1.12.2026).
+   Alte Pausenglocken-Fenster werden aus den Tafeln genommen; ihre Pausenzeiten mit «bis» wandern in «tafel.pausen». */
+(() => {
+  let changed = false; const found = [];
+  (boards || []).forEach(b => (b.pages || [b.state]).forEach(pg => { if (!pg?.widgets) return;
+    pg.widgets = pg.widgets.filter(w => { if (w.type !== "bell") return true; changed = true;
+      (w.d?.times || []).forEach(x => { if (hm(x.t) !== null && hm(x.e) !== null && hm(x.e) > hm(x.t)) found.push({ s: x.t, e: x.e, text: w.d.ptext }); });
+      return false; }); }));
+  if (!changed) return;
+  saveBoards();
+  const P = store.get("tafel.pausen", null);
+  if (found.length && !(P?.list?.length)){
+    const list = []; found.forEach(x => { if (!list.some(y => y.s === x.s && y.e === x.e)) list.push({ s: x.s, e: x.e }); });
+    list.sort((a, b) => hm(a.s) - hm(b.s));
+    store.set("tafel.pausen", { list, text: found.find(x => x.text)?.text || "Schöne Pause", weekdays: true });
+  }
+})();
 
 /* =====================================================================
    ÜBERSICHT: Sichern und Laden, helle oder dunkle Darstellung
@@ -710,8 +679,57 @@ if (side && !side.querySelector("[data-bk]")){
     }).catch(() => flash(b, "Datei ungültig")); };
 }
 
+/* =====================================================================
+   PAUSEN für alle Tafeln: Zeiten einmal in der Übersicht eintragen,
+   dann steht während der Pause gross der Pausentext auf jeder offenen Tafel
+   (ohne Pausenglocken-Fenster). Gespeichert unter «tafel.pausen», mit dem Konto abgeglichen.
+   ===================================================================== */
+ICON.coffee = '<path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" />';
+const PZ = () => { const v = store.get("tafel.pausen", null) || {}; return { list: Array.isArray(v.list) ? v.list : [], text: v.text || "Schöne Pause", weekdays: v.weekdays !== false }; };
+function pauseTick(){
+  const P = PZ(), now = new Date(), m = now.getHours() * 60 + now.getMinutes(), wd = now.getDay();
+  const off = P.weekdays && (wd === 0 || wd === 6);
+  const p = off ? null : P.list.find(x => hm(x.s) !== null && hm(x.e) !== null && hm(x.s) <= m && m < hm(x.e));
+  setPause("alle", p ? { key: now.toDateString() + " " + p.s, text: P.text } : null);
+}
+pauseTick(); setInterval(pauseTick, 5000);
+addEventListener("storage", e => { if (e.key === "tafel.pausen") pauseTick(); });
+function openPausen(P = PZ()){
+  document.getElementById("pausePop")?.remove();
+  const rows = P.list.length ? P.list : [{ s:"", e:"" }];
+  const pop = document.createElement("div"); pop.id = "pausePop";
+  pop.innerHTML = `<div class="ppbox" role="dialog" aria-modal="true" aria-labelledby="ppT"><h3 id="ppT">Pausen</h3>
+    <p class="mini">Während dieser Zeiten steht auf jeder offenen Tafel gross:</p>
+    <input class="inp ppt" value="${esc(P.text)}" aria-label="Text während der Pause" placeholder="Schöne Pause" maxlength="40">
+    <div class="pphead"><span>von</span><span>bis</span></div>
+    <div class="pprows">${rows.map((x, i) => `<div class="crow"><input class="inp pps" type="time" value="${esc(x.s)}" aria-label="Pause ${i + 1} von"><span>–</span><input class="inp ppe" type="time" value="${esc(x.e)}" aria-label="Pause ${i + 1} bis"><button class="hb" data-rm="${i}" aria-label="Pause entfernen">✕</button></div>`).join("")}</div>
+    <label class="tgl" style="border:0">Nur Montag bis Freitag <input type="checkbox" class="ppwd" ${P.weekdays ? "checked" : ""}></label>
+    <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-add>Pause +</button><button class="b" data-x>Abbrechen</button></div></div>`;
+  document.body.append(pop);
+  const read = () => [...pop.querySelectorAll(".pprows .crow")].map(r => ({ s: $(".pps", r).value, e: $(".ppe", r).value }));
+  /* Neu zeichnen mit dem Entwurf; gespeichert wird erst mit «Fertig» */
+  const redraw = list => openPausen({ list, text: $(".ppt", pop).value, weekdays: $(".ppwd", pop).checked });
+  pop.addEventListener("click", e => {
+    if (e.target === pop || e.target.closest("[data-x]")){ pop.remove(); return; }
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.rm){ const l = read(); l.splice(+b.dataset.rm, 1); redraw(l); }
+    else if ("add" in b.dataset){ const l = read(); l.push({ s:"", e:"" }); redraw(l); [...document.querySelectorAll("#pausePop .pps")].pop()?.focus(); }
+    else if ("ok" in b.dataset){
+      const l = read().filter(x => hm(x.s) !== null && hm(x.e) !== null && hm(x.e) > hm(x.s)).sort((a, b) => hm(a.s) - hm(b.s));
+      store.set("tafel.pausen", { list: l, text: $(".ppt", pop).value.trim() || "Schöne Pause", weekdays: $(".ppwd", pop).checked });
+      pauseHidden = ""; pauseTick(); pop.remove(); }
+  });
+  pop.addEventListener("keydown", e => { if (e.key === "Escape") pop.remove(); });
+  $(".pps", pop)?.focus();
+}
+if (side && !side.querySelector("[data-pz]")){
+  const at = side.querySelector('[data-bk="theme"]');
+  const btn = document.createElement("button"); btn.className = "hnav"; btn.dataset.pz = ""; btn.innerHTML = `${svg("coffee")}<span>Pausen</span>`;
+  btn.onclick = () => openPausen(); if (at) at.before(btn); else side.append(btn);
+}
+
 /* ---------- In die Werkzeugleiste und ins «Mehr»-Fenster einhängen ---------- */
-const NEU = [["seats","Sitzplan"],["jobs","Ämtli"],["schedule","Stundenplan"],["reward","Belohnung"],["hands","Abstimmen"],["ruler","Lineal"],["geo","Geodreieck"],["numline","Zahlenstrahl"],["cards","Wortkarten"],["bell","Pausenglocke"]];
+const NEU = [["seats","Sitzplan"],["jobs","Ämtli"],["schedule","Stundenplan"],["reward","Belohnung"],["hands","Abstimmen"],["ruler","Lineal"],["geo","Geodreieck"],["numline","Zahlenstrahl"],["cards","Wortkarten"]];
 NEU.forEach(([k, l]) => { if (!DOCK.some(x => x[0] === k)) DOCK.push([k, l]); TOOL_NAMES0[k] = l; TOOL_NAMES[k] = l; });
 MAIN = store.get("tafel.dockTools", MAIN0).filter(k => TOOL_NAMES0[k]);
 CLASS_TOOLS.push("seats", "jobs", "reward", "hands");

@@ -1325,7 +1325,7 @@ function renderDock(){
 /* Ordner im «Mehr»-Fenster, wie auf dem Handy. Unbekannte Werkzeuge landen in «Weitere». */
 const FOLDERS = [
   { id:"zeit", name:"Zeit", tools:["timer","stopwatch","clock","lclock","countdown","calendar","schedule","homework"] },
-  { id:"klasse", name:"Klasse", tools:["names","groups","order","seats","jobs","reward","hands","poll","bell"] },
+  { id:"klasse", name:"Klasse", tools:["names","groups","order","seats","jobs","reward","hands","poll"] },
   { id:"inhalte", name:"Inhalte", tools:["text","image","translate","sticker","cards","qr"] },
   { id:"signale", name:"Signale", tools:["light","noise","symbol"] },
   { id:"mathe", name:"Mathe", tools:["dice","h100","place","ruler","geo","numline"] }
