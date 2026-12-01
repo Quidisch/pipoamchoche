@@ -64,12 +64,26 @@ function zeichnen(){
   box.replaceChildren(kopf, ...inhalt, formular());
 }
 
+/* Grobes, gerundetes Alter statt Datum (Pipo): «heute», «gestern», «vor 3 Tagen», «vor 3 Monaten», «vor einem Jahr». */
+export function alter(ms, jetzt = Date.now()){
+  const tag = 864e5, h = new Date(jetzt), heute = new Date(h.getFullYear(), h.getMonth(), h.getDate()).getTime();
+  if (ms >= heute) return "heute";
+  const tage = Math.max(1, Math.round((heute - ms) / tag + 0.5) );
+  if (tage === 1) return "gestern";
+  if (tage < 30) return `vor ${tage} Tagen`;
+  const monate = Math.round(tage / 30.44);
+  if (monate < 12) return monate === 1 ? "vor einem Monat" : `vor ${monate} Monaten`;
+  const jahre = Math.round(tage / 365.25);
+  return jahre === 1 ? "vor einem Jahr" : `vor ${jahre} Jahren`;
+}
+
 function eintrag(k){
   const eigen = user && k.uid === user.uid, darf = eigen || istAdmin();
   return el("li", { class:"k-eintrag" + (eigen ? " eigen" : "") },
     el("div", { class:"k-meta" },
       el("span", { class:"k-av", "aria-hidden":"true", text:(k.name.trim()[0] || "?").toUpperCase() }),
       el("b", { text:k.name || "Unbekannt" }),
+      k.t ? el("span", { class:"k-alter", text:alter(k.t) }) : null,
       darf ? el("button", { type:"button", class:"k-weg", "data-weg":k.id, text:"Löschen" }) : null),
     el("p", { class:"k-text", text:k.text }));
 }
