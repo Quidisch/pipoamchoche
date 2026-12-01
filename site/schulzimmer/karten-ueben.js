@@ -14,9 +14,26 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 /* ---------- Daten ---------- */
 const lvl = c => { if (typeof c.l === "number") return c.l; if (c.k === 1) return 3; if (c.k === -1) return 1; return 0; };
 const filled = c => String(c.f || "").trim() || String(c.b || "").trim();
+/* Veröffentlichte Stapel (karten-oeffentlich.js) kommen als eigene Kopie in die Liste: eigener Lernstand,
+   «tafel.kartenPub» = { id: Version } merkt sich, was schon da war. Wer einen gelöscht hat, bekommt ihn nicht wieder
+   (ausser bei einer neuen Version: dann werden nur die Karten bestehender Kopien aufgefrischt). */
+const PKEY = "tafel.kartenPub";
+function pub(list){
+  const P = window.KARTEN_OEFFENTLICH; if (!Array.isArray(P) || !P.length) return list;
+  const seen = LS.get(PKEY, {}) || {}; let ch = false;
+  P.forEach(p => {
+    const have = list.find(d => d.id === p.id);
+    if (seen[p.id] == null && !have){ list.push({ id: p.id, pub: 1, name: p.name, fach: p.fach, cards: p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: 0 })) }); seen[p.id] = p.v; ch = true; }
+    else if ((seen[p.id] || 0) < p.v){ if (have){ const old = new Map(have.cards.map(c => [c.id, c]));
+        have.cards = p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: old.get(c.id)?.f === c.f ? lvl(old.get(c.id)) : 0 })); }
+      seen[p.id] = p.v; ch = true; }
+  });
+  if (ch){ LS.set(KEY, list); LS.set(PKEY, seen); }
+  return list;
+}
 const D = {
   KEY, uid, mix, esc: E, filled, lvl,
-  all(){ const v = LS.get(KEY, []); return Array.isArray(v) ? v.filter(d => d && typeof d === "object" && Array.isArray(d.cards)) : []; },
+  all(){ const v = LS.get(KEY, []); return pub(Array.isArray(v) ? v.filter(d => d && typeof d === "object" && Array.isArray(d.cards)) : []); },
   save(v){ return LS.set(KEY, v); },
   get(id){ return D.all().find(d => d.id === id); },
   usable(d){ return d ? d.cards.filter(filled) : []; },

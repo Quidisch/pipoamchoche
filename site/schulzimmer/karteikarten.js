@@ -18,6 +18,8 @@ ICON.karten = '<rect x="2" y="7" width="15" height="13" rx="2" /> <path d="M6 7V
 const NOF = "Ohne Fach";
 const fachOf = d => (d.fach || "").trim();
 const pctTxt = st => `${st.pct} %`;
+/* Veröffentlichte Stapel darf nur löschen, wer angemeldet ist (Pipo): dann bleibt er im Konto gelöscht */
+const loggedIn = () => { try{ return !!JSON.parse(localStorage.getItem("konto.stand"))?.uid; }catch(e){ return false; } };
 const newCard = () => ({ id: D.uid(), f: "", b: "", l: 0 });
 
 /* ---------- Herunterladen (für andere Lernplattformen oder als Sicherung) ---------- */
@@ -121,9 +123,9 @@ function deckCard(d){
   const cards = D.usable(d), st = D.stand(cards), n = cards.length;
   return `<div class="kdeck" data-id="${d.id}">
     <button class="kdhead" data-kp aria-label="${D.esc(d.name)} üben"><span class="kdt"><b>${D.esc(d.name)}</b>${n ? `<span class="kdpct">${pctTxt(st)}</span>` : ""}</span>
-      <small>${nK(n)}${fachOf(d) ? ` · ${D.esc(fachOf(d))}` : ""}</small>${KU.standBar(st, false)}</button>
+      <small>${nK(n)}${fachOf(d) ? ` · ${D.esc(fachOf(d))}` : ""}${d.pub ? ` · <span class="kpub">Für alle</span>` : ""}</small>${KU.standBar(st, false)}</button>
     <div class="krowb"><button class="kbtn kpri" data-kp ${n ? "" : "disabled"}>${IC.play}Üben</button><button class="kbtn" data-ke>${IC.pen}Bearbeiten</button>
-      <button class="kbtn kdel" data-kd aria-label="Stapel löschen" title="Löschen">${delArm === d.id ? "Wirklich löschen?" : IC.trash}</button></div></div>`;
+      ${d.pub && !loggedIn() ? "" : `<button class="kbtn kdel" data-kd aria-label="Stapel löschen" title="Löschen">${delArm === d.id ? "Wirklich löschen?" : IC.trash}</button>`}</div></div>`;
 }
 const LV = ["neu", "noch lernen", "fast", "sicher"];
 function renderEdit(m){

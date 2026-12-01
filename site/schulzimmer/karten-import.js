@@ -8,19 +8,55 @@ const abs = p => new URL(p, document.baseURI).href;
 const SEP = /\t| ?; ?|\s=\s|\s[–—-]\s|\s->\s|\s→\s|\s\|\s/;
 const DOCS = ".txt,.csv,.tsv,.md,.docx,.odt,.ods,.xlsx,.rtf,.pdf,.json";
 
-/* Zeilen in Paare aufteilen. Rückgabe: [{ f, b }] */
+/* Titelzeilen wie «Lernziel 1», «Unit 3», «Wortschatz:» oder nur eine Zahl: nicht als Karte vorschlagen */
+const HEAD = /^(lernziel|lernziele|lektion|lekt\.?|unit|unité|kapitel|chapitre|chapter|thema|thème|topic|teil|block|woche|seite|page|wortschatz|wörter|vokabeln|vocabulaire|vocabulary|vocabulario|lista|liste|lesson|leçon|dossier|module|modul|étape|step)\b[^\t]{0,30}$/i;
+const isHead = t => !SEP.test(t) && ((HEAD.test(t) && (/[\d:]/.test(t) || /^(lernziel|lektion|wortschatz|vokabeln|vocabulaire|vocabulary)/i.test(t))) || /^[\d.\s)]+$/.test(t) || (/:$/.test(t) && t.length < 40));
+/* Sprache einer Zeile grob erkennen (für Listen, bei denen Wort und Übersetzung abwechselnd untereinander stehen) */
+function lang(t){
+  const w = t.toLowerCase(), s = { de: 0, fr: 0, en: 0, it: 0, es: 0 };
+  if (/^(der|die|das|ein|eine|einen|dem|den|des|sich)\s/.test(w)) s.de += 3;
+  if (/[äöüß]/.test(w)) s.de += 2;
+  if (/^\S+\s+[A-ZÄÖÜ]/.test(t) && !/^(le|la|les|un|une|des|du|the|a|an|il|lo|el|los|las)\s/i.test(t)) s.de += 1;
+  if (/^(le|la|les|un|une|des|du|se|de la|de l')\s|^(l'|l’|s'|s’|d'|d’)/.test(w)) s.fr += 3;
+  if (/[éèêëàâçœîïôûù]/.test(w)) s.fr += 2;
+  if (/^(the|a|an|to)\s/.test(w)) s.en += 3;
+  if (/^(il|lo|gli|i|uno|una)\s/.test(w)) s.it += 3;
+  if (/^(el|los|las|unos|unas)\s|[ñ¿¡]/.test(w)) s.es += 3;
+  let best = null, v = 0; for (const k in s) if (s[k] > v){ v = s[k]; best = k; } else if (s[k] === v && v) best = null;
+  return v >= 2 ? best : null;
+}
+const clean = lines => lines.map(l => (typeof l === "string" ? { t: l } : l)).map(l => ({ ...l, t: String(l.t || "").replace(/[^\S\t]+/g, " ").trim() })).filter(l => l.t && /[\p{L}\p{N}]/u.test(l.t));
+
+/* Zeilen in Paare aufteilen. Rückgabe: [{ f, b, head }] – Titelzeilen kommen als eigene, abgewählte Zeile */
 function splitLines(lines, how){
-  lines = lines.map(l => (typeof l === "string" ? { t: l } : l)).map(l => ({ ...l, t: String(l.t || "").replace(/[^\S\t]+/g, " ").trim() })).filter(l => l.t && /[\p{L}\p{N}]/u.test(l.t));
-  if (how === "one") return lines.map(l => ({ f: l.t, b: "" }));
-  if (how === "two"){ const o = []; for (let i = 0; i < lines.length; i += 2) o.push({ f: lines[i].t, b: lines[i + 1]?.t || "" }); return o; }
+  lines = clean(lines);
+  const head = l => l.f == null && isHead(l.t);
+  if (how === "one") return lines.map(l => ({ f: l.t, b: "", head: head(l) }));
+  if (how === "two"){ const o = []; let a = null;
+    for (const l of lines){
+      if (head(l)){ if (a){ o.push({ f: a.t, b: "" }); a = null; } o.push({ f: l.t, b: "", head: true }); continue; }
+      if (a){ o.push({ f: a.t, b: l.t }); a = null; } else a = l; }
+    if (a) o.push({ f: a.t, b: "" });
+    return o; }
   return lines.map(l => { if (l.f != null) return { f: l.f, b: l.b };
+    if (head(l)) return { f: l.t, b: "", head: true };
     const m = l.t.match(SEP); return m ? { f: l.t.slice(0, m.index).trim(), b: l.t.slice(m.index + m[0].length).trim() } : { f: l.t, b: "" }; });
 }
-/* Was passt am besten? Paare, wenn genug Zeilen ein Trennzeichen oder eine zweite Spalte haben, sonst je zwei Zeilen */
+/* Was passt am besten? Paare, wenn genug Zeilen ein Trennzeichen oder eine zweite Spalte haben;
+   je zwei Zeilen, wenn die Sprache Zeile für Zeile abwechselt; sonst jede Zeile eine Karte */
 function guess(lines){
-  const n = lines.length; if (!n) return "pair";
-  const paired = lines.filter(l => (l.f != null && l.b) || SEP.test(typeof l === "string" ? l : l.t || "")).length;
+  lines = clean(lines); const n = lines.length; if (!n) return "pair";
+  const paired = lines.filter(l => (l.f != null && l.b) || SEP.test(l.t)).length;
   if (paired >= Math.max(1, n * .4)) return "pair";
+  /* Abschnitte zwischen Titelzeilen; innerhalb jedes Abschnitts Paare (1./2., 3./4. …) prüfen */
+  let same = 0, diff = 0, lead = {}, seg = [];
+  const run = () => { for (let i = 0; i + 1 < seg.length; i += 2){ const a = lang(seg[i].t), b = lang(seg[i + 1].t);
+      if (a && b){ if (a === b) same++; else { diff++; lead[a + b] = (lead[a + b] || 0) + 1; } } }
+    seg = []; };
+  for (const l of lines){ if (isHead(l.t)) run(); else seg.push(l); }
+  run();
+  const top = Math.max(0, ...Object.values(lead));
+  if (diff >= 2 && diff >= same * 2 && top >= diff * .6) return "two";
   return "one";
 }
 
@@ -158,7 +194,7 @@ function open({ onAdd, onDecks, title, file } = {}){
     finally { busy = false; ov?.querySelectorAll(".ksrcb").forEach(b => b.disabled = false); }
   };
   const review = () => {
-    rows = splitLines(lines, how).map(r => ({ ...r, on: true }));
+    rows = splitLines(lines, how).map(r => ({ ...r, on: !r.head }));
     draw();
   };
   const count = () => rows.filter(r => r.on && (r.f.trim() || r.b.trim())).length;
@@ -204,5 +240,5 @@ function pickUpload(cb){
   const i = document.createElement("input"); i.type = "file"; i.accept = ".json,.txt,.csv,.tsv,text/plain,text/csv,application/json"; i.hidden = true;
   i.onchange = () => { const f = i.files[0]; i.remove(); if (f) cb(f); }; document.body.append(i); i.click();
 }
-return { open, pickUpload, splitLines, guess, linesFromOcr, close };
+return { open, pickUpload, splitLines, guess, lang, isHead, linesFromOcr, close };
 })();

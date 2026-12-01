@@ -274,3 +274,4 @@ body.kov-open{overflow:hidden}
   .kfull{padding:6px 14px 14px}
   .kact .kbtn{min-height:58px}
 }
+.kpub{display:inline-block;padding:0 .45em;border-radius:99px;background:color-mix(in srgb,var(--peach,#d9573b) 16%,transparent);color:inherit;font-weight:700}
