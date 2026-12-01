@@ -1,7 +1,7 @@
 /* Übungsprüfungen (Pipo 1.12.): eigener Bereich «Prüfungen» in der Klassenzimmer-Übersicht.
    - Prüfungen nach Fächern geordnet, Durchführen im Vollbild (eine Aufgabe pro Seite, «Prüfen», Punkte, Note)
    - Eigene Prüfungen erstellen und bearbeiten (localStorage «tafel.pruefungen», geht mit dem Konto mit)
-   - Veröffentlichte Prüfungen (pruefungen-oeffentlich.js) nur nach Freischalten mit Benutzer und Passwort (zugang.js)
+   - Veröffentlichte Übungsprüfungen (pruefungen-oeffentlich.js) sind für alle frei zugänglich (Passwortsperre auf Wunsch von Pipo entfernt)
    Aufgabentypen: pruefung-aufgaben.js. Läuft nach tafel.js, mobil.js und karteikarten.js. */
 "use strict";
 (() => {
@@ -38,7 +38,7 @@ const note = (p, max) => max ? Math.round((1 + 5 * p / max) * 2) / 2 : 0;
 const own = () => { const v = LS.get(KEY, []); return Array.isArray(v) ? v.filter(p => p && Array.isArray(p.tasks)) : []; };
 const saveOwn = v => LS.set(KEY, v);
 const pubAll = () => (Array.isArray(window.PRUEFUNGEN_OEFFENTLICH) ? window.PRUEFUNGEN_OEFFENTLICH : []).filter(p => p && Array.isArray(p.tasks));
-const pubVisible = () => window.Zugang ? pubAll().filter(p => Zugang.allowed(p.fuer)) : [];
+const pubVisible = () => pubAll();
 const all = () => [...own(), ...pubVisible().map(p => ({ ...p, pub: 1 }))];
 const get = id => all().find(p => p.id === id);
 const usable = p => p.tasks.filter(a => T[a.typ] && !T[a.typ].ok?.(a));
@@ -145,7 +145,6 @@ addEventListener("keydown", e => {
    ===================================================================== */
 let fachSel = LS.get(FKEY, ""), editId = null, delArm = null, flash = "", openTask = null;
 const refresh = () => { if (typeof sec !== "undefined" && sec === "pruefungen" && !$("#home").hidden) renderHome(); };
-window.Zugang?.onChange(refresh);
 
 function render(m){
   if (editId && !own().some(p => p.id === editId)) editId = null;
@@ -153,17 +152,15 @@ function render(m){
   const list = all(), faecher = [...new Set(list.map(fachOf))].sort((x, y) => fachOrder(x) - fachOrder(y) || x.localeCompare(y, "de"));
   if (fachSel && !faecher.includes(fachSel)) fachSel = "";
   const groups = faecher.filter(f => !fachSel || f === fachSel).map(f => ({ f, ps: list.filter(p => fachOf(p) === f) }));
-  const locked = pubAll().length && !(window.Zugang && Zugang.user());
   m.innerHTML = `<section class="psec">
     <div class="hello"><span class="hi" style="color:var(--peach)">${svg("pruefung")}</span><div style="position:relative;z-index:1;flex:1;min-width:0"><h1>Übungsprüfungen</h1>
       <div class="date">Nach Fächern geordnet${list.length ? ` · ${list.length} ${list.length === 1 ? "Übungsprüfung" : "Übungsprüfungen"}` : ""}</div></div></div>
-    ${window.Zugang ? Zugang.bar("Die veröffentlichten Übungsprüfungen") : ""}
     <div class="kacts"><button class="kbtn kpri" data-pn>${IC.plus}Neue Übungsprüfung</button><button class="kbtn" data-pup title="Datei mit Übungsprüfungen (.json) hochladen">${IC.upl}Hochladen</button></div>
     ${faecher.length > 1 ? `<div class="kchips" role="group" aria-label="Nach Fach filtern"><button data-pf="" aria-pressed="${!fachSel}">Alle Fächer</button>${faecher.map(f => `<button data-pf="${E(f)}" aria-pressed="${fachSel === f}" style="--fc:${colOf(f)}"><i class="pfdot"></i>${E(f)}</button>`).join("")}</div>` : ""}
     <p class="kmini kfmsg"${flash ? "" : " hidden"}>${E(flash)}</p>
     ${groups.map(g => `<div class="kgroup"><div class="pgh" style="--fc:${colOf(g.f)}"><i class="pfdot"></i><h2>${E(g.f)}</h2></div>
       <div class="klist">${g.ps.map(card).join("")}</div></div>`).join("")}
-    ${list.length ? "" : `<div class="kempty2"><p>${locked ? "Schalte die veröffentlichten Übungsprüfungen mit Benutzer und Passwort frei oder erstelle eine eigene Übungsprüfung." : "Noch keine Prüfungen. Erstelle eine eigene Prüfung mit Aufgaben für jedes Fach."}</p></div>`}
+    ${list.length ? "" : `<div class="kempty2"><p>${"Noch keine Prüfungen. Erstelle eine eigene Prüfung mit Aufgaben für jedes Fach."}</p></div>`}
   </section>`;
   flash = "";
   m.onclick = e => {
