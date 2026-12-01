@@ -13,7 +13,11 @@ jobs:
       - run: |
           set +e
           curl -s -m 30 "https://data.geo.admin.ch/api/stac/v1/collections?limit=300" | python3 -c "import sys,json;[print(c['id'],'|',c.get('title')) for c in json.load(sys.stdin)['collections'] if 'meteoschweiz' in c['id']]" > /tmp/stac.txt; mkdir -p vorschau; cp /tmp/stac.txt vorschau/
-          curl -s -m 30 -D - "https://www.meteoschweiz.admin.ch/product/output/versions.json" | head -c 4000 > vorschau/versions.txt
+          curl -s -m 30 "https://www.meteoschweiz.admin.ch/product/output/versions.json" > vorschau/versions.json
+          curl -s -m 30 -L "https://www.meteoschweiz.admin.ch/wetter/wetter-und-klima-von-a-bis-z/wetterlage.html" -o /tmp/h.html
+          curl -s -m 30 -L "https://www.meteoschweiz.admin.ch/lokalprognose" -o /tmp/h2.html
+          for f in $(cat /tmp/h.html /tmp/h2.html | grep -oE 'src="[^"]+\.js[^"]*"' | cut -d'"' -f2 | sort -u | head -40); do case $f in http*) u=$f;; *) u="https://www.meteoschweiz.admin.ch${f}";; esac; curl -s -m 20 "$u" | grep -oE '.{0,160}(weather-report|generalsituation|weather-outlook|textproduct|product/output)[^"'"'"']{0,160}' | head -15 | sed "s#^#$f: #"; done > vorschau/msjs.txt 2>&1
+          grep -oE '(data-[a-z-]+|href|src)="[^"]*(weather-report|generalsituation|product)[^"]*"' /tmp/h.html /tmp/h2.html | head -30 >> vorschau/msjs.txt
           set -e
           which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null)
           rm -rf vorschau/*.png; mkdir -p vorschau
