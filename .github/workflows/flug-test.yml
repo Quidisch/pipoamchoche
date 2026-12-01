@@ -17,6 +17,9 @@ jobs:
           curl -s "https://data.geo.admin.ch/api/stac/v1/collections?limit=300" | python3 -c "import sys,json;[print(c['id']) for c in json.load(sys.stdin)['collections'] if 'meteoschweiz' in c['id']]" > vorschau/stac.txt
           D=$(date -u +%Y-%m-%d)
           for u in "https://weather.uwyo.edu/wsgi/sounding?datetime=$D%2000:00:00&id=06610&type=TEXT:CSV" "https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=$(date -u +%Y)&MONTH=$(date -u +%m)&FROM=$(date -u +%d)00&TO=$(date -u +%d)00&STNM=06610"; do echo "=== $u" >> vorschau/sonde.txt; curl -s -m 30 -D - "$u" | head -c 2500 >> vorschau/sonde.txt; echo >> vorschau/sonde.txt; done
+          curl -s https://wmts.geo.admin.ch/EPSG/3857/1.0.0/WMTSCapabilities.xml | grep -oE "<ows:Identifier>ch\.(bazl|bafu)[^<]*" | sort -u > vorschau/wmts.txt
+          curl -s "https://api3.geo.admin.ch/rest/services/api/MapServer?lang=de" | python3 -c "import sys,json;d=json.load(sys.stdin);print('\n'.join(l['layerBodId'] for l in d['layers'] if 'bazl' in l['layerBodId'] or 'wildruhe' in l['layerBodId'] or 'jagd' in l['layerBodId'] or 'auen' in l['layerBodId'] or 'hinderni' in l['layerBodId']))" > vorschau/api3.txt
+          curl -s "https://paraglidingearth.com/api/geojson/getBoundingBoxSites.php?north=47.9&south=45.8&east=10.6&west=5.9&limit=5" -D - | head -c 1500 > vorschau/pge.txt
           set -e
           for d in today tomorrow; do curl -sL -m 60 "https://www.skybriefing.com/o/dabs?$d" -o /tmp/dabs-$d.pdf; pdftotext -layout /tmp/dabs-$d.pdf vorschau/dabs-$d.txt || true; done
           bash tools/flugdaten.sh
