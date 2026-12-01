@@ -16,7 +16,6 @@ const box = document.getElementById("kommentare");
 let fb = null, user = null, admins = [], rezept = "", liste = [], laedt = 0, fehler = "";
 
 const rezeptAusHash = () => { const m = location.hash.match(/^#rezept\/(.+)$/); return m ? decodeURIComponent(m[1]) : ""; };
-const datum = ms => new Date(ms).toLocaleDateString("de-CH", { day:"numeric", month:"long", year:"numeric" });
 const kannSchreiben = () => !!(user && user.emailVerified);
 const name = () => (user?.displayName || "").trim();
 const istAdmin = () => !!(user && user.emailVerified && admins.includes((user.email || "").toLowerCase()));
@@ -71,7 +70,6 @@ function eintrag(k){
     el("div", { class:"k-meta" },
       el("span", { class:"k-av", "aria-hidden":"true", text:(k.name.trim()[0] || "?").toUpperCase() }),
       el("b", { text:k.name || "Unbekannt" }),
-      k.t ? el("time", { datetime:new Date(k.t).toISOString(), text:datum(k.t) }) : null,
       darf ? el("button", { type:"button", class:"k-weg", "data-weg":k.id, text:"Löschen" }) : null),
     el("p", { class:"k-text", text:k.text }));
 }
