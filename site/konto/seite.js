@@ -1,4 +1,4 @@
-import { einstellungen, firebase, angemeldet, abgleichen, abmelden, kontoDatenLoeschen } from "./konto.js";
+import { einstellungen, firebase, angemeldet, abgleichen, abmelden, kontoDatenLoeschen, nameFrei, nameReservieren, nameAendern } from "./konto.js";
 
 const $ = s => document.querySelector(s);
 const zeigen = (el, an) => { el.hidden = !an; };
@@ -7,6 +7,7 @@ const ZURUECK = location.origin + location.pathname;
 function meldung(text, art = "err"){ const m = $("#meldung"); m.textContent = text || ""; m.className = "meldung " + art; zeigen(m, !!text); }
 
 const FEHLER = {
+  "konto/name-vergeben": "Dieser Name ist schon vergeben. Bitte wähle einen anderen.",
   "auth/invalid-email": "Diese E-Mail-Adresse ist ungültig.",
   "auth/missing-email": "Bitte gib deine E-Mail-Adresse ein.",
   "auth/missing-password": "Bitte gib dein Passwort ein.",
@@ -78,12 +79,15 @@ async function main(){
   reg.pw.addEventListener("input", () => { for (const li of $("#regeln").children) li.classList.toggle("ok", REGELN[li.dataset.r](reg.pw.value)); });
   reg.onsubmit = e => { e.preventDefault(); meldung();
     const email = reg.email.value.trim(), pw = reg.pw.value, name = reg.name.value.trim();
-    if (!name) return meldung("Bitte gib deinen Vornamen ein.");
+    if (!name) return meldung("Bitte gib deinen Namen ein.");
     if (!pwOk(pw)) return meldung("Das Passwort erfüllt noch nicht alle Regeln.");
     if (pw !== reg.pw2.value) return meldung("Die beiden Passwörter sind nicht gleich.");
     if (!reg.agb.checked) return meldung("Bitte akzeptiere die AGB und die Datenschutzerklärung.");
     beschaeftigt(reg, async () => {
+      if (!(await nameFrei(fb, name))) throw { code:"konto/name-vergeben" };
       const cred = await A.createUserWithEmailAndPassword(auth, email, pw);
+      try{ await nameReservieren(fb, cred.user.uid, name); }
+      catch(e){ await A.deleteUser(cred.user).catch(() => {}); throw e; }   /* in der Zwischenzeit vergeben: Konto wieder entfernen */
       await A.updateProfile(cred.user, { displayName: name }).catch(() => {});
       await A.sendEmailVerification(cred.user, { url: ZURUECK });
       reg.reset(); for (const li of $("#regeln").children) li.classList.remove("ok");
@@ -106,9 +110,9 @@ async function main(){
   $("#bAnders").onclick = () => A.signOut(auth);
 
   $("#fName").onsubmit = e => { e.preventDefault(); const f = e.target; meldung();
-    const name = f.name.value.trim(); if (!name) return meldung("Bitte gib deinen Vornamen ein.");
+    const name = f.name.value.trim(); if (!name) return meldung("Bitte gib deinen Namen ein.");
     beschaeftigt(f, async () => {
-      await A.updateProfile(auth.currentUser, { displayName: name });
+      await nameAendern(fb, auth.currentUser, name);
       try{ localStorage.setItem("tafel.name", JSON.stringify(name)); }catch(e){}
       meldung("Gespeichert.", "ok");
     }); };
