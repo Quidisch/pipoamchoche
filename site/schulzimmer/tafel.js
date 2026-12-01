@@ -1585,6 +1585,7 @@ function ago(ts){
 }
 
 /* ---------- Seiten der Übersicht ---------- */
+const openCls = new Set(); /* Klassenlisten, die gerade bearbeitet werden; alle anderen stehen zugeklappt als «Gespeichert» */
 let sec = "tafeln", query = "", sortBy = store.get("tafel.sort", "used"), menuFor = null, renameId = null, delArmed = null;
 const SECS = { tafeln:["grid","Alle Tafeln"], klassen:["lists","Klassenlisten"], hintergruende:["bg","Hintergründe"] };
 document.querySelectorAll(".hnav[data-sec]").forEach(b => { const [ic, l] = SECS[b.dataset.sec]; b.innerHTML = svg(ic) + l; });
@@ -1634,11 +1635,16 @@ function renderHome(){
       <div class="hh"><h2>Listen erstellen und bearbeiten</h2>
         <select class="hsel" id="csort" aria-label="Sortieren"><option value="new" ${csort==="new"?"selected":""}>Neueste zuerst</option><option value="name" ${csort==="name"?"selected":""}>Name A–Z</option></select></div>
       <div class="clist"><button class="cnew" id="addCls" aria-label="Neue Klassenliste">${svg("plus")}<b>Neue Liste</b></button>
-      ${names.map(n => `<div class="ccard" data-cls="${esc(n)}">
+      ${names.map(n => `<div class="ccard${classes[n].length && !openCls.has(n) ? " closed" : ""}" data-cls="${esc(n)}">
+        <div class="csum"><span class="cok" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg></span>
+          <span class="cinfo"><b>${esc(n)}</b><small><span class="ccount">${classes[n].length} Namen</span> · Gespeichert</small></span>
+          <button class="cdots" type="button" data-cmenu aria-label="Optionen" aria-expanded="false">${svg("dots")}</button>
+          <div class="cmenu"${delArmed === "c:" + n ? "" : " hidden"}><button type="button" data-copen>Bearbeiten</button><button type="button" class="danger" data-cdel2>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div>
+        <div class="cbody"><div class="cin">
         <input class="cn" value="${esc(n)}" aria-label="Name der Klasse">
         <textarea class="ct" aria-label="Namen, einer pro Zeile" placeholder="Namen einfügen, einer pro Zeile">${esc(classes[n].join("\n"))}</textarea>
         <div class="mini fimsg" hidden></div>
-        <div class="row"><span>${classes[n].length} Namen</span><button class="b fimp" type="button" title="Liste aus PDF, Word, Excel oder Textdatei einfügen">${svg("upload")} Aus Datei</button><button class="b csave" type="button" data-csave>${svg("check")} Speichern</button><button class="b" data-cdel>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div>`).join("")}</div></section>`;
+        <div class="row"><span>${classes[n].length} Namen</span><button class="b fimp" type="button" title="Liste aus PDF, Word, Excel oder Textdatei einfügen">${svg("upload")} Aus Datei</button><button class="b csave" type="button" data-csave>${svg("check")} Speichern</button><button class="b" data-cdel>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div></div></div>`).join("")}</div></section>`;
     $("#csort").onchange = e => { store.set("tafel.csort", e.target.value); renderHome(); };
     m.querySelectorAll(".ccard").forEach(c => {
       const old = c.dataset.cls;
@@ -1648,15 +1654,24 @@ function renderHome(){
         classes[c.dataset.cls] = names; saveClasses(); $(".row span", c).textContent = `${names.length} Namen`; };
       $(".cn", c).onchange = save; $(".ct", c).oninput = save;
       /* Sichtbarer Speichern-Knopf (Pipo 1.12.): speichert Name und Namen sofort und bestätigt kurz */
-      const sb = $("[data-csave]", c); sb.onclick = () => { save(); document.activeElement?.blur?.(); sb.classList.add("ok"); sb.innerHTML = `${svg("check")} Gespeichert`;
-        clearTimeout(sb._t); sb._t = setTimeout(() => { sb.classList.remove("ok"); sb.innerHTML = `${svg("check")} Speichern`; }, 1800); };
+      /* Nach dem Speichern klappt die Karte animiert zu und zeigt oben Name, Anzahl und einen Haken «Gespeichert» (Pipo 1.12.) */
+      const sb = $("[data-csave]", c); sb.onclick = () => { save(); document.activeElement?.blur?.(); const n = c.dataset.cls;
+        openCls.delete(n); $(".cinfo b", c).textContent = n; $(".ccount", c).textContent = `${(classes[n] || []).length} Namen`;
+        c.classList.remove("fresh"); void c.offsetWidth; c.classList.add("closed", "fresh"); };
+      if (!window.__cmClose){ window.__cmClose = 1; document.addEventListener("click", e => { if (!e.target.closest(".cmenu,[data-cmenu]")) document.querySelectorAll("#home .cmenu").forEach(x => x.hidden = true); }); }
+      const cm = $(".cmenu", c), cmb = $("[data-cmenu]", c);
+      cmb.onclick = e => { e.stopPropagation(); const open = cm.hidden; document.querySelectorAll("#home .cmenu").forEach(x => x.hidden = true); cm.hidden = !open; cmb.setAttribute("aria-expanded", open); };
+      $("[data-cdel2]", c).onclick = e => { e.stopPropagation(); delCls(); };
+      $("[data-copen]", c).onclick = () => { cm.hidden = true; openCls.add(c.dataset.cls); c.classList.remove("closed", "fresh"); setTimeout(() => $(".ct", c).focus({ preventScroll: true }), 260); };
+      $(".ct", c).addEventListener("focus", () => openCls.add(c.dataset.cls));
       if (window.ListImport) ListImport.attach($(".fimp", c), { ta: $(".ct", c), msg: $(".fimsg", c) });
-      $("[data-cdel]", c).onclick = () => { const n = c.dataset.cls;
+      const delCls = () => { const n = c.dataset.cls;
         if (delArmed === "c:" + n){ delete classes[n]; saveClasses(); delArmed = null; }
         else { delArmed = "c:" + n; setTimeout(() => { if (delArmed === "c:" + n){ delArmed = null; if (sec === "klassen") renderHome(); } }, 3000); }
         renderHome(); };
+      $("[data-cdel]", c).onclick = delCls;
     });
-    $("#addCls").onclick = () => { let i = 1, n = "Neue Liste"; while (classes[n]) n = "Neue Liste " + (++i); classes[n] = []; saveClasses(); renderHome(); m.querySelector(`.ccard[data-cls="${n}"] .ct`)?.focus(); };
+    $("#addCls").onclick = () => { let i = 1, n = "Neue Liste"; while (classes[n]) n = "Neue Liste " + (++i); classes[n] = []; openCls.add(n); saveClasses(); renderHome(); m.querySelector(`.ccard[data-cls="${n}"] .ct`)?.focus(); };
   } else {
     m.innerHTML = `<section><div class="hello"><span class="hi" style="color:var(--basil)">${svg("bg")}</span><div style="position:relative;z-index:1"><h1>Hintergründe</h1></div></div>
       <div class="hh"><h2>Hintergrund für neue Tafeln</h2></div><div id="hbgList" class="bgwide"></div></section>`;
