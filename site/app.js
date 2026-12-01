@@ -35,3 +35,52 @@
   document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "visible") pruefen(true); });
   setInterval(function(){ if (document.visibilityState === "visible") pruefen(false); }, 3 * 60 * 1000);
 })();
+
+/* Besucherzähler GoatCounter (Pipo 1.12.): ohne Cookies, ohne Speichern von IP-Adressen, ohne Fingerprinting.
+   Eigener Mini-Code statt count.js, damit kein fremdes Skript geladen wird (CSP: nur img-src für den Zähler).
+   Gezählt werden nur Seitenaufrufe; auf der Rezeptseite auch die einzelnen Rezepte (#rezept/…).
+   Andere Hash-Teile (z.B. #admin=… im Klassenzimmer) werden nie übertragen.
+   Eigene Besuche nicht zählen: einmal pipoamchoche.ch/#nicht-zaehlen öffnen (rückgängig: #zaehlen). */
+(function(){
+  var ZAEHLER = "https://pipo.goatcounter.com/count";
+  if (location.protocol !== "https:" || location.hostname !== "pipoamchoche.ch") return;
+  if (navigator.webdriver) return;
+  function lesen(){ try { return localStorage.getItem("skipgc") === "t"; } catch (e){ return false; } }
+  function setzen(an){ try { if (an) localStorage.setItem("skipgc", "t"); else localStorage.removeItem("skipgc"); } catch (e){} }
+  var startseite = location.pathname === "/" || location.pathname === "/index.html";
+  function pfad(){
+    if (startseite){
+      var h = location.hash;
+      var m = h.match(/^#(rezept|von)\/([^\/?#]+)$/);
+      if (m) return "/" + m[1] + "/" + m[2];
+      if (h === "#einkaufsliste" || h === "#saison") return "/" + h.slice(1);
+      return "/";
+    }
+    return location.pathname;
+  }
+  var letzter = null;
+  function zaehlen(erster){
+    if (startseite){
+      if (location.hash === "#nicht-zaehlen"){ setzen(true); return; }
+      if (location.hash === "#zaehlen"){ setzen(false); return; }
+    }
+    if (lesen() || document.visibilityState === "prerender") return;
+    var p = pfad();
+    if (p === letzter) return;
+    letzter = p;
+    var r = "";
+    if (erster && document.referrer){
+      try { if (new URL(document.referrer).hostname !== location.hostname) r = document.referrer; } catch (e){}
+    }
+    var q = "p=" + encodeURIComponent(p) + "&t=" + encodeURIComponent(document.title.slice(0, 200)) +
+      "&r=" + encodeURIComponent(r) + "&s=" + encodeURIComponent(screen.width + "," + screen.height + "," + (window.devicePixelRatio || 1)) +
+      "&b=0&rnd=" + Math.random().toString(36).slice(2, 7);
+    var img = new Image();
+    img.referrerPolicy = "strict-origin-when-cross-origin";
+    img.src = ZAEHLER + "?" + q;
+  }
+  /* kurz warten, damit der Titel (z.B. Rezeptname) schon gesetzt ist */
+  function bald(erster){ setTimeout(function(){ zaehlen(erster); }, 300); }
+  if (document.readyState === "complete") bald(true); else window.addEventListener("load", function(){ bald(true); });
+  if (startseite) window.addEventListener("hashchange", function(){ bald(false); });
+})();

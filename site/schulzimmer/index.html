@@ -2,10 +2,10 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://www.google.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://api.mymemory.translated.net https://www.google.com; frame-src https://pipoamchoche.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://www.google.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com https://pipo.goatcounter.com; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://api.mymemory.translated.net https://www.google.com; frame-src https://pipoamchoche.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="../schutz.js"></script>
-<script src="../app.js?v=2" defer></script>
+<script src="../app.js?v=4" defer></script>
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Klassenzimmer · Tafel für den Unterricht · Pipo am choche</title>
@@ -378,6 +378,7 @@ body.home #menu, body.home #dock, body.home #showDock, body.home #credit, body.h
 .hello .who:hover{border-bottom-color:var(--line)}
 .hello input.who{width:9ch;border-bottom-color:var(--basil);outline:none}
 .hello .date{margin-top:4px;color:var(--muted);font-size:.95rem;position:relative;z-index:1}
+.hello .hclock{margin-left:auto;position:relative;z-index:1;font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,4vw,2.8rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
 .hh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hh h2{margin:0;font-family:var(--display);font-size:1.3rem}
 .tpls{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
@@ -721,7 +722,7 @@ body.home #corner, body.locked #corner, body.home #tmenu, body.locked #tmenu{dis
 </style>
 <link rel="stylesheet" href="tafelgruen.css?v=4">
 <link rel="stylesheet" href="mobil.css?v=9">
-<link rel="stylesheet" href="karteikarten.css?v=7">
+<link rel="stylesheet" href="karteikarten.css?v=8">
 <link rel="stylesheet" href="pruefungen.css?v=9">
 <link rel="stylesheet" href="pruefung-druck.css?v=1">
 </head>
@@ -854,7 +855,7 @@ body.home #corner, body.locked #corner, body.home #tmenu, body.locked #tmenu{dis
 <script src="klassenwerkzeuge.js?v=15"></script>
 <script src="mobil.js?v=3"></script>
 <script src="karten-oeffentlich.js?v=4"></script>
-<script src="karten-ueben.js?v=9"></script>
+<script src="karten-ueben.js?v=10"></script>
 <script src="karten-import.js?v=5"></script>
 <script src="karteikarten.js?v=10"></script>
 <script src="pruefungen-oeffentlich.js?v=12"></script>
