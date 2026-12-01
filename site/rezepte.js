@@ -369,10 +369,18 @@ function startTimer(id, sec, label){
   try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch(e) {}
   saveTimers(); runTick(); renderTimers();
 }
-function unlockAudio(){ try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e) {} }
+/* Musik anderer Apps soll weiterlaufen: Ton wird nur vorbereitet, wenn ein Timer läuft, und die Seite
+   mischt sich («ambient»). Nur für den Piepton selbst kurz «playback» (hörbar trotz Lautlos-Schalter). */
+let sessT = null;
+function session(t){ try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch(e) {} }
+session("ambient");
+function unlockAudio(){ if (!timers.length) return dropAudio();
+  try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch(e) {} }
+function dropAudio(){ if (!audio) return; try { audio.close(); } catch(e) {} audio = null; session("ambient"); }
 function beep(){
   navigator.vibrate?.([300, 150, 300, 150, 300]);
   if (!audio) return;
+  session("playback"); clearTimeout(sessT); sessT = setTimeout(() => session("ambient"), 1500);
   try { [0, .35, .7].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + d;
     o.frequency.value = 880; g.gain.setValueAtTime(.0001, t0);
     g.gain.exponentialRampToValueAtTime(.35, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .28);
@@ -419,11 +427,12 @@ $("#timers").addEventListener("click", e => {
     if (t.paused){ t.end = Date.now() + t.left * 1000; t.paused = false; } else { t.left = (t.end - Date.now()) / 1000; t.paused = true; } }
   if (s){ const i = timers.findIndex(x => x.id === s.dataset.tstop); if (i > -1) timers.splice(i, 1); }
   saveTimers(); runTick(); renderTimers(true);
+  if (!timers.length) dropAudio();
 });
 document.addEventListener("click", e => { const b = e.target.closest("[data-timer]"); if (!b) return;
   e.stopPropagation(); startTimer(b.dataset.timer, +b.dataset.sec, b.dataset.label); refreshChips(); }, true);
 /* Nach dem Neuladen: gespeicherte Timer weiterlaufen lassen; Ton geht erst nach dem nächsten Tippen (Browser-Regel). */
-document.addEventListener("pointerdown", unlockAudio, { once: true });
+document.addEventListener("pointerdown", () => { if (timers.some(t => !t.done) && !audio) unlockAudio(); }, true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden){ timers.forEach(t => { if (!t.paused && !t.done) t.left = (t.end - Date.now()) / 1000; }); holdScreen(); } });
 timers.forEach(t => { if (!t.paused && !t.done) t.left = (t.end - Date.now()) / 1000; });
 if (timers.length){ renderTimers(); runTick(); }
@@ -728,7 +737,7 @@ function route(){
   if (r){ renderRecipe(r); document.title = r.name + " · Pipo am choche"; scrollTo(0, 0); }
   else if (saison){ renderSaison(); document.title = "Saisonkalender · Pipo am choche"; scrollTo(0, 0); }
   else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am choche"; scrollTo(0, 0); }
-  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche"; if (vm) $("#alle").scrollIntoView(); }
+  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche · Rezepte zum Nachkochen"; if (vm) $("#alle").scrollIntoView(); }
 }
 
 $("#tags").addEventListener("click", e => {
