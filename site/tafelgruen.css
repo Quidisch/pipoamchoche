@@ -132,3 +132,18 @@ header .brand img{width:80px;height:80px;margin-block:-16px -12px}
 @media (max-width:640px){.chip{min-height:36px;padding:6px 11px}}
 #tiles .tile .ic{background:var(--soft);color:var(--ink)}
 #tiles .tile:hover{transform:none}
+
+/* Filter: aufklappbares Menü statt vieler Chips */
+.filter{position:relative}
+.filter-btn{list-style:none;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:.95rem;color:var(--ink);cursor:pointer;user-select:none}
+.filter-btn::-webkit-details-marker{display:none}
+.filter-btn:hover{border-color:var(--muted)}
+.filter-btn .chev{transition:transform .2s;color:var(--muted)}
+.filter[open] .filter-btn .chev{transform:rotate(180deg)}
+.filter.aktiv .filter-btn{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.filter.aktiv .filter-btn .chev{color:var(--bg)}
+.filter-panel{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:min(340px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(40,30,20,.14);padding:14px 12px}
+.filter-panel h3{font:600 .72rem/1 var(--sans, inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:6px 6px 8px}
+.filter-panel h3:not(:first-child){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.filter-panel .chips{gap:4px 2px}
+@media (max-width:640px){.filter-panel{right:auto}}
