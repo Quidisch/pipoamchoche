@@ -1,24 +1,22 @@
-name: Flug Datenquellen pruefen
+name: Flug Vorschau
 on:
   push:
     branches: [claude/project-thread-twxxv2]
 jobs:
-  probe:
+  vorschau:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          V="wind_speed_10m,wind_gusts_10m,wind_direction_10m,wind_speed_850hPa,wind_direction_850hPa,wind_speed_700hPa,wind_direction_700hPa,temperature_850hPa,temperature_700hPa,temperature_2m,dew_point_2m,cape,boundary_layer_height,freezing_level_height,pressure_msl,precipitation,cloud_cover_low,sunshine_duration,lifted_index,weather_code"
-          for M in best_match meteoswiss_icon_ch2 icon_d2 icon_seamless; do
-            echo "=== $M"
-            curl -s "https://api.open-meteo.com/v1/forecast?latitude=47.28&longitude=9.41&hourly=$V&models=$M&forecast_days=5&timezone=Europe%2FZurich" | python3 -c "
-          import sys,json;d=json.load(sys.stdin)
-          if 'hourly' not in d: print(d); sys.exit()
-          h=d['hourly'];print(d.get('elevation'),len(h['time']))
-          for k,v in h.items():
-            if k=='time':continue
-            n=sum(x is None for x in v);print(k,'null',n,'first',v[12])"
-          done
-          for q in "is-peak=true&limit=5" "limit=2&near-lat=46.8&near-lon=8.2&near-distance=200000&is-peak=true" "limit=500&near-lat=46.8&near-lon=8.2&near-distance=200000"; do
-            echo "=== winds $q"; curl -s "https://winds.mobi/api/2.3/stations/?$q" -o /tmp/w; wc -c /tmp/w; python3 -c "
-          import json;d=json.load(open('/tmp/w'));print(len(d),sum(1 for s in d if s.get('peak')));print(set(s.get('pv-name') for s in d));print([s['short'] for s in d][:20])"
-          done
+          for u in "https://www.burnair.ch/map/" "https://map.burnair.ch/" "https://www.skybriefing.com/o/dabs?today"; do echo "=== $u"; curl -sIL "$u" | grep -iE "^HTTP|x-frame|frame-ancestors|content-type|location"; done
+          curl -sL "https://www.skybriefing.com/o/dabs?today" -o dabs.pdf; sudo apt-get install -y -qq poppler-utils >/dev/null; pdfinfo dabs.pdf | head -20; pdftotext -layout dabs.pdf - | head -60
+      - run: |
+          mkdir vorschau
+          (cd site && python3 -m http.server 8080 >/dev/null 2>&1 &)
+          npm i -s playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          node tools/flug-vorschau.js
+          pdftoppm -r 80 -png -f 1 -l 2 dabs.pdf vorschau/dabs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vorschau
+          path: vorschau
