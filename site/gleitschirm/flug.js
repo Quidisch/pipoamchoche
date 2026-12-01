@@ -153,8 +153,9 @@ async function laden(){
 }
 
 /* ---------- Auswertung Prognose ---------- */
-function stunden(id){
-  const p = D.prog && D.prog[id]; if (!p || !p.hourly) return [];
+const stunden = id => stundenAus(D.prog && D.prog[id]);
+function stundenAus(p){
+  if (!p || !p.hourly) return [];
   const h = p.hourly, el = p.elevation || 0;
   return h.time.map((t, i) => {
     const T = h.temperature_2m[i], Td = h.dew_point_2m[i];
@@ -178,8 +179,9 @@ const tage = () => { const s = stunden(REG[0].id); return [...new Set(s.map(x =>
 const max = a => a.reduce((m, v) => v != null && v > m ? v : m, -Infinity);
 const summe = a => a.reduce((s, v) => s + (v || 0), 0);
 
-function tagesWert(id, datum){
-  const h = stunden(id).filter(x => x.tag === datum && x.std >= 10 && x.std <= 17);
+const tagesWert = (id, datum) => tagesWertAus(stunden(id), datum);
+function tagesWertAus(alle, datum){
+  const h = alle.filter(x => x.tag === datum && x.std >= 10 && x.std <= 17);
   if (!h.length) return null;
   const fo = foehnIdx().filter(x => x.tag === datum && x.std >= 8 && x.std <= 18).map(x => x.v);
   const bi = biseIdx().filter(x => x.tag === datum && x.std >= 8 && x.std <= 18).map(x => x.v);
@@ -188,7 +190,7 @@ function tagesWert(id, datum){
     boe:max(h.map(x => x.g10)), w10:max(h.map(x => x.w10)), w85:max(h.map(x => x.w85)), w70:max(h.map(x => x.w70)),
     d85:mitte.d85, d70:mitte.d70, basis:max(h.map(x => x.basis)), lapse:max(h.map(x => x.lapse)), cape:max(h.map(x => x.cape)),
     regen:summe(h.map(x => x.regen)), sonne:summe(h.map(x => x.sonne)) / 3600, frost:mitte.frost,
-    foehn:max(fo), bise:max(bi), stunden:stunden(id).filter(x => x.tag === datum && x.std >= 8 && x.std <= 19),
+    foehn:max(fo), bise:max(bi), stunden:alle.filter(x => x.tag === datum && x.std >= 8 && x.std <= 19),
   };
   const gruende = [];
   let stufe = 0;
@@ -209,7 +211,7 @@ const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
 
 /* ---------- Darstellung ---------- */
 function alles(){
-  stand(); lage(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte();
+  stand(); lage(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); if (ORT.lat != null) ortLaden();
 }
 
 /* Immer zur vollen Stunde, Viertel nach, halb und Viertel vor neu laden (Pipo 2026-12-02) */
@@ -275,11 +277,32 @@ function dabsZeigen(){
     return `<div class="dg${akt ? " akt" : ""}${g.karte ? "" : " gross"}">
       <div class="dg-k"><b>${esc(g.name)}</b>${akt ? `<span class="badge">aktiv</span>` : ""}<span class="dz">${esc(zeiten)}</span></div>
       <div class="dg-h">${esc(g.unten.txt)} bis ${esc(g.oben.txt)}${g.km ? ` · Radius ${esc(g.km)} km` : ""}</div>
-      <p>${esc(g.text)}</p></div>`;
+      <details><summary>Ganzer Text</summary><p>${esc(g.text)}</p></details></div>`;
   }).join("") : `<p class="leer">Keine Einträge.</p>`;
   $("#dabs").innerHTML = `<div class="dabs-liste">${liste}</div>
     <a class="dabs-bild" href="${bild}?v=${esc(t.version)}" target="_blank" rel="noopener"><img src="${bild}?v=${esc(t.version)}" alt="DABS-Karte ${esc(dabsName(t.datum))}" loading="lazy"></a>
     <p class="hinweis">Zeiten in Schweizer Zeit. DABS-Version ${esc(t.version)} von Skyguide. Massgebend ist immer das <a href="https://www.skybriefing.com/o/dabs?${dabsTag === 0 ? "today" : "tomorrow"}" target="_blank" rel="noopener">Original-PDF</a>.</p>`;
+}
+
+/* ---------- Register und Übersichtstabelle ---------- */
+function reiter(id){
+  if (!document.querySelector(`[data-panel="${id}"]`)) id = "lage";
+  document.querySelectorAll("[data-panel]").forEach(p => { p.hidden = p.dataset.panel !== id; });
+  document.querySelectorAll("#reiter [data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === id));
+  schreib("flug.reiter", id);
+  if (id === "lage" && KARTE) setTimeout(() => KARTE.invalidateSize(), 0);
+}
+function matrix(){
+  const T = tage();
+  if (!T.length){ $("#matrix").innerHTML = `<p class="leer">Prognose nicht verfügbar.</p>`; return; }
+  let h = `<table><thead><tr><th></th>${T.map((d, i) => `<th>${tagName(d, i)}</th>`).join("")}</tr></thead><tbody>`;
+  for (const r of REG){
+    h += `<tr><th>${esc(r.n)}</th>` + T.map((d, i) => {
+      const w = tagesWert(r.id, d); if (!w) return "<td></td>";
+      return `<td><button type="button" class="mz s${w.stufe}" data-mr="${r.id}" data-mt="${i}" title="${esc(r.n)}, ${tagName(d, i)}: ${AMPEL[w.stufe]}${w.gruende.length ? " (" + esc(w.gruende.join(", ")) + ")" : ""}"><span class="amp"></span><b class="${windKl(w.w70)}">${rund(w.w70)}</b></button></td>`;
+    }).join("") + "</tr>";
+  }
+  $("#matrix").innerHTML = h + "</tbody></table>";
 }
 
 function tagName(d, i){
@@ -291,13 +314,13 @@ function tagKnoepfe(){
   $("#tage").innerHTML = t.map((d, i) => `<button type="button" role="tab" data-tag="${i}" aria-pressed="${i === tag}">${tagName(d, i)}</button>`).join("");
 }
 
-function regionen(){
+function regionen(offen){
   const d = tage()[tag];
   if (!d){ $("#regionen").innerHTML = `<p class="leer">Prognose nicht verfügbar.</p>`; return; }
   $("#regionen").innerHTML = REG.map(r => {
     const w = tagesWert(r.id, d); if (!w) return "";
     const zeile = w.stunden.map(x => `<div class="h"><span class="hz">${x.std}</span>${pfeil(x.d85, x.w85, 16)}<span class="${windKl(x.w85)}">${rund(x.w85)}</span><span class="hb ${windKl(x.g10)}">${rund(x.g10)}</span><span class="hr">${x.regen >= 0.2 ? x.regen.toFixed(1) : ""}</span></div>`).join("");
-    return `<details class="region s${w.stufe}">
+    return `<details class="region s${w.stufe}" data-reg="${r.id}"${offen === r.id ? " open" : ""}>
       <summary>
         <span class="amp" title="${AMPEL[w.stufe]}"></span>
         <span class="rn"><b>${esc(r.n)}</b><small>${AMPEL[w.stufe]}${w.gruende.length ? ": " + esc(w.gruende.slice(0, 3).join(", ")) : ""}</small></span>
@@ -359,63 +382,169 @@ function stationen(){
      <span class="${windKl(s.g)}">${rund(s.g)}</span><span>${s.temp == null ? "–" : (+s.temp).toFixed(1)}</span></div>`).join("");
 }
 
-/* ---------- Karte (Web-Mercator, Kacheln Zoom 8) ---------- */
-const Z = 8, BOX = { w:5.85, e:10.6, s:45.75, n:47.88 };
-const px = lon => (lon + 180) / 360 * 256 * 2 ** Z;
-const py = lat => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 256 * 2 ** Z; };
-const X0 = px(BOX.w), X1 = px(BOX.e), Y0 = py(BOX.n), Y1 = py(BOX.s), KW = X1 - X0, KH = Y1 - Y0;
-const pct = (v, a, l) => ((v - a) / l * 100).toFixed(3) + "%";
+/* ---------- Interaktive Karte (Leaflet, swisstopo) ---------- */
 const kart = { radar:true, msw:true, wm:false, dabs:true };
-let radarIdx = -1, radarTimer = null;
+let KARTE = null, radarIdx = -1, radarTimer = null;
+const EB = {};   /* Ebenen */
 
-function kacheln(z, url, cls){
-  const f = 2 ** (Z - z), s = 256 * f;
-  let h = "";
-  for (let x = Math.floor(X0 / s); x <= Math.floor(X1 / s); x++)
-    for (let y = Math.floor(Y0 / s); y <= Math.floor(Y1 / s); y++)
-      h += `<img class="${cls}" alt="" loading="lazy" src="${url(z, x, y)}" style="left:${pct(x * s, X0, KW)};top:${pct(y * s, Y0, KH)};width:${(s / KW * 100).toFixed(3)}%;height:${(s / KH * 100).toFixed(3)}%">`;
-  return h;
+function kartenStart(){
+  if (!window.L || KARTE) return;
+  KARTE = L.map("karte", { zoomSnap:0.5, minZoom:7, maxZoom:16, maxBounds:[[45.2, 5.0], [48.4, 11.4]], attributionControl:true })
+    .fitBounds([[45.82, 5.96], [47.81, 10.49]]);
+  L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",
+    { maxZoom:16, className:"grund", attribution:"© swisstopo" }).addTo(KARTE);
+  EB.radar = L.tileLayer("", { maxNativeZoom:7, maxZoom:16, opacity:0.7, className:"radar", attribution:"Radar © RainViewer" });
+  EB.dabs = L.layerGroup(); EB.msw = L.layerGroup(); EB.wm = L.layerGroup();
+  EB.ort = L.layerGroup().addTo(KARTE);
+  KARTE.on("click", e => ortWaehlen(e.latlng.lat, e.latlng.lng, "Gewählter Ort"));
+  KARTE.on("zoomend", () => $("#karte").classList.toggle("nah", KARTE.getZoom() >= 9));
 }
+
+function windIcon(s, klein){
+  const g = klein ? 14 : 18;
+  return L.divIcon({ className:"mp" + (klein ? " wm" : ""), iconSize:[34, 34], iconAnchor:[17, 17],
+    html:`${pfeil(s.dir, s.w, g)}<em>${rund(s.w)}</em>` });
+}
+function stationPopup(s){
+  return `<div class="pop"><b>${esc(s.name)}</b><small>${rund(s.alt)} m · ${esc(s.quelle || "MeteoSchweiz")} · ${vor(s.t)}</small>
+    <div class="pop-w">${pfeil(s.dir, s.w, 22)}<span><b class="${windKl(s.w)}">${rund(s.w)}</b> km/h aus ${richtung(s.dir)}</span></div>
+    <div>Böen <b class="${windKl(s.g)}">${rund(s.g)}</b> km/h${s.temp != null ? ` · ${(+s.temp).toFixed(1)} °C` : ""}${s.qff != null ? ` · ${(+s.qff).toFixed(1)} hPa` : ""}</div>
+    <button type="button" class="pop-ort" data-lat="${s.lat}" data-lon="${s.lon}" data-n="${esc(s.name)}">Prognose und Temp hier</button></div>`;
+}
+
 function karte(){
-  const box = $("#karte");
-  box.style.aspectRatio = `${KW.toFixed(0)} / ${KH.toFixed(0)}`;
-  let h = `<div class="ebene grund">${kacheln(Z, (z, x, y) => `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/${z}/${x}/${y}.jpeg`, "kg")}</div>`;
-  h += `<div class="ebene" id="radarEbene"></div><div class="ebene punkte">`;
-  const punkt = (s, cls) => inCH(s.lat, s.lon) ? `<span class="mp ${cls}" style="left:${pct(px(s.lon), X0, KW)};top:${pct(py(s.lat), Y0, KH)}" title="${esc(s.name)} ${rund(s.alt)} m: ${rund(s.w)} km/h, Böen ${rund(s.g)}">${pfeil(s.dir, s.w, cls === "wm" ? 14 : 18)}${cls === "msw" && s.alt >= 1500 ? `<em>${rund(s.w)}</em>` : ""}</span>` : "";
-  if (kart.wm) h += D.wm.map(s => punkt(s, "wm")).join("");
-  if (kart.dabs){
-    const t = dabsTageListe().find(x => x.datum === heuteISO()) || dabsTageListe()[0];
-    if (t) h += t.gebiete.filter(g => g.karte && g.km && g.km < 60).map(g => {
-      const r = px(g.lon + g.km / (111.32 * Math.cos(g.lat * Math.PI / 180))) - px(g.lon);
-      const akt = dabsAktiv(g, t.datum);
-      return `<span class="dk${akt ? " akt" : ""}" title="${esc(g.name)}: ${esc(g.unten.txt)} bis ${esc(g.oben.txt)}" style="left:${pct(px(g.lon), X0, KW)};top:${pct(py(g.lat), Y0, KH)};width:${(2 * r / KW * 100).toFixed(3)}%"><em>${esc(g.name)}</em></span>`;
-    }).join("");
+  if (!KARTE) return;
+  for (const k of ["msw", "wm", "dabs"]) EB[k].clearLayers();
+  for (const s of Object.values(D.msw || {})) if (s.w != null && s.alt >= 1000)
+    L.marker([s.lat, s.lon], { icon:windIcon(s), riseOnHover:true, title:s.name }).bindPopup(stationPopup({ ...s, quelle:"MeteoSchweiz" })).addTo(EB.msw);
+  for (const s of D.wm)
+    L.marker([s.lat, s.lon], { icon:windIcon(s, true), title:s.name }).bindPopup(stationPopup(s)).addTo(EB.wm);
+  const t = dabsTageListe().find(x => x.datum === heuteISO()) || dabsTageListe()[0];
+  if (t) for (const g of t.gebiete.filter(g => g.karte && g.km && g.km < 60)){
+    const akt = dabsAktiv(g, t.datum);
+    const zeiten = g.zeiten.map(([a, b]) => `${zeit(utc(t.datum, a))}–${zeit(utc(t.datum, b))}`).join(", ");
+    L.circle([g.lat, g.lon], { radius:g.km * 1000, color:"#c8352c", weight:akt ? 2 : 1.5, dashArray:akt ? null : "5 4", fillOpacity:akt ? 0.22 : 0.07 })
+      .bindPopup(`<div class="pop"><b>${esc(g.name)}</b>${akt ? ` <span class="badge">aktiv</span>` : ""}<small>${esc(zeiten)}</small><div>${esc(g.unten.txt)} bis ${esc(g.oben.txt)}</div><p>${esc(g.text)}</p></div>`)
+      .addTo(EB.dabs);
   }
-  if (kart.msw) h += Object.values(D.msw || {}).filter(s => s.w != null).map(s => punkt(s, "msw")).join("");
-  h += `</div>`;
-  $("#karteIn").innerHTML = h;
+  for (const k of ["msw", "wm", "dabs", "radar"]){
+    const an = kart[k] && (k !== "radar" || (D.radar && D.radar.frames.length));
+    if (an && !KARTE.hasLayer(EB[k])) EB[k].addTo(KARTE);
+    if (!an && KARTE.hasLayer(EB[k])) KARTE.removeLayer(EB[k]);
+  }
   radarIdx = -1; radarZeigen();
 }
 function radarZeigen(){
-  const e = $("#radarEbene"); if (!e) return;
   const R = D.radar;
-  if (!kart.radar || !R || !R.frames.length){ e.innerHTML = ""; $("#radarZeit").textContent = kart.radar && !R ? "Radar nicht erreichbar" : ""; return; }
-  const i = radarIdx < 0 ? R.frames.length - 1 : radarIdx;
-  const f = R.frames[i];
-  e.innerHTML = kacheln(7, (z, x, y) => `${R.host}${f.path}/256/${z}/${x}/${y}/2/1_1.png`, "kr");
+  if (!kart.radar || !R || !R.frames.length){ $("#radarZeit").textContent = kart.radar && !R ? "Radar nicht erreichbar" : ""; return; }
+  const f = R.frames[radarIdx < 0 ? R.frames.length - 1 : radarIdx];
+  EB.radar.setUrl(`${R.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`);
   $("#radarZeit").textContent = "Radar " + zeit(new Date(f.time * 1000));
 }
 function radarSpielen(){
   const R = D.radar; if (!R || !R.frames.length) return;
-  if (radarTimer){ clearInterval(radarTimer); radarTimer = null; radarIdx = -1; radarZeigen(); $("#radarPlay").classList.remove("an"); return; }
+  const stopp = () => { clearInterval(radarTimer); radarTimer = null; radarIdx = -1; radarZeigen(); $("#radarPlay").classList.remove("an"); };
+  if (radarTimer) return stopp();
+  if (!kart.radar){ kart.radar = true; document.querySelector('[data-k="radar"]').setAttribute("aria-pressed", "true"); karte(); }
   $("#radarPlay").classList.add("an");
   radarIdx = 0; radarZeigen();
-  radarTimer = setInterval(() => {
-    radarIdx++;
-    if (radarIdx >= R.frames.length){ clearInterval(radarTimer); radarTimer = null; radarIdx = -1; $("#radarPlay").classList.remove("an"); }
-    radarZeigen();
-  }, 600);
+  radarTimer = setInterval(() => { radarIdx++; if (radarIdx >= R.frames.length) stopp(); else radarZeigen(); }, 700);
 }
+
+/* ---------- Ort: Prognose und Temp (Emagramm) ---------- */
+const ORTE = [
+  { n:"Ebenalp", lat:47.285, lon:9.405 }, { n:"Hoher Kasten", lat:47.284, lon:9.484 }, { n:"Kronberg", lat:47.290, lon:9.325 },
+  { n:"Amden", lat:47.163, lon:9.165 }, { n:"Niesen", lat:46.645, lon:7.651 }, { n:"Beatenberg", lat:46.702, lon:7.788 },
+  { n:"Engelberg", lat:46.800, lon:8.410 }, { n:"Rigi", lat:47.056, lon:8.485 }, { n:"Fiesch", lat:46.425, lon:8.135 },
+  { n:"Verbier", lat:46.096, lon:7.258 }, { n:"Monte Lema", lat:46.042, lon:8.836 }, { n:"Flims", lat:46.845, lon:9.280 },
+];
+const LEV = [1000, 950, 925, 900, 850, 800, 700, 600, 500, 400];
+const ORT = (() => { try{ const o = JSON.parse(lies("flug.ort")); if (o && isFinite(o.lat) && isFinite(o.lon)) return { ...o, daten:null }; }catch(e){} return { lat:null, lon:null, n:"", daten:null }; })();
+
+function ortKnoepfe(){
+  $("#orte").innerHTML = ORTE.map((o, i) => `<button type="button" data-ort="${i}" aria-pressed="${o.n === ORT.n}">${esc(o.n)}</button>`).join("");
+}
+function ortWaehlen(lat, lon, n){
+  ORT.lat = +lat.toFixed(4); ORT.lon = +lon.toFixed(4); ORT.n = n; ORT.daten = null;
+  schreib("flug.ort", JSON.stringify({ lat:ORT.lat, lon:ORT.lon, n }));
+  ortKnoepfe(); ortLaden();
+  if (KARTE) KARTE.closePopup();
+  $("#ortBox").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+async function ortLaden(){
+  if (ORT.lat == null) return;
+  if (KARTE){ EB.ort.clearLayers(); L.circleMarker([ORT.lat, ORT.lon], { radius:7, color:"#fff", weight:2, fillColor:"#c8452c", fillOpacity:1 }).addTo(EB.ort); }
+  $("#ort").hidden = false;
+  $("#ortName").textContent = ORT.n;
+  $("#ortInfo").textContent = "Wird geladen …";
+  const v = ["wind_speed_10m","wind_gusts_10m","wind_direction_10m","wind_speed_850hPa","wind_direction_850hPa","wind_speed_700hPa","wind_direction_700hPa",
+    "temperature_850hPa","temperature_700hPa","temperature_2m","dew_point_2m","cape","freezing_level_height","pressure_msl","precipitation","cloud_cover","sunshine_duration"];
+  for (const l of LEV) v.push(`temperature_${l}hPa`, `dew_point_${l}hPa`, `wind_speed_${l}hPa`, `wind_direction_${l}hPa`, `geopotential_height_${l}hPa`);
+  try{
+    ORT.daten = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${ORT.lat}&longitude=${ORT.lon}&hourly=${v.join(",")}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
+  }catch(e){ $("#ortInfo").textContent = "Prognose für diesen Ort nicht erreichbar."; return; }
+  const h = ORT.daten.hourly, jetzt = jetztStd();
+  const idx = h.time.map((t, i) => ({ t, i })).filter(x => x.t.slice(0, 13) >= jetzt && +x.t.slice(11, 13) >= 6 && +x.t.slice(11, 13) <= 21);
+  ORT.idx = idx;
+  const sl = $("#ortStunde"); sl.max = Math.max(0, idx.length - 1);
+  const mittag = idx.findIndex(x => x.t.slice(11, 13) === "13");
+  if (!ORT.gesetzt) sl.value = mittag >= 0 && idx[0].t.slice(0, 10) === idx[mittag].t.slice(0, 10) ? mittag : 0;
+  ORT.gesetzt = true;
+  ortTage(); tempZeichnen();
+}
+function ortTage(){
+  const alle = stundenAus(ORT.daten);
+  const T = [...new Set(alle.map(x => x.tag))].slice(0, 3);
+  $("#ortInfo").innerHTML = `${rund(ORT.daten.elevation)} m ü. M. (Modellgelände) · ${ORT.lat.toFixed(3)}, ${ORT.lon.toFixed(3)}`;
+  $("#ortTage").innerHTML = T.map((d, i) => {
+    const w = tagesWertAus(alle, d); if (!w) return "";
+    return `<div class="ot s${w.stufe}"><span class="amp"></span><span><b>${tagName(d, i)}</b><small>${AMPEL[w.stufe]}${w.gruende.length ? ": " + esc(w.gruende.slice(0, 2).join(", ")) : ""}</small></span>
+      <span class="ow">Böen <b class="${windKl(w.boe)}">${rund(w.boe)}</b> · 1500 m ${pfeil(w.d85, w.w85, 13)}<b class="${windKl(w.w85)}">${rund(w.w85)}</b> · 3000 m ${pfeil(w.d70, w.w70, 13)}<b class="${windKl(w.w70)}">${rund(w.w70)}</b> · Thermik ${w.thermik} · Basis ${w.basis > 0 ? "~" + w.basis + " m" : "–"}</span></div>`;
+  }).join("");
+}
+
+/* Emagramm: Höhe senkrecht, Temperatur waagrecht. Rot = Luft, blau = Taupunkt, orange gestrichelt = Thermikblase vom Boden */
+function tempZeichnen(){
+  const d = ORT.daten; if (!d || !ORT.idx || !ORT.idx.length) return;
+  const sel = ORT.idx[Math.min(+$("#ortStunde").value, ORT.idx.length - 1)], i = sel.i, h = d.hourly;
+  $("#ortZeit").textContent = new Date(sel.t + ":00").toLocaleDateString("de-CH", { weekday:"short", day:"numeric", month:"numeric" }) + ", " + sel.t.slice(11, 16) + " Uhr";
+  const z0 = d.elevation || 0;
+  const lv = LEV.map(l => ({ p:l, z:h[`geopotential_height_${l}hPa`][i], T:h[`temperature_${l}hPa`][i], Td:h[`dew_point_${l}hPa`][i], w:h[`wind_speed_${l}hPa`][i], dir:h[`wind_direction_${l}hPa`][i] }))
+    .filter(x => x.z != null && x.T != null && x.z > z0 - 50);
+  const boden = { z:z0, T:h.temperature_2m[i], Td:h.dew_point_2m[i], w:h.wind_speed_10m[i], dir:h.wind_direction_10m[i] };
+  const prof = [boden, ...lv.filter(x => x.z > z0 + 30)].sort((a, b) => a.z - b.z);
+  const ZMAX = 6000, ZMIN = Math.max(0, Math.floor((z0 - 300) / 500) * 500);
+  const envT = z => { for (let k = 1; k < prof.length; k++) if (z <= prof[k].z){ const a = prof[k - 1], b = prof[k]; return a.T + (b.T - a.T) * (z - a.z) / (b.z - a.z); } return prof[prof.length - 1].T; };
+  /* Thermikblase: trockenadiabatisch bis Kondensation, darüber feuchtadiabatisch (~6 °C/km) */
+  const zKond = z0 + 125 * Math.max(0, boden.T - boden.Td);
+  const blase = z => z <= zKond ? boden.T - 9.8 * (z - z0) / 1000 : boden.T - 9.8 * (zKond - z0) / 1000 - 6 * (z - zKond) / 1000;
+  let top = null;
+  for (let z = z0 + 50; z <= ZMAX; z += 25) if (blase(z) < envT(z)){ top = z; break; }
+  const wolke = top != null && top > zKond;
+  const W = 420, H = 440, pl = 40, pr = 70, pt = 12, pb = 28;
+  const Ts = prof.filter(x => x.z <= ZMAX).flatMap(x => [x.T, x.Td]).filter(v => v != null);
+  const tlo = Math.floor((Math.min(...Ts) - 3) / 5) * 5, thi = Math.ceil((Math.max(...Ts, boden.T) + 3) / 5) * 5;
+  const X = t => pl + (W - pl - pr) * (t - tlo) / (thi - tlo), Y = z => pt + (H - pt - pb) * (ZMAX - z) / (ZMAX - ZMIN);
+  let g = "";
+  for (let z = Math.ceil(ZMIN / 1000) * 1000; z <= ZMAX; z += 1000) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(z)}" y2="${Y(z)}" class="gl"/><text x="${pl - 5}" y="${Y(z) + 4}" text-anchor="end">${z / 1000}k</text>`;
+  for (let t = tlo; t <= thi; t += 5) g += `<line y1="${pt}" y2="${H - pb}" x1="${X(t)}" x2="${X(t)}" class="${t === 0 ? "null" : "gl"}"/><text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}°</text>`;
+  const pfad = (k) => prof.filter(x => x[k] != null && x.z <= ZMAX + 500).map((x, n) => `${n ? "L" : "M"}${X(x[k]).toFixed(1)},${Y(Math.min(x.z, ZMAX + 500)).toFixed(1)}`).join("");
+  let bl = ""; for (let z = z0; z <= (top || ZMAX); z += 50) bl += `${bl ? "L" : "M"}${X(blase(z)).toFixed(1)},${Y(z).toFixed(1)}`;
+  const gelaende = `<rect x="${pl}" width="${W - pl - pr}" y="${Y(z0)}" height="${Math.max(0, H - pb - Y(z0))}" class="erde"/>`;
+  const basisL = wolke ? `<line x1="${pl}" x2="${W - pr}" y1="${Y(zKond)}" y2="${Y(zKond)}" class="basis"/><text x="${W - pr - 4}" y="${Y(zKond) - 4}" text-anchor="end" class="bt">Basis ${Math.round(zKond / 50) * 50} m</text>` : "";
+  const topL = top ? `<line x1="${pl}" x2="${W - pr}" y1="${Y(top)}" y2="${Y(top)}" class="top"/><text x="${pl + 4}" y="${Y(top) - 4}" class="tt">Thermik bis ~${Math.round(top / 50) * 50} m</text>` : "";
+  const winde = prof.filter(x => x.z <= ZMAX && x.w != null).map(x => `<g transform="translate(${W - pr + 16},${Y(x.z)})">${pfeilSvg(x.dir, x.w)}</g><text x="${W - pr + 30}" y="${Y(x.z) + 4}" class="${windKl(x.w)} wz">${rund(x.w)}</text>`).join("");
+  $("#temp").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Prognose-Temp">${gelaende}${g}${basisL}${topL}
+    <path d="${pfad("Td")}" class="ltd"/><path d="${pfad("T")}" class="lt"/><path d="${bl}" class="lbl"/>${winde}
+    <text x="${W - pr + 8}" y="${pt + 8}" class="wk">km/h</text></svg>`;
+  const wTop = top ? Math.round(top / 50) * 50 : null;
+  $("#tempText").innerHTML = top == null ? "Keine Thermik bis 6000 m berechnet (sehr labil oder Daten unvollständig)."
+    : wTop - z0 < 300 ? "Stabil: kaum Thermik." : wolke ? `Thermik bis etwa <b>${wTop} m</b>, Wolkenbasis um <b>${Math.round(zKond / 50) * 50} m</b>.` : `Blauthermik bis etwa <b>${wTop} m</b> (keine Quellwolken).`;
+}
+const pfeilSvg = (d, v) => d == null ? "" : `<g class="${windKl(v)}" transform="rotate(${(d + 180) % 360})"><path d="M0,-8 L5,1 L1.6,1 L1.6,8 L-1.6,8 L-1.6,1 L-5,1 Z" fill="currentColor"/></g>`;
+
+/* ---------- Gemessene Temps ---------- */
+function sonden(){}
 
 /* ---------- Start ---------- */
 function start(){
@@ -429,6 +558,18 @@ function start(){
     const b = e.target.closest("[data-k]"); if (!b) return;
     kart[b.dataset.k] = !kart[b.dataset.k]; b.setAttribute("aria-pressed", kart[b.dataset.k]); karte();
   });
+  $("#reiter").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) reiter(b.dataset.tab); });
+  $("#matrix").addEventListener("click", e => {
+    const z = e.target.closest("[data-mr]"); if (!z) return;
+    tag = +z.dataset.mt; tagKnoepfe(); regionen(z.dataset.mr); reiter("prognose");
+    const d = document.querySelector(`details[data-reg="${z.dataset.mr}"]`); if (d) d.scrollIntoView({ block:"center" });
+  });
+  $("#orte").addEventListener("click", e => { const b = e.target.closest("[data-ort]"); if (!b) return; const o = ORTE[+b.dataset.ort]; ortWaehlen(o.lat, o.lon, o.n); });
+  $("#ortStunde").addEventListener("input", () => tempZeichnen());
+  document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
+  kartenStart();
+  ortKnoepfe();
+  reiter(lies("flug.reiter") || "lage");
   laden();
   const faellig = () => Date.now() >= naechsteViertel();
   setInterval(() => { if (faellig()) laden(); else stand(); }, 20000);
