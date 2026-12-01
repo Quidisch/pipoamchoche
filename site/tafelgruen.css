@@ -147,3 +147,6 @@ header .brand img{width:80px;height:80px;margin-block:-16px -12px}
 .filter-panel h3:not(:first-child){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .filter-panel .chips{gap:4px 2px}
 @media (max-width:640px){.filter-panel{right:auto}}
+/* Laptop wie Handy: Suche oben, Filter-Knopf darunter */
+.tools{flex-direction:column;align-items:flex-start}
+.tools .search{width:100%;flex:0 0 auto}
