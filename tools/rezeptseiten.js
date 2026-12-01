@@ -7,7 +7,7 @@ const src = fs.readFileSync(path.join(root, "rezepte.js"), "utf8");
 const a = src.indexOf("const RECIPES"), b = src.indexOf("\n];", a);
 const RECIPES = new Function("return " + src.slice(src.indexOf("[", a), b + 2))();
 /* Dieselbe Logik wie die Einkaufsliste der Website (Packungen, zusammengezählt, Migros-Reihenfolge) */
-const E = new Function(fs.readFileSync(path.join(root, "einkauf.js"), "utf8") + "; return { einkaufPosten, bringZeile };")();
+const E = new Function(fs.readFileSync(path.join(root, "einkauf.js"), "utf8") + "; return { einkaufPosten, bringZeile, GANG };")();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const zahl = q => String(Math.round(q * 100) / 100);
 const zutat = ([q, u, n]) => (q == null ? "" : zahl(q) + (u ? " " + u : "") + " ") + n.replace(/\s*·\s*Teil\s*\d+\s*$/i, "");
@@ -59,4 +59,9 @@ for (const r of RECIPES){
     anzahl++;
   }
 }
+/* Hinweise für neue Rezepte: Zutaten ohne Regal/Packung (Regel in site/einkauf.js ergänzen) und Zeichnungen ohne PNG */
+const ohne = [...new Set(E.einkaufPosten(RECIPES.map(r => ({ id:r.id, n:r.serves })), RECIPES).filter(i => i.gang === 10 && !/^wasser/i.test(i.name)).map(i => i.name))];
+if (ohne.length) console.log("Ohne Regal (Sonstiges): " + ohne.join(", "));
+const ohnePng = RECIPES.filter(r => r.draw && !fs.existsSync(path.join(root, r.draw.replace(/^zeichnungen\/(.*)\.svg$/, "zeichnungen/png/$1.png")))).map(r => r.id);
+if (ohnePng.length) console.log("Zeichnung ohne PNG (Bring! zeigt das Logo): " + ohnePng.join(", "));
 console.log(RECIPES.length + " Rezeptseiten und " + anzahl + " Einkaufsseiten für Bring! erzeugt");

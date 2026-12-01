@@ -25,6 +25,8 @@ const PRODUKTE = [
   [/kartoffel/, "Kartoffeln", 0, "st", null],
   [/rote peperoni/, "Rote Peperoni", 0, "st", null],
   [/gelbe peperoni/, "Gelbe Peperoni", 0, "st", null],
+  [/sonnenblumenkerne|kurbis- und/, null, 5, null, KLEIN],
+  [/salat/, "Salat", 0, null, null],
   [/kurbis(?!kern)/, "Kürbis", 0, "g", null],
   [/apfel/, "Äpfel", 0, "g", null],
   [/avocado/, "Avocados", 0, "st", null],
@@ -40,7 +42,7 @@ const PRODUKTE = [
   [/weisskabis/, "Weisskabis", 0, "g", null],
   [/mangold|krautstiel/, "Schnittmangold", 0, null, null],
   [/ingwer/, "Ingwer", 0, null, KLEIN],
-  [/zitrone/, "Bio-Zitrone", 0, "el", P(3, "Zitrone", "Zitronen")],
+  [/zitrone/, "Bio-Zitrone", 0, "el", P(3, "Stück", "Stück")],
   [/peterli/, "Peterli", 0, "bund", P(1, "Bund", "Bund")],
   [/schnittlauch/, "Schnittlauch", 0, "bund", P(1, "Bund", "Bund")],
   [/majoran/, "Majoran (frisch)", 0, "st", P(10, "Bund", "Bund")],
@@ -57,7 +59,7 @@ const PRODUKTE = [
   [/creme fraiche/, "Crème fraîche", 3, "g", P(200, "200 g")],
   [/griechischer joghurt/, "Griechischer Joghurt", 3, "g", P(150, "150 g")],
   [/joghurt/, "Naturjoghurt", 3, "g", P(180, "180 g")],
-  [/^milch$|^milch |milch,|milch \(/, "Milch", 3, "ml", P(1000, "1 l"), 15],
+  [/^milch$|^milch |milch,|milch \(|milchwasser/, "Milch", 3, "ml", P(1000, "1 l"), 15],
   [/bergkase/, "Bündner Bergkäse", 3, "g", P(200, "200 g")],
   [/alpkase/, "Alpkäse", 3, "g", P(200, "200 g")],
   [/parmesan/, "Parmesan", 3, "g", P(150, "150 g")],
@@ -79,6 +81,7 @@ const PRODUKTE = [
   [/mandelextrakt/, "Mandelextrakt", 4, null, KLEIN],
   [/schokoladenpulver/, "Schokoladenpulver", 4, null, KLEIN],
   [/schokolade/, "Dunkle Schokolade", 4, "g", P(100, "Tafel (100 g)", "Tafeln (100 g)")],
+  [/mandelstifte/, "Mandelstifte", 4, "g", P(100, "100 g")],
   [/mandelblattchen/, "Mandelblättchen", 4, "g", P(100, "100 g")],
   [/nusse/, "Gehackte Nüsse", 4, "g", P(200, "200 g")],
   [/kokos/, "Kokosraspel", 4, "g", P(200, "200 g")],
@@ -132,7 +135,7 @@ function produktVon(name){
   /* «Salz und Pfeffer», «Olivenöl, grobes Salz und Rosmarin»: mehrere Produkte, die Zeile bleibt wie im Rezept */
   const mehrere = teile(ohne).length > 1 || /\bund\b/.test(b);
   for (const [re, label, gang, dim, pack, gEL] of PRODUKTE){
-    if (re.test(b)) return mehrere ? { name:gross(ohne.replace(/\s+nach Belieben/i, "")), gang, dim:null, pack:null, gEL }
+    if (re.test(b)) return mehrere ? { name:gross(ohne.replace(/\s+nach Belieben/i, "")), gang, dim:null, pack:pack && pack.klein ? pack : null, gEL }
       : { name: label || gross(base), gang, dim, pack, gEL };
   }
   return { name:gross(mehrere ? ohne : base), gang:10, dim:null, pack:null };
@@ -149,7 +152,7 @@ function mengeText(q, dim){
 }
 /* Was man im Laden nimmt: «3 × 1 kg», «2 Würfel (42 g)», «1 Packung», «5 Stück» */
 function kaufText(it){
-  if (it.q == null || !it.dim) return it.pack && it.pack.klein ? "1 Packung" : "";
+  if (it.q == null || !it.dim) return !it.pack ? "" : it.pack.klein ? "1 Packung" : it.pack.mehrzahl ? "1 " + it.pack.label : "1 × " + it.pack.label;
   if (it.pack && it.pack.klein) return "1 Packung";
   if (it.dim.startsWith("x:")) return fmtZahl(it.q) + " " + it.dim.slice(2);
   if (it.pack && it.pack.per && (!it.pdim || it.pdim === it.dim)){
@@ -167,9 +170,11 @@ function einkaufPosten(shop, rezepte){
   for (const { id, n } of shop){
     const r = rezepte.find(x => x.id === id); if (!r) continue;
     const k = n / r.serves;
-    for (const [q, u, name] of r.ing){
+    /* «Salz und Pfeffer», «Zimtzucker, Rosinen und Mandelstifte» ohne Menge: jedes Produkt einzeln */
+    const zeilen = r.ing.flatMap(z => z[0] == null && teile(z[2]).length > 1 && !/-\s/.test(z[2]) ? teile(z[2]).map(t => [null, "", t.replace(VORSATZ, "").replace(/\s+nach Belieben/i, "")]) : [z]);
+    for (const [q, u, name] of zeilen){
       const p = produktVon(name);
-      let g = q == null ? null : grundmenge(q * k, u, p.gEL);
+      let g = q == null ? null : grundmenge(q * k, u, p.gEL || (/^(g|ml)$/.test(p.dim) ? 15 : 0));   /* 1 EL ≈ 15 g/ml */
       if (g && p.dim && g.dim !== p.dim && /^(g|ml)$/.test(g.dim) && /^(g|ml)$/.test(p.dim)) g.dim = p.dim;  /* 1 ml ≈ 1 g */
       if (q != null && !g) g = { dim:"x:" + u, q:q * k };
       const key = nk(p.name) + "|" + (p.pack && p.pack.klein ? "klein" : g ? g.dim : "-");
@@ -199,6 +204,8 @@ function bringZeile(it){
 }
 function bringRoh(it){
   if (OHNE_BRING.test(it.name)) return "";
+  if ((it.q == null || !it.dim) && it.pack && it.pack.per)
+    return (it.pack.mehrzahl ? "1 " + it.pack.label.replace(/\s*\([^)]*\)/, "") : /er-Pack$/.test(it.pack.label) ? it.pack.per : it.pack.label) + " " + it.name;
   if (it.q == null || !it.dim || (it.pack && it.pack.klein)) return it.name;
   const p = it.pack;
   if (p && p.per && (!it.pdim || it.pdim === it.dim)){
