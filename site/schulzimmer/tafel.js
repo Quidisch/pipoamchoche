@@ -1487,7 +1487,7 @@ function layout(items){
     w: Math.round(fw*(vw-32)), h: Math.round(fh*H), d: Object.assign(structuredClone(W[type].init), d || {}) }));
 }
 function newBoard(){
-  const t = null, d = new Date(), name = `Tafel vom ${d.getDate()}.${d.getMonth()+1}.`;
+  const t = null; let n = 1; while (boards.some(b => b.name === "Tafel " + n)) n++; const name = "Tafel " + n; /* keine Zeitstempel sichtbar (Pipo 1.12.) */
   const b = { id: uid(), name, created: Date.now(), used: Date.now(),
     pageIdx: 0, pages: [{ bg: t ? t.bg : store.get("tafel.defaultBg", "n_meer"), widgets: t ? layout(t.items) : [], vw: innerWidth, vh: innerHeight, ink: "" }] };
   boards.push(b); saveBoards(); location.hash = "tafel-" + b.id;
@@ -1539,7 +1539,7 @@ function renderHome(){
           <div class="row">${renameId === b.id ? `<input class="nm" id="rn" value="${esc(b.name)}" aria-label="Name der Tafel">` : `<span class="nm">${esc(b.name)}</span>`}
             <button class="hb bm" data-fav="${b.id}" aria-pressed="${!!b.fav}" title="${b.fav ? "Lesezeichen entfernen" : "Lesezeichen setzen"}" aria-label="Lesezeichen">${svg("bookmark")}</button>
             <button class="hb" data-more="${b.id}" aria-label="Weitere Aktionen">${svg("more")}</button></div>
-          <div class="meta">${b.pages.length > 1 ? b.pages.length + " Seiten" : b.pages[0].widgets.length + " Fenster"} · benutzt ${ago(b.used)}</div>
+          <div class="meta">${b.pages.length > 1 ? b.pages.length + " Seiten" : b.pages[0].widgets.length + " Fenster"}</div>
           ${menuFor === b.id ? `<div class="bmenu"><button data-ren="${b.id}">${svg("pencil")}Umbenennen</button>
             <button class="danger" data-del="${b.id}">${svg("trash")}${delArmed === b.id ? "Wirklich löschen?" : "Löschen"}</button></div>` : ""}
         </div>`).join("")}</div>` : `<div class="empty">${boards.length ? "Keine Tafel gefunden." : "Noch keine Tafel gespeichert."}</div>`}
