@@ -1592,7 +1592,8 @@ let sec = "tafeln", query = "", sortBy = store.get("tafel.sort", "used"), menuFo
 const SECS = { tafeln:["grid","Alle Tafeln"], klassen:["lists","Klassenlisten"], karten:["karten","Karteikarten"], hintergruende:["bg","Hintergründe"] };
 /* Symbol für Karteikarten (Stapel); karteikarten.js nutzt es auch für das Tafel-Fenster */
 ICON.karten = '<rect x="2" y="7" width="15" height="13" rx="2" /> <path d="M6 7V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /> <path d="M6 12h7" /> <path d="M6 15.5h4" />';
-document.querySelectorAll(".hnav[data-sec]").forEach(b => { const [ic, l] = SECS[b.dataset.sec]; b.innerHTML = svg(ic) + l; });
+/* Unbekannte Bereiche überspringen, damit eine alte und eine neue Datei zusammen nie die ganze Leiste leeren */
+document.querySelectorAll(".hnav[data-sec]").forEach(b => { const x = SECS[b.dataset.sec]; if (x && ICON[x[0]]) b.innerHTML = svg(x[0]) + x[1]; });
 function greet(){
   const h = new Date().getHours();
   return h < 5 ? ["Gute Nacht","moon"] : h < 11 ? ["Guten Morgen","sunrise"] : h < 17 ? ["Guten Tag","sun"] : h < 22 ? ["Guten Abend","sunset"] : ["Gute Nacht","moon"];
