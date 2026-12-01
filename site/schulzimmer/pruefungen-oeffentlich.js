@@ -6,6 +6,7 @@
 window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-mathe-division-1",
+  stufe: "5. Klasse",
   name: "Schriftliche Division",
   fach: "Mathematik",
   thema: "Dreistellige Zahlen durch einstellige Zahlen teilen",
@@ -34,6 +35,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-mathe-division-2",
+  stufe: "5. Klasse",
   name: "Division mit zweistelligem Teiler",
   fach: "Mathematik",
   thema: "4- bis 6-stellige Zahlen durch zweistellige Zahlen teilen",
@@ -48,6 +50,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-mathe-division-3",
+  stufe: "5. Klasse",
   name: "Division mit dreistelligem Teiler",
   fach: "Mathematik",
   thema: "4- bis 6-stellige Zahlen durch dreistellige Zahlen teilen",
