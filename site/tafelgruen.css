@@ -153,3 +153,7 @@ header .brand img{width:80px;height:80px;margin-block:-16px -12px}
 /* Dunkel: dunkle Kreise etwas heller, damit sie sich vom Hintergrund abheben */
 :root[data-theme="dark"] .steps button[data-st]::before,:root[data-theme="dark"] #tiles .tile .ic,:root[data-theme="dark"] .chip[aria-pressed="true"]{background:#524a43;border-color:#524a43}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .steps button[data-st]::before,:root:not([data-theme="light"]) #tiles .tile .ic,:root:not([data-theme="light"]) .chip[aria-pressed="true"]{background:#524a43;border-color:#524a43}}
+/* Klassenzimmer nur als Symbol (Pipo 2026-12-01: lenkt sonst zu fest ab) */
+nav a.nav-icon{display:inline-flex;align-items:center;padding:6px!important;border-bottom:0!important;opacity:.7}
+nav a.nav-icon:hover{opacity:1}
+nav a.nav-icon .side-ic{width:22px;height:22px;stroke-width:1.6}
