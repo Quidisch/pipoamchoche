@@ -41,7 +41,8 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 </address>
 
 <h2>Daten in deinem Browser</h2>
-<p>Die Schulzimmer-Tafel und die Rezeptseite speichern Einstellungen und Eingaben (zum Beispiel Klassenlisten, Notizen, Zeichnungen, gewählte Bilder oder Umfrageergebnisse) im Speicher deines Browsers (localStorage). Diese Daten werden nicht an mich oder an Dritte übertragen. Du kannst sie jederzeit löschen, indem du die Websitedaten von pipoamchoche.ch in deinem Browser löschst.</p>
+<p>Die Schulzimmer-Tafel und die Rezeptseite speichern Einstellungen und Eingaben (zum Beispiel Klassenlisten, Notizen, Zeichnungen, gewählte Bilder, Umfrageergebnisse, Pausenzeiten oder Karteikarten mit deinem Lernstand) im Speicher deines Browsers (localStorage). Diese Daten werden nicht an mich oder an Dritte übertragen. Du kannst sie jederzeit löschen, indem du die Websitedaten von pipoamchoche.ch in deinem Browser löschst.</p>
+<p>Damit die Website auch ohne Internet und als Web-App funktioniert, legt dein Browser eine Kopie der Seiten, Bilder und Programmteile im Zwischenspeicher ab (Service Worker). Darin sind keine Angaben über dich.</p>
 <p>Wenn du die Tafel auf einem gemeinsam genutzten Gerät verwendest, können andere Personen an diesem Gerät die gespeicherten Daten sehen. Gib deshalb nur ein, was dort hingehört, und lösche die Daten wenn nötig nach der Lektion.</p>
 
 <h2>Benutzerkonto</h2>
@@ -58,7 +59,7 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 <p>Dein Konto bleibt bestehen, bis du es löschst. Das kannst du jederzeit selbst auf der Kontoseite tun, oder du schreibst mir eine E-Mail. Dann werden das Konto und alle dazugehörigen Daten gelöscht. Du hast nach dem DSG das Recht, Auskunft über deine Daten zu verlangen und sie berichtigen oder löschen zu lassen.</p>
 
 <h2>Daten im Konto (Abgleich zwischen Geräten)</h2>
-<p>Wenn du ein Konto hast und angemeldet bist, wird eine Kopie deiner Eingaben aus Rezeptseite und Schulzimmer-Tafel in deinem Konto gespeichert, damit du sie auf anderen Geräten wieder hast. Dazu gehören zum Beispiel Tafeln, Klassenlisten, eigene Hintergründe, Favoriten, Einkaufsliste und Vorrat. Ohne Anmeldung bleibt alles nur in deinem Browser.</p>
+<p>Wenn du ein Konto hast und angemeldet bist, wird eine Kopie deiner Eingaben aus Rezeptseite und Schulzimmer-Tafel in deinem Konto gespeichert, damit du sie auf anderen Geräten wieder hast. Dazu gehören zum Beispiel Tafeln, Klassenlisten, Pausenzeiten, Karteikarten mit Lernstand, eigene Hintergründe, Favoriten, Einkaufsliste und Vorrat. Ohne Anmeldung bleibt alles nur in deinem Browser.</p>
 <p>Gespeichert werden diese Daten im Dienst Cloud Firestore von Google (Google Ireland Limited, Irland, und Google LLC, USA) in einem Rechenzentrum in Zürich. Nur du kannst mit deinem Konto auf deine Daten zugreifen. Für die Übermittlung in die USA gilt dasselbe wie oben bei der Anmeldung.</p>
 <p>Damit jeder Name nur einmal vorkommt, wird dein Name zusätzlich in einer Liste der vergebenen Namen gespeichert, zusammen mit einer zufälligen Kennnummer deines Kontos, aber ohne E-Mail-Adresse. Beim Löschen des Kontos wird der Name wieder freigegeben.</p>
 <p>Beim Abmelden werden die Daten von deinem Gerät entfernt, im Konto bleiben sie erhalten. Unter «Konto löschen» kannst du dein Konto mit allen Daten darin jederzeit selbst endgültig löschen.</p>
@@ -66,16 +67,20 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 <h2>Kommentare unter Rezepten</h2>
 <p>Wenn du angemeldet bist und deine E-Mail-Adresse bestätigt hast, kannst du Rezepte kommentieren. Dein Kommentar ist <b>öffentlich</b>: Alle Besucherinnen und Besucher der Website sehen den Text, deinen Namen aus dem Konto und das Datum. Deine E-Mail-Adresse wird nie angezeigt.</p>
 <p>Gespeichert werden der Text, dein Name, das Rezept, der Zeitpunkt und eine interne Kennung deines Kontos (damit nur du deine Kommentare löschen kannst). Damit niemand die Kommentare mit Werbung überflutet, wird zudem der Zeitpunkt deines letzten Kommentars gespeichert. Die Daten liegen wie die übrigen Kontodaten in Cloud Firestore von Google in Zürich.</p>
-<p>Du kannst deine Kommentare jederzeit selbst löschen. Wenn du dein Konto löschst, werden auch alle deine Kommentare gelöscht. Ich lösche Kommentare, die gegen die <a href="../nutzungsbedingungen/">AGB</a> verstossen. Bitte schreib in Kommentaren keine Angaben über andere Personen und keine besonders schützenswerten Daten über dich.</p>
+<p>Du kannst deine Kommentare jederzeit selbst löschen. Wenn du dein Konto löschst, werden auch alle deine Kommentare gelöscht. Als Betreiber kann ich alle Kommentare löschen und lösche solche, die gegen die <a href="../nutzungsbedingungen/">AGB</a> verstossen. Bitte schreib in Kommentaren keine Angaben über andere Personen und keine besonders schützenswerten Daten über dich.</p>
 
-<h2>Mikrofon und Kamera</h2>
+<h2>Mikrofon, Kamera und Texterkennung</h2>
 <p>Der Lärmmesser verwendet das Mikrofon, das Kamera-Werkzeug die Kamera. Dein Browser fragt vorher um Erlaubnis. Ton und Bild werden nur direkt auf deinem Gerät verarbeitet, nicht aufgezeichnet und nicht übertragen. Ein Standbild der Kamera bleibt ebenfalls nur in deinem Browser.</p>
+<p>Wenn du Karteikarten aus einem Foto, einer PDF- oder Word-Datei einliest, wird die Datei direkt in deinem Browser ausgewertet (Texterkennung mit Tesseract, das auf dieser Website mitgeliefert wird). Die Datei wird nicht hochgeladen. Gespeichert werden nur die erkannten Karten.</p>
+
+<h2>Übersetzen auf der Tafel</h2>
+<p>Das Werkzeug «Übersetzen» schickt den eingegebenen Text an den Übersetzungsdienst MyMemory (Translated srl, Italien), und zwar nur, wenn du auf Übersetzen drückst. MyMemory erhält dabei den Text und deine IP-Adresse. Gib dort deshalb keine Namen oder anderen Personendaten ein. Mehr dazu in den <a href="https://mymemory.translated.net/doc/en/tos.php" rel="noopener">Nutzungsbedingungen von MyMemory</a>.</p>
 
 <h2>Hosting</h2>
 <p>Die Website wird über GitHub Pages bereitgestellt (GitHub Inc., USA, eine Tochter von Microsoft). Beim Aufruf der Seite verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse, Zeitpunkt und aufgerufene Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen. Dabei können Daten in die USA übermittelt werden. Mehr dazu im <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzhinweis von GitHub</a>.</p>
 
-<h2>Schriften</h2>
-<p>Die Schriften dieser Website werden von Google Fonts geladen (Google LLC, USA). Dabei erhält Google deine IP-Adresse. Mehr dazu in der <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Datenschutzerklärung von Google</a>.</p>
+<h2>Schriften und Programmteile von Google</h2>
+<p>Die Schriften dieser Website werden von Google Fonts geladen (Google LLC, USA). Die Programmteile für Konto und Abgleich (Firebase) lädt dein Browser von Google (gstatic.com). Dabei erhält Google deine IP-Adresse. Mehr dazu in der <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Datenschutzerklärung von Google</a>.</p>
 
 <h2>Kontakt per E-Mail</h2>
 <p>Wenn du mir eine E-Mail schreibst, verwende ich deine Angaben nur, um dir zu antworten, und lösche sie, wenn sie nicht mehr gebraucht werden.</p>
@@ -85,7 +90,7 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 
 <h2>Änderungen</h2>
 <p>Ich passe diese Erklärung an, wenn sich an der Website etwas ändert. Es gilt die hier veröffentlichte Fassung.</p>
-<p class="stand">Stand: 30. November 2026</p>
+<p class="stand">Stand: 1. Dezember 2026</p>
 </main>
 <footer><div class="wrap legal">
   <a href="../impressum/">Impressum</a>
