@@ -130,8 +130,8 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "lueckentext", auftrag: "ie oder i? Setze ein.", bausteine: true,
      tipp: "Hörst du ein langes i, schreibst du meistens ie: l-ie-gen. Ein kurzes i schreibst du nur i: s-i-ngen.",
      text: "l[ie]gen · s[i]ngen · fl[ie]gen · w[i]nken · d[ie]nen · l[ie]ben · n[i]cken · kr[ie]chen · r[ie]chen · sp[ie]len · tr[i]nken · Z[ie]gen" },
-   { typ: "reihenfolge", auftrag: "Die Diebe: Die Zeilen sind durcheinander. Bring sie in die richtige Reihenfolge.", nebeneinander: false,
-     teile: "In unserer Strasse passieren interessante Dinge. Manche\nSachen kommen abhanden. Der Schlitten stand am\nMorgen nicht im Treppenhaus. Die Zeitungen sind nicht im\nMilchkasten. Die Teppiche liegen nicht da. Die Leute im\nHaus wundern sich. Sind das Diebe? Nein, drei Kinder\nhaben das gemacht. Sie dachten, dieser Streich sei witzig." }
+   { typ: "lueckentext", auftrag: "Die Diebe: Welche Buchstaben fehlen? Setze ein.", bausteine: true, extra: "s, m, t, p, i, z",
+     text: "In unserer Stra[ss]e pa[ss]ieren intere[ss]ante Dinge. Manche Sachen ko[mm]en abhanden. Der Schli[tt]en stand am Morgen nicht im Tre[pp]enhaus. Die Zeitungen l[ie]gen nicht im Milchkasten. Sind das D[ie]be? Nein, drei Kinder haben das gemacht. Sie dachten, dieser Streich sei wi[tz]ig." }
   ]
  },
  {
