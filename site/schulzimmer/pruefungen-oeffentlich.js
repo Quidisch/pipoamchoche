@@ -109,7 +109,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
   fach: "Deutsch",
   stufe: "5. Klasse",
   sterne: 1,
-  thema: "Dopplungen, tz/ck und langes ie: einsetzen, sortieren, ordnen",
+  thema: "Dopplungen, tz/ck und langes ie: einsetzen und zuordnen",
   tasks: [
    { typ: "lueckentext", auftrag: "f oder ff? Setze ein. Prüfe mit den Silben: Af-fen.", bausteine: true,
      tipp: "Nach einem kurzen Selbstlaut hörst du beim Klatschen zwei Silben mit dem gleichen Laut: of-fen. Dann schreibst du ff.",

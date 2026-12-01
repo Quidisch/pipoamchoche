@@ -83,6 +83,7 @@ function examCard(p){
     <span class="s-top"><b>${E(p.name)}</b></span>
     ${p.thema ? `<span class="s-thema">${E(p.thema)}</span>` : ""}
     ${sterneHTML(p)}
+    ${window.PruefSchnitt?.text(p.id) ? `<span class="s-schnitt">${window.PruefSchnitt.text(p.id)}</span>` : ""}
     <span class="s-meta">${nA(n)}${stufeOf(p) ? `<span class="s-stufe">${E(stufeOf(p))}</span>` : ""}</span>
     <span class="s-foot">${best != null ? `<span class="s-best" title="Dein bestes Ergebnis">${IC.star}${best} %</span>` : `<span class="s-neu">Noch nicht gemacht</span>`}
       <span class="s-go">${IC.play}${best != null ? "Nochmals" : "Los"}</span></span></button>`;
@@ -130,6 +131,7 @@ function closeDeck(quiet){ if (!ov) return; ovCtx?.cleanup?.(); ov.remove(); ov 
 addEventListener("keydown", e => { if (!ov) return; if (e.key === "Escape"){ e.preventDefault(); closeDeck(); return; } KU.keys(ov.firstChild, e); }, true);
 
 /* Nach einer Übungsprüfung die Karten neu zeichnen (bestes Ergebnis) */
+document.addEventListener("pschnitt", () => { if (!ov && !document.body.classList.contains("pov-open")) render(); });
 let wasOpen = false;
 new MutationObserver(() => { const open = document.body.classList.contains("pov-open");
   if (open && !wasOpen) back = document.activeElement;
