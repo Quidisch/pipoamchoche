@@ -73,5 +73,6 @@
   #dock{max-width:calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));overflow:hidden!important}
   #dock .dk{min-width:56px;min-height:56px;padding-inline:3px;font-size:.68rem}
   #dock .dk.mhide{display:none!important}
+  #wbar{z-index:100001!important}#wmenu{z-index:100002!important}
   #pager{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 }
