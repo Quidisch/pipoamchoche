@@ -48,7 +48,7 @@ function login(what){
     dlg.innerHTML = `<form class="zgcard" novalidate>
       <div class="zglock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><circle cx="12" cy="16" r="1.4"/></svg></div>
       <h2>Freischalten</h2>
-      <p>${E(what || "Prüfungen und Karteikarten")} sind mit einem Passwort geschützt. Du bekommst Benutzer und Passwort von deiner Lehrperson.</p>
+      <p>${E(what || "Übungsprüfungen und Karteikarten")} sind mit einem Passwort geschützt. Du bekommst Benutzer und Passwort von deiner Lehrperson.</p>
       <label>Benutzer<input name="u" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label>Passwort<input name="p" type="password" autocomplete="current-password" required></label>
       <p class="zgerr" role="alert" hidden>Benutzer oder Passwort stimmt nicht.</p>

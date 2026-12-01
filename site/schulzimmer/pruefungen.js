@@ -17,7 +17,6 @@ const IC = {
   trash: ic('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
   up: ic('<path d="m18 15-6-6-6 6"/>'), down: ic('<path d="m6 9 6 6 6-6"/>'), ok: ic('<path d="M20 6 9 17l-5-5"/>'),
   copy: ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
-  sound: ic('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>'),
   bulb: ic('<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>'),
   again: ic('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'),
   upl: ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
@@ -62,15 +61,13 @@ function start(id, onlyIdx){
   ["click", "input", "pointerdown", "pointermove", "pointerup"].forEach(t => ov.addEventListener(t, onEvt));
   draw();
 }
-function close(quiet){ if (!ov) return; try{ speechSynthesis.cancel(); }catch(e){} ov.remove(); ov = null; P = null; quitArm = false; document.body.classList.remove("pov-open"); if (!quiet) refresh(); }
-const plain = s => String(s || "").replace(/\*+/g, "");
-function say(t){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(plain(t)); u.lang = "de-CH"; u.rate = .95; speechSynthesis.speak(u); }catch(e){} }
+function close(quiet){ if (!ov) return; ov.remove(); ov = null; P = null; quitArm = false; document.body.classList.remove("pov-open"); if (!quiet) refresh(); }
 
 function draw(){
   if (!ov) return;
   const keep = ov.querySelector(".pbody")?.scrollTop || 0;
   const n = P.tasks.length, doneN = P.done.filter(Boolean).length;
-  const head = `<header class="phead"><button class="picon" data-p="quit" aria-label="Prüfung beenden" title="Beenden (Esc)">${quitArm ? "<span class=\"pquit\">Wirklich beenden?</span>" : IC.x}</button>
+  const head = `<header class="phead"><button class="picon" data-p="quit" aria-label="Übungsprüfung beenden" title="Beenden (Esc)">${quitArm ? "<span class=\"pquit\">Wirklich beenden?</span>" : IC.x}</button>
     <div class="pprog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${doneN}"><i style="width:${(P.end ? 1 : doneN / n) * 100}%"></i></div>
     <span class="ppos">${P.end ? "Auswertung" : `${P.i + 1} / ${n}`}</span></header>`;
   if (P.end){ ov.innerHTML = head + endView(); return; }
@@ -83,7 +80,7 @@ function draw(){
     : `<button class="pxbtn pgo" data-p="check">Prüfen</button>`;
   const foot = Ty.foot ? Ty.foot(a, st, c) : "";
   ov.innerHTML = head + `<div class="pbody"><div class="ptask pt-${a.typ}">
-      <div class="pauf"><button class="picon psay" data-p="say" aria-label="Vorlesen" title="Vorlesen">${IC.sound}</button><h2>${md(auftrag)}</h2></div>
+      <div class="pauf"><h2>${md(auftrag)}</h2></div>
       ${a.tipp ? `<button class="ptippb" data-p="tipp" aria-expanded="${P.tipp}">${IC.bulb}Tipp</button>` : ""}
       ${a.tipp && P.tipp ? `<p class="ptipp">${md(a.tipp)}</p>` : ""}
       <div class="pwork">${Ty.view(a, st, c)}</div></div></div>
@@ -98,7 +95,7 @@ function endView(){
     <h2>${pct >= 90 ? "Hervorragend!" : pct >= 70 ? "Gut gemacht!" : pct >= 50 ? "Schon recht gut!" : "Weiter üben!"}</h2>
     <p class="pscore"><b>${pts(PA.half(tot))}</b> von ${pts(max)} Punkten${P.full ? ` · Note <b>${pts(nt)}</b>` : ""}</p>
     <ol class="plist">${P.tasks.map((a, i) => { const r = P.res[i]; return `<li class="${r.p >= r.max ? "ok" : r.p > 0 ? "half" : "bad"}"><span>${md(a.auftrag || T[a.typ].auftrag)}</span><b>${pts(r.p)} / ${pts(r.max)}</b></li>`; }).join("")}</ol>
-    <div class="pendb">${wrong.length ? `<button class="pxbtn pgo" data-p="wrong">${IC.again}Fehler nochmals üben</button>` : ""}<button class="pxbtn${wrong.length ? "" : " pgo"}" data-p="again">${IC.again}Ganze Prüfung nochmals</button><button class="pxbtn" data-p="quitnow">Fertig</button></div>
+    <div class="pendb">${wrong.length ? `<button class="pxbtn pgo" data-p="wrong">${IC.again}Fehler nochmals üben</button>` : ""}<button class="pxbtn${wrong.length ? "" : " pgo"}" data-p="again">${IC.again}Ganze Übungsprüfung nochmals</button><button class="pxbtn" data-p="quitnow">Fertig</button></div>
   </div></div>`;
 }
 function finishTask(){
@@ -116,7 +113,6 @@ function onEvt(e){
   if (b){ const k = b.dataset.p;
     if (k === "quit"){ if (P.end || quitArm || !P.done.some(Boolean)) close(); else { quitArm = true; draw(); setTimeout(() => { if (quitArm){ quitArm = false; draw(); } }, 3000); } return; }
     if (k === "quitnow"){ close(); return; }
-    if (k === "say"){ const a = P.tasks[P.i]; say(a.auftrag || T[a.typ].auftrag); return; }
     if (k === "tipp"){ P.tipp = !P.tipp; draw(); return; }
     if (k === "check"){ finishTask(); return; }
     if (k === "loes"){ P.loes[P.i] = !P.loes[P.i]; draw(); return; }
@@ -159,19 +155,19 @@ function render(m){
   const groups = faecher.filter(f => !fachSel || f === fachSel).map(f => ({ f, ps: list.filter(p => fachOf(p) === f) }));
   const locked = pubAll().length && !(window.Zugang && Zugang.user());
   m.innerHTML = `<section class="psec">
-    <div class="hello"><span class="hi" style="color:var(--peach)">${svg("pruefung")}</span><div style="position:relative;z-index:1;flex:1;min-width:0"><h1>Prüfungen</h1>
-      <div class="date">Übungsprüfungen nach Fächern${list.length ? ` · ${list.length} ${list.length === 1 ? "Prüfung" : "Prüfungen"}` : ""}</div></div></div>
-    ${window.Zugang ? Zugang.bar("Die veröffentlichten Prüfungen") : ""}
-    <div class="kacts"><button class="kbtn kpri" data-pn>${IC.plus}Neue Prüfung</button><button class="kbtn" data-pup title="Prüfungsdatei (.json) hochladen">${IC.upl}Hochladen</button></div>
+    <div class="hello"><span class="hi" style="color:var(--peach)">${svg("pruefung")}</span><div style="position:relative;z-index:1;flex:1;min-width:0"><h1>Übungsprüfungen</h1>
+      <div class="date">Nach Fächern geordnet${list.length ? ` · ${list.length} ${list.length === 1 ? "Übungsprüfung" : "Übungsprüfungen"}` : ""}</div></div></div>
+    ${window.Zugang ? Zugang.bar("Die veröffentlichten Übungsprüfungen") : ""}
+    <div class="kacts"><button class="kbtn kpri" data-pn>${IC.plus}Neue Übungsprüfung</button><button class="kbtn" data-pup title="Datei mit Übungsprüfungen (.json) hochladen">${IC.upl}Hochladen</button></div>
     ${faecher.length > 1 ? `<div class="kchips" role="group" aria-label="Nach Fach filtern"><button data-pf="" aria-pressed="${!fachSel}">Alle Fächer</button>${faecher.map(f => `<button data-pf="${E(f)}" aria-pressed="${fachSel === f}" style="--fc:${colOf(f)}"><i class="pfdot"></i>${E(f)}</button>`).join("")}</div>` : ""}
     <p class="kmini kfmsg"${flash ? "" : " hidden"}>${E(flash)}</p>
     ${groups.map(g => `<div class="kgroup"><div class="pgh" style="--fc:${colOf(g.f)}"><i class="pfdot"></i><h2>${E(g.f)}</h2></div>
       <div class="klist">${g.ps.map(card).join("")}</div></div>`).join("")}
-    ${list.length ? "" : `<div class="kempty2"><p>${locked ? "Schalte die veröffentlichten Prüfungen mit Benutzer und Passwort frei oder erstelle eine eigene Prüfung." : "Noch keine Prüfungen. Erstelle eine eigene Prüfung mit Aufgaben für jedes Fach."}</p></div>`}
+    ${list.length ? "" : `<div class="kempty2"><p>${locked ? "Schalte die veröffentlichten Übungsprüfungen mit Benutzer und Passwort frei oder erstelle eine eigene Übungsprüfung." : "Noch keine Prüfungen. Erstelle eine eigene Prüfung mit Aufgaben für jedes Fach."}</p></div>`}
   </section>`;
   flash = "";
   m.onclick = e => {
-    if (e.target.closest("[data-pn]")){ const p = { id: uid(), name: "Neue Prüfung", fach: fachSel && fachSel !== NOF ? fachSel : "", thema: "", tasks: [] }; saveOwn([p, ...own()]); editId = p.id; openTask = null; renderHome(); setTimeout(() => { const n = $(".pename"); n?.focus(); n?.select(); }, 30); return; }
+    if (e.target.closest("[data-pn]")){ const p = { id: uid(), name: "Neue Übungsprüfung", fach: fachSel && fachSel !== NOF ? fachSel : "", thema: "", tasks: [] }; saveOwn([p, ...own()]); editId = p.id; openTask = null; renderHome(); setTimeout(() => { const n = $(".pename"); n?.focus(); n?.select(); }, 30); return; }
     if (e.target.closest("[data-pup]")){ upload(); return; }
     const fc = e.target.closest("[data-pf]"); if (fc){ fachSel = fc.dataset.pf; LS.set(FKEY, fachSel); renderHome(); return; }
     const cd = e.target.closest(".pcard"); if (!cd) return; const id = cd.dataset.id;
@@ -194,7 +190,7 @@ function card(p){
       ${s ? `<small class="pres">Zuletzt ${pts(s.l[0])} von ${pts(s.l[1])} · Bestes ${pts(s.b[0])} von ${pts(s.b[1])}</small>` : ""}</button>
     <div class="krowb"><button class="kbtn kpri" data-ps ${n ? "" : "disabled"}>${IC.play}Starten</button>
       ${p.pub ? `<button class="kbtn" data-pc title="Eine eigene Kopie zum Bearbeiten anlegen">${IC.copy}Kopie</button>` : `<button class="kbtn" data-pe>${IC.pen}Bearbeiten</button>
-      <button class="kbtn kdel" data-pd aria-label="Prüfung löschen" title="Löschen">${delArm === p.id ? "Wirklich löschen?" : IC.trash}</button>`}</div></div>`;
+      <button class="kbtn kdel" data-pd aria-label="Übungsprüfung löschen" title="Löschen">${delArm === p.id ? "Wirklich löschen?" : IC.trash}</button>`}</div></div>`;
 }
 
 /* ---------- Hochladen / Herunterladen ---------- */
@@ -214,10 +210,10 @@ function upload(){
   const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json";
   i.onchange = async () => { const f = i.files[0]; if (!f) return;
     try{ const j = JSON.parse(await f.text()), list = Array.isArray(j) ? j : j.pruefungen || (j.tasks ? [j] : []);
-      const ps = list.map(p => ({ id: uid(), name: String(p.name || "Prüfung").slice(0, 100), fach: String(p.fach || "").slice(0, 40), thema: String(p.thema || "").slice(0, 120), tasks: (p.tasks || []).map(cleanTask).filter(Boolean) })).filter(p => p.tasks.length);
+      const ps = list.map(p => ({ id: uid(), name: String(p.name || "Übungsprüfung").slice(0, 100), fach: String(p.fach || "").slice(0, 40), thema: String(p.thema || "").slice(0, 120), tasks: (p.tasks || []).map(cleanTask).filter(Boolean) })).filter(p => p.tasks.length);
       if (!ps.length) throw 0;
-      saveOwn([...ps, ...own()]); flash = ps.length === 1 ? `«${ps[0].name}» hochgeladen.` : `${ps.length} Prüfungen hochgeladen.`;
-    }catch(e){ flash = "Diese Datei ist keine Prüfungsdatei."; }
+      saveOwn([...ps, ...own()]); flash = ps.length === 1 ? `«${ps[0].name}» hochgeladen.` : `${ps.length} Übungsprüfungen hochgeladen.`;
+    }catch(e){ flash = "Diese Datei enthält keine Übungsprüfung."; }
     renderHome(); };
   i.click();
 }
@@ -229,9 +225,9 @@ function renderEdit(m){
   const typeOpts = GRUPPEN.map(g => `<optgroup label="${g}">${Object.entries(T).filter(([, t]) => t.gruppe === g).map(([k, t]) => `<option value="${k}">${E(t.name)}</option>`).join("")}</optgroup>`).join("");
   const faecher = [...new Set([...FAECHER.map(f => f[0]), ...all().map(x => String(x.fach || "").trim()).filter(Boolean)])];
   m.innerHTML = `<section class="psec pedit">
-    <button class="kbackl" data-pback>${IC.back}Alle Prüfungen</button>
+    <button class="kbackl" data-pback>${IC.back}Alle Übungsprüfungen</button>
     <div class="kecard">
-      <div class="kemeta"><label class="kelbl">Name der Prüfung<input class="pename" data-pk="name" value="${E(p.name)}" maxlength="100"></label>
+      <div class="kemeta"><label class="kelbl">Name der Übungsprüfung<input class="pename" data-pk="name" value="${E(p.name)}" maxlength="100"></label>
         <label class="kelbl">Fach<input data-pk="fach" value="${E(p.fach || "")}" maxlength="40" list="pFaecher" placeholder="z. B. Mathematik"><datalist id="pFaecher">${faecher.map(f => `<option value="${E(f)}">`).join("")}</datalist></label></div>
       <label class="kelbl">Thema (freiwillig)<input data-pk="thema" value="${E(p.thema || "")}" maxlength="120" placeholder="z. B. Division mit Rest"></label>
       <div class="kehead"><h2>Aufgaben <span class="kcount">${p.tasks.length}</span></h2><span class="kmini">${pts(maxOf(p))} Punkte</span></div>
@@ -298,7 +294,7 @@ function taskEditor(a, i, n){
 
 window.Pruefungen = { render, start };
 /* Eintrag in der Seitenleiste (falls tafel.js aus einem alten Zwischenspeicher ihn nicht kennt) */
-{ const hb = document.querySelector('.hnav[data-sec="pruefungen"]'); if (hb && !hb.textContent.trim()) hb.innerHTML = `${svg("pruefung")}Prüfungen`; }
+{ const hb = document.querySelector('.hnav[data-sec="pruefungen"]'); if (hb && !hb.textContent.trim()) hb.innerHTML = `${svg("pruefung")}Übungsprüfungen`; }
 document.querySelector('.hnav[data-sec="pruefungen"]')?.addEventListener("click", () => { if (sec !== "pruefungen") editId = null; }, true);
 $("#home")?.addEventListener("click", e => { const hb = e.target.closest('.hnav[data-sec="pruefungen"]'); if (!hb) return;
   setTimeout(() => { const m = $("#hmain"); if (m && !m.querySelector(".psec")){ document.querySelectorAll(".hnav[data-sec]").forEach(b => b.setAttribute("aria-current", b === hb)); render(m); } }, 0); });
@@ -306,7 +302,7 @@ $("#home")?.addEventListener("click", e => { const hb = e.target.closest('.hnav[
 const mnav = document.querySelector("#home .mnav");
 if (mnav && !mnav.querySelector('[data-m="pruefungen"]')){
   const b = document.createElement("button"); b.type = "button"; b.dataset.m = "pruefungen";
-  b.innerHTML = `${svg("pruefung")}<span>Prüfungen</span>`;
+  b.innerHTML = `${svg("pruefung")}<span>Übungen</span>`; b.setAttribute("aria-label", "Übungsprüfungen");
   mnav.insertBefore(b, mnav.querySelector('[data-m="karten"]') || mnav.querySelector('[data-m="mehr"]'));
   mnav.classList.add("p6");
 }

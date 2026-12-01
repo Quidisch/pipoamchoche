@@ -83,7 +83,6 @@ body.pov-open{overflow:hidden}
 .ptask i:not([class]),.pend i:not([class]){color:inherit;font-style:italic}
 .pauf{display:flex;align-items:flex-start;justify-content:center;gap:6px;text-align:center;position:relative}
 .pauf h2{margin:8px 0 0;font-size:clamp(1.12rem,3.6vw,1.45rem);font-weight:700;line-height:1.35;flex:0 1 auto;min-width:0}
-.psay{color:var(--muted)}
 .ptippb{justify-self:center;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;border-radius:99px;padding:6px 14px;min-height:40px;cursor:pointer;margin-top:2px}
 .ptippb svg{width:18px;height:18px;color:var(--p-mid)}
 .ptippb[aria-expanded="true"]{background:color-mix(in srgb,var(--p-mid) 16%,var(--card));border-color:var(--p-mid)}
