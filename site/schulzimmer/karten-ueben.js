@@ -25,7 +25,7 @@ function pub(list){
     const have = list.find(d => d.id === p.id);
     if (seen[p.id] == null && !have){ const nd = { id: p.id, pub: 1, name: p.name, fach: p.fach, ...(p.stufe ? { stufe: p.stufe } : {}), cards: p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: 0 })) };
       /* Vor einen schon vorhandenen späteren Teil derselben Reihe einordnen (Unité 1 vor Unité 2) */
-      const at = list.findIndex(d => d.pub && d.fach === p.fach && d.name.localeCompare(p.name, "de", { numeric: true }) > 0);
+      const at = list.findIndex(d => d.pub && d.fach === p.fach && (d.name + " " + (d.stufe || "")).localeCompare(p.name + " " + (p.stufe || ""), "de", { numeric: true }) > 0);
       if (at < 0) list.push(nd); else list.splice(at, 0, nd); seen[p.id] = p.v; ch = true; }
     else if ((seen[p.id] || 0) < p.v){ if (have){ const old = new Map(have.cards.map(c => [c.id, c]));
         have.cards = p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: old.get(c.id)?.f === c.f ? lvl(old.get(c.id)) : 0 })); }
