@@ -139,4 +139,8 @@
   #home .hfoot .torez::after{content:"Rezepte"}
   #home .hfoot .torez:hover{background:var(--soft);color:#b8432f}
   #home .hfoot .torez svg{width:18px;height:18px}
+  /* Alle Symbole passen in die Leiste (Pipo 1.12.): schmaler werden statt überlaufen; Namen am Rand nicht abschneiden */
+  #home .hfoot > :is(.hnav,.torez){flex:0 1 34px;min-width:26px;width:auto}
+  #home .hfoot > :is(.hnav,.torez):first-child > :is(span,.lbl),#home .hfoot > .torez:first-child::after{left:0;transform:none}
+  #home .hfoot > .torez::after{left:auto;right:0;transform:none}
 }
