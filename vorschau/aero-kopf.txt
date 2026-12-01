@@ -1,5 +1,5 @@
 HTTP/2 200 
-date: Tue, 01 Dec 2026 23:45:17 GMT
+date: Tue, 01 Dec 2026 23:52:37 GMT
 server: Apache
 link: <https://www.aerocenter.ch/wp-json/>; rel="https://api.w.org/", <https://www.aerocenter.ch/wp-json/wp/v2/pages/2>; rel="alternate"; title="JSON"; type="application/json", <https://www.aerocenter.ch/>; rel=shortlink
 x-tec-api-version: v1
