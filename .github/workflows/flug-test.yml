@@ -2,23 +2,24 @@ name: Flug Vorschau
 on:
   push:
     branches: [claude/project-thread-twxxv2]
+permissions:
+  contents: write
 jobs:
   vorschau:
+    if: "!contains(github.event.head_commit.message, 'Vorschau-Bilder')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: |
-          set +e
-          for u in "https://www.burnair.ch/" "https://map.burnair.ch/" "https://www.burnair.ch/map" "https://www.skybriefing.com/o/dabs?today"; do echo "=== $u"; curl -sIL -m 20 "$u" | grep -iE "^HTTP|x-frame|frame-ancestors|content-type|location"; done
-          curl -sL -m 20 https://www.burnair.ch/ | grep -oiE 'href="[^"]*map[^"]*"|iframe[^>]*' | head
-          curl -sL "https://www.skybriefing.com/o/dabs?today" -o dabs.pdf; sudo apt-get install -y -qq poppler-utils >/dev/null; pdfinfo dabs.pdf | head -20; pdftotext -layout dabs.pdf - | head -60
-      - run: |
-          mkdir vorschau
+          which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null)
+          rm -rf vorschau && mkdir vorschau
+          for d in today tomorrow; do curl -sL -m 60 "https://www.skybriefing.com/o/dabs?$d" -o vorschau/dabs-$d.pdf; pdftotext -layout vorschau/dabs-$d.pdf vorschau/dabs-$d.txt || true; done
+          node tools/dabs.js vorschau/dabs-today.txt vorschau/dabs-tomorrow.txt > site/gleitschirm/dabs.json || echo "dabs.js fehlt/fehler"
+          cp site/gleitschirm/dabs.json vorschau/ || true
+          pdftoppm -r 70 -png -f 2 -l 2 vorschau/dabs-today.pdf vorschau/dabs-karte || true
+          rm -f vorschau/*.pdf
           (cd site && python3 -m http.server 8080 >/dev/null 2>&1 &)
-          npm i -s playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
-          node tools/flug-vorschau.js
-          pdftoppm -r 80 -png -f 1 -l 2 dabs.pdf vorschau/dabs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vorschau
-          path: vorschau
+          npm i -s playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null 2>&1
+          node tools/flug-vorschau.js 2>&1 | grep -v Deprecation
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add -f vorschau && git commit -qm "Vorschau-Bilder [skip ci]" && git push -q
