@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="vendor/leaflet.css?v=1">
-<link rel="stylesheet" href="flug.css?v=2">
+<link rel="stylesheet" href="flug.css?v=3">
 </head>
 <body>
 <header class="fkopf">
@@ -68,12 +68,23 @@
     <section class="karte-box">
       <div class="kopf">
         <h2>Karte</h2>
-        <div class="schalter" id="kartenSchalter">
-          <button type="button" data-k="radar" aria-pressed="true">Regenradar</button>
-          <button type="button" data-k="msw" aria-pressed="true">Bergstationen</button>
-          <button type="button" data-k="wm" aria-pressed="false">Weitere Stationen</button>
-          <button type="button" data-k="dabs" aria-pressed="true">Luftraum</button>
-        </div>
+        <details class="ebenen" id="kartenSchalter">
+          <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Ebenen</summary>
+          <div class="ebenen-liste">
+            <b>Wetter</b>
+            <label><input type="checkbox" data-k="radar" checked> Regenradar</label>
+            <label><input type="checkbox" data-k="msw" checked> Bergstationen MeteoSchweiz</label>
+            <label><input type="checkbox" data-k="wm"> Weitere Stationen (Holfuy, SLF …)</label>
+            <b>Luftraum</b>
+            <label><input type="checkbox" data-k="shv" checked> Lufträume (SHV)</label>
+            <label><input type="checkbox" data-k="dabs" checked> DABS heute</label>
+            <label><input type="checkbox" data-k="hind"> Luftfahrthindernisse</label>
+            <b>Schutzgebiete</b>
+            <label><input type="checkbox" data-k="wrz"> Wildruhezonen</label>
+            <label><input type="checkbox" data-k="jagd"> Jagdbanngebiete</label>
+            <label><input type="checkbox" data-k="auen"> Auengebiete</label>
+          </div>
+        </details>
       </div>
       <div class="karte" id="karte"></div>
       <div class="karte-fuss">
@@ -174,11 +185,11 @@
 
 </div>
 
-    <p class="quellen">Daten: <a href="https://www.meteoschweiz.admin.ch/" target="_blank" rel="noopener">MeteoSchweiz</a> (Messwerte), <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Prognose, CC BY 4.0), <a href="https://winds.mobi/" target="_blank" rel="noopener">winds.mobi</a> (Holfuy, Windline, Pioupiou und weitere), <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> (Radar), <a href="https://www.skybriefing.com/" target="_blank" rel="noopener">Skyguide</a> (DABS), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> (Karte). Alle Angaben ohne Gewähr.</p>
+    <p class="quellen">Daten: <a href="https://www.meteoschweiz.admin.ch/" target="_blank" rel="noopener">MeteoSchweiz</a> (Messwerte), <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Prognose, CC BY 4.0), <a href="https://winds.mobi/" target="_blank" rel="noopener">winds.mobi</a> (Holfuy, Windline, Pioupiou und weitere), <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> (Radar), <a href="https://map.shv-fsvl.ch/" target="_blank" rel="noopener">SHV</a> (Lufträume), BAFU/BAZL (Schutzgebiete, Hindernisse), <a href="https://weather.uwyo.edu/" target="_blank" rel="noopener">Uni Wyoming</a> (Radiosonden), <a href="https://www.skybriefing.com/" target="_blank" rel="noopener">Skyguide</a> (DABS), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> (Karte). Alle Angaben ohne Gewähr.</p>
   </div>
 </main>
 
 <script src="vendor/leaflet.js?v=1"></script>
-<script type="module" src="flug.js?v=2"></script>
+<script type="module" src="flug.js?v=3"></script>
 </body>
 </html>

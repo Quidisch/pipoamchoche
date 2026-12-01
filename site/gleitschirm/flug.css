@@ -239,3 +239,12 @@ h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .temp path.pa{fill:currentColor;stroke:none}
 #ortBox,details.region{scroll-margin-top:70px}
 #sonde .temp{margin-top:8px}
+/* Ebenen-Menü */
+.ebenen{position:relative}
+.ebenen summary{list-style:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.9rem;padding:7px 14px;border-radius:999px;background:var(--kopf);color:#f3ede4;cursor:pointer}
+.ebenen summary::-webkit-details-marker{display:none}
+.ebenen summary .ic{width:18px;height:18px}
+.ebenen-liste{position:absolute;right:0;top:calc(100% + 6px);z-index:1000;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px 14px;display:flex;flex-direction:column;gap:6px;min-width:260px}
+.ebenen-liste b{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:4px}
+.ebenen-liste label{display:flex;align-items:center;gap:8px;font-size:.92rem;cursor:pointer}
+.ebenen-liste input{width:18px;height:18px;accent-color:var(--akzent)}

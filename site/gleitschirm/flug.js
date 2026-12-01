@@ -79,7 +79,7 @@ async function holen(url){
 }
 
 /* ---------- Daten ---------- */
-const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, sonden:null, zeit:0, fehler:[] };
+const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, sonden:null, shv:null, zeit:0, fehler:[] };
 let tag = 0, stFilter = "alle", dabsTag = -1;
 
 async function prognose(){
@@ -143,6 +143,7 @@ async function laden(){
   D.fehler = [];
   const [p, m, w, r, a, so] = await Promise.allSettled([prognose(), meteoschweiz(), windsMobi(), radar(), dabs(), holen("sonden.json?t=" + Date.now())]);
   if (so.status === "fulfilled") D.sonden = so.value;
+  if (!D.shv) try{ D.shv = await holen("shv-luftraum.json"); }catch(e){}
   if (a.status === "fulfilled") D.dabs = a.value; else D.fehler.push("DABS");
   if (p.status === "fulfilled") D.prog = p.value; else D.fehler.push("Prognose");
   if (m.status === "fulfilled") D.msw = m.value; else D.fehler.push("MeteoSchweiz");
@@ -385,7 +386,10 @@ function stationen(){
 }
 
 /* ---------- Interaktive Karte (Leaflet, swisstopo) ---------- */
-const kart = { radar:true, msw:true, wm:false, dabs:true };
+const kart = Object.assign({ radar:true, msw:true, wm:false, dabs:true, shv:true, hind:false, wrz:false, jagd:false, auen:false },
+  (() => { try{ return JSON.parse(lies("flug.ebenen")) || {}; }catch(e){ return {}; } })());
+/* Bundesdaten als Kacheln (map.geo.admin.ch) */
+const WMTS = { wrz:"ch.bafu.wrz-wildruhezonen_portal", jagd:"ch.bafu.bundesinventare-jagdbanngebiete", auen:"ch.bafu.bundesinventare-auen", hind:"ch.bazl.luftfahrthindernis" };
 let KARTE = null, radarIdx = -1, radarTimer = null;
 const EB = {};   /* Ebenen */
 
@@ -396,7 +400,10 @@ function kartenStart(){
   L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",
     { maxZoom:16, className:"grund", attribution:"© swisstopo" }).addTo(KARTE);
   EB.radar = L.tileLayer("", { maxNativeZoom:7, maxZoom:16, opacity:0.7, className:"radar", attribution:"Radar © RainViewer" });
-  EB.dabs = L.layerGroup(); EB.msw = L.layerGroup(); EB.wm = L.layerGroup();
+  EB.dabs = L.layerGroup(); EB.msw = L.layerGroup(); EB.wm = L.layerGroup(); EB.shv = L.layerGroup();
+  for (const [k, id] of Object.entries(WMTS))
+    EB[k] = L.tileLayer(`https://wmts.geo.admin.ch/1.0.0/${id}/default/current/3857/{z}/{x}/{y}.png`, { maxZoom:16, opacity:0.75, attribution:"© BAFU/BAZL" });
+  KARTE.createPane("luftraum").style.zIndex = 390;
   EB.ort = L.layerGroup().addTo(KARTE);
   KARTE.on("click", e => ortWaehlen(e.latlng.lat, e.latlng.lng, "Gewählter Ort"));
   KARTE.on("zoomend", () => $("#karte").classList.toggle("nah", KARTE.getZoom() >= 9));
@@ -429,12 +436,27 @@ function karte(){
       .bindPopup(`<div class="pop"><b>${esc(g.name)}</b>${akt ? ` <span class="badge">aktiv</span>` : ""}<small>${esc(zeiten)}</small><div>${esc(g.unten.txt)} bis ${esc(g.oben.txt)}</div><p>${esc(g.text)}</p></div>`)
       .addTo(EB.dabs);
   }
-  for (const k of ["msw", "wm", "dabs", "radar"]){
+  shvZeichnen();
+  for (const k of ["msw", "wm", "dabs", "radar", "shv", ...Object.keys(WMTS)]){
     const an = kart[k] && (k !== "radar" || (D.radar && D.radar.frames.length));
     if (an && !KARTE.hasLayer(EB[k])) EB[k].addTo(KARTE);
     if (!an && KARTE.hasLayer(EB[k])) KARTE.removeLayer(EB[k]);
   }
   radarIdx = -1; radarZeigen();
+}
+/* SHV-Lufträume (map.shv-fsvl.ch, beim Veröffentlichen geholt: shv-luftraum.json) */
+const AS_FARBE = t => ({ CTR:"#2b6cb0", TMA:"#3d6ea8", CTA:"#3d6ea8", FIZ:"#5a7fb0", RMZ:"#5a7fb0", AWY:"#7a8aa0", R:"#c8352c", Q:"#c8352c", W:"#d27c1e", Airfield:"#6a5acd", Heliport:"#8a6fd0" })[t] || "#4a5568";
+const AS_NAME = { CTR:"Kontrollzone", TMA:"Nahkontrollbezirk", CTA:"Kontrollbezirk", FIZ:"Fluginformationszone", RMZ:"Funkpflichtzone", AWY:"Luftstrasse", R:"Sperrgebiet (R)", Q:"Gefahrengebiet (Q)", W:"Warngebiet (W)", Airfield:"Flugplatz", Heliport:"Heliport" };
+let shvGez = false;
+function shvZeichnen(){
+  if (shvGez || !D.shv || !D.shv.features) return;
+  shvGez = true;
+  L.geoJSON(D.shv, {
+    pane:"luftraum",
+    style:f => { const t = f.properties.ASType, c = AS_FARBE(t); return { color:c, weight:/R|Q/.test(t) ? 1.6 : 1.1, fillColor:c, fillOpacity:/R|Q|CTR/.test(t) ? 0.12 : 0.04, dashArray:t === "W" ? "4 3" : null }; },
+    onEachFeature:(f, l) => { const p = f.properties || {};
+      l.bindPopup(`<div class="pop"><b>${esc(p.Name)}</b><small>${esc(AS_NAME[p.ASType] || p.ASType || "")}${p.Frequency ? " · " + esc(p.Frequency) : ""}</small><div>${esc(p.unten || "")}${p.oben ? " bis " + esc(p.oben) : ""}</div>${p.DABS ? "<p>Aktivierung im DABS</p>" : ""}${p.info ? `<p>${esc(p.info)}</p>` : ""}</div>`); },
+  }).addTo(EB.shv);
 }
 function radarZeigen(){
   const R = D.radar;
@@ -447,7 +469,7 @@ function radarSpielen(){
   const R = D.radar; if (!R || !R.frames.length) return;
   const stopp = () => { clearInterval(radarTimer); radarTimer = null; radarIdx = -1; radarZeigen(); $("#radarPlay").classList.remove("an"); };
   if (radarTimer) return stopp();
-  if (!kart.radar){ kart.radar = true; document.querySelector('[data-k="radar"]').setAttribute("aria-pressed", "true"); karte(); }
+  if (!kart.radar){ kart.radar = true; document.querySelector('[data-k="radar"]').checked = true; karte(); }
   $("#radarPlay").classList.add("an");
   radarIdx = 0; radarZeigen();
   radarTimer = setInterval(() => { radarIdx++; if (radarIdx >= R.frames.length) stopp(); else radarZeigen(); }, 700);
@@ -577,9 +599,10 @@ function start(){
   $("#tage").addEventListener("click", e => { const b = e.target.closest("[data-tag]"); if (!b) return; tag = +b.dataset.tag; tagKnoepfe(); regionen(); });
   $("#dabsTage").addEventListener("click", e => { const b = e.target.closest("[data-dt]"); if (!b) return; dabsTag = +b.dataset.dt; dabsZeigen(); });
   $("#stFilter").addEventListener("change", e => { if (e.target.id === "stSel"){ stFilter = e.target.value; stationen(); } });
-  $("#kartenSchalter").addEventListener("click", e => {
-    const b = e.target.closest("[data-k]"); if (!b) return;
-    kart[b.dataset.k] = !kart[b.dataset.k]; b.setAttribute("aria-pressed", kart[b.dataset.k]); karte();
+  document.querySelectorAll("#kartenSchalter [data-k]").forEach(c => { c.checked = !!kart[c.dataset.k]; });
+  $("#kartenSchalter").addEventListener("change", e => {
+    const c = e.target.closest("[data-k]"); if (!c) return;
+    kart[c.dataset.k] = c.checked; schreib("flug.ebenen", JSON.stringify(kart)); karte();
   });
   $("#reiter").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) reiter(b.dataset.tab); });
   $("#matrix").addEventListener("click", e => {
