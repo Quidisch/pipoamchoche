@@ -80,7 +80,7 @@ async function holen(url){
 
 /* ---------- Daten ---------- */
 const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, zeit:0, fehler:[] };
-let tag = 0, stFilter = "alle", dabsTag = 0;
+let tag = 0, stFilter = "alle", dabsTag = -1;
 
 async function prognose(){
   const pkt = [...REG, ...DRUCK];
@@ -264,7 +264,7 @@ function dabsZeigen(){
     $("#dabs").innerHTML = `<p class="leer">DABS gerade nicht verfügbar. <a href="https://www.skybriefing.com/o/dabs?today" target="_blank" rel="noopener">PDF bei Skyguide öffnen</a></p>`;
     return;
   }
-  if (dabsTag >= T.length) dabsTag = 0;
+  if (dabsTag < 0 || dabsTag >= T.length){ dabsTag = T.findIndex(t => t.datum === heuteISO()); if (dabsTag < 0) dabsTag = 0; }
   $("#dabsTage").innerHTML = T.map((t, i) => `<button type="button" data-dt="${i}" aria-pressed="${i === dabsTag}">${dabsName(t.datum)}</button>`).join("");
   const t = T[dabsTag], bild = dabsTag === 0 ? "dabs-heute.png" : "dabs-morgen.png";
   const geb = [...t.gebiete].sort((a, b) => (a.zeiten[0] || [""])[0].localeCompare((b.zeiten[0] || [""])[0]));
