@@ -160,6 +160,9 @@ if (mnav && !mnav.querySelector('[data-m="karten"]')){
   mnav.classList.add("k5");
 }
 document.querySelector('.hnav[data-sec="karten"]')?.addEventListener("click", () => { if (sec !== "karten") editId = null; }, true);
+/* Falls tafel.js (alte Version aus einem Zwischenspeicher) den Bereich nicht kennt: selbst anzeigen */
+$("#home")?.addEventListener("click", e => { const hb = e.target.closest('.hnav[data-sec="karten"]'); if (!hb) return;
+  setTimeout(() => { const m = $("#hmain"); if (m && !m.querySelector(".ksec")){ document.querySelectorAll(".hnav[data-sec]").forEach(b => b.setAttribute("aria-current", b === hb)); render(m); } }, 0); });
 
 /* =====================================================================
    FENSTER AUF DER TAFEL
