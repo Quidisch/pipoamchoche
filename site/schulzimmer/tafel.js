@@ -190,11 +190,21 @@ function gongWav(){
   for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, buf[i] * .9)) * 32767, true);
   return URL.createObjectURL(new Blob([dv], { type: "audio/wav" }));
 }
-let gongEl = null, gongAc = null, gongReady = false;
+/* Freischalten mit einer stillen Mini-Datei, nicht mit dem Gong selbst: so klingt beim Antippen oder Öffnen einer Tafel nie etwas. */
+let gongEl = null, gongAc = null, gongReady = false, gongUrl = "", gongPriming = false;
+function silentWav(){
+  const n = 2205, dv = new DataView(new ArrayBuffer(44 + n * 2)), str = (o, t) => [...t].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, 22050, true); dv.setUint32(28, 44100, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); str(36, "data"); dv.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([dv], { type: "audio/wav" }));
+}
+function gongSrc(){ if (gongEl.src !== gongUrl){ gongEl.src = gongUrl; gongEl.load(); } }
 function audio(){
   try{
-    if (!gongEl){ gongEl = new Audio(gongWav()); gongEl.preload = "auto"; gongEl.setAttribute("playsinline", ""); }
-    if (!gongReady){ gongEl.muted = true; const pr = gongEl.play(); if (pr) pr.then(() => { if (gongEl.muted){ gongEl.pause(); gongEl.currentTime = 0; gongEl.muted = false; } gongReady = true; }, () => { gongEl.muted = false; }); }
+    if (!gongEl){ gongUrl = gongWav(); gongEl = new Audio(); gongEl.preload = "auto"; gongEl.setAttribute("playsinline", ""); }
+    if (!gongReady && !gongPriming){ gongPriming = true; gongEl.src = silentWav(); gongEl.muted = true; gongEl.volume = 0;
+      const done = () => { gongPriming = false; try{ gongEl.pause(); }catch(e){} gongEl.muted = false; gongEl.volume = 1; gongSrc(); };
+      const pr = gongEl.play(); if (pr) pr.then(() => { gongReady = true; done(); }, done); else done(); }
   }catch(e){}
   try{ gongAc ||= new (window.AudioContext || window.webkitAudioContext)(); if (gongAc.state === "suspended") gongAc.resume(); }catch(e){}
   return gongAc;
@@ -215,7 +225,7 @@ function gongWebAudio(){
 }
 function gong(){
   audio();
-  try{ gongEl.pause(); gongEl.currentTime = 0; gongEl.muted = false; gongEl.volume = 1;
+  try{ gongPriming = false; gongEl.pause(); gongSrc(); gongEl.currentTime = 0; gongEl.muted = false; gongEl.volume = 1;
     const pr = gongEl.play(); if (pr) pr.catch(gongWebAudio); }
   catch(e){ gongWebAudio(); }
 }
@@ -253,7 +263,8 @@ W.timer = { title:"Timer", w:340, h:400, init:{ total:300, remain:300, endAt:0, 
       arc.setAttribute("stroke-dashoffset", (276.46*(1-ratio)).toFixed(2));
       arc.setAttribute("stroke", ratio < .1 ? "var(--stop)" : ratio < .25 ? "var(--wait)" : "var(--basil)");
       go.textContent = d.running ? "Pause" : "Start"; go.disabled = !d.running && d.remain <= 0;
-      if (d.running && r <= 0){ d.running = false; d.remain = 0; save(); box.classList.add("done"); if (d.sound) gong(); draw(); }
+      /* Gong nur, wenn der Timer gerade eben abläuft; war er schon vorher abgelaufen (Tafel neu geöffnet), bleibt es still */
+      if (d.running && r <= 0){ const fresh = left() > -3; d.running = false; d.remain = 0; save(); box.classList.add("done"); if (d.sound && fresh) gong(); draw(); }
     }
     function set(sec){ d.running = false; d.total = d.remain = Math.max(0, Math.min(999*60 + 59, Math.round(sec))); box.classList.remove("done"); save(); draw(); }
     const val = inp => parseInt((inp.value || inp.placeholder).replace(/\D/g, "")) || 0;
