@@ -38,7 +38,8 @@ function standBar(st, legend){
 }
 
 /* ---------- Antworten prüfen (Gross/klein, Satzzeichen und mehrere erlaubte Antworten egal) ---------- */
-const norm = s => String(s || "").toLowerCase().normalize("NFC").replace(/[.,!?;:"'«»„“”‚‘’()\[\]¡¿…–—-]/g, " ").replace(/\s+/g, " ").trim();
+/* Gross- und Kleinschreibung zählt (Pipo 1.12.): norm behält sie, lower nur zum Erkennen des Fehlers */
+const norm = s => String(s || "").normalize("NFC").replace(/[.,!?;:"'«»„“”‚‘’()\[\]¡¿…–—-]/g, " ").replace(/\s+/g, " ").trim();
 const plain = s => norm(s).normalize("NFD").replace(/[̀-ͯ]/g, "");
 function lev(a, b){ if (Math.abs(a.length - b.length) > 2) return 9; const p = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++){ let q = p[0]; p[0] = i; for (let j = 1; j <= b.length; j++){ const t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, q + (a[i - 1] === b[j - 1] ? 0 : 1)); q = t; } }
@@ -47,6 +48,7 @@ function check(given, answer){
   const g = norm(given); if (!g) return "no";
   const alts = [answer, ...String(answer || "").split(/[,/;]| oder | or /)].map(norm).filter(Boolean);
   if (alts.includes(g)) return "yes";
+  if (alts.some(a => a.toLowerCase() === g.toLowerCase())) return "case";
   if (alts.some(a => plain(a) === plain(g))) return "near";
   if (alts.some(a => a.length >= 5 && lev(a, g) <= 1)) return "near";
   return "no";
@@ -148,7 +150,7 @@ function render(el, s, ctx = {}){
           else if (q.t === "tf") body = `<p class="ktfa">${face(q.shown)}</p><div class="kmc ktf"><button data-k="ta" data-q="${i}" data-v="1" aria-pressed="${q.a === 1}" ${done ? "disabled" : ""}>Richtig</button><button data-k="ta" data-q="${i}" data-v="0" aria-pressed="${q.a === 0}" ${done ? "disabled" : ""}>Falsch</button></div>`;
           else body = `<input class="kin2" data-q="${i}" value="${E(q.a || "")}" ${done ? "disabled" : ""} placeholder="Antwort eintippen" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Antwort ${i + 1}">`;
           return `<div class="ktq${r}"><small>${i + 1} · ${q.t === "tf" ? "Stimmt diese Antwort?" : s.dir === "b" ? "Rückseite" : "Vorderseite"}</small><p class="ktqq">${face(Q(c))}</p>${body}
-            ${done && q.r !== "yes" ? `<p class="ksol">${q.r === "near" ? "Fast richtig. " : ""}Richtig: <b>${face(A(c))}</b></p>` : ""}</div>`; }).join("")}
+            ${done && q.r !== "yes" ? `<p class="ksol">${q.r === "near" ? "Fast richtig. " : q.r === "case" ? "Achte auf Gross- und Kleinschreibung. " : ""}Richtig: <b>${face(A(c))}</b></p>` : ""}</div>`; }).join("")}
         <div class="kendb">${done ? `<button class="kgo" data-k="tnew">${I.again}Neuer Test</button>` : `<button class="kgo" data-k="tcheck">${I.ok}Auswerten</button>`}</div></div>`;
     }
   } else if (s.mode === "zuordnen"){
@@ -180,7 +182,7 @@ function render(el, s, ctx = {}){
       ${fb ? "" : `<button class="kgo" type="submit">${I.ok}Prüfen</button><button class="kbtn klow" type="button" data-k="dunno">Weiss nicht</button>`}</form>`;
     let fbh = "";
     if (fb){ const good = fb.r === "yes" || fb.r === "near";
-      fbh = `<div class="kfb ${good ? "good" : "bad"}"><b>${fb.r === "yes" ? "Richtig!" : fb.r === "near" ? "Fast richtig. Achte auf die Schreibweise." : "Noch nicht."}</b>
+      fbh = `<div class="kfb ${good ? "good" : "bad"}"><b>${fb.r === "yes" ? "Richtig!" : fb.r === "near" ? "Fast richtig. Achte auf die Schreibweise." : fb.r === "case" ? "Fast! Achte auf Gross- und Kleinschreibung." : "Noch nicht."}</b>
         ${fb.r !== "yes" ? `<span>Richtig: <b>${face(A(c))}</b></span>` : ""}
         <div class="kendb"><button class="kgo" data-k="next" autofocus>Weiter</button>${!good && cur.t === "w" && fb.g ? `<button class="kbtn klow" data-k="override">Ich hatte recht</button>` : ""}</div></div>`; }
     return `<div class="kqa">${qa}${body}${fbh}</div>`;
@@ -198,7 +200,7 @@ function render(el, s, ctx = {}){
   el.onsubmit = e => { const f = e.target.closest('[data-k="wform"]'); if (!f) return; e.preventDefault();
     const g = $q(".kin2", f).value; if (!g.trim()) return;
     const id = s.mode === "lernen" ? m.cur.id : m.q[m.i]; const r = check(g, A(byId[id]));
-    m.fb = { r, g, id }; answerLearn(r !== "no", id); save(); redraw(); };
+    m.fb = { r, g, id }; answerLearn(r === "yes" || r === "near", id); save(); redraw(); };
   el.oninput = e => { const t = e.target; if (s.mode === "test" && t.dataset.q != null && m.qs){ m.qs[+t.dataset.q].a = t.value; save(); } };
   el.onclick = e => {
     const b = e.target.closest("[data-k]"); if (!b || b.disabled || b.tagName === "FORM") return; const k = b.dataset.k, v = b.dataset.v;
@@ -250,7 +252,7 @@ function render(el, s, ctx = {}){
         if (q.t === "mc") q.r = q.a != null && norm(q.o[q.a]) === norm(A(c)) ? "yes" : "no";
         else if (q.t === "tf") q.r = q.a != null && (q.a === 1) === q.truth ? "yes" : "no";
         else q.r = check(q.a, A(c));
-        D.mark(s.deck, q.id, q.r !== "no"); });
+        D.mark(s.deck, q.id, q.r === "yes" || q.r === "near"); });
       m.done = true; save(); redraw(); el.scrollTo?.({ top: 0, behavior: "smooth" }); el.closest(".kov")?.scrollTo?.({ top: 0 }); return;
     }
     else if (k === "tnew"){ m.qs = null; m.done = false; }
