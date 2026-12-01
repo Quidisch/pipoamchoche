@@ -1500,10 +1500,10 @@ function thumb(st){
   const ws = st.widgets || [];
   const x0 = Math.min(0, ...ws.map(w => w.x)), y0 = Math.min(0, ...ws.map(w => w.y));
   const vw = Math.max(st.vw || 1440, ...ws.map(w => w.x + w.w)) - x0, vh = Math.max(st.vh || 900, ...ws.map(w => w.y + w.h)) - y0;
-  const k = Math.max(vw / 16, vh / 10), fw = 16 * k, fh = 10 * k; // Seitenverhältnis der Vorschau 16:10
-  const p = v => (v * 100).toFixed(2) + "%";
-  const rects = ws.map(w => `<i style="left:${p((w.x - x0) / fw)};top:${p((w.y - y0) / fh)};width:${p(w.w / fw)};height:${p(w.h / fh)}">${ICON[w.type] ? svg(w.type) : ""}</i>`).join("");
-  const inkImg = st.ink ? `<img src="${st.ink}" alt="" style="position:absolute;left:${p(-x0 / fw)};top:${p(-y0 / fh)};width:${p((st.vw || 1440) / fw)};height:${p((st.vh || 900) / fh)}">` : "";
+  const k = Math.max(vw / 16, vh / 10) / .86, fw = 16 * k, fh = 10 * k; // Seitenverhältnis 16:10, ringsum etwas Abstand zum Rand
+  const mx = (fw - vw) / 2 / fw, my = (fh - vh) / 2 / fh, p = v => (v * 100).toFixed(2) + "%";
+  const rects = ws.map(w => `<i style="left:${p(mx + (w.x - x0) / fw)};top:${p(my + (w.y - y0) / fh)};width:${p(w.w / fw)};height:${p(w.h / fh)}">${ICON[w.type] ? svg(w.type) : ""}</i>`).join("");
+  const inkImg = st.ink ? `<img src="${st.ink}" alt="" style="position:absolute;left:${p(mx - x0 / fw)};top:${p(my - y0 / fh)};width:${p((st.vw || 1440) / fw)};height:${p((st.vh || 900) / fh)}">` : "";
   return `<div class="thumb" style="background:${bgCss(st.bg, 480)}"><span class="tin">${inkImg}${rects}</span></div>`;
 }
 function ago(ts){
