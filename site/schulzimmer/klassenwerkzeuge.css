@@ -43,7 +43,7 @@
 .aekids{display:grid;gap:4px;width:100%}
 .aekid{border:0;border-radius:10px;padding:4px 6px;background:var(--card);font-family:var(--display);font-weight:800;font-size:clamp(1.05rem,4.6cqw,2rem);line-height:1.15;color:var(--ink);overflow-wrap:anywhere;touch-action:none;cursor:grab!important;min-height:1.6em}
 .big .aekid{font-size:clamp(1.3rem,6cqw,2.8rem)}
-.aekid.free{background:transparent;border:2px dashed color-mix(in srgb,var(--jc) 40%,transparent);cursor:default!important}
+.aekid.free{background:color-mix(in srgb,var(--card) 55%,transparent);cursor:default!important}
 .aekid.hot{outline:3px solid var(--jc)}
 .aepool{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:6px 12px;border-top:1px solid var(--line);max-height:28%;overflow:auto;touch-action:pan-y}
 .w:not(.active) .aepool{display:none}
@@ -94,8 +94,8 @@
 .rwn .big{font-size:1em}
 .rwu{font-family:var(--display);font-weight:700;font-size:clamp(.9rem,6cqmin,2rem);color:var(--muted);margin-top:.2em}
 .rwbar{height:clamp(8px,3cqmin,18px);width:min(70cqw,420px);margin:10px auto 0;border-radius:999px;background:var(--soft);overflow:hidden}
-.rwbar i{display:block;height:100%;background:#d97706;border-radius:inherit;transition:width .3s}
-.goal .rwbar i{background:var(--go)}
+.rwbar i{display:block;height:100%;background:#d97706;border-radius:inherit;transition:width .3s,background-color .3s}
+.goal .rwbar i{background:var(--go)!important}
 .rwbig.goal .rwn{animation:cheer 1.2s ease-in-out 2}
 @keyframes cheer{25%{transform:scale(1.08) rotate(-3deg)}50%{transform:scale(1)}75%{transform:scale(1.08) rotate(3deg)}}
 .bump{animation:bump .35s ease}
@@ -211,3 +211,9 @@ html[data-look="dark"] #home .tpl.new{color:#10231a}
 .gd-n.dim{fill:#0e7490;font-weight:400}
 .mtgeo .mtsvg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.18))}
 @media (min-width:761px){ .hside > .torez:last-child{margin-top:10px} }
+
+.nlbk,.nlfw{display:inline-flex;align-items:center;gap:6px}.nlbk svg,.nlfw svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nlbk{color:#c0392b;border-color:color-mix(in srgb,#c0392b 40%,var(--line))}
+.nlfw.p{background:#2f8a4a;border-color:#2f8a4a}
+.nlno{animation:nlno .35s}
+@keyframes nlno{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}

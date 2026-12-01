@@ -140,12 +140,12 @@ const AEIC = {
 const aeSvg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${AEIC[k] || AEIC.stern}</svg>`;
 const dayKey = t => { const x = new Date(t); x.setHours(0,0,0,0); return x.getTime(); };
 const isSchool = t => { const g = new Date(t).getDay(); return g > 0 && g < 6; };
-/* Alle Ämtli neu besetzen: ab dem Zeiger reihum durch die Klasse, Abwesende überspringen */
+/* Alle Ämtli neu besetzen: Plätze reihum aus der Klasse, um den Zeiger verschoben (Abwesende ersetzt danach aeCover) */
+const aeSlots = d => d.jobs.reduce((a, j) => a + j.need, 0);
+const aeStep = (d, names) => names.length > aeSlots(d) ? aeSlots(d) : 1;
 function aeFill(d, names){
-  const away = d.absent.names, pool = names.filter(n => !away.includes(n)), L = pool.length, used = [];
-  let p = ((d.ptr % Math.max(1, names.length)) + names.length) % Math.max(1, names.length);
-  const next = () => { for (let k = 0; k < names.length; k++){ const n = names[(p + k) % names.length]; if (!away.includes(n) && !used.includes(n)){ p = (p + k + 1) % names.length; return n; } } return ""; };
-  d.jobs.forEach(j => { j.kids = Array.from({ length: j.need }, () => { const n = L > used.length ? next() : ""; if (n) used.push(n); return n; }); });
+  const N = names.length, M = Math.max(N, aeSlots(d), 1); let s = 0;
+  d.jobs.forEach(j => { j.kids = Array.from({ length: j.need }, () => { const i = (((s++ - d.ptr) % M) + M) % M; return i < N ? names[i] : ""; }); });
 }
 /* Abwesende ersetzen, ohne die übrigen Ämtli zu verändern */
 function aeCover(d, names){
@@ -165,7 +165,7 @@ W.jobs = { title:"Ämtli", w:680, h:600, init:{ cls:null, jobs:[], every:"week",
     if (d.absent.day !== dayKey(now)) d.absent = { day: dayKey(now), names: [] };
     const key = d.every === "week" ? monday(now) : d.every === "day" ? (isSchool(now) ? dayKey(now) : d.last) : d.last;
     if (!d.last){ d.last = key || dayKey(now); aeFill(d, names); }
-    else if (key && key !== d.last){ d.ptr += d.jobs.reduce((a, j) => a + j.need, 0); d.last = key; aeFill(d, names); }
+    else if (key && key !== d.last){ d.ptr += aeStep(d, names); d.last = key; aeFill(d, names); }
     aeCover(d, names); save();
     const used = d.jobs.flatMap(j => j.kids).filter(Boolean);
     const per = d.every === "week" ? `Woche ${kw(now)}` : d.every === "day" ? new Date(now).toLocaleDateString("de-CH", { weekday:"long", day:"numeric", month:"long" }) : "Von Hand";
@@ -201,7 +201,7 @@ W.jobs = { title:"Ämtli", w:680, h:600, init:{ cls:null, jobs:[], every:"week",
       src.addEventListener("pointermove", mv); src.addEventListener("pointerup", up); src.addEventListener("pointercancel", up);
     };
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-      if ("go" in b.dataset || "back" in b.dataset){ d.ptr += ("go" in b.dataset ? 1 : -1) * d.jobs.reduce((a, j) => a + j.need, 0); aeFill(d, names); }
+      if ("go" in b.dataset || "back" in b.dataset){ d.ptr += ("go" in b.dataset ? 1 : -1) * aeStep(d, names); aeFill(d, names); }
       else if ("show" in b.dataset) d.show = !d.show;
       else if ("setup" in b.dataset) d.setup = true;
       else if ("edit" in b.dataset) d.edit = true;
@@ -297,6 +297,8 @@ W.schedule = { title:"Stundenplan", w:760, h:480, init:{ rows:8, times:[], cells
 /* =====================================================================
    BELOHNUNG: Sterne oder Punkte für die ganze Klasse, für Gruppen oder einzeln
    ===================================================================== */
+/* Je mehr Sterne, desto grüner: von Rot über Orange und Gelb zu Grün */
+const rwCol = f => `hsl(${Math.round(6 + Math.min(1, Math.max(0, f)) * 124)} 62% ${Math.round(48 - Math.min(1, f) * 8)}%)`;
 W.reward = { title:"Belohnung", w:560, h:440, init:{ mode:"klasse", kind:"star", cls:null, total:0, goal:0, groups:[], kids:{}, edit:false },
   render(el, d, save, api){
     if (d.edit){ classEditor(el, d, save, api); return; }
@@ -308,7 +310,7 @@ W.reward = { title:"Belohnung", w:560, h:440, init:{ mode:"klasse", kind:"star",
       const reached = d.goal > 0 && d.total >= d.goal;
       body = `<div class="fill rwbig${reached ? " goal" : ""}" data-tap="all"><div><div class="rwn">${ic}<span class="big">${d.total}</span></div>
         <div class="rwu">${d.goal > 0 ? `${d.total} von ${d.goal} ${unit(d.goal)}` : unit(d.total)}</div>
-        ${d.goal > 0 ? `<div class="rwbar"><i style="width:${Math.min(100, d.total / d.goal * 100)}%"></i></div>` : ""}</div></div>`;
+        ${d.goal > 0 ? `<div class="rwbar"><i style="width:${Math.min(100, d.total / d.goal * 100)}%;background:${rwCol(d.total / d.goal)}"></i></div>` : ""}</div></div>`;
     } else {
       const list = d.mode === "gruppen" ? d.groups.map((g, i) => ({ k: "g" + i, n: g.n, p: g.p, i })) : names.map(n => ({ k: "k" + n, n, p: d.kids[n] || 0 }));
       const max = Math.max(0, ...list.map(x => x.p));
@@ -373,7 +375,7 @@ W.hands = { title:"Abstimmen", w:480, h:440, init:{ q:"", o:[], n:[], cls:"", hi
         <i class="hfill" style="width:${d.hide ? 0 : d.n[i] / max * 100}%"></i><span class="hn">${esc(o)}</span><b class="hv">${d.hide ? "?" : d.n[i]}</b>
         <button class="hb" data-m="${i}" aria-label="Eins weniger">−</button><button class="hb" data-p="${i}" aria-label="Eins mehr">+</button></div>`).join("")}</div>
       <div class="hsum mini">${d.hide ? "" : `${tot} ${tot === 1 ? "Stimme" : "Stimmen"}${size ? ` von ${size}${size - tot > 0 ? ` · ${size - tot} ohne Stimme` : ""}` : ""}`}</div>
-      <div class="bar"><button class="b ${d.hide ? "on" : ""}" data-hide>Verdecken</button><button class="b" data-reset>Zurücksetzen</button><button class="b" data-setup>Bearbeiten</button></div>`;
+      <div class="bar"><button class="b ${d.hide ? "on" : ""}" data-hide>${d.hide ? "Aufdecken" : "Verdecken"}</button><button class="b" data-reset>Zurücksetzen</button><button class="b" data-setup>Bearbeiten</button></div>`;
     el.onclick = e => { const b = e.target.closest("button");
       if (b){
         if (b.dataset.m) d.n[+b.dataset.m] = Math.max(0, d.n[+b.dataset.m] - 1);
@@ -469,12 +471,16 @@ function mathTool(el, d, save, kind){
 W.ruler = { title:"Lineal", w:860, h:200, init:{ rot:0, pxcm:38 }, render(el, d, save){ return mathTool(el, d, save, "ruler"); } };
 W.geo = { title:"Geodreieck", w:700, h:420, init:{ rot:0, pxcm:38 }, render(el, d, save){ return mathTool(el, d, save, "geo"); } };
 
-W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, marks:[], jumps:true },
-  render(el, d, save){
+W.numline = { title:"Zahlenstrahl", w:820, h:330, init:{ from:0, to:10, step:1, marks:[], jumps:true },
+  render(el, d, save, api){
     el.innerHTML = `<div class="nlw"><svg class="nls"></svg></div>
       <div class="bar opt"><label class="mini nli">Von <input class="inp" data-k="from" type="number" value="${d.from}"></label><label class="mini nli">Bis <input class="inp" data-k="to" type="number" value="${d.to}"></label>
         <label class="mini nli">Schritt <input class="inp" data-k="step" type="number" min="0" value="${d.step}"></label>
-        <button class="b ${d.jumps ? "on" : ""}" data-j>Sprünge</button><button class="b" data-undo>Zurück</button><button class="b" data-clr>Löschen</button></div>`;
+        <button class="b ${d.jumps ? "on" : ""}" data-j>Sprünge</button></div>
+      <div class="bar">${d.jumps ? `<button class="b nlbk" data-jb title="Rückwärts springen">${svg("left")} Zurückspringen</button>
+        <label class="mini nli">Sprung <input class="inp" data-jw type="number" min="0" value="${d.jw || d.step || 1}" aria-label="Sprungweite"></label>
+        <button class="b p nlfw" data-jf title="Vorwärts springen">Vorwärts ${svg("right")}</button>` : ""}
+        <button class="b" data-undo>Rückgängig</button><button class="b" data-clr>Löschen</button></div>`;
     const wrap = $(".nlw", el), sv = $(".nls", el);
     let X, ok, pad = 40;
     /* Einteilung wie im Schulbuch: Haupt-, Mittel- und kleine Striche auf runden Zahlen, unabhängig vom Schritt */
@@ -527,9 +533,16 @@ W.numline = { title:"Zahlenstrahl", w:820, h:280, init:{ from:0, to:10, step:1, 
       if (d.jumps){ if (d.marks[d.marks.length - 1] === v) d.marks.pop(); else d.marks.push(v); }
       else if (k >= 0) d.marks.splice(k, 1); else d.marks.push(v);
       save(); draw(); });
+    const jw = $("[data-jw]", el); if (jw) jw.onchange = () => { const v = Math.abs(parseFloat(jw.value)); if (v > 0){ d.jw = v; save(); } };
     el.querySelectorAll("[data-k]").forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value); if (isNaN(v)) return; d[inp.dataset.k] = v; d.marks = d.marks.filter(m => m >= d.from && m <= d.to); save(); draw(); });
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
-      if ("j" in b.dataset){ d.jumps = !d.jumps; b.classList.toggle("on", d.jumps); }
+      if ("j" in b.dataset){ d.jumps = !d.jumps; save(); api.rerender(); return; }
+      else if ("jf" in b.dataset || "jb" in b.dataset){
+        /* Sprung vom letzten Punkt aus (ohne Punkt: ab «Von») um die Sprungweite vor oder zurück */
+        const w = Math.abs(d.jw || d.step || 1); if (!d.marks.length) d.marks.push(r6(Math.max(d.from, Math.min(d.to, "jb" in b.dataset ? d.to : d.from))));
+        const v = r6(d.marks[d.marks.length - 1] + ("jf" in b.dataset ? w : -w));
+        if (v < d.from - 1e-9 || v > d.to + 1e-9){ b.classList.remove("nlno"); void b.offsetWidth; b.classList.add("nlno"); save(); draw(); return; }
+        d.marks.push(v); }
       else if ("clr" in b.dataset) d.marks = []; else if ("undo" in b.dataset) d.marks.pop(); else return;
       save(); draw(); };
     return () => ro.disconnect();
@@ -542,8 +555,9 @@ W.cards = { title:"Wortkarten", w:560, h:400, init:{ cards:[], setup:true, mode:
   render(el, d, save, api){
     if (d.setup || !d.cards.length){
       el.onclick = null;
-      el.innerHTML = `<div class="col"><textarea class="inp ta" aria-label="Karten, eine pro Zeile" placeholder="Eine Karte pro Zeile">${esc(d.cards.join("\n"))}</textarea></div><div class="bar"><button class="b p" data-ok>Fertig</button></div>`;
-      $("[data-ok]", el).onclick = () => { const c = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 200);
+      el.innerHTML = `<div class="col"><textarea class="inp ta" aria-label="Karten, eine pro Zeile" placeholder="Eine Karte pro Zeile">${esc(d.cards.join("\n"))}</textarea><div class="mini fimsg" hidden></div></div><div class="bar"><button class="b p" data-ok>Fertig</button><button class="b fimp" type="button" title="Liste aus PDF, Word, Excel oder Textdatei einfügen">${svg("upload")} Aus Datei</button></div>`;
+      if (window.ListImport) ListImport.attach($(".fimp", el), { ta: $(".ta", el), msg: $(".fimsg", el) });
+      $("[data-ok]", el).onclick = () => { const c = $(".ta", el).value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 500);
         if (!c.length){ $(".ta", el).focus(); return; }
         const same = c.length === d.cards.length && c.every((x, i) => x === d.cards[i]);
         d.cards = c; if (!same){ d.order = c.map((_, i) => i); d.idx = 0; d.pos = []; } d.setup = false; save(); api.rerender(); };
@@ -563,7 +577,7 @@ W.cards = { title:"Wortkarten", w:560, h:400, init:{ cards:[], setup:true, mode:
         <div class="wnav"><button class="hb" data-step="-1" aria-label="Vorherige Karte">${svg("left")}</button><span class="mini">${d.idx + 1} / ${n}</span><button class="hb" data-step="1" aria-label="Nächste Karte">${svg("right")}</button></div>`;
     }
     el.innerHTML += `<div class="bar opt"><button class="b ${d.mode === "one" ? "on" : ""}" data-mode="one">Einzeln</button><button class="b ${d.mode === "lay" ? "on" : ""}" data-mode="lay">Legen</button>
-        <button class="b" data-cs>${csLbl}</button>${d.mode === "one" ? `<button class="b ${d.cover ? "on" : ""}" data-cover>Abdecken</button>` : `<button class="b" data-tidy>Ordnen</button>`}<button class="b" data-setup>Bearbeiten</button></div>
+        <button class="b" data-cs>${csLbl}</button>${d.mode === "one" ? `<button class="b ${d.cover ? "on" : ""}" data-cover>${d.cover ? "Aufdecken" : "Abdecken"}</button>` : `<button class="b" data-tidy>Ordnen</button>`}<button class="b" data-setup>Bearbeiten</button></div>
       <div class="bar"><button class="b p" data-mix>Mischen</button></div>`;
     if (d.mode === "lay"){
       const lay = $(".wlay", el);

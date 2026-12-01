@@ -117,7 +117,8 @@ const ICON = {
   eyeoff:'<path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6C3.9 8.3 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/>',
   unlock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" />',
   reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
-  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  upload:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
@@ -136,10 +137,11 @@ function classEditor(el, d, save, api){
   function draw(){
     el.innerHTML = `<div class="col ced"><input class="inp nm" value="${esc(c)}" placeholder="Name der Klasse" aria-label="Name der Klasse">
       <div class="crows">${names.map((n,i) => `<div class="crow"><span class="cno">${i+1}</span><input class="inp" data-i="${i}" value="${esc(n)}" aria-label="Name ${i+1}"><button class="hb" data-rm="${i}" aria-label="Entfernen">✕</button></div>`).join("")}</div>
-      <div class="crow cadd"><input class="inp add" placeholder="Name hinzufügen und Enter drücken" aria-label="Name hinzufügen"><button class="b" data-add1>Hinzufügen</button></div></div>
+      <div class="crow cadd"><input class="inp add" placeholder="Name hinzufügen und Enter drücken" aria-label="Name hinzufügen"><button class="b" data-add1>Hinzufügen</button><button class="b fimp" data-fimp type="button" title="Liste aus PDF, Word, Excel oder Textdatei einfügen">${svg("upload")} Aus Datei</button></div><div class="mini fimsg" hidden></div></div>
       <div class="bar"><button class="b p" data-ok>Fertig</button><button class="b" data-del>Klasse löschen</button></div>`;
     const add = $(".add", el);
     const addNow = () => { const parts = add.value.split(/[\n,;]/).map(x => x.trim()).filter(Boolean); if (!parts.length) return; names.push(...parts); commit(); draw(); $(".add", el).focus(); $(".crows", el).scrollTop = 1e6; };
+    if (window.ListImport) ListImport.attach($("[data-fimp]", el), { drop: $(".crows", el), msg: $(".fimsg", el), onRows: rows => { names.push(...rows.filter(r => !names.includes(r))); commit(); const m = $(".fimsg", el).textContent; draw(); const g = $(".fimsg", el); g.textContent = m; g.hidden = false; $(".crows", el).scrollTop = 1e6; } });
     add.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); addNow(); } };
     add.onpaste = e => { const t = e.clipboardData.getData("text"); if (/\n/.test(t)){ e.preventDefault(); add.value = t; addNow(); } };
     el.querySelectorAll("[data-i]").forEach(inp => { inp.oninput = () => { names[+inp.dataset.i] = inp.value; commit(); };
@@ -169,19 +171,28 @@ function handleClassSelect(sel, data, save, rerender){
 }
 const curClass = data => (classes[data.cls] ? data.cls : (data.cls = classNames()[0] || null));
 
-/* ---------- Gong ---------- */
+/* ---------- Gong ----------
+   Browser spielen Ton nur, wenn die Seite vorher angetippt wurde. Darum wird ein gemeinsamer
+   AudioContext beim ersten Antippen geöffnet und später für den Gong wiederverwendet. */
+let gongAc = null;
+const audio = () => { try{ gongAc ||= new (window.AudioContext || window.webkitAudioContext)(); if (gongAc.state === "suspended") gongAc.resume(); }catch(e){} return gongAc; };
+["pointerdown","keydown","touchend"].forEach(ev => addEventListener(ev, audio, { capture:true, passive:true }));
 function gong(){
-  try{
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    [0,.55,1.1].forEach((t,i) => {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = "sine"; o.frequency.value = [660,550,440][i];
-      g.gain.setValueAtTime(.0001, ac.currentTime+t);
-      g.gain.exponentialRampToValueAtTime(.45, ac.currentTime+t+.02);
-      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+t+1.5);
-      o.connect(g).connect(ac.destination); o.start(ac.currentTime+t); o.stop(ac.currentTime+t+1.6);
+  const ac = audio(); if (!ac) return;
+  const play = () => { const t0 = ac.currentTime + .05;
+    [[0,659.3],[.7,523.3],[1.4,392]].forEach(([t,f]) => {
+      /* Glockenklang: Grundton mit leisen Obertönen, langes Ausklingen */
+      [[1,.5],[2.01,.16],[2.98,.08],[4.1,.04]].forEach(([m,v]) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = f * m;
+        g.gain.setValueAtTime(.0001, t0 + t);
+        g.gain.exponentialRampToValueAtTime(v, t0 + t + .015);
+        g.gain.exponentialRampToValueAtTime(.0001, t0 + t + 2.4 / m + .4);
+        o.connect(g).connect(ac.destination); o.start(t0 + t); o.stop(t0 + t + 3);
+      });
     });
-  }catch(e){}
+  };
+  if (ac.state === "suspended") ac.resume().then(play, play); else play();
 }
 const mmss = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
   return (h ? h + ":" + String(m).padStart(2,"0") : String(m).padStart(2,"0")) + ":" + String(x).padStart(2,"0"); };
@@ -221,7 +232,7 @@ W.timer = { title:"Timer", w:340, h:360, init:{ total:300, remain:300, endAt:0, 
         if (d.running){ if (left()+a > 0){ d.endAt += a*1000; d.total = Math.max(d.total+a, 1); } }
         else { d.remain = Math.max(0, d.remain+a); d.total = Math.max(d.remain, 1); }
         save(); draw(); }
-      else if ("snd" in b.dataset){ d.sound = !d.sound; b.classList.toggle("on", d.sound); save(); }
+      else if ("snd" in b.dataset){ d.sound = !d.sound; b.classList.toggle("on", d.sound); save(); if (d.sound) gong(); }
       else if ("go" in b.dataset){
         if (d.running){ d.remain = left(); d.running = false; }
         else if (d.remain > 0){ d.running = true; d.endAt = Date.now() + d.remain*1000; box.classList.remove("done"); }
@@ -279,7 +290,7 @@ W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepe
     if (d.edit){ classEditor(el, d, save, api); return; }
     /* Glücksrad: Zeiger oben, Rad dreht im Uhrzeigersinn */
     if (!list.length){
-      el.innerHTML = `<div class="fill"></div><div class="bar opt">${classSelect(c)}<button class="b" data-edit>Liste bearbeiten</button></div>`;
+      el.innerHTML = `<div class="fill"><div class="nmempty">${svg("names")}<b>${c ? "Diese Liste hat noch keine Namen" : "Noch keine Klassenliste"}</b><button class="b p" data-edit>${c ? "Namen eintragen" : "Liste erstellen"}</button></div></div><div class="bar opt">${classSelect(c)}<button class="b" data-edit>Liste bearbeiten</button></div>`;
       handleClassSelect($(".cls", el), d, save, () => api.rerender());
       el.onclick = e => { if (e.target.closest("[data-edit]")){ d.edit = true; save(); api.rerender(); } };
       return;
@@ -314,7 +325,7 @@ W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepe
       if (spinning) return;
       if (!win.hidden){ d.autospin = true; save(); api.rerender(); return; } // Rad mit den übrigen Namen neu aufbauen, dann drehen
       spinning = true;
-      const w = Math.floor(Math.random() * N), jitter = (Math.random() - .5) * A * .7;
+      const w = Math.floor(Math.random() * N), jitter = (Math.random() - .5) * A * .16; // Zeiger landet immer mitten auf einem Namen
       const target = ((-(w + .5) * A - jitter) % 360 + 360) % 360;
       const cur = d.rot || 0, base = ((cur % 360) + 360) % 360;
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -339,8 +350,23 @@ W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepe
       else if ("edit" in b.dataset){ d.edit = true; save(); api.rerender(); }
       else if ("pick" in b.dataset) spin();
     };
+  },
+  settings: {
+    tabs: [["gezogen","Gezogene Namen"]],
+    render(tab, w){ const d = w.d, list = classes[curClass(d)] || [], drawn = d.drawn.filter(n => list.includes(n));
+      return `<label class="tgl">Ohne Wiederholung <input type="checkbox" data-nnr ${d.noRepeat ? "checked" : ""}></label>
+        <h3>Schon gezogen</h3>${!d.noRepeat ? `<p class="mini">Ist «Ohne Wiederholung» aus, kann jeder Name immer wieder kommen.</p>` : drawn.length
+          ? `<p class="mini">Diese Namen kommen nicht mehr aufs Rad. Mit ✕ kommt ein Name zurück.</p><div class="nmdrawn">${drawn.map(n => `<button class="nmchip" data-back="${esc(n)}">${esc(n)}<span aria-hidden="true">✕</span></button>`).join("")}</div>
+             <button class="b pdanger" data-allback style="margin-top:10px">Alle zurückholen</button>`
+          : `<p class="mini">Noch niemand gezogen.</p>`}`; },
+    bind(p, tab, w, L, again){ const d = w.d, up = () => { persist(); L.api.rerender(); again(); };
+      const nr = p.querySelector("[data-nnr]"); if (nr) nr.onchange = () => { d.noRepeat = nr.checked; d.drawn = []; up(); };
+      p.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { d.drawn = d.drawn.filter(n => n !== b.dataset.back); up(); });
+      const all = p.querySelector("[data-allback]"); if (all) all.onclick = () => { d.drawn = []; up(); };
+    }
   }};
 
+const GRPCOL = ["#2f6b4f","#2d6a8f","#b45309","#7a2e5c","#0f766e","#c0566b","#5b5bd6","#8a7a4f"];
 W.groups = { title:"Gruppen", w:520, h:360, init:{ cls:null, mode:"size", n:3, result:[] },
   render(el, d, save, api){
     if (d.edit){ classEditor(el, d, save, api); return; }
@@ -348,7 +374,7 @@ W.groups = { title:"Gruppen", w:520, h:360, init:{ cls:null, mode:"size", n:3, r
     el.innerHTML = `<div class="bar opt" style="border-top:0;border-bottom:1px solid var(--line)">${classSelect(c)}<button class="b" data-edit>Liste bearbeiten</button>
         <select class="inp md" aria-label="Art"><option value="size" ${d.mode === "size" ? "selected" : ""}>Personen pro Gruppe</option><option value="count" ${d.mode === "count" ? "selected" : ""}>Anzahl Gruppen</option></select>
         <input class="inp n" type="number" min="1" max="30" value="${d.n}" style="width:64px" aria-label="Zahl"></div>
-      <div class="grps">${d.result.length ? d.result.map((g,i) => `<div class="grp"><b>Gruppe ${i+1}</b>${g.map(x => `<div>${esc(x)}</div>`).join("")}</div>`).join("") : ""}</div>
+      <div class="grps">${d.result.length ? d.result.map((g,i) => `<div class="grp" style="--gc:${GRPCOL[i % GRPCOL.length]}"><div class="grph"><span class="grpn">${i+1}</span><b>Gruppe ${i+1}</b><small>${g.length}</small></div><ul>${g.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("") : ""}</div>
       <div class="bar"><button class="b p" data-mix>Mischen</button></div>`;
     handleClassSelect($(".cls", el), d, save, () => api.rerender());
     $("[data-edit]", el).onclick = () => { d.edit = true; save(); api.rerender(); };
@@ -444,11 +470,28 @@ W.symbol = { title:"Arbeitsform", w:360, h:340, init:{ k:"einzel" },
 W.countdown = { title:"Countdown", w:380, h:300, init:{ label:"", date:"", edit:true },
   render(el, d, save, api){
     if (d.edit || !d.date){
+      const chDate = iso => iso ? iso.split("-").reverse().join(".") : "";
       el.innerHTML = `<div class="col"><label class="mini">Wofür?<input class="inp lb" value="${esc(d.label)}" placeholder="z. B. Weihnachtsferien" aria-label="Wofür"></label>
-        <label class="mini">Datum<input class="inp dt" type="date" value="${d.date}" aria-label="Datum"></label></div>
+        <label class="mini">Datum<span class="cdrow"><input class="inp dt" type="text" inputmode="numeric" autocomplete="off" value="${chDate(d.date)}" placeholder="TT.MM.JJJJ" aria-label="Datum, zum Beispiel 24.12.2026">
+          <button class="b cdcal" type="button" data-cal aria-label="Kalender öffnen" title="Kalender öffnen">${svg("calendar")}</button><input class="cdpick" type="date" tabindex="-1" aria-hidden="true"></span></label>
+        <div class="mini cderr" hidden>Bitte ein Datum wie 24.12.2026 eingeben.</div></div>
         <div class="bar"><button class="b p" data-ok>Fertig</button></div>`;
-      $("[data-ok]", el).onclick = () => { const dt = $(".dt", el).value; if (!dt){ $(".dt", el).focus(); return; }
+      const inp = $(".dt", el), pick = $(".cdpick", el), err = $(".cderr", el);
+      /* Eingabe lesen: 24.12.2026, 24.12.26, 24.12. oder 24/12/2026 (ohne Jahr: nächstes Mal) */
+      const parse = v => { const m = v.trim().match(/^(\d{1,2})\D+(\d{1,2})(?:\D+(\d{2,4}))?\D*$/); if (!m) return "";
+        const now = new Date(); let y = m[3] ? +m[3] : now.getFullYear(); if (y < 100) y += 2000;
+        const mo = +m[2], da = +m[1], x = new Date(y, mo - 1, da);
+        if (x.getMonth() !== mo - 1 || x.getDate() !== da) return "";
+        if (!m[3]){ const t0 = new Date(now); t0.setHours(0,0,0,0); if (x < t0) x.setFullYear(y + 1); }
+        return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+      const ok = () => { const dt = parse(inp.value); if (!dt){ err.hidden = false; inp.focus(); return; }
         d.label = $(".lb", el).value.trim(); d.date = dt; d.edit = false; save(); api.rerender(); };
+      $("[data-ok]", el).onclick = ok;
+      inp.onkeydown = e => { if (e.key === "Enter") ok(); };
+      inp.oninput = () => { err.hidden = true; };
+      $(".lb", el).onkeydown = e => { if (e.key === "Enter") inp.focus(); };
+      $("[data-cal]", el).onclick = () => { pick.value = parse(inp.value); try{ pick.showPicker(); }catch(e){ pick.focus(); pick.click(); } };
+      pick.onchange = () => { if (pick.value){ inp.value = chDate(pick.value); err.hidden = true; } };
       return;
     }
     let t;
@@ -673,7 +716,7 @@ W.h100 = { title:"Hundertertafel", w:520, h:560, init:{ m:{}, col:0, hide:false 
     const cell = n => { const c = d.m[n]; return `<button class="h1c${c != null ? " on" : ""}" data-n="${n}" style="${c != null ? "--hc:" + H100[c] : ""}">${d.hide && c == null ? "" : n}</button>`; };
     el.innerHTML = `<div class="h1g">${Array.from({ length:100 }, (_, i) => cell(i + 1)).join("")}</div>
       <div class="bar opt">${H100.map((c, i) => `<button class="h1p${d.col === i ? " on" : ""}" data-col="${i}" style="--hc:${c}" aria-label="Farbe ${i + 1}"></button>`).join("")}
-        <button class="b${d.hide ? " on" : ""}" data-hide>Zahlen verdecken</button><button class="b" data-clr>Leeren</button></div>`;
+        <button class="b${d.hide ? " on" : ""}" data-hide>${d.hide ? "Zahlen aufdecken" : "Zahlen verdecken"}</button><button class="b" data-clr>Leeren</button></div>`;
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.n){ const n = b.dataset.n; if (d.m[n] === d.col) delete d.m[n]; else d.m[n] = d.col; save();
         b.outerHTML = cell(+n); return; }
@@ -703,7 +746,7 @@ W.place = { title:"Stellenwerttafel", w:620, h:440, init:{ big:"T", dec:0, n:{},
         </div>`; }).join("")}</div>
       <div class="bar opt"><label class="mini">Bis <select class="inp" data-big>${STW.slice(0, 5).map(c => `<option value="${c[0]}" ${c[0] === d.big ? "selected" : ""}>${c[1]}</option>`).join("")}</select></label>
         <label class="mini">Kommastellen <select class="inp" data-dec>${[0,1,2].map(x => `<option ${x === (d.dec || 0) ? "selected" : ""}>${x}</option>`).join("")}</select></label>
-        <button class="b${d.hide ? " on" : ""}" data-hide>Zahl verdecken</button><button class="b" data-clr>Leeren</button></div>`;
+        <button class="b${d.hide ? " on" : ""}" data-hide>${d.hide ? "Zahl aufdecken" : "Zahl verdecken"}</button><button class="b" data-clr>Leeren</button></div>`;
     const keys = cols.map(c => c[0]);
     const chg = (k, by) => { d.n[k] = Math.max(0, Math.min(99, (d.n[k] || 0) + by)); };
     el.onclick = e => { const t = e.target.closest("[data-rm],[data-pm],[data-pp],[data-bund],[data-ent],[data-hide],[data-clr],[data-add]"); if (!t) return;
@@ -718,6 +761,15 @@ W.place = { title:"Stellenwerttafel", w:620, h:440, init:{ big:"T", dec:0, n:{},
       save(); api.rerender(); };
     $("[data-big]", el).onchange = e => { d.big = e.target.value; save(); api.rerender(); };
     $("[data-dec]", el).onchange = e => { d.dec = +e.target.value; save(); api.rerender(); };
+    /* Viele Plättchen: so weit verkleinern, dass alle in die Spalte passen */
+    const fit = () => el.querySelectorAll(".pvb").forEach(b => { const n = b.children.length; if (!n){ b.style.removeProperty("--pz"); return; }
+      const cs = getComputedStyle(b), W0 = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H0 = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      let z = Math.min(30, W0 / 2.3);
+      for (; z > 4; z -= .5){ const g = Math.max(1, z * .14), per = Math.max(1, Math.floor((W0 + g) / (z + g))); if (Math.ceil(n / per) * (z + g) - g <= H0) break; }
+      b.style.setProperty("--pz", z + "px"); b.style.gap = Math.max(1, z * .14) + "px"; });
+    requestAnimationFrame(fit);
+    const ro = new ResizeObserver(() => fit()); ro.observe(el);
+    return () => ro.disconnect();
   }};
 
 /* ---------- Lernuhr: Zeiger von Hand stellen ---------- */
@@ -909,7 +961,8 @@ if (!store.get("tafel.noExamples", false)){
   boards = boards.filter(b => !EX.includes(b.name)); store.set("tafel.boards", boards); store.set("tafel.noExamples", true);
 }
 /* Neue Tafeln starten weiss (Wunsch von Pipo). Einmalig auch eine früher gespeicherte Vorgabe zurücksetzen. */
-if (!store.get("tafel.whiteDefault", false)){ store.set("tafel.defaultBg", "e_weiss"); store.set("tafel.whiteDefault", true); }
+/* Start-Hintergrund für neue Tafeln: «Ruhiges Meer» (Pipo 1.12.); bleibt unter Übersicht › Hintergründe änderbar */
+if (!store.get("tafel.meerDefault", false)){ store.set("tafel.defaultBg", "n_meer"); store.set("tafel.meerDefault", true); }
 let cur = null;
 let state = { bg: "g1", widgets: [] };
 let z = 10;
@@ -1157,18 +1210,28 @@ let MAIN = store.get("tafel.dockTools", MAIN0).filter(k => TOOL_NAMES0[k]);
 if (!store.get("tafel.textInDock", false)){ if (!MAIN.includes("text")){ MAIN.splice(Math.min(4, MAIN.length), 0, "text"); store.set("tafel.dockTools", MAIN); } store.set("tafel.textInDock", true); }
 let dockEdit = false;
 const dk = k => `<button class="dk" data-add="${k}" title="${TOOL_NAMES0[k]} hinzufügen">${svg(k)}${TOOL_NAMES0[k]}</button>`;
+/* ⋮-Menü und Verkleinern sitzen rechts in der Leiste (Pipo 1.12.). Ist die Leiste ausgeblendet,
+   bleibt nur der Knopf zum Wieder-Einblenden unten in der Mitte stehen (#corner). */
+document.body.appendChild($("#tmenu"));
+function placeCornerBtns(){
+  const off = $("#dock").classList.contains("hide"), end = $("#dkend");
+  if (!off && end) end.append($("#moreBtn"), $("#miniBtn")); else $("#corner").append($("#miniBtn"));
+  document.body.classList.toggle("barsoff", off);
+}
 function renderDock(){
   const open = !$("#morePop").hidden;
+  $("#corner").append($("#moreBtn"), $("#miniBtn"));
   $("#dock").innerHTML =
     `<div class="modes"><button data-mode="ink" aria-pressed="${document.body.classList.contains("inking")}" title="Zeichnen (D)" aria-label="Zeichnen">${svg("pen")}</button><button data-mode="sel" aria-pressed="${!document.body.classList.contains("inking")}" title="Auswählen" aria-label="Auswählen">${svg("pointer")}</button></div>` +
     `<button class="dk" data-bgp>${svg("bg")}Hintergrund</button>` + MAIN.map(dk).join("") +
-    `<button class="dk" data-more aria-pressed="${open}">${svg("apps")}Mehr</button>`;
+    `<button class="dk" data-more aria-pressed="${open}">${svg("apps")}Mehr</button><span class="dksep" aria-hidden="true"></span><div class="dkend" id="dkend"></div>`;
+  placeCornerBtns();
   const groups = folders(!dockEdit), fn = store.get("tafel.folderNames", {});
   const fname = g => esc(fn[g.id] || g.name);
   const pinBtn = k => `<button class="dk ed" data-pin="${k}" aria-pressed="${MAIN.includes(k)}">${svg(k)}${TOOL_NAMES0[k]}<em>${MAIN.includes(k) ? "−" : "+"}</em></button>`;
   const g0 = groups.find(g => g.id === openFolder);
   if (dockEdit) $("#moreGrid").innerHTML = groups.map(g => `<div class="fsec"><input class="fname" data-fid="${g.id}" value="${fname(g)}" aria-label="Name des Ordners"><div class="fgrid">${g.tools.map(pinBtn).join("")}</div></div>`).join("");
-  else if (g0) $("#moreGrid").innerHTML = `<div class="fopen"><div class="fhead"><button class="fback" data-fback aria-label="Zurück">${svg("left")}</button><b>${fname(g0)}</b></div><div class="fgrid">${g0.tools.map(dk).join("")}</div></div>`;
+  else if (g0) $("#moreGrid").innerHTML = `<div class="fopen"><div class="fhead" data-fback role="button" tabindex="0" title="Zurück zu den Ordnern"><button class="fback" aria-label="Zurück">${svg("left")}</button><b>${fname(g0)}</b></div><div class="fgrid">${g0.tools.map(dk).join("")}</div></div>`;
   else $("#moreGrid").innerHTML = `<div class="fgrid folders">${groups.map(g => `<button class="fold" data-folder="${g.id}"><span class="fmini">${g.tools.slice(0, 9).map(k => `<i data-add-ic="${k}">${svg(k)}</i>`).join("")}</span>${fname(g)}</button>`).join("")}</div>`;
   $("#moreGrid").classList.toggle("flat", !!dockEdit || !!g0);
   $("#moreEdit").textContent = dockEdit ? "Fertig" : "Leiste anpassen";
@@ -1179,9 +1242,9 @@ function renderDock(){
 /* Ordner im «Mehr»-Fenster, wie auf dem Handy. Unbekannte Werkzeuge landen in «Weitere». */
 const FOLDERS = [
   { id:"zeit", name:"Zeit", tools:["timer","stopwatch","clock","lclock","countdown","calendar","schedule","homework"] },
-  { id:"klasse", name:"Klasse", tools:["names","groups","order","seats","jobs","reward","hands","poll"] },
-  { id:"inhalte", name:"Inhalte", tools:["text","image","translate","sticker","cards","qr","draw"] },
-  { id:"signale", name:"Signale", tools:["light","noise","symbol","bell"] },
+  { id:"klasse", name:"Klasse", tools:["names","groups","order","seats","jobs","reward","hands","poll","bell"] },
+  { id:"inhalte", name:"Inhalte", tools:["text","image","translate","sticker","cards","qr"] },
+  { id:"signale", name:"Signale", tools:["light","noise","symbol"] },
   { id:"mathe", name:"Mathe", tools:["dice","h100","place","ruler","geo","numline"] }
 ];
 let openFolder = null;
@@ -1189,7 +1252,7 @@ let openFolder = null;
 function folders(hideMain){
   const have = new Set(DOCK.map(x => x[0]).filter(k => !(hideMain && MAIN.includes(k)))), used = new Set();
   const out = FOLDERS.map(f => ({ ...f, tools: f.tools.filter(k => have.has(k) && (used.add(k), true)) })).filter(f => f.tools.length);
-  const rest = [...have].filter(k => !used.has(k)); if (rest.length) out.push({ id:"weitere", name:"Weitere", tools:rest });
+  const rest = [...have].filter(k => !used.has(k) && k !== "draw"); if (rest.length) out.push({ id:"weitere", name:"Weitere", tools:rest });
   return out;
 }
 function placeMore(){
@@ -1220,6 +1283,7 @@ $("#dock").onclick = e => {
 renderDock();
 $("#fullBtn").onclick = toggleFull;
 $("#moreBtn").onclick = () => { const o = $("#tmenu").hidden; closePops(); $("#tmenu").hidden = !o;
+  if (o){ const r = $("#moreBtn").getBoundingClientRect(), t = $("#tmenu"); t.style.right = Math.max(8, innerWidth - r.right - 6) + "px"; t.style.bottom = (innerHeight - r.top + 16) + "px"; }
   if (cur){ $("#tmName").textContent = cur.name; $("#tmPages").textContent = cur.pages.length === 1 ? "1 Seite" : `${cur.pages.length} Seiten`; }
   $('[data-m="delpage"]').hidden = !cur || cur.pages.length < 2;
   $('[data-m="fav"]').lastChild.textContent = cur?.fav ? "Lesezeichen entfernen" : "Lesezeichen setzen"; };
@@ -1240,12 +1304,16 @@ $("#tmenu").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) ret
     i.onkeydown = e => { if (e.key === "Enter") done(); }; i.onblur = done; }
 };
 $("#pager").onclick = e => { const b = e.target.closest("[data-pg]"); if (!b || b.disabled) return;
-  if (b.dataset.pg === "add") addPage(); else gotoPage(cur.pageIdx + +b.dataset.pg); };
+  if (b.dataset.pg === "add") addPage();
+  else if (b.dataset.pg === "del"){ /* zweimal tippen: erst fragen, dann löschen */
+    if (b.classList.contains("armed")){ b.classList.remove("armed"); deletePage(); }
+    else { b.classList.add("armed"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("armed"), 3000); } }
+  else gotoPage(cur.pageIdx + +b.dataset.pg); };
 
 /* ---------- Seiten ---------- */
 function pagesOf(b){ if (!b.pages){ b.pages = [b.state || { bg:"g1", widgets:[] }]; b.pageIdx = 0; delete b.state; } return b.pages; }
 function renderPager(){ if (!cur) return; const n = cur.pages.length, i = cur.pageIdx;
-  $("#pgn").textContent = `${i+1} / ${n}`; $('[data-pg="-1"]').disabled = i === 0; $('[data-pg="1"]').disabled = i >= n-1; }
+  $("#pgn").textContent = `${i+1} / ${n}`; const del = $('[data-pg="del"]'); del.hidden = n < 2; del.classList.remove("armed"); $('[data-pg="-1"]').disabled = i === 0; $('[data-pg="1"]').disabled = i >= n-1; }
 function showPage(){ unmountAll(); state = cur.pages[cur.pageIdx]; z = 10; applyBg(); state.widgets.forEach(mount); (cur.pinned || []).forEach(mount); drawInk(); renderPager(); persist(); }
 function gotoPage(i){ if (!cur || i < 0 || i >= cur.pages.length || i === cur.pageIdx) return; persist(); cur.pageIdx = i; showPage(); }
 function addPage(){ if (!cur) return; persist(); cur.pages.splice(cur.pageIdx + 1, 0, { bg: state.bg, widgets: [], ink: "" }); cur.pageIdx++; showPage(); }
@@ -1337,6 +1405,7 @@ $("#keysList").innerHTML = KEY_HELP.map(([k,t]) => `<kbd>${k}</kbd><span>${t}</s
 function setBars(show){
   ["#dock","#menu","#tr","#pager"].forEach(x => $(x).classList.toggle("hide", !show)); $("#showDock").hidden = true; if (!show){ closePops(); setInk(false); }
   const mb = $("#miniBtn"); mb.classList.toggle("off", !show); mb.title = show ? "Leisten ausblenden (L)" : "Leisten zeigen (L)"; mb.setAttribute("aria-label", show ? "Leisten ausblenden" : "Leisten zeigen");
+  placeCornerBtns();
   mb.innerHTML = show ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 6-6M10 19v-5H5M20 4l-6 6M14 5v5h5"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14-6 6M4 15v5h5M14 10l6-6M15 4h5v5"/></svg>';
 }
 function unfocus(){ document.querySelectorAll(".w.active").forEach(x => x.classList.remove("active")); document.body.classList.remove("focus"); syncWbar(); }
@@ -1420,7 +1489,7 @@ function layout(items){
 function newBoard(){
   const t = null, d = new Date(), name = `Tafel vom ${d.getDate()}.${d.getMonth()+1}.`;
   const b = { id: uid(), name, created: Date.now(), used: Date.now(),
-    pageIdx: 0, pages: [{ bg: t ? t.bg : store.get("tafel.defaultBg", "e_weiss"), widgets: t ? layout(t.items) : [], vw: innerWidth, vh: innerHeight, ink: "" }] };
+    pageIdx: 0, pages: [{ bg: t ? t.bg : store.get("tafel.defaultBg", "n_meer"), widgets: t ? layout(t.items) : [], vw: innerWidth, vh: innerHeight, ink: "" }] };
   boards.push(b); saveBoards(); location.hash = "tafel-" + b.id;
 }
 
@@ -1491,14 +1560,17 @@ function renderHome(){
       ${names.map(n => `<div class="ccard" data-cls="${esc(n)}">
         <input class="cn" value="${esc(n)}" aria-label="Name der Klasse">
         <textarea class="ct" aria-label="Namen, einer pro Zeile" placeholder="Namen einfügen, einer pro Zeile">${esc(classes[n].join("\n"))}</textarea>
-        <div class="row"><span>${classes[n].length} Namen</span><button class="b" data-cdel>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div>`).join("")}</div></section>`;
+        <div class="mini fimsg" hidden></div>
+        <div class="row"><span>${classes[n].length} Namen</span><button class="b fimp" type="button" title="Liste aus PDF, Word, Excel oder Textdatei einfügen">${svg("upload")} Aus Datei</button><button class="b" data-cdel>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div>`).join("")}</div></section>`;
     $("#csort").onchange = e => { store.set("tafel.csort", e.target.value); renderHome(); };
     m.querySelectorAll(".ccard").forEach(c => {
       const old = c.dataset.cls;
-      const save = () => { const nn = $(".cn", c).value.trim() || old, names = $(".ct", c).value.split("\n").map(x => x.trim()).filter(Boolean);
-        if (nn !== old){ if (classes[nn]) return; delete classes[old]; c.dataset.cls = nn; }
+      const save = () => { const nn = $(".cn", c).value.trim() || c.dataset.cls, names = $(".ct", c).value.split("\n").map(x => x.trim()).filter(Boolean);
+        const cur = c.dataset.cls;
+        if (nn !== cur){ if (classes[nn]) $(".cn", c).value = cur; else { delete classes[cur]; c.dataset.cls = nn; } }
         classes[c.dataset.cls] = names; saveClasses(); $(".row span", c).textContent = `${names.length} Namen`; };
       $(".cn", c).onchange = save; $(".ct", c).oninput = save;
+      if (window.ListImport) ListImport.attach($(".fimp", c), { ta: $(".ct", c), msg: $(".fimsg", c) });
       $("[data-cdel]", c).onclick = () => { const n = c.dataset.cls;
         if (delArmed === "c:" + n){ delete classes[n]; saveClasses(); delArmed = null; }
         else { delArmed = "c:" + n; setTimeout(() => { if (delArmed === "c:" + n){ delArmed = null; if (sec === "klassen") renderHome(); } }, 3000); }
@@ -1508,7 +1580,7 @@ function renderHome(){
   } else {
     m.innerHTML = `<section><div class="hello"><span class="hi" style="color:var(--basil)">${svg("bg")}</span><div style="position:relative;z-index:1"><h1>Hintergründe</h1></div></div>
       <div class="hh"><h2>Hintergrund für neue Tafeln</h2></div><div id="hbgList" class="bgwide"></div></section>`;
-    BG.render($("#hbgList"), { current: store.get("tafel.defaultBg", "e_weiss"), wide: true, pick: k => { store.set("tafel.defaultBg", k); renderHome(); } });
+    BG.render($("#hbgList"), { current: store.get("tafel.defaultBg", "n_meer"), wide: true, pick: k => { store.set("tafel.defaultBg", k); renderHome(); } });
   }
 }
 $("#home").addEventListener("click", e => {
