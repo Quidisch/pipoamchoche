@@ -157,3 +157,7 @@ header .brand img{width:80px;height:80px;margin-block:-16px -12px}
 nav a.nav-icon{display:inline-flex;align-items:center;padding:6px!important;border-bottom:0!important;opacity:.7}
 nav a.nav-icon:hover{opacity:1}
 nav a.nav-icon .side-ic{width:22px;height:22px;stroke-width:1.6}
+/* Druck: immer hell, auch wenn die Seite gerade dunkel angezeigt wird (Pipo 1.12., Druckversion) */
+@media print{:root,:root[data-theme="dark"],:root:not([data-theme="light"]){
+  --bg:#fff; --surface:#fff; --ink:#24211d; --muted:#6e675d; --line:#e2dccf; --soft:#f3eee6;
+  --apple:#b8432f; --basil:#2b2724; --basil-soft:#ece5dd; --shadow:none; color-scheme:light}}

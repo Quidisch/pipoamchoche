@@ -440,6 +440,8 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 @media print{
   :root{--bg:#fff;--surface:#fff;--ink:#24211d;--muted:#6e675d;--line:#e2dccf;--soft:#f3eee6;--apple:#b8432f;--basil:#2f6b4f;color-scheme:light}
   .home-btn,.athome,.vorrat{display:none!important}
+  .ing .from,.ing-hint{display:none!important}
+  .steps button[data-st]::before,.steps [aria-pressed="true"]::before{background:#fff!important;border:1.2px solid #24211d!important;color:#24211d!important}
   .print-only{display:block!important}
   header,footer,.back,.actions,.ractions,.hint,.box,.scaler button,#view-list,.no-print,.tchips,#timers,#cook{display:none!important}
   body{background:#fff;color:#24211d;font-size:10.5pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -475,7 +477,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   .print-foot span{display:flex;align-items:baseline}
 }
 </style>
-<link rel="stylesheet" href="tafelgruen.css?v=12">
+<link rel="stylesheet" href="tafelgruen.css?v=13">
 <link rel="stylesheet" href="mobil.css?v=6">
 </head>
 <body>
