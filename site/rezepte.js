@@ -231,7 +231,8 @@ function renderRecipe(r){
         ${seasonText(r) ? `<span class="season">${ic("leaf")}${esc(seasonText(r))}</span>` : ""}
         <span class="actions">
           <button class="btn on" type="button" data-cook>${ic("chef")}Kochmodus</button>${heart(r)}
-          <button class="btn${inShop ? " on" : ""}" type="button" data-shop aria-pressed="${!!inShop}">${ic(inShop ? "check" : "cart")}${inShop ? "Auf der Einkaufsliste" : "Auf die Einkaufsliste"}</button>
+          <button class="btn${inShop ? " on" : ""}" type="button" data-shop aria-pressed="${!!inShop}">${ic(inShop ? "check" : "cart")}${inShop ? `Auf der Einkaufsliste (${serves} ${esc(unit)})` : `Für ${serves} ${esc(unit)} auf die Einkaufsliste`}</button>
+          <a class="btn bring-btn" href="${esc(bringLink(r, serves))}" target="_blank" rel="noopener">${ic("cart")}In Bring!</a>
           <button class="btn" type="button" data-share>${ic("share")}Teilen</button>
           <button class="btn print" type="button" data-print>${ic("printer")}Drucken</button></span>
       </div>
@@ -501,22 +502,11 @@ addEventListener("keydown", e => {
 document.addEventListener("visibilitychange", () => { if (!document.hidden && cook.r) keepAwake(); });
 
 /* ---------- Einkaufsliste ---------- */
-/* Gleiche Zutaten (gleicher Name ohne «· Teil …», gleiche Einheit) werden zusammengezählt. */
-function shopItems(){
-  const map = new Map();
-  for (const { id, n } of state.shop){
-    const r = RECIPES.find(x => x.id === id); if (!r) continue;
-    const k = n / r.serves;
-    for (const [q, u, name] of r.ing){
-      const clean = name.replace(/\s*·\s*Teil\s*\d+\s*$/i, "").trim();
-      const key = clean.toLowerCase() + "|" + (q == null ? "-" : u);
-      const it = map.get(key) || { key, name: clean, u, q: q == null ? null : 0, from: new Set() };
-      if (q != null) it.q += q * k;
-      it.from.add(r.name); map.set(key, it);
-    }
-  }
-  return [...map.values()];
-}
+/* Gleiche Produkte werden zusammengezählt, auf Ladenpackungen aufgerundet und nach dem Weg durch die Migros sortiert (einkauf.js). */
+const shopItems = () => einkaufPosten(state.shop, RECIPES);
+/* Bring!: offizieller Rezept-Import. Bring! liest die statische Rezeptseite /rezept/<id>/ (schema.org-Daten) und rechnet die Menge selbst um. */
+const bringLink = (r, n) => "https://api.getbring.com/rest/bringrecipes/deeplink?url=" + encodeURIComponent("https://pipoamchoche.ch/rezept/" + r.id + "/") +
+  "&source=web&baseQuantity=" + r.serves + "&requestedQuantity=" + n;
 /* Vorrat: Zutaten, die man zu Hause hat, erscheinen nicht auf der Einkaufsliste.
    Treffer bei ganzen Wörtern oder Wortenden ab 4 Buchstaben: «Mehl» passt zu «Weissmehl», «Öl» aber nicht zu «Olivenöl». */
 function vorratHas(part, loose){
@@ -530,6 +520,27 @@ const ingParts = name => name.replace(/\([^)]*\)/g, "").replace(/·.*$/, "").spl
 function inVorrat(name, loose){
   const parts = ingParts(name);
   return parts.length > 0 && (/\boder\b/.test(name) ? parts.some(x => vorratHas(x, loose)) : parts.every(x => vorratHas(x, loose)));
+}
+/* Kleine Zeile unter dem Produkt: genaue Menge aus den Rezepten und für welche Rezepte (mit Personenzahl) */
+function shopDetail(it){
+  const genau = it.genau && it.genau !== it.kauf ? "Rezept: " + it.genau : "";
+  const von = state.shop.length > 1 ? [...it.from].map(([n, p]) => n + " (" + p + ")").join(", ") : "";
+  return genau || von ? `<span class="from">${esc(genau)}${genau && von ? "<span class=\"von\"> · </span>" : ""}${von ? `<span class="von">${esc(von)}</span>` : ""}</span>` : "";
+}
+function shopText(){
+  const items = shopItems().filter(i => !atHome(i) && !state.shopDone.includes(i.key));
+  const rez = state.shop.map(({ id, n }) => { const r = RECIPES.find(x => x.id === id); return r ? r.name + " (" + n + " " + unitOf(r, n) + ")" : ""; }).filter(Boolean);
+  let g = -1, out = "Einkaufsliste für " + rez.join(", ") + "\n";
+  for (const it of items){ if (it.gang !== g){ g = it.gang; out += "\n" + GANG[g] + "\n"; } out += "- " + (it.kauf ? it.kauf + " " : "") + it.name + "\n"; }
+  return out.trim();
+}
+async function shareShop(btn){
+  const text = shopText();
+  if (navigator.share){ try { await navigator.share({ title:"Einkaufsliste", text }); return; } catch(e){ if (e.name === "AbortError") return; } }
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch(e) {}
+  btn.innerHTML = ic(ok ? "check" : "share") + (ok ? "Liste kopiert" : "Kopieren nicht möglich");
+  setTimeout(() => { if (btn.isConnected) btn.innerHTML = ic("share") + "Liste teilen"; }, 2500);
 }
 const atHome = it => inVorrat(it.name) && !state.trotzdem.includes(it.key);
 function vorratHTML(){
@@ -552,17 +563,18 @@ function renderShop(){
     <a class="back" href="#">${ic("back")}Alle Rezepte</a>
     <div class="rhead"><span class="eyebrow">Einkaufen</span><h1>Einkaufsliste</h1>
       <div class="facts"><span class="fact">${ic("list")}<b>${open}</b> von ${items.length} offen</span>
-        <span class="actions"><button class="btn" type="button" data-clear>${ic("trash")}Liste leeren</button>
-        <button class="btn" type="button" data-print>${ic("printer")}Drucken</button></span></div></div>
+        <span class="actions"><button class="btn" type="button" data-sharelist>${ic("share")}Liste teilen</button>
+        <button class="btn" type="button" data-clear>${ic("trash")}Liste leeren</button>
+        <button class="btn print" type="button" data-print>${ic("printer")}Drucken</button></span></div></div>
     <div class="shop-cols">
       <section class="ingredients" aria-label="Zutaten">
-        ${items.length ? `<ul class="ing">${items.map(it => `<li><button type="button" data-item="${esc(it.key)}" aria-pressed="${state.shopDone.includes(it.key)}"><span class="box">${ic("check")}</span><span class="q">${it.q == null ? "" : fmt(it.q) + (it.u ? " " + esc(it.u) : "")}</span><span class="n">${esc(it.name)}${state.shop.length > 1 ? `<span class="from">${esc([...it.from].join(", "))}</span>` : ""}</span></button><button type="button" class="home-btn" data-have="${esc(it.key)}" title="Habe ich zu Hause" aria-label="${esc(it.name)}: habe ich zu Hause">${ic("home")}<span class="hl">Habe ich</span></button></li>`).join("")}</ul>` : `<p class="empty-shop" style="padding:8px 0">Alles ist zu Hause vorhanden.</p>`}
+        ${items.length ? `<ul class="ing">${items.map((it, i) => `${it.gang !== (items[i-1] || {}).gang ? `<li class="grp">${esc(GANG[it.gang])}</li>` : ""}<li><button type="button" data-item="${esc(it.key)}" aria-pressed="${state.shopDone.includes(it.key)}"><span class="box">${ic("check")}</span><span class="q">${esc(it.kauf)}</span><span class="n">${esc(it.name)}${shopDetail(it)}</span></button><button type="button" class="home-btn" data-have="${esc(it.key)}" title="Habe ich zu Hause" aria-label="${esc(it.name)}: habe ich zu Hause">${ic("home")}<span class="hl">Habe ich</span></button></li>`).join("")}</ul>` : `<p class="empty-shop" style="padding:8px 0">Alles ist zu Hause vorhanden.</p>`}
         ${home.length ? `<details class="athome"><summary>Zu Hause vorhanden (${home.length})</summary><ul>${home.map(it => `<li><span>${esc(it.name)}</span><button type="button" class="home-btn" data-buy="${esc(it.key)}">${ic("cart")}Trotzdem kaufen</button></li>`).join("")}</ul></details>` : ""}
       </section>
       <div>
         <section aria-label="Rezepte auf der Liste"><h2 class="steps-title">Für diese Rezepte</h2>
           <ul class="srcs">${state.shop.map(({ id, n }) => { const r = RECIPES.find(x => x.id === id); if (!r) return "";
-            return `<li><span><a href="#rezept/${r.id}">${esc(r.name)}</a><small>${n} ${esc(unitOf(r, n))}</small></span><button type="button" class="no-print" data-remove="${r.id}" aria-label="${esc(r.name)} entfernen" title="Entfernen">${ic("x")}</button></li>`; }).join("")}</ul></section>
+            return `<li><span><a href="#rezept/${r.id}">${esc(r.name)}</a><span class="src-n no-print"><button type="button" data-n="${r.id}" data-d="-1" aria-label="Weniger ${esc(unitOf(r, 2))}">−</button><b>${n} ${esc(unitOf(r, n))}</b><button type="button" data-n="${r.id}" data-d="1" aria-label="Mehr ${esc(unitOf(r, 2))}">+</button></span><small class="print-only">${n} ${esc(unitOf(r, n))}</small><a class="bring no-print" href="${esc(bringLink(r, n))}" target="_blank" rel="noopener">${ic("cart")}In Bring! übernehmen</a></span><button type="button" class="no-print" data-remove="${r.id}" aria-label="${esc(r.name)} entfernen" title="Entfernen">${ic("x")}</button></li>`; }).join("")}</ul></section>
         ${vorratHTML()}
       </div>
     </div>
@@ -591,9 +603,11 @@ function shopChanged(focusSel){
   save(); renderShop(); if (focusSel) $("#view-shop").querySelector(focusSel)?.focus({preventScroll:true});
 }
 $("#view-shop").addEventListener("click", e => {
-  const t = e.target.closest("[data-item],[data-remove],[data-clear],[data-print],[data-have],[data-buy],[data-vdel]"); if (!t) return;
+  const t = e.target.closest("[data-item],[data-remove],[data-clear],[data-print],[data-have],[data-buy],[data-vdel],[data-sharelist],[data-n]"); if (!t) return;
   if (t.dataset.print !== undefined){ print(); return; }
   if (t.dataset.clear !== undefined){ if (!confirmClear(t)) return; state.shop = []; state.shopDone = []; }
+  if (t.dataset.sharelist !== undefined){ shareShop(t); return; }
+  if (t.dataset.n){ const it = onShop(t.dataset.n); if (it){ it.n = Math.max(1, Math.min(200, it.n + Number(t.dataset.d))); state.factor[it.id] = it.n; } }
   if (t.dataset.remove){ state.shop = state.shop.filter(x => x.id !== t.dataset.remove); }
   if (t.dataset.item){ const k = t.dataset.item;
     state.shopDone = state.shopDone.includes(k) ? state.shopDone.filter(x => x !== k) : [...state.shopDone, k]; }
@@ -601,7 +615,7 @@ $("#view-shop").addEventListener("click", e => {
     if (it){ addVorrat(it.name); state.trotzdem = state.trotzdem.filter(k => k !== it.key); } }
   if (t.dataset.buy){ state.trotzdem = [...state.trotzdem, t.dataset.buy]; }
   if (t.dataset.vdel){ e.preventDefault(); state.vorrat.splice(+t.dataset.vdel, 1); shopChanged("#vorrat-q"); return; }
-  shopChanged(t.dataset.item ? `[data-item="${CSS.escape(t.dataset.item)}"]` : null);
+  shopChanged(t.dataset.item ? `[data-item="${CSS.escape(t.dataset.item)}"]` : t.dataset.n ? `[data-n="${CSS.escape(t.dataset.n)}"][data-d="${t.dataset.d}"]` : null);
 });
 $("#view-shop").addEventListener("keydown", e => {
   if (e.target.id !== "vorrat-q") return;
@@ -665,7 +679,7 @@ $("#view-recipe").addEventListener("click", e => {
   if (t.dataset.shop !== undefined){ const n = state.factor[r.id] ?? r.serves;
     state.shop = onShop(r.id) ? state.shop.filter(x => x.id !== r.id) : [...state.shop, { id:r.id, n }]; save(); }
   if (t.dataset.s){ const cur = state.factor[r.id] ?? r.serves;
-    state.factor[r.id] = Math.max(1, Math.min(40, cur + Number(t.dataset.s)));
+    state.factor[r.id] = Math.max(1, Math.min(200, cur + Number(t.dataset.s)));
     const it = onShop(r.id); if (it) it.n = state.factor[r.id];
     save(); }
   const d = state.done[r.id];
