@@ -160,8 +160,8 @@ window.PRUEFUNGEN_OEFFENTLICH = [
      fragen: ".redniK nebeis neleips eseiW red fuA = Auf der Wiese spielen sieben Kinder.\n.edieW red fua ehüK nehets suaH med retniH = Hinter dem Haus stehen Kühe auf der Weide.\n.nedeirfuz nesarg negeiZ iewZ = Zwei Ziegen grasen zufrieden." },
    { typ: "reihenfolge", auftrag: "Die Silben sind durcheinander. Bring sie in die richtige Reihenfolge.",
      teile: "Ras\nsig\nsu\nchen\nwir\nin\nei\nner\nHüt\nte\nUn\nter\nschlupf." },
-   { typ: "reihenfolge", auftrag: "Im Sommer: Der Text war rückwärts geschrieben. Bring die Sätze in die richtige Reihenfolge. Er beginnt mit Reto.", nebeneinander: false,
-     teile: "Reto und Lisa schwitzen bei dieser Hitze.\nSie radeln in die Badi.\nDort treffen sie andere Kinder.\nSie machen Witze und schlecken Eis.\nPia und Anna schwimmen um die Wette.\nWer wird gewinnen?\nPia ist schneller.\nBeide setzen sich auf ein Badetuch.\nReto bringt den beiden etwas Süsses." }
+   { typ: "eingabe", auftrag: "Im Sommer: Die Wörter stehen rückwärts. Schreibe jeden Satz richtig. Achte auf tz, ck und ss.",
+     fragen: "Hitze dieser bei schwitzen Lisa und Reto. = Reto und Lisa schwitzen bei dieser Hitze.\nBadi die in radeln Sie. = Sie radeln in die Badi.\nKinder andere sie treffen Dort. = Dort treffen sie andere Kinder.\nEis schlecken und Witze machen Sie. = Sie machen Witze und schlecken Eis.\nWette die um schwimmen Anna und Pia. = Pia und Anna schwimmen um die Wette.\nschneller ist Pia. = Pia ist schneller.\nBadetuch ein auf sich setzen Beide. = Beide setzen sich auf ein Badetuch.\nSüsses etwas beiden den bringt Reto. = Reto bringt den beiden etwas Süsses." }
   ]
  }
 ];
