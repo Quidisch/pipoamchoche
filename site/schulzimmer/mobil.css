@@ -70,6 +70,8 @@
 @media (max-width:760px), (max-height:500px){
   .rb{width:44px;height:44px}
   #pager .rb{width:40px;height:40px}
-  #dock{max-width:calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-  #dock .dk{scroll-snap-align:start;min-height:56px}
+  #dock{max-width:calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));overflow:hidden!important}
+  #dock .dk{min-width:56px;min-height:56px;padding-inline:3px;font-size:.68rem}
+  #dock .dk.mhide{display:none!important}
+  #pager{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 }
