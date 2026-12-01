@@ -61,6 +61,7 @@
           <button type="button" data-k="radar" aria-pressed="true">Regenradar</button>
           <button type="button" data-k="msw" aria-pressed="true">MeteoSchweiz</button>
           <button type="button" data-k="wm" aria-pressed="false">Weitere Stationen</button>
+          <button type="button" data-k="dabs" aria-pressed="true">Luftraum heute</button>
         </div>
       </div>
       <div class="karte" id="karte"><div class="karte-in" id="karteIn"></div></div>
@@ -69,6 +70,14 @@
         <span id="radarZeit"></span>
         <span class="legende"><i class="w1"></i>bis 15 <i class="w2"></i>bis 25 <i class="w3"></i>bis 35 <i class="w4"></i>über 35 km/h</span>
       </div>
+    </section>
+
+    <section>
+      <div class="kopf">
+        <h2>Luftraum (DABS)</h2>
+        <div class="schalter" id="dabsTage"></div>
+      </div>
+      <div class="dabs" id="dabs"></div>
     </section>
 
     <section>
@@ -100,7 +109,7 @@
       <div class="links" id="links">
         <a href="https://www.skybriefing.com/o/dabs?today" target="_blank" rel="noopener"><b>DABS heute</b><span>Luftraum-Bulletin von Skyguide (PDF)</span></a>
         <a href="https://www.skybriefing.com/o/dabs?tomorrow" target="_blank" rel="noopener"><b>DABS morgen</b><span>Ab ca. 16 Uhr verfügbar (PDF)</span></a>
-        <a href="https://www.skybriefing.com/" target="_blank" rel="noopener"><b>NOTAM</b><span>skybriefing.com (Anmeldung nötig)</span></a>
+        <a href="https://www.skybriefing.com/" target="_blank" rel="noopener"><b>NOTAM komplett</b><span>skybriefing.com (Anmeldung nötig)</span></a>
         <a href="https://map.geo.admin.ch/?topic=aviation&amp;lang=de&amp;layers=ch.bazl.luftfahrtkarten-icao,ch.bazl.segelflugkarte" target="_blank" rel="noopener"><b>Luftraumkarte</b><span>BAZL Segelflugkarte auf map.geo.admin.ch</span></a>
         <a href="https://www.shv-fsvl.ch/" target="_blank" rel="noopener"><b>SHV</b><span>Schweizerischer Hängegleiter-Verband</span></a>
         <a href="https://www.burnair.ch/map/" target="_blank" rel="noopener"><b>burnair</b><span>Live-Flüge, Thermik und Startplätze</span></a>
@@ -111,7 +120,7 @@
       </div>
     </section>
 
-    <p class="quellen">Daten: <a href="https://www.meteoschweiz.admin.ch/" target="_blank" rel="noopener">MeteoSchweiz</a> (Messwerte), <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Prognose, CC BY 4.0), <a href="https://winds.mobi/" target="_blank" rel="noopener">winds.mobi</a> (Holfuy, Windline, Pioupiou und weitere), <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> (Radar), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> (Karte). Alle Angaben ohne Gewähr.</p>
+    <p class="quellen">Daten: <a href="https://www.meteoschweiz.admin.ch/" target="_blank" rel="noopener">MeteoSchweiz</a> (Messwerte), <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Prognose, CC BY 4.0), <a href="https://winds.mobi/" target="_blank" rel="noopener">winds.mobi</a> (Holfuy, Windline, Pioupiou und weitere), <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> (Radar), <a href="https://www.skybriefing.com/" target="_blank" rel="noopener">Skyguide</a> (DABS), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> (Karte). Alle Angaben ohne Gewähr.</p>
   </div>
 </main>
 

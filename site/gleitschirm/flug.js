@@ -79,8 +79,8 @@ async function holen(url){
 }
 
 /* ---------- Daten ---------- */
-const D = { prog:null, msw:null, wm:[], radar:null, zeit:0, fehler:[] };
-let tag = 0, stFilter = "alle";
+const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, zeit:0, fehler:[] };
+let tag = 0, stFilter = "alle", dabsTag = 0;
 
 async function prognose(){
   const pkt = [...REG, ...DRUCK];
@@ -133,10 +133,16 @@ async function radar(){
   return { host:j.host, frames:(j.radar && j.radar.past) || [] };
 }
 
+async function dabs(){
+  /* Wird stündlich beim Veröffentlichen aus dem Skyguide-PDF erzeugt (tools/flugdaten.sh) */
+  return holen("dabs.json?t=" + Date.now());
+}
+
 async function laden(){
   $("#neu").classList.add("dreht");
   D.fehler = [];
-  const [p, m, w, r] = await Promise.allSettled([prognose(), meteoschweiz(), windsMobi(), radar()]);
+  const [p, m, w, r, a] = await Promise.allSettled([prognose(), meteoschweiz(), windsMobi(), radar(), dabs()]);
+  if (a.status === "fulfilled") D.dabs = a.value; else D.fehler.push("DABS");
   if (p.status === "fulfilled") D.prog = p.value; else D.fehler.push("Prognose");
   if (m.status === "fulfilled") D.msw = m.value; else D.fehler.push("MeteoSchweiz");
   if (w.status === "fulfilled") D.wm = w.value; else D.fehler.push("weitere Stationen");
@@ -203,7 +209,7 @@ const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
 
 /* ---------- Darstellung ---------- */
 function alles(){
-  stand(); lage(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte();
+  stand(); lage(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte();
 }
 
 function stand(){
@@ -241,6 +247,36 @@ function lage(){
 function jetztStd(){
   const p = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Zurich", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", hour12:false }).format(new Date());
   return p.replace(" ", "T").slice(0, 13);
+}
+
+/* ---------- Luftraum (DABS) ---------- */
+const utc = (datum, hhmm) => new Date(`${datum}T${hhmm.slice(0, 2)}:${hhmm.slice(2)}:00Z`);
+function dabsAktiv(g, datum, jetzt = Date.now()){
+  return g.zeiten.some(([a, b]) => { const A = utc(datum, a), B = utc(datum, b); if (B < A) B.setUTCDate(B.getUTCDate() + 1); return jetzt >= +A && jetzt <= +B; });
+}
+function dabsTageListe(){ return (D.dabs && D.dabs.tage || []).filter(t => t.datum); }
+function dabsZeigen(){
+  const T = dabsTageListe();
+  if (!T.length){
+    $("#dabsTage").innerHTML = "";
+    $("#dabs").innerHTML = `<p class="leer">DABS gerade nicht verfügbar. <a href="https://www.skybriefing.com/o/dabs?today" target="_blank" rel="noopener">PDF bei Skyguide öffnen</a></p>`;
+    return;
+  }
+  if (dabsTag >= T.length) dabsTag = 0;
+  $("#dabsTage").innerHTML = T.map((t, i) => `<button type="button" data-dt="${i}" aria-pressed="${i === dabsTag}">${i === 0 ? "Heute" : "Morgen"}</button>`).join("");
+  const t = T[dabsTag], bild = dabsTag === 0 ? "dabs-heute.png" : "dabs-morgen.png";
+  const geb = [...t.gebiete].sort((a, b) => (a.zeiten[0] || [""])[0].localeCompare((b.zeiten[0] || [""])[0]));
+  const liste = geb.length ? geb.map(g => {
+    const akt = dabsTag === 0 && dabsAktiv(g, t.datum);
+    const zeiten = g.zeiten.map(([a, b]) => `${zeit(utc(t.datum, a))}–${zeit(utc(t.datum, b))}`).join(", ");
+    return `<div class="dg${akt ? " akt" : ""}${g.karte ? "" : " gross"}">
+      <div class="dg-k"><b>${esc(g.name)}</b>${akt ? `<span class="badge">aktiv</span>` : ""}<span class="dz">${esc(zeiten)}</span></div>
+      <div class="dg-h">${esc(g.unten.txt)} bis ${esc(g.oben.txt)}${g.km ? ` · Radius ${esc(g.km)} km` : ""}</div>
+      <p>${esc(g.text)}</p></div>`;
+  }).join("") : `<p class="leer">Keine Einträge.</p>`;
+  $("#dabs").innerHTML = `<div class="dabs-liste">${liste}</div>
+    <a class="dabs-bild" href="${bild}?v=${esc(t.version)}" target="_blank" rel="noopener"><img src="${bild}?v=${esc(t.version)}" alt="DABS-Karte ${dabsTag === 0 ? "heute" : "morgen"}" loading="lazy"></a>
+    <p class="hinweis">Zeiten in Schweizer Zeit. DABS-Version ${esc(t.version)} von Skyguide. Massgebend ist immer das <a href="https://www.skybriefing.com/o/dabs?${dabsTag === 0 ? "today" : "tomorrow"}" target="_blank" rel="noopener">Original-PDF</a>.</p>`;
 }
 
 function tagName(d, i){
@@ -326,7 +362,7 @@ const px = lon => (lon + 180) / 360 * 256 * 2 ** Z;
 const py = lat => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 256 * 2 ** Z; };
 const X0 = px(BOX.w), X1 = px(BOX.e), Y0 = py(BOX.n), Y1 = py(BOX.s), KW = X1 - X0, KH = Y1 - Y0;
 const pct = (v, a, l) => ((v - a) / l * 100).toFixed(3) + "%";
-const kart = { radar:true, msw:true, wm:false };
+const kart = { radar:true, msw:true, wm:false, dabs:true };
 let radarIdx = -1, radarTimer = null;
 
 function kacheln(z, url, cls){
@@ -344,6 +380,14 @@ function karte(){
   h += `<div class="ebene" id="radarEbene"></div><div class="ebene punkte">`;
   const punkt = (s, cls) => inCH(s.lat, s.lon) ? `<span class="mp ${cls}" style="left:${pct(px(s.lon), X0, KW)};top:${pct(py(s.lat), Y0, KH)}" title="${esc(s.name)} ${rund(s.alt)} m: ${rund(s.w)} km/h, Böen ${rund(s.g)}">${pfeil(s.dir, s.w, cls === "wm" ? 14 : 18)}${cls === "msw" && s.alt >= 1500 ? `<em>${rund(s.w)}</em>` : ""}</span>` : "";
   if (kart.wm) h += D.wm.map(s => punkt(s, "wm")).join("");
+  if (kart.dabs){
+    const t = dabsTageListe()[0];
+    if (t) h += t.gebiete.filter(g => g.karte && g.km && g.km < 60).map(g => {
+      const r = px(g.lon + g.km / (111.32 * Math.cos(g.lat * Math.PI / 180))) - px(g.lon);
+      const akt = dabsAktiv(g, t.datum);
+      return `<span class="dk${akt ? " akt" : ""}" title="${esc(g.name)}: ${esc(g.unten.txt)} bis ${esc(g.oben.txt)}" style="left:${pct(px(g.lon), X0, KW)};top:${pct(py(g.lat), Y0, KH)};width:${(2 * r / KW * 100).toFixed(3)}%"><em>${esc(g.name)}</em></span>`;
+    }).join("");
+  }
   if (kart.msw) h += Object.values(D.msw || {}).filter(s => s.w != null).map(s => punkt(s, "msw")).join("");
   h += `</div>`;
   $("#karteIn").innerHTML = h;
@@ -376,6 +420,7 @@ function start(){
   $("#neu").addEventListener("click", laden);
   $("#radarPlay").addEventListener("click", radarSpielen);
   $("#tage").addEventListener("click", e => { const b = e.target.closest("[data-tag]"); if (!b) return; tag = +b.dataset.tag; tagKnoepfe(); regionen(); });
+  $("#dabsTage").addEventListener("click", e => { const b = e.target.closest("[data-dt]"); if (!b) return; dabsTag = +b.dataset.dt; dabsZeigen(); });
   $("#stFilter").addEventListener("change", e => { if (e.target.id === "stSel"){ stFilter = e.target.value; stationen(); } });
   $("#kartenSchalter").addEventListener("click", e => {
     const b = e.target.closest("[data-k]"); if (!b) return;
