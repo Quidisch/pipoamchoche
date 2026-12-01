@@ -63,3 +63,17 @@
   addEventListener("resize", () => requestAnimationFrame(fit));
   fit();
 })();
+
+/* Seitenleiste der Übersicht am Computer: Konto, Pausen, Hell/Dunkel, Sichern, Laden und Rezepte unten
+   nur als kleine Symbole in einer Zeile (Name erscheint beim Darüberfahren). Auf dem Handy bleiben sie im «Mehr»-Blatt mit Text. */
+(() => {
+  "use strict";
+  const side = document.querySelector("#home .hside"), grow = side && side.querySelector(".grow");
+  if (!grow) return;
+  const foot = document.createElement("div");
+  foot.className = "hfoot";
+  grow.after(foot);
+  const gather = () => { let n = foot.nextSibling; while (n){ const nx = n.nextSibling; foot.append(n); n = nx; } };
+  gather();
+  new MutationObserver(gather).observe(side, { childList: true });
+})();
