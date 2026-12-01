@@ -273,6 +273,15 @@ nav .count{display:inline-grid;place-items:center;min-width:20px;height:20px;pad
 .facts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .fact{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--soft);font-size:.92rem}
 .fact b{font-weight:600}
+.rmeta{display:flex;flex-wrap:wrap;gap:4px 0;margin:0;color:var(--muted);font-size:.95rem}
+.rmeta > *:not(:last-child)::after{content:"·";margin:0 10px;opacity:.6}
+.rmeta b{color:var(--ink);font-weight:600}
+.rmeta a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(127,127,127,.5)}
+.ractions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ricons{display:flex;gap:8px}
+.ing-shop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.ing-shop .btn.on{background:var(--basil);border-color:var(--basil);color:#fff}
+.ing-shop .btn:not(.on){color:var(--ink)}
 a.fact.von{color:inherit;text-decoration:none;transition:background .2s}
 a.fact.von:hover{background:var(--line)}
 .meta .von{margin-left:auto}
@@ -416,7 +425,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   :root{--bg:#fff;--surface:#fff;--ink:#24211d;--muted:#6e675d;--line:#e2dccf;--soft:#f3eee6;--apple:#b8432f;--basil:#2f6b4f;color-scheme:light}
   .home-btn,.athome,.vorrat{display:none!important}
   .print-only{display:block!important}
-  header,footer,.back,.actions,.hint,.box,.scaler button,#view-list,.no-print,.tchips,#timers,#cook{display:none!important}
+  header,footer,.back,.actions,.ractions,.hint,.box,.scaler button,#view-list,.no-print,.tchips,#timers,#cook{display:none!important}
   body{background:#fff;color:#24211d;font-size:10.5pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body::before{display:none}
   .wrap{max-width:none;padding:0 18mm}
@@ -450,8 +459,8 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   .print-foot span{display:flex;align-items:baseline}
 }
 </style>
-<link rel="stylesheet" href="tafelgruen.css?v=6">
-<link rel="stylesheet" href="mobil.css?v=3">
+<link rel="stylesheet" href="tafelgruen.css?v=7">
+<link rel="stylesheet" href="mobil.css?v=4">
 </head>
 <body>
 
@@ -520,8 +529,8 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 
 <footer><div class="wrap foot"><a class="brand" href="./"><img src="logo.svg?v=2" alt=""><b>Pipo <i>am</i> choche</b></a><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">AGB</a></span></div></footer>
 
-<script src="einkauf.js?v=2"></script>
-<script src="rezepte.js?v=4"></script>
+<script src="einkauf.js?v=3"></script>
+<script src="rezepte.js?v=5"></script>
 <script type="module" src="konto/konto.js"></script>
 <script type="module" src="konto/kommentare.js?v=3"></script>
 </body>

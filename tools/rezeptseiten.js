@@ -6,22 +6,23 @@ const root = path.join(__dirname, "..", "site");
 const src = fs.readFileSync(path.join(root, "rezepte.js"), "utf8");
 const a = src.indexOf("const RECIPES"), b = src.indexOf("\n];", a);
 const RECIPES = new Function("return " + src.slice(src.indexOf("[", a), b + 2))();
+/* Dieselbe Logik wie die Einkaufsliste der Website (Packungen, zusammengezählt, Migros-Reihenfolge) */
+const E = new Function(fs.readFileSync(path.join(root, "einkauf.js"), "utf8") + "; return { einkaufPosten, bringZeile };")();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const zahl = q => String(Math.round(q * 100) / 100);
 const zutat = ([q, u, n]) => (q == null ? "" : zahl(q) + (u ? " " + u : "") + " ") + n.replace(/\s*·\s*Teil\s*\d+\s*$/i, "");
 const out = path.join(root, "rezept");
 fs.rmSync(out, { recursive: true, force: true });
-for (const r of RECIPES){
-  const url = "https://pipoamchoche.ch/rezept/" + r.id + "/";
-  const ing = r.ing.map(zutat);
-  const yieldText = r.serves + " " + (r.unit || (r.serves === 1 ? "Person" : "Personen"));
+function seite(r, n, ing, dir){
+  const url = "https://pipoamchoche.ch/rezept/" + r.id + "/" + (n === r.serves && dir === r.id ? "" : n + "/");
+  const yieldText = n + " " + (r.unit || (n === 1 ? "Person" : "Personen"));
   /* Bring! braucht Titel, Autor und Zutaten; ein Bild (PNG/JPG, kein SVG) wird empfohlen. */
   const png = r.draw && r.draw.replace(/^zeichnungen\/(.*)\.svg$/, "zeichnungen/png/$1.png");
   const image = "https://pipoamchoche.ch/" + (png && fs.existsSync(path.join(root, png)) ? png : "icon-512.png");
   const ld = { "@context":"https://schema.org", "@type":"Recipe", name:r.name, url, image:[image],
     author:{ "@type":"Person", name:r.von || "Pipo am choche" }, description:r.name + " · Rezept von Pipo am choche",
-    recipeYield:[String(r.serves), yieldText], recipeCategory:r.tags[0], recipeIngredient:ing,
-    recipeInstructions:r.steps.map(t => ({ "@type":"HowToStep", text:t })) };
+    recipeYield:[String(n), yieldText], recipeCategory:r.tags[0], recipeIngredient:ing,
+    ...(dir === r.id ? { recipeInstructions:r.steps.map(t => ({ "@type":"HowToStep", text:t })) } : {}) };
   const html = `<!doctype html>
 <html lang="de-CH"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -38,14 +39,24 @@ for (const r of RECIPES){
 <h1>${esc(r.name)}</h1>
 <img src="${esc(image)}" alt="" width="240" style="max-width:100%;height:auto">
 <p>Für <span>${esc(yieldText)}</span></p>
-<h2>Zutaten</h2>
+<h2>${dir === r.id ? "Zutaten" : "Einkaufen"}</h2>
 <ul>${ing.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-<h2>Zubereitung</h2>
-<ol>${r.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
+${dir === r.id ? `<h2>Zubereitung</h2>\n<ol>${r.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : `<p>Einkaufsliste: auf Ladenpackungen gerundet.</p>`}
 </main>
 </body></html>
 `;
-  fs.mkdirSync(path.join(out, r.id), { recursive: true });
-  fs.writeFileSync(path.join(out, r.id, "index.html"), html);
+  fs.mkdirSync(path.join(out, dir), { recursive: true });
+  fs.writeFileSync(path.join(out, dir, "index.html"), html);
 }
-console.log(RECIPES.length + " Rezeptseiten erzeugt");
+/* /rezept/<id>/ = Originalrezept. /rezept/<id>/<n>/ = Einkaufsliste für n Personen, so wie sie die Website zeigt:
+   auf Packungen gerundet, gleiche Zutaten zusammengezählt, ohne Wasser, in Migros-Reihenfolge. Bring! bekommt diese Seite. */
+let anzahl = 0;
+for (const r of RECIPES){
+  seite(r, r.serves, r.ing.map(zutat), r.id);
+  const bis = Math.min(120, Math.max(40, r.serves * 2));
+  for (let n = 1; n <= bis; n++){
+    seite(r, n, E.einkaufPosten([{ id:r.id, n }], [r]).map(E.bringZeile).filter(Boolean), r.id + "/" + n);
+    anzahl++;
+  }
+}
+console.log(RECIPES.length + " Rezeptseiten und " + anzahl + " Einkaufsseiten für Bring! erzeugt");
