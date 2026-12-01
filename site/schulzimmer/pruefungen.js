@@ -168,7 +168,7 @@ function render(m){
   if (editId) return renderEdit(m);
   const list = all(), faecher = [...new Set(list.map(fachOf))].sort((x, y) => fachOrder(x) - fachOrder(y) || x.localeCompare(y, "de"));
   if (fachSel && !faecher.includes(fachSel)) fachSel = "";
-  const groups = faecher.filter(f => !fachSel || f === fachSel).map(f => ({ f, ps: list.filter(p => fachOf(p) === f) }));
+  const groups = faecher.filter(f => !fachSel || f === fachSel).map(f => ({ f, ps: list.filter(p => fachOf(p) === f).map((p, i) => [p, i]).sort((a, b) => starsOf(a[0]) - starsOf(b[0]) || a[1] - b[1]).map(x => x[0]) }));
   m.innerHTML = `<section class="psec">
     <div class="hello"><span class="hi" style="color:var(--peach)">${svg("pruefung")}</span><div style="position:relative;z-index:1;flex:1;min-width:0"><h1>Übungsprüfungen</h1>
       <div class="date">Nach Fächern geordnet${list.length ? ` · ${list.length} ${list.length === 1 ? "Übungsprüfung" : "Übungsprüfungen"}` : ""}</div></div></div>
@@ -195,6 +195,8 @@ function render(m){
       renderHome(); }
   };
 }
+/* Pipo 1.12.: einfache Übungsprüfungen zuerst (★ vor ★★ vor ★★★), ohne Sterne danach in bisheriger Reihenfolge */
+const starsOf = p => { const n = Math.round(+p.sterne || 0); return n >= 1 && n <= 3 ? n : 9; };
 const sterneHTML = p => { const n = Math.max(0, Math.min(3, Math.round(+p.sterne || 0))); return n ? `<span class="psterne" role="img" aria-label="Schwierigkeit ${n} von 3" title="Schwierigkeit ${n} von 3">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>` : ""; };
 function card(p){
   const n = usable(p).length, max = maxOf(p), s = stand()[p.id];
