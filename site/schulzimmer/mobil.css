@@ -76,3 +76,14 @@
   #wbar{z-index:100001!important}#wmenu{z-index:100002!important}
   #pager{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* Klassenlisten: Speichern-Knopf (PC und Handy) */
+#home .ccard .csave{display:inline-flex;align-items:center;gap:6px;background:var(--basil);border-color:var(--basil);color:#fff}
+#home .ccard .csave svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#home .ccard .csave.ok{background:#2f8a57;border-color:#2f8a57}
+#home .ccard .row .b{min-height:40px}
+@media (max-width:760px){
+  #home .ccard .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  #home .ccard .row > span{grid-column:1/-1}
+  #home .ccard .row .b{min-height:44px;justify-content:center;display:inline-flex;align-items:center;gap:6px;padding:6px 4px}
+}
