@@ -86,10 +86,6 @@ function draw(){
       <div class="pwork">${Ty.view(a, st, c)}</div></div></div>
     <footer class="pfoot${Ty.pad && !c.done ? " ppadf" : ""}">${foot ? `<div class="pfx">${foot}</div>` : ""}${fb}<div class="pacts">${acts}</div></footer>`;
   const b = ov.querySelector(".pbody"); if (b) b.scrollTop = keep;
-  /* Breites Raster (Handy): aktuelles Feld seitlich ins Bild holen */
-  const cur = ov.querySelector(".pgwrap .pf.cur"), w = cur?.closest(".pgwrap");
-  if (w && w.scrollWidth > w.clientWidth){ const r = cur.getBoundingClientRect(), wr = w.getBoundingClientRect();
-    if (r.left < wr.left + 8 || r.right > wr.right - 8) w.scrollLeft += (r.left + r.width / 2) - (wr.left + wr.width / 2); }
 }
 function endView(){
   const tot = P.res.reduce((s, r) => s + (r?.p || 0), 0), max = P.res.reduce((s, r) => s + (r?.max || 0), 0), pct = max ? Math.round(tot / max * 100) : 0, nt = note(tot, max);
