@@ -6,7 +6,7 @@ window.KartenImport = (() => {
 const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const abs = p => new URL(p, document.baseURI).href;
 const SEP = /\t| ?; ?|\s=\s|\s[–—-]\s|\s->\s|\s→\s|\s\|\s/;
-const DOCS = ".txt,.csv,.tsv,.md,.docx,.odt,.ods,.xlsx,.rtf,.pdf";
+const DOCS = ".txt,.csv,.tsv,.md,.docx,.odt,.ods,.xlsx,.rtf,.pdf,.json";
 
 /* Zeilen in Paare aufteilen. Rückgabe: [{ f, b }] */
 function splitLines(lines, how){
@@ -97,10 +97,22 @@ async function readAny(file, say){
   catch(e){ if (ext === "pdf" && /kein Text/.test(e.message)) return pdfPages(file, say); throw e; }
 }
 
+/* Stapel-Datei lesen und prüfen: nur Texte und Zahlen übernehmen */
+function readDeckFile(txt){
+  let j; try{ j = JSON.parse(txt); }catch(e){ throw new Error("Diese Datei ist keine Karteikarten-Datei."); }
+  const list = Array.isArray(j) ? j : j && Array.isArray(j.decks) ? j.decks : j && Array.isArray(j.cards) ? [j] : null;
+  if (!list) throw new Error("Diese Datei ist keine Karteikarten-Datei.");
+  const str = (v, n) => String(v ?? "").slice(0, n);
+  const decks = list.filter(d => d && Array.isArray(d.cards)).map(d => ({ name: str(d.name, 80).trim() || "Stapel", fach: str(d.fach, 40).trim(),
+    cards: d.cards.filter(c => c && (c.f || c.b)).slice(0, 2000).map(c => ({ f: str(c.f, 2000), b: str(c.b, 2000), l: [0, 1, 2, 3].includes(c.l) ? c.l : 0 })) })).filter(d => d.cards.length);
+  if (!decks.length) throw new Error("In dieser Datei sind keine Karten.");
+  return decks;
+}
+
 /* ---------- Dialog ---------- */
 let ov = null;
 function close(){ ov?.remove(); ov = null; document.body.classList.remove("kov-open"); }
-function open({ onAdd, title } = {}){
+function open({ onAdd, onDecks, title } = {}){
   close();
   let lines = [], how = "pair", rows = [], busy = false;
   ov = document.createElement("div"); ov.className = "kov kimp"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Karten einlesen");
@@ -112,7 +124,7 @@ function open({ onAdd, title } = {}){
         <p class="kmini">Foto einer Wörterliste, PDF, Word, Excel oder Text. Danach wählst du aus, was in den Stapel kommt. Alles bleibt auf deinem Gerät.</p>
         <div class="ksrc">
           <button class="ksrcb" data-i="cam">${ic('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>')}<b>${camOk ? "Foto aufnehmen" : "Foto oder Bild"}</b><small>Wörterliste fotografieren</small></button>
-          <button class="ksrcb" data-i="file">${ic('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h6"/><path d="M10 17h6"/>')}<b>Datei</b><small>PDF, Word, Excel, Text, Bild</small></button>
+          <button class="ksrcb" data-i="file">${ic('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h6"/><path d="M10 17h6"/>')}<b>Datei</b><small>PDF, Word, Excel, Text, Bild, Stapel-Datei</small></button>
           <button class="ksrcb" data-i="paste">${ic('<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>')}<b>Text einfügen</b><small>Aus Word, Excel oder einer Webseite</small></button>
         </div>
         <div class="kpaste" hidden><textarea class="kbt" rows="8" placeholder="Hund ; dog&#10;Katze ; cat"></textarea>
@@ -131,7 +143,14 @@ function open({ onAdd, title } = {}){
   const say = (t, bad) => { const p = ov?.querySelector(".kmsg"); if (!p) return; p.textContent = t; p.hidden = !t; p.classList.toggle("bad", !!bad); };
   const take = async f => {
     if (busy) return; busy = true; ov.querySelectorAll(".ksrcb").forEach(b => b.disabled = true); say("Einen Moment …");
-    try{ const got = await readAny(f, say); if (!ov) return;
+    try{
+      /* Eigene Stapel-Datei (Herunterladen im Klassenzimmer): ganze Stapel mit Fach und Lernstand */
+      if (/\.json$/i.test(f.name || "")){
+        const decks = readDeckFile(await f.text());
+        if (onDecks){ close(); onDecks(decks); return; }
+        lines = decks.flatMap(d => d.cards).map(c => ({ t: c.f + " " + c.b, f: c.f, b: c.b })); how = "pair"; review(); return;
+      }
+      const got = await readAny(f, say); if (!ov) return;
       lines = got.filter(l => typeof l === "string" ? l.trim() : l.t);
       if (!lines.length) throw new Error("Es wurde kein Text gefunden. Am besten gerade und hell fotografieren.");
       how = guess(lines); review(); }
