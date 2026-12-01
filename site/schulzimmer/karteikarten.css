@@ -32,7 +32,7 @@ html[data-look="dark"] .kov{--card:#35373b;--ink:#ececec;--muted:#b4b7bc;--line:
 .kfmsg{color:var(--k-ok);font-weight:700}
 
 /* ---------- Übersicht ---------- */
-.ksec{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.ksec{white-space:normal;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 .kecard,.kgroup{grid-template-columns:minmax(0,1fr)}
 .kdlg .khead .kname{flex:1}
 .kacts{display:flex;gap:10px;flex-wrap:wrap}
@@ -54,7 +54,7 @@ html[data-look="dark"] .kov{--card:#35373b;--ink:#ececec;--muted:#b4b7bc;--line:
 .kdeck .krowb .kpri{flex:1}
 .kdel{padding-inline:10px}
 .kempty2{border:2px dashed var(--line);border-radius:18px;padding:22px;color:var(--muted);text-align:center}
-.kempty2 p{margin:0}
+.kempty2 p{margin:0;overflow-wrap:anywhere}
 
 /* Herunterladen */
 .kdlw{position:relative;display:inline-flex}

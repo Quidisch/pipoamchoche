@@ -94,7 +94,7 @@ function render(m){
     ${groups.map(g => { const st = D.stand(g.decks.flatMap(D.usable)); return `<div class="kgroup">
       ${faecher.length ? `<div class="kgh"><h2>${D.esc(g.f)}</h2><span class="kgpct" title="Lernstand ${D.esc(g.f)}">${pctTxt(st)}</span>${KU.standBar(st, false)}</div>` : `<div class="hh"><h2>Meine Stapel</h2></div>`}
       <div class="klist">${g.decks.map(deckCard).join("")}</div></div>`; }).join("")}
-    ${all.length ? "" : `<div class="kempty2"><p>Noch keine Stapel. Lege einen Stapel an oder lies eine Wörterliste ein (Foto, PDF, Word, Excel). Jeden Stapel kannst du einem Fach zuordnen.</p></div>`}
+    ${all.length ? "" : `<div class="kempty2"><p>Noch keine Stapel. Lege einen neuen Stapel an oder lies eine Wörterliste ein.</p></div>`}
   </section>`;
   m.onclick = e => {
     if (e.target.closest("[data-kn]")){ const all2 = D.all(); let i = 1, nm = "Neuer Stapel"; while (all2.some(x => x.name === nm)) nm = "Neuer Stapel " + (++i);
