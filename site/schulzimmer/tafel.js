@@ -334,6 +334,7 @@ W.stopwatch = { title:"Stoppuhr", w:320, h:260, init:{ acc:0, start:0, running:f
 W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepeat:true, edit:false, last:"", rot:0, autospin:false },
   render(el, d, save, api){
     const c = curClass(d); const list = classes[c] || [];
+    el.classList.remove("nmplay");
     if (d.edit){ classEditor(el, d, save, api); return; }
     /* Glücksrad: Zeiger oben, Rad dreht im Uhrzeigersinn */
     if (!list.length){
@@ -370,6 +371,8 @@ W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepe
     let spinning = false;
     function spin(){
       if (spinning) return;
+      /* Beim Drehen und solange der Name steht, ist die Leiste unten weg (Pipo 1.12.) */
+      el.classList.add("nmplay");
       if (!win.hidden){ d.autospin = true; save(); api.rerender(); return; } // Rad mit den übrigen Namen neu aufbauen, dann drehen
       spinning = true;
       const w = Math.floor(Math.random() * N), jitter = (Math.random() - .5) * A * .16; // Zeiger landet immer mitten auf einem Namen
@@ -386,12 +389,13 @@ W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepe
         save(); $("span", win).textContent = pool[w]; win.hidden = false;
       }, ms + 60);
     }
-    if (d.autospin){ d.autospin = false; save(); setTimeout(spin, 30); }
+    if (d.autospin){ d.autospin = false; save(); el.classList.add("nmplay"); setTimeout(spin, 30); }
     /* Antippen oder Wischen über das Rad dreht es ebenfalls */
     let start = null;
     wheel.addEventListener("pointerdown", e => { if (!e.target.closest(".spin")) start = [e.clientX, e.clientY]; });
     wheel.addEventListener("pointerup", e => { if (start){ start = null; spin(); } });
-    win.onclick = () => spin();
+    /* Auf den Namen tippen = nochmals drehen; daneben tippen = Name weg, Leiste wieder da */
+    win.onclick = e => { if (e.target.closest("span")) spin(); else { win.hidden = true; el.classList.remove("nmplay"); } };
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
       if ("nr" in b.dataset){ d.noRepeat = !d.noRepeat; d.drawn = []; save(); api.rerender(); }
       else if ("edit" in b.dataset){ d.edit = true; save(); api.rerender(); }

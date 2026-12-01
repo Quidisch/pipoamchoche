@@ -87,3 +87,6 @@
   #home .ccard .row > span{grid-column:1/-1}
   #home .ccard .row .b{min-height:44px;justify-content:center;display:inline-flex;align-items:center;gap:6px;padding:6px 4px}
 }
+
+/* Glücksrad: Leiste unten weg, solange gedreht wird oder der Name steht (PC und Handy) */
+.nmplay > .bar.opt{display:none}
