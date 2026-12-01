@@ -58,13 +58,16 @@ async function adminOk(){
   try{ return localStorage.getItem(ADMIN_KEY) === adminHash; }catch(e){ return false; }
 }
 
+/* Ladebild sanft ausblenden statt hart entfernen */
+const gateWeg = () => { const g = $("#gate"); if (!g) return; g.classList.add("out"); setTimeout(() => g.remove(), 260); };
 async function main(){
   try{
-    ({ firebaseConfig, adminHash, anmeldungAktiv } = await import("./anmeldung-config.js?t=" + Date.now()));
+    /* Ohne Zeitstempel: die Datei darf aus dem Zwischenspeicher kommen, das spart beim Öffnen eine Wartezeit */
+    ({ firebaseConfig, adminHash, anmeldungAktiv } = await import("./anmeldung-config.js?v=2"));
   }catch(e){ firebaseConfig = null; }
-  if (!firebaseConfig || !anmeldungAktiv){ window.startBoard(); $("#gate").remove(); return; }
+  if (!firebaseConfig || !anmeldungAktiv){ window.startBoard(); gateWeg(); return; }
   if (await adminOk()){
-    $("#gate").remove();
+    gateWeg();
     const lo = $("#logout"); lo.textContent = "Admin abmelden"; lo.hidden = false;
     lo.onclick = () => { try{ localStorage.removeItem(ADMIN_KEY); }catch(e){} location.reload(); };
     window.startBoard();
