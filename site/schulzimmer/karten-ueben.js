@@ -46,7 +46,10 @@ const D = {
   stand(cards){ const n = [0, 0, 0, 0]; cards.forEach(c => n[lvl(c)]++); const t = cards.length;
     return { neu: n[0], lernen: n[1], fast: n[2], sicher: n[3], total: t, pct: t ? Math.round((n[3] + n[2] * .5) / t * 100) : 0 }; },
   mark(deckId, cardId, right){ const a = D.all(), d = a.find(x => x.id === deckId), c = d?.cards.find(x => x.id === cardId); if (!c) return;
-    const l = lvl(c); c.l = right ? Math.min(3, Math.max(1, l) + 1) : 1; delete c.k; D.save(a); },
+    const l = lvl(c); c.l = right ? Math.min(3, Math.max(1, l) + 1) : 1; delete c.k;
+    /* w = wie oft zuletzt falsch: schwierige Karten kommen beim Üben früher und öfter (Lernstand, Pipo 1.12.) */
+    if (right){ if (c.w) c.w = Math.max(0, c.w - 1); if (!c.w) delete c.w; } else c.w = Math.min(9, (c.w || 0) + 1);
+    D.save(a); },
   stufen(){ return [...new Set(D.all().map(d => (d.stufe || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de", { numeric: true })); },
   faecher(){ return [...new Set(D.all().map(d => (d.fach || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de")); }
 };
@@ -116,7 +119,7 @@ function fitOn(el){ fit(el); if (fitRO && !fitWatch.has(el)){ fitWatch.add(el); 
 const size = t => { const n = String(t || "").length; return n <= 14 ? "k1" : n <= 40 ? "k2" : n <= 110 ? "k3" : "k4"; };
 const face = t => E(t).replace(/\n/g, "<br>") || '<span class="kleer">(leer)</span>';
 
-function newState(deckId){ return { deck: deckId, mode: null, dir: "f", only: "all", mix: true, m: null }; }
+function newState(deckId){ return { deck: deckId, mode: null, dir: "f", only: "all", mix: "smart", m: null }; }
 
 function render(el, s, ctx = {}){
   ctx.cleanup?.(); ctx.cleanup = null;
@@ -130,7 +133,13 @@ function render(el, s, ctx = {}){
     <b class="kname">${E(deck.name)}</b><span class="kpos">${mid || ""}</span>
     ${ctx.onPick && !s.mode ? `<button class="kicon" data-k="pick" title="Anderer Stapel" aria-label="Anderer Stapel">${I.list}</button>` : ""}
     ${ctx.onClose ? `<button class="kicon" data-k="close" title="Schliessen (Esc)" aria-label="Schliessen">${I.x}</button>` : ""}</div>`;
-  const pool = () => { let p = cards; if (s.only === "open"){ const o = cards.filter(c => lvl(c) < 3); if (o.length) p = o; } p = p.map(c => c.id); return s.mix ? mix(p.slice()) : p.slice(); };
+  /* Reihenfolge «Nach Lernstand»: zuerst, was oft falsch war und noch nicht sitzt, dann neue, zuletzt sichere Karten */
+  const need = c => { const l = lvl(c); return (l === 1 ? 30 : l === 0 ? 20 : l === 2 ? 10 : 0) + (c.w || 0) * 4 + Math.random() * 6; };
+  const pool = () => { let p = cards; if (s.only === "open"){ const o = cards.filter(c => lvl(c) < 3); if (o.length) p = o; }
+    if (s.mix === "smart") return p.map(c => [c.id, need(c)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    p = p.map(c => c.id); return s.mix ? mix(p.slice()) : p.slice(); };
+  /* Nicht gewusst: Die Karte kommt in dieser Runde nach ein paar anderen nochmals (höchstens zweimal) */
+  const again = id => { m.rep ||= {}; m.first ||= {}; if ((m.rep[id] || 0) >= 2) return; m.rep[id] = (m.rep[id] || 0) + 1; m.q.splice(Math.min(m.i + 4, m.q.length), 0, id); };
   const answers = id => [...new Set(cards.filter(c => c.id !== id).map(A).filter(a => String(a).trim()))];
   const mcOpts = c => { const others = mix(answers(c.id).filter(a => norm(a) !== norm(A(c)))).slice(0, 3); return mix([A(c), ...others]); };
   let html = "", after = null;
@@ -146,11 +155,11 @@ function render(el, s, ctx = {}){
       <div class="kopts">
         <div class="kopt"><span>Frage</span><div class="kseg"><button data-k="dir" data-v="f" aria-pressed="${s.dir !== "b"}">Vorderseite</button><button data-k="dir" data-v="b" aria-pressed="${s.dir === "b"}">Rückseite</button></div></div>
         <div class="kopt"><span>Karten</span><div class="kseg"><button data-k="only" data-v="all" aria-pressed="${s.only !== "open"}">Alle (${cards.length})</button><button data-k="only" data-v="open" aria-pressed="${s.only === "open"}" ${open ? "" : "disabled"}>Noch nicht sicher (${open})</button></div></div>
-        <div class="kopt"><span>Reihenfolge</span><div class="kseg"><button data-k="mix" data-v="1" aria-pressed="${!!s.mix}">Gemischt</button><button data-k="mix" data-v="0" aria-pressed="${!s.mix}">Wie im Stapel</button></div></div>
+        <div class="kopt"><span>Reihenfolge</span><div class="kseg"><button data-k="mix" data-v="smart" aria-pressed="${s.mix === "smart"}" title="Schwierige Karten zuerst und öfter">Nach Lernstand</button><button data-k="mix" data-v="1" aria-pressed="${s.mix === true}">Gemischt</button><button data-k="mix" data-v="0" aria-pressed="${!s.mix}">Wie im Stapel</button></div></div>
       </div></div>`;
   } else if (s.mode === "karten"){
     while (m.i < m.q.length && !byId[m.q[m.i]]) m.q.splice(m.i, 1);
-    if (m.i >= m.q.length) html = endView(m.ok, m.no.length, m.no.length ? "Die nicht gewussten Karten kannst du gleich nochmals üben." : "");
+    if (m.i >= m.q.length) html = endView(m.ok, m.no.length, m.no.length ? "Nicht gewusste Karten kamen in dieser Runde nochmals. Beim nächsten Üben kommen sie zuerst." : "");
     else { const c = byId[m.q[m.i]];
       html = head(`${m.i + 1} / ${m.q.length}`) + progress(m.i / m.q.length) + `<div class="kstage"><button class="kcard${m.flip ? " flip" : ""}" data-k="flip" aria-label="Karte umdrehen">
         <span class="kin"><span class="kface kfront ${size(Q(c))}"><small>${s.dir === "b" ? "Rückseite" : "Vorderseite"}</small><span class="ktxt">${face(Q(c))}</span></span>
@@ -208,7 +217,7 @@ function render(el, s, ctx = {}){
 
   function progress(f){ return `<div class="kprogbar"><i style="width:${Math.round(f * 100)}%"></i></div>`; }
   function endView(ok, no, msg){
-    return head("Fertig") + `<div class="kstart kend"><div class="kres"><span class="kr kryes"><b>${ok}</b>${s.mode === "lernen" ? "Karten sicher" : "richtig"}</span>${s.mode === "lernen" ? "" : `<span class="kr krno"><b>${no}</b>falsch</span>`}</div>
+    return head("Fertig") + `<div class="kstart kend"><div class="kres"><span class="kr kryes"><b>${ok}</b>${s.mode === "lernen" ? "Karten sicher" : "auf Anhieb gewusst"}</span>${s.mode === "lernen" ? "" : `<span class="kr krno"><b>${no}</b>nochmals geübt</span>`}</div>
       ${msg ? `<p>${msg}</p>` : ""}${standBar(D.stand(D.usable(D.get(s.deck))), true)}
       <div class="kendb">${no ? `<button class="kgo" data-k="redo">${I.again}Falsche nochmals</button>` : ""}<button class="kbtn" data-k="restart">Nochmals von vorne</button><button class="kbtn" data-k="menu">Andere Übung</button></div></div>`;
   }
@@ -234,7 +243,9 @@ function render(el, s, ctx = {}){
     if (s.mode === "lernen"){ const st = m.st[cid] || 0; m.q.shift();
       if (right){ m.st[cid] = st + 1; if (m.st[cid] < 2) m.q.splice(Math.min(2, m.q.length), 0, cid); }
       else { m.st[cid] = 0; m.q.splice(Math.min(2, m.q.length), 0, cid); } }
-    else { if (right) m.ok++; else m.no.push(cid); }
+    else { m.seen ||= {}; const firstTry = !m.seen[cid]; m.seen[cid] = 1;
+      if (right){ if (firstTry) m.ok++; }
+      else { if (!m.no.includes(cid)) m.no.push(cid); again(cid); } }
   };
   el.onsubmit = e => { const f = e.target.closest('[data-k="wform"]'); if (!f) return; e.preventDefault();
     const g = $q(".kin2", f).value; if (!g.trim()) return;
@@ -249,7 +260,7 @@ function render(el, s, ctx = {}){
     if (k === "menu"){ s.mode = null; s.m = null; }
     else if (k === "dir") s.dir = v;
     else if (k === "only") s.only = v;
-    else if (k === "mix") s.mix = v === "1";
+    else if (k === "mix") s.mix = v === "smart" ? "smart" : v === "1";
     else if (k === "mode" || k === "restart" || k === "redo" || k === "zagain"){
       const mode = k === "mode" ? v : s.mode, ids = k === "redo" ? (m.no || []).slice() : pool();
       s.mode = mode;
@@ -269,7 +280,8 @@ function render(el, s, ctx = {}){
     else if (k === "dunno"){ const id = s.mode === "lernen" ? m.cur.id : m.q[m.i]; m.fb = { r: "no", g: "", id }; answerLearn(false, id); }
     else if (k === "override"){ const id = m.fb.id; D.mark(s.deck, id, true);
       if (s.mode === "lernen"){ const at = m.q.indexOf(id); if (at >= 0) m.q.splice(at, 1); m.st[id] = Math.max(1, (m.st[id] || 0) + 1); if (m.st[id] < 2) m.q.splice(Math.min(2, m.q.length), 0, id); }
-      else { const at = m.no.lastIndexOf(id); if (at >= 0) m.no.splice(at, 1); m.ok++; }
+      else { const at = m.no.lastIndexOf(id); if (at >= 0) m.no.splice(at, 1); m.ok++;
+        const later = m.q.indexOf(id, m.i + 1); if (later > m.i){ m.q.splice(later, 1); if (m.rep?.[id]) m.rep[id]--; } }
       m.fb = null; if (s.mode === "lernen") m.cur = null; else m.i++; }
     else if (k === "next"){ m.fb = null; if (s.mode === "lernen") m.cur = null; else m.i++; }
     else if (k === "tn") m.n = +v;
