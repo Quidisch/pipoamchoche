@@ -572,7 +572,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && co
 /* Gleiche Produkte werden zusammengezählt, auf Ladenpackungen aufgerundet und nach dem Weg durch die Migros sortiert (einkauf.js). */
 const shopItems = () => einkaufPosten(state.shop, RECIPES);
 /* Bring!: offizieller Rezept-Import. Bring! liest die statische Rezeptseite /rezept/<id>/ (schema.org-Daten) und rechnet die Menge selbst um. */
-const bringLink = (r, n) => "https://api.getbring.com/rest/bringrecipes/deeplink?url=" + encodeURIComponent("https://pipoamchoche.ch/rezept/" + r.id + "/") +
+const bringLink = (r, n) => "https://api.getbring.com/rest/bringrecipes/deeplink?url=" + encodeURIComponent("https://pipoamchoche.ch/rezept/" + r.id + "/?v=2") +
   "&source=web&baseQuantity=" + r.serves + "&requestedQuantity=" + n;
 /* Vorrat: Zutaten, die man zu Hause hat, erscheinen nicht auf der Einkaufsliste.
    Treffer bei ganzen Wörtern oder Wortenden ab 4 Buchstaben: «Mehl» passt zu «Weissmehl», «Öl» aber nicht zu «Olivenöl». */
