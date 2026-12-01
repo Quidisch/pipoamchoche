@@ -60,6 +60,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-color-scheme: dark){.s-card{border:1px solid var(--line);border-top:6px solid var(--fc)}}
 .s-card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(43,39,36,.06),0 18px 40px -16px rgba(43,39,36,.38)}
 .s-card:active{transform:scale(.98)}
+.s-sterne{color:#e0a100;font-size:1.1rem;letter-spacing:.08em;line-height:1}.s-sterne i{font-style:normal;color:var(--muted);opacity:.35}
 .s-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .s-top b{font-family:var(--display);font-weight:800;font-size:1.15rem;line-height:1.2;overflow-wrap:anywhere}
 .s-stufe{flex:none;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}

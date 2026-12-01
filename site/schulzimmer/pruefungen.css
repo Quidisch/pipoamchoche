@@ -16,6 +16,7 @@ html[data-look="dark"]{--p-sel:#6aa5e8}
 .kchips button[aria-pressed="true"] .pfdot{box-shadow:0 0 0 2px var(--card)}
 .pcard{border-top:5px solid var(--fc,#8a7a68)}
 .pstufe{flex:none;align-self:center;padding:.05em .55em;border-radius:99px;font-size:.78rem;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--fc,#2f7d6d) 16%,transparent);color:var(--ink)}
+.psterne{color:#e0a100;font-size:1.05rem;letter-spacing:.08em;line-height:1}.psterne i{font-style:normal;color:color-mix(in srgb,var(--ink) 18%,transparent)}
 .pthema{color:var(--ink);font-weight:600;font-size:.92rem;line-height:1.3}
 .pres{color:var(--muted);font-weight:600!important;font-size:.8rem}
 .pcard .kdhead:disabled{cursor:default}

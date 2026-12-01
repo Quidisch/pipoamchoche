@@ -173,6 +173,180 @@ window.KARTEN_OEFFENTLICH = [
   ]
  },
  {
+  "id": "pub-disdonc5-u2",
+  "v": 1,
+  "name": "Dis donc! Unité 2",
+  "fach": "Französisch",
+  "stufe": "5. Klasse",
+  "cards": [
+   {
+    "id": "d5u2-1",
+    "f": "la famille",
+    "b": "die Familie"
+   },
+   {
+    "id": "d5u2-2",
+    "f": "un/une enfant",
+    "b": "ein Kind"
+   },
+   {
+    "id": "d5u2-3",
+    "f": "la mère, la maman",
+    "b": "die Mutter"
+   },
+   {
+    "id": "d5u2-4",
+    "f": "le père, le papa",
+    "b": "der Vater"
+   },
+   {
+    "id": "d5u2-5",
+    "f": "les parents (m pl)",
+    "b": "die Eltern"
+   },
+   {
+    "id": "d5u2-6",
+    "f": "la sœur",
+    "b": "die Schwester"
+   },
+   {
+    "id": "d5u2-7",
+    "f": "le frère",
+    "b": "der Bruder"
+   },
+   {
+    "id": "d5u2-8",
+    "f": "la grand-mère",
+    "b": "die Grossmutter"
+   },
+   {
+    "id": "d5u2-9",
+    "f": "le grand-père",
+    "b": "der Grossvater"
+   },
+   {
+    "id": "d5u2-10",
+    "f": "les grands-parents (m pl)",
+    "b": "die Grosseltern"
+   },
+   {
+    "id": "d5u2-11",
+    "f": "la tante",
+    "b": "die Tante"
+   },
+   {
+    "id": "d5u2-12",
+    "f": "un oncle",
+    "b": "ein Onkel"
+   },
+   {
+    "id": "d5u2-13",
+    "f": "la cousine",
+    "b": "die Cousine"
+   },
+   {
+    "id": "d5u2-14",
+    "f": "le cousin",
+    "b": "der Cousin"
+   },
+   {
+    "id": "d5u2-15",
+    "f": "le bébé",
+    "b": "das Baby, das Kleinkind"
+   },
+   {
+    "id": "d5u2-16",
+    "f": "la fille",
+    "b": "die Tochter, das Mädchen"
+   },
+   {
+    "id": "d5u2-17",
+    "f": "le fils",
+    "b": "der Sohn"
+   },
+   {
+    "id": "d5u2-18",
+    "f": "voici, voilà",
+    "b": "hier ist, da ist"
+   },
+   {
+    "id": "d5u2-19",
+    "f": "il est, elle est",
+    "b": "er ist, sie ist"
+   },
+   {
+    "id": "d5u2-20",
+    "f": "Lionel est le frère de Nathalie.",
+    "b": "Lionel ist der Bruder von Nathalie."
+   },
+   {
+    "id": "d5u2-21",
+    "f": "ils sont, elles sont",
+    "b": "sie sind"
+   },
+   {
+    "id": "d5u2-22",
+    "f": "c’est",
+    "b": "das ist"
+   },
+   {
+    "id": "d5u2-23",
+    "f": "C’est ma famille.",
+    "b": "Das ist meine Familie."
+   },
+   {
+    "id": "d5u2-24",
+    "f": "ce sont",
+    "b": "das sind"
+   },
+   {
+    "id": "d5u2-25",
+    "f": "Ce sont mes grands-parents.",
+    "b": "Das sind meine Grosseltern."
+   },
+   {
+    "id": "d5u2-26",
+    "f": "qui?",
+    "b": "wer?"
+   },
+   {
+    "id": "d5u2-27",
+    "f": "il s’appelle, elle s’appelle",
+    "b": "er heisst, sie heisst"
+   },
+   {
+    "id": "d5u2-28",
+    "f": "ils s’appellent, elles s’appellent",
+    "b": "sie heissen"
+   },
+   {
+    "id": "d5u2-29",
+    "f": "la fiche personnelle",
+    "b": "der Steckbrief"
+   },
+   {
+    "id": "d5u2-30",
+    "f": "le nom",
+    "b": "der Name"
+   },
+   {
+    "id": "d5u2-31",
+    "f": "le prénom",
+    "b": "der Vorname"
+   },
+   {
+    "id": "d5u2-32",
+    "f": "la langue",
+    "b": "die Sprache"
+   },
+   {
+    "id": "d5u2-33",
+    "f": "Je parle allemand, français et anglais.",
+    "b": "Ich spreche Deutsch, Französisch und Englisch."
+   }
+  ]
+ },
+ {
   "id": "pub-disdonc-u2",
   "v": 1,
   "name": "Dis donc! Unité 2",
