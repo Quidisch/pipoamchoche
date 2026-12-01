@@ -105,7 +105,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-1",
-  offline: true, /* Entwurf: Pipo will zuerst die Vorschau sehen */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -137,7 +136,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-2",
-  offline: true, /* Entwurf: Pipo will zuerst die Vorschau sehen */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
