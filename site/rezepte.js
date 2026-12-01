@@ -726,7 +726,7 @@ $("#tags").addEventListener("click", e => {
   if (v){ state.von = state.von === v.dataset.von ? null : v.dataset.von; state.fav = false; renderTags(); renderGrid(); return; }
   const b = e.target.closest("[data-tag]"); if(!b) return;
   if (b.dataset.tag === "Alle") state.von = null;
-  setTag(b.dataset.tag === "Alle" ? null : b.dataset.tag); });
+  setTag(b.dataset.tag === "Alle" || state.tag === b.dataset.tag ? null : b.dataset.tag); });   /* nochmals antippen = Filter aus */
 $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if(!b) return;
   toggleFav(b.dataset.fav); renderGrid(); renderTags();
   $("#grid").querySelector(`[data-fav="${b.dataset.fav}"]`)?.focus({preventScroll:true}); });
