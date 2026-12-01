@@ -87,3 +87,40 @@
   #home .ccard .row > span{grid-column:1/-1}
   #home .ccard .row .b{min-height:44px;justify-content:center;display:inline-flex;align-items:center;gap:6px;padding:6px 4px}
 }
+
+/* Glücksrad: Leiste unten weg, solange gedreht wird oder der Name steht (PC und Handy) */
+.nmplay > .bar.opt{display:none}
+
+/* Klassenlisten: gespeicherte Liste klappt zu, oben Haken «Gespeichert» */
+#home .ccard{transition:box-shadow .3s}
+#home .ccard .csum{display:none;align-items:center;gap:12px}
+#home .ccard.closed .csum{display:flex}
+#home .ccard .cinfo{flex:1;min-width:0;display:grid;gap:2px}
+#home .ccard .cinfo b{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:1.15rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .ccard .cinfo small{font-size:.85rem;color:#2f8a57;font-weight:700}
+#home .ccard .cok{flex:none;width:40px;height:40px;color:#2f8a57}
+#home .ccard .cok svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#home .ccard .csum{position:relative}
+#home .ccard .cdots{flex:none;align-self:flex-start;width:36px;height:36px;margin:-6px -6px 0 0;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--muted)}
+#home .ccard .cdots:hover,#home .ccard .cdots[aria-expanded="true"]{background:var(--soft);color:var(--ink)}
+#home .ccard .cdots svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
+#home .ccard .cmenu{position:absolute;right:-4px;top:34px;z-index:5;display:grid;min-width:170px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#home .ccard .cmenu[hidden]{display:none}
+#home .ccard .cmenu button{border:0;background:none;text-align:left;padding:10px 12px;min-height:44px;border-radius:8px;font-weight:700;font-size:.92rem;color:var(--ink)}
+#home .ccard .cmenu button:hover{background:var(--soft)}
+#home .ccard .cmenu .danger{color:var(--stop,#c0392b)}
+#home .ccard.closed{overflow:visible}
+#home .ccard .cbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease,opacity .25s}
+#home .ccard .cin{min-height:0;overflow:hidden;display:grid;gap:8px}
+#home .ccard.closed .cbody{grid-template-rows:0fr;opacity:0}
+#home .clist{align-items:start}
+#home .ccard.fresh{animation:csaved .6s ease}
+#home .ccard.fresh .cok circle{stroke-dasharray:63;stroke-dashoffset:63;animation:cdraw .45s ease forwards}
+#home .ccard.fresh .cok path{stroke-dasharray:16;stroke-dashoffset:16;animation:cdraw .3s .4s ease forwards}
+#home .ccard.fresh .cinfo small{animation:cfade .4s .5s ease both}
+@keyframes cdraw{to{stroke-dashoffset:0}}
+@keyframes cfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes csaved{0%{box-shadow:0 0 0 0 rgba(47,138,87,.45)}100%{box-shadow:0 0 0 14px rgba(47,138,87,0)}}
+@media (prefers-reduced-motion:reduce){#home .ccard .cbody{transition:none}#home .ccard.fresh,#home .ccard.fresh *{animation:none!important;stroke-dashoffset:0!important}}
+#home .ccard.closed{gap:0}
+#home .cnew{min-height:110px}
