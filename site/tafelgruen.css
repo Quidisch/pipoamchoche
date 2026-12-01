@@ -80,6 +80,7 @@
   .recipe .rhead .btn.on{background:var(--chalk);color:#2b2724;border-color:var(--chalk)}
   .recipe .rhead .heart[aria-pressed="true"]{color:var(--peach)}
   .recipe .rhead .times{color:var(--chalk-2)} .recipe .rhead .times b{color:var(--chalk)}
+  .recipe .rhead .rmeta{color:var(--chalk-2)} .recipe .rhead .rmeta b{color:var(--chalk)}
   .recipe .rdraw{background:var(--chalk);border-radius:50%;padding:clamp(22px,3vw,40px);box-sizing:border-box;aspect-ratio:1;object-fit:contain}
   :root .recipe img.rdraw.draw{filter:none}
   .recipe .cols{margin-top:-24px;position:relative}

@@ -190,3 +190,22 @@ function einkaufPosten(shop, rezepte){
     .sort((a, b) => RANG[a.gang] - RANG[b.gang] || a.name.localeCompare(b.name, "de"));
 }
 const fmtZahl = q => String(Math.round(q * 4) / 4).replace(".", ",");
+
+/* Zeile für Bring!: gekaufte Menge vor dem Produkt («3 kg Weissmehl», «12 Eier», «2 Würfel Frische Hefe»).
+   Kleine Mengen (Gewürze …) nur als Produktname. Bring! liest die Zahl am Anfang als Menge. */
+const OHNE_BRING = /^wasser\b/i;
+function bringZeile(it){
+  return bringRoh(it).replace(/^(\d+),(\d)/, "$1.$2");   /* Bring! liest «1.8 kg», nicht «1,8 kg» */
+}
+function bringRoh(it){
+  if (OHNE_BRING.test(it.name)) return "";
+  if (it.q == null || !it.dim || (it.pack && it.pack.klein)) return it.name;
+  const p = it.pack;
+  if (p && p.per && (!it.pdim || it.pdim === it.dim)){
+    const n = Math.max(1, Math.ceil(it.q / p.per - 0.02));
+    if (p.mehrzahl) return n + " " + (n === 1 ? p.label : p.mehrzahl).replace(/\s*\([^)]*\)/, "") + " " + it.name;
+    if (/er-Pack$/.test(p.label)) return n * p.per + " " + it.name;
+    return mengeText(n * p.per, it.dim).replace(/ Stück$/, "") + " " + it.name;
+  }
+  return kaufText(it) + " " + it.name;
+}

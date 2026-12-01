@@ -291,19 +291,11 @@ function renderRecipe(r){
     <div class="rhead${r.draw ? " has-draw" : ""}">${r.draw ? `<img class="rdraw draw" src="${esc(r.draw)}" alt="">` : ""}
       <span class="eyebrow">${esc(r.tags.join(" · "))}</span>
       <h1>${esc(r.name)}</h1>
-      <div class="facts">
-        <span class="fact">${ic("clock")}<b>${esc(r.time)}</b>${r.times ? " gesamt" : ""}</span>
-        <span class="fact">${ic("list")}<b>${r.ing.length}</b> Zutaten</span>
-        <a class="fact von" href="#von/${encodeURIComponent(r.von)}" title="Alle Rezepte von ${esc(r.von)}">${ic("user")}von <b>${esc(r.von)}</b></a>
-        ${seasonText(r) ? `<span class="season">${ic("leaf")}${esc(seasonText(r))}</span>` : ""}
-        <span class="actions">
-          <button class="btn on" type="button" data-cook>${ic("chef")}Kochmodus</button>${heart(r)}
-          <button class="btn${inShop ? " on" : ""}" type="button" data-shop aria-pressed="${!!inShop}">${ic(inShop ? "check" : "cart")}${inShop ? `Auf der Einkaufsliste (${serves} ${esc(unit)})` : `Für ${serves} ${esc(unit)} auf die Einkaufsliste`}</button>
-          <a class="btn bring-btn" href="${esc(bringLink(r, serves))}" target="_blank" rel="noopener">${ic("cart")}In Bring!</a>
-          <button class="btn" type="button" data-share>${ic("share")}Teilen</button>
-          <button class="btn print" type="button" data-print>${ic("printer")}Drucken</button></span>
+      <p class="rmeta">${r.times ? r.times.map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join("") : `<span><b>${esc(r.time)}</b></span>`}<span>${r.ing.length} Zutaten</span>${r.von ? `<a href="#von/${encodeURIComponent(r.von)}" title="Alle Rezepte von ${esc(r.von)}">von ${esc(r.von)}</a>` : ""}</p>
+      <div class="ractions">
+        <button class="btn on" type="button" data-cook>${ic("chef")}Kochmodus</button>
+        <span class="ricons">${heart(r)}<button class="heart" type="button" data-share title="Teilen" aria-label="Teilen">${ic("share")}</button><button class="heart print" type="button" data-print title="Drucken" aria-label="Drucken">${ic("printer")}</button></span>
       </div>
-      ${r.times ? `<div class="times">${r.times.map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join("")}</div>` : ""}
     </div>
     <div class="cols">
       <section class="ingredients" aria-label="Zutaten">
@@ -311,6 +303,10 @@ function renderRecipe(r){
           <span class="scaler"><button data-s="-1" aria-label="Weniger">−</button><span>${serves} ${esc(unit)}</span><button data-s="1" aria-label="Mehr">+</button></span>
         </div>
         <ul class="ing">${r.ing.map(([q,u,n], i) => `${grpRow(r.ing, i, "li")}<li><button type="button" data-i="${i}" aria-pressed="${done.i.includes(i)}"><span class="box">${ic("check")}</span><span class="q">${q == null ? "" : fmt(q*k) + (u ? " " + esc(u) : "")}</span><span class="n">${esc(n)}</span></button></li>`).join("")}</ul>
+        <div class="ing-shop no-print">
+          <button class="btn${inShop ? " on" : ""}" type="button" data-shop aria-pressed="${!!inShop}">${ic(inShop ? "check" : "cart")}${inShop ? `Auf der Einkaufsliste (${serves} ${esc(unit)})` : `Für ${serves} ${esc(unit)} auf die Einkaufsliste`}</button>
+          <a class="bring" href="${esc(bringLink(r, serves))}" target="_blank" rel="noopener">oder in Bring! übernehmen</a>
+        </div>
       </section>
       <section aria-label="Zubereitung">
         <h2 class="steps-title">Zubereitung</h2>
@@ -429,8 +425,8 @@ async function shareRecipe(r, btn){
   try { await navigator.clipboard.writeText(url); ok = true; } catch(e) {
     const ta = document.createElement("textarea"); ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.append(ta); ta.select(); try { ok = document.execCommand("copy"); } catch(_) {} ta.remove(); }
-  btn.innerHTML = ic(ok ? "check" : "share") + (ok ? "Link kopiert" : esc(url));
-  setTimeout(() => { if (btn.isConnected) btn.innerHTML = ic("share") + "Teilen"; }, 2500);
+  btn.innerHTML = ic(ok ? "check" : "share"); btn.title = ok ? "Link kopiert" : url;
+  setTimeout(() => { if (btn.isConnected){ btn.innerHTML = ic("share"); btn.title = "Teilen"; } }, 2500);
 }
 
 /* ---------- Was kann ich kochen? ---------- */
@@ -571,9 +567,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && co
 /* ---------- Einkaufsliste ---------- */
 /* Gleiche Produkte werden zusammengezählt, auf Ladenpackungen aufgerundet und nach dem Weg durch die Migros sortiert (einkauf.js). */
 const shopItems = () => einkaufPosten(state.shop, RECIPES);
-/* Bring!: offizieller Rezept-Import. Bring! liest die statische Rezeptseite /rezept/<id>/ (schema.org-Daten) und rechnet die Menge selbst um. */
-const bringLink = (r, n) => "https://api.getbring.com/rest/bringrecipes/deeplink?url=" + encodeURIComponent("https://pipoamchoche.ch/rezept/" + r.id + "/?v=2") +
-  "&source=web&baseQuantity=" + r.serves + "&requestedQuantity=" + n;
+/* Bring!: offizieller Rezept-Import. Bring! liest die statische Seite /rezept/<id>/<n>/ (schema.org-Daten) mit der Einkaufsliste für n Personen. */
+const bringLink = (r, n) => "https://api.getbring.com/rest/bringrecipes/deeplink?url=" + encodeURIComponent("https://pipoamchoche.ch/rezept/" + r.id + "/" + (bringN(r, n) ? n + "/" : "") + "?v=3") +
+  "&source=web&baseQuantity=" + (bringN(r, n) ? n : r.serves) + "&requestedQuantity=" + n;
+/* Für diese Personenzahlen gibt es fertige Einkaufsseiten (tools/rezeptseiten.js), sonst rechnet Bring! selbst um. */
+const bringN = (r, n) => n >= 1 && n <= Math.min(120, Math.max(40, r.serves * 2));
 /* Vorrat: Zutaten, die man zu Hause hat, erscheinen nicht auf der Einkaufsliste.
    Treffer bei ganzen Wörtern oder Wortenden ab 4 Buchstaben: «Mehl» passt zu «Weissmehl», «Öl» aber nicht zu «Olivenöl». */
 function vorratHas(part, loose){
@@ -728,7 +726,7 @@ $("#tags").addEventListener("click", e => {
   if (v){ state.von = state.von === v.dataset.von ? null : v.dataset.von; state.fav = false; renderTags(); renderGrid(); return; }
   const b = e.target.closest("[data-tag]"); if(!b) return;
   if (b.dataset.tag === "Alle") state.von = null;
-  setTag(b.dataset.tag === "Alle" ? null : b.dataset.tag); });
+  setTag(b.dataset.tag === "Alle" || state.tag === b.dataset.tag ? null : b.dataset.tag); });   /* nochmals antippen = Filter aus */
 $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if(!b) return;
   toggleFav(b.dataset.fav); renderGrid(); renderTags();
   $("#grid").querySelector(`[data-fav="${b.dataset.fav}"]`)?.focus({preventScroll:true}); });

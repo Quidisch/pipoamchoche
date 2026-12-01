@@ -48,15 +48,12 @@ nav .tab-ic{display:none}
   input,select,textarea{font-size:16px}
 
   /* Einzelnes Rezept: Kochmodus gross, die anderen Knöpfe in einem Raster */
-  .rhead .actions{display:grid!important;grid-template-columns:1fr 1fr 48px;gap:8px;width:100%;margin:6px 0 0!important;flex-basis:100%}
-  .rhead .actions .btn{justify-content:center;min-height:48px;margin:0;padding:8px 10px;font-size:.92rem}
-  .rhead .actions [data-cook]{grid-column:1/3;font-size:1.02rem;font-weight:600}
-  .rhead .actions .heart{position:static;width:48px;height:48px;margin:0}
-  .rhead .actions [data-shop]{grid-column:1/4}
-  .rhead .actions .bring-btn{grid-column:1/3}
-  .rhead .actions [data-share]{grid-column:3/4;padding:0;font-size:0;gap:0}
-  .rhead .actions [data-share] .ic{width:20px;height:20px}
-  .rhead .actions .print{display:none}
+  .ractions{flex-wrap:nowrap}
+  .ractions [data-cook]{flex:1;justify-content:center;min-height:48px;font-size:1.02rem;font-weight:600}
+  .ractions .heart{width:48px;height:48px}
+  .ricons .print{display:none}
+  .ing-shop .btn{width:100%;justify-content:center;min-height:48px}
+  .ing-shop .bring{margin:0 auto}
   .facts{row-gap:8px}
   /* Einkaufsliste: schmalere Mengen-Spalte, Rezeptnamen nur im Kasten «Für diese Rezepte» */
   .shop .ing button{grid-template-columns:22px 76px 1fr!important;gap:10px}
