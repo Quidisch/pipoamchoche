@@ -11,6 +11,7 @@ const IC = {
   plus: ic('<path d="M5 12h14"/><path d="M12 5v14"/>'),
   scan: ic('<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8h10"/><path d="M7 12h10"/><path d="M7 16h6"/>'),
   reset: I.again,
+  up: ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
   dl: ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>')
 };
 ICON.karten = '<rect x="2" y="7" width="15" height="13" rx="2" /> <path d="M6 7V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /> <path d="M6 12h7" /> <path d="M6 15.5h4" />';
@@ -61,8 +62,8 @@ function goManage(deckId){
   editId = deckId || null; location.hash = "#uebersicht";
   setTimeout(() => document.querySelector('.hnav[data-sec="karten"]')?.click(), 30);
 }
-function importNew(){
-  KartenImport.open({ title: "Neuen Stapel einlesen", onDecks: list => {
+function importNew(file){
+  KartenImport.open({ file, title: file ? "Hochladen" : "Neuen Stapel einlesen", onDecks: list => {
     const all = D.all(); list.slice().reverse().forEach(d => { let nm = d.name, i = 1; while (all.some(x => x.name === nm)) nm = d.name + " (" + (++i) + ")";
       all.unshift({ id: D.uid(), name: nm, fach: d.fach, cards: d.cards.map(c => ({ id: D.uid(), f: c.f, b: c.b, l: c.l })) }); });
     D.save(all); editId = null; renderHome(); },
@@ -86,7 +87,7 @@ function render(m){
   m.innerHTML = `<section class="ksec">
     <div class="hello"><span class="hi" style="color:var(--peach)">${svg("karten")}</span><div style="position:relative;z-index:1;flex:1;min-width:0"><h1>Karteikarten</h1>
       ${allCards.length ? `<div class="date">Lernstand gesamt: <b>${pctTxt(tot)}</b> · ${nK(allCards.length)} in ${all.length} ${all.length === 1 ? "Stapel" : "Stapeln"}</div>` : ""}</div></div>
-    <div class="kacts"><button class="kbtn kpri" data-kn>${IC.plus}Neuer Stapel</button><button class="kbtn" data-kimp>${IC.scan}Foto oder Datei einlesen</button>${all.length ? dlMenu("data-kdlall") : ""}</div>
+    <div class="kacts"><button class="kbtn kpri" data-kn>${IC.plus}Neuer Stapel</button><button class="kbtn" data-kimp>${IC.scan}Foto oder Datei einlesen</button>${all.length ? dlMenu("data-kdlall") : ""}<button class="kbtn" data-kup title="Stapel-Datei oder Datei aus einer anderen Lernplattform (.txt, .csv)">${IC.up}Hochladen</button></div>
     ${faecher.length ? `<div class="kchips" role="group" aria-label="Nach Fach filtern"><button data-kf="" aria-pressed="${!fachSel}">Alle Fächer</button>${faecher.map(f => `<button data-kf="${D.esc(f)}" aria-pressed="${fachSel === f}">${D.esc(f)}</button>`).join("")}${hasNo ? `<button data-kf="${NOF}" aria-pressed="${fachSel === NOF}">${NOF}</button>` : ""}</div>` : ""}
     ${groups.map(g => { const st = D.stand(g.decks.flatMap(D.usable)); return `<div class="kgroup">
       ${faecher.length ? `<div class="kgh"><h2>${D.esc(g.f)}</h2><span class="kgpct" title="Lernstand ${D.esc(g.f)}">${pctTxt(st)}</span>${KU.standBar(st, false)}</div>` : `<div class="hh"><h2>Meine Stapel</h2></div>`}
@@ -98,6 +99,7 @@ function render(m){
       const d = { id: D.uid(), name: nm, fach: fachSel && fachSel !== NOF ? fachSel : "", cards: [newCard()] };
       all2.unshift(d); D.save(all2); editId = d.id; renderHome(); m.scrollTo?.({ top: 0 }); const n = $(".kename"); n?.focus(); n?.select(); return; }
     if (e.target.closest("[data-kimp]")){ importNew(); return; }
+    if (e.target.closest("[data-kup]")){ KartenImport.pickUpload(f => importNew(f)); return; }
     if (dlClick(e, () => D.all())) return;
     const fc = e.target.closest("[data-kf]"); if (fc){ fachSel = fc.dataset.kf; store.set("tafel.kartenFach", fachSel); renderHome(); return; }
     const card = e.target.closest(".kdeck"); if (!card) return; const did = card.dataset.id;
@@ -144,7 +146,7 @@ function renderEdit(m){
       <button class="kadd" data-kadd>${IC.plus}Karte hinzufügen</button>
       <p class="kmini">Tipp: Mit der Eingabetaste springst du zur Rückseite und dann zur nächsten Karte.</p>
     </div>
-    <div class="kfoot"><button class="kbtn kpri" data-ksave>${IC.ok}Speichern</button><button class="kbtn" data-kplay ${D.usable(d).length ? "" : "disabled"}>${IC.play}Üben</button>${D.usable(d).length ? dlMenu("data-kdl") : ""}
+    <div class="kfoot"><button class="kbtn kpri" data-ksave>${IC.ok}Speichern</button><button class="kbtn" data-kplay ${D.usable(d).length ? "" : "disabled"}>${IC.play}Üben</button>${D.usable(d).length ? dlMenu("data-kdl") : ""}<button class="kbtn" data-kup title="Karten aus einer Stapel-Datei oder einer anderen Lernplattform (.txt, .csv) hinzufügen">${IC.up}Hochladen</button>
       ${d.cards.some(c => D.lvl(c)) ? `<button class="kbtn" data-kreset>${IC.reset}Lernstand zurücksetzen</button>` : ""}</div>
   </section>`;
   flash = "";
@@ -177,9 +179,11 @@ function renderEdit(m){
     if ("kreset" in b.dataset){ const [a, dd] = get(); dd.cards.forEach(c => { c.l = 0; delete c.k; }); D.save(a); renderHome(); return; }
     if ("kadd" in b.dataset){ const [a, dd] = get(); const c = newCard(); dd.cards.push(c); D.save(a); renderHome(); const r = m.querySelector(`.krow[data-c="${c.id}"] .kf`); r?.focus(); r?.scrollIntoView({ block: "nearest" }); return; }
     if ("kx" in b.dataset){ const r = b.closest(".krow"), [a, dd] = get(); dd.cards = dd.cards.filter(c => c.id !== r.dataset.c); if (!dd.cards.length) dd.cards.push(newCard()); D.save(a); renderHome(); return; }
-    if ("kimp" in b.dataset){ KartenImport.open({ onAdd: list => { const [a, dd] = get(); if (!dd) return;
-      dd.cards = dd.cards.filter(D.filled).concat(list.map(x => ({ id: D.uid(), f: x.f, b: x.b, l: 0 }))); D.save(a); flash = `${nK(list.length)} hinzugefügt.`; renderHome(); } }); }
+    if ("kup" in b.dataset){ KartenImport.pickUpload(f => addFrom(f)); return; }
+    if ("kimp" in b.dataset){ addFrom(); return; }
   };
+  const addFrom = file => { KartenImport.open({ file, onAdd: list => { const [a, dd] = get(); if (!dd) return;
+      dd.cards = dd.cards.filter(D.filled).concat(list.map(x => ({ id: D.uid(), f: x.f, b: x.b, l: 0 }))); D.save(a); flash = `${nK(list.length)} hinzugefügt.`; renderHome(); } }); };
 }
 window.Karten = { render, open: openPractice };
 /* Eintrag in der Seitenleiste selbst beschriften, falls tafel.js ihn (z. B. aus einem alten Zwischenspeicher) nicht kennt */
