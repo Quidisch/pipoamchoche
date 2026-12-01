@@ -58,12 +58,14 @@ function render(){
       <div class="s-grid">${list.filter(x => fachOf(x) === f).map(tab === "karten" ? deckCard : examCard).join("")}</div></section>`).join("")}
     ${list.length ? "" : `<div class="s-leer"><p>${tab === "karten" ? "Hier gibt es noch keine Karteikarten" : "Hier gibt es noch keine Übungsprüfungen"}${stufe ? ` für die ${E(stufe)}` : ""}.</p></div>`}`;
 }
+const sterneHTML = p => { const n = Math.max(0, Math.min(3, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne" role="img" aria-label="Schwierigkeit ${n} von 3" title="Schwierigkeit ${n} von 3">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>` : ""; };
 function examCard(p){
   const s = pstand()[p.id], best = s && s.b ? Math.round(s.b[0] / s.b[1] * 100) : null;
   const n = p.tasks.filter(a => T[a.typ] && !T[a.typ].ok?.(a)).length;
   return `<button class="s-card" data-ex="${E(p.id)}" aria-label="${E(p.name)} starten">
     <span class="s-top"><b>${E(p.name)}</b>${stufeOf(p) ? `<span class="s-stufe">${E(stufeOf(p))}</span>` : ""}</span>
     ${p.thema ? `<span class="s-thema">${E(p.thema)}</span>` : ""}
+    ${sterneHTML(p)}
     <span class="s-meta">${nA(n)}</span>
     <span class="s-foot">${best != null ? `<span class="s-best" title="Dein bestes Ergebnis">${IC.star}${best} %</span>` : `<span class="s-neu">Noch nicht gemacht</span>`}
       <span class="s-go">${IC.play}${best != null ? "Nochmals" : "Los"}</span></span></button>`;

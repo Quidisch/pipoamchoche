@@ -1,12 +1,13 @@
 /* Veröffentlichte Übungsprüfungen (Pipo 1.12.): für alle frei zugänglich (ohne Passwort).
    Aufbau einer Aufgabe: { typ, auftrag?, punkte?, tipp?, ...Felder des Typs } (siehe pruefung-aufgaben.js).
-   stufe: "5. Klasse" zeigt die Klassenstufe als Etikett. offline: true blendet eine Übungsprüfung aus, ohne sie zu löschen.
+   stufe: "5. Klasse" zeigt die Klassenstufe als Etikett, sterne: 1–3 die Schwierigkeit. offline: true blendet eine Übungsprüfung aus, ohne sie zu löschen.
    Neue Prüfung: eindeutige id. Pipo schickt ein Foto oder Dokument, daraus wird hier eine Prüfung. */
 "use strict";
 window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-mathe-division-1",
   stufe: "5. Klasse",
+  sterne: 1,
   name: "Schriftliche Division",
   fach: "Mathematik",
   thema: "Dreistellige Zahlen durch einstellige Zahlen teilen",
@@ -36,6 +37,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-mathe-division-2",
   stufe: "5. Klasse",
+  sterne: 2,
   name: "Division mit zweistelligem Teiler",
   fach: "Mathematik",
   thema: "4- bis 6-stellige Zahlen durch zweistellige Zahlen teilen",
@@ -51,6 +53,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-mathe-division-3",
   stufe: "5. Klasse",
+  sterne: 3,
   name: "Division mit dreistelligem Teiler",
   fach: "Mathematik",
   thema: "4- bis 6-stellige Zahlen durch dreistellige Zahlen teilen",
