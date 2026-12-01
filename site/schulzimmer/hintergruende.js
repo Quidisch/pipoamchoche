@@ -89,14 +89,11 @@ function advent1(y){ const d = new Date(y, 11, 24); while (d.getDay()) d.setDate
 function candles(now = new Date()){ const t = day(now), a = advent1(t.getFullYear()); if (t < a) return 4; return Math.min(4, 1 + Math.floor((t - a) / 864e5 / 7)); }
 function themeOf(now = new Date()){
   const t = day(now), y = t.getFullYear(), m = t.getMonth(), dd = t.getDate(), e = easter(y), in_ = (a, b) => t >= a && t <= b;
-  if ((m === 11 && dd === 31) || (m === 0 && (dd === 1 || dd === 12 || dd === 13))) return "chlausen";
   if ((m === 11 && dd >= 24) || (m === 0 && dd <= 6)) return "weihnachten";
   if (in_(advent1(y), new Date(y, 11, 23))) return "advent";
   if (in_(add(e, -56), add(e, -39))) return "fasnacht";
   if (in_(add(e, -14), add(e, 7))) return "ostern";
   if (in_(new Date(y, 6, 25), new Date(y, 7, 1))) return "august";
-  if (in_(new Date(y, 4, 25), new Date(y, 5, 20))) return "alpaufzug";
-  if (in_(new Date(y, 8, 10), new Date(y, 9, 5))) return "alpabfahrt";
   if (in_(new Date(y, 2, 20), new Date(y, 5, 20))) return "fruehling";
   if (in_(new Date(y, 5, 21), new Date(y, 8, 22))) return "sommer";
   if (in_(new Date(y, 8, 23), new Date(y, 11, 31))) return "herbst";
@@ -129,7 +126,7 @@ const NATUR = [
   ["n_nebel", "Nebelhügel", () => scene(sky("#f3f4f2", "#dfe3e0") + hill(61, 520, 30, "#cfd6d2", .8) + hill(62, 620, 35, "#b6c1bb", .9) + hill(63, 740, 35, "#97a69e", .8) + hill(64, 880, 30, "#76887e", .9), "#b6c1bb")]
 ];
 /* frühere Fotos: werden auf ähnliche gezeichnete Hintergründe umgeleitet */
-const ALIAS = { u1:"n_see", u2:"ar_alp", u3:"n_boot", u4:"n_nebelwald", u5:"n_nebelwald", u6:"s_holz", u7:"s_holz2", ar_herisau:"ar_huegel" };
+const ALIAS = { u1:"n_see", u2:"n_meer", u3:"n_boot", u4:"n_nebelwald", u5:"n_nebelwald", u6:"s_holz", u7:"s_holz2", /* Appenzellerland-Bilder entfernt (Pipo 1.12.): alte Tafeln zeigen das Meer */ ar_saentis:"n_meer", ar_huegel:"n_meer", ar_alp:"n_meer", ar_sitter:"n_meer", ar_muster:"n_meer", ar_winter:"n_meer", ar_chlaus:"n_meer", ar_alpab:"n_meer", ar_herisau:"n_meer" };
 
 const UNI = [["e_weiss","Weiss","#ffffff"],["s1","Tafelgrün","#2a3b33"],["s3","Nachtblau","#24304a"],["e_anthrazit","Anthrazit","#2b2d30"],["e_petrol","Petrol","#1f5560"],["e_schiefer","Schiefer","#4a5560"],
   ["e_oliv","Oliv","#5f6544"],["e_tauben","Taubenblau","#6f8aa3"],["e_salbei","Salbei","#8fa58f"],["e_terra","Terrakotta","#b56a4c"],["e_rose","Altrosa","#c9a3a0"],
@@ -236,51 +233,14 @@ const SAISON = {
         o += `<path d='M${x} 0V${y - r}' stroke='#9a8f7a' stroke-width='2'/><rect x='${x - 12}' y='${y - r - 14}' width='24' height='16' rx='3' fill='#c2b38f'/><circle cx='${x}' cy='${y}' r='${r}' fill='${c[i]}'/><ellipse cx='${x - r * .35}' cy='${y - r * .4}' rx='${f0(r * .22)}' ry='${f0(r * .12)}' fill='#fff' fill-opacity='.35' transform='rotate(-35 ${f0(x - r * .35)} ${f0(y - r * .4)})'/>`; });
       return scene(`<rect width='1600' height='1000' fill='#eef0ec'/>` + o + dots(221, 60, "#c9a24b", 1.5, 3, .3, .7), "#eef0ec"); }]]]
 };
-const AR = [
-  ["ar_saentis","Säntis", () => { const a = line(601, 700, 25), b = line(602, 830, 30);
-    return scene(sky("#f6e6d4", "#d3e0ea") + `<path d='M0 1000L0 560L300 470L520 400L700 330L860 280L1010 240L1180 280L1400 330L1600 380L1600 1000Z' fill='#c3cfdb'/>` + alpstein("#8fa0b3") + saentisTop("#8fa0b3")
-      + `<path d='M930 280L980 262L1010 255L1040 262L1080 300L1040 292L1010 280L975 290Z' fill='#f2f4f6'/>`
-      + hill(601, 700, 25, "#a9c49a") + farms(603, a, 5, .7, .9) + hill(602, 830, 30, "#86ad72") + farms(604, b, 3, 1.1, 1.4), "#a9c49a"); }],
-  ["ar_huegel","Appenzeller Hügel", () => { const a = line(611, 620, 35), b = line(612, 760, 40), c = line(613, 900, 30);
-    return scene(sky("#eef4f1", "#d9e8e2") + hill(610, 520, 30, "#c6d9b8", .8) + hill(611, 620, 35, "#a9c798") + farms(614, a, 6, .6, .8) + roundTrees(615, a, 6, 40, 60, ["#6f9563"], "#5b4a3a")
-      + hill(612, 760, 40, "#8cb57c") + farms(616, b, 4, .9, 1.2) + hill(613, 900, 30, "#6f9a60") + roundTrees(617, c, 4, 70, 100, ["#527a49","#5e8752"], "#4a3a2c"), "#8cb57c"); }],
-  ["ar_alp","Alpaufzug", () => { let o = ""; const fy = x => 820 - x * .22;
-    for (let i = 0; i < 9; i++){ const x = 260 + i * 120; o += i % 4 === 0 ? senn(x, fy(x) + 6, 1.6) : cow(x, fy(x) + 6, 1.5, i % 4 === 2 ? "#5e4636" : "#7a5a43"); }
-    return scene(sky("#e8f1f6", "#f4f1e6") + alpstein("#a9b8c6") + saentisTop("#a9b8c6") + `<path d='M0 1000L0 760Q500 700 1600 450L1600 1000Z' fill='#a3c38e'/>` + `<path d='M0 1000L0 880Q800 820 1600 640L1600 1000Z' fill='#8bb574'/>`
-      + `<path d='M100 860L1500 550' stroke='#cfc3a3' stroke-width='22' stroke-linecap='round' stroke-opacity='.7'/>` + o, "#a3c38e"); }],
-  ["ar_sitter","Sittertal mit Brücke", () => { let river = "", L = [], Rr = [];
-    for (let t = 0; t <= 1; t += .05){ const y = 1000 - t * 420, cx = 800 + 260 * Math.sin(t * 5), w = 150 * (1 - t) + 8; L.push(`${f0(cx - w)} ${f0(y)}`); Rr.unshift(`${f0(cx + w)} ${f0(y)}`); }
-    river = `<path d='M${L.join("L")}L${Rr.join("L")}Z' fill='#8fb3c4'/>`;
-    let via = `<rect x='120' y='600' width='1360' height='16' fill='#d8d0c2'/>`;
-    for (let x = 120; x < 1480; x += 136) via += `<rect x='${x}' y='612' width='18' height='${x > 400 && x < 1200 ? 200 : 110}' fill='#cfc6b6'/><path d='M${x + 18} 616Q${x + 77} 690 ${x + 136} 616' fill='none' stroke='#cfc6b6' stroke-width='10'/>`;
-    return scene(sky("#eef2ee", "#dfe7e4") + hill(631, 540, 30, "#b9cdb0", .7) + `<rect y='575' width='1600' height='425' fill='#a5c294'/>`
-      + pines(632, x => 600, 22, 70, 120, "#6f8a78") + hill(633, 760, 20, "#93b386", .6) + river + via, "#93b386"); }],
-  ["ar_muster","Appenzeller Muster", () => tile(90, 90, `<path d='M45 20C52 30 52 40 45 48C38 40 38 30 45 20Z' fill='#b8463a'/><path d='M45 48C34 44 28 36 30 28C38 32 42 40 45 48ZM45 48C56 44 62 36 60 28C52 32 48 40 45 48Z' fill='#d27a4f'/><path d='M45 48V66' stroke='#4f7d5c' stroke-width='2.5'/><path d='M45 60C40 56 34 56 32 58C36 62 41 62 45 60ZM45 60C50 56 56 56 58 60C54 63 49 62 45 60Z' fill='#4f7d5c'/>
-      <circle cx='0' cy='0' r='3' fill='#c9a24b'/><circle cx='90' cy='0' r='3' fill='#c9a24b'/><circle cx='0' cy='90' r='3' fill='#c9a24b'/><circle cx='90' cy='90' r='3' fill='#c9a24b'/>`, "#f3ead9")],
-  ["ar_winter","Appenzellerland im Winter", () => { const a = line(641, 640, 35), b = line(642, 790, 35);
-    return scene(sky("#dfe7ef", "#f3f6f8") + alpstein("#c9d3de") + saentisTop("#c9d3de") + hill(640, 560, 25, "#e8eef3", .8) + hill(641, 640, 35, "#eef3f7") + farms(643, a, 5, .6, .8) + pines(644, a, 10, 50, 80, "#7d8f88")
-      + hill(642, 790, 35, "#f7f9fb") + farms(645, b, 3, 1, 1.3) + dots(646, 120, "#fff", 1.5, 3.5, .6, 1), "#eef3f7"); }],
-  ["ar_chlaus","Silvesterchläuse", () => { const a = line(651, 640, 25);
-    return scene(sky("#1e2747", "#4a5680") + dots(650, 140, "#fff", .8, 1.8, .3, .8, 550) + hill(651, 640, 25, "#cfd8e6") + farms(652, a, 4, .7, .9, true) + `<rect y='780' width='1600' height='220' fill='#e7edf5'/>`
-      + chlaus(520, 930, 1.7, 1) + chlaus(800, 950, 1.85, 2) + chlaus(1080, 930, 1.7, 3), "#cfd8e6"); }],
-  ["ar_alpab","Alpabfahrt", () => { let o = ""; const fy = x => 600 + x * .2;
-    for (let i = 0; i < 9; i++){ const x = 300 + i * 120; o += i % 4 === 0 ? senn(x, fy(x) + 6, 1.6) : cow(x, fy(x) + 6, 1.5, i % 4 === 2 ? "#5e4636" : "#7a5a43", true); }
-    return scene(sky("#f4e6d2", "#e8d3b8") + alpstein("#b9a58d") + saentisTop("#b9a58d") + `<path d='M0 1000L0 560Q700 640 1600 760L1600 1000Z' fill='#c9a96a'/>` + roundTrees(661, x => 600 + x * .02, 8, 50, 80, ["#c98a45","#b5683a","#d9a441"], "#6e4a30")
-      + `<path d='M0 1000L0 700Q800 760 1600 860L1600 1000Z' fill='#a99256'/>` + `<path d='M150 630L1500 900' stroke='#e2d3b0' stroke-width='22' stroke-linecap='round' stroke-opacity='.7'/>` + o, "#c9a96a"); }]
-];
-const AR_DEF = Object.fromEntries(AR.map(x => [x[0], x]));
-SAISON.chlausen = ["Silvesterchlausen", [AR_DEF.ar_chlaus, AR_DEF.ar_winter]];
-SAISON.alpaufzug = ["Alpaufzug", [AR_DEF.ar_alp, AR_DEF.ar_huegel]];
-SAISON.alpabfahrt = ["Alpabfahrt", [AR_DEF.ar_alpab]];
-const SAISON_ORDER = ["winter","fasnacht","ostern","fruehling","alpaufzug","sommer","august","alpabfahrt","herbst","advent","weihnachten","chlausen"];
-const NEXT_SEASON = { advent:"winter", weihnachten:"winter", chlausen:"winter", fasnacht:"winter", ostern:"fruehling", alpaufzug:"fruehling", august:"sommer", alpabfahrt:"herbst" };
+const SAISON_ORDER = ["winter","fasnacht","ostern","fruehling","sommer","august","herbst","advent","weihnachten"];
+const NEXT_SEASON = { advent:"winter", weihnachten:"winter", fasnacht:"winter", ostern:"fruehling", august:"sommer" };
 
 /* Register */
 const DEF = {}, NAME = {};
 const reg = list => list.map(([k, n, c]) => { NAME[k] = n; DEF[k] = c; return k; });
 const CATS = [
   ["saison", "Jahreszeiten und Feste", [...new Set(SAISON_ORDER.flatMap(t => reg(SAISON[t][1])))].filter(k => k !== "j_ad1")],
-  ["ar", "Appenzellerland", reg(AR)],
   ["natur", "Natur", reg(NATUR)],
   ["verlauf", "Farbverläufe", reg(VERLAUF)],
   ["uni", "Ruhig und einfarbig", reg(UNI)],
