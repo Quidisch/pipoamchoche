@@ -505,11 +505,12 @@ const SYMBOLS = {
   melden:{ l:"Aufstrecken", s:'<g fill="currentColor"><circle cx="24" cy="14" r="5"/><path d="M16 36Q16 22 24 22Q32 22 32 36Z"/><rect x="32" y="2" width="4" height="22" rx="2" transform="rotate(10 34 22)"/></g>' },
   aufraeumen:{ l:"Aufräumen", s:'<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 34h32M16 34l3-18h18l3 18"/><path d="M24 16V8h8v8"/></g>' },
   pause:{ l:"Pause", s:'<rect x="16" y="6" width="9" height="28" rx="2" fill="currentColor"/><rect x="31" y="6" width="9" height="28" rx="2" fill="currentColor"/>' },
+  pruefung:{ l:"Prüfung", s:P(20,24,1.2)+'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M32 8h16v22H32z"/><path d="M35 14h10M35 19h10M35 24h7" stroke-width="1.5"/></g>' },
   kreis:{ l:"Kreis", s:Array.from({length:8},(_,i)=>P(28+15*Math.cos(i*Math.PI/4),21+13*Math.sin(i*Math.PI/4),.55)).join("") }
 };
 W.symbol = { title:"Arbeitsform", w:360, h:340, init:{ k:"einzel" },
   render(el, d, save, api){
-    const s = SYMBOLS[d.k] || SYMBOLS.einzel, SC = { einzel:"#2f74d0", partner:"#0d9488", gruppe:"#ea6a2a", plenum:"#4f46e5", still:"#475569", fluestern:"#c026d3", melden:"#d4a106", aufraeumen:"#16a34a", pause:"#e11d48", kreis:"#9333ea" };
+    const s = SYMBOLS[d.k] || SYMBOLS.einzel, SC = { einzel:"#2f74d0", partner:"#0d9488", gruppe:"#ea6a2a", plenum:"#4f46e5", still:"#475569", fluestern:"#c026d3", melden:"#d4a106", aufraeumen:"#16a34a", pause:"#e11d48", kreis:"#9333ea", pruefung:"#b45309" };
     el.style.setProperty("--sc", SC[d.k] || "var(--basil)");
     const k0 = SYMBOLS[d.k] ? d.k : "einzel";
     el.innerHTML = `<div class="fill sym"><div><img class="symimg" src="arbeitsform/${k0}.svg" alt="" draggable="false"><div class="huge" style="font-size:clamp(1rem,13cqmin,6rem)">${s.l}</div></div></div>
