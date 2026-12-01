@@ -102,5 +102,68 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "paare", auftrag: "Langage de classe: Was heisst das?",
      paare: "Chouette, c'est la rentrée! = Toll, es ist Schulanfang!\nZut, c'est la rentrée! = Oje, es ist Schulanfang!\nJ'ai une question. = Ich habe eine Frage.\nMettez-vous à deux. = Arbeitet zu zweit.\nOuvrez le livre. = Öffnet das Buch.\nÉcoutez. = Hört zu.\nÉcrivez. = Schreibt.\nVenez au tableau noir. = Kommt an die Wandtafel." }
   ]
+ },
+ {
+  id: "pub-deutsch-rechtschreiben-rep13-1",
+  offline: true, /* Entwurf: Pipo will zuerst die Vorschau sehen */
+  name: "Rechtschreiben (Repetition 1-3)",
+  fach: "Deutsch",
+  stufe: "5. Klasse",
+  sterne: 1,
+  thema: "Dopplungen, tz/ck und langes ie: einsetzen, sortieren, ordnen",
+  tasks: [
+   { typ: "lueckentext", auftrag: "f oder ff? Setze ein. Prüfe mit den Silben: Af-fen.", bausteine: true,
+     tipp: "Nach einem kurzen Selbstlaut hörst du beim Klatschen zwei Silben mit dem gleichen Laut: of-fen. Dann schreibst du ff.",
+     text: "A[ff]en · Ta[f]el · gi[f]tig · anru[f]en · schla[f]en · Schi[ff]e · o[ff]en · Stra[f]e · O[f]en · ga[ff]en · Prü[f]ung · ho[ff]en · Ko[ff]er · Tele[f]on" },
+   { typ: "lueckentext", auftrag: "t oder tt? Setze ein.", bausteine: true,
+     text: "be[tt]eln · heu[t]e · rü[tt]eln · Mo[t]or · fü[tt]ern · rich[t]ig · Dok[t]or · schü[tt]eln · Kar[t]e · Spli[tt]er · saf[t]ig · Trak[t]or · Gewi[tt]er · Pla[tt]e" },
+   { typ: "paare", auftrag: "Welche zwei Silben gehören zusammen?",
+     paare: "Prü = fung\nRu = he\nmüs = sen\nschrei = ben\nfal = len\nim = mer\nSchu = le\nTas = se\nschla = fen" },
+   { typ: "sortieren", auftrag: "k oder ck? Ordne die Wörter zu.",
+     tipp: "ck steht nur nach einem kurzen Selbstlaut: Ja-cke. Nach l, n, r steht nie ck: mer-ken.",
+     gruppen: "mit k, mit ck",
+     woerter: "merken = mit k\nwelken = mit k\nGurke = mit k\nschenken = mit k\nHaken = mit k\nAcker = mit ck\nHecke = mit ck\nbücken = mit ck\nSocken = mit ck\nspicken = mit ck\nJacke = mit ck" },
+   { typ: "sortieren", auftrag: "Hat das Wort eine Dopplung (tz, ck, ll, mm …) oder nicht?",
+     gruppen: "mit Dopplung, ohne Dopplung",
+     woerter: "Rücken = mit Dopplung\nschlucken = mit Dopplung\nMütze = mit Dopplung\nschlecken = mit Dopplung\nwitzig = mit Dopplung\nbesetzen = mit Dopplung\nhetzen = mit Dopplung\nwerken = ohne Dopplung\nHolz = ohne Dopplung\nKreuz = ohne Dopplung\nInsekten = ohne Dopplung\nanheizen = ohne Dopplung" },
+   { typ: "lueckentext", auftrag: "Ein Sommergewitter: Was gehört in die Lücken?", bausteine: true,
+     text: "Im August ist eine grosse Hi[tz]e. Bald kommen di[ck]e Wolken am Hi[mm]el auf. Schon zu[ck]en die ersten Bli[tz]e. Ra[ss]ig suchen wir in einer Hü[tt]e Unterschlupf. Draussen ro[ll]en die Do[nn]er. Die Mu[tt]er kocht eine heisse Su[pp]e." },
+   { typ: "lueckentext", auftrag: "ie oder i? Setze ein.", bausteine: true,
+     tipp: "Hörst du ein langes i, schreibst du meistens ie: l-ie-gen. Ein kurzes i schreibst du nur i: s-i-ngen.",
+     text: "l[ie]gen · s[i]ngen · fl[ie]gen · w[i]nken · d[ie]nen · l[ie]ben · n[i]cken · kr[ie]chen · r[ie]chen · sp[ie]len · tr[i]nken · Z[ie]gen" },
+   { typ: "reihenfolge", auftrag: "Die Diebe: Die Zeilen sind durcheinander. Bring sie in die richtige Reihenfolge.", nebeneinander: false,
+     teile: "In unserer Strasse passieren interessante Dinge. Manche\nSachen kommen abhanden. Der Schlitten stand am\nMorgen nicht im Treppenhaus. Die Zeitungen sind nicht im\nMilchkasten. Die Teppiche liegen nicht da. Die Leute im\nHaus wundern sich. Sind das Diebe? Nein, drei Kinder\nhaben das gemacht. Sie dachten, dieser Streich sei witzig." }
+  ]
+ },
+ {
+  id: "pub-deutsch-rechtschreiben-rep13-2",
+  offline: true, /* Entwurf: Pipo will zuerst die Vorschau sehen */
+  name: "Rechtschreiben (Repetition 1-3)",
+  fach: "Deutsch",
+  stufe: "5. Klasse",
+  sterne: 2,
+  thema: "Dopplungen, tz/ck und langes ie: selber schreiben",
+  tasks: [
+   { typ: "eingabe", auftrag: "Schreibe die Er-Form. Die Dopplung bleibt, auch wenn du sie nicht mehr hörst.",
+     tipp: "murren → er murrt: Das rr bleibt.",
+     fragen: "murren: er … = murrt\nzerren: er … = zerrt\nknurren: er … = knurrt\nsperren: er … = sperrt\nirren: er … = irrt\nschwimmen: er … = schwimmt\nsummen: er … = summt\nkrümmen: er … = krümmt\nklemmen: er … = klemmt\nkommen: er … = kommt" },
+   { typ: "eingabe", auftrag: "ie oder i? Schreibe die Er-Form. Das ie bleibt.",
+     fragen: "spielen: er … = spielt\nzielen: er … = zielt\nmarschieren: er … = marschiert\noperieren: er … = operiert\nfliehen: er … = flieht\nziehen: er … = zieht\nfilmen: er … = filmt\nschimpfen: er … = schimpft\ntrinken: er … = trinkt\ngrinsen: er … = grinst" },
+   { typ: "eingabe", auftrag: "Schreibe die Du-Form.",
+     fragen: "liegen: du … = liegst\nsingen: du … = singst\nfliegen: du … = fliegst\nwinken: du … = winkst\ndienen: du … = dienst\nlieben: du … = liebst\nnicken: du … = nickst\nkriechen: du … = kriechst" },
+   { typ: "eingabe", auftrag: "Setze die Adjektive in die Vergleichsform (am …sten).",
+     tipp: "schön → schöner → am schönsten. Die Dopplung bleibt: dünn → am dünnsten.",
+     fragen: "gross: am … = am grössten\nschnell: am … = am schnellsten\ndünn: am … = am dünnsten\ndick: am … = am dicksten\nhell: am … = am hellsten\nschlimm: am … = am schlimmsten\ndürr: am … = am dürrsten\nstill: am … = am stillsten" },
+   { typ: "lueckentext", auftrag: "Karin: Da haben sich Buchstaben versteckt. Schreibe i oder ie.", bausteine: false,
+     text: "Die K[i]nder sp[ie]len auf der grossen W[ie]se. Peter spr[i]ngt ganz fl[i]nk herum. Kar[i]n ist traur[i]g. Sie darf nicht m[i]tsp[ie]len. Zwei junge Z[ie]gen l[ie]gen in der prallen Sonne. Karin streichelt s[ie]." },
+   { typ: "eingabe", auftrag: "Die Selbstlaute sind vertauscht. Schreibe den Satz richtig.",
+     fragen: "Das Fanstar ast affan. = Das Fenster ist offen.\nOr hot hooto longo golornt. = Er hat heute lange gelernt.\nUbur ur ust ummur nuch uufgurugt. = Aber er ist immer noch aufgeregt.\nSiini Mittir bringt Mirkis iini Tissi Milch. = Seine Mutter bringt Markus eine Tasse Milch." },
+   { typ: "eingabe", auftrag: "Diese Sätze sind rückwärts geschrieben. Schreibe sie richtig.",
+     fragen: ".redniK nebeis neleips eseiW red fuA = Auf der Wiese spielen sieben Kinder.\n.edieW red fua ehüK nehets suaH med retniH = Hinter dem Haus stehen Kühe auf der Weide.\n.nedeirfuz nesarg negeiZ iewZ = Zwei Ziegen grasen zufrieden." },
+   { typ: "reihenfolge", auftrag: "Die Silben sind durcheinander. Bring sie in die richtige Reihenfolge.",
+     teile: "Ras\nsig\nsu\nchen\nwir\nin\nei\nner\nHüt\nte\nUn\nter\nschlupf." },
+   { typ: "reihenfolge", auftrag: "Im Sommer: Der Text war rückwärts geschrieben. Bring die Sätze in die richtige Reihenfolge. Er beginnt mit Reto.", nebeneinander: false,
+     teile: "Reto und Lisa schwitzen bei dieser Hitze.\nSie radeln in die Badi.\nDort treffen sie andere Kinder.\nSie machen Witze und schlecken Eis.\nPia und Anna schwimmen um die Wette.\nWer wird gewinnen?\nPia ist schneller.\nBeide setzen sich auf ein Badetuch.\nReto bringt den beiden etwas Süsses." }
+  ]
  }
 ];

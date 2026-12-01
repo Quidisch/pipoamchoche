@@ -213,6 +213,14 @@ const cellsOf = (r0, c0, r1, c1) => { const dr = Math.sign(r1 - r0), dc = Math.s
 /* ---------- Bausteine (Lückentext, Reihenfolge, Sortieren) ---------- */
 const chip = (t, attr, cls = "") => `<button type="button" class="pchip ${cls}" ${attr}>${md(t)}</button>`;
 
+/* Lückentext: ein Wort mit Lücke darin (z. B. «A[ff]en») bricht nie mitten im Wort um */
+function nowrapGaps(pieces){
+  const out = []; let grp = "", hasGap = false;
+  const flush = () => { if (grp) out.push(hasGap ? `<span class="plw">${grp}</span>` : grp); grp = ""; hasGap = false; };
+  pieces.forEach((h, k) => { if (k % 2){ grp += h; hasGap = true; return; }
+    h.split(/( +|<br>)/).forEach(t => { if (!t) return; if (/^( +|<br>)$/.test(t)){ flush(); out.push(t); } else grp += t; }); });
+  flush(); return out.join("");
+}
 /* =====================================================================
    DIE AUFGABENTYPEN
    ===================================================================== */
@@ -277,12 +285,12 @@ lueckentext: { name: "Lückentext", gruppe: "Sprache", auftrag: "Fülle die Lüc
     return { v: gaps.map(() => ""), use: gaps.map(() => -1), bank, cur: 0, gaps }; },
   n: (a, st) => st.gaps.length,
   view(a, st, c){ let gi = 0;
-    return `<div class="pltext">${this.parts(a).map(p => { if (!p.gap) return md(p.t); const i = gi++, v = st.v[i];
+    return `<div class="pltext">${nowrapGaps(this.parts(a).map(p => { if (!p.gap) return md(p.t); const i = gi++, v = st.v[i];
       const ok = c.done ? same(v, p.gap, !a.klein) : null, show = c.done && !ok && c.loes ? alts(p.gap)[0] : v;
       const cls = `pgap${c.done ? (ok ? " ok" : c.loes ? " pfix" : " bad") : ""}${!c.done && st.cur === i && a.bausteine ? " cur" : ""}`;
       const w = Math.max(4, ...alts(p.gap).map(x => x.length)) * .62 + 1.6;
       if (a.bausteine || c.done) return `<button type="button" class="${cls}" data-gap="${i}" style="min-width:${w}em"${c.done ? " disabled" : ""}>${E(show)}</button>`;
-      return `<input class="${cls}" data-gin="${i}" value="${E(v)}" style="width:${w}em" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Lücke ${i + 1}">`; }).join("")}</div>
+      return `<input class="${cls}" data-gin="${i}" value="${E(v)}" style="width:${w}em" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Lücke ${i + 1}">`; }))}</div>
       ${c.done && st.gaps.some((g, i) => caseOnly(st.v[i], g)) && !a.klein ? `<p class="phint">Achte auf die Gross- und Kleinschreibung.</p>` : ""}`; },
   foot(a, st, c){ if (!a.bausteine || c.done) return ""; return `<div class="pbank">${st.bank.map(b => st.use.includes(b.i) ? `<span class="pchip pused">${md(b.t)}</span>` : chip(b.t, `data-bank="${b.i}"`)).join("")}</div>`; },
   on(e, a, st){
