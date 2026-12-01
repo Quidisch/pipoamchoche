@@ -3,6 +3,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 
 /* Symbole: Lucide (ISC-Lizenz, lucide.dev) */
 const ICON = {
+  egg:'<circle cx="11.5" cy="12.5" r="3.5"/><path d="M3 8c0-3.5 2.5-6 6.5-6 5 0 4.83 3 7.5 5s5 2 5 6c0 4.5-2.5 6.5-7 6.5-2.5 0-2.5 2.5-6 2.5s-7-2-7-5.5c0-3 1.5-3 1.5-5C3.5 10 3 9 3 8Z"/>',
   wheat:'<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"/>',
   soup:'<path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M7 21h10"/><path d="M19.5 12 22 6"/><path d="M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62"/><path d="M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62"/><path d="M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62"/>',
   salad:'<path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"/>',
@@ -46,7 +47,7 @@ const CATS = {
   "Fleisch":       { icon:"meat",   tint:"#8f3b3b" },
   "Fisch":         { icon:"fish",   tint:"#2f5f7a" },
   "Desserts":      { icon:"cake",   tint:"#9a4d6e" },
-  "Frühstück":     { icon:"wheat",  tint:"#b08a2e" },
+  "Frühstück":     { icon:"egg",    tint:"#b08a2e" },
   "Getränke":      { icon:"drink",  tint:"#4a6fa0" },
   "Saucen":        { icon:"drop",   tint:"#7a7a2e" },
   "Beilagen":      { icon:"dish",   tint:"#b08a2e" }
@@ -273,18 +274,28 @@ function filtered(){
   return RECIPES.filter(r => (!state.tag || r.tags.includes(state.tag)) && (!state.fav || isFav(r.id)) && (!state.von || r.von === state.von) &&
     (!q || n(r.name).includes(q) || n(r.von).includes(q) || r.tags.some(t => n(t).includes(q)) || r.ing.some(i => n(i[2]).includes(q))));
 }
+/* Karten behalten, die schon da sind, damit sie beim Filtern sanft an den neuen Platz gleiten (siehe animiert.js) */
+function setKeyed(box, html){
+  const tpl = document.createElement("template"); tpl.innerHTML = html;
+  const neu = [...tpl.content.children];
+  if (!neu.length || !neu.every(n => n.dataset.k)){ box.replaceChildren(...tpl.content.childNodes); return; }
+  const alt = new Map([...box.children].filter(c => c.dataset.k).map(c => [c.dataset.k, c]));
+  const soll = neu.map(n => { const o = alt.get(n.dataset.k); return o && o.outerHTML === n.outerHTML ? o : n; });
+  [...box.children].forEach(c => { if (!soll.includes(c)) c.remove(); });
+  soll.forEach((n, i) => { if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null); });
+}
 function renderGrid(){
   const list = filtered();
-  $("#grid").innerHTML = list.length ? list.map(r => {
+  setKeyed($("#grid"), list.length ? list.map(r => {
     const c = cat(r.tags[0]);
-    return `<div class="card">
+    return `<div class="card" data-k="${r.id}">
       <div class="art" style="--tint:${c.tint}">${art(r, c)}</div>${heart(r)}
       <div class="card-body">
         <span class="cat">${esc(r.tags.join(" · "))}</span>
         <h2><a href="#rezept/${r.id}">${esc(r.name)}</a></h2>
         <div class="meta"><span>${ic("clock")}${esc(r.time)}</span><span>${ic("list")}${r.ing.length} Zutaten</span><span class="von">${ic("user")}${esc(r.von)}</span></div>
       </div></div>`;
-  }).join("") : `<p class="empty">${state.fav && !state.q ? "Noch keine Favoriten. Mit dem Herz merkst du dir ein Rezept." : state.tag && !state.q ? "In dieser Kategorie gibt es noch keine Rezepte. Bald kommt etwas dazu!" : "Nichts gefunden. Vielleicht ein anderer Suchbegriff?"}</p>`;
+  }).join("") : `<p class="empty">${state.fav && !state.q ? "Noch keine Favoriten. Mit dem Herz merkst du dir ein Rezept." : state.tag && !state.q ? "In dieser Kategorie gibt es noch keine Rezepte. Bald kommt etwas dazu!" : "Nichts gefunden. Vielleicht ein anderer Suchbegriff?"}</p>`);
 }
 
 /* ---------- Einzelnes Rezept ---------- */

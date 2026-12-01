@@ -112,14 +112,14 @@ const ICON = {
   left:'<path d="m15 18-6-6 6-6" />',
   right:'<path d="m9 18 6-6-6-6" />',
   place:'<path d="M3 5h18v14H3z"/><path d="M9 5v14M15 5v14M3 9h18"/><circle cx="6" cy="14" r="1.3"/><circle cx="12" cy="13" r="1.3"/><circle cx="12" cy="16" r="1.3"/><circle cx="18" cy="14" r="1.3"/>',
-  lclock:'<circle cx="12" cy="12" r="9"/><path d="M12 12V7M12 12l3.5 2"/><path d="M12 3v1.5M21 12h-1.5M12 21v-1.5M3 12h1.5"/>',
-  h100:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
-  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  eyeoff:'<path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6C3.9 8.3 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/>',
+  lclock:'<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />',
+  h100:'<rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 3v18" /><path d="M15 3v18" />',
+  eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" />',
+  eyeoff:'<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" />',
   unlock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" />',
-  reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
-  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  upload:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>'
+  reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />',
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />',
+  upload:'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M12 12v6" /><path d="m15 15-3-3-3 3" />'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 if (!ICON.check) ICON.check = '<path d="M20 6 9 17l-5-5"/>';
@@ -917,11 +917,45 @@ function pollOpts(d){
     { c:"#e5484d", ic:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 13l14 14M27 13L13 27" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>', t:"Falsch" }];
   return Array.from({ length: d.count || 3 }, (_, i) => ({ c:ABC_COLS[i], ic:`<b>${"ABCDEF"[i]}</b>`, t:(d.labels || [])[i] || "" }));
 }
+/* Handgezeichnete Diagramme mit Rough.js (MIT-Lizenz, roughjs.com). Feste «seed», damit die Striche nicht bei jeder Stimme springen. */
+function roughChart(d, opts, n, tot, lbl, nm){
+  const g = window.rough.generator(), ink = "currentColor";
+  const P = (dr) => g.toPaths(dr).map(p => `<path d="${p.d}" fill="${p.fill || "none"}" stroke="${p.stroke === "none" ? "none" : (p.stroke || ink)}" stroke-width="${p.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  const o = (i, x) => Object.assign({ seed: i + 7, roughness: .85, bowing: 1, stroke: ink, strokeWidth: .9, fill: opts[i] ? opts[i].c : undefined, fillStyle: "hachure", hachureGap: 3.2, hachureAngle: -41 + i * 23, fillWeight: 1.1 }, x || {});
+  if (d.chart === "bar"){
+    const k = opts.length, mx = Math.max(1, ...n), bw = Math.min(30, 150 / k), gap = (180 - bw * k) / (k + 1);
+    let s = P(g.line(6, 88, 194, 88, { seed: 3, roughness: .9, stroke: ink, strokeWidth: 1.1 }));
+    n.forEach((v, i) => { const x = 10 + gap + i * (bw + gap), h = tot ? v / mx * 70 : 0;
+      if (h > .5) s += P(g.rectangle(x, 88 - h, bw, h, o(i)));
+      if (nm !== "none") s += `<text x="${x + bw / 2}" y="${88 - h - 4}" class="plt">${lbl(i)}</text>`; });
+    return `<svg class="pline rgh" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+  }
+  if (d.chart === "line"){
+    const k = opts.length, mx = Math.max(1, ...n), X = i => 100 + (i - (k - 1) / 2) * Math.min(38, 172 / Math.max(1, k - 1)), Y = v => 86 - v / mx * 66;
+    let s = P(g.line(6, 86, 194, 86, { seed: 3, roughness: .9, stroke: ink, strokeWidth: 1.1 }));
+    if (k > 1) s += P(g.linearPath(n.map((v, i) => [X(i), Y(v)]), { seed: 5, roughness: 1, stroke: ink, strokeWidth: 1.2 }));
+    n.forEach((v, i) => { s += P(g.circle(X(i), Y(v), 9, o(i, { fillStyle: "solid", strokeWidth: .8 })));
+      if (nm !== "none") s += `<text x="${X(i)}" y="${Y(v) - 8}" class="plt">${lbl(i)}</text>`; });
+    return `<svg class="pline rgh" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet">${s}</svg>`;
+  }
+  const ring = d.chart === "ring";
+  let s = "", a0 = -Math.PI / 2;
+  if (!tot) s = P(g.circle(50, 50, 92, { seed: 2, stroke: ink, strokeWidth: .9, roughness: 1 }));
+  n.forEach((v, i) => { if (!v) return; const a1 = a0 + v / tot * 2 * Math.PI;
+    s += P(v === tot ? g.circle(50, 50, 92, o(i, { fillStyle: "solid" })) : g.arc(50, 50, 92, 92, a0, a1, true, o(i, { fillStyle: "solid" }))); a0 = a1; });
+  if (ring) s += P(g.circle(50, 50, 52, { seed: 4, stroke: ink, strokeWidth: .9, fill: "var(--card)", fillStyle: "solid", roughness: .9 }));
+  let tx = "", b0 = -Math.PI / 2; const rr = ring ? 37 : 30;
+  if (nm !== "none") n.forEach((v, i) => { if (!v) return; const a = b0 + v / tot * Math.PI; b0 += v / tot * 2 * Math.PI;
+    const small = v / tot < .08, r = small ? 54 : rr;
+    tx += `<text x="${50 + r * Math.cos(a)}" y="${50 + r * Math.sin(a) + 3}" class="ppt rgt${small ? " out" : ""}">${lbl(i)}</text>`; });
+  return `<svg class="ppie rgh" viewBox="-8 -8 116 116">${s}${tx}</svg>`;
+}
 function pollChart(d, opts){
   const n = opts.map((_, i) => d.n[i] || 0), tot = n.reduce((a,b) => a+b, 0);
   if (d.hide) return `<div class="pc-hidden">${svg("eyeoff")}</div>`;
   const nm = d.nums || "both", lbl = i => { const p = tot ? Math.round(n[i] / tot * 100) : 0;
     return nm === "none" ? "" : nm === "count" ? String(n[i]) : nm === "pct" ? p + " %" : `${n[i]} · ${p} %`; };
+  if (d.rough && window.rough) return roughChart(d, opts, n, tot, lbl, nm);
   if (d.chart === "bar") return `<div class="pbars">${opts.map((o,i) => `<div class="pbar"><i style="height:${tot ? n[i]/tot*100 : 0}%;background:${o.c}"></i><span>${lbl(i)}</span></div>`).join("")}</div>`;
   if (d.chart === "line"){ /* Liniendiagramm: Punkte je Antwort, verbunden */
     const k = opts.length, mx = Math.max(1, ...n), X = i => 100 + (i - (k - 1) / 2) * Math.min(38, 172 / Math.max(1, k - 1)), Y = v => 86 - v / mx * 66;
@@ -984,6 +1018,7 @@ W.poll = { title:"Umfrage", w:640, h:420, init:{ kind:null, q:"", count:3, label
       return `<h3>Deine Frage</h3><textarea class="inp pqta" maxlength="160" rows="3" placeholder="Frage eingeben …">${esc(d.q)}</textarea><div class="pcnt"><span id="pqn">${d.q.length}</span> / 160</div>
         <h3>Abstimmung</h3><label class="tgl">Abstimmung schliessen <input type="checkbox" data-popt="locked" ${d.locked ? "checked" : ""}></label><label class="tgl">Ergebnisse verbergen <input type="checkbox" data-popt="hide" ${d.hide ? "checked" : ""}></label>
         <h3>Diagramm</h3>${[["pie","Kreis"],["ring","Ring"],["bar","Balken"],["line","Linie"]].map(([k,t]) => `<label class="prad"><input type="radio" name="pchart" value="${k}" ${d.chart === k ? "checked" : ""}> ${t}</label>`).join("")}
+        <label class="tgl">Handgezeichnet <input type="checkbox" data-popt="rough" ${d.rough ? "checked" : ""}></label>
         <h3>Zahlen im Diagramm</h3>${[["both","Stimmen und Prozent"],["count","Nur Stimmen"],["pct","Nur Prozent"],["none","Keine"]].map(([k,t]) => `<label class="prad"><input type="radio" name="pnums" value="${k}" ${(d.nums || "both") === k ? "checked" : ""}> ${t}</label>`).join("")}
         <h3>Zurücksetzen</h3><button class="b pdanger" data-preset2>Ergebnisse zurücksetzen</button>`;
     },

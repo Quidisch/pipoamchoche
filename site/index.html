@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com https://pipo.goatcounter.com; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://api.mymemory.translated.net https://www.google.com; frame-src https://pipoamchoche.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://www.gstatic.com https://pipo.goatcounter.com; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://api.mymemory.translated.net https://www.google.com; frame-src https://pipoamchoche.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="schutz.js"></script>
 <script src="look.js?v=2"></script>
@@ -27,9 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pipo am choche">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css?v=1">
 <style>
 /* Ruhiges, klassisches Küchen-Design: warmes Papier, Serifen-Titel, viel Weissraum.
    Startseite = Rezeptübersicht (Karten), #rezept/<id> = einzelnes Rezept. */
@@ -477,7 +475,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
   .print-foot span{display:flex;align-items:baseline}
 }
 </style>
-<link rel="stylesheet" href="tafelgruen.css?v=13">
+<link rel="stylesheet" href="tafelgruen.css?v=14">
 <link rel="stylesheet" href="mobil.css?v=6">
 </head>
 <body>
@@ -552,7 +550,8 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 <footer><div class="wrap foot"><a class="brand" href="./"><img src="logo.svg?v=2" alt=""><b>Pipo <i>am</i> choche</b></a><span class="legal"><a href="impressum/">Impressum</a><a href="datenschutz/">Datenschutz</a><a href="nutzungsbedingungen/">AGB</a></span></div></footer>
 
 <script src="einkauf.js?v=4"></script>
-<script src="rezepte.js?v=8"></script>
+<script src="rezepte.js?v=9"></script>
+<script type="module" src="animiert.js?v=1"></script>
 <script type="module" src="konto/konto.js"></script>
 <script type="module" src="konto/kommentare.js?v=3"></script>
 </body>
