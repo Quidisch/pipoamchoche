@@ -144,7 +144,7 @@ function seasonText(r){
 function renderSeason(){
   const m = new Date().getMonth() + 1;
   const now = RECIPES.filter(r => inSeason(r, m)), year = RECIPES.filter(allYear);
-  const list = [...now, ...year].slice(0, 6);
+  const list = [...now, ...year].slice(0, 4);
   $("#h-saison").textContent = "Saisonal im " + MONATE[m - 1];
   $("#saison-block").hidden = !list.length;
   $("#saison").innerHTML = list.map(r => { const c = cat(r.tags[0]);
