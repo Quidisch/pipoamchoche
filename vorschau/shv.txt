@@ -1,0 +1,72 @@
+src="/metades.web.core/js/jquery3.js"
+src="/metades.web.core/js/jquery-migrate.min.js"
+src="/arsp.web.resources/Server/Template/script/arsp-template.js"
+href="/metades.web.core/Data/Forms/FormStyles.css"
+href="/arsp.web.resources/Shared/fonts/icons/icons.css"
+href="/arsp.web.resources/Shared/style/OverlayScrollbars.min.css"
+href="/arsp.web.resources/Shared/style/arsp.css"
+href="/arsp.web.resources/Server/Template/img/shv-favicon.ico"
+href="https://www.shv-fsvl.ch"
+src="/arsp.web.resources/Server/Template/img/shv-fsvl.svg"
+href="/"
+href="/auth/login?RedirectUrl=/"
+href="javascript:;"
+href="/"
+href="/map"
+href="/downloads"
+href="/links"
+href="/doc"
+href="/dabs-archive"
+href="/map"
+== https://map.shv-fsvl.ch/api/v2/geojson/airspaces
+HTTP/1.1 200 OK
+Server: nginx
+Date: Tue, 01 Dec 2026 23:16:49 GMT
+Content-Type: application/json; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: private
+Set-Cookie: ASP.NET_SessionId=okwivv4blcubxsdhjkpha5ku; path=/; HttpOnly; SameSite=Lax
+
+{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"ID":"97c2adc7-a567-422c-8160-7c09cd5f7a9e","Name":"Amlikon","ASType":"Airfield","HX":false,"DABS":false,"Dropzone":false,"InactiveByAgreement":false,"Informational":false,"Frequency":"120.130","Callsign":"AIRPORT AMLIKON","AdditionalInfos":"","Upper":{"Metric":{"Alt":{"Type":"m QNH","Altitude":2000}},"Imperial":{"Alt":{"Type":"ft QNH","Altitude":6500}}},"Lower":{"Metric":{"Alt":{"Type":"m AGL","Altitude":0}},"Imperial":{"Alt":{"Type":"ft AGL
+== https://airspace.shv-fsvl.ch/api/v2/geojson/airspaces
+HTTP/1.1 200 OK
+Server: nginx
+Date: Tue, 01 Dec 2026 23:16:50 GMT
+Content-Type: application/json; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: private
+Set-Cookie: ASP.NET_SessionId=viaa5yahwp0ki0ch1sbfz2zw; path=/; HttpOnly; SameSite=Lax
+
+{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"ID":"97c2adc7-a567-422c-8160-7c09cd5f7a9e","Name":"Amlikon","ASType":"Airfield","HX":false,"DABS":false,"Dropzone":false,"InactiveByAgreement":false,"Informational":false,"Frequency":"120.130","Callsign":"AIRPORT AMLIKON","AdditionalInfos":"","Upper":{"Metric":{"Alt":{"Type":"m QNH","Altitude":2000}},"Imperial":{"Alt":{"Type":"ft QNH","Altitude":6500}}},"Lower":{"Metric":{"Alt":{"Type":"m AGL","Altitude":0}},"Imperial":{"Alt":{"Type":"ft AGL
+== https://map.shv-fsvl.ch/api/docs
+HTTP/1.1 404 Not Found
+Server: nginx
+Date: Tue, 01 Dec 2026 23:16:51 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 36186
+Connection: keep-alive
+Cache-Control: private
+
+
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>404 Not found</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <style type="text/css">
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica,sans-serif;
+            font-size: 13px;
+            background-repeat: no-repeat;
+          
