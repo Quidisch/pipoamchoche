@@ -10,7 +10,7 @@ const DOCS = ".txt,.csv,.tsv,.md,.docx,.odt,.ods,.xlsx,.rtf,.pdf,.json";
 
 /* Zeilen in Paare aufteilen. Rückgabe: [{ f, b }] */
 function splitLines(lines, how){
-  lines = lines.map(l => (typeof l === "string" ? { t: l } : l)).map(l => ({ ...l, t: String(l.t || "").replace(/\s+/g, " ").trim() })).filter(l => l.t && /[\p{L}\p{N}]/u.test(l.t));
+  lines = lines.map(l => (typeof l === "string" ? { t: l } : l)).map(l => ({ ...l, t: String(l.t || "").replace(/[^\S\t]+/g, " ").trim() })).filter(l => l.t && /[\p{L}\p{N}]/u.test(l.t));
   if (how === "one") return lines.map(l => ({ f: l.t, b: "" }));
   if (how === "two"){ const o = []; for (let i = 0; i < lines.length; i += 2) o.push({ f: lines[i].t, b: lines[i + 1]?.t || "" }); return o; }
   return lines.map(l => { if (l.f != null) return { f: l.f, b: l.b };
@@ -112,7 +112,7 @@ function readDeckFile(txt){
 /* ---------- Dialog ---------- */
 let ov = null;
 function close(){ ov?.remove(); ov = null; document.body.classList.remove("kov-open"); }
-function open({ onAdd, onDecks, title } = {}){
+function open({ onAdd, onDecks, title, file } = {}){
   close();
   let lines = [], how = "pair", rows = [], busy = false;
   ov = document.createElement("div"); ov.className = "kov kimp"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Karten einlesen");
@@ -196,7 +196,13 @@ function open({ onAdd, onDecks, title } = {}){
   });
   ov.addEventListener("keydown", e => { if (e.key === "Escape"){ e.stopPropagation(); close(); } });
   start();
+  if (file) take(file);
 }
 const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-return { open, splitLines, guess, linesFromOcr, close };
+/* Knopf «Hochladen»: Datei wählen (Stapel-Datei oder Export anderer Lernplattformen) */
+function pickUpload(cb){
+  const i = document.createElement("input"); i.type = "file"; i.accept = ".json,.txt,.csv,.tsv,text/plain,text/csv,application/json"; i.hidden = true;
+  i.onchange = () => { const f = i.files[0]; i.remove(); if (f) cb(f); }; document.body.append(i); i.click();
+}
+return { open, pickUpload, splitLines, guess, linesFromOcr, close };
 })();

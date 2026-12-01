@@ -250,7 +250,8 @@ body.kov-open{overflow:hidden}
   .kecard{padding:12px}
   .klist{grid-template-columns:1fr}
   .kacts .kbtn{flex:1;min-height:46px}
-  .kacts .kdlw{flex:1 1 100%}
+  .kacts .kdlw{flex:1 1 40%}
+  .kacts .kdlw .kbtn{width:100%}
   .kgh{grid-template-columns:auto auto;}
   .kgh .kst{grid-column:span 2}
   .kopt{grid-template-columns:1fr;gap:6px}
