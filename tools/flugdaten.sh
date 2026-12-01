@@ -21,6 +21,8 @@ done
 node tools/sonden.js || true
 node tools/shv-luftraum.js || true
 node tools/fluggebiete.js || true
+node tools/metar.js || true
+node tools/ms-text.js || true
 node tools/dabs.js "$tmp/heute.txt" "$tmp/morgen.txt" > "$ziel/dabs.json" || echo '{"tage":[]}' > "$ziel/dabs.json"
 rm -rf "$tmp"
 exit 0

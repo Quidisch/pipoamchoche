@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="vendor/leaflet.css?v=1">
-<link rel="stylesheet" href="flug.css?v=5">
+<link rel="stylesheet" href="flug.css?v=6">
 </head>
 <body>
 <header class="fkopf">
@@ -56,6 +56,7 @@
     <nav class="reiter" id="reiter" aria-label="Bereiche">
       <button type="button" data-tab="lage" aria-pressed="true">Übersicht</button>
       <button type="button" data-tab="prognose" aria-pressed="false">Prognose</button>
+      <button type="button" data-tab="bericht" aria-pressed="false">Bericht</button>
       <button type="button" data-tab="temps" aria-pressed="false">Temps</button>
       <button type="button" data-tab="luftraum" aria-pressed="false">Luftraum</button>
       <button type="button" data-tab="stationen" aria-pressed="false">Stationen</button>
@@ -144,6 +145,12 @@
     </section>
 
 </div>
+<div class="panel" data-panel="bericht" hidden>
+    <section>
+      <div class="kopf"><h2>Wetterbericht MeteoSchweiz</h2></div>
+      <div class="bericht" id="bericht"><p class="leer">Wird geladen …</p></div>
+    </section>
+</div>
 <div class="panel" data-panel="temps" hidden>
     <section>
       <div class="kopf"><h2>Previtemps (Prognose)</h2></div>
@@ -211,6 +218,6 @@
 </main>
 
 <script src="vendor/leaflet.js?v=1"></script>
-<script type="module" src="flug.js?v=5"></script>
+<script type="module" src="flug.js?v=6"></script>
 </body>
 </html>

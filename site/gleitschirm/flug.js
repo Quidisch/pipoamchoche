@@ -79,7 +79,7 @@ async function holen(url){
 }
 
 /* ---------- Daten ---------- */
-const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, sonden:null, shv:null, gebiete:null, zeit:0, fehler:[] };
+const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, sonden:null, shv:null, gebiete:null, metar:null, bericht:null, zeit:0, fehler:[] };
 let tag = 0, stFilter = "alle", dabsTag = -1;
 
 async function prognose(){
@@ -145,6 +145,8 @@ async function laden(){
   if (so.status === "fulfilled") D.sonden = so.value;
   if (!D.shv) try{ D.shv = await holen("shv-luftraum.json"); }catch(e){}
   if (!D.gebiete) try{ D.gebiete = await holen("fluggebiete.json"); }catch(e){}
+  try{ D.metar = await holen("metar.json?t=" + Date.now()); }catch(e){}
+  try{ D.bericht = await holen("wetterbericht.json?t=" + Date.now()); }catch(e){}
   if (a.status === "fulfilled") D.dabs = a.value; else D.fehler.push("DABS");
   if (p.status === "fulfilled") D.prog = p.value; else D.fehler.push("Prognose");
   if (m.status === "fulfilled") D.msw = m.value; else D.fehler.push("MeteoSchweiz");
@@ -215,7 +217,7 @@ const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
 
 /* ---------- Darstellung ---------- */
 function alles(){
-  stand(); lage(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
+  stand(); lage(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
 }
 
 /* Immer zur vollen Stunde, Viertel nach, halb und Viertel vor neu laden (Pipo 2026-12-02) */
@@ -227,9 +229,11 @@ function stand(){
 
 function lage(){
   const m = D.msw || {};
+  const fl = {}; for (const f of (D.metar && D.metar.flug) || []) if (f.qnh != null) fl[f.id] = f.qnh;
   const q = id => m[id] && m[id].qff;
-  const fo = q("LUG") != null && q("SMA") != null ? q("LUG") - q("SMA") : (foehnIdx().find(x => x.t.slice(0, 13) === jetztStd()) || {}).v;
-  const bi = q("KLO") != null && q("GVE") != null ? q("KLO") - q("GVE") : (biseIdx().find(x => x.t.slice(0, 13) === jetztStd()) || {}).v;
+  /* Föhn gemessen aus Lugano − Zürich (QNH der Flughäfen), sonst MeteoSchweiz, sonst Prognose */
+  const fo = fl.LSZA != null && fl.LSZH != null ? fl.LSZA - fl.LSZH : q("LUG") != null && q("SMA") != null ? q("LUG") - q("SMA") : (foehnIdx().find(x => x.t.slice(0, 13) === jetztStd()) || {}).v;
+  const bi = fl.LSZH != null && fl.LSGG != null ? fl.LSZH - fl.LSGG : q("KLO") != null && q("GVE") != null ? q("KLO") - q("GVE") : (biseIdx().find(x => x.t.slice(0, 13) === jetztStd()) || {}).v;
   const foTxt = fo == null ? "–" : fo > 8 ? "starker Südföhn" : fo > 4 ? "Südföhn wahrscheinlich" : fo > 2 ? "leichte Föhntendenz" : fo < -8 ? "starker Nordföhn" : fo < -4 ? "Nordföhn möglich" : "kein Föhn";
   const biTxt = bi == null ? "–" : bi > 5 ? "starke Bise" : bi > 3 ? "mässige Bise" : bi > 1.5 ? "schwache Bise" : bi < -3 ? "Westwindlage" : "keine Bise";
   const foSt = fo == null ? 0 : Math.abs(fo) > 6 ? 2 : Math.abs(fo) > 4 ? 1 : 0;
@@ -244,12 +248,19 @@ function lage(){
   const best = heute ? REG.map(r => ({ r, w:tagesWert(r.id, heute) })).filter(x => x.w).sort((a, b) => a.w.stufe - b.w.stufe || b.w.lapse - a.w.lapse)[0] : null;
   const k = (titel, wert, txt, st = 0, extra = "") => `<div class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span>${extra}</div>`;
   $("#lage").innerHTML =
-    k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + "<small>Lugano − Zürich</small>", foSt) +
-    k("Bise", bi == null ? "–" : (bi > 0 ? "+" : "") + bi.toFixed(1) + " hPa", esc(biTxt) + "<small>Kloten − Genf</small>", biSt) +
+    k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + `<small>${D.metar && D.metar.flug && D.metar.flug.some(f => f.id === "LSZA") ? "Lugano − Zürich (gemessen)" : "Lugano − Zürich"}</small>`, foSt) +
+    k("Bise", bi == null ? "–" : (bi > 0 ? "+" : "") + bi.toFixed(1) + " hPa", esc(biTxt) + `<small>${D.metar && D.metar.flug && D.metar.flug.some(f => f.id === "LSGG") ? "Zürich − Genf (gemessen)" : "Kloten − Genf"}</small>`, biSt) +
     k("Wind auf 3000 m", w70 == null ? "–" : `${pfeil(d70, w70, 22)} ${w70} km/h`, "aus " + richtung(d70) + "<small>Mittel aller Regionen</small>", w70 > 45 ? 2 : w70 > 30 ? 1 : 0) +
     k("Stärkster Bergwind", hoch ? `${pfeil(hoch.dir, hoch.w, 22)} ${rund(hoch.w)} km/h` : "–", hoch ? esc(hoch.name) + ` (${rund(hoch.alt)} m)<small>Böen ${rund(hoch.g)} km/h</small>` : "", hoch && hoch.g > 50 ? 2 : hoch && hoch.g > 35 ? 1 : 0) +
     k("Nullgradgrenze", frost == null ? "–" : frost + " m", "jetzt, Mittel Schweiz") +
     k("Beste Region heute", best ? esc(best.r.n) : "–", best ? AMPEL[best.w.stufe] + ", Thermik " + best.w.thermik : "", best ? best.w.stufe : 0);
+}
+function bericht(){
+  const b = D.bericht; const el = $("#bericht"); if (!el) return;
+  if (!b || (!b.lage && !b.nord)){ el.innerHTML = `<p class="leer">Textprognose gerade nicht verfügbar. <a href="https://www.meteoschweiz.admin.ch/wetter/wetterbericht.html" target="_blank" rel="noopener">Bei MeteoSchweiz öffnen</a></p>`; return; }
+  const block = (titel, zeilen) => zeilen && zeilen.length ? `<div class="bb"><h3>${titel}</h3>${zeilen.map(z => `<p>${esc(z)}</p>`).join("")}</div>` : "";
+  el.innerHTML = block("Allgemeine Lage", b.lage) + block("Deutschschweiz und Nordbünden", b.nord) + block("Aussichten", b.ausblick)
+    + `<p class="quellen">Quelle: MeteoSchweiz. Massgebend ist der <a href="https://www.meteoschweiz.admin.ch/wetter/wetterbericht.html" target="_blank" rel="noopener">Originalbericht</a>.</p>`;
 }
 function jetztStd(){
   const p = new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Zurich", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", hour12:false }).format(new Date());
