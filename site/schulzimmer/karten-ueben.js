@@ -23,13 +23,15 @@ function pub(list){
   const seen = LS.get(PKEY, {}) || {}; let ch = false;
   P.forEach(p => {
     const have = list.find(d => d.id === p.id);
-    if (seen[p.id] == null && !have){ const nd = { id: p.id, pub: 1, name: p.name, fach: p.fach, cards: p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: 0 })) };
+    if (seen[p.id] == null && !have){ const nd = { id: p.id, pub: 1, name: p.name, fach: p.fach, ...(p.stufe ? { stufe: p.stufe } : {}), cards: p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: 0 })) };
       /* Vor einen schon vorhandenen späteren Teil derselben Reihe einordnen (Unité 1 vor Unité 2) */
       const at = list.findIndex(d => d.pub && d.fach === p.fach && d.name.localeCompare(p.name, "de", { numeric: true }) > 0);
       if (at < 0) list.push(nd); else list.splice(at, 0, nd); seen[p.id] = p.v; ch = true; }
     else if ((seen[p.id] || 0) < p.v){ if (have){ const old = new Map(have.cards.map(c => [c.id, c]));
         have.cards = p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: old.get(c.id)?.f === c.f ? lvl(old.get(c.id)) : 0 })); }
       seen[p.id] = p.v; ch = true; }
+    /* Klasse (Stufe) nachtragen, falls die Kopie noch keine hat */
+    if (have && p.stufe && have.stufe == null){ have.stufe = p.stufe; ch = true; }
   });
   if (ch){ LS.set(KEY, list); LS.set(PKEY, seen); }
   return list;
@@ -45,6 +47,7 @@ const D = {
     return { neu: n[0], lernen: n[1], fast: n[2], sicher: n[3], total: t, pct: t ? Math.round((n[3] + n[2] * .5) / t * 100) : 0 }; },
   mark(deckId, cardId, right){ const a = D.all(), d = a.find(x => x.id === deckId), c = d?.cards.find(x => x.id === cardId); if (!c) return;
     const l = lvl(c); c.l = right ? Math.min(3, Math.max(1, l) + 1) : 1; delete c.k; D.save(a); },
+  stufen(){ return [...new Set(D.all().map(d => (d.stufe || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de", { numeric: true })); },
   faecher(){ return [...new Set(D.all().map(d => (d.fach || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de")); }
 };
 const nK = n => `${n} ${n === 1 ? "Karte" : "Karten"}`;

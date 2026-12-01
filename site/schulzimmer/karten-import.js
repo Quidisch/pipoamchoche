@@ -139,7 +139,7 @@ function readDeckFile(txt){
   const list = Array.isArray(j) ? j : j && Array.isArray(j.decks) ? j.decks : j && Array.isArray(j.cards) ? [j] : null;
   if (!list) throw new Error("Diese Datei ist keine Karteikarten-Datei.");
   const str = (v, n) => String(v ?? "").slice(0, n);
-  const decks = list.filter(d => d && Array.isArray(d.cards)).map(d => ({ name: str(d.name, 80).trim() || "Stapel", fach: str(d.fach, 40).trim(),
+  const decks = list.filter(d => d && Array.isArray(d.cards)).map(d => ({ name: str(d.name, 80).trim() || "Stapel", fach: str(d.fach, 40).trim(), stufe: str(d.stufe, 30).trim(),
     cards: d.cards.filter(c => c && (c.f || c.b)).slice(0, 2000).map(c => ({ f: str(c.f, 2000), b: str(c.b, 2000), l: [0, 1, 2, 3].includes(c.l) ? c.l : 0 })) })).filter(d => d.cards.length);
   if (!decks.length) throw new Error("In dieser Datei sind keine Karten.");
   return decks;

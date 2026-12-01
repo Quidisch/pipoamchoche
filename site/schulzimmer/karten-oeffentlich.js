@@ -1,6 +1,6 @@
 /* Veröffentlichte Karteikarten-Stapel (Pipo 1.12.): erscheinen bei allen Nutzerinnen und Nutzern in «Karteikarten».
    Jeder hat seinen eigenen Lernstand und darf seine Kopie bearbeiten oder löschen (gelöscht bleibt gelöscht).
-   Neuen Stapel hinzufügen: eindeutige id, v: 1. Karten ändern: v erhöhen (der Lernstand gleicher Karten bleibt). */
+   Neuen Stapel hinzufügen: eindeutige id, v: 1, stufe z.B. "5. Klasse". Karten ändern: v erhöhen (der Lernstand gleicher Karten bleibt). */
 "use strict";
 window.KARTEN_OEFFENTLICH = [
  {
@@ -8,6 +8,7 @@ window.KARTEN_OEFFENTLICH = [
   "v": 1,
   "name": "Dis donc! Unité 1",
   "fach": "Französisch",
+  "stufe": "5. Klasse",
   "cards": [
    {
     "id": "u1-1",
@@ -176,6 +177,7 @@ window.KARTEN_OEFFENTLICH = [
   "v": 1,
   "name": "Dis donc! Unité 2",
   "fach": "Französisch",
+  "stufe": "6. Klasse",
   "cards": [
    {
     "id": "u2-1",
