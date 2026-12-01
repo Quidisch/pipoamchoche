@@ -146,6 +146,17 @@
 </div>
 <div class="panel" data-panel="temps" hidden>
     <section>
+      <div class="kopf"><h2>Previtemps (Prognose)</h2></div>
+      <div class="schalter orte" id="paare"></div>
+      <div class="temp-box">
+        <div class="temp-kopf"><b>Nord–Süd-Vergleich</b><span id="previZeit"></span></div>
+        <input type="range" id="previStunde" min="0" max="0" value="0" aria-label="Uhrzeit wählen">
+        <div class="temp previ" id="previ"></div>
+        <p class="legende-d" id="previLeg"></p>
+      </div>
+      <p class="hinweis">Zwei Orte nördlich und südlich der Alpen im gleichen Diagramm: zeigt Föhn, Stau und Inversionen auf einen Blick. Modell ICON (DWD) über Open-Meteo.</p>
+    </section>
+    <section>
       <div class="kopf">
         <h2>Gemessene Temps (Radiosonden)</h2>
         <div class="schalter" id="sondenWahl"></div>

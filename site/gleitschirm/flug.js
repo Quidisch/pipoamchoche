@@ -215,7 +215,7 @@ const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
 
 /* ---------- Darstellung ---------- */
 function alles(){
-  stand(); lage(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); if (ORT.lat != null) ortLaden();
+  stand(); lage(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
 }
 
 /* Immer zur vollen Stunde, Viertel nach, halb und Viertel vor neu laden (Pipo 2026-12-02) */
@@ -617,6 +617,61 @@ function emagramm(prof, boden, z0){
 }
 const pfeilSvg = (d, v) => d == null ? "" : `<g class="${windKl(v)}" transform="rotate(${(d + 180) % 360})"><path class="pa" d="M0,-8 L5,1 L1.6,1 L1.6,8 L-1.6,8 L-1.6,1 L-5,1 Z" fill="currentColor"/></g>`;
 
+/* ---------- Previtemps: Nord-Süd-Paare im gleichen Emagramm (wie MeteoSchweiz-App) ---------- */
+const PAARE = [
+  { n:"Altdorf – Locarno", a:{ n:"Altdorf", lat:46.88, lon:8.64 }, b:{ n:"Locarno", lat:46.17, lon:8.79 } },
+  { n:"St. Gallen – Lugano", a:{ n:"St. Gallen", lat:47.42, lon:9.37 }, b:{ n:"Lugano", lat:46.00, lon:8.95 } },
+  { n:"Luzern – Locarno", a:{ n:"Luzern", lat:47.05, lon:8.31 }, b:{ n:"Locarno", lat:46.17, lon:8.79 } },
+  { n:"Chur – Chiavenna", a:{ n:"Chur", lat:46.85, lon:9.53 }, b:{ n:"Chiavenna", lat:46.32, lon:9.40 } },
+  { n:"Interlaken – Domodossola", a:{ n:"Interlaken", lat:46.69, lon:7.85 }, b:{ n:"Domodossola", lat:46.12, lon:8.29 } },
+  { n:"Genf – Aosta", a:{ n:"Genf", lat:46.20, lon:6.14 }, b:{ n:"Aosta", lat:45.74, lon:7.32 } },
+  { n:"Bern – Sion", a:{ n:"Bern", lat:46.95, lon:7.44 }, b:{ n:"Sion", lat:46.23, lon:7.36 } },
+];
+const PV = { paar:+(lies("flug.paar") || 0) || 0, daten:null, idx:null };
+async function previLaden(){
+  const P = PAARE[PV.paar] || PAARE[0];
+  $("#paare").innerHTML = PAARE.map((x, i) => `<button type="button" data-paar="${i}" aria-pressed="${i === PV.paar}">${esc(x.n)}</button>`).join("");
+  const v = ["temperature_2m", "dew_point_2m", "wind_speed_10m", "wind_direction_10m"];
+  for (const l of LEV) v.push(`temperature_${l}hPa`, `dew_point_${l}hPa`, `wind_speed_${l}hPa`, `wind_direction_${l}hPa`, `geopotential_height_${l}hPa`);
+  try{
+    const d = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${P.a.lat},${P.b.lat}&longitude=${P.a.lon},${P.b.lon}&hourly=${v.join(",")}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
+    PV.daten = d;
+  }catch(e){ $("#previ").innerHTML = `<p class="leer">Prognose nicht erreichbar.</p>`; return; }
+  const h = PV.daten[0].hourly, jetzt = jetztStd();
+  PV.idx = h.time.map((t, i) => ({ t, i })).filter(x => x.t.slice(0, 13) >= jetzt);
+  const sl = $("#previStunde"); sl.max = Math.max(0, PV.idx.length - 1); sl.value = 0;
+  previZeichnen();
+}
+function profilAus(d, i){
+  const h = d.hourly, z0 = d.elevation || 0;
+  const boden = { z:z0, T:h.temperature_2m[i], Td:h.dew_point_2m[i], w:h.wind_speed_10m[i], dir:h.wind_direction_10m[i] };
+  const lv = LEV.map(l => ({ z:h[`geopotential_height_${l}hPa`][i], T:h[`temperature_${l}hPa`][i], Td:h[`dew_point_${l}hPa`][i], w:h[`wind_speed_${l}hPa`][i], dir:h[`wind_direction_${l}hPa`][i] }))
+    .filter(x => x.z != null && x.T != null && x.z > z0 + 30);
+  return { z0, prof:[boden, ...lv].sort((a, b) => a.z - b.z) };
+}
+function previZeichnen(){
+  if (!PV.daten || !PV.idx || !PV.idx.length) return;
+  const P = PAARE[PV.paar] || PAARE[0];
+  const sel = PV.idx[Math.min(+$("#previStunde").value, PV.idx.length - 1)];
+  $("#previZeit").textContent = new Date(sel.t + ":00").toLocaleDateString("de-CH", { weekday:"short", day:"numeric", month:"numeric" }) + ", " + sel.t.slice(11, 16) + " Uhr";
+  const A = profilAus(PV.daten[0], sel.i), B = profilAus(PV.daten[1], sel.i);
+  const ZMAX = 9000, W = 440, H = 520, pl = 40, pr = 96, pt = 12, pb = 28;
+  const alle = [...A.prof, ...B.prof].filter(x => x.z <= ZMAX).map(x => x.T);
+  const tlo = Math.floor((Math.min(...alle) - 8) / 5) * 5, thi = Math.ceil((Math.max(...alle) + 4) / 5) * 5;
+  const X = t => pl + (W - pl - pr) * (Math.max(tlo, t) - tlo) / (thi - tlo), Y = z => pt + (H - pt - pb) * (ZMAX - z) / ZMAX;
+  let g = "";
+  for (let z = 0; z <= ZMAX; z += 1000) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(z)}" y2="${Y(z)}" class="gl"/><text x="${pl - 5}" y="${Y(z) + 4}" text-anchor="end">${z / 1000}k</text>`;
+  for (let t = tlo; t <= thi; t += 5) g += `<line y1="${pt}" y2="${H - pb}" x1="${X(t)}" x2="${X(t)}" class="${t === 0 ? "null" : "gl"}"/><text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}°</text>`;
+  const pfad = (pr_, k) => pr_.filter(x => x[k] != null && x.z <= ZMAX + 500).map((x, n) => `${n ? "L" : "M"}${X(x[k]).toFixed(1)},${Y(x.z).toFixed(1)}`).join("");
+  const wind = (pr_, x0, cls) => pr_.filter(x => x.z <= ZMAX && x.w != null).filter(dichte(ZMAX / 1.2)).map(x => `<g transform="translate(${x0},${Y(x.z)})" class="${cls}">${x.w < 3 ? `<circle r="4" class="still"/>` : pfeilSvg(x.dir, x.w)}</g><text x="${x0 + 9}" y="${Y(x.z) + 4}" class="wz ${cls}">${rund(x.w)}</text>`).join("");
+  $("#previ").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Previtemps ${esc(P.n)}">${g}
+    <path d="${pfad(A.prof, "Td")}" class="pa-td"/><path d="${pfad(B.prof, "Td")}" class="pb-td"/>
+    <path d="${pfad(A.prof, "T")}" class="pa-t"/><path d="${pfad(B.prof, "T")}" class="pb-t"/>
+    ${wind(A.prof, W - pr + 14, "ca")}${wind(B.prof, W - pr + 54, "cb")}
+    <text x="${W - pr + 8}" y="${pt + 8}" class="wk">km/h</text></svg>`;
+  $("#previLeg").innerHTML = `<span><i class="pa"></i>${esc(P.a.n)} (${rund(A.z0)} m)</span><span><i class="pb"></i>${esc(P.b.n)} (${rund(B.z0)} m)</span><span>durchgezogen Temperatur, gestrichelt Taupunkt</span>`;
+}
+
 /* ---------- Gemessene Temps ---------- */
 let sondeId = lies("flug.sonde") || "06610";
 function sonden(){
@@ -656,6 +711,8 @@ function start(){
   });
   $("#orte").addEventListener("click", e => { const b = e.target.closest("[data-ort]"); if (!b) return; const o = ORTE[+b.dataset.ort]; ortWaehlen(o.lat, o.lon, o.n); });
   $("#ortStunde").addEventListener("input", () => tempZeichnen());
+  $("#paare").addEventListener("click", e => { const b = e.target.closest("[data-paar]"); if (!b) return; PV.paar = +b.dataset.paar; schreib("flug.paar", PV.paar); previLaden(); });
+  $("#previStunde").addEventListener("input", () => previZeichnen());
   $("#sondenWahl").addEventListener("click", e => { const b = e.target.closest("[data-sonde]"); if (!b) return; sondeId = b.dataset.sonde; schreib("flug.sonde", sondeId); sonden(); });
   document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
   kartenStart();

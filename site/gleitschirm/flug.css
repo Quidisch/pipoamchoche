@@ -283,3 +283,12 @@ body.kvoll{overflow:hidden}
 #stand b{color:var(--ink);font-variant-numeric:tabular-nums}
 .knopf-neu{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:600;font-size:.88rem;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .knopf-neu .ic{width:16px;height:16px}
+/* Previtemps */
+.previ path{fill:none;stroke-width:2.4;stroke-linejoin:round}
+.previ .pa-t{stroke:#c8352c} .previ .pb-t{stroke:#2c7fd0}
+.previ .pa-td{stroke:#c8352c;stroke-dasharray:6 4;stroke-width:1.8} .previ .pb-td{stroke:#2c7fd0;stroke-dasharray:6 4;stroke-width:1.8}
+.previ .ca{color:#c8352c;fill:#c8352c} .previ .cb{color:#2c7fd0;fill:#2c7fd0}
+.previ .ca path.pa,.previ .cb path.pa{fill:currentColor}
+.previ .still{fill:none;stroke:currentColor;stroke-width:1.5}
+#previStunde{width:100%;margin:10px 0 4px;accent-color:var(--akzent)}
+.legende-d i.pa{background:#c8352c} .legende-d i.pb{background:#2c7fd0}
