@@ -50,7 +50,7 @@ const PRODUKTE = [
   [/weissbrot/, "Weissbrot", 1, "g", P(500, "Brot (500 g)", "Brote (500 g)")],
   [/speck/, "Speckwürfeli", 2, "g", P(150, "150 g")],
   [/salsiz/, "Salsiz", 2, "st", P(2, "Paar", "Paar")],
-  [/rind|hackfleisch/, null, 2, "g", null],
+  [/rind|hackfleisch|schwein/, null, 2, "g", null],
   [/poulet/, null, 2, "g", null],
   [/schinken/, "Schinken", 2, "g", null],
   [/kalbsfuss/, "Kalbsfuss (an der Theke bestellen)", 2, "st", null],
