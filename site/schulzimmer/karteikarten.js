@@ -89,13 +89,12 @@ function render(m){
   m.innerHTML = `<section class="ksec">
     <div class="hello"><span class="hi" style="color:var(--peach)">${svg("karten")}</span><div style="position:relative;z-index:1;flex:1;min-width:0"><h1>Karteikarten</h1>
       ${allCards.length ? `<div class="date">Lernstand gesamt: <b>${pctTxt(tot)}</b> · ${nK(allCards.length)} in ${all.length} ${all.length === 1 ? "Stapel" : "Stapeln"}</div>` : ""}</div></div>
-    ${window.Zugang && (window.KARTEN_OEFFENTLICH || []).length ? Zugang.bar("Die veröffentlichten Stapel") : ""}
     <div class="kacts"><button class="kbtn kpri" data-kn>${IC.plus}Neuer Stapel</button><button class="kbtn" data-kimp>${IC.scan}Foto oder Datei einlesen</button>${all.length ? dlMenu("data-kdlall") : ""}<button class="kbtn" data-kup title="Stapel-Datei oder Datei aus einer anderen Lernplattform (.txt, .csv)">${IC.up}Hochladen</button></div>
     ${faecher.length ? `<div class="kchips" role="group" aria-label="Nach Fach filtern"><button data-kf="" aria-pressed="${!fachSel}">Alle Fächer</button>${faecher.map(f => `<button data-kf="${D.esc(f)}" aria-pressed="${fachSel === f}">${D.esc(f)}</button>`).join("")}${hasNo ? `<button data-kf="${NOF}" aria-pressed="${fachSel === NOF}">${NOF}</button>` : ""}</div>` : ""}
     ${groups.map(g => { const st = D.stand(g.decks.flatMap(D.usable)); return `<div class="kgroup">
       ${faecher.length ? `<div class="kgh"><h2>${D.esc(g.f)}</h2><span class="kgpct" title="Lernstand ${D.esc(g.f)}">${pctTxt(st)}</span>${KU.standBar(st, false)}</div>` : `<div class="hh"><h2>Meine Stapel</h2></div>`}
       <div class="klist">${g.decks.map(deckCard).join("")}</div></div>`; }).join("")}
-    ${all.length ? "" : `<div class="kempty2"><p>Noch keine Stapel. Lege einen Stapel an oder lies eine Wörterliste ein (Foto, PDF, Word, Excel). Jeden Stapel kannst du einem Fach zuordnen.</p></div>`}
+    ${all.length ? "" : `<div class="kempty2"><p>Noch keine Stapel. Lege einen neuen Stapel an oder lies eine Wörterliste ein.</p></div>`}
   </section>`;
   m.onclick = e => {
     if (e.target.closest("[data-kn]")){ const all2 = D.all(); let i = 1, nm = "Neuer Stapel"; while (all2.some(x => x.name === nm)) nm = "Neuer Stapel " + (++i);
@@ -189,8 +188,6 @@ function renderEdit(m){
       dd.cards = dd.cards.filter(D.filled).concat(list.map(x => ({ id: D.uid(), f: x.f, b: x.b, l: 0 }))); D.save(a); flash = `${nK(list.length)} hinzugefügt.`; renderHome(); } }); };
 }
 window.Karten = { render, open: openPractice };
-/* Nach dem Freischalten oder Abmelden die Stapel neu zeigen */
-window.Zugang?.onChange(() => { if (sec === "karten" && !$("#home").hidden){ editId = null; renderHome(); } });
 /* Eintrag in der Seitenleiste selbst beschriften, falls tafel.js ihn (z. B. aus einem alten Zwischenspeicher) nicht kennt */
 { const hb = document.querySelector('.hnav[data-sec="karten"]'); if (hb && !hb.textContent.trim()) hb.innerHTML = `${svg("karten")}Karteikarten`; }
 

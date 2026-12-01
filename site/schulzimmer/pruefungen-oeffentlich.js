@@ -1,5 +1,4 @@
-/* Veröffentlichte Übungsprüfungen (Pipo 1.12.): sichtbar für alle, die sich mit Benutzer und Passwort freischalten
-   (zugang.js). fuer: ["5a"] beschränkt eine Prüfung auf bestimmte Benutzer, ohne fuer sehen sie alle freigeschalteten.
+/* Veröffentlichte Übungsprüfungen (Pipo 1.12.): für alle frei zugänglich (ohne Passwort).
    Aufbau einer Aufgabe: { typ, auftrag?, punkte?, tipp?, ...Felder des Typs } (siehe pruefung-aufgaben.js).
    Neue Prüfung: eindeutige id. Pipo schickt ein Foto oder Dokument, daraus wird hier eine Prüfung. */
 "use strict";
