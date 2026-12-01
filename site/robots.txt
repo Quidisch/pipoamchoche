@@ -1,0 +1,6 @@
+# Suchmaschinen dürfen die ganze Website lesen.
+# Seiten, die nicht in die Suche sollen (Konto, Offline, Einkaufslisten), tragen selbst «noindex».
+User-agent: *
+Allow: /
+
+Sitemap: https://pipoamchoche.ch/sitemap.xml
