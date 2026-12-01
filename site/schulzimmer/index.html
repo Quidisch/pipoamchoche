@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://api.mymemory.translated.net https://www.google.com; frame-src https://pipoamchoche.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://www.google.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com; media-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://api.mymemory.translated.net https://www.google.com; frame-src https://pipoamchoche.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="../schutz.js"></script>
 <script src="../app.js?v=1" defer></script>
@@ -702,6 +702,7 @@ body.home #corner, body.locked #corner, body.home #tmenu, body.locked #tmenu{dis
 </style>
 <link rel="stylesheet" href="tafelgruen.css?v=4">
 <link rel="stylesheet" href="mobil.css?v=7">
+<link rel="stylesheet" href="karteikarten.css?v=1">
 </head>
 <body class="locked">
 <div id="board" aria-label="Tafel"></div>
@@ -748,6 +749,7 @@ body.home #corner, body.locked #corner, body.home #tmenu, body.locked #tmenu{dis
     <a class="hbrand" href="#uebersicht"><img src="tafel-logo.svg?v=2" alt=""><span><b>Klassenzimmer</b></span></a>
     <button class="hnav" data-sec="tafeln"></button>
     <button class="hnav" data-sec="klassen"></button>
+    <button class="hnav" data-sec="karten"></button>
     <button class="hnav" data-sec="hintergruende"></button>
     <span class="grow"></span>
     <a class="hnav" id="acctIn" href="../konto/#anmelden" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="lbl">Anmelden</span></a>
@@ -828,6 +830,9 @@ body.home #corner, body.locked #corner, body.home #tmenu, body.locked #tmenu{dis
 <script src="tafel.js?v=17"></script>
 <script src="klassenwerkzeuge.js?v=13"></script>
 <script src="mobil.js?v=2"></script>
+<script src="karten-ueben.js?v=1"></script>
+<script src="karten-import.js?v=1"></script>
+<script src="karteikarten.js?v=1"></script>
 <script type="module" src="anmeldung.js?v=4"></script>
 </body>
 </html>
