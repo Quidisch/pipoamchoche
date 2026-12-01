@@ -8,7 +8,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          for u in "https://www.burnair.ch/map/" "https://map.burnair.ch/" "https://www.skybriefing.com/o/dabs?today"; do echo "=== $u"; curl -sIL "$u" | grep -iE "^HTTP|x-frame|frame-ancestors|content-type|location"; done
+          set +e
+          for u in "https://www.burnair.ch/" "https://map.burnair.ch/" "https://www.burnair.ch/map" "https://www.skybriefing.com/o/dabs?today"; do echo "=== $u"; curl -sIL -m 20 "$u" | grep -iE "^HTTP|x-frame|frame-ancestors|content-type|location"; done
+          curl -sL -m 20 https://www.burnair.ch/ | grep -oiE 'href="[^"]*map[^"]*"|iframe[^>]*' | head
           curl -sL "https://www.skybriefing.com/o/dabs?today" -o dabs.pdf; sudo apt-get install -y -qq poppler-utils >/dev/null; pdfinfo dabs.pdf | head -20; pdftotext -layout dabs.pdf - | head -60
       - run: |
           mkdir vorschau
