@@ -161,6 +161,16 @@ html[data-look="dark"] .torez{color:#e88a76;border-color:#e88a76}html[data-look=
 .ring svg{position:absolute;inset:6%;width:88%;height:88%;transform:rotate(-90deg)}
 .ring .big{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(1.1rem,17cqmin,12rem)}
 .done .big{color:var(--stop);animation:pulse 1s infinite}
+.tmset{display:flex!important;align-items:center;justify-content:center;gap:.04em;font-family:var(--mono);font-weight:800;font-size:clamp(1.1rem,15cqmin,9rem)}
+.tmg{display:grid;justify-items:center;align-items:center}
+.tmi{width:2.3ch;border:0;background:transparent;font:inherit;color:inherit;text-align:center;padding:0;border-radius:.12em;line-height:1.05}
+.tmi::placeholder{color:inherit;opacity:.35}
+.tmi:focus{outline:none;background:color-mix(in srgb,var(--basil) 14%,transparent)}
+.tmc{line-height:1;margin-top:-.08em}
+.tmb{width:1.15em;height:.6em;margin:.08em 0;border:0;border-radius:999px;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;padding:0}
+.ring .tmb svg{position:static;inset:auto;transform:none;width:.42em;height:.42em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.tmb:hover{background:color-mix(in srgb,var(--basil) 22%,var(--soft))}
+.tmset.run .tmi{pointer-events:none}
 @keyframes pulse{50%{opacity:.3}}
 
 /* Ampel */
@@ -813,8 +823,8 @@ body.home #corner, body.locked #corner, body.home #tmenu, body.locked #tmenu{dis
 <script src="sticker.js?v=2"></script>
 <script type="module" src="../konto/konto.js"></script>
 <script src="listimport.js?v=1"></script>
-<script src="tafel.js?v=7"></script>
-<script src="klassenwerkzeuge.js?v=11"></script>
+<script src="tafel.js?v=9"></script>
+<script src="klassenwerkzeuge.js?v=12"></script>
 <script type="module" src="anmeldung.js?v=4"></script>
 </body>
 </html>

@@ -634,7 +634,7 @@ W.bell = { title:"Pausenglocke", w:380, h:400, init:{ times:[], setup:true, week
       const now = new Date(), m = now.getHours() * 60 + now.getMinutes(), wd = now.getDay(), off = d.weekdays && (wd === 0 || wd === 6);
       const today = now.toISOString().slice(0, 10);
       if (!off) for (const x of d.times){ const k = today + " " + x.t;
-        if (hm(x.t) === m && d.last !== k && now.getSeconds() < 50){ d.last = k; save(); ringUntil = Date.now() + 60000; if (d.sound){ gong(); setTimeout(gong, 2600); } $(".blab", el).dataset.ring = x.l; } }
+        if (hm(x.t) === m && d.last !== k && now.getSeconds() < 50){ d.last = k; save(); ringUntil = Date.now() + 60000; if (d.sound){ gong(); setTimeout(gong, 4300); } $(".blab", el).dataset.ring = x.l; } }
       const ringing = Date.now() < ringUntil; box.classList.toggle("ring", ringing);
       const next = off ? null : d.times.find(x => hm(x.t) > m);
       el.querySelectorAll(".blist li").forEach(li => li.classList.toggle("past", !off && +li.dataset.m <= m));

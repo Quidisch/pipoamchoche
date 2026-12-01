@@ -172,27 +172,50 @@ function handleClassSelect(sel, data, save, rerender){
 const curClass = data => (classes[data.cls] ? data.cls : (data.cls = classNames()[0] || null));
 
 /* ---------- Gong ----------
-   Browser spielen Ton nur, wenn die Seite vorher angetippt wurde. Darum wird ein gemeinsamer
-   AudioContext beim ersten Antippen geöffnet und später für den Gong wiederverwendet. */
-let gongAc = null;
-const audio = () => { try{ gongAc ||= new (window.AudioContext || window.webkitAudioContext)(); if (gongAc.state === "suspended") gongAc.resume(); }catch(e){} return gongAc; };
+   Der Gong wird einmal als WAV-Datei im Browser erzeugt und über ein <audio>-Element gespielt.
+   Das klingt auch auf dem iPhone, wenn der Lautlos-Schalter an ist (Web Audio wäre dort stumm).
+   Browser spielen Ton erst, wenn die Seite einmal angetippt wurde: beim ersten Antippen wird
+   das Element darum stumm kurz angespielt und so freigeschaltet. */
+try{ if (navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+const GONG = [[0,659.3],[.7,523.3],[1.4,392]], PART = [[1,.5],[2.01,.16],[2.98,.08],[4.1,.04]];
+function gongWav(){
+  const sr = 22050, n = Math.floor(sr * 4.2), buf = new Float32Array(n);
+  GONG.forEach(([t, f]) => PART.forEach(([m, v]) => { const s0 = Math.floor(t * sr), dec = 2.4 / m + .4, w = 2 * Math.PI * f * m / sr;
+    for (let i = 0; s0 + i < n; i++){ const x = i / sr; if (x > dec + .2) break; const env = x < .015 ? x / .015 : Math.exp(-(x - .015) * 6.9 / dec); buf[s0 + i] += v * env * Math.sin(w * i); } }));
+  const dv = new DataView(new ArrayBuffer(44 + n * 2)), str = (o, t) => [...t].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); str(36, "data"); dv.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, buf[i] * .9)) * 32767, true);
+  return URL.createObjectURL(new Blob([dv], { type: "audio/wav" }));
+}
+let gongEl = null, gongAc = null, gongReady = false;
+function audio(){
+  try{
+    if (!gongEl){ gongEl = new Audio(gongWav()); gongEl.preload = "auto"; gongEl.setAttribute("playsinline", ""); }
+    if (!gongReady){ gongEl.muted = true; const pr = gongEl.play(); if (pr) pr.then(() => { if (gongEl.muted){ gongEl.pause(); gongEl.currentTime = 0; gongEl.muted = false; } gongReady = true; }, () => { gongEl.muted = false; }); }
+  }catch(e){}
+  try{ gongAc ||= new (window.AudioContext || window.webkitAudioContext)(); if (gongAc.state === "suspended") gongAc.resume(); }catch(e){}
+  return gongAc;
+}
 ["pointerdown","keydown","touchend"].forEach(ev => addEventListener(ev, audio, { capture:true, passive:true }));
-function gong(){
-  const ac = audio(); if (!ac) return;
+/* Ersatz, falls das <audio>-Element nicht spielen darf */
+function gongWebAudio(){
+  const ac = gongAc; if (!ac) return;
   const play = () => { const t0 = ac.currentTime + .05;
-    [[0,659.3],[.7,523.3],[1.4,392]].forEach(([t,f]) => {
-      /* Glockenklang: Grundton mit leisen Obertönen, langes Ausklingen */
-      [[1,.5],[2.01,.16],[2.98,.08],[4.1,.04]].forEach(([m,v]) => {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = "sine"; o.frequency.value = f * m;
-        g.gain.setValueAtTime(.0001, t0 + t);
-        g.gain.exponentialRampToValueAtTime(v, t0 + t + .015);
-        g.gain.exponentialRampToValueAtTime(.0001, t0 + t + 2.4 / m + .4);
-        o.connect(g).connect(ac.destination); o.start(t0 + t); o.stop(t0 + t + 3);
-      });
-    });
+    GONG.forEach(([t,f]) => PART.forEach(([m,v]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = f * m;
+      g.gain.setValueAtTime(.0001, t0 + t); g.gain.exponentialRampToValueAtTime(v, t0 + t + .015); g.gain.exponentialRampToValueAtTime(.0001, t0 + t + 2.4 / m + .4);
+      o.connect(g).connect(ac.destination); o.start(t0 + t); o.stop(t0 + t + 3);
+    }));
   };
   if (ac.state === "suspended") ac.resume().then(play, play); else play();
+}
+function gong(){
+  audio();
+  try{ gongEl.pause(); gongEl.currentTime = 0; gongEl.muted = false; gongEl.volume = 1;
+    const pr = gongEl.play(); if (pr) pr.catch(gongWebAudio); }
+  catch(e){ gongWebAudio(); }
 }
 const mmss = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
   return (h ? h + ":" + String(m).padStart(2,"0") : String(m).padStart(2,"0")) + ":" + String(x).padStart(2,"0"); };
@@ -204,43 +227,65 @@ const mmss = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s/3600),
 const W = {};
 const CLASS_TOOLS = ["names","groups","order"]; // Fenster, die Klassenlisten brauchen
 
-W.timer = { title:"Timer", w:340, h:360, init:{ total:300, remain:300, endAt:0, running:false, sound:true },
+W.timer = { title:"Timer", w:340, h:400, init:{ total:300, remain:300, endAt:0, running:false, sound:true },
   render(el, d, save){
+    /* Zeit frei einstellen: über Minuten und Sekunden je ein +, darunter ein −; die Zahlen lassen sich auch antippen und eintippen */
     el.innerHTML = `<div class="fill"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="7"/>
       <circle class="arc" cx="50" cy="50" r="44" fill="none" stroke="var(--basil)" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46"/></svg>
-      <div class="big t"></div></div></div>
+      <div class="big t tmset">
+        <div class="tmg"><button class="tmb" data-st="60" aria-label="Eine Minute mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><input class="tmi" data-u="m" inputmode="numeric" maxlength="3" aria-label="Minuten"><button class="tmb" data-st="-60" aria-label="Eine Minute weniger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+        <span class="tmc">:</span>
+        <div class="tmg"><button class="tmb" data-st="5" aria-label="Fünf Sekunden mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button><input class="tmi" data-u="s" inputmode="numeric" maxlength="2" aria-label="Sekunden"><button class="tmb" data-st="-5" aria-label="Fünf Sekunden weniger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+      </div></div></div>
       <div class="bar opt">${[1,2,5,10,15,20].map(m => `<button class="b" data-m="${m}">${m}′</button>`).join("")}
-        <button class="b" data-add="-60" aria-label="Minus eine Minute">−1</button><button class="b" data-add="60" aria-label="Plus eine Minute">+1</button>
         <button class="b ${d.sound ? "on" : ""}" data-snd>Gong</button></div>
       <div class="bar"><button class="b p" data-go></button><button class="b" data-reset>Zurück</button></div>`;
-    const box = $(".fill", el), t = $(".t", el), arc = $(".arc", el), go = $("[data-go]", el);
-    let iv;
+    const box = $(".fill", el), arc = $(".arc", el), go = $("[data-go]", el), set0 = $(".tmset", el);
+    const im = $('[data-u="m"]', el), is = $('[data-u="s"]', el);
+    let iv, editing = false;
     const left = () => d.running ? (d.endAt - Date.now())/1000 : d.remain;
     function draw(){
-      const r = Math.max(0, left()), ratio = d.total ? r/d.total : 0;
-      t.textContent = mmss(r);
+      const r = Math.max(0, left()), ratio = d.total ? r/d.total : 0, sec = Math.ceil(r);
+      if (!editing){ im.value = String(Math.floor(sec / 60)).padStart(2, "0"); is.value = String(sec % 60).padStart(2, "0"); }
+      im.readOnly = is.readOnly = d.running; set0.classList.toggle("run", d.running);
       arc.setAttribute("stroke-dashoffset", (276.46*(1-ratio)).toFixed(2));
       arc.setAttribute("stroke", ratio < .1 ? "var(--stop)" : ratio < .25 ? "var(--wait)" : "var(--basil)");
-      go.textContent = d.running ? "Pause" : "Start";
+      go.textContent = d.running ? "Pause" : "Start"; go.disabled = !d.running && d.remain <= 0;
       if (d.running && r <= 0){ d.running = false; d.remain = 0; save(); box.classList.add("done"); if (d.sound) gong(); draw(); }
     }
-    function set(sec){ d.running = false; d.total = d.remain = Math.max(0, sec); box.classList.remove("done"); save(); draw(); }
+    function set(sec){ d.running = false; d.total = d.remain = Math.max(0, Math.min(999*60 + 59, Math.round(sec))); box.classList.remove("done"); save(); draw(); }
+    const val = inp => parseInt((inp.value || inp.placeholder).replace(/\D/g, "")) || 0;
+    const typed = () => { editing = false; set(val(im) * 60 + Math.min(59, val(is))); };
+    [im, is].forEach(inp => {
+      inp.onfocus = () => { if (d.running) return inp.blur(); editing = true; inp.placeholder = inp.value; inp.value = ""; };
+      inp.oninput = () => { inp.value = inp.value.replace(/\D/g, ""); if (inp === is && +is.value > 59) is.value = "59"; };
+      inp.onblur = () => { if (editing) typed(); };
+      inp.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); inp.blur(); }
+        else if (e.key === "ArrowUp" || e.key === "ArrowDown"){ e.preventDefault(); typed(); step((inp === im ? 60 : 5) * (e.key === "ArrowUp" ? 1 : -1)); inp.focus(); } };
+    });
+    function step(a){
+      if (d.running){ if (left() + a > 0){ d.endAt += a*1000; d.total = Math.max(d.total + a, 1); } save(); draw(); return; }
+      box.classList.remove("done"); let v = d.remain + a; if (a > 0 && d.remain % Math.abs(a)) v = Math.ceil(d.remain / a) * a; set(Math.max(0, v));
+    }
+    /* + und − gedrückt halten: zählt schneller weiter */
+    let hold = null;
+    const stopHold = () => { clearTimeout(hold); clearInterval(hold); hold = null; };
+    el.addEventListener("pointerdown", e => { const b = e.target.closest(".tmb"); if (!b) return; e.preventDefault(); const a = +b.dataset.st; step(a);
+      stopHold(); hold = setTimeout(() => { hold = setInterval(() => step(a), 90); }, 450); });
+    ["pointerup","pointerleave","pointercancel"].forEach(ev => el.addEventListener(ev, stopHold));
     el.onclick = e => {
-      const b = e.target.closest("button"); if (!b) return;
+      const b = e.target.closest("button"); if (!b || b.classList.contains("tmb")) return;
       if (b.dataset.m) set(b.dataset.m*60);
-      else if (b.dataset.add){ const a = +b.dataset.add;
-        if (d.running){ if (left()+a > 0){ d.endAt += a*1000; d.total = Math.max(d.total+a, 1); } }
-        else { d.remain = Math.max(0, d.remain+a); d.total = Math.max(d.remain, 1); }
-        save(); draw(); }
       else if ("snd" in b.dataset){ d.sound = !d.sound; b.classList.toggle("on", d.sound); save(); if (d.sound) gong(); }
       else if ("go" in b.dataset){
+        if (editing) typed();
         if (d.running){ d.remain = left(); d.running = false; }
         else if (d.remain > 0){ d.running = true; d.endAt = Date.now() + d.remain*1000; box.classList.remove("done"); }
         save(); draw(); }
       else if ("reset" in b.dataset) set(d.total);
     };
     draw(); iv = setInterval(draw, 200);
-    return () => clearInterval(iv);
+    return () => { clearInterval(iv); stopHold(); };
   }};
 
 W.clock = { title:"Uhr", w:340, h:220, init:{ analog:false, secs:true },
