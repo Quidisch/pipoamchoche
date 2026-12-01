@@ -21,6 +21,7 @@ const IC = {
   again: ic('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'),
   upl: ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
   dl: ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'),
+  printer: ic('<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>'),
   eye: ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')
 };
 /* Fächer mit eigener Farbe; andere Fächer (frei eingegeben) kommen danach in Grau */
@@ -161,7 +162,7 @@ addEventListener("keydown", e => {
 /* =====================================================================
    BEREICH «PRÜFUNGEN» IN DER ÜBERSICHT
    ===================================================================== */
-let fachSel = LS.get(FKEY, ""), editId = null, delArm = null, flash = "", openTask = null;
+let fachSel = LS.get(FKEY, ""), editId = null, delArm = null, flash = "", openTask = null, druckId = null;
 document.addEventListener("pschnitt", () => { if (!P && !editId) refresh(); });
 const refresh = () => { if (typeof sec !== "undefined" && sec === "pruefungen" && !$("#home").hidden) renderHome(); };
 
@@ -188,6 +189,8 @@ function render(m){
     const fc = e.target.closest("[data-pf]"); if (fc){ fachSel = fc.dataset.pf; LS.set(FKEY, fachSel); renderHome(); return; }
     const cd = e.target.closest(".pcard"); if (!cd) return; const id = cd.dataset.id;
     if (e.target.closest("[data-ps]")){ start(id, null, !!stand()[id]); return; }
+    if (e.target.closest("[data-pdr]")){ druckId = druckId === id ? null : id; renderHome(); return; }
+    const dr = e.target.closest("[data-pdx]"); if (dr){ const p = get(id); druckId = null; renderHome(); if (p) window.PruefDruck?.drucken(p, usable(p), dr.dataset.pdx === "2"); return; }
     if (e.target.closest("[data-pe]")){ editId = id; openTask = null; renderHome(); m.scrollTo?.({ top: 0 }); return; }
     if (e.target.closest("[data-pc]")){ const p = get(id); if (!p) return; const c = JSON.parse(JSON.stringify(p)); delete c.pub; delete c.fuer; c.id = uid(); c.name = p.name + " (Kopie)";
       saveOwn([c, ...own()]); editId = c.id; openTask = null; renderHome(); m.scrollTo?.({ top: 0 }); return; }
@@ -211,7 +214,9 @@ function card(p){
       ${s ? `<small class="pres">Zuletzt ${pts(s.l[0])} von ${pts(s.l[1])} · Bestes ${pts(s.b[0])} von ${pts(s.b[1])}</small>` : ""}</button>
     <div class="krowb"><button class="kbtn kpri" data-ps ${n ? "" : "disabled"}>${IC.play}Starten</button>
       ${p.pub ? `<button class="kbtn" data-pc title="Eine eigene Kopie zum Bearbeiten anlegen">${IC.copy}Kopie</button>` : `<button class="kbtn" data-pe>${IC.pen}Bearbeiten</button>
-      <button class="kbtn kdel" data-pd aria-label="Übungsprüfung löschen" title="Löschen">${delArm === p.id ? "Wirklich löschen?" : IC.trash}</button>`}</div></div>`;
+      <button class="kbtn kdel" data-pd aria-label="Übungsprüfung löschen" title="Löschen">${delArm === p.id ? "Wirklich löschen?" : IC.trash}</button>`}
+      ${n && window.PruefDruck ? `<button class="kbtn" data-pdr aria-expanded="${druckId === p.id}" aria-label="Drucken" title="Als Arbeitsblatt drucken">${IC.printer}</button>` : ""}</div>
+    ${druckId === p.id ? `<div class="krowb pdrw"><button class="kbtn" data-pdx="1">Arbeitsblatt</button><button class="kbtn" data-pdx="2">Mit Lösungen</button></div>` : ""}</div>`;
 }
 
 /* ---------- Hochladen / Herunterladen ---------- */

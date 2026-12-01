@@ -153,3 +153,7 @@ header .brand img{width:80px;height:80px;margin-block:-16px -12px}
 /* Dunkel: dunkle Kreise etwas heller, damit sie sich vom Hintergrund abheben */
 :root[data-theme="dark"] .steps button[data-st]::before,:root[data-theme="dark"] #tiles .tile .ic,:root[data-theme="dark"] .chip[aria-pressed="true"]{background:#524a43;border-color:#524a43}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .steps button[data-st]::before,:root:not([data-theme="light"]) #tiles .tile .ic,:root:not([data-theme="light"]) .chip[aria-pressed="true"]{background:#524a43;border-color:#524a43}}
+/* Druck: immer hell, auch wenn die Seite gerade dunkel angezeigt wird (Pipo 1.12., Druckversion) */
+@media print{:root,:root[data-theme="dark"],:root:not([data-theme="light"]){
+  --bg:#fff; --surface:#fff; --ink:#24211d; --muted:#6e675d; --line:#e2dccf; --soft:#f3eee6;
+  --apple:#b8432f; --basil:#2b2724; --basil-soft:#ece5dd; --shadow:none; color-scheme:light}}
