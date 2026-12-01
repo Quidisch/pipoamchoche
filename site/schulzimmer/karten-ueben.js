@@ -18,10 +18,15 @@ const filled = c => String(c.f || "").trim() || String(c.b || "").trim();
    «tafel.kartenPub» = { id: Version } merkt sich, was schon da war. Wer einen gelöscht hat, bekommt ihn nicht wieder
    (ausser bei einer neuen Version: dann werden nur die Karten bestehender Kopien aufgefrischt). */
 const PKEY = "tafel.kartenPub";
+/* Veröffentlichte Stapel nur mit Benutzer und Passwort (zugang.js, Pipo 1.12.): Ohne Freischalten werden sie weder
+   kopiert noch angezeigt. Schon vorhandene Kopien bleiben gespeichert (mit Lernstand), sind aber verborgen. */
+const pubOk = id => { const p = (window.KARTEN_OEFFENTLICH || []).find(x => x.id === id); return !p || !!(window.Zugang && Zugang.allowed(p.fuer)); };
+const shown = d => !d.pub || pubOk(d.id);
 function pub(list){
   const P = window.KARTEN_OEFFENTLICH; if (!Array.isArray(P) || !P.length) return list;
   const seen = LS.get(PKEY, {}) || {}; let ch = false;
   P.forEach(p => {
+    if (!pubOk(p.id)) return;
     const have = list.find(d => d.id === p.id);
     if (seen[p.id] == null && !have){ list.push({ id: p.id, pub: 1, name: p.name, fach: p.fach, cards: p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: 0 })) }); seen[p.id] = p.v; ch = true; }
     else if ((seen[p.id] || 0) < p.v){ if (have){ const old = new Map(have.cards.map(c => [c.id, c]));
@@ -33,8 +38,9 @@ function pub(list){
 }
 const D = {
   KEY, uid, mix, esc: E, filled, lvl,
-  all(){ const v = LS.get(KEY, []); return pub(Array.isArray(v) ? v.filter(d => d && typeof d === "object" && Array.isArray(d.cards)) : []); },
-  save(v){ return LS.set(KEY, v); },
+  all(){ const v = LS.get(KEY, []); return pub(Array.isArray(v) ? v.filter(d => d && typeof d === "object" && Array.isArray(d.cards)) : []).filter(shown); },
+  /* Verborgene veröffentlichte Stapel beim Speichern behalten */
+  save(v){ const raw = LS.get(KEY, []), keep = Array.isArray(raw) ? raw.filter(d => d && d.pub && !shown(d) && !v.some(x => x.id === d.id)) : []; return LS.set(KEY, v.concat(keep)); },
   get(id){ return D.all().find(d => d.id === id); },
   usable(d){ return d ? d.cards.filter(filled) : []; },
   /* Lernstand: Anzahl Karten je Stufe und Prozent (sicher zählt ganz, fast halb) */
@@ -92,6 +98,19 @@ const MODES = [
   ["test", "Test", "Gemischte Fragen mit Auswertung"],
   ["zuordnen", "Zuordnen", "Paare so schnell wie möglich finden"]
 ];
+/* Schrift so gross wie möglich, aber nie über die Karte hinaus (Pipo: «Text geht drüber»): verkleinern, bis alles passt */
+function fit(root){
+  root.querySelectorAll(".kface .ktxt, .kqt").forEach(t => {
+    t.style.fontSize = ""; const box = t.closest(".kface");
+    let fs = parseFloat(getComputedStyle(t).fontSize) || 16, n = 0;
+    const over = () => t.scrollWidth > t.clientWidth + 1 || (box && box.scrollHeight > box.clientHeight + 1);
+    while (over() && fs > 12 && n++ < 60){ fs = Math.max(12, fs * .92); t.style.fontSize = fs + "px"; }
+  });
+}
+/* Auch wenn sich die Grösse ändert (Fenster, Drehen des Handys, Fenster auf der Tafel grösser ziehen) */
+const fitRO = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => { clearTimeout(e.target._fitT); e.target._fitT = setTimeout(() => fit(e.target), 100); })) : null;
+const fitWatch = new WeakSet();
+function fitOn(el){ fit(el); if (fitRO && !fitWatch.has(el)){ fitWatch.add(el); fitRO.observe(el); } }
 const size = t => { const n = String(t || "").length; return n <= 14 ? "k1" : n <= 40 ? "k2" : n <= 110 ? "k3" : "k4"; };
 const face = t => E(t).replace(/\n/g, "<br>") || '<span class="kleer">(leer)</span>';
 
@@ -182,6 +201,7 @@ function render(el, s, ctx = {}){
     }
   }
   el.innerHTML = html;
+  fitOn(el);
   after?.();
 
   function progress(f){ return `<div class="kprogbar"><i style="width:${Math.round(f * 100)}%"></i></div>`; }

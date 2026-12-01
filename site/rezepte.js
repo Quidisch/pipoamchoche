@@ -30,6 +30,8 @@ const ICON = {
   next:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   pause:'<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
   play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+  drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
   trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -45,7 +47,9 @@ const CATS = {
   "Fisch":         { icon:"fish",   tint:"#2f5f7a" },
   "Desserts":      { icon:"cake",   tint:"#9a4d6e" },
   "Frühstück":     { icon:"wheat",  tint:"#b08a2e" },
-  "Getränke":      { icon:"drink",  tint:"#4a6fa0" }
+  "Getränke":      { icon:"drink",  tint:"#4a6fa0" },
+  "Saucen":        { icon:"drop",   tint:"#7a7a2e" },
+  "Beilagen":      { icon:"dish",   tint:"#b08a2e" }
 };
 const cat = t => CATS[t] || { icon:"dish", tint:"#6e675d" };
 
@@ -124,8 +128,69 @@ const RECIPES = [
     times:[["Zubereiten","ca. 30 Min."],["Schmoren","ca. 3 Std."]],
     ing:[[5,"","Zwiebeln (500 g)","Gulasch"],[1,"","rote Peperoni (200 g)","Gulasch"],[1,"","gelbe Peperoni (200 g)","Gulasch"],[1200,"g","Rindfleisch zum Schmoren (Schulter oder Wade)","Gulasch"],[null,"","Salz und schwarzer Pfeffer","Gulasch"],[1,"EL","Paprika edelsüss","Gulasch"],[1,"EL","Paprika rosenscharf","Gulasch"],[1,"EL","Mehl","Gulasch"],[3,"EL","Pflanzenöl","Gulasch"],[2,"EL","Tomatenpüree","Gulasch"],[250,"ml","kräftiger Rotwein","Gulasch"],[1200,"ml","Bratenfond","Gulasch"],[1,"","mehligkochende Kartoffel (200 g)","Gulasch"],[1,"EL","Paprika edelsüss","Gewürzmischung"],[1,"","kleine Knoblauchzehe","Gewürzmischung"],[2,"","Zweige Majoran (oder 2 Prisen getrocknet)","Gewürzmischung"],[null,"","abgeriebene Schale von ½ Bio-Zitrone","Gewürzmischung"],[null,"","1 Messerspitze Kümmel, gemahlen","Gewürzmischung"],[null,"","1 Messerspitze Cayennepfeffer","Gewürzmischung"]],
     steps:["Die Zwiebeln schälen und in 1 cm grosse Würfel schneiden. Die Peperoni waschen, halbieren, entkernen und in 1 cm breite Streifen schneiden.","Das Fleisch in etwa 5 cm grosse Stücke schneiden. In einer grossen Schüssel mit Salz, Pfeffer und beiden Paprikapulvern würzen, mit dem Mehl bestäuben und gut mischen.","Das Öl in einem grossen Topf erhitzen. Das Fleisch pro Seite 2 Minuten anbraten. Die Zwiebeln dazugeben und 3 Minuten mitbraten.","Das Tomatenpüree einrühren und bei mittlerer Hitze unter Rühren etwa 10 Minuten rösten. Mit einem Schuss Wein ablöschen und etwa 2 Minuten einkochen lassen. Den restlichen Wein dazugiessen und nochmals 2 Minuten einkochen.","Den Fond dazugiessen und aufkochen. Zugedeckt bei schwacher Hitze 2 Stunden schmoren lassen.","Die Kartoffel schälen und fein reiben. Mit den Peperonistreifen unter das Gulasch rühren und etwa 1 Stunde weiterschmoren, bis das Fleisch weich ist.","Für die Gewürzmischung das Paprikapulver mit einem Schuss kaltem Wasser zu einer Paste rühren. Knoblauch und Majoran sehr fein hacken und mit Zitronenschale, Kümmel und Cayennepfeffer unter die Paste rühren.","Das Gulasch ohne Deckel 10–15 Minuten sämig einkochen lassen. Zum Schluss die Gewürzmischung einrühren und mit Salz und Pfeffer abschmecken."],
-    notes:["Dazu passen Spätzli, Kartoffeln, Reis oder Nudeln.","Aufgewärmt schmeckt Gulasch noch besser."] }
+    notes:["Dazu passen Spätzli, Kartoffeln, Reis oder Nudeln.","Aufgewärmt schmeckt Gulasch noch besser."] },
+  { id:"karottensuppe", draw:"zeichnungen/karottensuppe.svg", name:"Karottensuppe", von:"Pipo", tags:["Suppen"], season:"ganzjährig", color:"#c07a2c", time:"ca. 45 Min.", serves:4,
+    times:[["Zubereiten","15 Min."],["Kochen","20–30 Min."]],
+    ing:[[1,"EL","Öl oder Butter","Suppe"],[0.5,"","Zwiebel, gehackt","Suppe"],[500,"g","Karotten, in Scheiben","Suppe"],[650,"ml","Wasser","Suppe"],[1,"TL","Salz oder Gemüsebouillon (bis 1½ TL)","Suppe"],[null,"","1 Prise Zucker","Suppe"],[null,"","etwas Curry und Cayennepfeffer","Suppe"],[75,"ml","Rahm","Zum Servieren"],[null,"","glattblättriger Peterli","Zum Servieren"]],
+    steps:["Öl oder Butter in einem Topf erwärmen.","Zwiebel und Karotten dazugeben, sofort auf kleine Hitze zurückschalten und unter Rühren andämpfen.","Mit dem Wasser ablöschen, aufkochen und mit Salz oder Bouillon würzen.","Zugedeckt auf kleiner Hitze 20–30 Minuten köcheln lassen, bis die Karotten weich sind.","Die Suppe fein pürieren, nach Wunsch durch ein Sieb streichen und nochmals aufkochen.","Mit Zucker, Curry und Cayennepfeffer abschmecken und den Rahm einrühren.","Anrichten und mit Peterli garnieren."],
+    notes:["Den Rahm schlagen und als Haube auf die Suppe geben.","Fein gewürfelte rohe Karotten oder Croûtons passen gut darüber."] },
+  { id:"buendner-gerstensuppe", draw:"zeichnungen/buendner-gerstensuppe.svg", name:"Bündner Gerstensuppe", von:"Pipo", tags:["Suppen"], season:[10,11,12,1,2,3], color:"#c07a2c", time:"ca. 3 Std.", serves:4,
+    times:[["Zubereiten","20 Min."],["Kochen","2–3 Std."]],
+    ing:[[1,"EL","Öl oder Butter","Suppe"],[80,"g","Rollgerste","Suppe"],[1,"","Karotte (bis 2), gewürfelt","Suppe"],[null,"","etwas Knollensellerie, gewürfelt","Suppe"],[0.5,"","Lauch, in Streifen","Suppe"],[0.5,"","Zwiebel, gehackt","Suppe"],[1500,"ml","Wasser","Suppe"],[1,"","Zwiebel, besteckt (mit Lorbeerblatt und Nelke)","Suppe"],[1,"","Kalbsfuss","Suppe"],[100,"g","geräuchertes Schweinefleisch (z. B. Rippli)","Suppe"],[2,"TL","Salz oder Bouillon","Suppe"],[null,"","etwas Pfeffer","Suppe"],[3,"EL","Rahm","Zum Servieren"],[null,"","Schnittlauch","Zum Servieren"]],
+    steps:["Öl oder Butter in einem grossen Topf erwärmen und die Rollgerste kurz mitdünsten.","Karotte, Sellerie, Lauch und Zwiebel dazugeben. Sofort auf kleine Hitze zurückschalten und unter ständigem Rühren andünsten.","Mit dem Wasser ablöschen und aufkochen.","Besteckte Zwiebel, Kalbsfuss und Rauchfleisch dazugeben und mit Salz oder Bouillon und Pfeffer würzen.","Zugedeckt auf kleiner Hitze 2–3 Stunden köcheln lassen und ab und zu umrühren.","Besteckte Zwiebel und Kalbsfuss herausnehmen. Das Fleisch klein würfeln und zurück in die Suppe geben.","Den Rahm einrühren, anrichten und mit geschnittenem Schnittlauch bestreuen."] },
+  { id:"minestrone", draw:"zeichnungen/minestrone.svg", name:"Minestrone", von:"Pipo", tags:["Suppen"], season:[6,7,8,9,10], color:"#c07a2c", time:"ca. 2 Std. + Einweichen", serves:4,
+    times:[["Einweichen","8–12 Std."],["Zubereiten","30 Min."],["Kochen","1–1½ Std."]],
+    ing:[[50,"g","Borlottibohnen, getrocknet","Bohnen"],[50,"g","Speckwürfeli (nach Belieben)","Suppe"],[null,"","etwas Öl","Suppe"],[1,"","Zwiebel, gehackt","Suppe"],[1,"","Knoblauchzehe, gehackt","Suppe"],[1,"","Karotte, gewürfelt","Suppe"],[0.25,"","Knollensellerie, gewürfelt","Suppe"],[0.5,"","Lauch, in Streifen","Suppe"],[0.25,"","Wirz, in Streifen","Suppe"],[1,"","Kartoffel, gewürfelt","Suppe"],[4,"","Tomaten, gewürfelt","Suppe"],[null,"","Basilikum, Thymian und Salbei","Suppe"],[1000,"ml","Wasser","Suppe"],[1,"TL","Salz oder Gemüsebouillon (bis 1½ TL)","Suppe"],[null,"","etwas Pfeffer","Suppe"],[2,"EL","kleine Teigwaren, z. B. Maccheroni (oder 1 EL Risottoreis)","Suppe"],[100,"g","Parmesan, gerieben","Zum Servieren"]],
+    steps:["Die Bohnen am Vortag 8–12 Stunden in kaltem Wasser einweichen. Das Einweichwasser abgiessen.","Nach Belieben die Speckwürfeli in einem grossen Topf glasig braten. Ohne Speck etwas Öl erwärmen.","Das Gemüse, die Tomaten und die Kräuter dazugeben. Sofort auf kleine Hitze zurückschalten und unter Rühren andämpfen.","Mit dem Wasser ablöschen, aufkochen und die eingeweichten Bohnen dazugeben.","Zugedeckt auf kleiner Hitze 60–90 Minuten köcheln lassen. Mit Salz oder Bouillon und Pfeffer würzen.","Die Teigwaren oder den Reis in den letzten 20 Minuten mitkochen.","Mit dem Parmesan servieren."] },
+  { id:"mayonnaise", draw:"zeichnungen/mayonnaise.svg", name:"Mayonnaise", von:"Pipo", tags:["Saucen"], season:"ganzjährig", color:"#b08a2e", time:"ca. 10 Min.", serves:4,
+    times:[["Zubereiten","10 Min."]],
+    ing:[[1,"","Eigelb, frisch","Mayonnaise"],[null,"","etwas Salz, Pfeffer und Senf","Mayonnaise"],[125,"ml","Öl, nicht kaltgepresst (1–1½ dl)","Mayonnaise"],[0.5,"TL","Zitronensaft oder Essig (bis 1 TL)","Mayonnaise"]],
+    steps:["Alle Zutaten auf Zimmertemperatur bringen.","Eigelb mit Salz, Pfeffer und Senf in einer kleinen Schüssel gut verrühren.","Das Öl unter ständigem Rühren tropfenweise dazugeben. Sobald die Mayonnaise dick wird, kann das Öl in einem dünnen Faden dazulaufen.","Zitronensaft oder Essig einrühren, wenn die Mayonnaise dick ist, und abschmecken."],
+    notes:["Mit dem Mixstab geht es schneller: Dann kann man das ganze Ei nehmen und das Öl rascher dazugeben.","Kaltgepresstes Öl macht die Mayonnaise bitter.","Leichter wird sie mit geschlagenem Eiweiss oder 1–2 EL Quark oder Joghurt.","Gerinnt die Mayonnaise, ein frisches Eigelb in eine Schüssel geben und die geronnene Masse tropfenweise unterrühren.","Mayonnaise und alles, was damit gemacht ist, sofort kühl stellen, rasch aufbrauchen und nicht auf Vorrat zubereiten."] },
+  { id:"tzatziki", draw:"zeichnungen/tzatziki.svg", name:"Tzatziki", von:"Pipo", tags:["Saucen"], season:"ganzjährig", color:"#2f6b4f", time:"ca. 45 Min.", serves:4,
+    times:[["Zubereiten","15 Min."],["Kühlen","mind. 30 Min."]],
+    ing:[[1,"","Gurke","Tzatziki"],[null,"","etwas Salz","Tzatziki"],[250,"g","griechischer Joghurt","Tzatziki"],[1,"","Knoblauchzehe (bis 2)","Tzatziki"],[1,"EL","Olivenöl (bis 2 EL)","Tzatziki"],[1,"TL","Zitronensaft","Tzatziki"],[null,"","etwas Pfeffer","Tzatziki"]],
+    steps:["Die Gurke waschen, längs halbieren, nach Wunsch entkernen und grob raffeln.","Mit etwas Salz bestreuen und ziehen lassen.","Den Joghurt in eine Schüssel geben und den Knoblauch dazupressen.","Olivenöl, Zitronensaft und Pfeffer dazugeben und verrühren.","Die Flüssigkeit der Gurke abgiessen, die Gurke gut ausdrücken und unter den Joghurt mischen.","Nach Bedarf mit Salz abschmecken und zugedeckt mindestens 30 Minuten kühl stellen."],
+    notes:["Statt griechischem Joghurt geht auch Joghurt nature mit 2 EL Sauerrahm.","Wer mag, mischt etwas fein geschnittenen Dill darunter.","Passt zu rohem Gemüse, Schalenkartoffeln, grilliertem Fleisch oder Fisch."] },
+  { id:"guacamole", draw:"zeichnungen/guacamole.svg", name:"Guacamole", von:"Pipo", tags:["Saucen"], season:"ganzjährig", color:"#2f6b4f", time:"ca. 15 Min.", serves:4,
+    times:[["Zubereiten","15 Min."]],
+    ing:[[2,"","Avocados, reif","Guacamole"],[1,"","Tomate","Guacamole"],[1,"","kleine Zwiebel","Guacamole"],[1,"","Knoblauchzehe (bis 2)","Guacamole"],[null,"","etwas Koriander","Guacamole"],[1,"","Peperoncino","Guacamole"],[null,"","etwas Salz und Pfeffer","Guacamole"],[null,"","etwas Limetten- oder Zitronensaft","Guacamole"]],
+    steps:["Die Avocados halbieren und entsteinen, die Steine beiseitelegen. Das Fruchtfleisch aus der Schale lösen und in einer Schüssel mit der Gabel fein zerdrücken.","Die Tomate nach Wunsch schälen, klein würfeln und dazugeben.","Zwiebel, Knoblauch und Koriander fein schneiden und untermischen.","Den Peperoncino halbieren, entkernen, in feine Streifchen schneiden und dazugeben.","Mit Salz und Pfeffer würzen und mit Limetten- oder Zitronensaft abschmecken.","Anrichten und einen Avocadostein in die Guacamole drücken."],
+    notes:["Schneller geht es, wenn man alle Zutaten im Messbecher mit dem Mixstab püriert.","Statt Koriander passt auch glattblättriger Peterli."] },
+  { id:"nasi-goreng", draw:"zeichnungen/nasi-goreng.svg", name:"Nasi Goreng", von:"Pipo", tags:["Fleisch"], season:"ganzjährig", color:"#8f3b3b", time:"ca. 45 Min.", serves:4,
+    times:[["Reis kochen","ca. 20 Min."],["Zubereiten","25 Min."]],
+    ing:[[250,"g","Reis","Reis"],[1,"EL","Öl (bis 2 EL)","Pfanne"],[400,"g","Pouletgeschnetzeltes","Pfanne"],[2,"","Frühlingszwiebeln","Pfanne"],[2,"","Knoblauchzehen","Pfanne"],[0.5,"","Peperoni","Pfanne"],[1,"","Karotte (nach Belieben)","Pfanne"],[0.5,"TL","Salz","Pfanne"],[1,"TL","Curry (bis 2 TL)","Pfanne"],[0.5,"TL","Sambal Oelek (bis 1 TL)","Pfanne"],[1,"EL","Sojasauce","Pfanne"],[100,"g","Schinken","Pfanne"],[1,"","Omelette (nach Belieben, bis 2)","Zum Servieren"],[1,"TL","Kokosraspel (nach Belieben)","Zum Servieren"],[2,"EL","Erdnüsse (nach Belieben)","Zum Servieren"]],
+    steps:["Den Reis kochen und etwas auskühlen lassen.","Das Öl in einer grossen Bratpfanne oder einem Wok erhitzen. Das Poulet auf grosser Hitze kurz anbraten und herausnehmen.","Frühlingszwiebeln, Knoblauch, Peperoni und nach Belieben die Karotte fein schneiden und in die Pfanne geben. Sofort auf kleine Hitze zurückschalten und unter Rühren andämpfen.","Mit Salz, Curry, Sambal Oelek und Sojasauce würzen.","Den Schinken in feine Streifchen schneiden und dazugeben. Poulet und Reis zurück in die Pfanne geben und alles zusammen kurz braten.","Nach Belieben Omeletten aufrollen, in feine Streifen schneiden und darüber verteilen.","Kokosraspel und Erdnüsse nach Belieben in einer trockenen Pfanne hellbraun rösten und darüberstreuen."],
+    notes:["Pipos Tipp: Eine Karotte macht das Gericht noch feiner.","Dazu passen Kroepoek, Mango-Chutney, Ananasstücke, geröstete Mandeln oder Cashewnüsse."] },
+  { id:"kartoffelsalat", draw:"zeichnungen/kartoffelsalat.svg", name:"Kartoffelsalat", von:"Pipo", tags:["Salate"], season:"ganzjährig", color:"#2f6b4f", time:"ca. 1¼ Std.", serves:4,
+    times:[["Kartoffeln kochen","20–25 Min."],["Zubereiten","15 Min."],["Ziehen lassen","30 Min."]],
+    ing:[[800,"g","Kartoffeln, festkochend","Salat"],[100,"ml","Wasser","Bouillon"],[2,"TL","Gemüsebouillon","Bouillon"],[4,"EL","Essig","Bouillon"],[0.5,"EL","Senf","Sauce"],[2,"EL","Mayonnaise","Sauce"],[2,"EL","Joghurt nature","Sauce"],[null,"","etwas Salz und Pfeffer","Sauce"],[0.5,"","Zwiebel (nach Belieben)","Sauce"],[null,"","Schnittlauch","Zum Servieren"]],
+    steps:["Die Kartoffeln mit der Schale in Salzwasser 20–25 Minuten weich kochen.","Die Kartoffeln noch warm schälen, in Scheiben oder Würfel schneiden und in eine Schüssel geben.","Wasser und Bouillon aufkochen, den Essig dazugeben und über die Kartoffeln giessen. Zugedeckt etwa 30 Minuten ziehen lassen.","Senf, Mayonnaise und Joghurt verrühren und mit Salz und Pfeffer würzen.","Nach Belieben die Zwiebel fein schneiden und untermischen. Die Sauce über die Kartoffeln giessen und sorgfältig mischen.","Mit fein geschnittenem Schnittlauch bestreuen."],
+    notes:["Statt Senf, Mayonnaise und Joghurt geht auch eine Essig-Öl-Salatsauce.","Statt Schnittlauch passen Peterli, Basilikum, Kerbel oder Dill.","Feine Ergänzungen: Schinken, Wurst, Thon, Käse, hart gekochte Eier, Radieschen, Peperoni, Tomaten, Erbsen, Essiggurken, Oliven, Äpfel, Birnen, Nüsse oder Kerne."] },
+  { id:"knoepfli-spaetzli", draw:"zeichnungen/knoepfli-spaetzli.svg", name:"Knöpfli und Spätzli", von:"Pipo", tags:["Beilagen"], season:"ganzjährig", color:"#b08a2e", time:"ca. 50 Min.", serves:4,
+    times:[["Zubereiten","10 Min."],["Ruhen","30 Min."],["Kochen","3–5 Min. pro Portion"]],
+    ing:[[300,"g","Knöpflimehl","Teig"],[1,"TL","Salz","Teig"],[150,"ml","Wasser","Teig"],[3,"","Eier, frisch","Teig"],[2,"l","Wasser","Zum Kochen"],[1,"EL","Salz","Zum Kochen"],[null,"","Butterflöckchen (nach Belieben)","Zum Servieren"]],
+    steps:["Knöpflimehl und Salz in eine Schüssel geben.","Wasser und Eier im Messbecher gut verquirlen. Das Mehl mit der Flüssigkeit von der Mitte aus anrühren.","Den Teig klopfen, bis er glatt ist, Blasen wirft und schwer von der Kelle fällt. Zugedeckt bei Zimmertemperatur etwa 30 Minuten ruhen lassen.","Das Wasser in einem grossen Topf aufkochen und salzen.","Für Knöpfli den Teig portionenweise durch das Knöpflisieb ins siedende Wasser streichen. Für Spätzli den Teig auf ein nasses Brettchen geben und mit einem Messer oder Teigschaber feine Streifen ins Wasser schaben.","Je Portion 3–5 Minuten ziehen lassen, bis sie oben schwimmen. Mit der Schaumkelle herausheben, gut abtropfen lassen und zugedeckt warm stellen.","Nach Belieben Butterflöckchen darüber verteilen."],
+    notes:["Pipo nimmt für den Teig immer Knöpflimehl."] },
+  { id:"omeletten", draw:"zeichnungen/omeletten.svg", name:"Omeletten", von:"Pipo", tags:["Hauptgerichte"], season:"ganzjährig", color:"#b8432f", time:"ca. 1 Std.", serves:8, unit:"Omeletten",
+    times:[["Zubereiten","10 Min."],["Ruhen","30 Min."],["Backen","ca. 20 Min."]],
+    ing:[[200,"g","Mehl","Teig"],[1,"TL","Salz","Teig"],[200,"ml","Wasser","Teig"],[200,"ml","Milch","Teig"],[4,"","Eier, frisch","Teig"],[null,"","etwas Öl oder Bratbutter","Zum Backen"]],
+    steps:["Mehl und Salz in eine Schüssel geben.","Wasser, Milch und Eier im Messbecher gut verquirlen. Das Mehl mit der Flüssigkeit von der Mitte aus glatt anrühren.","Den Teig zugedeckt bei Zimmertemperatur etwa 30 Minuten ruhen lassen.","Wenig Öl oder Bratbutter in einer beschichteten Bratpfanne erhitzen. Mit der Schöpfkelle Teig hineingeben und durch Schwenken gleichmässig verlaufen lassen.","Die Omelette auf mittlerer Hitze beidseitig goldgelb backen.","Zugedeckt warm stellen und mit dem restlichen Teig gleich weiterfahren."],
+    notes:["Ein Teil oder alles Mehl kann durch Halbweiss-, Ruch- oder Vollkornmehl ersetzt werden. Mit Vollkornmehl braucht es etwas mehr Flüssigkeit.","Die Mengen reichen für etwa 4 Personen."] },
+  { id:"apfelstrudel", draw:"zeichnungen/apfelstrudel.svg", name:"Apfelstrudel", von:"Pipo", tags:["Desserts"], season:[9,10,11,12,1,2,3], color:"#9a4d6e", time:"ca. 1¾ Std.", serves:3, unit:"Strudel",
+    times:[["Zubereiten","ca. 45 Min."],["Ruhen","30 Min."],["Backen","ca. 40 Min."]],
+    ing:[[50,"g","neutrales Öl (z. B. Sonnenblumenöl)","Strudelteig"],[1,"","Ei, verquirlt","Strudelteig"],[2,"TL","Weissweinessig","Strudelteig"],[null,"","1 Prise Salz","Strudelteig"],[125,"ml","Wasser","Strudelteig"],[300,"g","Weissmehl (Dunst oder Typ 550)","Strudelteig"],[100,"g","Butter","Füllung"],[100,"g","Paniermehl","Füllung"],[1.5,"kg","Äpfel","Füllung"],[null,"","Zimtzucker, Rosinen und Mandelstifte nach Belieben","Füllung"],[1,"","Eigelb, verquirlt","Zum Bestreichen"],[null,"","Puderzucker","Zum Servieren"]],
+    steps:["Für den Teig Öl und Ei in einer Schüssel verquirlen. Essig und Salz dazugeben, dann abwechselnd Wasser und Mehl einrühren und mit einer kräftigen Holzkelle glatt schlagen.","Den Teig ein paarmal auf ein Holzbrett schlagen, bis sich kleine Bläschen bilden. In drei Stücke teilen, zu glatten Kugeln formen, mit etwas Öl bestreichen und unter einer umgedrehten Schüssel etwa 30 Minuten ruhen lassen.","In dieser Zeit die Butter in einer Pfanne schmelzen und so viel Paniermehl dazugeben, wie die Butter aufnimmt. Etwas abkühlen lassen. Die Äpfel schälen und klein würfeln.","Den Ofen auf 180 °C Ober-/Unterhitze vorheizen und ein grosses Blech mit Backpapier belegen.","Eine Teigkugel auf wenig Mehl auswallen, dann über beide Handrücken vorsichtig weiter ausziehen (Ringe vorher ablegen).","Den Teig auf ein bemehltes Küchentuch legen und mit den Fingern zu einem Rechteck in Blechgrösse ausziehen. Er soll so dünn sein, dass das Tuch durchscheint. Kleine Löcher sind nicht schlimm.","Ein Drittel der Paniermehl-Butter und ein Drittel der Äpfel darauf verteilen, dabei rundum einen Rand frei lassen. Nach Belieben mit Zimtzucker, Rosinen und Mandelstiften bestreuen.","Die kurzen Seiten einschlagen und den Strudel mit Hilfe des Tuchs der Länge nach aufrollen. Mit der Naht nach unten aufs Blech legen.","Mit den beiden anderen Teigkugeln gleich weiterfahren. Die Strudel nah nebeneinander aufs Blech legen und mit dem Eigelb bestreichen.","In der Ofenmitte etwa 40 Minuten goldbraun backen. Mit Puderzucker bestäuben."],
+    notes:["Pro Strudel braucht es etwa 500 g Äpfel. Gut eignen sich Gartenäpfel, Braeburn oder Elstar.","Die Paniermehl-Butter saugt den Saft der Äpfel auf, so bleibt der Teig knusprig.","Dazu passen Vanillesauce oder Vanilleglace. Strudel lassen sich gut einfrieren."] },
+  { id:"doenerbrot", draw:"zeichnungen/doenerbrot.svg", name:"Dönerbrot", von:"Pipo", tags:["Brot & Backen"], season:"ganzjährig", color:"#a0742a", time:"ca. 1 Tag", serves:6, unit:"Fladenbrote",
+    times:[["Zubereiten","ca. 30 Min."],["Gehen","über Nacht + 1¼ Std."],["Backen","ca. 15 Min."]],
+    ing:[[500,"g","Weissmehl (oder Dinkelmehl)","Teig"],[10,"g","frische Hefe","Teig"],[1,"TL","Zucker","Teig"],[320,"g","Wasser, lauwarm","Teig"],[12,"g","Salz","Teig"],[20,"g","Olivenöl","Teig"],[7,"TL","Olivenöl","Zum Bestreichen"],[1,"EL","Sesam, schwarz oder weiss","Zum Bestreichen"],[0.5,"EL","Schwarzkümmel","Zum Bestreichen"]],
+    steps:["Am Vortag das Mehl in eine grosse Schüssel geben. Hefe und Zucker im lauwarmen Wasser auflösen.","Das Hefewasser zum Mehl geben und kurz mischen, bis sich alles verbindet. Zugedeckt 10 Minuten ruhen lassen.","Salz und Olivenöl dazugeben und 8–10 Minuten kneten, bis der Teig glatt ist und sich vom Schüsselrand löst.","Den Teig zu einer Kugel formen, in eine Schüssel legen und mit 1 TL Olivenöl bestreichen. Gut zugedeckt über Nacht im Kühlschrank gehen lassen.","Am nächsten Tag den Teig 1 Stunde vor dem Formen aus dem Kühlschrank nehmen.","Den Teig auf wenig Mehl in 6 gleich grosse Stücke teilen, zu Kugeln formen und mit der Hand oder dem Wallholz zu etwa 1 cm dicken Fladen drücken.","Zwei Bleche mit Backpapier belegen, je 3 Fladen darauflegen und zugedeckt 15 Minuten ruhen lassen. In dieser Zeit den Ofen auf 220 °C Ober-/Unterhitze vorheizen.","Jeden Fladen mit 1 TL Olivenöl bestreichen und mit Sesam und Schwarzkümmel bestreuen.","In der Ofenmitte etwa 15 Minuten goldbraun backen. Backen beide Bleche gleichzeitig, das untere 1–2 Minuten länger drin lassen. Auf einem Gitter auskühlen lassen."],
+    notes:["Pipo lässt den Teig über Nacht im Kühlschrank gehen, deshalb braucht es weniger Hefe. Für Brot am gleichen Tag 21 g Hefe nehmen und den Teig 45 Minuten an einem warmen Ort gehen lassen.","Frisch schmeckt es am besten. Luftdicht verpackt hält es 2–3 Tage, vor dem Essen kurz toasten oder bei 200 °C 5–10 Minuten aufbacken. Gebacken lässt es sich gut einfrieren."] }
 ];
+/* von = wer das Rezept gebracht hat (Autor-Tag, filterbar). Ältere Rezepte ohne Angabe sind von Pipo. */
+RECIPES.forEach(r => { r.von ||= "Pipo"; });
+const AUTHORS = [...new Set(RECIPES.map(r => r.von))].sort((a, b) => a.localeCompare(b, "de"));
 /* Rezept-Felder: img = optionales Foto (z. B. "rezepte/focaccia.jpg"). */
 const TAGS = [...new Set(RECIPES.flatMap(r => r.tags))];
 const TILE_CATS = [...new Set(["Brot & Backen","Hauptgerichte","Suppen","Salate","Desserts","Getränke", ...TAGS])];
@@ -159,7 +224,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
 /* Im Browser gespeichert: Mengen, Favoriten, Einkaufsliste */
-const state = { tag:null, q:"", fav:false, done:{},
+const state = { tag:null, von:null, q:"", fav:false, done:{},
   factor: store.get("rezepte.mengen", {}),
   favs: store.get("rezepte.favoriten", []),
   shop: store.get("rezepte.einkauf", []),          /* [{id, n}] n = Menge (Personen/Blech) */
@@ -187,16 +252,17 @@ function fmt(n){
 /* ---------- Übersicht ---------- */
 function renderTags(){
   $("#tags").innerHTML = ["Alle", ...TAGS, ...(state.tag && !TAGS.includes(state.tag) ? [state.tag] : [])].map(t => {
-    const on = (t === "Alle" && !state.tag && !state.fav) || t === state.tag;
+    const on = (t === "Alle" && !state.tag && !state.fav && !state.von) || t === state.tag;
     return `<button class="chip" aria-pressed="${on}" data-tag="${esc(t)}">${t === "Alle" ? "" : ic(cat(t).icon)}${esc(t)}</button>`;
-  }).join("") + `<button class="chip" aria-pressed="${state.fav}" data-favfilter>${ic("heart")}Favoriten${state.favs.length ? " · " + state.favs.length : ""}</button>`;
+  }).join("") + AUTHORS.map(a => `<button class="chip" aria-pressed="${state.von === a}" data-von="${esc(a)}" title="Rezepte von ${esc(a)}">${ic("user")}von ${esc(a)}</button>`).join("") +
+    `<button class="chip" aria-pressed="${state.fav}" data-favfilter>${ic("heart")}Favoriten${state.favs.length ? " · " + state.favs.length : ""}</button>`;
 }
 function setTag(t){ state.tag = t; state.fav = false; renderTags(); renderTiles(); renderGrid(); }
 function filtered(){
   /* Suche findet auch die Kategorie («Brot» zeigt alle Brote) und ist unempfindlich für Akzente (é, à) */
   const n = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), q = n(state.q.trim());
-  return RECIPES.filter(r => (!state.tag || r.tags.includes(state.tag)) && (!state.fav || isFav(r.id)) &&
-    (!q || n(r.name).includes(q) || r.tags.some(t => n(t).includes(q)) || r.ing.some(i => n(i[2]).includes(q))));
+  return RECIPES.filter(r => (!state.tag || r.tags.includes(state.tag)) && (!state.fav || isFav(r.id)) && (!state.von || r.von === state.von) &&
+    (!q || n(r.name).includes(q) || n(r.von).includes(q) || r.tags.some(t => n(t).includes(q)) || r.ing.some(i => n(i[2]).includes(q))));
 }
 function renderGrid(){
   const list = filtered();
@@ -207,7 +273,7 @@ function renderGrid(){
       <div class="card-body">
         <span class="cat">${esc(r.tags.join(" · "))}</span>
         <h2><a href="#rezept/${r.id}">${esc(r.name)}</a></h2>
-        <div class="meta"><span>${ic("clock")}${esc(r.time)}</span><span>${ic("list")}${r.ing.length} Zutaten</span></div>
+        <div class="meta"><span>${ic("clock")}${esc(r.time)}</span><span>${ic("list")}${r.ing.length} Zutaten</span><span class="von">${ic("user")}${esc(r.von)}</span></div>
       </div></div>`;
   }).join("") : `<p class="empty">${state.fav && !state.q ? "Noch keine Favoriten. Mit dem Herz merkst du dir ein Rezept." : state.tag && !state.q ? "In dieser Kategorie gibt es noch keine Rezepte. Bald kommt etwas dazu!" : "Nichts gefunden. Vielleicht ein anderer Suchbegriff?"}</p>`;
 }
@@ -228,6 +294,7 @@ function renderRecipe(r){
       <div class="facts">
         <span class="fact">${ic("clock")}<b>${esc(r.time)}</b>${r.times ? " gesamt" : ""}</span>
         <span class="fact">${ic("list")}<b>${r.ing.length}</b> Zutaten</span>
+        <a class="fact von" href="#von/${encodeURIComponent(r.von)}" title="Alle Rezepte von ${esc(r.von)}">${ic("user")}von <b>${esc(r.von)}</b></a>
         ${seasonText(r) ? `<span class="season">${ic("leaf")}${esc(seasonText(r))}</span>` : ""}
         <span class="actions">
           <button class="btn on" type="button" data-cook>${ic("chef")}Kochmodus</button>${heart(r)}
@@ -623,6 +690,8 @@ function confirmClear(btn){
 function route(){
   if (cook.r) closeCook();
   if (location.hash === "#schulzimmer"){ location.replace("schulzimmer/"); return; }
+  const vm = location.hash.match(/^#von\/(.+)$/);
+  if (vm){ state.von = decodeURIComponent(vm[1]); state.tag = null; state.fav = false; history.replaceState(null, "", location.pathname + location.search + "#alle"); }
   const m = location.hash.match(/^#rezept\/(.+)$/);
   const r = m && RECIPES.find(x => x.id === decodeURIComponent(m[1]));
   const shop = location.hash === "#einkaufsliste", saison = location.hash === "#saison";
@@ -636,12 +705,15 @@ function route(){
   if (r){ renderRecipe(r); document.title = r.name + " · Pipo am choche"; scrollTo(0, 0); }
   else if (saison){ renderSaison(); document.title = "Saisonkalender · Pipo am choche"; scrollTo(0, 0); }
   else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am choche"; scrollTo(0, 0); }
-  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche"; }
+  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche"; if (vm) $("#alle").scrollIntoView(); }
 }
 
 $("#tags").addEventListener("click", e => {
   if (e.target.closest("[data-favfilter]")){ state.fav = !state.fav; state.tag = null; renderTags(); renderTiles(); renderGrid(); return; }
+  const v = e.target.closest("[data-von]");
+  if (v){ state.von = state.von === v.dataset.von ? null : v.dataset.von; state.fav = false; renderTags(); renderGrid(); return; }
   const b = e.target.closest("[data-tag]"); if(!b) return;
+  if (b.dataset.tag === "Alle") state.von = null;
   setTag(b.dataset.tag === "Alle" ? null : b.dataset.tag); });
 $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if(!b) return;
   toggleFav(b.dataset.fav); renderGrid(); renderTags();
