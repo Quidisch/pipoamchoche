@@ -1,0 +1,274 @@
+/* Veröffentlichte Karteikarten-Stapel (Pipo 1.12.): erscheinen bei allen Nutzerinnen und Nutzern in «Karteikarten».
+   Jeder hat seinen eigenen Lernstand und darf seine Kopie bearbeiten oder löschen (gelöscht bleibt gelöscht).
+   Neuen Stapel hinzufügen: eindeutige id, v: 1. Karten ändern: v erhöhen (der Lernstand gleicher Karten bleibt). */
+"use strict";
+window.KARTEN_OEFFENTLICH = [
+ {
+  "id": "pub-disdonc-u2",
+  "v": 1,
+  "name": "Dis donc! Unité 2",
+  "fach": "Französisch",
+  "cards": [
+   {
+    "id": "u2-1",
+    "f": "la maison",
+    "b": "das Haus"
+   },
+   {
+    "id": "u2-2",
+    "f": "un appartement",
+    "b": "eine Wohnung"
+   },
+   {
+    "id": "u2-3",
+    "f": "la cuisine",
+    "b": "die Küche"
+   },
+   {
+    "id": "u2-4",
+    "f": "le salon",
+    "b": "das Wohnzimmer"
+   },
+   {
+    "id": "u2-5",
+    "f": "la chambre",
+    "b": "das Zimmer, das Schlafzimmer"
+   },
+   {
+    "id": "u2-6",
+    "f": "les toilettes (f pl), le WC",
+    "b": "die Toilette, das WC"
+   },
+   {
+    "id": "u2-7",
+    "f": "la salle de bains",
+    "b": "das Badezimmer"
+   },
+   {
+    "id": "u2-8",
+    "f": "un étage",
+    "b": "ein Stockwerk"
+   },
+   {
+    "id": "u2-9",
+    "f": "le rez-de-chaussée",
+    "b": "das Erdgeschoss"
+   },
+   {
+    "id": "u2-10",
+    "f": "le sous-sol",
+    "b": "das Untergeschoss"
+   },
+   {
+    "id": "u2-11",
+    "f": "J’habite au premier étage.",
+    "b": "Ich wohne im ersten Stock."
+   },
+   {
+    "id": "u2-12",
+    "f": "Tu habites au deuxième étage.",
+    "b": "Du wohnst im zweiten Stock."
+   },
+   {
+    "id": "u2-13",
+    "f": "Il habite au troisième étage.",
+    "b": "Er wohnt im dritten Stock."
+   },
+   {
+    "id": "u2-14",
+    "f": "travailler",
+    "b": "arbeiten"
+   },
+   {
+    "id": "u2-15",
+    "f": "Je travaille à la pharmacie.",
+    "b": "Ich arbeite in der Apotheke."
+   },
+   {
+    "id": "u2-16",
+    "f": "sur",
+    "b": "auf"
+   },
+   {
+    "id": "u2-17",
+    "f": "sous",
+    "b": "unter"
+   },
+   {
+    "id": "u2-18",
+    "f": "dans",
+    "b": "in"
+   },
+   {
+    "id": "u2-19",
+    "f": "au milieu de",
+    "b": "in der Mitte von"
+   },
+   {
+    "id": "u2-20",
+    "f": "à",
+    "b": "in, an, zu, bei"
+   },
+   {
+    "id": "u2-21",
+    "f": "devant",
+    "b": "vor"
+   },
+   {
+    "id": "u2-22",
+    "f": "derrière",
+    "b": "hinter"
+   },
+   {
+    "id": "u2-23",
+    "f": "entre … et",
+    "b": "zwischen … und"
+   },
+   {
+    "id": "u2-24",
+    "f": "en haut",
+    "b": "oben"
+   },
+   {
+    "id": "u2-25",
+    "f": "en bas",
+    "b": "unten"
+   },
+   {
+    "id": "u2-26",
+    "f": "la porte",
+    "b": "die Türe"
+   },
+   {
+    "id": "u2-27",
+    "f": "la fenêtre",
+    "b": "das Fenster"
+   },
+   {
+    "id": "u2-28",
+    "f": "le lit",
+    "b": "das Bett"
+   },
+   {
+    "id": "u2-29",
+    "f": "la table",
+    "b": "der Tisch"
+   },
+   {
+    "id": "u2-30",
+    "f": "la chaise",
+    "b": "der Stuhl"
+   },
+   {
+    "id": "u2-31",
+    "f": "une étagère",
+    "b": "ein Gestell"
+   },
+   {
+    "id": "u2-32",
+    "f": "une armoire",
+    "b": "ein Schrank"
+   },
+   {
+    "id": "u2-33",
+    "f": "le fauteuil",
+    "b": "der Sessel"
+   },
+   {
+    "id": "u2-34",
+    "f": "le tapis",
+    "b": "der Teppich"
+   },
+   {
+    "id": "u2-35",
+    "f": "la commode",
+    "b": "die Kommode"
+   },
+   {
+    "id": "u2-36",
+    "f": "la plante",
+    "b": "die Pflanze"
+   },
+   {
+    "id": "u2-37",
+    "f": "une affiche",
+    "b": "ein Poster"
+   },
+   {
+    "id": "u2-38",
+    "f": "à gauche de la lampe",
+    "b": "links von der Lampe"
+   },
+   {
+    "id": "u2-39",
+    "f": "à gauche du piano",
+    "b": "links vom Klavier"
+   },
+   {
+    "id": "u2-40",
+    "f": "à droite de l’étagère",
+    "b": "rechts vom Gestell"
+   },
+   {
+    "id": "u2-41",
+    "f": "le séjour (le salon)",
+    "b": "das Wohnzimmer"
+   },
+   {
+    "id": "u2-42",
+    "f": "la salle à manger",
+    "b": "das Esszimmer"
+   },
+   {
+    "id": "u2-43",
+    "f": "la chambre d’amis",
+    "b": "das Gästezimmer"
+   },
+   {
+    "id": "u2-44",
+    "f": "la buanderie",
+    "b": "die Waschküche"
+   },
+   {
+    "id": "u2-45",
+    "f": "le grenier",
+    "b": "der Estrich"
+   },
+   {
+    "id": "u2-46",
+    "f": "Combien de pièces a ta maison?",
+    "b": "Wie viele Zimmer hat dein Haus?"
+   },
+   {
+    "id": "u2-47",
+    "f": "Qui habite avec toi?",
+    "b": "Wer wohnt mit dir?"
+   },
+   {
+    "id": "u2-48",
+    "f": "Où est ta chambre?",
+    "b": "Wo ist dein Zimmer?"
+   },
+   {
+    "id": "u2-49",
+    "f": "À quel étage est la chambre d’amis?",
+    "b": "Auf welchem Stockwerk ist das Gästezimmer?"
+   },
+   {
+    "id": "u2-50",
+    "f": "le rideau",
+    "b": "der Vorhang"
+   },
+   {
+    "id": "u2-51",
+    "f": "la bibliothèque",
+    "b": "das Büchergestell"
+   },
+   {
+    "id": "u2-52",
+    "f": "la corbeille à papier",
+    "b": "der Papierkorb"
+   }
+  ]
+ }
+];
