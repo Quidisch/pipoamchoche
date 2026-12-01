@@ -30,6 +30,14 @@ const PA = window.PruefAufgaben, T = PA.TYPEN;
 const exams = () => (Array.isArray(window.PRUEFUNGEN_OEFFENTLICH) ? window.PRUEFUNGEN_OEFFENTLICH : [])
   .filter(p => p && Array.isArray(p.tasks) && !p.offline && p.tasks.some(a => T[a.typ] && !T[a.typ].ok?.(a)));
 const decks = () => D.all().filter(d => d.pub && D.usable(d).length);
+/* «Neu» = weiter hinten in der veröffentlichten Liste (es gibt bewusst keine Zeitstempel) */
+const ageOf = x => { const L = (tab === "karten" ? window.KARTEN_OEFFENTLICH : window.PRUEFUNGEN_OEFFENTLICH) || []; return L.findIndex(y => y.id === x.id); };
+const newestFirst = (a, b) => ageOf(b) - ageOf(a);
+/* Pipo 1.12.: pro Fach nur die 3 neusten zeigen, den Rest aufklappen oder suchen */
+const MAX = 3;
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'");
+const hay = x => norm([x.name, x.thema, x.fach, x.stufe].join(" "));
+let q = "", open = new Set();
 const pstand = () => LS.get("tafel.pruefStand", {}) || {};
 
 let tab = LS.get("schueler.tab", "pruefungen"), stufe = LS.get("schueler.stufe", "");
@@ -42,7 +50,9 @@ function render(){
   const stufen = [...new Set([...P, ...K].map(stufeOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de", { numeric: true }));
   if (stufe && !stufen.includes(stufe)) stufe = "";
   const fit = x => !stufe || !stufeOf(x) || stufeOf(x) === stufe;
-  const list = (tab === "karten" ? K : P).filter(fit);
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const all = (tab === "karten" ? K : P).filter(fit);
+  const list = all.filter(x => words.every(w => hay(x).includes(w))).sort(newestFirst);
   const faecher = [...new Set(list.map(fachOf))].sort(byFach);
   const nP = P.filter(fit).length, nK = K.filter(fit).length;
   main.innerHTML = `
@@ -52,11 +62,16 @@ function render(){
       <button role="tab" data-tab="pruefungen" aria-selected="${tab === "pruefungen"}">${IC.pruef}<b>Übungsprüfungen</b><small>${nP}</small></button>
       <button role="tab" data-tab="karten" aria-selected="${tab === "karten"}">${IC.karten}<b>Karteikarten</b><small>${nK}</small></button>
     </div>
+    <div class="s-such"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="sq" value="${E(q)}" placeholder="${tab === "karten" ? "Stapel suchen, z. B. Unité 2" : "Übungsprüfung suchen, z. B. Division"}" aria-label="Suchen" autocomplete="off" spellcheck="false">
+      ${q ? `<button class="s-sx" data-sx aria-label="Suche löschen">×</button>` : ""}</div>
     <p class="s-hint">${tab === "karten" ? "Wähle einen Stapel und übe die Wörter. Je öfter du richtig liegst, desto voller wird der Balken."
       : "Wähle eine Übungsprüfung. Am Schluss siehst du deine Punkte und kannst die Fehler nochmals üben."}</p>
-    ${faecher.map(f => `<section class="s-fach" style="--fc:${colOf(f)}"><h2><i></i>${E(f)}</h2>
-      <div class="s-grid">${list.filter(x => fachOf(x) === f).map(tab === "karten" ? deckCard : examCard).join("")}</div></section>`).join("")}
-    ${list.length ? "" : `<div class="s-leer"><p>${tab === "karten" ? "Hier gibt es noch keine Karteikarten" : "Hier gibt es noch keine Übungsprüfungen"}${stufe ? ` für die ${E(stufe)}` : ""}.</p></div>`}`;
+    ${faecher.map(f => { const xs = list.filter(x => fachOf(x) === f), auf = words.length || open.has(f), shown = auf ? xs : xs.slice(0, MAX);
+      return `<section class="s-fach" style="--fc:${colOf(f)}"><h2><i></i>${E(f)}${xs.length > MAX && !words.length ? `<small>${auf ? `alle ${xs.length}` : `die ${MAX} neusten von ${xs.length}`}</small>` : ""}</h2>
+      <div class="s-grid">${shown.map(tab === "karten" ? deckCard : examCard).join("")}</div>
+      ${xs.length > MAX && !words.length ? `<button class="s-mehr" data-mehr="${E(f)}" aria-expanded="${auf}">${auf ? "Weniger anzeigen" : `Alle ${xs.length} anzeigen`}</button>` : ""}</section>`; }).join("")}
+    ${list.length ? "" : `<div class="s-leer"><p>${words.length ? `Nichts gefunden für «${E(q)}».` : `${tab === "karten" ? "Hier gibt es noch keine Karteikarten" : "Hier gibt es noch keine Übungsprüfungen"}${stufe ? ` für die ${E(stufe)}` : ""}.`}</p></div>`}`;
 }
 const sterneHTML = p => { const n = Math.max(0, Math.min(3, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne" role="img" aria-label="Schwierigkeit ${n} von 3" title="Schwierigkeit ${n} von 3">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>` : ""; };
 function examCard(p){
@@ -81,15 +96,20 @@ function deckCard(d){
 }
 
 main.addEventListener("click", e => {
+  if (e.target.closest("[data-sx]")){ q = ""; render(); main.querySelector("#sq")?.focus(); return; }
+  const mb = e.target.closest("[data-mehr]"); if (mb){ const f = mb.dataset.mehr; open.has(f) ? open.delete(f) : open.add(f); render(); main.querySelector(`[data-mehr="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); return; }
   const st = e.target.closest("[data-st]"); if (st){ stufe = st.dataset.st; LS.set("schueler.stufe", stufe); render(); return; }
-  const tb = e.target.closest("[data-tab]"); if (tb){ tab = tb.dataset.tab; LS.set("schueler.tab", tab); history.replaceState(null, "", "#" + tab); render(); return; }
+  const tb = e.target.closest("[data-tab]"); if (tb){ tab = tb.dataset.tab; LS.set("schueler.tab", tab); history.replaceState(history.state, "", "#" + tab); render(); return; }
   const ex = e.target.closest("[data-ex]"); if (ex){ const id = ex.dataset.ex; window.Pruefungen.start(id, null, !!pstand()[id]); return; }
   const dk = e.target.closest("[data-dk]"); if (dk){ openDeck(dk.dataset.dk); return; }
 });
+/* Suche: bei jeder Eingabe neu zeichnen, Cursor bleibt im Feld */
+main.addEventListener("input", e => { if (e.target.id !== "sq") return; q = e.target.value; const pos = e.target.selectionStart; render();
+  const i = main.querySelector("#sq"); i.focus(); try{ i.setSelectionRange(pos, pos); }catch(x){} });
 /* Pfeiltasten zwischen den beiden Reitern */
 main.addEventListener("keydown", e => {
   const tb = e.target.closest("[data-tab]"); if (!tb || !/^Arrow(Left|Right)$/.test(e.key)) return;
-  tab = tab === "karten" ? "pruefungen" : "karten"; LS.set("schueler.tab", tab); history.replaceState(null, "", "#" + tab); render();
+  tab = tab === "karten" ? "pruefungen" : "karten"; LS.set("schueler.tab", tab); history.replaceState(history.state, "", "#" + tab); render();
   main.querySelector(`[data-tab="${tab}"]`)?.focus();
 });
 addEventListener("hashchange", () => { fromHash(); render(); });
@@ -114,6 +134,12 @@ new MutationObserver(() => { const open = document.body.classList.contains("pov-
   if (wasOpen && !open){ render(); refocus(); } wasOpen = open; }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 function refocus(){ const k = back?.dataset?.ex || back?.dataset?.dk; back = null; if (!k) return;
   main.querySelector(`[data-ex="${CSS.escape(k)}"],[data-dk="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
+
+/* Pipo 1.12.: aus dem Schülerbereich kommt man nicht zurück auf die übrige Website (ausser über die Adresszeile).
+   Die Zurück-Taste des Browsers bleibt hier stehen. */
+const lock = () => { if (!history.state?.schueler) history.pushState({ schueler: 1 }, "", location.href); };
+lock(); addEventListener("pointerdown", lock, { once: true }); addEventListener("keydown", lock, { once: true });
+addEventListener("popstate", () => history.pushState({ schueler: 1 }, "", "#" + tab));
 
 window.Schueler = { render };
 render();
