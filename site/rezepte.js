@@ -491,6 +491,13 @@ addEventListener("keydown", e => {
   else if (e.key === "ArrowRight" && cook.i < cook.r.steps.length - 1){ cook.i++; renderCook(); }
   else if (e.key === "ArrowLeft" && cook.i > 0){ cook.i--; renderCook(); }
 });
+/* Kochmodus auf dem Handy: nach links wischen = weiter, nach rechts = zurück */
+{ let sw = null;
+  $("#cook").addEventListener("touchstart", e => { sw = e.touches.length === 1 && !e.target.closest("details,button,a") ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive:true });
+  $("#cook").addEventListener("touchend", e => { if (!sw || !cook.r) return; const t = e.changedTouches[0], dx = t.clientX - sw[0], dy = t.clientY - sw[1]; sw = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0 && cook.i < cook.r.steps.length - 1){ cook.i++; renderCook(); }
+    else if (dx > 0 && cook.i > 0){ cook.i--; renderCook(); } }, { passive:true }); }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && cook.r) keepAwake(); });
 
 /* ---------- Einkaufsliste ---------- */
