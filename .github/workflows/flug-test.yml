@@ -15,6 +15,8 @@ jobs:
           curl -s -m 30 "https://data.geo.admin.ch/api/stac/v1/collections?limit=300" | python3 -c "import sys,json;[print(c['id'],'|',c.get('title')) for c in json.load(sys.stdin)['collections'] if 'meteoschweiz' in c['id']]" > /tmp/stac.txt; mkdir -p vorschau; cp /tmp/stac.txt vorschau/
           curl -s -m 30 "https://www.meteoschweiz.admin.ch/product/output/versions.json" > vorschau/versions.json
           curl -s -m 30 "https://www.meteoschweiz.admin.ch/product/output/versions.json" > vorschau/versions.json
+          curl -s -m 30 -L -D vorschau/aero-kopf.txt https://www.aerocenter.ch/ -o /tmp/aero.html; grep -oiE '(href|src)="[^"]+"' /tmp/aero.html | sort -u | head -80 > vorschau/aero.txt; sed -e 's/<[^>]*>/ /g' /tmp/aero.html | tr -s ' \n' | head -c 3000 >> vorschau/aero.txt
+          curl -s -m 20 https://www.aerocenter.ch/robots.txt >> vorschau/aero.txt
           V=vorschau/versions.json
           for k in weather-report/de/north generalsituation/text/de generalsituation/map/de weather-outlook/de/north; do
             ver=$(python3 -c "import json;print(json.load(open('$V'))['$k'])")

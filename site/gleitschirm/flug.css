@@ -249,16 +249,14 @@ h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .ebenen-liste label{display:flex;align-items:center;gap:8px;font-size:.92rem;cursor:pointer}
 .ebenen-liste input{width:18px;height:18px;accent-color:var(--akzent)}
 .dg details summary{font-size:.78rem;color:var(--muted);cursor:pointer;margin-top:2px}
-/* Windpillen auf der Karte */
-.leaflet-div-icon.wp{background:none;border:0;width:auto!important;height:auto!important}
-.wp span{display:inline-flex;align-items:center;gap:2px;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:1px 6px 1px 3px;box-shadow:0 1px 3px rgba(0,0,0,.25);font-size:11px;line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.wp b{font-weight:700;color:#24211d}
-.wp i{font-style:normal;font-size:10px;color:#6e675d}
-.wp i::before{content:"/"}
-.wp.wm span{background:rgba(245,242,236,.85);font-size:10px}
-.karte:not(.nah) .wp.tief,.karte:not(.nah) .wp.wm{display:none}
-.karte:not(.sehrnah) .wp i{display:none}
-.wp .pf{filter:none}
+/* Windpfeile auf der Karte */
+.leaflet-div-icon.wa{background:none;border:0;position:relative}
+.wa svg{width:100%;height:100%;display:block;overflow:visible}
+.wa path{stroke:#1d2a33;stroke-width:1.3;stroke-linejoin:round}
+.wa b{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:1px;font-size:10px;font-weight:700;color:#1d2a33;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;display:none;font-variant-numeric:tabular-nums}
+.wa.still{border-radius:50%;background:#fff;border:1.5px solid #1d2a33}
+.karte.sehrnah .wa b{display:block}
+.karte:not(.nah) .wa.tief{display:none}
 /* Karten-Knöpfe und Vollbild */
 .kknopf a{display:grid!important;place-items:center;color:#24211d!important}
 .kknopf .ic{width:17px;height:17px}
@@ -268,3 +266,20 @@ body.kvoll{overflow:hidden}
 .leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.78rem;color:var(--muted);padding-left:26px}
 .leg i{display:inline-block;width:14px;height:8px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);border-radius:2px;margin-right:-4px}
 .leg i.gs{border-style:dashed}
+/* Ansicht Meteo / Luftraum / Fluggebiete */
+.karte-rahmen{position:relative}
+.modi{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:900;display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(43,39,36,.82);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.modi button{font:inherit;font-weight:600;font-size:.9rem;border:0;border-radius:999px;padding:8px 16px;background:none;color:#f3ede4;cursor:pointer;white-space:nowrap}
+.modi button[aria-pressed="true"]{background:#f6f2ec;color:#24211d}
+@media (max-width:640px){.modi button{padding:7px 11px;font-size:.84rem}}
+.karte-box.voll .karte-rahmen{flex:1;display:flex}
+/* Start- und Landeplätze */
+.leaflet-div-icon.fs{display:grid;place-items:center;border-radius:50%;border:1.5px solid #fff;font-size:9px;font-weight:700;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.fs-start{background:#2463a6}
+.fs-land{background:#2f8a4f}
+.fs-geb{background:#6a5acd}
+/* Stand der Daten */
+#stand{display:inline-flex;flex-wrap:wrap;gap:2px 12px}
+#stand b{color:var(--ink);font-variant-numeric:tabular-nums}
+.knopf-neu{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:600;font-size:.88rem;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.knopf-neu .ic{width:16px;height:16px}

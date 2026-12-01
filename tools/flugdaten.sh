@@ -20,6 +20,7 @@ for d in today:heute tomorrow:morgen; do
 done
 node tools/sonden.js || true
 node tools/shv-luftraum.js || true
+node tools/fluggebiete.js || true
 node tools/dabs.js "$tmp/heute.txt" "$tmp/morgen.txt" > "$ziel/dabs.json" || echo '{"tage":[]}' > "$ziel/dabs.json"
 rm -rf "$tmp"
 exit 0

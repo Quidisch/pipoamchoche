@@ -70,7 +70,7 @@ function lv95(e, n){
   return { lat: lat * 100 / 36, lon: lon * 100 / 36 };
 }
 const naechsteRegion = (lat, lon) => REG.reduce((b, r) => { const d = (r.lat - lat) ** 2 + ((r.lon - lon) * 0.68) ** 2; return d < b.d ? { r, d } : b; }, { r:null, d:1e9 }).r;
-const inCH = (lat, lon) => lat > 45.8 && lat < 47.85 && lon > 5.9 && lon < 10.55;
+const inCH = (lat, lon) => lat > 45.75 && lat < 47.9 && lon > 5.85 && lon < 10.6;
 
 async function holen(url){
   const r = await fetch(url, { cache:"no-store" });
@@ -79,7 +79,7 @@ async function holen(url){
 }
 
 /* ---------- Daten ---------- */
-const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, sonden:null, shv:null, zeit:0, fehler:[] };
+const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, sonden:null, shv:null, gebiete:null, zeit:0, fehler:[] };
 let tag = 0, stFilter = "alle", dabsTag = -1;
 
 async function prognose(){
@@ -120,7 +120,7 @@ async function meteoschweiz(){
 }
 
 async function windsMobi(){
-  const j = await holen("https://winds.mobi/api/2.3/stations/?limit=500&near-lat=46.8&near-lon=8.25&near-distance=190000&is-peak=true");
+  const j = await holen("https://winds.mobi/api/2.3/stations/?limit=1200&near-lat=46.8&near-lon=8.25&near-distance=200000");
   return (j || []).filter(s => s.last && s.loc && s["pv-name"] !== "meteoswiss.ch").map(s => {
     const [lon, lat] = s.loc.coordinates;
     const l = s.last;
@@ -144,6 +144,7 @@ async function laden(){
   const [p, m, w, r, a, so] = await Promise.allSettled([prognose(), meteoschweiz(), windsMobi(), radar(), dabs(), holen("sonden.json?t=" + Date.now())]);
   if (so.status === "fulfilled") D.sonden = so.value;
   if (!D.shv) try{ D.shv = await holen("shv-luftraum.json"); }catch(e){}
+  if (!D.gebiete) try{ D.gebiete = await holen("fluggebiete.json"); }catch(e){}
   if (a.status === "fulfilled") D.dabs = a.value; else D.fehler.push("DABS");
   if (p.status === "fulfilled") D.prog = p.value; else D.fehler.push("Prognose");
   if (m.status === "fulfilled") D.msw = m.value; else D.fehler.push("MeteoSchweiz");
@@ -220,7 +221,7 @@ function alles(){
 /* Immer zur vollen Stunde, Viertel nach, halb und Viertel vor neu laden (Pipo 2026-12-02) */
 const naechsteViertel = (ab = D.zeit || Date.now()) => Math.floor(ab / ALLE) * ALLE + ALLE;
 function stand(){
-  $("#stand").innerHTML = `Stand der Daten ${zeit(new Date(D.zeit))} · neu um ${zeit(new Date(naechsteViertel()))}`
+  $("#stand").innerHTML = `<span>Aktualisiert <b>${zeit(new Date(D.zeit))}</b></span><span>Nächstes Mal <b>${zeit(new Date(naechsteViertel()))}</b></span>`
     + (D.fehler.length ? ` · <span class="fehl">nicht erreichbar: ${esc(D.fehler.join(", "))}</span>` : "");
 }
 
@@ -386,7 +387,7 @@ function stationen(){
 }
 
 /* ---------- Interaktive Karte (Leaflet, swisstopo) ---------- */
-const kart = Object.assign({ radar:true, msw:true, wm:false, dabs:true, shv:true, hind:false, wrz:false, jagd:false, auen:false },
+const kart = Object.assign({ radar:true, msw:true, wm:true, start:false, dabs:true, shv:true, hind:false, wrz:false, jagd:false, auen:false },
   (() => { try{ return JSON.parse(lies("flug.ebenen")) || {}; }catch(e){ return {}; } })());
 /* Bundesdaten als Kacheln (map.geo.admin.ch) */
 const WMTS = { wrz:"ch.bafu.wrz-wildruhezonen_portal", jagd:"ch.bafu.bundesinventare-jagdbanngebiete", auen:"ch.bafu.bundesinventare-auen", hind:"ch.bazl.luftfahrthindernis" };
@@ -400,7 +401,7 @@ function kartenStart(){
   L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",
     { maxZoom:16, className:"grund", attribution:"© swisstopo" }).addTo(KARTE);
   EB.radar = L.tileLayer("", { maxNativeZoom:7, maxZoom:16, opacity:0.7, className:"radar", attribution:"Radar © RainViewer" });
-  EB.dabs = L.layerGroup(); EB.msw = L.layerGroup(); EB.wm = L.layerGroup(); EB.shv = L.layerGroup();
+  EB.dabs = L.layerGroup(); EB.msw = L.layerGroup(); EB.wm = L.layerGroup(); EB.shv = L.layerGroup(); EB.start = L.layerGroup();
   for (const [k, id] of Object.entries(WMTS))
     EB[k] = L.tileLayer(`https://wmts.geo.admin.ch/1.0.0/${id}/default/current/3857/{z}/{x}/{y}.png`, { maxZoom:16, opacity:0.75, attribution:"© BAFU/BAZL" });
   KARTE.createPane("luftraum").style.zIndex = 390;
@@ -422,11 +423,17 @@ function kartenStart(){
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("kvoll")){ document.querySelector(".karte-box").classList.remove("voll"); document.body.classList.remove("kvoll"); setTimeout(() => KARTE.invalidateSize(), 50); } });
 }
 
-/* Windanzeige als kleine Pille: Pfeil (wohin der Wind weht) + km/h. Tiefe Stationen erst beim Hineinzoomen. */
+/* Windpfeile wie in der Flug-App: Farbe nach Stärke, weisser Punkt bei Windstille.
+   Tiefe Stationen erscheinen erst beim Hineinzoomen, damit die Karte ruhig bleibt. */
+const PF_FARBE = v => v < 10 ? "#8fe3e0" : v < 20 ? "#5cc94f" : v < 30 ? "#f2d13a" : v < 40 ? "#f08a2c" : "#e03a2a";
 function windIcon(s, klein){
-  const wichtig = !klein && s.alt >= 1800;
-  return L.divIcon({ className:`wp ${windKl(s.w)}${klein ? " wm" : ""}${wichtig ? "" : " tief"}`, iconSize:null, iconAnchor:[0, 0],
-    html:`<span>${pfeil(s.dir, s.w, 13)}<b>${rund(s.w)}</b>${s.g != null && s.g - s.w >= 10 ? `<i>${rund(s.g)}</i>` : ""}</span>` });
+  const tief = (s.alt || 0) < (klein ? 1400 : 1000);
+  const cls = `wa${tief ? " tief" : ""}${klein ? " wm" : ""}`;
+  if (s.w == null || s.dir == null || s.w < 3)
+    return L.divIcon({ className:cls + " still", iconSize:[12, 12], iconAnchor:[6, 6], html:"" });
+  const g = Math.min(34, 18 + s.w * 0.35);
+  return L.divIcon({ className:cls, iconSize:[g, g], iconAnchor:[g / 2, g / 2],
+    html:`<svg viewBox="0 0 24 24" style="transform:rotate(${(s.dir + 180) % 360}deg)"><path d="M12 1.5 19 11h-4.2v11.5H9.2V11H5z" fill="${PF_FARBE(s.w)}"/></svg><b>${rund(s.w)}</b>` });
 }
 function stationPopup(s){
   return `<div class="pop"><b>${esc(s.name)}</b><small>${rund(s.alt)} m · ${esc(s.quelle || "MeteoSchweiz")} · ${vor(s.t)}</small>
@@ -438,7 +445,7 @@ function stationPopup(s){
 function karte(){
   if (!KARTE) return;
   for (const k of ["msw", "wm", "dabs"]) EB[k].clearLayers();
-  for (const s of Object.values(D.msw || {})) if (s.w != null && s.alt >= 1000)
+  for (const s of Object.values(D.msw || {})) if (s.w != null)
     L.marker([s.lat, s.lon], { icon:windIcon(s), riseOnHover:true, title:s.name }).bindPopup(stationPopup({ ...s, quelle:"MeteoSchweiz" })).addTo(EB.msw);
   for (const s of D.wm)
     L.marker([s.lat, s.lon], { icon:windIcon(s, true), title:s.name }).bindPopup(stationPopup(s)).addTo(EB.wm);
@@ -450,8 +457,8 @@ function karte(){
       .bindPopup(`<div class="pop"><b>${esc(g.name)}</b>${akt ? ` <span class="badge">aktiv</span>` : ""}<small>${esc(zeiten)}</small><div>${esc(g.unten.txt)} bis ${esc(g.oben.txt)}</div><p>${esc(g.text)}</p></div>`)
       .addTo(EB.dabs);
   }
-  shvZeichnen();
-  for (const k of ["msw", "wm", "dabs", "radar", "shv", ...Object.keys(WMTS)]){
+  shvZeichnen(); startZeichnen();
+  for (const k of ["msw", "wm", "dabs", "radar", "shv", "start", ...Object.keys(WMTS)]){
     const an = kart[k] && (k !== "radar" || (D.radar && D.radar.frames.length));
     if (an && !KARTE.hasLayer(EB[k])) EB[k].addTo(KARTE);
     if (!an && KARTE.hasLayer(EB[k])) KARTE.removeLayer(EB[k]);
@@ -473,6 +480,25 @@ function shvZeichnen(){
     onEachFeature:(f, l) => { const p = f.properties || {};
       l.bindPopup(`<div class="pop"><b>${esc(p.Name)}</b><small>${esc(AS_NAME[p.ASType] || p.ASType || "")}${p.Frequency ? " · " + esc(p.Frequency) : ""}</small><div>${esc(p.unten || "")}${p.oben ? " bis " + esc(p.oben) : ""}</div>${p.DABS ? "<p>Aktivierung im DABS</p>" : ""}${p.info ? `<p>${esc(p.info)}</p>` : ""}</div>`); },
   }).addTo(EB.shv);
+}
+/* Start- und Landeplätze (OpenStreetMap, beim Veröffentlichen geholt: fluggebiete.json) */
+let startGez = false;
+function startZeichnen(){
+  if (startGez || !D.gebiete || !D.gebiete.orte || !D.gebiete.orte.length) return;
+  startGez = true;
+  for (const o of D.gebiete.orte){
+    const cls = o.typ === "start" ? "fs-start" : o.typ === "landung" ? "fs-land" : "fs-geb";
+    L.marker([o.lat, o.lon], { icon:L.divIcon({ className:"fs " + cls, iconSize:[16, 16], iconAnchor:[8, 8], html:o.typ === "start" ? "▲" : o.typ === "landung" ? "L" : "" }), title:o.n })
+      .bindPopup(`<div class="pop"><b>${esc(o.n || (o.typ === "start" ? "Startplatz" : o.typ === "landung" ? "Landeplatz" : "Fluggebiet"))}</b><small>${o.typ === "start" ? "Startplatz" : o.typ === "landung" ? "Landeplatz" : "Fluggebiet"}${o.ele ? " · " + o.ele + " m" : ""}${o.hg ? " · auch Hängegleiter" : ""}</small>${o.richt ? `<div>Startrichtung ${esc(o.richt)}</div>` : ""}
+        <button type="button" class="pop-ort" data-lat="${o.lat}" data-lon="${o.lon}" data-n="${esc(o.n || "Startplatz")}">Prognose und Temp hier</button></div>`).addTo(EB.start);
+  }
+}
+const MODI = { meteo:{ radar:true, msw:true, wm:true, shv:false, dabs:false, start:false }, luftraum:{ radar:false, msw:false, wm:false, shv:true, dabs:true, start:false }, gebiete:{ radar:false, msw:true, wm:true, shv:false, dabs:false, start:true } };
+function modus(m){
+  Object.assign(kart, MODI[m] || MODI.meteo);
+  document.querySelectorAll("#modi [data-modus]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modus === m));
+  document.querySelectorAll("#kartenSchalter [data-k]").forEach(c => { c.checked = !!kart[c.dataset.k]; });
+  schreib("flug.ebenen", JSON.stringify(kart)); schreib("flug.modus", m); karte();
 }
 function radarZeigen(){
   const R = D.radar;
@@ -620,6 +646,8 @@ function start(){
     const c = e.target.closest("[data-k]"); if (!c) return;
     kart[c.dataset.k] = c.checked; schreib("flug.ebenen", JSON.stringify(kart)); karte();
   });
+  $("#modi").addEventListener("click", e => { const b = e.target.closest("[data-modus]"); if (b) modus(b.dataset.modus); });
+  { const m = lies("flug.modus"); if (m && MODI[m]) document.querySelectorAll("#modi [data-modus]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modus === m)); }
   $("#reiter").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) reiter(b.dataset.tab); });
   $("#matrix").addEventListener("click", e => {
     const z = e.target.closest("[data-mr]"); if (!z) return;
