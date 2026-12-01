@@ -49,6 +49,11 @@ function maxOf(p){ return usable(p).reduce((s, a) => { try{ return s + PA.punkte
    DURCHFÜHREN (Vollbild)
    ===================================================================== */
 let ov = null, P = null, quitArm = false;
+/* Browserleiste (theme-color) passend zur Kopfzeile der Übungsprüfung, danach zurück */
+let themeOld = null;
+const themeOn = () => { const m = document.querySelector('meta[name="theme-color"]'); if (!m) return; if (themeOld == null) themeOld = m.content;
+  const dark = document.documentElement.dataset.look === "dark" || (document.documentElement.dataset.look !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); m.content = dark ? "#2b2d30" : "#f6f2ec"; };
+const themeOff = () => { const m = document.querySelector('meta[name="theme-color"]'); if (m && themeOld != null) m.content = themeOld; themeOld = null; };
 /* Pipo 1.12.: wer eine Übungsprüfung schon abgeschlossen hat, bekommt beim Wiederholen die Aufgaben gemischt
    (Reihenfolge der Aufgaben und der Fragen in Eingabe, Auswahl und Richtig/falsch; Paare, Sortieren usw. mischen sich ohnehin) */
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -69,11 +74,11 @@ function start(id, onlyIdx, mixed){
   P = { p, id, full: !onlyIdx, idx, tasks, i: 0, st: tasks.map(a => T[a.typ].init(a)), done: [], loes: [], res: [], tipp: false, end: false };
   ov = document.createElement("div"); ov.className = "pov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", p.name);
   ov.style.setProperty("--fc", colOf(fachOf(p)));
-  document.body.append(ov); document.body.classList.add("pov-open");
+  document.body.append(ov); document.body.classList.add("pov-open"); themeOn();
   ["click", "input", "pointerdown", "pointermove", "pointerup"].forEach(t => ov.addEventListener(t, onEvt));
   draw();
 }
-function close(quiet){ if (!ov) return; ov.remove(); ov = null; P = null; quitArm = false; document.body.classList.remove("pov-open"); if (!quiet) refresh(); }
+function close(quiet){ if (!ov) return; ov.remove(); ov = null; themeOff(); P = null; quitArm = false; document.body.classList.remove("pov-open"); if (!quiet) refresh(); }
 
 function draw(){
   if (!ov) return;

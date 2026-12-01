@@ -71,6 +71,11 @@ html[data-look="dark"]{--p-sel:#6aa5e8}
 
 /* ---------- Durchführen (Vollbild) ---------- */
 body.pov-open{overflow:hidden}
+/* iPad/iPhone Safari: hinter der durchsichtigen Browserleiste darf nichts von der Seite darunter durchscheinen */
+html:has(body.pov-open),body.pov-open{background:#f6f2ec!important;background-image:none!important}
+body.pov-open>:not(.pov){visibility:hidden}
+@media (prefers-color-scheme: dark){html:not([data-look="light"]):has(body.pov-open),html:not([data-look="light"]) body.pov-open{background:#2b2d30!important}}
+html[data-look="dark"]:has(body.pov-open),html[data-look="dark"] body.pov-open{background:#2b2d30!important}
 .pov{position:fixed;inset:0;z-index:150100;white-space:normal;display:flex;flex-direction:column;background:var(--card);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;--fc:#2f6fb0}
 .phead{display:flex;align-items:center;gap:14px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--hbg)}
 .picon{display:grid;place-items:center;min-width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer;flex:none;font:inherit}
@@ -152,6 +157,7 @@ body.pov-open{overflow:hidden}
 .pzs .parr text{fill:var(--fc);font-size:20px}
 
 /* Lückentext und Bausteine */
+.plw{white-space:nowrap}
 .pltext{font-size:clamp(1.1rem,3.4vw,1.3rem);line-height:2.5;max-width:680px;justify-self:stretch;overflow-wrap:anywhere}
 .pgap{display:inline-block;vertical-align:middle;min-height:1.9em;line-height:1.3;margin:0 .15em;padding:.25em .5em;border:0;border-bottom:2px solid var(--muted);border-radius:8px 8px 4px 4px;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:center}
 input.pgap{cursor:text;max-width:100%}
