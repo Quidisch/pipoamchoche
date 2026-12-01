@@ -1,0 +1,21 @@
+HTTP/2 200 
+server: nginx
+content-length: 9113
+x-amz-checksum-crc32c: VE2fgQ==
+x-xss-protection: 1; mode=block
+content-security-policy: default-src 'self' blob:;frame-src 'self' meteoschweiz.roundshot.com *.meteoswiss.ch *.youtube.com player.vimeo.com *.admin.ch worldweather.wmo.int *.yumpu.com *.ogd-meteoswiss.ch blob:;style-src 'self' 'unsafe-inline';script-src 'self' 'unsafe-inline' blob: players.yumpu.com;img-src 'self' https://app-prod-static-crowd.meteoswiss-app.ch blob: data: *.geo.admin.ch api.maptiler.com *.roundshot.com;connect-src 'self' *.geo.admin.ch api.maptiler.com https://app-prod-static-crowd.meteoswiss-app.ch
+x-content-type-options: nosniff
+allow: GET, POST, HEAD
+x-frame-options: SAMEORIGIN
+strict-transport-security: max-age=31536000
+via: 1.1 google
+date: Tue, 01 Dec 2026 23:31:57 GMT
+last-modified: Tue, 01 Dec 2026 23:31:46 GMT
+etag: "f05532f9983e64c5960c7d3ffe2aa186"
+content-type: application/json
+vary: Accept-Encoding
+age: 62
+cache-control: max-age=60,public
+alt-svc: h3=":443"; ma=2592000
+
+{"snow/maps/precipitation-24h":"20261201_1543","snow/maps/precipitation-12h":"20231220_0549","teaser-image/measured-values":"20260325_1209","danger":"20260603_2201","weather-outlook/de/south":"20261201_2301","teaser-image/lakes-and-airfields-map":"20260603_2203","teaser-image/natural-hazards-map":"20260603_2201","forecast-overview-chart":"20260604_1114","satellite/hrv/images":"20261201_2330","weather-outlook/fr/north":"20261201_2301","versioned/pollen/images/betu/v1":"20261201_2102","snow/maps/precipitation-48h":"20261201_1543","cosmo/wind-10m/images":"20240828_0539","lightning":"20261128_0449","climate-indicators/HEATD/LUZ":"20250207_0747","versioned/pollen/images/ambr/v1":"20261201_2102","pollen/images/betu":"20240828_0522","teaser-image/cloud-coverage":"20261201_2246","weather-pill-v2":"20261201_2310","versioned/icon/wind-2000m/v1/animation":"20261201_2246","road-condition/it":"20251008_1428","weather-report/de/north":"20261201_2301","climate-indicators/TN/NEU":"20250207_0747","weather-widget/danger":"20231213_1226","generalsituation/map/fr":"20261201_1256","pollen/animation/cory":"20240320_0524","teaser-image/meteo-reports-map":"20261201_2331","versioned/icon/wind-10m/v1/animation":"20261201_2246","cosmo/wind-gusts-10m/animation":"20240828_0503","versioned/pollen/animation/alnu/v1":"20260401_0307","snow/image/precipitation-72h":"20261201_1543","weather-outlook/it/north":"20261201_2301","teaser-image/snow-forecast-map":"20261201_1543","cosmo/wind-2000m/images":"20240828_0541","forecast-chart":"20260727_2201","weather-report/it/north":"20261201_2301","versioned/pollen/images/cory/v1":"20261201_2102","natural-hazard-bulletin":"20251029_0201","weather-report/it/west":"20261201_2301","forecast-text":"20230511_1341","generalsituation/map/de":"20261201_1256","snow/maps/heights":"20261201_0953","satellite/cloud-cover":"20261201_2329","pollen/animation/betu":"20240531_0530","climate-monitor/precipitation":"20261201_1633","uv-index":"20260924_0304","teaser-image/measurement-values":"20261201_2329","altitude-levels-v2":"20261201_2311","climate-indicators/CDD/STG":"20230307_1248","satellite/world-mosaic/animation":"20261201_2331","pollen/images/cory":"20240828_0524","climate-indicators/CDD/BAS":"20230307_1248","teaser-image/satellite-animation-cloud-ice":"20261201_2331","versioned/teaser-image/lakes-and-airfields-map/v2":"20261201_2301","cosmo/wind-2000m/animation":"20240828_0542","cosmo/wind-gusts-10m/images":"20240828_0502","forecast-chart-v2":"20261119_0840","cosmo/wind/2000m-animation":"20230511_1337","generalsituation/map/it":"20261201_1256","cosmo/temperature/images":"20230307_1102","climate-monitor/temperature":"20261201_1633","inca/precipitation/type/snowrain":"20261201_2328","versioned/pollen/animation/all/v1":"20260919_1535","pollen/animation/alnu":"20240418_0529","cosmo/precipitation-sum-24h-possib":"20240828_0322","snow/image/heights":"20261201_0953","versioned/icon/precipitation-sum-48h/v1":"2026
