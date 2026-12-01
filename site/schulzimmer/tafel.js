@@ -178,7 +178,12 @@ const curClass = data => (classes[data.cls] ? data.cls : (data.cls = classNames(
    Das klingt auch auf dem iPhone, wenn der Lautlos-Schalter an ist (Web Audio wäre dort stumm).
    Browser spielen Ton erst, wenn die Seite einmal angetippt wurde: beim ersten Antippen wird
    das Element darum stumm kurz angespielt und so freigeschaltet. */
-try{ if (navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+/* Musik anderer Apps (z.B. Spotify) soll beim Öffnen weiterlaufen: normalerweise «ambient» (mischt sich),
+   nur während der Gong klingt «playback» (hörbar trotz Lautlos-Schalter). */
+let sessT = null;
+function session(t){ try{ if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; }catch(e){} }
+session("ambient");
+function gongDone(ms){ clearTimeout(sessT); sessT = setTimeout(() => session("ambient"), ms); }
 const GONG = [[0,659.3],[.7,523.3],[1.4,392]], PART = [[1,.5],[2.01,.16],[2.98,.08],[4.1,.04]];
 function gongWav(){
   const sr = 22050, n = Math.floor(sr * 4.2), buf = new Float32Array(n);
@@ -209,7 +214,10 @@ function audio(){
   try{ gongAc ||= new (window.AudioContext || window.webkitAudioContext)(); if (gongAc.state === "suspended") gongAc.resume(); }catch(e){}
   return gongAc;
 }
-["pointerdown","keydown","touchend"].forEach(ev => addEventListener(ev, audio, { capture:true, passive:true }));
+/* Nur freischalten, wenn ein Timer mit Gong läuft: sonst bleibt die Seite ganz still und stört keine Musik. */
+const gongNeed = new Set();
+const gongWanted = () => [...gongNeed].some(x => x.isConnected || !gongNeed.delete(x));
+["pointerdown","keydown","touchend"].forEach(ev => addEventListener(ev, () => { if (gongWanted()) audio(); }, { capture:true, passive:true }));
 /* Ersatz, falls das <audio>-Element nicht spielen darf */
 function gongWebAudio(){
   const ac = gongAc; if (!ac) return;
@@ -221,9 +229,11 @@ function gongWebAudio(){
       o.connect(g).connect(ac.destination); o.start(t0 + t); o.stop(t0 + t + 3);
     }));
   };
+  session("playback"); gongDone(4500);
   if (ac.state === "suspended") ac.resume().then(play, play); else play();
 }
 function gong(){
+  session("playback"); gongDone(4500);
   audio();
   try{ gongPriming = false; gongEl.pause(); gongSrc(); gongEl.currentTime = 0; gongEl.muted = false; gongEl.volume = 1;
     const pr = gongEl.play(); if (pr) pr.catch(gongWebAudio); }
@@ -257,6 +267,7 @@ W.timer = { title:"Timer", w:340, h:400, init:{ total:300, remain:300, endAt:0, 
     let iv, editing = false;
     const left = () => d.running ? (d.endAt - Date.now())/1000 : d.remain;
     function draw(){
+      if (d.running && d.sound) gongNeed.add(el); else gongNeed.delete(el);
       const r = Math.max(0, left()), ratio = d.total ? r/d.total : 0, sec = Math.ceil(r);
       if (!editing){ im.value = String(Math.floor(sec / 60)).padStart(2, "0"); is.value = String(sec % 60).padStart(2, "0"); }
       im.readOnly = is.readOnly = d.running; set0.classList.toggle("run", d.running);
@@ -293,7 +304,7 @@ W.timer = { title:"Timer", w:340, h:400, init:{ total:300, remain:300, endAt:0, 
       else if ("go" in b.dataset){
         if (editing) typed();
         if (d.running){ d.remain = left(); d.running = false; }
-        else if (d.remain > 0){ d.running = true; d.endAt = Date.now() + d.remain*1000; box.classList.remove("done"); }
+        else if (d.remain > 0){ if (d.sound) audio(); d.running = true; d.endAt = Date.now() + d.remain*1000; box.classList.remove("done"); }
         save(); draw(); }
       else if ("reset" in b.dataset) set(d.total);
     };
