@@ -23,6 +23,41 @@
 <link rel="stylesheet" href="../rechtliches.css">
 <style>
 main.wrap{max-width:480px}
+main.wrap.breit{max-width:1000px}
+.karte.offen{background:none;border:0;padding:0}
+.konto{display:grid;grid-template-columns:230px 1fr;gap:28px;align-items:start}
+.kmenu{display:flex;flex-direction:column;gap:2px;position:sticky;top:16px}
+.kmenu .wer{display:grid;gap:2px;padding:4px 14px 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.kmenu .wer b{font-family:var(--display);font-weight:500;font-size:1.25rem}
+.kmenu .wer small{color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis}
+.kmenu a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500}
+.kmenu a:hover{background:var(--surface)}
+.kmenu a[aria-current="page"]{background:var(--surface);box-shadow:inset 3px 0 0 var(--berry)}
+.zahl{color:var(--muted);font-size:.85rem;font-weight:500}
+.kinhalt section{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.kinhalt h2{margin:0 0 14px}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.kachel{display:grid;gap:4px;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}
+.kachel:hover{border-color:var(--berry)}
+.kachel b{font-family:var(--display);font-weight:500;font-size:1.8rem;line-height:1}
+.kachel span{color:var(--muted);font-size:.92rem}
+.liste{list-style:none;padding:0;margin:0;max-width:none}
+.liste li{border-top:1px solid var(--line)}
+.liste li:first-child{border-top:0}
+.liste a,.liste .leer{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;color:var(--ink);text-decoration:none}
+.liste a:hover b{color:var(--berry)}
+.liste b{font-weight:500}
+.liste small{color:var(--muted);white-space:nowrap}
+.liste .leer{color:var(--muted)}
+.mehr{margin:12px 0 0}
+@media (max-width:760px){
+  .konto{grid-template-columns:1fr;gap:16px}
+  .kmenu{flex-direction:row;overflow-x:auto;position:static;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .kmenu .wer{display:none}
+  .kmenu a{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+  .kmenu a[aria-current="page"]{box-shadow:none;border-color:var(--ink)}
+  .kinhalt section{padding:18px 16px}
+}
 .karte{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px 22px;margin-top:18px}
 .tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
 .tabs button{flex:1;border:0;border-radius:999px;padding:9px 12px;background:transparent;color:var(--muted);font:500 .95rem var(--body);cursor:pointer}
@@ -61,7 +96,7 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
 <body>
 <header><div class="wrap bar">
   <a class="brand" href="../"><img src="../logo.svg" alt="">Pipo <span class="am">am</span> choche</a>
-  <a class="back" href="../">← Zur Startseite</a>
+  <a class="back" id="zurueckLink" href="../">← Zurück</a>
 </div></header>
 
 <main class="wrap">
@@ -125,25 +160,61 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
   </div>
 
   <div id="drin" hidden>
-    <p style="margin:0">Angemeldet als <b id="dMail"></b></p>
-    <form id="fName" novalidate style="grid-template-columns:1fr auto;align-items:end">
-      <label>Name<input type="text" name="name" autocomplete="nickname" maxlength="60" required></label>
-      <button class="knopf leise" type="submit">Speichern</button>
-    </form>
-    <p class="klein" id="dStand" style="margin-top:6px"></p>
-    <div class="wohin" style="margin-top:16px"><a href="../">Rezepte</a><a href="../schulzimmer/">Klassenzimmer</a></div>
-    <div class="knoepfe">
-      <button class="knopf leise" type="button" id="dAb">Abmelden</button>
-      <p class="klein">Beim Abmelden werden deine Daten von diesem Gerät entfernt. Im Konto bleiben sie erhalten.</p>
+    <div class="konto">
+      <nav class="kmenu" aria-label="Konto">
+        <div class="wer"><b id="dName"></b><small id="dMail"></small></div>
+        <a href="#uebersicht" data-teil="uebersicht">Übersicht</a>
+        <a href="#favoriten" data-teil="favoriten">Favoriten<span class="zahl" data-zahl="favoriten"></span></a>
+        <a href="#einkaufsliste" data-teil="einkaufsliste">Einkaufsliste<span class="zahl" data-zahl="einkaufsliste"></span></a>
+        <a href="#tafeln" data-teil="tafeln">Tafeln<span class="zahl" data-zahl="tafeln"></span></a>
+        <a href="#klassenlisten" data-teil="klassenlisten">Klassenlisten<span class="zahl" data-zahl="klassenlisten"></span></a>
+        <a href="#einstellungen" data-teil="einstellungen">Einstellungen</a>
+      </nav>
+      <div class="kinhalt">
+        <section data-bereich="uebersicht">
+          <h2>Übersicht</h2>
+          <div class="kacheln" id="kacheln"></div>
+          <p class="klein" id="dStand"></p>
+        </section>
+        <section data-bereich="favoriten" hidden>
+          <h2>Favoriten</h2>
+          <ul class="liste" id="lFavoriten"></ul>
+        </section>
+        <section data-bereich="einkaufsliste" hidden>
+          <h2>Einkaufsliste</h2>
+          <ul class="liste" id="lEinkauf"></ul>
+          <p class="mehr"><a href="../#einkaufsliste">Ganze Einkaufsliste öffnen</a></p>
+        </section>
+        <section data-bereich="tafeln" hidden>
+          <h2>Tafeln</h2>
+          <ul class="liste" id="lTafeln"></ul>
+        </section>
+        <section data-bereich="klassenlisten" hidden>
+          <h2>Klassenlisten</h2>
+          <ul class="liste" id="lKlassen"></ul>
+        </section>
+        <section data-bereich="einstellungen" hidden>
+          <h2>Einstellungen</h2>
+          <p style="margin:0">Angemeldet als <b id="dMail2"></b></p>
+          <form id="fName" novalidate style="grid-template-columns:1fr auto;align-items:end">
+            <label>Name<input type="text" name="name" autocomplete="nickname" maxlength="60" required></label>
+            <button class="knopf leise" type="submit">Speichern</button>
+          </form>
+          <div class="knoepfe">
+            <button class="knopf leise" type="button" id="dAb">Abmelden</button>
+            <p class="klein">Beim Abmelden werden deine Daten von diesem Gerät entfernt. Im Konto bleiben sie erhalten.</p>
+          </div>
+          <details>
+            <summary>Konto löschen</summary>
+            <form id="fLoeschen" novalidate>
+              <p style="margin:0">Dein Konto und alle Daten darin werden endgültig gelöscht. Was auf diesem Gerät gespeichert ist, bleibt hier.</p>
+              <label>Passwort zur Bestätigung<input type="password" name="pw" autocomplete="current-password" required></label>
+              <button class="knopf rot" type="submit">Konto endgültig löschen</button>
+            </form>
+          </details>
+        </section>
+      </div>
     </div>
-    <details>
-      <summary>Konto löschen</summary>
-      <form id="fLoeschen" novalidate>
-        <p style="margin:0">Dein Konto und alle Daten darin werden endgültig gelöscht. Was auf diesem Gerät gespeichert ist, bleibt hier.</p>
-        <label>Passwort zur Bestätigung<input type="password" name="pw" autocomplete="current-password" required></label>
-        <button class="knopf rot" type="submit">Konto endgültig löschen</button>
-      </form>
-    </details>
   </div>
 
   <div id="meldung" class="meldung" role="status" hidden></div>
@@ -152,6 +223,6 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
 
 <footer><div class="wrap legal"><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="../nutzungsbedingungen/">AGB</a></div></footer>
 
-<script type="module" src="seite.js?v=5"></script>
+<script type="module" src="seite.js?v=7"></script>
 </body>
 </html>

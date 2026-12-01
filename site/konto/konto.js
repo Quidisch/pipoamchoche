@@ -325,6 +325,7 @@ function kopfzeile(user){
   const drin = bestaetigt(user);
   if (reg) reg.hidden = drin;
   ein.classList.toggle("on", drin);
+  ein.href = ein.href.replace(/#.*$/, "") + (drin ? "" : "#anmelden");   /* angemeldet: direkt zur Kontoübersicht */
   const t = drin ? "Konto" : "Anmelden";
   ein.setAttribute("aria-label", t); ein.title = drin ? "Konto: " + user.email : t;
   const lbl = ein.querySelector(".lbl"); if (lbl) lbl.textContent = t;
