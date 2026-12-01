@@ -306,6 +306,13 @@ export async function kontoDatenLoeschen(fb, uid){
   let b = F.writeBatch(db), i = 0;
   for (const d of snap.docs){ b.delete(d.ref); if (++i % 400 === 0){ await b.commit(); b = F.writeBatch(db); } }
   await b.commit();
+  /* Eigene Kommentare unter den Rezepten ebenfalls löschen */
+  for (let runde = 0; runde < 20; runde++){
+    const ks = await F.getDocs(F.query(F.collection(db, "kommentare"), F.where("uid", "==", uid), F.limit(300)));
+    if (ks.empty) break;
+    for (const d of ks.docs) await F.deleteDoc(d.ref);
+  }
+  await F.deleteDoc(F.doc(db, "kommentarSperre", uid)).catch(() => {});
   removeRaw(STAND); fbAktiv = null; uidAktiv = "";
 }
 

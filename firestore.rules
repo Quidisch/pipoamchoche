@@ -43,6 +43,45 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
 
+    // ---------- Kommentare unter den Rezepten (site/konto/kommentare.js) ----------
+    // Lesen: alle. Schreiben: nur mit Konto und bestätigter E-Mail, unter dem eigenen Namen.
+    // Löschen: eigene Kommentare, Admins (Pipo) alle.
+    // Inhalt: { rezept, uid, name, text, t }, reiner Text, höchstens 1000 Zeichen.
+    function bestaetigt() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    // Admin (Pipo, Konto ph.wetter) darf alle Kommentare löschen. Nur mit bestätigter E-Mail-Adresse.
+    // Gleiche Liste in site/konto/konto-config.js (kommentarAdmins), damit der Löschen-Knopf erscheint.
+    function admin() {
+      return bestaetigt()
+          && request.auth.token.get("email", "") in ["ph.wetter@bluewin.ch", "ph.wetter@icloud.com"];
+    }
+    function kommentarGueltig(d) {
+      return d.keys().hasOnly(["rezept", "uid", "name", "text", "t"])
+          && d.keys().hasAll(["rezept", "uid", "name", "text", "t"])
+          && d.rezept is string && d.rezept.matches('^[a-z0-9-]{1,80}$')
+          && d.uid == request.auth.uid
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+          && d.name == request.auth.token.get("name", "")
+          && d.text is string && d.text.size() >= 1 && d.text.size() <= 1000
+          && d.t == request.time;
+    }
+    match /kommentare/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 300;
+      // Zusammen mit kommentarSperre im selben Schreibvorgang: höchstens ein Kommentar alle 20 Sekunden.
+      allow create: if bestaetigt() && id.size() <= 40 && kommentarGueltig(request.resource.data)
+                    && getAfter(/databases/$(database)/documents/kommentarSperre/$(request.auth.uid)).data.t == request.time;
+      allow delete: if bestaetigt() && (resource.data.uid == request.auth.uid || admin());
+    }
+    match /kommentarSperre/{uid} {
+      allow create: if eigene(uid) && request.resource.data.keys().hasOnly(["t"]) && request.resource.data.t == request.time;
+      allow update: if eigene(uid) && request.resource.data.keys().hasOnly(["t"]) && request.resource.data.t == request.time
+                    && request.time > resource.data.t + duration.value(20, "s");
+      // Löschen (beim Konto löschen) erst nach Ablauf der Sperre, sonst liesse sie sich umgehen.
+      allow delete: if eigene(uid) && request.time > resource.data.t + duration.value(20, "s");
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
