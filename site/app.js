@@ -53,7 +53,7 @@
       var h = location.hash;
       var m = h.match(/^#(rezept|von)\/([^\/?#]+)$/);
       if (m) return "/" + m[1] + "/" + m[2];
-      if (h === "#einkaufsliste" || h === "#saison") return "/" + h.slice(1);
+      if (h === "#einkaufsliste") return "/" + h.slice(1);
       return "/";
     }
     return location.pathname;

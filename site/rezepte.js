@@ -321,7 +321,7 @@ function renderRecipe(r){
     <div class="rhead${r.draw ? " has-draw" : ""}">${r.draw ? `<img class="rdraw draw" src="${esc(r.draw)}" alt="">` : ""}
       <span class="eyebrow">${esc(r.tags.join(" · "))}</span>
       <h1>${esc(r.name)}</h1>
-      <p class="rmeta">${r.times ? r.times.map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join("") : `<span><b>${esc(r.time)}</b></span>`}<span>${r.ing.length} Zutaten</span>${r.von ? `<a href="#von/${encodeURIComponent(r.von)}" title="Alle Rezepte von ${esc(r.von)}">von ${esc(r.von)}</a>` : ""}</p>
+      <p class="rmeta">${r.times ? r.times.map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join("") : `<span><b>${esc(r.time)}</b></span>`}<span>${r.ing.length} Zutaten</span>${saisonMeta(r)}${r.von ? `<a href="#von/${encodeURIComponent(r.von)}" title="Alle Rezepte von ${esc(r.von)}">von ${esc(r.von)}</a>` : ""}</p>
       <div class="ractions">
         <button class="btn on" type="button" data-cook>${ic("chef")}Kochmodus</button>
         <span class="ricons">${heart(r)}<button class="heart" type="button" data-share title="Teilen" aria-label="Teilen">${ic("share")}</button><button class="heart print" type="button" data-print title="Drucken" aria-label="Drucken">${ic("printer")}</button></span>
@@ -505,8 +505,9 @@ $("#fridge-q").addEventListener("blur", e => { if (e.target.value.trim()){ e.tar
 $("#fridge-in").addEventListener("click", e => { const b = e.target.closest("[data-fdel]"); if (!b) return; e.preventDefault();
   state.vorrat.splice(+b.dataset.fdel, 1); save(); renderFridge(); $("#fridge-q").focus(); });
 
-/* ---------- Saisonkalender ---------- */
-/* Gemüse und Früchte aus der Schweiz, frisch oder aus dem Lager (Richtwerte). Monate 1–12. */
+/* ---------- Saison-Daten ---------- */
+/* Gemüse und Früchte aus der Schweiz, frisch oder aus dem Lager (Richtwerte). Monate 1–12.
+   Dient als Grundlage für das Feld season der Rezepte und für «Jetzt frisch» auf der Rezeptseite. */
 const SAISON = {
   "Gemüse": [
     ["Auberginen",[7,8,9]],["Blumenkohl",[6,7,8,9,10]],["Bohnen",[6,7,8,9]],["Broccoli",[6,7,8,9,10]],["Chicorée",[1,2,3,4,10,11,12]],
@@ -523,24 +524,18 @@ const SAISON = {
 };
 const SYN = { Karotten:["Rüebli"], Kabis:["Weisskabis","Rotkabis"], Zwiebeln:["Zwiebel"], Tomaten:["Tomate"], Gurken:["Gurke"], "Äpfel":["Apfel"] };
 
-let saisonMonat = new Date().getMonth() + 1;
-const recipesWith = item => RECIPES.filter(r => r.ing.some(([, , n]) => [item, ...(SYN[item] || [])].some(w => ingMatches(n, w))));
-function renderSaison(){
-  const m = saisonMonat, now = new Date().getMonth() + 1;
-  const col = (kind) => { const items = SAISON[kind].filter(([, ms]) => ms.includes(m));
-    return `<div class="s-col"><h2>${kind}</h2><ul class="s-list">${items.map(([n]) => { const rs = recipesWith(n);
-      return `<li><span>${esc(n)}</span>${rs.map(r => `<a href="#rezept/${r.id}">${esc(r.name)}</a>`).join("")}</li>`; }).join("")}</ul></div>`; };
-  const table = Object.keys(SAISON).map(kind => `<tr class="s-kind"><th colspan="13">${kind}</th></tr>` + SAISON[kind].map(([n, ms]) =>
-    `<tr><th scope="row">${esc(n)}</th>${MONATE.map((_, i) => `<td class="${i + 1 === m ? "cur" : ""}">${ms.includes(i + 1) ? "<i></i>" : ""}</td>`).join("")}</tr>`).join("")).join("");
-  $("#view-saison").innerHTML = `
-    <div class="rhead"><span class="eyebrow">Schweiz</span><h1>Saisonkalender</h1></div>
-    <div class="s-months" role="tablist" aria-label="Monat">${MONATE.map((n, i) => `<button type="button" role="tab" data-m="${i + 1}" aria-selected="${i + 1 === m}"${i + 1 === now ? ' class="now"' : ""}>${n.slice(0, 3)}</button>`).join("")}</div>
-    <h2 class="s-title">Im ${MONATE[m - 1]}</h2>
-    <div class="s-cols">${col("Gemüse")}${col("Früchte")}</div>
-    <h2 class="s-title">Das ganze Jahr</h2>
-    <div class="s-wrap"><table class="s-table"><thead><tr><th></th>${MONATE.map((n, i) => `<th class="${i + 1 === m ? "cur" : ""}">${n[0]}</th>`).join("")}</tr></thead><tbody>${table}</tbody></table></div>`;
+const hatZutat = (r, item) => r.ing.some(([, , n]) => [item, ...(SYN[item] || [])].some(w => ingMatches(n, w)));
+/* Zutaten des Rezepts, die jetzt Saison haben (ohne Ganzjahres-Lagerware wie Kartoffeln). */
+function jetztFrisch(r, m){
+  return Object.values(SAISON).flat().filter(([, ms]) => ms.length < 12 && ms.includes(m)).filter(([n]) => hatZutat(r, n)).map(([n]) => n).slice(0, 3);
 }
-$("#view-saison").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; saisonMonat = +b.dataset.m; renderSaison(); });
+function saisonMeta(r){
+  const m = new Date().getMonth() + 1, out = [];
+  if (Array.isArray(r.season) && r.season.length) out.push(inSeason(r, m) ? `<span><b>Jetzt in Saison</b></span>` : `<span>${esc(seasonText(r))}</span>`);
+  const f = jetztFrisch(r, m);
+  if (f.length) out.push(`<span>Jetzt frisch: <b>${esc(f.join(", "))}</b></span>`);
+  return out.join("");
+}
 
 /* ---------- Kochmodus ---------- */
 const cook = { r:null, i:0, lock:null };
@@ -742,20 +737,18 @@ function confirmClear(btn){
 function route(){
   if (cook.r) closeCook();
   if (location.hash === "#schulzimmer"){ location.replace("schulzimmer/"); return; }
+  if (location.hash === "#saison") history.replaceState(null, "", location.pathname + location.search);
   const vm = location.hash.match(/^#von\/(.+)$/);
   if (vm){ state.von = decodeURIComponent(vm[1]); state.tag = null; state.fav = false; history.replaceState(null, "", location.pathname + location.search + "#alle"); }
   const m = location.hash.match(/^#rezept\/(.+)$/);
   const r = m && RECIPES.find(x => x.id === decodeURIComponent(m[1]));
-  const shop = location.hash === "#einkaufsliste", saison = location.hash === "#saison";
-  $("#view-list").hidden = !!r || shop || saison;
-  $("#view-saison").hidden = !saison;
-  $("#nav-saison").setAttribute("aria-current", saison ? "page" : "false");
+  const shop = location.hash === "#einkaufsliste";
+  $("#view-list").hidden = !!r || shop;
   $("#view-recipe").hidden = !r;
   $("#view-shop").hidden = !shop;
-  $("#nav-rezepte").setAttribute("aria-current", shop || saison ? "false" : "page");
+  $("#nav-rezepte").setAttribute("aria-current", shop ? "false" : "page");
   $("#nav-shop").setAttribute("aria-current", shop ? "page" : "false");
   if (r){ renderRecipe(r); document.title = r.name + " · Pipo am choche"; scrollTo(0, 0); }
-  else if (saison){ renderSaison(); document.title = "Saisonkalender · Pipo am choche"; scrollTo(0, 0); }
   else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am choche"; scrollTo(0, 0); }
   else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche · Rezepte zum Nachkochen"; if (vm) $("#alle").scrollIntoView(); }
 }
