@@ -236,3 +236,6 @@ h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
   .mp.wm .pf{width:10px;height:10px}
   .dabs-liste{max-height:440px}
 }
+.temp path.pa{fill:currentColor;stroke:none}
+#ortBox,details.region{scroll-margin-top:70px}
+#sonde .temp{margin-top:8px}

@@ -79,7 +79,7 @@ async function holen(url){
 }
 
 /* ---------- Daten ---------- */
-const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, zeit:0, fehler:[] };
+const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, sonden:null, zeit:0, fehler:[] };
 let tag = 0, stFilter = "alle", dabsTag = -1;
 
 async function prognose(){
@@ -141,7 +141,8 @@ async function dabs(){
 async function laden(){
   $("#neu").classList.add("dreht");
   D.fehler = [];
-  const [p, m, w, r, a] = await Promise.allSettled([prognose(), meteoschweiz(), windsMobi(), radar(), dabs()]);
+  const [p, m, w, r, a, so] = await Promise.allSettled([prognose(), meteoschweiz(), windsMobi(), radar(), dabs(), holen("sonden.json?t=" + Date.now())]);
+  if (so.status === "fulfilled") D.sonden = so.value;
   if (a.status === "fulfilled") D.dabs = a.value; else D.fehler.push("DABS");
   if (p.status === "fulfilled") D.prog = p.value; else D.fehler.push("Prognose");
   if (m.status === "fulfilled") D.msw = m.value; else D.fehler.push("MeteoSchweiz");
@@ -205,6 +206,7 @@ function tagesWertAus(alle, datum){
   pruef(r.cape > 800, 1, "Gewittergefahr");
   r.stufe = stufe; r.gruende = gruende;
   r.thermik = r.sonne < 1.5 || r.lapse == null ? "kaum" : r.lapse >= 13 ? "kräftig" : r.lapse >= 11 ? "gut" : r.lapse >= 9 ? "schwach" : "stabil";
+  if (r.thermik === "kaum" || r.thermik === "stabil") r.basis = null;
   return r;
 }
 const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
@@ -513,6 +515,13 @@ function tempZeichnen(){
     .filter(x => x.z != null && x.T != null && x.z > z0 - 50);
   const boden = { z:z0, T:h.temperature_2m[i], Td:h.dew_point_2m[i], w:h.wind_speed_10m[i], dir:h.wind_direction_10m[i] };
   const prof = [boden, ...lv.filter(x => x.z > z0 + 30)].sort((a, b) => a.z - b.z);
+  const r = emagramm(prof, boden, z0);
+  $("#temp").innerHTML = r.svg; $("#tempText").innerHTML = r.text;
+}
+
+/* Emagramm zeichnen (Prognose und gemessene Temps). prof: [{ z, T, Td, w, dir }] aufsteigend */
+const dichte = spanne => { let letzt = -1e9; return x => { if (x.z - letzt < spanne / 14) return false; letzt = x.z; return true; }; };
+function emagramm(prof, boden, z0){
   const ZMAX = 6000, ZMIN = Math.max(0, Math.floor((z0 - 300) / 500) * 500);
   const envT = z => { for (let k = 1; k < prof.length; k++) if (z <= prof[k].z){ const a = prof[k - 1], b = prof[k]; return a.T + (b.T - a.T) * (z - a.z) / (b.z - a.z); } return prof[prof.length - 1].T; };
   /* Thermikblase: trockenadiabatisch bis Kondensation, darüber feuchtadiabatisch (~6 °C/km) */
@@ -522,29 +531,43 @@ function tempZeichnen(){
   for (let z = z0 + 50; z <= ZMAX; z += 25) if (blase(z) < envT(z)){ top = z; break; }
   const wolke = top != null && top > zKond;
   const W = 420, H = 440, pl = 40, pr = 70, pt = 12, pb = 28;
-  const Ts = prof.filter(x => x.z <= ZMAX).flatMap(x => [x.T, x.Td]).filter(v => v != null);
-  const tlo = Math.floor((Math.min(...Ts) - 3) / 5) * 5, thi = Math.ceil((Math.max(...Ts, boden.T) + 3) / 5) * 5;
+  const Ts = prof.filter(x => x.z <= ZMAX).map(x => x.T).filter(v => v != null);
+  const tlo = Math.floor((Math.min(...Ts) - 12) / 5) * 5, thi = Math.ceil((Math.max(...Ts, boden.T) + 4) / 5) * 5;
   const X = t => pl + (W - pl - pr) * (t - tlo) / (thi - tlo), Y = z => pt + (H - pt - pb) * (ZMAX - z) / (ZMAX - ZMIN);
   let g = "";
   for (let z = Math.ceil(ZMIN / 1000) * 1000; z <= ZMAX; z += 1000) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(z)}" y2="${Y(z)}" class="gl"/><text x="${pl - 5}" y="${Y(z) + 4}" text-anchor="end">${z / 1000}k</text>`;
   for (let t = tlo; t <= thi; t += 5) g += `<line y1="${pt}" y2="${H - pb}" x1="${X(t)}" x2="${X(t)}" class="${t === 0 ? "null" : "gl"}"/><text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}°</text>`;
-  const pfad = (k) => prof.filter(x => x[k] != null && x.z <= ZMAX + 500).map((x, n) => `${n ? "L" : "M"}${X(x[k]).toFixed(1)},${Y(Math.min(x.z, ZMAX + 500)).toFixed(1)}`).join("");
+  const pfad = (k) => prof.filter(x => x[k] != null && x.z <= ZMAX + 500).map((x, n) => `${n ? "L" : "M"}${X(Math.max(tlo, x[k])).toFixed(1)},${Y(Math.min(x.z, ZMAX + 500)).toFixed(1)}`).join("");
   let bl = ""; for (let z = z0; z <= (top || ZMAX); z += 50) bl += `${bl ? "L" : "M"}${X(blase(z)).toFixed(1)},${Y(z).toFixed(1)}`;
   const gelaende = `<rect x="${pl}" width="${W - pl - pr}" y="${Y(z0)}" height="${Math.max(0, H - pb - Y(z0))}" class="erde"/>`;
   const basisL = wolke ? `<line x1="${pl}" x2="${W - pr}" y1="${Y(zKond)}" y2="${Y(zKond)}" class="basis"/><text x="${W - pr - 4}" y="${Y(zKond) - 4}" text-anchor="end" class="bt">Basis ${Math.round(zKond / 50) * 50} m</text>` : "";
   const topL = top ? `<line x1="${pl}" x2="${W - pr}" y1="${Y(top)}" y2="${Y(top)}" class="top"/><text x="${pl + 4}" y="${Y(top) - 4}" class="tt">Thermik bis ~${Math.round(top / 50) * 50} m</text>` : "";
-  const winde = prof.filter(x => x.z <= ZMAX && x.w != null).map(x => `<g transform="translate(${W - pr + 16},${Y(x.z)})">${pfeilSvg(x.dir, x.w)}</g><text x="${W - pr + 30}" y="${Y(x.z) + 4}" class="${windKl(x.w)} wz">${rund(x.w)}</text>`).join("");
-  $("#temp").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Prognose-Temp">${gelaende}${g}${basisL}${topL}
+  const winde = prof.filter(x => x.z <= ZMAX && x.w != null).filter((x, n, A) => !n || x.z - A[n - 1].z >= 0 ).filter(dichte(ZMAX - ZMIN)).map(x => `<g transform="translate(${W - pr + 16},${Y(x.z)})">${pfeilSvg(x.dir, x.w)}</g><text x="${W - pr + 30}" y="${Y(x.z) + 4}" class="${windKl(x.w)} wz">${rund(x.w)}</text>`).join("");
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Prognose-Temp">${gelaende}${g}${basisL}${topL}
     <path d="${pfad("Td")}" class="ltd"/><path d="${pfad("T")}" class="lt"/><path d="${bl}" class="lbl"/>${winde}
     <text x="${W - pr + 8}" y="${pt + 8}" class="wk">km/h</text></svg>`;
   const wTop = top ? Math.round(top / 50) * 50 : null;
-  $("#tempText").innerHTML = top == null ? "Keine Thermik bis 6000 m berechnet (sehr labil oder Daten unvollständig)."
+  const text = top == null ? "Keine Thermik bis 6000 m berechnet (sehr labil oder Daten unvollständig)."
     : wTop - z0 < 300 ? "Stabil: kaum Thermik." : wolke ? `Thermik bis etwa <b>${wTop} m</b>, Wolkenbasis um <b>${Math.round(zKond / 50) * 50} m</b>.` : `Blauthermik bis etwa <b>${wTop} m</b> (keine Quellwolken).`;
+  return { svg, text };
 }
-const pfeilSvg = (d, v) => d == null ? "" : `<g class="${windKl(v)}" transform="rotate(${(d + 180) % 360})"><path d="M0,-8 L5,1 L1.6,1 L1.6,8 L-1.6,8 L-1.6,1 L-5,1 Z" fill="currentColor"/></g>`;
+const pfeilSvg = (d, v) => d == null ? "" : `<g class="${windKl(v)}" transform="rotate(${(d + 180) % 360})"><path class="pa" d="M0,-8 L5,1 L1.6,1 L1.6,8 L-1.6,8 L-1.6,1 L-5,1 Z" fill="currentColor"/></g>`;
 
 /* ---------- Gemessene Temps ---------- */
-function sonden(){}
+let sondeId = lies("flug.sonde") || "06610";
+function sonden(){
+  const L = (D.sonden && D.sonden.sonden) || [];
+  if (!L.length){ $("#sondenWahl").innerHTML = ""; $("#sonde").innerHTML = `<p class="leer">Gerade keine Messdaten verfügbar.</p>`; return; }
+  if (!L.find(x => x.id === sondeId)) sondeId = L[0].id;
+  $("#sondenWahl").innerHTML = L.map(x => `<button type="button" data-sonde="${esc(x.id)}" aria-pressed="${x.id === sondeId}">${esc(x.n)}</button>`).join("");
+  const so = L.find(x => x.id === sondeId), st = so.stufen;
+  const boden = st[0];
+  const r = emagramm(st, boden, boden.z);
+  const wann = new Date(so.zeit);
+  $("#sonde").innerHTML = `<div class="temp-kopf"><b>${esc(so.n)}</b><span>Aufstieg ${wann.toLocaleDateString("de-CH", { weekday:"short", day:"numeric", month:"numeric", timeZone:"Europe/Zurich" })}, ${zeit(wann)} Uhr</span></div>
+    <div class="temp">${r.svg}</div><p class="temp-text">${r.text}</p>
+    <p class="legende-d"><span><i class="lt"></i>Temperatur</span><span><i class="ltd"></i>Taupunkt</span><span><i class="lbl"></i>Thermikblase vom Boden</span><span>Pfeile: gemessener Wind</span></p>`;
+}
 
 /* ---------- Start ---------- */
 function start(){
@@ -566,6 +589,7 @@ function start(){
   });
   $("#orte").addEventListener("click", e => { const b = e.target.closest("[data-ort]"); if (!b) return; const o = ORTE[+b.dataset.ort]; ortWaehlen(o.lat, o.lon, o.n); });
   $("#ortStunde").addEventListener("input", () => tempZeichnen());
+  $("#sondenWahl").addEventListener("click", e => { const b = e.target.closest("[data-sonde]"); if (!b) return; sondeId = b.dataset.sonde; schreib("flug.sonde", sondeId); sonden(); });
   document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
   kartenStart();
   ortKnoepfe();

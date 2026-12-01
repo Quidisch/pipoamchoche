@@ -18,6 +18,7 @@ for d in today:heute tomorrow:morgen; do
     rm -f "$ziel/dabs-$de.png"
   fi
 done
+node tools/sonden.js || true
 node tools/dabs.js "$tmp/heute.txt" "$tmp/morgen.txt" > "$ziel/dabs.json" || echo '{"tage":[]}' > "$ziel/dabs.json"
 rm -rf "$tmp"
 exit 0
