@@ -135,6 +135,15 @@ async function main(){
       meldung("Gespeichert.", "ok");
     }); };
 
+  /* Hell/Dunkel der Rezeptseiten: nur hier wählbar, Standard hell (Pipo 2026-12-01) */
+  const lookZeigen = () => { let v = "light"; try{ v = localStorage.getItem("rezepte.look") === "dark" ? "dark" : "light"; }catch(e){}
+    document.querySelectorAll("[data-look]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.look === v))); };
+  document.querySelectorAll("[data-look]").forEach(b => b.onclick = () => {
+    try{ localStorage.setItem("rezepte.look", b.dataset.look); }catch(e){}
+    document.documentElement.dataset.theme = b.dataset.look;
+    lookZeigen(); meldung(b.dataset.look === "dark" ? "Die Rezepte werden jetzt dunkel dargestellt." : "Die Rezepte werden jetzt hell dargestellt.", "ok"); });
+  lookZeigen();
+
   $("#dAb").onclick = async () => { meldung(); const b = $("#dAb"); b.disabled = true;
     try{ await abmelden(fb); abgeglichen = ""; ansicht("an"); meldung("Du bist abgemeldet.", "ok"); }catch(e){ meldung(fehler(e)); }finally{ b.disabled = false; } };
 
@@ -154,11 +163,13 @@ async function main(){
     $("#dName").textContent = user.displayName || "Dein Konto";
     teilZeigen(); inhalte();
     $("#fName").name.value = user.displayName || "";
+    lookZeigen();
     if (abgeglichen === user.uid) return;
     $("#dStand").textContent = "Deine Daten werden abgeglichen …";
     try{
       await abgleichen(fb, user); abgeglichen = user.uid;
       if (frischAngemeldet){ frischAngemeldet = false; zurueck(); return; }
+      lookZeigen();
       $("#dStand").textContent = "Tafeln, Klassenlisten, Favoriten und Einkaufsliste sind im Konto gespeichert.";
       inhalte();
     }catch(e){ $("#dStand").textContent = ""; meldung(fehler(e)); }
