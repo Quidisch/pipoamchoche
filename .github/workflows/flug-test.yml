@@ -11,14 +11,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
+          set +e
+          curl -s -m 30 "https://data.geo.admin.ch/api/stac/v1/collections?limit=300" | python3 -c "import sys,json;[print(c['id'],'|',c.get('title')) for c in json.load(sys.stdin)['collections'] if 'meteoschweiz' in c['id']]" > /tmp/stac.txt; mkdir -p vorschau; cp /tmp/stac.txt vorschau/
+          curl -s -m 30 -D - "https://www.meteoschweiz.admin.ch/product/output/versions.json" | head -c 4000 > vorschau/versions.txt
+          set -e
           which pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null)
-          rm -rf vorschau && mkdir vorschau
+          rm -rf vorschau/*.png; mkdir -p vorschau
           set -e
           for d in today tomorrow; do curl -sL -m 60 "https://www.skybriefing.com/o/dabs?$d" -o /tmp/dabs-$d.pdf; pdftotext -layout /tmp/dabs-$d.pdf vorschau/dabs-$d.txt || true; done
           bash tools/flugdaten.sh
           cp site/gleitschirm/dabs.json vorschau/ || true
           (cd site && python3 -m http.server 8080 >/dev/null 2>&1 &)
           npm i -s playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null 2>&1
-          node tools/flug-vorschau.js 2>&1 | grep -v Deprecation
+          node tools/flug-vorschau.js 2>&1 | grep -v Deprecation || true
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add -f vorschau && git commit -qm "Vorschau-Bilder [skip ci]" && git push -q
