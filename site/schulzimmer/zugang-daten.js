@@ -4,5 +4,5 @@
    alle: true = sieht alle Inhalte, sonst nur Inhalte ohne fuer oder mit diesem Benutzer in fuer. */
 "use strict";
 window.ZUGANG_BENUTZER = [
-  { u: "test", name: "Test", alle: true, h: "691ce0d2cea1b178c493ebae62b47edd6d94e98a5c9fa53d0cb19b557409b146" }
+  { u: "5Klasse", name: "5Klasse", alle: true, h: "ba8731c7e2a48fa948dbcf4fc9dedba0d111cf9e33e8a5da48260efd4111b057" }
 ];
