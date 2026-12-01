@@ -15,28 +15,34 @@ for (const r of RECIPES){
   const url = "https://pipoamchoche.ch/rezept/" + r.id + "/";
   const ing = r.ing.map(zutat);
   const yieldText = r.serves + " " + (r.unit || (r.serves === 1 ? "Person" : "Personen"));
-  const ld = { "@context":"https://schema.org", "@type":"Recipe", name:r.name, url, recipeYield:yieldText,
-    recipeCategory:r.tags[0], recipeIngredient:ing, recipeInstructions:r.steps.map(t => ({ "@type":"HowToStep", text:t })),
-    author:{ "@type":"Person", name:"Pipo am choche" }, ...(r.draw ? { image:"https://pipoamchoche.ch/" + r.draw } : {}) };
+  /* Bring! braucht Titel, Autor und Zutaten; ein Bild (PNG/JPG, kein SVG) wird empfohlen. */
+  const png = r.draw && r.draw.replace(/^zeichnungen\/(.*)\.svg$/, "zeichnungen/png/$1.png");
+  const image = "https://pipoamchoche.ch/" + (png && fs.existsSync(path.join(root, png)) ? png : "icon-512.png");
+  const ld = { "@context":"https://schema.org", "@type":"Recipe", name:r.name, url, image:[image],
+    author:{ "@type":"Person", name:r.von || "Pipo am choche" }, description:r.name + " · Rezept von Pipo am choche",
+    recipeYield:[String(r.serves), yieldText], recipeCategory:r.tags[0], recipeIngredient:ing,
+    recipeInstructions:r.steps.map(t => ({ "@type":"HowToStep", text:t })) };
   const html = `<!doctype html>
 <html lang="de-CH"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'self'">
 <title>${esc(r.name)} · Pipo am choche</title>
 <link rel="canonical" href="${esc(url)}">
+<meta property="og:image" content="${esc(image)}">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 <style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#24211d;background:#faf7f2;line-height:1.5}a{color:#b8432f}</style>
 </head><body>
-<div itemscope itemtype="http://schema.org/Recipe">
+<main>
 <p><a href="/#rezept/${esc(r.id)}">Zum Rezept auf pipoamchoche.ch</a></p>
-<h1 itemprop="name">${esc(r.name)}</h1>
-<p>Für <span itemprop="recipeYield yield">${esc(yieldText)}</span></p>
+<h1>${esc(r.name)}</h1>
+<img src="${esc(image)}" alt="" width="240" style="max-width:100%;height:auto">
+<p>Für <span>${esc(yieldText)}</span></p>
 <h2>Zutaten</h2>
-<ul>${ing.map(t => `<li itemprop="recipeIngredient ingredients">${esc(t)}</li>`).join("")}</ul>
+<ul>${ing.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
 <h2>Zubereitung</h2>
-<ol>${r.steps.map(t => `<li itemprop="recipeInstructions">${esc(t)}</li>`).join("")}</ol>
-</div>
+<ol>${r.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
+</main>
 </body></html>
 `;
   fs.mkdirSync(path.join(out, r.id), { recursive: true });
