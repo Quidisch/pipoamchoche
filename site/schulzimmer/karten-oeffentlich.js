@@ -4,6 +4,174 @@
 "use strict";
 window.KARTEN_OEFFENTLICH = [
  {
+  "id": "pub-disdonc-u1",
+  "v": 1,
+  "name": "Dis donc! Unité 1",
+  "fach": "Französisch",
+  "cards": [
+   {
+    "id": "u1-1",
+    "f": "Chouette, c’est la rentrée!",
+    "b": "Toll, es ist Schulanfang!"
+   },
+   {
+    "id": "u1-2",
+    "f": "Zut, c’est la rentrée!",
+    "b": "Oje, es ist Schulanfang!"
+   },
+   {
+    "id": "u1-3",
+    "f": "le livre",
+    "b": "das Buch"
+   },
+   {
+    "id": "u1-4",
+    "f": "la règle",
+    "b": "das Lineal"
+   },
+   {
+    "id": "u1-5",
+    "f": "le classeur",
+    "b": "der Ordner"
+   },
+   {
+    "id": "u1-6",
+    "f": "le cahier",
+    "b": "das Heft"
+   },
+   {
+    "id": "u1-7",
+    "f": "le crayon",
+    "b": "der Bleistift"
+   },
+   {
+    "id": "u1-8",
+    "f": "le stylo",
+    "b": "der Kugelschreiber"
+   },
+   {
+    "id": "u1-9",
+    "f": "la gomme",
+    "b": "der Gummi"
+   },
+   {
+    "id": "u1-10",
+    "f": "le tableau noir",
+    "b": "die Wandtafel"
+   },
+   {
+    "id": "u1-11",
+    "f": "la trousse",
+    "b": "das Etui"
+   },
+   {
+    "id": "u1-12",
+    "f": "la table",
+    "b": "der Tisch"
+   },
+   {
+    "id": "u1-13",
+    "f": "la chaise",
+    "b": "der Stuhl"
+   },
+   {
+    "id": "u1-14",
+    "f": "la matière scolaire",
+    "b": "das Schulfach"
+   },
+   {
+    "id": "u1-15",
+    "f": "l’allemand (m)",
+    "b": "Deutsch"
+   },
+   {
+    "id": "u1-16",
+    "f": "le français",
+    "b": "Französisch"
+   },
+   {
+    "id": "u1-17",
+    "f": "l’anglais (m)",
+    "b": "Englisch"
+   },
+   {
+    "id": "u1-18",
+    "f": "les maths, les mathématiques (f pl)",
+    "b": "Mathematik"
+   },
+   {
+    "id": "u1-19",
+    "f": "les jours (m) de la semaine",
+    "b": "die Wochentage"
+   },
+   {
+    "id": "u1-20",
+    "f": "lundi",
+    "b": "Montag"
+   },
+   {
+    "id": "u1-21",
+    "f": "mardi",
+    "b": "Dienstag"
+   },
+   {
+    "id": "u1-22",
+    "f": "mercredi",
+    "b": "Mittwoch"
+   },
+   {
+    "id": "u1-23",
+    "f": "jeudi",
+    "b": "Donnerstag"
+   },
+   {
+    "id": "u1-24",
+    "f": "vendredi",
+    "b": "Freitag"
+   },
+   {
+    "id": "u1-25",
+    "f": "samedi",
+    "b": "Samstag"
+   },
+   {
+    "id": "u1-26",
+    "f": "dimanche",
+    "b": "Sonntag"
+   },
+   {
+    "id": "u1-27",
+    "f": "une école",
+    "b": "eine Schule"
+   },
+   {
+    "id": "u1-28",
+    "f": "calculer",
+    "b": "rechnen"
+   },
+   {
+    "id": "u1-29",
+    "f": "dessiner",
+    "b": "zeichnen"
+   },
+   {
+    "id": "u1-30",
+    "f": "chanter",
+    "b": "singen"
+   },
+   {
+    "id": "u1-31",
+    "f": "expérimenter",
+    "b": "experimentieren"
+   },
+   {
+    "id": "u1-32",
+    "f": "parler français",
+    "b": "Französisch sprechen"
+   }
+  ]
+ },
+ {
   "id": "pub-disdonc-u2",
   "v": 1,
   "name": "Dis donc! Unité 2",

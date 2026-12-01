@@ -23,7 +23,10 @@ function pub(list){
   const seen = LS.get(PKEY, {}) || {}; let ch = false;
   P.forEach(p => {
     const have = list.find(d => d.id === p.id);
-    if (seen[p.id] == null && !have){ list.push({ id: p.id, pub: 1, name: p.name, fach: p.fach, cards: p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: 0 })) }); seen[p.id] = p.v; ch = true; }
+    if (seen[p.id] == null && !have){ const nd = { id: p.id, pub: 1, name: p.name, fach: p.fach, cards: p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: 0 })) };
+      /* Vor einen schon vorhandenen späteren Teil derselben Reihe einordnen (Unité 1 vor Unité 2) */
+      const at = list.findIndex(d => d.pub && d.fach === p.fach && d.name.localeCompare(p.name, "de", { numeric: true }) > 0);
+      if (at < 0) list.push(nd); else list.splice(at, 0, nd); seen[p.id] = p.v; ch = true; }
     else if ((seen[p.id] || 0) < p.v){ if (have){ const old = new Map(have.cards.map(c => [c.id, c]));
         have.cards = p.cards.map(c => ({ id: c.id, f: c.f, b: c.b, l: old.get(c.id)?.f === c.f ? lvl(old.get(c.id)) : 0 })); }
       seen[p.id] = p.v; ch = true; }
@@ -63,7 +66,9 @@ function lev(a, b){ if (Math.abs(a.length - b.length) > 2) return 9; const p = A
   return p[b.length]; }
 function check(given, answer){
   const g = norm(given); if (!g) return "no";
-  const alts = [answer, ...String(answer || "").split(/[,/;]| oder | or /)].map(norm).filter(Boolean);
+  /* Hinweise in Klammern wie «(m)» oder «(f pl)» muss man nicht mittippen */
+  const raw = [answer, ...String(answer || "").split(/[,/;]| oder | or /)];
+  const alts = [...raw, ...raw.map(a => String(a || "").replace(/\([^)]*\)/g, " "))].map(norm).filter(Boolean);
   if (alts.includes(g)) return "yes";
   if (alts.some(a => a.toLowerCase() === g.toLowerCase())) return "case";
   if (alts.some(a => plain(a) === plain(g))) return "near";
