@@ -713,7 +713,6 @@ function start(){
     kart[c.dataset.k] = c.checked; schreib("flug.ebenen", JSON.stringify(kart)); karte();
   });
   $("#modi").addEventListener("click", e => { const b = e.target.closest("[data-modus]"); if (b) modus(b.dataset.modus); });
-  modus(lies("flug.modus") && MODI[lies("flug.modus")] ? lies("flug.modus") : "meteo");
   $("#reiter").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) reiter(b.dataset.tab); });
   $("#matrix").addEventListener("click", e => {
     const z = e.target.closest("[data-mr]"); if (!z) return;
@@ -727,6 +726,7 @@ function start(){
   $("#sondenWahl").addEventListener("click", e => { const b = e.target.closest("[data-sonde]"); if (!b) return; sondeId = b.dataset.sonde; schreib("flug.sonde", sondeId); sonden(); });
   document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
   kartenStart();
+  modus(lies("flug.modus") && MODI[lies("flug.modus")] ? lies("flug.modus") : "meteo");
   ortKnoepfe();
   reiter(lies("flug.reiter") || "lage");
   laden();
