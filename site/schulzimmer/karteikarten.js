@@ -148,6 +148,8 @@ function renderEdit(m){
   };
 }
 window.Karten = { render, open: openPractice };
+/* Eintrag in der Seitenleiste selbst beschriften, falls tafel.js ihn (z. B. aus einem alten Zwischenspeicher) nicht kennt */
+{ const hb = document.querySelector('.hnav[data-sec="karten"]'); if (hb && !hb.textContent.trim()) hb.innerHTML = `${svg("karten")}Karteikarten`; }
 
 /* Bereich auch in der unteren Leiste auf dem Handy */
 const mnav = document.querySelector("#home .mnav");
