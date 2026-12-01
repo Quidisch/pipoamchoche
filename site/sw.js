@@ -1,9 +1,9 @@
 /* Service Worker von pipoamchoche.ch
    - Seiten und Dateien der eigenen Website: zuerst aus dem Netz (damit Änderungen sofort ankommen),
      ohne Netz aus dem Zwischenspeicher.
-   - Alles von anderen Adressen (Firebase, Google, Schriften, Übersetzung) wird nicht angefasst und nie gespeichert.
+   - Alles von anderen Adressen (Firebase, Google, Übersetzung) wird nicht angefasst und nie gespeichert.
    Bei Änderungen an dieser Datei VERSION erhöhen: dann wird der alte Zwischenspeicher gelöscht. */
-const VERSION = "v19";
+const VERSION = "v20";
 const CACHE = "pipo-" + VERSION;
 const GRUNDSEITEN = [
   "/",
@@ -13,6 +13,7 @@ const GRUNDSEITEN = [
   "/datenschutz/",
   "/nutzungsbedingungen/",
   "/offline.html",
+  "/fonts/fonts.css?v=1",
   "/favicon.svg?v=2",
   "/logo.svg?v=2",
   "/icon-192.png?v=3",
