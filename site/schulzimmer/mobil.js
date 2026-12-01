@@ -40,3 +40,26 @@
   new MutationObserver(sync).observe(side, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
   sync();
 })();
+
+/* Werkzeugleiste der Tafel auf dem Handy: nie seitlich wischen. Was nicht Platz hat, wird ausgeblendet
+   und ist unter «Mehr» erreichbar (dort sind alle Werkzeuge in Ordnern). */
+(() => {
+  "use strict";
+  const dock = document.getElementById("dock"); if (!dock) return;
+  const small = matchMedia("(max-width:760px), (max-height:500px)");
+  let busy = false;
+  const fit = () => {
+    if (busy) return; busy = true;
+    dock.querySelectorAll(".dk.mhide").forEach(b => b.classList.remove("mhide"));
+    if (small.matches && !document.body.classList.contains("home")){
+      const cand = [...dock.querySelectorAll(":scope > .dk[data-add]")].reverse();
+      const bg = dock.querySelector(":scope > .dk[data-bgp]"); if (bg) cand.push(bg);
+      for (const b of cand){ if (dock.scrollWidth <= dock.clientWidth + 1) break; b.classList.add("mhide"); }
+    }
+    busy = false;
+  };
+  new MutationObserver(() => requestAnimationFrame(fit)).observe(dock, { childList: true });
+  new MutationObserver(() => requestAnimationFrame(fit)).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  addEventListener("resize", () => requestAnimationFrame(fit));
+  fit();
+})();
