@@ -50,9 +50,11 @@ service cloud.firestore {
     function bestaetigt() {
       return request.auth != null && request.auth.token.email_verified == true;
     }
-    // Benutzer-UIDs, die alle Kommentare löschen dürfen (Firebase → Authentication → Users → Benutzer-UID).
+    // Admin (Pipo, Konto ph.wetter) darf alle Kommentare löschen. Nur mit bestätigter E-Mail-Adresse.
+    // Gleiche Liste in site/konto/konto-config.js (kommentarAdmins), damit der Löschen-Knopf erscheint.
     function admin() {
-      return bestaetigt() && request.auth.uid in [];
+      return bestaetigt()
+          && request.auth.token.get("email", "") in ["ph.wetter@bluewin.ch", "ph.wetter@icloud.com"];
     }
     function kommentarGueltig(d) {
       return d.keys().hasOnly(["rezept", "uid", "name", "text", "t"])

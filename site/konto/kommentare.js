@@ -19,6 +19,7 @@ const rezeptAusHash = () => { const m = location.hash.match(/^#rezept\/(.+)$/); 
 const datum = ms => new Date(ms).toLocaleDateString("de-CH", { day:"numeric", month:"long", year:"numeric" });
 const kannSchreiben = () => !!(user && user.emailVerified);
 const name = () => (user?.displayName || "").trim();
+const istAdmin = () => !!(user && user.emailVerified && admins.includes((user.email || "").toLowerCase()));
 
 function el(tag, attrs = {}, ...kinder){
   const e = document.createElement(tag);
@@ -65,7 +66,7 @@ function zeichnen(){
 }
 
 function eintrag(k){
-  const eigen = user && k.uid === user.uid, darf = eigen || (user && admins.includes(user.uid));
+  const eigen = user && k.uid === user.uid, darf = eigen || istAdmin();
   return el("li", { class:"k-eintrag" + (eigen ? " eigen" : "") },
     el("div", { class:"k-meta" },
       el("span", { class:"k-av", "aria-hidden":"true", text:(k.name.trim()[0] || "?").toUpperCase() }),
