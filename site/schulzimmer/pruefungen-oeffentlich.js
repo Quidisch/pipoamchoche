@@ -1,5 +1,6 @@
 /* Veröffentlichte Übungsprüfungen (Pipo 1.12.): für alle frei zugänglich (ohne Passwort).
    Aufbau einer Aufgabe: { typ, auftrag?, punkte?, tipp?, ...Felder des Typs } (siehe pruefung-aufgaben.js).
+   offline: true blendet eine Übungsprüfung aus, ohne sie zu löschen.
    Neue Prüfung: eindeutige id. Pipo schickt ein Foto oder Dokument, daraus wird hier eine Prüfung. */
 "use strict";
 window.PRUEFUNGEN_OEFFENTLICH = [
@@ -18,6 +19,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-nomen-1",
+  offline: true, /* Pipo 1.12.: vorläufig offline, Inhalt bleibt hier */
   name: "Nomen und Artikel",
   fach: "Deutsch",
   thema: "Nomen erkennen, bestimmte und unbestimmte Artikel",
@@ -28,6 +30,34 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "sortieren", auftrag: "Ist es ein Nomen, ein Verb oder ein Adjektiv?", gruppen: "Nomen, Verb, Adjektiv", woerter: "Hund = Nomen\nspringen = Verb\ngross = Adjektiv\nSchule = Nomen\nlachen = Verb\nleise = Adjektiv\nFreund = Nomen\nschreiben = Verb" },
    { typ: "auswahl", fragen: "Welches Wort ist ein Nomen?\n* Fenster\n- schnell\n- rennen\n- unter\n\nWelcher Artikel passt zu «Sonne»?\n* die\n- der\n- das" },
    { typ: "eingabe", auftrag: "Schreibe den bestimmten Artikel.", fragen: "___ Baum = der\n___ Katze = die\n___ Buch = das\n___ Löffel = der" }
+  ]
+ },
+ {
+  id: "pub-mathe-division-2",
+  name: "Division mit zweistelligem Teiler",
+  fach: "Mathematik",
+  thema: "4- bis 6-stellige Zahlen durch zweistellige Zahlen teilen",
+  tasks: [
+   { typ: "division", a: "1176", b: "24", tipp: "Überschlage zuerst: Wie oft passt der Teiler ungefähr hinein? Runde ihn dazu auf einen Zehner." },
+   { typ: "division", a: "3648", b: "38" },
+   { typ: "division", a: "25935", b: "35" },
+   { typ: "division", a: "34036", b: "67" },
+   { typ: "division", a: "151105", b: "47" },
+   { typ: "division", a: "511812", b: "84" }
+  ]
+ },
+ {
+  id: "pub-mathe-division-3",
+  name: "Division mit dreistelligem Teiler",
+  fach: "Mathematik",
+  thema: "4- bis 6-stellige Zahlen durch dreistellige Zahlen teilen",
+  tasks: [
+   { typ: "division", a: "4750", b: "125", tipp: "Überschlage zuerst: Runde den Teiler auf einen Hunderter und schätze, wie oft er hineinpasst." },
+   { typ: "division", a: "9202", b: "214" },
+   { typ: "division", a: "23408", b: "308" },
+   { typ: "division", a: "95735", b: "467" },
+   { typ: "division", a: "429012", b: "153" },
+   { typ: "division", a: "624024", b: "729" }
   ]
  }
 ];

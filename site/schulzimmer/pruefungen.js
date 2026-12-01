@@ -37,7 +37,7 @@ const note = (p, max) => max ? Math.round((1 + 5 * p / max) * 2) / 2 : 0;
 /* ---------- Daten ---------- */
 const own = () => { const v = LS.get(KEY, []); return Array.isArray(v) ? v.filter(p => p && Array.isArray(p.tasks)) : []; };
 const saveOwn = v => LS.set(KEY, v);
-const pubAll = () => (Array.isArray(window.PRUEFUNGEN_OEFFENTLICH) ? window.PRUEFUNGEN_OEFFENTLICH : []).filter(p => p && Array.isArray(p.tasks));
+const pubAll = () => (Array.isArray(window.PRUEFUNGEN_OEFFENTLICH) ? window.PRUEFUNGEN_OEFFENTLICH : []).filter(p => p && Array.isArray(p.tasks) && !p.offline);
 const pubVisible = () => pubAll();
 const all = () => [...own(), ...pubVisible().map(p => ({ ...p, pub: 1 }))];
 const get = id => all().find(p => p.id === id);
