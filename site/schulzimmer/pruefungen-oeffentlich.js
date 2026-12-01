@@ -130,8 +130,8 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "lueckentext", auftrag: "ie oder i? Setze ein.", bausteine: true,
      tipp: "Hörst du ein langes i, schreibst du meistens ie: l-ie-gen. Ein kurzes i schreibst du nur i: s-i-ngen.",
      text: "l[ie]gen · s[i]ngen · fl[ie]gen · w[i]nken · d[ie]nen · l[ie]ben · n[i]cken · kr[ie]chen · r[ie]chen · sp[ie]len · tr[i]nken · Z[ie]gen" },
-   { typ: "reihenfolge", auftrag: "Die Diebe: Die Zeilen sind durcheinander. Bring sie in die richtige Reihenfolge.", nebeneinander: false,
-     teile: "In unserer Strasse passieren interessante Dinge. Manche\nSachen kommen abhanden. Der Schlitten stand am\nMorgen nicht im Treppenhaus. Die Zeitungen sind nicht im\nMilchkasten. Die Teppiche liegen nicht da. Die Leute im\nHaus wundern sich. Sind das Diebe? Nein, drei Kinder\nhaben das gemacht. Sie dachten, dieser Streich sei witzig." }
+   { typ: "lueckentext", auftrag: "Die Diebe: Welche Buchstaben fehlen? Setze ein.", bausteine: true, extra: "s, m, t, p, i, z",
+     text: "In unserer Stra[ss]e pa[ss]ieren intere[ss]ante Dinge. Manche Sachen ko[mm]en abhanden. Der Schli[tt]en stand am Morgen nicht im Tre[pp]enhaus. Die Zeitungen l[ie]gen nicht im Milchkasten. Sind das D[ie]be? Nein, drei Kinder haben das gemacht. Sie dachten, dieser Streich sei wi[tz]ig." }
   ]
  },
  {
@@ -160,8 +160,8 @@ window.PRUEFUNGEN_OEFFENTLICH = [
      fragen: ".redniK nebeis neleips eseiW red fuA = Auf der Wiese spielen sieben Kinder.\n.edieW red fua ehüK nehets suaH med retniH = Hinter dem Haus stehen Kühe auf der Weide.\n.nedeirfuz nesarg negeiZ iewZ = Zwei Ziegen grasen zufrieden." },
    { typ: "reihenfolge", auftrag: "Die Silben sind durcheinander. Bring sie in die richtige Reihenfolge.",
      teile: "Ras\nsig\nsu\nchen\nwir\nin\nei\nner\nHüt\nte\nUn\nter\nschlupf." },
-   { typ: "reihenfolge", auftrag: "Im Sommer: Der Text war rückwärts geschrieben. Bring die Sätze in die richtige Reihenfolge. Er beginnt mit Reto.", nebeneinander: false,
-     teile: "Reto und Lisa schwitzen bei dieser Hitze.\nSie radeln in die Badi.\nDort treffen sie andere Kinder.\nSie machen Witze und schlecken Eis.\nPia und Anna schwimmen um die Wette.\nWer wird gewinnen?\nPia ist schneller.\nBeide setzen sich auf ein Badetuch.\nReto bringt den beiden etwas Süsses." }
+   { typ: "eingabe", auftrag: "Im Sommer: Die Wörter stehen rückwärts. Schreibe jeden Satz richtig. Achte auf tz, ck und ss.",
+     fragen: "Hitze dieser bei schwitzen Lisa und Reto. = Reto und Lisa schwitzen bei dieser Hitze.\nBadi die in radeln Sie. = Sie radeln in die Badi.\nKinder andere sie treffen Dort. = Dort treffen sie andere Kinder.\nEis schlecken und Witze machen Sie. = Sie machen Witze und schlecken Eis.\nWette die um schwimmen Anna und Pia. = Pia und Anna schwimmen um die Wette.\nschneller ist Pia. = Pia ist schneller.\nBadetuch ein auf sich setzen Beide. = Beide setzen sich auf ein Badetuch.\nSüsses etwas beiden den bringt Reto. = Reto bringt den beiden etwas Süsses." }
   ]
  }
 ];
