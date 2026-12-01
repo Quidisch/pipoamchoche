@@ -122,6 +122,7 @@ const ICON = {
   upload:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+if (!ICON.check) ICON.check = '<path d="M20 6 9 17l-5-5"/>';
 
 /* ---------- Klassenlisten (gemeinsam für Zufallsname und Gruppen) ---------- */
 let classes = store.get("tafel.classes", {});
@@ -333,6 +334,7 @@ W.stopwatch = { title:"Stoppuhr", w:320, h:260, init:{ acc:0, start:0, running:f
 W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepeat:true, edit:false, last:"", rot:0, autospin:false },
   render(el, d, save, api){
     const c = curClass(d); const list = classes[c] || [];
+    el.classList.remove("nmplay");
     if (d.edit){ classEditor(el, d, save, api); return; }
     /* Glücksrad: Zeiger oben, Rad dreht im Uhrzeigersinn */
     if (!list.length){
@@ -369,6 +371,8 @@ W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepe
     let spinning = false;
     function spin(){
       if (spinning) return;
+      /* Beim Drehen und solange der Name steht, ist die Leiste unten weg (Pipo 1.12.) */
+      el.classList.add("nmplay");
       if (!win.hidden){ d.autospin = true; save(); api.rerender(); return; } // Rad mit den übrigen Namen neu aufbauen, dann drehen
       spinning = true;
       const w = Math.floor(Math.random() * N), jitter = (Math.random() - .5) * A * .16; // Zeiger landet immer mitten auf einem Namen
@@ -385,12 +389,13 @@ W.names = { title:"Zufallsname", w:460, h:540, init:{ cls:null, drawn:[], noRepe
         save(); $("span", win).textContent = pool[w]; win.hidden = false;
       }, ms + 60);
     }
-    if (d.autospin){ d.autospin = false; save(); setTimeout(spin, 30); }
+    if (d.autospin){ d.autospin = false; save(); el.classList.add("nmplay"); setTimeout(spin, 30); }
     /* Antippen oder Wischen über das Rad dreht es ebenfalls */
     let start = null;
     wheel.addEventListener("pointerdown", e => { if (!e.target.closest(".spin")) start = [e.clientX, e.clientY]; });
     wheel.addEventListener("pointerup", e => { if (start){ start = null; spin(); } });
-    win.onclick = () => spin();
+    /* Auf den Namen tippen = nochmals drehen; daneben tippen = Name weg, Leiste wieder da */
+    win.onclick = e => { if (e.target.closest("span")) spin(); else { win.hidden = true; el.classList.remove("nmplay"); } };
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return;
       if ("nr" in b.dataset){ d.noRepeat = !d.noRepeat; d.drawn = []; save(); api.rerender(); }
       else if ("edit" in b.dataset){ d.edit = true; save(); api.rerender(); }
@@ -500,11 +505,12 @@ const SYMBOLS = {
   melden:{ l:"Aufstrecken", s:'<g fill="currentColor"><circle cx="24" cy="14" r="5"/><path d="M16 36Q16 22 24 22Q32 22 32 36Z"/><rect x="32" y="2" width="4" height="22" rx="2" transform="rotate(10 34 22)"/></g>' },
   aufraeumen:{ l:"Aufräumen", s:'<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 34h32M16 34l3-18h18l3 18"/><path d="M24 16V8h8v8"/></g>' },
   pause:{ l:"Pause", s:'<rect x="16" y="6" width="9" height="28" rx="2" fill="currentColor"/><rect x="31" y="6" width="9" height="28" rx="2" fill="currentColor"/>' },
+  pruefung:{ l:"Prüfung", s:P(20,24,1.2)+'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M32 8h16v22H32z"/><path d="M35 14h10M35 19h10M35 24h7" stroke-width="1.5"/></g>' },
   kreis:{ l:"Kreis", s:Array.from({length:8},(_,i)=>P(28+15*Math.cos(i*Math.PI/4),21+13*Math.sin(i*Math.PI/4),.55)).join("") }
 };
 W.symbol = { title:"Arbeitsform", w:360, h:340, init:{ k:"einzel" },
   render(el, d, save, api){
-    const s = SYMBOLS[d.k] || SYMBOLS.einzel, SC = { einzel:"#2f74d0", partner:"#0d9488", gruppe:"#ea6a2a", plenum:"#4f46e5", still:"#475569", fluestern:"#c026d3", melden:"#d4a106", aufraeumen:"#16a34a", pause:"#e11d48", kreis:"#9333ea" };
+    const s = SYMBOLS[d.k] || SYMBOLS.einzel, SC = { einzel:"#2f74d0", partner:"#0d9488", gruppe:"#ea6a2a", plenum:"#4f46e5", still:"#475569", fluestern:"#c026d3", melden:"#d4a106", aufraeumen:"#16a34a", pause:"#e11d48", kreis:"#9333ea", pruefung:"#b45309" };
     el.style.setProperty("--sc", SC[d.k] || "var(--basil)");
     const k0 = SYMBOLS[d.k] ? d.k : "einzel";
     el.innerHTML = `<div class="fill sym"><div><img class="symimg" src="arbeitsform/${k0}.svg" alt="" draggable="false"><div class="huge" style="font-size:clamp(1rem,13cqmin,6rem)">${s.l}</div></div></div>
@@ -1580,6 +1586,7 @@ function ago(ts){
 }
 
 /* ---------- Seiten der Übersicht ---------- */
+const openCls = new Set(); /* Klassenlisten, die gerade bearbeitet werden; alle anderen stehen zugeklappt als «Gespeichert» */
 let sec = "tafeln", query = "", sortBy = store.get("tafel.sort", "used"), menuFor = null, renameId = null, delArmed = null;
 const SECS = { tafeln:["grid","Alle Tafeln"], klassen:["lists","Klassenlisten"], hintergruende:["bg","Hintergründe"] };
 document.querySelectorAll(".hnav[data-sec]").forEach(b => { const [ic, l] = SECS[b.dataset.sec]; b.innerHTML = svg(ic) + l; });
@@ -1629,11 +1636,16 @@ function renderHome(){
       <div class="hh"><h2>Listen erstellen und bearbeiten</h2>
         <select class="hsel" id="csort" aria-label="Sortieren"><option value="new" ${csort==="new"?"selected":""}>Neueste zuerst</option><option value="name" ${csort==="name"?"selected":""}>Name A–Z</option></select></div>
       <div class="clist"><button class="cnew" id="addCls" aria-label="Neue Klassenliste">${svg("plus")}<b>Neue Liste</b></button>
-      ${names.map(n => `<div class="ccard" data-cls="${esc(n)}">
+      ${names.map(n => `<div class="ccard${classes[n].length && !openCls.has(n) ? " closed" : ""}" data-cls="${esc(n)}">
+        <div class="csum"><span class="cok" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg></span>
+          <span class="cinfo"><b>${esc(n)}</b><small><span class="ccount">${classes[n].length} Namen</span> · Gespeichert</small></span>
+          <button class="cdots" type="button" data-cmenu aria-label="Optionen" aria-expanded="false">${svg("dots")}</button>
+          <div class="cmenu"${delArmed === "c:" + n ? "" : " hidden"}><button type="button" data-copen>Bearbeiten</button><button type="button" class="danger" data-cdel2>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div>
+        <div class="cbody"><div class="cin">
         <input class="cn" value="${esc(n)}" aria-label="Name der Klasse">
         <textarea class="ct" aria-label="Namen, einer pro Zeile" placeholder="Namen einfügen, einer pro Zeile">${esc(classes[n].join("\n"))}</textarea>
         <div class="mini fimsg" hidden></div>
-        <div class="row"><span>${classes[n].length} Namen</span><button class="b fimp" type="button" title="Liste aus PDF, Word, Excel oder Textdatei einfügen">${svg("upload")} Aus Datei</button><button class="b" data-cdel>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div>`).join("")}</div></section>`;
+        <div class="row"><span>${classes[n].length} Namen</span><button class="b fimp" type="button" title="Liste aus PDF, Word, Excel oder Textdatei einfügen">${svg("upload")} Aus Datei</button><button class="b csave" type="button" data-csave>${svg("check")} Speichern</button><button class="b" data-cdel>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div></div></div>`).join("")}</div></section>`;
     $("#csort").onchange = e => { store.set("tafel.csort", e.target.value); renderHome(); };
     m.querySelectorAll(".ccard").forEach(c => {
       const old = c.dataset.cls;
@@ -1642,13 +1654,25 @@ function renderHome(){
         if (nn !== cur){ if (classes[nn]) $(".cn", c).value = cur; else { delete classes[cur]; c.dataset.cls = nn; } }
         classes[c.dataset.cls] = names; saveClasses(); $(".row span", c).textContent = `${names.length} Namen`; };
       $(".cn", c).onchange = save; $(".ct", c).oninput = save;
+      /* Sichtbarer Speichern-Knopf (Pipo 1.12.): speichert Name und Namen sofort und bestätigt kurz */
+      /* Nach dem Speichern klappt die Karte animiert zu und zeigt oben Name, Anzahl und einen Haken «Gespeichert» (Pipo 1.12.) */
+      const sb = $("[data-csave]", c); sb.onclick = () => { save(); document.activeElement?.blur?.(); const n = c.dataset.cls;
+        openCls.delete(n); $(".cinfo b", c).textContent = n; $(".ccount", c).textContent = `${(classes[n] || []).length} Namen`;
+        c.classList.remove("fresh"); void c.offsetWidth; c.classList.add("closed", "fresh"); };
+      if (!window.__cmClose){ window.__cmClose = 1; document.addEventListener("click", e => { if (!e.target.closest(".cmenu,[data-cmenu]")) document.querySelectorAll("#home .cmenu").forEach(x => x.hidden = true); }); }
+      const cm = $(".cmenu", c), cmb = $("[data-cmenu]", c);
+      cmb.onclick = e => { e.stopPropagation(); const open = cm.hidden; document.querySelectorAll("#home .cmenu").forEach(x => x.hidden = true); cm.hidden = !open; cmb.setAttribute("aria-expanded", open); };
+      $("[data-cdel2]", c).onclick = e => { e.stopPropagation(); delCls(); };
+      $("[data-copen]", c).onclick = () => { cm.hidden = true; openCls.add(c.dataset.cls); c.classList.remove("closed", "fresh"); setTimeout(() => $(".ct", c).focus({ preventScroll: true }), 260); };
+      $(".ct", c).addEventListener("focus", () => openCls.add(c.dataset.cls));
       if (window.ListImport) ListImport.attach($(".fimp", c), { ta: $(".ct", c), msg: $(".fimsg", c) });
-      $("[data-cdel]", c).onclick = () => { const n = c.dataset.cls;
+      const delCls = () => { const n = c.dataset.cls;
         if (delArmed === "c:" + n){ delete classes[n]; saveClasses(); delArmed = null; }
         else { delArmed = "c:" + n; setTimeout(() => { if (delArmed === "c:" + n){ delArmed = null; if (sec === "klassen") renderHome(); } }, 3000); }
         renderHome(); };
+      $("[data-cdel]", c).onclick = delCls;
     });
-    $("#addCls").onclick = () => { let i = 1, n = "Neue Liste"; while (classes[n]) n = "Neue Liste " + (++i); classes[n] = []; saveClasses(); renderHome(); m.querySelector(`.ccard[data-cls="${n}"] .ct`)?.focus(); };
+    $("#addCls").onclick = () => { let i = 1, n = "Neue Liste"; while (classes[n]) n = "Neue Liste " + (++i); classes[n] = []; openCls.add(n); saveClasses(); renderHome(); m.querySelector(`.ccard[data-cls="${n}"] .ct`)?.focus(); };
   } else {
     m.innerHTML = `<section><div class="hello"><span class="hi" style="color:var(--basil)">${svg("bg")}</span><div style="position:relative;z-index:1"><h1>Hintergründe</h1></div></div>
       <div class="hh"><h2>Hintergrund für neue Tafeln</h2></div><div id="hbgList" class="bgwide"></div></section>`;
