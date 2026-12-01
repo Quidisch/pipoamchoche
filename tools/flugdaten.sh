@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Luftraum-Bulletin DABS (Skyguide, öffentlich) für den Gleitschirm-Bereich holen:
 # site/gleitschirm/dabs.json (Gebiete als Liste) und dabs-heute.png / dabs-morgen.png (Karte aus dem PDF).
-# Läuft beim Veröffentlichen und stündlich (deploy.yml). Fehler hier dürfen das Veröffentlichen nie stoppen.
+# Läuft beim Veröffentlichen und alle 15 Minuten (deploy.yml). Fehler hier dürfen das Veröffentlichen nie stoppen.
 set -u
 ziel=site/gleitschirm
 tmp=$(mktemp -d)

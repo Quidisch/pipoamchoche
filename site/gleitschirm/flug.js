@@ -134,7 +134,7 @@ async function radar(){
 }
 
 async function dabs(){
-  /* Wird stündlich beim Veröffentlichen aus dem Skyguide-PDF erzeugt (tools/flugdaten.sh) */
+  /* Wird alle 15 Minuten beim Veröffentlichen aus dem Skyguide-PDF erzeugt (tools/flugdaten.sh) */
   return holen("dabs.json?t=" + Date.now());
 }
 
@@ -212,9 +212,10 @@ function alles(){
   stand(); lage(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte();
 }
 
+/* Immer zur vollen Stunde, Viertel nach, halb und Viertel vor neu laden (Pipo 2026-12-02) */
+const naechsteViertel = (ab = D.zeit || Date.now()) => Math.floor(ab / ALLE) * ALLE + ALLE;
 function stand(){
-  const naechst = Math.max(0, Math.round((D.zeit + ALLE - Date.now()) / 60000));
-  $("#stand").innerHTML = `Stand der Daten ${zeit(new Date(D.zeit))} · neu in ${naechst} Min`
+  $("#stand").innerHTML = `Stand der Daten ${zeit(new Date(D.zeit))} · neu um ${zeit(new Date(naechsteViertel()))}`
     + (D.fehler.length ? ` · <span class="fehl">nicht erreichbar: ${esc(D.fehler.join(", "))}</span>` : "");
 }
 
@@ -429,7 +430,8 @@ function start(){
     kart[b.dataset.k] = !kart[b.dataset.k]; b.setAttribute("aria-pressed", kart[b.dataset.k]); karte();
   });
   laden();
-  setInterval(() => { if (Date.now() - D.zeit >= ALLE) laden(); else stand(); }, 60000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - D.zeit >= ALLE) laden(); });
+  const faellig = () => Date.now() >= naechsteViertel();
+  setInterval(() => { if (faellig()) laden(); else stand(); }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && faellig()) laden(); });
 }
 tuer();
