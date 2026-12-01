@@ -43,7 +43,7 @@ async function laden(id){
       .sort((a, b) => a.t - b.t);
   }catch(e){
     if (nr !== laedt) return;
-    liste = []; fehler = "Die Kommentare konnten nicht geladen werden.";
+    liste = []; fehler = "";   /* bei einem Ladefehler ruhig «Noch keine Kommentare.» zeigen (Pipo) */
   }
   zeichnen();
 }
