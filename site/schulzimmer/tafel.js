@@ -1622,6 +1622,9 @@ function greet(){
   const h = new Date().getHours();
   return h < 5 ? ["Gute Nacht","moon"] : h < 11 ? ["Guten Morgen","sunrise"] : h < 17 ? ["Guten Tag","sun"] : h < 22 ? ["Guten Abend","sunset"] : ["Gute Nacht","moon"];
 }
+/* Digitaluhr rechts im Begrüssungsbanner (Pipo 2026-12-01): Stunden und Minuten, läuft live mit */
+function hhmm(){ const d = new Date(); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); }
+setInterval(() => { const c = document.getElementById("hclock"); if (c){ const t = hhmm(); if (c.textContent !== t) c.textContent = t; } }, 1000);
 function renderHome(){
   document.querySelectorAll(".hnav[data-sec]").forEach(b => b.setAttribute("aria-current", b.dataset.sec === sec));
   const m = $("#hmain");
@@ -1631,7 +1634,7 @@ function renderHome(){
     list.sort(sortBy === "name" ? (a,b) => a.name.localeCompare(b.name, "de") : sortBy === "created" ? (a,b) => b.created - a.created : (a,b) => b.used - a.used);
     m.innerHTML = `<section>
       <div class="hello"><span class="hi">${svg(ic)}</span><div style="position:relative;z-index:1"><h1>${g}${who ? `, <button class="who" id="who" title="Namen ändern">${esc(who)}</button>` : ""}</h1>
-        <div class="date">${new Date().toLocaleDateString("de-CH",{weekday:"long", day:"numeric", month:"long", year:"numeric"})}</div></div></div>
+        <div class="date">${new Date().toLocaleDateString("de-CH",{weekday:"long", day:"numeric", month:"long", year:"numeric"})}</div></div><time class="hclock" id="hclock" aria-label="Uhrzeit">${hhmm()}</time></div>
       ${boards.some(b => b.fav) ? `<div class="hh"><h2>Lesezeichen</h2></div>
       <div class="favs">${boards.filter(b => b.fav).sort((a,b) => a.name.localeCompare(b.name, "de")).map(b => `<button class="fav" data-open="${b.id}" aria-label="${esc(b.name)} öffnen">${thumb(pagesOf(b)[0])}<span>${esc(b.name)}</span></button>`).join("")}</div>` : ""}
       <div class="hh"><h2>Neu erstellen</h2></div>

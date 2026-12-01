@@ -19,6 +19,7 @@ html[data-look="dark"] #home{--side:#211e1b;--terra:#e2694a}
 #home .hello h1{font-family:"Fraunces",Georgia,serif;font-weight:400}
 #home .hello .date{color:var(--gold)}
 #home .hello .who{color:var(--peach)}
+#home .hello .hclock{font-family:"Fraunces",Georgia,serif;font-weight:400;color:var(--chalk)}
 #home :is(.hh h2,.bcard .nm){font-family:"Fraunces",Georgia,serif;font-weight:500}
 #home .tpls{grid-auto-columns:minmax(200px,240px);justify-content:start}
 #home .tpl.new{background:var(--terra);border-color:var(--terra);color:#fff;border-radius:20px;min-height:130px}
