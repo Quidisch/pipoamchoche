@@ -122,6 +122,7 @@ const ICON = {
   upload:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>'
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+if (!ICON.check) ICON.check = '<path d="M20 6 9 17l-5-5"/>';
 
 /* ---------- Klassenlisten (gemeinsam für Zufallsname und Gruppen) ---------- */
 let classes = store.get("tafel.classes", {});
@@ -1633,7 +1634,7 @@ function renderHome(){
         <input class="cn" value="${esc(n)}" aria-label="Name der Klasse">
         <textarea class="ct" aria-label="Namen, einer pro Zeile" placeholder="Namen einfügen, einer pro Zeile">${esc(classes[n].join("\n"))}</textarea>
         <div class="mini fimsg" hidden></div>
-        <div class="row"><span>${classes[n].length} Namen</span><button class="b fimp" type="button" title="Liste aus PDF, Word, Excel oder Textdatei einfügen">${svg("upload")} Aus Datei</button><button class="b" data-cdel>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div>`).join("")}</div></section>`;
+        <div class="row"><span>${classes[n].length} Namen</span><button class="b fimp" type="button" title="Liste aus PDF, Word, Excel oder Textdatei einfügen">${svg("upload")} Aus Datei</button><button class="b csave" type="button" data-csave>${svg("check")} Speichern</button><button class="b" data-cdel>${delArmed === "c:" + n ? "Wirklich löschen?" : "Löschen"}</button></div></div>`).join("")}</div></section>`;
     $("#csort").onchange = e => { store.set("tafel.csort", e.target.value); renderHome(); };
     m.querySelectorAll(".ccard").forEach(c => {
       const old = c.dataset.cls;
@@ -1642,6 +1643,9 @@ function renderHome(){
         if (nn !== cur){ if (classes[nn]) $(".cn", c).value = cur; else { delete classes[cur]; c.dataset.cls = nn; } }
         classes[c.dataset.cls] = names; saveClasses(); $(".row span", c).textContent = `${names.length} Namen`; };
       $(".cn", c).onchange = save; $(".ct", c).oninput = save;
+      /* Sichtbarer Speichern-Knopf (Pipo 1.12.): speichert Name und Namen sofort und bestätigt kurz */
+      const sb = $("[data-csave]", c); sb.onclick = () => { save(); document.activeElement?.blur?.(); sb.classList.add("ok"); sb.innerHTML = `${svg("check")} Gespeichert`;
+        clearTimeout(sb._t); sb._t = setTimeout(() => { sb.classList.remove("ok"); sb.innerHTML = `${svg("check")} Speichern`; }, 1800); };
       if (window.ListImport) ListImport.attach($(".fimp", c), { ta: $(".ct", c), msg: $(".fimsg", c) });
       $("[data-cdel]", c).onclick = () => { const n = c.dataset.cls;
         if (delArmed === "c:" + n){ delete classes[n]; saveClasses(); delArmed = null; }
