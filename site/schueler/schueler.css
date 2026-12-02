@@ -109,15 +109,3 @@ button{font:inherit;color:inherit;cursor:pointer}
 .s-mehr{display:block;margin:12px auto 0;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 20px;font-weight:700;min-height:44px}
 .s-mehr:hover{border-color:var(--fc)}
 .s-schnitt{font-size:.82rem;font-weight:600;color:var(--muted)}
-
-/* Leiste der ganzen Website auch hier (Pipo 2026-12-02: man soll zurückkommen) */
-.snav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-.snav a{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#f3ede4;opacity:.78;text-decoration:none;transition:background .15s,opacity .15s}
-.snav a:hover,.snav a:focus-visible{opacity:1;background:rgba(255,255,255,.1)}
-.snav a.an{opacity:1;background:rgba(255,255,255,.14);box-shadow:inset 0 -2px 0 #e2694a}
-.snav .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.snav-sep{width:1px;height:22px;background:rgba(255,255,255,.22);margin:0 4px}
-@media (max-width:560px){
-  .snav{gap:0}.snav a{width:34px;height:36px}.snav .ic{width:20px;height:20px}.snav-sep{margin:0 2px}
-  .s-brand b{display:none}.s-brand img{width:38px}
-}
