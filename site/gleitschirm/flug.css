@@ -190,6 +190,9 @@ h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .stationen{background:var(--surface);border:1px solid var(--line);border-radius:16px;max-height:560px;overflow:auto}
 .st{display:grid;grid-template-columns:1fr 92px 52px 52px;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .st:last-child{border-bottom:0}
+.st-reg{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:14px 14px 6px;border-bottom:2px solid var(--line);background:var(--bg)}
+.st-reg b{font-size:1rem}
+.st-reg small{color:var(--muted);font-size:.76rem}
 .st.kopf{position:sticky;top:0;background:var(--surface);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin:0;z-index:1}
 .st > span:nth-child(n+3){text-align:right}
 .sn{display:flex;flex-direction:column;min-width:0}
