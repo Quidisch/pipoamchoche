@@ -220,6 +220,8 @@ function renderSeason(){
   $("#saison-block").hidden = !list.length;
   $("#saison").innerHTML = list.map(r => { const c = cat(r.tags[0]);
     return `<a class="mini" href="#rezept/${r.id}"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small>${esc(r.tags[0])}<span class="tag">· ${inSeason(r, m) ? "Jetzt in Saison" : "Ganzes Jahr"}</span></small></span></a>`; }).join("");
+  /* Eingangsseite: dieselben Saisonrezepte als Vorgeschmack */
+  $("#e-h-saison").textContent = $("#h-saison").textContent; $("#e-saison-block").hidden = !list.length; $("#e-saison").innerHTML = $("#saison").innerHTML;
 }
 function renderTiles(){
   $("#tiles").innerHTML = TILE_CATS.map(t => { const c = cat(t), n = RECIPES.filter(r => r.tags.includes(t)).length;
@@ -317,7 +319,7 @@ function renderRecipe(r){
   const done = state.done[r.id] ||= { i:[], s:[] };
   const inShop = onShop(r.id);
   $("#view-recipe").innerHTML = `<table class="pframe" role="presentation"><thead><tr><td><div class="pspace top"></div></td></tr></thead><tbody><tr><td>
-    <a class="back" href="#">${ic("back")}Alle Rezepte</a>
+    <a class="back" href="#rezepte">${ic("back")}Alle Rezepte</a>
     <div class="rhead${r.draw ? " has-draw" : ""}">${r.draw ? `<img class="rdraw draw" src="${esc(r.draw)}" alt="">` : ""}
       <span class="eyebrow">${esc(r.tags.join(" · "))}</span>
       <h1>${esc(r.name)}</h1>
@@ -652,7 +654,7 @@ function renderShop(){
   const items = all.filter(i => !atHome(i)), home = all.filter(atHome);
   const v = $("#view-shop");
   if (!state.shop.length){
-    v.innerHTML = `<a class="back" href="#">${ic("back")}Alle Rezepte</a>
+    v.innerHTML = `<a class="back" href="#rezepte">${ic("back")}Alle Rezepte</a>
       <div class="rhead"><span class="eyebrow">Einkaufen</span><h1>Einkaufsliste</h1></div>
       <p class="empty-shop">Die Einkaufsliste ist leer. Öffne ein Rezept und wähle «Auf die Einkaufsliste». Die Zutaten mehrerer Rezepte werden hier zusammengezählt.</p>
       <div style="max-width:560px">${vorratHTML()}</div>`;
@@ -660,7 +662,7 @@ function renderShop(){
   }
   const open = items.filter(i => !state.shopDone.includes(i.key)).length;
   v.innerHTML = `<table class="pframe" role="presentation"><thead><tr><td><div class="pspace top"></div></td></tr></thead><tbody><tr><td>
-    <a class="back" href="#">${ic("back")}Alle Rezepte</a>
+    <a class="back" href="#rezepte">${ic("back")}Alle Rezepte</a>
     <div class="rhead"><span class="eyebrow">Einkaufen</span><h1>Einkaufsliste</h1>
       <div class="facts"><span class="fact">${ic("list")}<b>${open}</b> von ${items.length} offen</span>
         <span class="actions"><button class="btn" type="button" data-sharelist>${ic("share")}Liste teilen</button>
@@ -737,20 +739,26 @@ function confirmClear(btn){
 function route(){
   if (cook.r) closeCook();
   if (location.hash === "#schulzimmer"){ location.replace("schulzimmer/"); return; }
-  if (location.hash === "#saison") history.replaceState(null, "", location.pathname + location.search);
+  if (location.hash === "#saison") history.replaceState(null, "", location.pathname + location.search + "#rezepte");
   const vm = location.hash.match(/^#von\/(.+)$/);
   if (vm){ state.von = decodeURIComponent(vm[1]); state.tag = null; state.fav = false; history.replaceState(null, "", location.pathname + location.search + "#alle"); }
   const m = location.hash.match(/^#rezept\/(.+)$/);
   const r = m && RECIPES.find(x => x.id === decodeURIComponent(m[1]));
   const shop = location.hash === "#einkaufsliste";
-  $("#view-list").hidden = !!r || shop;
+  /* Eingangsseite (Pipo 2026-12-02): ohne Anker zeigt «/» die neutrale Eingangsseite, die Rezepte liegen unter #rezepte */
+  const list = !r && !shop && /^#(rezepte|alle)$/.test(location.hash);
+  const home = !r && !shop && !list;
+  $("#view-home").hidden = !home;
+  $("#view-list").hidden = !list;
   $("#view-recipe").hidden = !r;
   $("#view-shop").hidden = !shop;
-  $("#nav-rezepte").setAttribute("aria-current", shop ? "false" : "page");
+  document.body.classList.toggle("eingang-an", home);
+  $("#nav-rezepte").setAttribute("aria-current", list || r ? "page" : "false");
   $("#nav-shop").setAttribute("aria-current", shop ? "page" : "false");
   if (r){ renderRecipe(r); document.title = r.name + " · Pipo am choche"; scrollTo(0, 0); }
   else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am choche"; scrollTo(0, 0); }
-  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche · Rezepte zum Nachkochen"; if (vm) $("#alle").scrollIntoView(); }
+  else if (list){ renderTags(); renderGrid(); renderFridge(); document.title = "Rezepte · Pipo am choche"; if (location.hash === "#alle") $("#alle").scrollIntoView(); else scrollTo(0, 0); }
+  else { document.title = "Pipo am choche"; scrollTo(0, 0); }
 }
 
 $("#tags").addEventListener("click", e => {
