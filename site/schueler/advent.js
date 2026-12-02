@@ -229,7 +229,7 @@ function zeigeIntro(){
   dlg.innerHTML = `<div class="a-blatt-gross a-intro" style="--th:#c8452c" role="document">
     <button class="a-dzu" data-intro aria-label="Los geht's">${IC.zu}</button>
     <h3>Willkommen beim Adventskalender!</h3>
-    <p>Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter findest du einen spannenden Wissenstext mit einer kniffligen Frage oder eine Knobelaufgabe zum Tüfteln. Lies genau, denk gut nach und tippe deine Antwort selber ein.</p>
+    <p>Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter findest du spannende Aufgaben zum Tüfteln und Knobeln. Lies genau, denk gut nach und tippe deine Antwort selber ein.</p>
     <p>Für jedes Türchen, das du richtig löst, bekommst du einen <b>Buchstaben</b>. Zusammen ergeben alle Buchstaben ein <b>Lösungswort</b>.</p>
     <div class="a-auftrag"><b>Dein Auftrag:</b> Schreib das Lösungswort auf und bring es <b>Herrn Wetter nach den Weihnachtsferien</b> mit. Dafür bekommst du eine Belohnung!</div>
     <button type="button" class="a-weiter" data-intro>Los geht's!</button></div>`;
