@@ -3,18 +3,18 @@
    (siehe deploy.yml); sonst bleibt die eingecheckte Datei. Fehler stoppen nichts. */
 const fs = require("fs");
 const ZIEL = "site/biwak/huetten.json";
-const Q = `[out:json][timeout:120];
-area["ISO3166-1"="CH"][admin_level=2]->.ch;
-(nwr["tourism"="alpine_hut"](area.ch);
- nwr["tourism"="wilderness_hut"](area.ch);
- nwr["amenity"="shelter"]["shelter_type"~"^(basic_hut|lean_to)$"](area.ch););
+/* Rechteck um die Schweiz (schneller als die Landesfläche), danach grob auf die Schweiz und die Grenzgebiete beschränkt */
+const Q = `[out:json][timeout:180][bbox:45.8,5.9,47.85,10.55];
+(nwr["tourism"="alpine_hut"];
+ nwr["tourism"="wilderness_hut"];
+ nwr["amenity"="shelter"]["shelter_type"~"^(basic_hut|lean_to)$"];);
 out tags center;`;
-const SERVER = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const SERVER = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 const zahl = v => { const m = String(v || "").replace(",", ".").match(/\d+(\.\d+)?/); return m ? Math.round(+m[0]) : null; };
 const ja = v => /^(yes|true|1)$/i.test(String(v || ""));
 (async () => {
   let j = null;
-  for (const s of SERVER){
+  for (const s of [...SERVER, ...SERVER]){
     try{
       const r = await fetch(s, { method:"POST", body:"data=" + encodeURIComponent(Q), headers:{ "content-type":"application/x-www-form-urlencoded", "user-agent":"pipoamchoche.ch Biwak-Seite (statisch, wöchentlich)" } });
       if (!r.ok) throw new Error(r.status);

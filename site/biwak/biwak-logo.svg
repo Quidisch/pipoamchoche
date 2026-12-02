@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -6 72 72">
+  <title>Pipo am biwakieren</title>
+  <style>
+    .st{fill:#f4efe3;animation:funkeln 3s ease-in-out infinite}
+    .st:nth-of-type(2){animation-delay:-1s}.st:nth-of-type(3){animation-delay:-2s}
+    @keyframes funkeln{0%,100%{opacity:.25}50%{opacity:1}}
+    .z{animation:wehen 4s ease-in-out infinite;transform-origin:32px 20px}
+    @keyframes wehen{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+    @media (prefers-reduced-motion: reduce){.st,.z{animation:none}.st{opacity:.8}}
+  </style>
+  <path d="M50 4a8 8 0 1 0 8 11 6.4 6.4 0 0 1-8-11z" fill="#cdb88a"/>
+  <circle class="st" cx="12" cy="8" r="1.4"/>
+  <circle class="st" cx="24" cy="2" r="1.1"/>
+  <circle class="st" cx="40" cy="11" r="1.2"/>
+  <path d="M2 54 18 36l7 6 9-12 28 24z" fill="#5a524b" opacity=".55"/>
+  <path d="M8 56 32 20l24 36z" fill="#b8432f" stroke="#8f2f20" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="M32 20 26 56h12z" fill="#2b2724"/>
+  <path d="M32 22 29 56M32 22l3 34" stroke="#8f2f20" stroke-width=".8"/>
+  <path d="M32 20 20 38" stroke="#f4efe3" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+  <path class="z" d="M32 20v-8l7 2.5-7 2.5" fill="#f4efe3" stroke="#f4efe3" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M2 56.5h60" stroke="#cdb88a" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
