@@ -47,4 +47,24 @@
 #morgen{margin-bottom:22px}
 .legende.sg i{background:var(--c);border-radius:3px}
 .legende.sg i.gs{background:repeating-linear-gradient(45deg,var(--c) 0 2px,transparent 2px 4px);border:1px solid var(--c)}
-.karte-fuss .legende.sg{width:100%;justify-content:flex-end}
+.karte-fuss .legende.sg{flex-basis:100%;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px}
+.legende.sg > span{display:inline-flex;align-items:center;gap:5px}
+.legende.sg i{margin-left:0}
+/* offen / geschlossen */
+.of{display:inline-block;font-size:.7rem;font-weight:600;padding:1px 7px;border-radius:999px;vertical-align:middle;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.of-bew{background:color-mix(in srgb,var(--gruen) 18%,transparent);color:var(--gruen)}
+.of-unbew,.of-immer{background:color-mix(in srgb,var(--gelb) 22%,transparent);color:color-mix(in srgb,var(--gelb) 70%,var(--ink))}
+.of-zu{background:color-mix(in srgb,var(--rot) 15%,transparent);color:var(--rot)}
+.pop .of-bew{color:#2f7a48}.pop .of-zu{color:#b02a22}.pop .of-unbew,.pop .of-immer{color:#8a6510}
+/* Beste Hütte morgen */
+.bh{display:grid;grid-template-columns:26px 1.2fr 1.4fr auto;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bh.erste{background:color-mix(in srgb,var(--gruen) 7%,transparent)}
+.bh-r{width:24px;height:24px;border-radius:50%;background:var(--kopf);color:#f3ede4;display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.bh-n{display:flex;flex-direction:column;min-width:0}
+.bh-n small{color:var(--muted);font-size:.78rem}
+.bh-w{display:flex;gap:8px;align-items:flex-start;font-size:.86rem;font-variant-numeric:tabular-nums}
+.bh-w .amp{flex:none;width:11px;height:11px;margin-top:4px}
+.bh-w small{display:block;color:var(--muted);font-size:.76rem}
+.bh-w.s0 .amp{background:var(--gruen)}
+@media (max-width:700px){.bh{grid-template-columns:26px 1fr}.bh-w,.bh .hz-k{grid-column:2}}
+.legende.sg i.ln{height:3px;background:#3aa63a;border-radius:2px}

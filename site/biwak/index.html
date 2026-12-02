@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="../fonts/fonts.css?v=1">
 <link rel="stylesheet" href="../fliegen/vendor/leaflet.css?v=1">
 <link rel="stylesheet" href="../fliegen/flug.css?v=51">
-<link rel="stylesheet" href="biwak.css?v=2">
+<link rel="stylesheet" href="biwak.css?v=3">
 </head>
 <body>
 <header class="fkopf">
@@ -76,6 +76,10 @@
     <section class="lage" id="lage" aria-label="Biwak-Lage am Standort"></section>
     <p class="morgen" id="morgen" hidden></p>
     <section class="kdetail" id="kDetail" hidden></section>
+    <section>
+      <div class="kopf"><h2>Beste Hütte für morgen Nacht</h2></div>
+      <div class="hliste beste" id="beste"><p class="leer">Wird berechnet …</p></div>
+    </section>
 
     <section class="karte-box">
       <div class="kopf">
@@ -91,9 +95,9 @@
             <label><input type="checkbox" data-k="radar" checked> Regenradar</label>
             <b>Wo nicht biwakieren</b>
             <label><input type="checkbox" data-k="wrz" checked> Wildruhezonen</label>
-            <span class="leg"><i style="--c:#e8838a"></i>verbindlich (Wegegebot, oft Dez.–April) <i style="--c:#e9cf5a"></i>empfohlen</span>
+            <span class="leg"><i style="--c:#f2958a"></i>rechtsverbindlich (nur auf den grünen, erlaubten Wegen) <i style="--c:#f6d870"></i>empfohlen</span>
             <label><input type="checkbox" data-k="jagd" checked> Jagdbanngebiete</label>
-            <span class="leg"><i style="--c:#e5a43c" class="gs"></i>gelb-orange schraffiert: Zelten verboten</span>
+            <span class="leg"><i style="--c:#e5a43c" class="gs"></i>schraffiert: integrale oder partielle Schutzbestimmungen</span>
             <label><input type="checkbox" data-k="np"> Schweizerischer Nationalpark</label>
             <label><input type="checkbox" data-k="moor"> Moorlandschaften</label>
             <label><input type="checkbox" data-k="auen"> Auengebiete</label>
@@ -113,7 +117,7 @@
       <div class="karte-fuss">
         <span class="kh">Tippe auf eine Hütte für Details, oder irgendwo auf die Karte für das Biwakwetter an diesem Ort.</span>
         <span class="legende hl"><i class="hl-h"></i>Berghütte <i class="hl-b"></i>Biwak/Winterraum <i class="hl-s"></i>Schutzhütte</span>
-        <span class="legende sg"><i style="--c:#e8838a"></i>Wildruhezone verbindlich <i style="--c:#e9cf5a"></i>Wildruhezone empfohlen <i class="gs" style="--c:#e5a43c"></i>Jagdbanngebiet</span>
+        <span class="legende sg"><span><i style="--c:#f2958a"></i>Wildruhezone rechtsverbindlich</span><span><i style="--c:#f6d870"></i>Wildruhezone empfohlen</span><span><i class="ln"></i>erlaubter Weg</span><span><i class="gs" style="--c:#e5a43c"></i>Jagdbanngebiet</span></span>
       </div>
     </section>
 
@@ -155,7 +159,7 @@
       <p class="hinweis">Kurz zusammengefasst, ohne Gewähr. Es gibt kein einheitliches Bundesgesetz: Kantone und Gemeinden regeln das Zelten selbst. Vor der Tour beim Kanton oder der Gemeinde nachfragen.</p>
       <div class="ns-erkl">
         <p><b>Meist geduldet:</b> eine Nacht oberhalb der Waldgrenze, abseits von Siedlungen und Alpweiden, mit kleinem Zelt oder Biwaksack, möglichst spät aufstellen und früh wieder abbauen. Auf Alpen vorher den Älpler fragen.</p>
-        <p><b>Verboten:</b> im Schweizerischen Nationalpark, in eidgenössischen Jagdbanngebieten (Wildtierschutzgebiete), in Wildruhezonen während der Schutzzeit, in den meisten Naturschutzgebieten, Moor- und Auengebieten. Diese Gebiete kannst du in der Karte einblenden.</p>
+        <p><b>Verboten:</b> im Schweizerischen Nationalpark, in eidgenössischen Jagdbanngebieten (je nach Schutzbestimmung), in Wildruhezonen während der Schutzzeit, in den meisten Naturschutzgebieten, Moor- und Auengebieten. Diese Gebiete kannst du in der Karte einblenden.</p>
         <p><b>Unterhalb der Waldgrenze</b> und im Wald ist Zelten fast überall verboten oder braucht eine Erlaubnis der Eigentümerin bzw. des Eigentümers.</p>
         <p><b>Rücksicht:</b> keine Spuren hinterlassen, allen Abfall mitnehmen, kein Feuer bei Waldbrandgefahr (kantonale Feuerverbote beachten), Wildtiere nicht stören, besonders im Winter und in der Dämmerung.</p>
         <p><b>Biwakschachteln und Winterräume</b> sind für Notfälle und Bergsteigerinnen und Bergsteiger gedacht, meist ohne Reservation. Übernachtung bezahlen (Kasse oder Einzahlungsschein), Holz sparen, aufräumen und die Türe gut schliessen.</p>
@@ -197,6 +201,6 @@
 </main>
 
 <script src="../fliegen/vendor/leaflet.js?v=1"></script>
-<script type="module" src="biwak.js?v=1"></script>
+<script type="module" src="biwak.js?v=2"></script>
 </body>
 </html>

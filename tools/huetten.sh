@@ -1,14 +1,17 @@
 #!/bin/bash
-# Hüttenliste für den Biwak-Bereich aktuell halten, ohne Overpass bei jedem Deploy zu belasten:
-# neuere Fassung von der Live-Seite übernehmen; ist die Liste älter als 7 Tage, neu aus OpenStreetMap holen.
-# Fehler stoppen nichts (eingecheckte Datei bleibt).
+# Hütten für den Biwak-Bereich aktuell halten, ohne die Quellen bei jedem Deploy (alle 15 Min) zu belasten:
+# neuere Fassungen von der Live-Seite übernehmen, nur Veraltetes neu holen. Fehler stoppen nichts.
+#  - huetten.json (OpenStreetMap): neu, wenn älter als 7 Tage
+#  - huetten-verzeichnis.json / huetten-status.json (hut-reservation.org): Verzeichnis wöchentlich, Status alle 3 Std (tools/huetten-status.js)
 set +e
-F=site/biwak/huetten.json
 stand(){ python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('stand',''))" "$1" 2>/dev/null; }
-if curl -sf -m 30 https://pipoamchoche.ch/biwak/huetten.json -o /tmp/huetten-live.json; then
-  L=$(stand /tmp/huetten-live.json); E=$(stand $F)
-  if [ -n "$L" ] && [[ "$L" > "$E" ]]; then cp /tmp/huetten-live.json $F; echo "Hütten: Live-Fassung $L übernommen"; fi
-fi
-E=$(stand $F)
-if [ -z "$E" ] || [ "$(date -u -d "$E +7 days" +%s 2>/dev/null || echo 0)" -lt "$(date -u +%s)" ]; then node tools/huetten.js; fi
+for G in huetten huetten-status huetten-verzeichnis; do
+  if curl -sf -m 30 https://pipoamchoche.ch/biwak/$G.json -o /tmp/$G-live.json; then
+    L=$(stand /tmp/$G-live.json); E=$(stand site/biwak/$G.json)
+    if [ -n "$L" ] && [[ "$L" > "$E" ]]; then cp /tmp/$G-live.json site/biwak/$G.json; echo "$G: Live-Fassung $L übernommen"; fi
+  fi
+done
+timeout 900 node tools/huetten-status.js
+E=$(stand site/biwak/huetten.json)
+if [ -z "$E" ] || [ "$(date -u -d "${E:0:10} +7 days" +%s 2>/dev/null || echo 0)" -lt "$(date -u +%s)" ]; then node tools/huetten.js; fi
 true

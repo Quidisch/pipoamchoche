@@ -91,9 +91,52 @@ async function favPrognose(){
   D.favP = Array.isArray(j) ? j : [j];
 }
 async function huetten(){
-  const j = await holen("huetten.json?v=" + Math.floor(Date.now() / 864e5));
+  const [j, st] = await Promise.all([holen("huetten.json?v=" + Math.floor(Date.now() / 864e5)), holen("huetten-status.json?v=" + Math.floor(Date.now() / 36e5)).catch(() => null)]);
   D.h = j.huetten || []; D.hStand = j.stand || "";
+  /* Status aus dem Reservationssystem (hut-reservation.org) der passenden OSM-Hütte zuordnen (bis 500 m), sonst als eigene Hütte ergänzen */
+  D.resStand = st && st.stand || "";
+  for (const r of (st && st.huetten) || []){
+    let best = null, bd = 0.5;
+    for (const h of D.h) if (h.a !== "s"){ const d = km(r.lat, r.lon, h.lat, h.lon); if (d < bd){ bd = d; best = h; } }
+    if (!best){ best = { n:r.n, a:"h", lat:r.lat, lon:r.lon, e:r.e, w:r.w, b:r.b }; D.h.push(best); }
+    best.res = { id:r.id, tage:r.tage }; if (!best.b && r.b) best.b = r.b; if (!best.w && r.w) best.w = r.w;
+  }
 }
+/* Offen oder nicht an einem Datum (JJJJ-MM-TT):
+   1. Reservationssystem (bewartet / unbewartet / geschlossen, freie Plätze), 2. Biwaks immer offen,
+   3. Öffnungszeiten aus OpenStreetMap (Monate wie «Jun-Sep»), sonst unbekannt */
+const MON = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+function ohMonate(oh){
+  const t = String(oh || "").toLowerCase();
+  if (/^(24\/7|jan\s*-\s*dec)/.test(t)) return { ganz:true };
+  if (/^(off|closed)$/.test(t)) return { zu:true };
+  const m = t.match(/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s*(\d{1,2})?\s*-\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s*(\d{1,2})?/);
+  if (!m) return null;
+  return { von:[MON[m[1]], +(m[2] || 1)], bis:[MON[m[3]], +(m[4] || 31)] };
+}
+function offen(h, datum){
+  if (h.res){
+    const t = h.res.tage.find(x => x.d === datum);
+    if (t){
+      if (t.s === "SERVICED") return { k:"bew", txt:t.f != null ? `bewartet, ${t.f} frei` : "bewartet", f:t.f };
+      if (t.s === "UNSERVICED") return { k:"unbew", txt:t.p ? `unbewartet, Winterraum ${t.p} Plätze` : "unbewartet (Winterraum)", f:t.f };
+      if (t.s === "CLOSED") return { k:"zu", txt:"geschlossen" };
+    }
+  }
+  if (h.a === "b") return { k:"immer", txt:"unbewartet, immer offen" };
+  const o = ohMonate(h.oh);
+  if (o){
+    if (o.ganz) return { k:"bew", txt:"ganzjährig offen" };
+    if (o.zu) return { k:"zu", txt:"geschlossen" };
+    const d = new Date(datum + "T12:00"), x = d.getMonth() * 100 + d.getDate(), a = o.von[0] * 100 + o.von[1], b = o.bis[0] * 100 + o.bis[1];
+    const drin = a <= b ? x >= a && x <= b : x >= a || x <= b;
+    return drin ? { k:"bew", txt:"in der Saison offen" } : { k:h.wr ? "unbew" : "zu", txt:h.wr ? "ausser Saison, Winterraum" : "ausser Saison geschlossen" };
+  }
+  if (h.wr) return { k:"unbew", txt:"Winterraum vorhanden" };
+  return { k:"?", txt:"offen? unbekannt" };
+}
+const datumIn = n => new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Zurich" }).format(new Date(Date.now() + n * 864e5));
+const offenBadge = h => { const o = offen(h, datumIn(0)); return o.k === "?" ? "" : `<span class="of of-${o.k === "?" ? "x" : o.k}">${esc(o.txt)}</span>`; };
 async function radar(){
   const j = await holen("https://api.rainviewer.com/public/weather-maps.json");
   D.radar = { host:j.host, frames:(j.radar && j.radar.past) || [] };
@@ -106,7 +149,38 @@ async function laden(){
   $("#neu").classList.remove("dreht");
   alles();
 }
+/* ---------- Beste Hütte für morgen Nacht (Pipo 2026-12-02) ----------
+   Hütten und Biwaks bis 50 km vom Standort, die morgen offen sind (geschlossene fallen weg),
+   Wetter der Nacht für jede Hütte auf ihrer Höhe (ein Open-Meteo-Abruf für alle), dann die ruhigste Nacht. */
+let BESTE = null, BESTE_KEY = "";
+async function besteLaden(){
+  const key = `${STO.lat},${STO.lon},${D.h.length},${datumIn(1)},${Math.floor(Date.now() / ALLE)}`;
+  if (key === BESTE_KEY) return; BESTE_KEY = key;
+  const morgen = datumIn(1);
+  const kand = D.h.filter(h => h.a !== "s").map(h => ({ h, d:km(STO.lat, STO.lon, h.lat, h.lon), o:offen(h, morgen) }))
+    .filter(x => x.d <= 50 && x.o.k !== "zu" && !(x.o.f === 0 && x.o.k === "bew")).sort((a, b) => a.d - b.d).slice(0, 40);
+  if (!kand.length){ BESTE = []; return; }
+  try{
+    const j = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${kand.map(x => x.h.lat).join(",")}&longitude=${kand.map(x => x.h.lon).join(",")}&elevation=${kand.map(x => x.h.e || "nan").join(",")}&hourly=${HV}&daily=sunrise,sunset&past_days=1&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
+    const arr = Array.isArray(j) ? j : [j];
+    BESTE = kand.map((x, i) => ({ ...x, n:naechteAus(arr[i]).find(y => y.datum === morgen) })).filter(x => x.n).map(x => ({ ...x,
+      punkte:x.n.st * 100 + (x.n.wolken || 0) / 4 + Math.max(0, -5 - x.n.tmin) * 2 + Math.max(0, x.n.gmax - 20) / 2 + x.d / 10 - (x.o.k === "bew" ? 6 : x.o.k === "?" ? -4 : 0) }))
+      .sort((a, b) => a.punkte - b.punkte);
+  }catch(e){ BESTE = null; }
+}
+function besteZeigen(){
+  const box = $("#beste");
+  if (!BESTE){ box.innerHTML = `<p class="leer">Vorschlag wird berechnet …</p>`; return; }
+  if (!BESTE.length){ box.innerHTML = `<p class="leer">Keine offene Hütte bis 50 km vom Standort gefunden.</p>`; return; }
+  const z = (x, i) => `<div class="bh${i === 0 ? " erste" : ""}" data-h="${D.h.indexOf(x.h)}">
+      <span class="bh-r">${i + 1}</span>
+      <span class="bh-n"><b>${esc(x.h.n)}</b><small>${x.h.e ? x.h.e + " m · " : ""}${kmTxt(x.d)} · <span class="of of-${x.o.k === "?" ? "x" : x.o.k}">${esc(x.o.txt)}</span></small></span>
+      <span class="bh-w s${x.n.st}"><i class="amp"></i><span>${AMPEL[x.n.st]} · ${grad(x.n.tmin)} °C · Böen ${rund(x.n.gmax)} · ${wolkenTxt(x.n.wolken)}${x.n.gr.length ? `<small>${esc(x.n.gr.slice(0, 2).join(", "))}</small>` : ""}</span></span>
+      <span class="hz-k"><button type="button" class="sto-knopf" data-hk="karte">Karte</button><button type="button" class="sto-knopf" data-hk="wetter">Wetter</button></span></div>`;
+  box.innerHTML = BESTE.slice(0, 3).map(z).join("") + `<p class="hinweis">Morgen Nacht (${wtag(datumIn(1))}), Hütten und Biwaks bis 50 km von ${esc(STO.n)}, die offen sind. Bewertet nach Ampel, Wolken, Kälte, Wind und Weg.</p>`;
+}
 function alles(){
+  besteZeigen(); besteLaden().then(besteZeigen);
   standortKopf(); lage(); favZeichnen(); naechte(); naechteStunden(); nahe(); hListe(); packliste(); karte(); stand();
 }
 function stand(){
@@ -282,7 +356,7 @@ function hInfo(h){
 function hZeile(h, d){
   return `<div class="hz-z" data-h="${D.h.indexOf(h)}">
     <i class="hz-a" style="--c:${ART[h.a].farbe}"></i>
-    <span class="hz-n"><b>${esc(h.n)}</b><small>${esc(hInfo(h).join(" · "))}${h.op && !h.sac ? ` · ${esc(h.op)}` : ""}</small></span>
+    <span class="hz-n"><b>${esc(h.n)} ${h.a !== "s" ? offenBadge(h) : ""}</b><small>${esc(hInfo(h).join(" · "))}${h.op && !h.sac ? ` · ${esc(h.op)}` : ""}</small></span>
     <span class="hz-d">${d != null ? kmTxt(d) : ""}</span>
     <span class="hz-k"><button type="button" class="sto-knopf" data-hk="karte">Karte</button><button type="button" class="sto-knopf" data-hk="wetter">Wetter</button>${h.w ? `<a class="sto-knopf" href="${esc(h.w)}" target="_blank" rel="noopener">Website</a>` : ""}</span>
   </div>`;
@@ -292,22 +366,25 @@ function nahe(){
   const l = D.h.filter(h => h.a !== "s").map(h => ({ h, d:km(STO.lat, STO.lon, h.lat, h.lon) })).sort((a, b) => a.d - b.d).slice(0, 8);
   $("#nahe").innerHTML = l.map(x => hZeile(x.h, x.d)).join("") + `<p class="hinweis">Luftlinie vom Standort. Alle Hütten im Reiter «Hütten».</p>`;
 }
-const FILTER = [["alle", "Alle"], ["h", "Berghütten"], ["b", "Biwaks"], ["s", "Schutzhütten"], ["sac", "SAC"], ["wr", "mit Winterraum"]];
+const FILTER = [["alle", "Alle"], ["offen", "Heute offen"], ["h", "Berghütten"], ["b", "Biwaks"], ["s", "Schutzhütten"], ["sac", "SAC"], ["wr", "mit Winterraum"]];
 function hListe(){
   $("#hFilter").innerHTML = FILTER.map(([k, n]) => `<button type="button" data-hf="${k}" aria-pressed="${k === hFilter}">${n}</button>`).join("");
   const q = norm($("#hFeld").value.trim());
-  const l = D.h.filter(h => hFilter === "alle" || (hFilter === "sac" ? h.sac : hFilter === "wr" ? h.wr : h.a === hFilter))
+  const heute = datumIn(0);
+  const l = D.h.filter(h => hFilter === "alle" || (hFilter === "offen" ? h.a !== "s" && ["bew", "unbew", "immer"].includes(offen(h, heute).k) : hFilter === "sac" ? h.sac : hFilter === "wr" ? h.wr : h.a === hFilter))
     .filter(h => !q || norm(h.n).includes(q) || norm(h.op || "").includes(q))
     .map(h => ({ h, d:km(STO.lat, STO.lon, h.lat, h.lon) })).sort((a, b) => a.d - b.d);
-  $("#hInfo").textContent = D.h.length ? `${l.length} Einträge, nach Entfernung von ${STO.n} sortiert. Daten aus OpenStreetMap${D.hStand ? ", Stand " + new Date(D.hStand).toLocaleDateString("de-CH") : ""}. Plätze, Winterraum und Websites nur, wo eingetragen.` : "";
+  $("#hInfo").textContent = D.h.length ? `${l.length} Einträge, nach Entfernung von ${STO.n} sortiert. Daten aus OpenStreetMap${D.hStand ? ", Stand " + new Date(D.hStand).toLocaleDateString("de-CH") : ""}. Offen/geschlossen: Reservationssystem der Alpenvereine (hut-reservation.org), sonst Öffnungszeiten aus OpenStreetMap.` : "";
   $("#hListe").innerHTML = l.length ? l.slice(0, hMehr).map(x => hZeile(x.h, x.d)).join("") + (l.length > hMehr ? `<button type="button" class="sto-knopf h-mehr" id="hMehr">Weitere ${Math.min(60, l.length - hMehr)} zeigen</button>` : "") : `<p class="leer">${D.h.length ? "Keine Hütte gefunden." : "Hüttenliste nicht verfügbar."}</p>`;
 }
 function hPopup(h){
   const t = hInfo(h);
+  const o0 = offen(h, datumIn(0)), o1 = offen(h, datumIn(1));
   return `<div class="pop"><b>${esc(h.n)}</b><small>${esc(t.join(" · "))}</small>
+    ${h.a !== "s" ? `<div>Heute: <span class="of of-${o0.k === "?" ? "x" : o0.k}">${esc(o0.txt)}</span><br>Morgen: <span class="of of-${o1.k === "?" ? "x" : o1.k}">${esc(o1.txt)}</span></div>` : ""}
     ${h.op ? `<div>${esc(h.op)}</div>` : ""}
     ${h.oh ? `<div>Offen: ${esc(h.oh)}</div>` : ""}
-    <div class="pop-l">${h.w ? `<a href="${esc(h.w)}" target="_blank" rel="noopener">Website</a>` : ""}${h.tel ? `<a href="tel:${esc(h.tel.replace(/\s+/g, ""))}">${esc(h.tel)}</a>` : ""}<a href="${mapLink(h)}" target="_blank" rel="noopener">swisstopo</a></div>
+    <div class="pop-l">${h.res ? `<a href="https://www.hut-reservation.org/reservation/book-hut/${h.res.id}/wizard" target="_blank" rel="noopener">Reservieren</a>` : ""}${h.w ? `<a href="${esc(h.w)}" target="_blank" rel="noopener">Website</a>` : ""}${h.tel ? `<a href="tel:${esc(h.tel.replace(/\s+/g, ""))}">${esc(h.tel)}</a>` : ""}<a href="${mapLink(h)}" target="_blank" rel="noopener">swisstopo</a></div>
     <button type="button" class="pop-ort" data-hw="${D.h.indexOf(h)}">Biwakwetter hier</button></div>`;
 }
 function hZeigen(h){
@@ -475,6 +552,7 @@ function start(){
   const hKlick = e => { const k = e.target.closest("[data-hk]"); if (!k) return; const h = D.h[+k.closest("[data-h]").dataset.h]; if (!h) return;
     if (k.dataset.hk === "karte") hZeigen(h); else { reiter("lage"); window.scrollTo({ top:0, behavior:"smooth" }); standortSetzen({ n:h.n, lat:h.lat, lon:h.lon, ele:h.e }); } };
   $("#nahe").addEventListener("click", hKlick);
+  $("#beste").addEventListener("click", hKlick);
   $("#hListe").addEventListener("click", e => { if (e.target.id === "hMehr"){ hMehr += 60; hListe(); return; } hKlick(e); });
   $("#hFilter").addEventListener("click", e => { const b = e.target.closest("[data-hf]"); if (!b) return; hFilter = b.dataset.hf; schreib("biwak.hfilter", hFilter); hMehr = 60; hListe(); });
   $("#hFeld").addEventListener("input", () => { hMehr = 60; hListe(); });
