@@ -293,7 +293,7 @@ const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
 
 /* ---------- Darstellung ---------- */
 function alles(){
-  stand(); favZeichnen(); volteZeichnen(); lage(); flugPrognose(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
+  stand(); favZeichnen(); volteZeichnen(); lage(); morgenZeichnen(); flugPrognose(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
 }
 
 /* Nord–Süd-Druckunterschied aus Flughafen-QNH (METAR), Ersatz: MeteoSchweiz-Stationen (QFF) */
@@ -383,14 +383,10 @@ function sonnenUnter(lat, lon, tag = new Date()){
 const hm = ms => new Date(ms).toLocaleTimeString("de-CH", { hour:"2-digit", minute:"2-digit" });
 /* Stunden von jetzt bis Sonnenuntergang (Pipo 2026-12-02: «nicht fliegbar jetzt, sondern jetzt bis Sonnenuntergang») */
 const bisAbend = (liste, lat, lon) => { const su = sonnenUnter(lat, lon), j = jetztStd(); return liste.filter(x => x.t.slice(0, 13) >= j && Date.parse(x.t) < su); };
-function favJetzt(g, an){
-  if (an){ try{ const F = fusion(); const fe = F && bisAbend(F.zuk, STO.lat, STO.lon); if (fe && fe.length){ const w = fe.reduce((a, b) => b.st > a.st ? b : a); return { st:w.st, gr:w.gr }; } if (F && F.jetzt) return { st:F.jetzt.st, gr:F.jetzt.gr }; }catch(e){} }
-  const alle = stunden(g.id), fe = bisAbend(alle, g.lat, g.lon);
-  const hs = fe.length ? fe : alle.filter(h => h.t.slice(0, 13) === jetztStd());
-  if (!hs.length) return null;
+/* Ampel einer Prognosestunde (gleiche Regeln wie die Favoriten); mit Fluggebiet zusätzlich: passt die Windrichtung zum Start? */
+function stdStufe(x, g){
   let st = 0; const gr = [];
   const p = (b, s_, t) => { if (b){ st = Math.max(st, s_); if (!gr.includes(t)) gr.push(t); } };
-  for (const x of hs){
   const w = x.w85, gb = x.g10;
   p(w >= 30, 2, "starker Wind"); p(w >= 20 && w < 30, 1, "Wind");
   p(gb >= 40, 2, "starke Böen"); p(gb >= 28 && gb < 40, 1, "Böen");
@@ -398,7 +394,42 @@ function favJetzt(g, an){
   const fo = (foehnIdx().find(h => h.t && h.t.slice(0, 13) === x.t.slice(0, 13)) || {}).v, bi = (biseIdx().find(h => h.t && h.t.slice(0, 13) === x.t.slice(0, 13)) || {}).v;
   p(fo != null && Math.abs(fo) > 6, 2, "Föhn"); p(fo != null && Math.abs(fo) > 4 && Math.abs(fo) <= 6, 1, "Föhntendenz");
   p(bi != null && bi > 5, 2, "Bise"); p(bi != null && bi > 3 && bi <= 5, 1, "Bise");
-  }
+  if (g && Array.isArray(g.richt) && w >= 10 && !g.richt.some(r => imBereich(x.d85, RICHT_BEREICH[r]))) p(true, 1, "Windrichtung passt nicht");
+  return { st, gr };
+}
+/* Morgen (Pipo 2026-12-02): bestes Fluggebiet der Flugschule und bestes Zeitfenster, 9 Uhr bis Sonnenuntergang */
+function morgenPlan(){
+  const tag = heuteISO(1), datum = new Date(tag + "T12:00:00");
+  return SCHULE.map(g => {
+    const su = sonnenUnter(g.lat, g.lon, datum);
+    const hs = stunden(g.id).filter(x => x.tag === tag && x.std >= 9 && Date.parse(x.t) < su).map(x => ({ ...x, ...stdStufe(x, g) }));
+    if (!hs.length) return null;
+    /* längstes Fenster mit der besten erreichbaren Stufe */
+    const ziel = Math.min(...hs.map(x => x.st));
+    let best = null, a = null;
+    hs.forEach((x, i) => { if (x.st === ziel){ if (a == null) a = i; const l = i - a + 1; if (!best || l > best.l) best = { a, b:i, l }; } else a = null; });
+    const gr = [...new Set(hs.filter(x => x.st > ziel).flatMap(x => x.gr))].slice(0, 2);
+    return { g, st:ziel, von:hs[best.a].std, bis:hs[best.b].std + 1, l:best.l, gr, alle:hs.every(x => x.st === ziel) };
+  }).filter(Boolean).sort((x, y) => x.st - y.st || y.l - x.l);
+}
+function morgenZeichnen(){
+  const box = $("#morgen"); if (!box) return;
+  let m = []; try{ if (D.prog) m = morgenPlan(); }catch(e){}
+  if (!m.length){ box.hidden = true; return; }
+  const tagN = new Date(heuteISO(1) + "T12:00").toLocaleDateString("de-CH", { weekday:"long" });
+  const top = m.filter(x => x.st === m[0].st).slice(0, 3);
+  const txt = m[0].st === 2 ? `kein Fluggebiet fliegbar (${esc(m[0].gr.join(", ") || "Wetter")})`
+    : top.map((x, i) => `${i ? "" : "<b>"}${esc(x.g.n)} ${x.von}–${x.bis} Uhr${i ? "" : "</b>"}`).join(" · ") + (m[0].st === 1 ? " – aufpassen" : " – fliegbar");
+  box.hidden = false;
+  box.innerHTML = `<i class="mo-p s${m[0].st}"></i><span><b>Morgen ${esc(tagN)}:</b> ${txt}</span>`;
+}
+function favJetzt(g, an){
+  if (an){ try{ const F = fusion(); const fe = F && bisAbend(F.zuk, STO.lat, STO.lon); if (fe && fe.length){ const w = fe.reduce((a, b) => b.st > a.st ? b : a); return { st:w.st, gr:w.gr }; } if (F && F.jetzt) return { st:F.jetzt.st, gr:F.jetzt.gr }; }catch(e){} }
+  const alle = stunden(g.id), fe = bisAbend(alle, g.lat, g.lon);
+  const hs = fe.length ? fe : alle.filter(h => h.t.slice(0, 13) === jetztStd());
+  if (!hs.length) return null;
+  let st = 0; const gr = [];
+  for (const x of hs){ const r = stdStufe(x); st = Math.max(st, r.st); for (const t of r.gr) if (!gr.includes(t)) gr.push(t); }
   const m = [...Object.values(D.msw || {}), ...(D.wm || [])].filter(s => s.w != null && s.lat != null && s.alt >= Math.min(900, g.ele - 300))
     .map(s => ({ ...s, d:km(g.lat, g.lon, s.lat, s.lon) })).filter(s => s.d <= 10 || (s.d <= 25 && s.alt <= g.ele + 1300))
     .map(s => ({ ...s, st:windSt(s.w, s.g) })).sort((a, b) => b.st - a.st || b.w - a.w)[0];

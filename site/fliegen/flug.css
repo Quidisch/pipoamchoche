@@ -536,3 +536,5 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .rad-tipp.zeigen{opacity:1}
 .wk-bild{display:block;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .wk-bild img{display:block;width:100%;height:auto;aspect-ratio:4379/3269;background:var(--soft)}
+.morgen{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.92rem}
+.mo-p{flex:none;width:10px;height:10px;border-radius:50%;background:var(--gruen)}.mo-p.s1{background:var(--gelb,#d9a521)}.mo-p.s2{background:var(--rot,#c8352c)}
