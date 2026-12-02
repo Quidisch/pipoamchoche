@@ -520,3 +520,17 @@ polyline.vo-bahn{stroke:var(--ink);stroke-width:.4;stroke-dasharray:.4 1.4;strok
 .vo-station path{stroke:var(--ink)}.vo-station rect+path{stroke:var(--surface)}
 .vo-station text{font-size:2.3px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:.7px}
 .vo-ht,.vo-st,.vo-ft,.vo-lt{paint-order:stroke;stroke:var(--surface);stroke-width:.6px}
+.cam-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.cam{display:flex;flex-direction:column;gap:6px;color:inherit;text-decoration:none;font-size:.86rem;font-weight:600}
+.cam img{width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:transparent;font-size:0}
+.cam-weg img{opacity:.5}
+.cam small{color:var(--muted);font-weight:400}
+.cam:hover img{filter:brightness(1.05)}
+/* Quellenzeile immer ganz unten an der Seite (Pipo 2026-12-02) */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#fmain{flex:1 0 auto;display:flex;flex-direction:column;width:100%;box-sizing:border-box;padding-bottom:0}
+#fmain>#inhalt:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column}
+#inhalt>*{min-width:0}
+#inhalt>.quellen{margin-top:auto;padding-top:18px;padding-bottom:12px}
+.rad-tipp{position:absolute;inset:auto 0 50% 0;margin:0 auto;width:max-content;max-width:90%;z-index:1000;padding:8px 14px;border-radius:999px;background:rgba(30,27,24,.82);color:#fff;font-size:.86rem;pointer-events:none;opacity:0;transition:opacity .2s}
+.rad-tipp.zeigen{opacity:1}
