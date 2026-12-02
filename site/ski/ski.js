@@ -206,7 +206,7 @@ function bericht(g){
   return tage > 7 ? null : { ...p, tage };
 }
 /* Für Skifahrer offen = Pisten-km offen (eine Bahn allein reicht nicht) */
-const pistenOffen = b => b.km != null ? b.km > 0 : b.an > 0;
+const pistenOffen = b => (b.km || 0) > 0 || b.an >= 3;
 const km1 = v => v == null ? "–" : (Math.round(v * 10) / 10).toLocaleString("de-CH");
 const wann = b => b.tage === 0 ? "heute" : b.tage === 1 ? "gestern" : `vor ${b.tage} Tagen`;
 
@@ -254,6 +254,8 @@ function lohnt(g, i){
   else p += Math.log2((g.km || 20) / 10) * 1.5;
   p -= a.min / 30 + Math.max(0, a.min - 120) / 20;   /* Tagesausflug: über 2 Std. Fahrt zählt doppelt */
   p -= (g.preis || 60) / 40;
+  const bAlt = i === 0 && !heute && bericht(g);
+  if (bAlt && bAlt.tage <= 3 && !pistenOffen(bAlt) && s.offen){ p -= 3; gr.push(`laut Meldung von ${wann(bAlt)} noch zu`); }
   if (s.st === "teil" && !heute){ p -= 2; gr.push("nur Teilbetrieb"); }
   if (s.offen === false) p -= 50;
   const st = s.offen === false ? 9 : p >= 6 ? 0 : p >= 2 ? 1 : 2;

@@ -38,7 +38,8 @@ function lesen(h){
   if ((m = /Aktualisierung: (\d\d)\.(\d\d)\.(\d{4}),? (\d\d):(\d\d)/.exec(t))) g.akt = zeitpunkt(m[1], m[2], m[3], m[4], m[5]);
   if ((m = /Anlagen \(heute offen\/total\) (\d+)\/(\d+)/.exec(t))){ g.an = +m[1]; g.anT = +m[2]; }
   if ((m = /Pisten \(heute offen\/total\) ([\d.]+)\/([\d.]+) km(?: Pistenzustand (.{2,40}?)(?= \d+\/\d+ Talabfahrten| Quelle | Anzahl | Key Value|$))?/.exec(t))){
-    g.km = zahl(m[1]); g.kmT = zahl(m[2]); if (m[3]) g.zu = m[3].trim();
+    g.km = zahl(m[1]); g.kmT = zahl(m[2]);
+    if (m[3]) g.zu = (/^(keine Meldung|sehr gut|ab \S+ offen|\S+)/.exec(m[3].trim()) || [])[1];
   }
   if ((m = /Talabfahrten \(heute offen \/ total\) (\d+)\/(\d+)/.exec(t))){ g.tal = +m[1]; g.talT = +m[2]; }
   if ((m = /Schneehöhe Pistengebiet oben (\d+) cm/.exec(t))) g.hsO = +m[1];
@@ -46,8 +47,10 @@ function lesen(h){
   if ((m = /Letzter Schneefall Pistengebiet (\d\d\.\d\d\.\d{4})/.exec(t))) g.ls = m[1];
   /* Text der Bahnen (Beschreibung + Hinweisbox), ohne Links */
   const teile = [];
-  for (const re of [/<div class="LeadText--text">([\s\S]*?)<\/div>/, /<div class="InfoBox--content">([\s\S]*?)<\/div>/]){
+  for (const [re, nurBetrieb] of [[/<div class="LeadText--text">([\s\S]*?)<\/div>/, true], [/<div class="InfoBox--content">([\s\S]*?)<\/div>/, false]]){
     const x = re.exec(h);
+    /* Beschreibung nur, wenn sie vom Betrieb erzählt (sonst ist es Werbetext) */
+    if (x && nurBetrieb && !/Betrieb|geöffnet|öffne|offen|Saisonstart|starte|los!|geschlossen|Wochenend|Dezember|Januar|Februar|März|April/i.test(text(x[1]))) continue;
     if (x) teile.push(text(x[1].replace(/<a [^>]*>[\s\S]*?<\/a>/g, "§")).replace(/[^.!?§]*:\s*§/g, "").replace(/§/g, "").replace(/\s+([.,:])/g, "$1").trim());
   }
   let info = teile.filter(x => x.length > 3 && !/^Tagestip|keine aktuellen Daten/i.test(x)).join(" ").replace(/\s{2,}/g, " ");

@@ -24,7 +24,7 @@ jobs:
               p.on("pageerror", e => console.log("PAGEERROR", e.message));
               await p.goto("http://localhost:8000/ski/", { waitUntil:"networkidle" });
               await p.evaluate(() => sessionStorage.setItem("ski.ok", "d1c23d37d4b887d4365136c66f9f050be94d7d0bc59637745cf3f308e989d8e3"));
-              await p.reload({ waitUntil:"networkidle" }); await p.waitForTimeout(6000);
+              await p.goto("http://localhost:8000/ski/", { waitUntil:"load" }); await p.waitForTimeout(8000);
               if (n === "pc") console.log("KACHEL", await p.$$eval(".kachel", l => l.map(k => k.innerText.replace(/\n/g, " ")).slice(-1).join("")));
               await p.click('[data-tab="gebiete"]'); await p.waitForTimeout(1500);
               await p.screenshot({ path:`${n}.jpg`, type:"jpeg", quality:72 });
