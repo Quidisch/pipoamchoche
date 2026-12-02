@@ -6,8 +6,8 @@ const KRON_BASIS = [
   { t:"zone", p:[[0,0],[64,0],[64,11],[37,16],[22,26],[22,75],[0,75]], l:"Sperrzone Seilbahn", lx:10, ly:52, rot:-90 },
   { t:"line", k:"bahn", p:[[21,7],[19,75]], l:"Seilbahn" },
   { t:"station", x:21, y:7, l:"Talstation Kronbergbahn" },
-  { t:"line", k:"str", p:[[64,9.4],[73.4,21.9],[81,36],[84,58],[84,75]], l:"Strasse" },
-  { t:"line", k:"str", p:[[45,30],[62.5,53],[84,55]], l:"St. Josefstrasse" },
+  { t:"line", k:"str", p:[[64,9.4],[73.4,21.9],[81,36],[84,58],[84,75]] },
+  { t:"line", k:"str", p:[[45,30],[62.5,53],[84,55]] },
   { t:"haeuser", p:[[70,52],[66,54],[88,32],[93,40],[88,48],[95,55],[90,62],[95,68],[86,66]] },
   { t:"wind", c:"o", p:[[3,14],[17,19.5]] },
   { t:"wind", c:"g", p:[[94.5,10],[76.5,15.6]] },
@@ -34,8 +34,8 @@ export const VOLTEN = {
       { t:"zone", p:[[0,0],[55,0],[38,10.5],[22,19.5],[22,68],[0,68]], l:"Sperrzone Seilbahn", lx:10, ly:40, rot:-90 },
       { t:"line", k:"bahn", p:[[20.3,6],[18.8,68]], l:"Seilbahn" },
       { t:"station", x:20.3, y:6, l:"Talstation Kronbergbahn" },
-      { t:"line", k:"str", p:[[62.5,6],[73.4,17],[79.7,26.6],[81,51.6],[81,68]], l:"Strasse" },
-      { t:"line", k:"str", p:[[46,23],[57.8,41.4],[81,45]], l:"St. Josefstrasse" },
+      { t:"line", k:"str", p:[[62.5,6],[73.4,17],[79.7,26.6],[81,51.6],[81,68]] },
+      { t:"line", k:"str", p:[[46,23],[57.8,41.4],[81,45]] },
       { t:"wind", c:"o", p:[[3.1,10.2],[16.4,14.8]] },
       { t:"wind", c:"g", p:[[89,6.2],[72.6,11]] },
       { t:"wind", c:"b", p:[[81,51.6],[72.6,40]] },
@@ -50,7 +50,7 @@ export const VOLTEN = {
 
   s_ebenalp: [
     { n:"Wasserauen Talwind", ld:[47.2861,9.4296,870], leg:{ o:"Talwind", b:"zweiter Abbauraum" }, el:[
-      { t:"line", k:"str", p:[[9,72],[23,52],[32,39],[50,17],[66,3],[72,0]], l:"Strasse / Bahn" },
+      { t:"line", k:"str", p:[[9,72],[23,52],[32,39],[50,17],[66,3],[72,0]] },
       { t:"line", k:"bach", p:[[47,33],[53,42],[59,52],[62,75]], l:"Bach" },
       { t:"haus", x:70, y:14, l:"" }, { t:"haus", x:78, y:20, l:"" }, { t:"haus", x:38, y:32, l:"Hotel" }, { t:"haus", x:33.6, y:22, l:"" }, { t:"haus", x:42, y:53, l:"" },
       { t:"haus", x:50.5, y:20, l:"P" },
@@ -61,7 +61,7 @@ export const VOLTEN = {
       { t:"ziel", x:54.2, y:26.3 },
     ], tx:["Abbauraum zwischen Bach und Bahn.", "Gegenanflug höher als die Oberkante der Felswand.", "Queranflug über dem Bach nicht zu weit über die Wiese hinaus ziehen."] },
     { n:"Wasserauen Bise / Bergwind", ld:[47.2861,9.4296,870], h:74, leg:{ r:"Bise", g:"Bergwind" }, el:[
-      { t:"line", k:"str", p:[[6,66],[20,44],[36,31],[45,22],[69,1.5],[72,0]], l:"Strasse / Bahn" },
+      { t:"line", k:"str", p:[[6,66],[20,44],[36,31],[45,22],[69,1.5],[72,0]] },
       { t:"line", k:"bach", p:[[35,44],[41,54],[46,66],[47,74]], l:"Bach" },
       { t:"haus", x:61, y:22, l:"" }, { t:"haus", x:68.8, y:31, l:"" }, { t:"haus", x:28, y:68, l:"" }, { t:"haus", x:22, y:47, l:"Hotel" }, { t:"haus", x:15.6, y:33, l:"" }, { t:"station", x:53, y:6, l:"Talstation Ebenalpbahn" },
       { t:"haus", x:34.7, y:32, l:"P" },
@@ -73,7 +73,7 @@ export const VOLTEN = {
   s_rorschach: [
     { n:"Landeplatz Goldach", ld:[47.4700,9.4800,470], h:74, leg:{ o:"Talwind, Abbau West", b:"Talwind, Abbau Ost" }, el:[
       { t:"zone", p:[[46,0],[100,0],[100,29]], l:"CTR Altenrhein", lx:84, ly:9 },
-      { t:"line", k:"str", p:[[0,15],[28,30],[59,46],[100,65]], l:"Strasse" },
+      { t:"line", k:"str", p:[[0,15],[28,30],[59,46],[100,65]] },
       { t:"line", k:"str", p:[[28,30],[25,45],[20,74]] },
       { t:"line", k:"str", p:[[42,9],[74,22],[78,45]] },
       { t:"acker", p:[[2,8],[30,12],[30,26],[2,22]] },
@@ -87,7 +87,7 @@ export const VOLTEN = {
       { t:"ziel", x:52.8, y:28 }, { t:"ziel", x:65.3, y:34.4 },
     ], tx:["Grosser Landeplatz, aber Bäume in der Mitte und Kandelaber an der Strasse beachten.", "Kontrollzone Altenrhein nicht berühren."] },
     { n:"Notlandeplatz", ld:[47.4720,9.4750,450], h:74, leg:{ r:"Talwind (vom See)", b:"Bergwind" }, el:[
-      { t:"line", k:"str", p:[[0,23.5],[100,23.5]], l:"Goldacherstrasse" },
+      { t:"line", k:"str", p:[[0,23.5],[100,23.5]] },
       { t:"line", k:"str", p:[[26,23.5],[22,74]] },
       { t:"lp", p:[[28,27],[66,26],[69,50],[31,52]] },
       { t:"falt", x:50, y:45.5, w:7.5, h:2.5 },
@@ -118,7 +118,7 @@ export const VOLTEN = {
   s_stockberg: [
     { n:"Landeplatz Nesslau", ld:[47.2247,9.1990,760], h:69, leg:{ o:"Talwind", b:"Bergwind" }, el:[
       { t:"line", k:"bach", p:[[18.8,0],[23.4,31],[20.3,51.6],[47,58],[100,55]], l:"Thur" },
-      { t:"line", k:"str", p:[[59,0],[84,22],[100,26.5]], l:"Hauptstrasse" },
+      { t:"line", k:"str", p:[[59,0],[84,22],[100,26.5]] },
       { t:"line", k:"str", p:[[29.7,53],[87.5,50]] },
       { t:"line", k:"str", p:[[0,37.5],[42,7.8]] },
       { t:"haeuser", p:[[42,30],[47,37.5],[50,38.3],[47,4.7],[52,5],[72,22],[87.5,28],[92,34],[94,42],[80,47],[4.7,22.7],[17.2,19.5],[32,6.2],[62,4],[70,8]] },
@@ -132,7 +132,7 @@ export const VOLTEN = {
   s_montlingen: [
     { n:"Montlinger Schwamm", ld:[47.3200,9.5150,1000], h:77, leg:{ y:"Talwind / Bise", g:"wenig Wind / Westtendenz" }, el:[
       { t:"wald", p:[[0,58],[12,62],[25,77],[0,77]] }, { t:"wald", p:[[75,70],[100,64],[100,77],[80,77]] },
-      { t:"line", k:"str", p:[[35,0],[78,64],[86,77]], l:"Kobelwiesstrasse" },
+      { t:"line", k:"str", p:[[35,0],[78,64],[86,77]] },
       { t:"line", k:"str", p:[[40.6,65.6],[78,64]] },
       { t:"line", k:"str", p:[[54.7,73.4],[100,51.6]] },
       { t:"line", k:"str", p:[[7.8,31],[15.6,51.6],[26.6,73.4]] },
@@ -164,9 +164,9 @@ export const VOLTEN = {
   ],
   s_vaduz: [
     { n:"Landeplatz Vaduz", ld:[47.1420,9.5190,460], h:80, leg:{ o:"Talwind", b:"Bergwind" }, el:[
-      { t:"line", k:"str", p:[[0,8.8],[90,8.2]], l:"Schliessaweg" },
-      { t:"line", k:"str", p:[[35,69.5],[86,69]], l:"Neugutweg" },
-      { t:"line", k:"str", p:[[86,0],[86,80]], l:"Alte Landstrasse" },
+      { t:"line", k:"str", p:[[0,8.8],[90,8.2]] },
+      { t:"line", k:"str", p:[[35,69.5],[86,69]] },
+      { t:"line", k:"str", p:[[86,0],[86,80]] },
       { t:"line", k:"bach", p:[[25,0],[27,40],[33,78]], l:"Bach" },
       { t:"line", k:"baum", p:[[62,12.5],[56,26],[50,41]], l:"Baumreihe" },
       { t:"acker", p:[[65,50],[81,50],[81,68],[65,68]] },
@@ -183,7 +183,7 @@ export const VOLTEN = {
   ],
   s_fanas: [
     { n:"Hanglandung", ld:[46.9860,9.6640,920], h:87, leg:{ o:"Talwind", b:"Bergwind" }, el:[
-      { t:"line", k:"str", p:[[25,0],[60,3],[100,6]], l:"Plandadeinstrasse" },
+      { t:"line", k:"str", p:[[25,0],[60,3],[100,6]] },
       { t:"station", x:68, y:72, l:"Seilbahn Fanas", links:true },
       { t:"line", k:"str", p:[[45,58],[60,56],[70,62],[100,60]] },
       { t:"line", k:"str", p:[[30,82],[60,80],[100,78]] },
@@ -198,7 +198,7 @@ export const VOLTEN = {
     { n:"Landung im Tal (Schiers)", ld:[46.9700,9.6800,650], h:71, x0:-32, leg:{ o:"Talwind", b:"Bergwind" }, el:[
       { t:"acker", p:[[-32,58],[100,60],[100,71],[-32,71]] },
       { t:"line", k:"kabel", p:[[-32,14],[0,16.2],[30,10.6],[55,11],[80,20.8],[100,28]], l:"Bahn mit Fahrleitung!" },
-      { t:"line", k:"str", p:[[-32,52],[0,51],[40,52.5],[100,56]], l:"Autostrasse" },
+      { t:"line", k:"str", p:[[-32,52],[0,51],[40,52.5],[100,56]] },
       { t:"line", k:"str", p:[[-12,12],[-18,51]] },
       { t:"block", p:[[-9,38],[6,38],[6,50],[-9,50]], l:"Halle" },
       { t:"haeuser", p:[[8.5,33],[12,33],[34,35],[60,30],[75,40],[88,45]] },
@@ -211,8 +211,8 @@ export const VOLTEN = {
   s_ilanz: [
     { n:"Landeplatz Nord", ld:[46.7738,9.2025,700], h:70, leg:{ r:"Westwind / wenig Wind", b:"Talwind" }, el:[
       { t:"wald", p:[[0,0],[100,0],[100,15],[60,18],[30,12],[0,13]] },
-      { t:"line", k:"str", p:[[0,19.5],[100,21]], l:"Strasse" },
-      { t:"line", k:"str", p:[[0,58],[100,45]], l:"Hauptstrasse" },
+      { t:"line", k:"str", p:[[0,19.5],[100,21]] },
+      { t:"line", k:"str", p:[[0,58],[100,45]] },
       { t:"line", k:"str", p:[[22,24],[29,52]] },
       { t:"block", p:[[69,20.5],[81,20.5],[81,33],[69,33]], l:"Industrie" }, { t:"block", p:[[68.8,33.6],[79.7,33.6],[79.7,41.4],[68.8,41.4]], l:"" },
       { t:"haeuser", p:[[3,15],[10,13.5],[16,18],[20,22],[5,24],[12,28],[25,16],[30,19],[33.6,44.5],[88,25],[92,33]] },
@@ -224,7 +224,7 @@ export const VOLTEN = {
     { n:"Landeplatz Süd", ld:[46.7650,9.1800,750], h:67, leg:{ r:"Wind aus Südwest", b:"Talwind aus Nordost" }, el:[
       { t:"wald", p:[[0,0],[30,0],[25,15],[18,30],[10,45],[0,50]] },
       { t:"acker", p:[[76.5,9.4],[85,9.4],[91.4,33],[84,33]] },
-      { t:"line", k:"str", p:[[4.7,66.4],[65.6,0]], l:"Strasse" },
+      { t:"line", k:"str", p:[[4.7,66.4],[65.6,0]] },
       { t:"haeuser", p:[[51,10],[55,12],[57,16],[72.6,11.7],[64,2.3],[30,20],[34,22],[37,25],[33,28],[38,19],[31,64],[37.5,64],[72,56]] },
       { t:"wind", c:"r", p:[[9.4,60],[23.4,54.7]] },
       { t:"wind", c:"b", p:[[93.8,46],[79.7,53]] },
