@@ -99,7 +99,7 @@ window.ADVENT_INHALT = [
     loesung: ["160"], einheit: "Tage",
     tipp: "Wie viele Stunden braucht das Auto? Ein Tag hat 24 Stunden.",
     text: "Etwa 160 Tage, also gut 5 Monate! 384 000 km : 100 km/h = 3 840 Stunden. 3 840 : 24 = 160 Tage." },
-  /* 19 */ { art: "lesen", thema: "appenzell", titel: "Silvesterchläuse",
+  /* 19 */ { art: "lesen", thema: "appenzell", titel: "Silvester\u00adchläuse",
     lesen: "Im Appenzeller Hinterland, besonders in Urnäsch, ziehen an Silvester die Silvesterchläuse von Hof zu Hof. Eine Gruppe heisst «Schuppel». Vor jedem Haus läuten die Chläuse mit grossen Schellen und Rollen und singen ein Zäuerli, einen Naturjodel ohne Worte.\n\nEs gibt drei Arten: Die «Schönen» tragen prächtige Hauben mit kleinen Figuren. Die «Wüeschte» sind ganz mit Tannenreisig, Moos und Laub verkleidet und sehen wild aus. Die «Schö-Wüeschte» sind auch aus Naturmaterial gemacht, aber sorgfältig und kunstvoll gestaltet.\n\nGefeiert wird zweimal: am 31. Dezember und am 13. Januar, dem «alten Silvester». Früher galt nämlich ein anderer Kalender, der dem heutigen 13 Tage hinterherhinkt.",
     frage: "Ein Chlaus ist aus Tannenreisig und Moos gemacht, aber sein Kostüm ist ordentlich und kunstvoll verziert. Wie nennt man ihn? Schreib den Namen aus dem Text.",
     loesung: ["Schö-Wüeschte", "Schö-Wüeschter", "Schöwüeschte", "Schö Wüeschte", "Schoe-Wueschte", "ein Schö-Wüeschte", "einen Schö-Wüeschte", "Schö-Wüeschti"],
