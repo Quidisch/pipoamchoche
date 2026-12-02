@@ -504,3 +504,7 @@ polyline.vo-bahn{stroke:var(--ink);stroke-width:.4;stroke-dasharray:.4 1.4;strok
 .vo-baum{fill:none;stroke:#3f7a45;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 2.4;opacity:.75}
 .vo-kabel{fill:none;stroke:var(--rot);stroke-width:.6;stroke-dasharray:2 .8 .4 .8}
 .vo-warn{fill:var(--rot);font-weight:700}
+.vo-wald{fill:color-mix(in srgb,#2f6b3a 28%,var(--surface))}
+.vo-acker{fill:color-mix(in srgb,#b8925a 18%,var(--surface))}
+.vo-block{fill:color-mix(in srgb,var(--muted) 30%,var(--surface));stroke:color-mix(in srgb,var(--muted) 50%,transparent);stroke-width:.2}
+.vo-haus2{fill:color-mix(in srgb,var(--muted) 55%,var(--surface))}
