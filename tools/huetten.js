@@ -31,7 +31,7 @@ const ja = v => /^(yes|true|1)$/i.test(String(v || ""));
     const art = t.tourism === "alpine_hut" ? "h" : t.tourism === "wilderness_hut" ? "b" : "s";
     const n = t.name || t["name:de"] || "";
     if (!n && art === "s") continue;           /* namenlose Unterstände weglassen */
-    const o = { n:n || (art === "b" ? "Biwak" : "Hütte"), a:art, lat:+lat.toFixed(5), lon:+lon.toFixed(5) };
+    const o = { n:n.replace(/^["«»]+|["«»]+$/g, "").trim() || (art === "b" ? "Biwak" : "Hütte"), a:art, lat:+lat.toFixed(5), lon:+lon.toFixed(5) };
     const ele = zahl(t.ele); if (ele) o.e = ele;
     if (t.operator) o.op = t.operator.slice(0, 80);
     const web = t.website || t["contact:website"] || t.url; if (web && /^https?:\/\//.test(web)) o.w = web.slice(0, 200);

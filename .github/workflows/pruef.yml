@@ -11,15 +11,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e
-          node tools/huetten.js; head -c 1500 site/biwak/huetten.json; echo
-          curl -s https://wmts.geo.admin.ch/EPSG/3857/1.0.0/WMTSCapabilities.xml -o cap.xml
-          for l in ch.bafu.wrz-wildruhezonen_portal ch.bafu.bundesinventare-jagdbanngebiete ch.bafu.schutzgebiete-schweizerischer_nationalpark ch.bafu.bundesinventare-moorlandschaften ch.bafu.bundesinventare-hochmoore ch.bafu.schutzgebiete-paerke_nationaler_bedeutung ch.swisstopo-karto.skitouren ch.swisstopo-karto.schneeschuhrouten ch.swisstopo.hangneigung-ueber_30 ch.swisstopo.swisstlm3d-wanderwege ch.bafu.bundesinventare-auen ch.bafu.bundesinventare-amphibien ch.bafu.schutzgebiete-wildruhezonen; do
-            n=$(grep -c "<ows:Identifier>$l</ows:Identifier>" cap.xml); fmt=$(grep -A40 "<ows:Identifier>$l</ows:Identifier>" cap.xml | grep -m1 -o "<Format>[^<]*" ); echo "$l $n $fmt"
-          done
-          grep -o "<ows:Identifier>ch\.[^<]*\(schutz\|wild\|hutt\|huett\|unterk\|sac\|biwak\|zelt\|camp\)[^<]*" cap.xml | sort -u
-          curl -s "https://api.open-meteo.com/v1/forecast?latitude=46.6&longitude=8.4&elevation=2500&hourly=temperature_2m,apparent_temperature,snowfall,freezing_level_height,wind_gusts_10m,cape,weather_code,cloud_cover&daily=sunrise,sunset&forecast_days=2&timezone=Europe%2FZurich" | head -c 600; echo
-          if [ -f site/biwak/huetten.json ]; then
-            git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add site/biwak/huetten.json && git commit -m "Biwak: Hüttenliste aus OpenStreetMap" && git push
-          fi
+          git log -1 --format=%s | grep -q "Bilder" && exit 0
+          mkdir -p /tmp/pw && cd /tmp/pw && npm i -s playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null 2>&1
+          cd $GITHUB_WORKSPACE/site && (python3 -m http.server 8765 >/dev/null 2>&1 &)
+          cd $GITHUB_WORKSPACE && mkdir -p shots && NODE_PATH=/tmp/pw/node_modules node tools/biwak-bilder.js
+          ls shots
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shots && git commit -qm "Bilder" && git push
           true

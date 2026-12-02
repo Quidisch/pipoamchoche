@@ -41,7 +41,8 @@ const RICHT = ["N","NNO","NO","ONO","O","OSO","SO","SSO","S","SSW","SW","WSW","W
 const richtung = d => d == null || isNaN(d) ? "–" : RICHT[Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
 const windKl = v => v == null || isNaN(v) ? "w0" : v < 6.5 ? "ws" : v < 14.5 ? "w1" : v < 24.5 ? "w2" : v < 30.5 ? "w3" : v < 36.5 ? "w4" : "w5";
 const pfeil = (d, v, gr = 18) => d == null || isNaN(d) ? `<span class="pf leer" style="width:${gr}px;height:${gr}px"></span>` :
-  `<svg class="pf ${windKl(v)}" viewBox="0 0 24 24" width="${gr}" height="${gr}" style="transform:rotate(${(d + 180) % 360}deg)" aria-hidden="true"><path d="M12 3v18M12 3l-5 6M12 3l5 6"/></svg>`;
+  `<svg class="pf ${windKl(v)}" width="${gr}" height="${gr}" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${(d + 180) % 360}deg)"><path d="M12 2.5 19.5 21 12 16.2 4.5 21z"/></svg>`;
+const grad = v => v == null || isNaN(v) ? "–" : String(Math.round(v)).replace("-", "−");
 const hm = ms => new Date(ms).toLocaleTimeString("de-CH", { hour:"2-digit", minute:"2-digit", timeZone:"Europe/Zurich" });
 const km = (a, b, c, d) => { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.sqrt(x * x + y * y) * 6371; };
 const kmTxt = d => d < 10 ? d.toFixed(1).replace(".", ",") + " km" : Math.round(d) + " km";
@@ -162,8 +163,8 @@ function bewerten(n){
   if (n.regen >= 10 && n.schnee < 1) auf(2, `${rund(n.regen)} mm Regen`);
   else if (n.regen >= 1.5 && n.schnee < 1) auf(1, `${n.regen.toFixed(1).replace(".", ",")} mm Regen`);
   else if (n.pp >= 60 && n.regen < 1.5 && n.schnee < 1) auf(1, `Regen möglich (${rund(n.pp)} %)`);
-  if (n.tmin <= -20) auf(2, `sehr kalt (${rund(n.tmin)} °C)`);
-  else if (n.tmin <= -8) auf(1, `kalt (${rund(n.tmin)} °C)`);
+  if (n.tmin <= -20) auf(2, `sehr kalt (${grad(n.tmin)} °C)`);
+  else if (n.tmin <= -8) auf(1, `kalt (${grad(n.tmin)} °C)`);
   if (n.nebel >= 4) gr.push("Nebel");
   return { st, gr };
 }
@@ -185,7 +186,7 @@ function lage(){
   const reif = n.tmin <= 0 && n.spread != null && n.spread < 2;
   $("#lage").innerHTML =
     k(titelN, AMPEL[n.st], `${n.gr.length ? esc(n.gr.slice(0, 3).join(", ")) : "ruhige Nacht"}<small>${hm(n.von)} bis ${hm(n.bis)} Uhr${m2 ? ` · nächste Nacht: ${AMPEL[m2.st]}` : ""}</small>`, n.st) +
-    k("Tiefste Temperatur", `${rund(n.tmin)} °C`, `gefühlt ${rund(n.gef)} °C<small>${n.tminZeit ? `um ${hm(n.tminZeit)} Uhr · ` : ""}auf ${rund(D.p.elevation)} m</small>`, tSt) +
+    k("Tiefste Temperatur", `${grad(n.tmin)} °C`, `gefühlt ${grad(n.gef)} °C<small>${n.tminZeit ? `um ${hm(n.tminZeit)} Uhr · ` : ""}auf ${rund(D.p.elevation)} m</small>`, tSt) +
     k("Wind in der Nacht", `${pfeil(n.gDir, n.gmax, 22)} ${rund(n.gmax)} km/h`, `Böen aus ${richtung(n.gDir)}<small>Mittelwind bis ${rund(n.wmax)} km/h</small>`, wSt) +
     k("Niederschlag", n.schnee >= 0.5 ? `${rund(n.schnee)} cm Schnee` : `${n.regen.toFixed(1).replace(".", ",")} mm`, `${n.pp != null ? `Wahrscheinlichkeit bis ${rund(n.pp)} %` : ""}<small>${n.schnee >= 0.5 && n.regen >= 0.1 ? `${n.regen.toFixed(1).replace(".", ",")} mm Wasser · ` : ""}ganze Nacht</small>`, nSt) +
     k("Gewitter", capeTxt(n.cape), `ab 3 Std. vor Sonnenuntergang<small>CAPE bis ${rund(n.cape)} J/kg${n.gewitter ? " · Gewitter in der Prognose" : ""}</small>`, gSt) +
@@ -194,7 +195,7 @@ function lage(){
     k("Sonne und Mond", `${hm(n.von)} – ${hm(n.bis)}`, `Sonnenuntergang – Sonnenaufgang<small>${esc(mo.n)}, ${mo.hell} % beleuchtet</small>`, 0);
   const rest = N.slice(1, 5);
   $("#morgen").hidden = !rest.length;
-  $("#morgen").innerHTML = `<b>Nächste Nächte:</b> ` + rest.map(x => `<span class="mz-k s${x.st}"><i class="amp"></i>${wtag(x.datum)} ${rund(x.tmin)}°</span>`).join(" ");
+  $("#morgen").innerHTML = `<b>Nächste Nächte:</b> ` + rest.map(x => `<span class="mz-k s${x.st}"><i class="amp"></i>${wtag(x.datum)} ${grad(x.tmin)}°</span>`).join(" ");
 }
 
 /* ---------- Favoriten (selbst gemerkte Orte) ---------- */
@@ -206,7 +207,7 @@ function favZeichnen(){
   merk.title = drin ? "Aus den Favoriten entfernen" : "Diesen Standort merken";
   if (!FAV.length){ box.innerHTML = `<span class="fav-t">Favoriten</span><span class="fav-leer">Mit «☆ Merken» Lieblingsplätze speichern.</span>`; return; }
   box.innerHTML = `<span class="fav-t">Favoriten heute Nacht</span>` + FAV.map((f, i) => {
-    let st = "x", gr = ""; try{ const n = D.favP && naechteAus(D.favP[i])[0]; if (n){ st = n.st; gr = `${AMPEL[n.st]}, ${rund(n.tmin)} °C${n.gr.length ? ": " + n.gr.slice(0, 2).join(", ") : ""}`; } }catch(e){}
+    let st = "x", gr = ""; try{ const n = D.favP && naechteAus(D.favP[i])[0]; if (n){ st = n.st; gr = `${AMPEL[n.st]}, ${grad(n.tmin)} °C${n.gr.length ? ": " + n.gr.slice(0, 2).join(", ") : ""}`; } }catch(e){}
     return `<button type="button" class="fav${gleich(f, STO) ? " an" : ""}" data-fav="${i}" title="${esc(gr || f.n)}"><i class="s${st}"></i>${esc(f.n)}</button>`;
   }).join("");
 }
@@ -325,8 +326,8 @@ function naechte(){
   const z = (titel, f) => `<tr><th>${titel}</th>${N.map(f).join("")}</tr>`;
   $("#naechte").innerHTML = `<table><thead><tr><th></th>${N.map((n, i) => `<th>${i === 0 && Date.now() >= n.von ? "Jetzt" : tagName(n.datum, D.p.daily.time.indexOf(n.datum) - 1)}</th>`).join("")}</tr></thead><tbody>` +
     z("Biwak", (n, i) => `<td><button type="button" class="mz s${n.st}" data-nw="${i}" title="${esc(AMPEL[n.st] + (n.gr.length ? ": " + n.gr.join(", ") : ""))}"><span class="amp"></span><b>${AMPEL[n.st]}</b></button></td>`) +
-    z("Tiefstwert", n => `<td>${rund(n.tmin)} °C</td>`) +
-    z("Gefühlt", n => `<td>${rund(n.gef)} °C</td>`) +
+    z("Tiefstwert", n => `<td>${grad(n.tmin)} °C</td>`) +
+    z("Gefühlt", n => `<td>${grad(n.gef)} °C</td>`) +
     z("Böen", n => `<td><b class="${windKl(n.gmax)}">${rund(n.gmax)}</b> km/h</td>`) +
     z("Regen", n => `<td>${n.regen.toFixed(1).replace(".", ",")} mm</td>`) +
     z("Schnee", n => `<td>${n.schnee >= 0.5 ? rund(n.schnee) + " cm" : "–"}</td>`) +
@@ -343,7 +344,7 @@ function naechteStunden(){
   const n = N[nachtWahl], H = D.p.hourly;
   $("#nStd").innerHTML = `<div class="h kopf"><span>Uhr</span><span></span><span>°C</span><span>km/h</span><span>mm</span></div>` + n.idx.map(k => {
     const t = H.time[k].slice(11, 13), r = H.snowfall[k] >= 0.1 ? `${(+H.snowfall[k]).toFixed(1).replace(".", ",")}❄` : H.precipitation[k] >= 0.1 ? (+H.precipitation[k]).toFixed(1).replace(".", ",") : "";
-    return `<div class="h" title="${esc(`${t} Uhr: ${H.temperature_2m[k]} °C, Wind ${rund(H.wind_speed_10m[k])} km/h, Böen ${rund(H.wind_gusts_10m[k])} km/h aus ${richtung(H.wind_direction_10m[k])}, Wolken ${rund(H.cloud_cover[k])} %`)}"><span class="hz">${t}</span>${pfeil(H.wind_direction_10m[k], H.wind_gusts_10m[k], 16)}<span>${rund(H.temperature_2m[k])}</span><span class="${windKl(H.wind_gusts_10m[k])}">${rund(H.wind_gusts_10m[k])}</span><span class="hr">${r}</span></div>`;
+    return `<div class="h" title="${esc(`${t} Uhr: ${H.temperature_2m[k]} °C, Wind ${rund(H.wind_speed_10m[k])} km/h, Böen ${rund(H.wind_gusts_10m[k])} km/h aus ${richtung(H.wind_direction_10m[k])}, Wolken ${rund(H.cloud_cover[k])} %`)}"><span class="hz">${t}</span>${pfeil(H.wind_direction_10m[k], H.wind_gusts_10m[k], 16)}<span>${grad(H.temperature_2m[k])}</span><span class="${windKl(H.wind_gusts_10m[k])}">${rund(H.wind_gusts_10m[k])}</span><span class="hr">${r}</span></div>`;
   }).join("");
 }
 
@@ -360,7 +361,7 @@ function packliste(){
   const art = lies("biwak.packart") || "z", hak = liesJson("biwak.pack", {});
   const N = naechteAus(D.p), n = N[nachtWahl] || N[0], t = n ? n.tmin : 10;
   $("#pArt").innerHTML = PART.map(([k, x]) => `<button type="button" data-pa="${k}" aria-pressed="${k === art}">${x}</button>`).join("");
-  $("#pListe").innerHTML = (n ? `<p class="p-temp">Tiefstwert ${n === N[0] ? "der nächsten Nacht" : "am " + wtag(n.datum)}: <b>${rund(t)} °C</b> auf ${rund(D.p.elevation)} m${t <= 0 ? " · Schlafsack mit Komforttemperatur darunter wählen" : ""}</p>` : "") +
+  $("#pListe").innerHTML = (n ? `<p class="p-temp">Tiefstwert ${n === N[0] ? "der nächsten Nacht" : "am " + wtag(n.datum)}: <b>${grad(t)} °C</b> auf ${rund(D.p.elevation)} m${t <= 0 ? " · Schlafsack mit Komforttemperatur darunter wählen" : ""}</p>` : "") +
     PACK.map(([g, l]) => {
       const it = l.filter(([x, a, bis]) => a.includes(art) && (bis == null || t <= bis));
       return it.length ? `<div class="p-gr"><h3>${g}</h3>${it.map(([x]) => `<label><input type="checkbox" data-p="${esc(x)}"${hak[x] ? " checked" : ""}> ${esc(x)}</label>`).join("")}</div>` : "";

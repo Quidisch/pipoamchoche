@@ -44,3 +44,4 @@
 .p-gr label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:.92rem;cursor:pointer}
 .p-gr input{margin-top:3px;accent-color:var(--akzent)}
 .p-gr input:checked + *,.p-gr label:has(input:checked){color:var(--muted);text-decoration:line-through}
+#morgen{margin-bottom:22px}
