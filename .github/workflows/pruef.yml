@@ -1,5 +1,5 @@
 name: pruef
-# Temporärer Test (nicht mergen): Pistenbericht-Seiten holen
+# Temporärer Test (nicht mergen): Detailseiten + infosnow prüfen
 on:
   workflow_dispatch:
 jobs:
@@ -9,11 +9,12 @@ jobs:
       - name: Seiten
         run: |
           set +e
-          for p in 1 2 3 4 5 6 7; do
-            u="https://snow.myswitzerland.com/schneebericht/piste/"; [ $p -gt 1 ] && u="$u?p=$p"
-            curl -sS -m 30 -L -A "pipoamchoche.ch Schneebericht" -o p$p.html -w "FINAL $p %{url_effective} %{http_code} %{size_download}\n" "$u"
-            sleep 2
+          mkdir x; cd x
+          for s in arosa-lenzerheide-66 elm-49 malbun-steg-fl-112 chaeserrugg-toggenburg-203 laax-67 zermatt-matterhorn-ski-paradise-170; do
+            curl -sS -m 30 -L -o d-$s.html -w "FINAL $s %{url_effective} %{http_code}\n" "https://snow.myswitzerland.com/schneebericht/$s/"; sleep 1
           done
-          curl -sS -m 30 -L -o d.html -w "FINAL d %{url_effective} %{http_code}\n" "https://snow.myswitzerland.com/schneebericht/flumserberg-113/"
-          tar czf - p*.html d.html | base64 -w0 | sed "s/^/BILD alle.tgz /"; echo
+          curl -sS -m 30 -L -o akt.html -w "FINAL akt %{url_effective} %{http_code}\n" "https://snow.myswitzerland.com/schneebericht/piste.aktualisiert/"
+          echo "=== infosnow robots"; curl -sS -m 20 https://www.infosnow.ch/robots.txt | head -30
+          curl -sS -m 30 -L -o infosnow.html -w "FINAL infosnow %{url_effective} %{http_code}\n" "https://www.infosnow.ch/"
+          tar czf - *.html | base64 -w0 | sed "s/^/BILD det.tgz /"; echo
           true
