@@ -68,7 +68,7 @@ h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .schalter select{font:inherit;font-size:.9rem;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 
 /* Lage-Kacheln */
-.lage{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.lage{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .kachel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;border-top:4px solid var(--gruen)}
 .kachel.s1{border-top-color:var(--gelb)} .kachel.s2{border-top-color:var(--rot)}
 .kt{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
@@ -256,7 +256,8 @@ h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .wa b{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:1px;font-size:10px;font-weight:700;color:#1d2a33;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;display:none;font-variant-numeric:tabular-nums}
 .wa.still{border-radius:50%;background:#fff;border:1.5px solid #1d2a33}
 .karte.sehrnah .wa b{display:block}
-.karte:not(.nah) .wa.tief{display:none}
+/* Tiefe Stationen (Mittelland) immer zeigen (Pipo 2026-12-02), nur Windstille-Punkte erst beim Hineinzoomen */
+.karte:not(.nah) .wa.tief.still{display:none}
 /* Karten-Knöpfe und Vollbild */
 .kknopf a{display:grid!important;place-items:center;color:#24211d!important}
 .kknopf .ic{width:17px;height:17px}

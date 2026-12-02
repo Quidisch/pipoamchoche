@@ -157,7 +157,9 @@ async function laden(){
   if (!D.gebiete) try{ D.gebiete = await holen("fluggebiete.json"); }catch(e){}
   try{ D.metar = await holen("metar.json?t=" + Date.now()); }catch(e){}
   try{ D.bericht = await holen("wetterbericht.json?t=" + Date.now()); }catch(e){}
-  if (a.status === "fulfilled") D.dabs = a.value; else D.fehler.push("DABS");
+  /* Leeres DABS nie über ein bereits geladenes schreiben */
+  if (a.status === "fulfilled" && ((a.value && a.value.tage || []).some(t => t.datum) || !D.dabs)) D.dabs = a.value;
+  if (a.status !== "fulfilled" && !D.dabs) D.fehler.push("DABS");
   if (p.status === "fulfilled") D.prog = p.value; else D.fehler.push("Prognose");
   if (m.status === "fulfilled") D.msw = m.value; else D.fehler.push("MeteoSchweiz");
   if (w.status === "fulfilled") D.wm = w.value; else D.fehler.push("weitere Stationen");
@@ -334,14 +336,21 @@ function lage(){
   const tm = morgenD ? tagesWertAus(S, morgenD) : null;
   const heuteCH = tage()[0];
   const best = heuteCH ? REG.map(r => ({ r, w:tagesWert(r.id, heuteCH) })).filter(x => x.w).sort((a, b) => a.w.stufe - b.w.stufe || b.w.lapse - a.w.lapse)[0] : null;
+  /* Temperatur: nächste Messstation (bis 25 km), dazu Prognose am Standort */
+  const tSt = Object.values(m).filter(x => x.temp != null && x.lat != null).map(x => ({ ...x, d:km(STO.lat, STO.lon, x.lat, x.lon) })).sort((a, b) => a.d - b.d)[0];
+  const tMess = tSt && tSt.d <= 25 ? tSt : null;
+  const tProg = D.sto && D.sto.hourly ? D.sto.hourly.temperature_2m[D.sto.hourly.time.findIndex(t => t.slice(0, 13) === jetztStd())] : null;
+  const tMax = heute ? max(S.filter(x => x.tag === heute && x.std >= 10 && x.std <= 17).map(x => (D.sto.hourly.temperature_2m[D.sto.hourly.time.indexOf(x.t)]))) : null;
   const k = (titel, wert, txt, st = 0) => `<div class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span></div>`;
   $("#lage").innerHTML =
-    k("Fliegen heute", tw ? AMPEL[tw.stufe] : "–", tw ? `Thermik ${tw.thermik}${tw.basis > 0 ? ", Basis ~" + tw.basis + " m" : ""}${tw.gruende.length ? "<small>" + esc(tw.gruende.slice(0, 3).join(", ")) + "</small>" : ""}${tm ? `<small>Morgen: ${AMPEL[tm.stufe]}</small>` : ""}${best ? `<small>Beste Region CH: ${esc(best.r.n)}</small>` : ""}` : "Prognose wird geladen", tw ? tw.stufe : 0) +
+    k("Fliegen heute", tw ? AMPEL[tw.stufe] : "–", tw ? `Thermik ${tw.thermik}${tw.basis > 0 ? ", Basis ~" + tw.basis + " m" : ""}${tw.gruende.length ? "<small>" + esc(tw.gruende.slice(0, 3).join(", ")) + "</small>" : ""}${tm ? `<small>Morgen: ${AMPEL[tm.stufe]}</small>` : ""}` : "Prognose wird geladen", tw ? tw.stufe : 0) +
     k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + `<small>Druck Süd − Nord, ${esc(paar.n)}${fa && fa.gem && fb && fb.gem ? " (gemessen)" : ""}${sued ? "<br>Minus = Nordföhn bei dir" : ""}</small>`, foSt) +
     k("Bise", bi == null ? "–" : (bi > 0 ? "+" : "") + bi.toFixed(1) + " hPa", esc(biTxt) + `<small>Zürich − Genf${ba && ba.gem && bb && bb.gem ? " (gemessen)" : ""}</small>`, biSt) +
     k("Wind auf 3000 m", jetzt ? `${pfeil(jetzt.d70, jetzt.w70, 22)} ${rund(jetzt.w70)} km/h` : "–", jetzt ? `aus ${richtung(jetzt.d70)}<small>1500 m: ${rund(jetzt.w85)} km/h aus ${richtung(jetzt.d85)}</small>` : "", jetzt && jetzt.w70 > 45 ? 2 : jetzt && jetzt.w70 > 30 ? 1 : 0) +
     k(nah.length ? "Bergwind in der Nähe" : "Stärkster Bergwind", hoch ? `${pfeil(hoch.dir, hoch.w, 22)} ${rund(hoch.w)} km/h` : "–", hoch ? esc(hoch.name) + ` (${rund(hoch.alt)} m)<small>Böen ${rund(hoch.g)} km/h${nah.length ? ` · ${rund(km(STO.lat, STO.lon, hoch.lat, hoch.lon))} km entfernt` : ""}</small>` : "", hoch && hoch.g > 50 ? 2 : hoch && hoch.g > 35 ? 1 : 0) +
-    k("Nullgradgrenze", jetzt && jetzt.frost != null ? Math.round(jetzt.frost / 50) * 50 + " m" : "–", "jetzt" + (jetzt && jetzt.basis != null ? `<small>Wolkenbasis am Boden gerechnet ~${jetzt.basis} m</small>` : ""));
+    k("Temperatur", tMess ? `${(+tMess.temp).toFixed(1)} °C` : tProg != null ? `${(+tProg).toFixed(1)} °C` : "–", tMess ? `gemessen, ${esc(tMess.name)}<small>${rund(tMess.d)} km entfernt${isFinite(tMax) ? ` · heute bis ${Math.round(tMax)} °C` : ""}</small>` : tProg != null ? `Prognose am Standort${isFinite(tMax) ? `<small>heute bis ${Math.round(tMax)} °C</small>` : ""}` : "") +
+    k("Nullgradgrenze", jetzt && jetzt.frost != null ? Math.round(jetzt.frost / 50) * 50 + " m" : "–", "jetzt" + (jetzt && jetzt.basis != null ? `<small>Wolkenbasis am Boden gerechnet ~${jetzt.basis} m</small>` : "")) +
+    k("Beste Region heute", best ? esc(best.r.n) : "–", best ? `${AMPEL[best.w.stufe]}, Thermik ${best.w.thermik}${best.w.basis > 0 ? ", Basis ~" + best.w.basis + " m" : ""}<small>ganze Schweiz, unabhängig vom Standort</small>` : "", best ? best.w.stufe : 0);
 }
 function bericht(){
   const b = D.bericht; const el = $("#bericht"); if (!el) return;
@@ -513,7 +522,7 @@ const EB = {};   /* Ebenen */
 
 function kartenStart(){
   if (!window.L || KARTE) return;
-  KARTE = L.map("karte", { zoomSnap:0.5, minZoom:7, maxZoom:16, maxBounds:[[45.2, 5.0], [48.4, 11.4]], attributionControl:true })
+  KARTE = L.map("karte", { zoomSnap:0.5, minZoom:7, maxZoom:16, maxBounds:[[45.2, 5.0], [48.4, 11.4]], attributionControl:false })
     .fitBounds([[45.82, 5.96], [47.81, 10.49]]);
   L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",
     { maxZoom:16, className:"grund", attribution:"© swisstopo" }).addTo(KARTE);
