@@ -1,7 +1,7 @@
 // MeteoSchweiz-Textprognose (frei: Allgemeine Lage + Regionalbericht Nord) als einfaches JSON.
-// Beim Veröffentlichen geholt. Ausgabe: site/gleitschirm/wetterbericht.json
+// Beim Veröffentlichen geholt. Ausgabe: site/fliegen/wetterbericht.json
 const fs = require("fs");
-const ZIEL = "site/gleitschirm/wetterbericht.json";
+const ZIEL = "site/fliegen/wetterbericht.json";
 const B = "https://www.meteoschweiz.admin.ch/product/output/";
 /* HTML-Zeichen wie &uuml; &ouml; &szlig; &#252; richtig in Buchstaben umwandeln (vorher wurden sie zu Leerzeichen) */
 const ENT = { nbsp:" ", amp:"&", lt:"<", gt:">", quot:'"', apos:"'", auml:"ä", ouml:"ö", uuml:"ü", Auml:"Ä", Ouml:"Ö", Uuml:"Ü", szlig:"ß",

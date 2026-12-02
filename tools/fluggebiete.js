@@ -1,11 +1,11 @@
 // Start- und Landeplätze für Gleitschirme in der Schweiz aus OpenStreetMap (Overpass, ODbL).
-// Höchstens einmal pro Tag neu geholt, sonst die veröffentlichte Datei weiterverwendet. Ausgabe: site/gleitschirm/fluggebiete.json
+// Höchstens einmal pro Tag neu geholt, sonst die veröffentlichte Datei weiterverwendet. Ausgabe: site/fliegen/fluggebiete.json
 const fs = require("fs");
-const ZIEL = "site/gleitschirm/fluggebiete.json";
+const ZIEL = "site/fliegen/fluggebiete.json";
 const Q = `[out:json][timeout:90];area["ISO3166-1"="CH"][admin_level=2]->.ch;(nwr["sport"="free_flying"](area.ch);nwr["free_flying:site"](area.ch););out center tags;`;
 (async () => {
   try{
-    const r = await fetch("https://pipoamchoche.ch/gleitschirm/fluggebiete.json", { signal:AbortSignal.timeout(15000) });
+    const r = await fetch("https://pipoamchoche.ch/fliegen/fluggebiete.json", { signal:AbortSignal.timeout(15000) });
     if (r.ok){ const alt = await r.json(); if (alt.geholt && Date.now() - new Date(alt.geholt) < 24 * 3600e3 && alt.orte && alt.orte.length){ fs.writeFileSync(ZIEL, JSON.stringify(alt)); return; } }
   }catch(e){}
   const r = await fetch("https://overpass-api.de/api/interpreter", { method:"POST", body:"data=" + encodeURIComponent(Q),
