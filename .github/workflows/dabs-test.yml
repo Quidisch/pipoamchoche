@@ -1,0 +1,17 @@
+name: DABS Test
+on:
+  push:
+    branches: [claude/project-thread-twxxv2]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e
+          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1
+          for d in today tomorrow; do
+            echo "=== $d"; curl -sL -m 60 -D /tmp/h-$d "https://www.skybriefing.com/o/dabs?$d" -o /tmp/$d.pdf; grep -iE "^HTTP|content-type|content-length|location" /tmp/h-$d; head -c 8 /tmp/$d.pdf | od -c | head -1
+            pdftotext -layout /tmp/$d.pdf /tmp/$d.txt; wc -l /tmp/$d.txt; head -40 /tmp/$d.txt
+          done
+          node tools/dabs.js /tmp/today.txt /tmp/tomorrow.txt | head -c 1500
