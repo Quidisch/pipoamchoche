@@ -12,6 +12,7 @@ const zahl = f => f ? +(f.integerValue ?? f.doubleValue ?? 0) : 0;
    Vor der Öffnungszeit zeigt die Tafel noch das Türchen vom Vortag. */
 const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]];
 const heute = () => { const d = new Date(), m = d.getMonth(), t = d.getDate();
+  if (m === 11 && t >= 20 && t <= 24) return t; /* ab 20.12. (Ferien) keine Zeitsperren mehr */
   if (m === 11 && t <= 24){ const ab = AB[d.getDay()]; return d.getHours() * 60 + d.getMinutes() < ab[0] * 60 + ab[1] ? t - 1 : t; }
   return m === 11 || (m === 0 && t <= 5) ? 24 : 0; };
 

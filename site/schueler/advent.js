@@ -24,17 +24,23 @@ const uhr = ([h, mi]) => `${h}.${String(mi).padStart(2, "0")}`;
    ab der Öffnungszeit des Tages bis Mitternacht. In einem Zeitfenster kann man auch verpasste Türchen der Vortage
    öffnen. Schon geöffnete Türchen kann man jederzeit anschauen. In der Vorschau (window.ADVENT_ALLE) gilt das nicht. */
 const MORGEN = [6 * 60, 8 * 60];
+/* Pipo 2.12.: Ab dem 20. Dezember (Ferien) gibt es keine Zeitsperren mehr: Türchen gehen um Mitternacht auf, bedienen jederzeit. */
+const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
 function zeitfenster(d){
+  if (ferien(d)) return { fenster: true, naechst: "", zeiten: "den ganzen Tag" };
   const min = d.getHours() * 60 + d.getMinutes(), ab = AB[d.getDay()], abm = ab[0] * 60 + ab[1];
   const fenster = !!window.ADVENT_ALLE || (min >= MORGEN[0] && min < MORGEN[1]) || min >= abm;
   const zusammen = abm <= MORGEN[1];
   return { fenster, naechst: min < MORGEN[0] ? "6.00" : uhr(ab),
     zeiten: zusammen ? "von 6.00 Uhr bis Mitternacht" : `von 6.00 bis 8.00 Uhr und von ${uhr(ab)} Uhr bis Mitternacht` };
 }
+/* Pipo 2.12.: Der Reihe nach. Ein Türchen geht erst auf, wenn das vorherige gelöst ist (auch wenn sein Tag schon da ist).
+   Schon geöffnete Türchen bleiben offen. In der Vorschau «alle Türchen offen» (window.ADVENT_FREI) gilt das nicht. */
+const vorherLoesen = d => !window.ADVENT_FREI && d > 1 && !geloest(d - 1) && !offen(d);
 function heute(){
   const d = window.ADVENT_DATUM ? new Date(window.ADVENT_DATUM) : new Date(), m = d.getMonth(), t = d.getDate(), z = zeitfenster(d);
   if (m === 11 && t <= 24){
-    const ab = AB[d.getDay()], vorher = !window.ADVENT_ALLE && d.getHours() * 60 + d.getMinutes() < ab[0] * 60 + ab[1];
+    const ab = AB[d.getDay()], vorher = !window.ADVENT_ALLE && !ferien(d) && d.getHours() * 60 + d.getMinutes() < ab[0] * 60 + ab[1];
     return { sichtbar: true, offen: vorher ? t - 1 : t, heute: t, ab: vorher ? uhr(ab) : "", ...z };
   }
   if (m === 11) return { sichtbar: true, offen: 25, heute: 0, ...z };
@@ -111,7 +117,9 @@ function karte(){
   const h = heute();
   box.hidden = !h.sichtbar;
   if (!h.sichtbar){ box.innerHTML = ""; return; }
-  const txt = !h.fenster ? `Der Adventskalender ist gerade zu. Er geht heute um ${h.naechst} Uhr wieder auf.` : h.ab ? `Türchen ${h.heute} geht heute um ${h.ab} Uhr auf.` : h.heute ? (offen(h.heute) ? `Türchen ${h.heute} hast du schon geöffnet. Morgen wartet das nächste!` : `Türchen ${h.heute} wartet auf dich!`)
+  const erst = h.heute && h.heute <= 24 && !h.ab && !offen(h.heute) && vorherLoesen(h.heute)
+    ? Array.from({ length: h.heute - 1 }, (_, i) => i + 1).find(d => !geloest(d)) : 0;
+  const txt = !h.fenster ? `Der Adventskalender ist gerade zu. Er geht heute um ${h.naechst} Uhr wieder auf.` : h.ab ? `Türchen ${h.heute} geht heute um ${h.ab} Uhr auf.` : erst ? `Löse zuerst Türchen ${erst}, dann geht es weiter!` : h.heute ? (offen(h.heute) ? `Türchen ${h.heute} hast du schon geöffnet. Morgen wartet das nächste!` : `Türchen ${h.heute} wartet auf dich!`)
     : "Alle 24 Türchen sind offen. Hast du das Lösungswort?";
   const neu = h.heute && !h.ab && !offen(h.heute), n = gefunden();
   box.innerHTML = `<button class="a-karte" data-advent aria-label="Adventskalender öffnen">
@@ -172,7 +180,7 @@ function zeichne(){
       <button class="a-zu" data-zu aria-label="Schliessen">${IC.zu}</button></div>
     ${wortHTML()}
     <div class="a-gitter">${ORDNUNG.map((d, i) => tuer(d, i, h)).join("")}</div>
-    <p class="a-fuss">Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter wartet ein Wissenstext mit einer kniffligen Frage oder eine Knobelaufgabe.${window.ADVENT_ALLE ? "" : `<br>Heute offen ${h.zeiten}.`}</p>
+    <p class="a-fuss">Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter wartet ein Wissenstext mit einer kniffligen Frage oder eine Knobelaufgabe. Löse sie der Reihe nach: Erst wenn ein Türchen gelöst ist, geht das nächste auf.${window.ADVENT_ALLE || !h.naechst ? "" : `<br>Heute offen ${h.zeiten}.`}</p>
     <div class="a-meldung" role="status" aria-live="polite"></div>`;
 }
 function tuer(d, i, h){
@@ -181,7 +189,7 @@ function tuer(d, i, h){
   const lab = frei ? `Türchen ${d}${auf ? `, offen: ${x.titel}${gel ? ", gelöst" : ", noch nicht gelöst"}` : heu ? ", heute" : ""}` : `Türchen ${d}, noch gesperrt`;
   return `<button class="a-tuer${frei ? "" : " gesperrt"}${auf ? " auf" : ""}${heu ? " heute" : ""}" data-tag="${d}" style="--fa:${FARBEN[i % FARBEN.length]};--th:${t[1]}" aria-label="${esc(lab)}">
     <span class="a-innen"><i class="a-nrk">${d}</i>${bu ? `<strong class="a-bu">${esc(bu)}</strong>` : t[2]}<small>${esc(x.titel)}</small>${gel ? `<em class="ok">${IC.ok}</em>` : auf ? `<em class="offen">?</em>` : ""}</span>
-    <span class="a-blatt"><b>${d}</b>${frei && (h.fenster || auf) && !(gesperrtMitCode(d) && !auf) ? "" : IC.schloss}${heu && !auf ? `<i>${h.ab ? `ab ${h.ab} Uhr` : h.fenster ? "Heute!" : `ab ${h.naechst} Uhr`}</i>` : ""}</span></button>`;
+    <span class="a-blatt"><b>${d}</b>${frei && (h.fenster || auf) && !vorherLoesen(d) && !(gesperrtMitCode(d) && !auf) ? "" : IC.schloss}${heu && !auf ? `<i>${h.ab ? `ab ${h.ab} Uhr` : h.fenster ? "Heute!" : `ab ${h.naechst} Uhr`}</i>` : ""}</span></button>`;
 }
 function meldung(t){
   const m = ov?.querySelector(".a-meldung"); if (!m) return;
@@ -214,6 +222,11 @@ function klick(e){
     return;
   }
   if (offen(d)){ zeigeInhalt(d); return; }
+  if (vorherLoesen(d)){
+    const n = Array.from({ length: d - 1 }, (_, i) => i + 1).find(k => !geloest(k));
+    b.classList.remove("wackel"); void b.offsetWidth; b.classList.add("wackel");
+    meldung(`Löse zuerst Türchen ${n}. Dann geht das nächste auf!`); return;
+  }
   if (!h.fenster){ zeigeZu(h); return; }
   if (gesperrtMitCode(d)){ zeigeCode(d); return; }
   st.o.push(d); save(); zaehle(d, "o");
@@ -286,7 +299,7 @@ function zeigeInhalt(d, nachAntwort){
     ${gel ? `<div class="a-erkl ok">${bu ? `<div class="a-bu-gross"><span>Dein Buchstabe</span><strong>${esc(bu)}</strong></div>` : ""}<b>Richtig, super!</b><p>${esc(x.text)}</p></div>` : ""}
     <button type="button" class="a-weiter" data-dzu>Zurück zum Kalender</button></div>`;
   if (nachAntwort){
-    const g = ov.querySelector(`.a-tuer[data-tag="${d}"]`); if (g){ const i = [...ov.querySelectorAll(".a-tuer")].indexOf(g); g.outerHTML = tuer(d, i, heute()); }
+    [d, d + 1].forEach(k => { const g = ov.querySelector(`.a-tuer[data-tag="${k}"]`); if (g){ const i = [...ov.querySelectorAll(".a-tuer")].indexOf(g); g.outerHTML = tuer(k, i, heute()); } });
     ov.querySelector(".a-stand").textContent = stand();
     const w = ov.querySelector(".a-wort"); if (w) w.outerHTML = wortHTML();
     dlg.querySelector(".a-erkl")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -308,6 +321,7 @@ function zeigeIntro(){
     <button class="a-dzu" data-intro aria-label="Los geht's">${IC.zu}</button>
     <h3>Willkommen beim Adventskalender!</h3>
     <p>Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter findest du spannende Aufgaben zum Tüfteln und Knobeln. Lies genau, denk gut nach und tippe deine Antwort selber ein.</p>
+    <p>Wichtig: Löse die Türchen der Reihe nach. Erst wenn ein Türchen gelöst ist, geht das nächste auf.</p>
     <p>Für jedes Türchen, das du richtig löst, bekommst du einen <b>Buchstaben</b>. Die Buchstaben sind gemischt. Wenn du alle hast, setzt du sie zum <b>Lösungswort</b> zusammen.</p>
     <div class="a-auftrag"><b>Dein Auftrag:</b> Schreib das Lösungswort auf und bring es <b>Herrn Wetter nach den Weihnachtsferien</b> mit. Dafür bekommst du eine Belohnung!</div>
     <button type="button" class="a-weiter" data-intro>Los geht's!</button></div>`;
