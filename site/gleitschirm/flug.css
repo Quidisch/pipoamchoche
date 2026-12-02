@@ -326,3 +326,15 @@ body.kvoll{overflow:hidden}
 .ns-erkl{margin-top:10px;font-size:.86rem;line-height:1.45;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .ns-erkl p{margin:4px 0}
 @media (max-width:560px){.nstab thead{display:none}.nstab th,.nstab td{padding:7px 8px}.nstab tr{display:grid;grid-template-columns:1fr 1fr;}.nstab tbody th{grid-column:1/-1}.nstab .nsd{grid-column:1/-1;border-top:0}.nstab .nsq{border-top:0}}
+
+/* Standort über den Kacheln */
+.standort{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px;display:grid;gap:8px}
+.sto-kopf{display:flex;align-items:center;gap:6px;font-size:1rem}
+.sto-kopf .ic{width:20px;height:20px;color:var(--rot)}
+.sto-form{display:flex;flex-wrap:wrap;gap:6px}
+.sto-form input{flex:1 1 220px;min-width:0;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg,#fff);color:inherit}
+.sto-treffer:empty{display:none}
+.sto-treffer .leer{margin:0}
+.lage.laedt{opacity:.5;transition:opacity .2s}
+.sto-knopf{font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.sto-knopf.haupt{background:var(--kopf);border-color:var(--kopf);color:#f3ede4}

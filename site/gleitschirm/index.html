@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://wmts.geo.admin.ch https://tilecache.rainviewer.com https://pipo.goatcounter.com; connect-src 'self' https://api.open-meteo.com https://data.geo.admin.ch https://winds.mobi https://api.rainviewer.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://wmts.geo.admin.ch https://tilecache.rainviewer.com https://pipo.goatcounter.com; connect-src 'self' https://api.open-meteo.com https://api3.geo.admin.ch https://data.geo.admin.ch https://winds.mobi https://api.rainviewer.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="../schutz.js"></script>
 <script src="../look.js?v=2"></script>
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="vendor/leaflet.css?v=1">
-<link rel="stylesheet" href="flug.css?v=11">
+<link rel="stylesheet" href="flug.css?v=12">
 </head>
 <body>
 <header class="fkopf">
@@ -63,7 +63,17 @@
     </nav>
 
 <div class="panel" data-panel="lage">
-    <section class="lage" id="lage" aria-label="Lage jetzt"></section>
+    <section class="standort" aria-label="Standort">
+      <div class="sto-kopf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Standort: <b id="stoName">St. Gallen</b></div>
+      <form class="sto-form" id="stoForm" role="search">
+        <input type="search" id="stoFeld" placeholder="Ort oder Berg" autocomplete="off" aria-label="Standort suchen">
+        <button type="submit" class="sto-knopf haupt">Suchen</button>
+        <button type="button" class="sto-knopf" id="stoIch" title="Mein Standort">Hier</button>
+        <button type="button" class="sto-knopf" id="stoStd" title="Zurück zu St. Gallen">St. Gallen</button>
+      </form>
+      <div class="schalter sto-treffer" id="stoTreffer"></div>
+    </section>
+    <section class="lage" id="lage" aria-label="Lage am Standort"></section>
 
 
     <section class="karte-box">
@@ -230,6 +240,6 @@
 </main>
 
 <script src="vendor/leaflet.js?v=1"></script>
-<script type="module" src="flug.js?v=15"></script>
+<script type="module" src="flug.js?v=17"></script>
 </body>
 </html>
