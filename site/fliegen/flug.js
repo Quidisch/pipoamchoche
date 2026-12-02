@@ -11,6 +11,7 @@ const PW_SALZ = "pipoamchoche-flug:";
 const OK_KEY = "flug.ok";
 const ALLE = 15 * 60 * 1000;
 
+import { VOLTEN, volteSvg, volteLegende } from "./volten.js?v=1";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
@@ -355,7 +356,7 @@ async function standortSetzen(o){
    bis 25 km und höchstens 1300 m über Start, sehr nahe Gipfel (≤ 10 km, z. B. Säntis bei Ebenalp) immer */
 const startHoehe = () => STO.ele || (D.sto && D.sto.elevation) || 0;
 const imFlugband = (alt, d) => d <= 10 || (d <= 25 && alt <= startHoehe() + 1300);
-function standortKopf(){ $("#stoName").textContent = STO.n; favZeichnen(); }
+function standortKopf(){ $("#stoName").textContent = STO.n; favZeichnen(); volteZeichnen(); }
 /* Favoriten = Fluggebiete der Flugschule (Pipo 2026-12-02): ein Tipp setzt den Standort, Punkt = Einschätzung heute */
 /* Favoriten-Farbe = Lage JETZT, gleich gerechnet wie «Fliegen jetzt» (Pipo 2026-12-02 «Farbe passt nicht immer»):
    gewählter Platz = Flugprognose (fusion), andere = Modell dieser Stunde am Platz + Messung in der Flughöhe */
@@ -384,6 +385,25 @@ function favZeichnen(){
     let b = null; try{ if (D.prog) b = favJetzt(g, an); }catch(e){}
     const k = b ? b.st : "x";
     return `<button type="button" class="fav f${k}${an ? " an" : ""}" data-fav="${g.id}" title="${esc(b ? `${AMPEL[b.st]}${b.gr.length ? ": " + b.gr.slice(0, 3).join(", ") : ""}` : g.info)}"><i class="s${k}"></i>${esc(g.n)}</button>`; }).join("");
+}
+/* Volten des gewählten Schul-Platzes (Pipo 2026-12-02): eigene animierte Skizze, Variante wählbar, nur neu zeichnen wenn Platz/Variante wechselt */
+let VO_KEY = "", VO_VAR = {};
+function volteZeichnen(neu){
+  const box = $("#volte"); if (!box) return;
+  const g = SCHULE.find(x => Math.abs(STO.lat - x.lat) < 0.002 && Math.abs(STO.lon - x.lon) < 0.002);
+  const vs = g && VOLTEN[g.id];
+  if (!vs){ box.hidden = true; box.innerHTML = ""; VO_KEY = ""; return; }
+  const vi = Math.min(VO_VAR[g.id] || 0, vs.length - 1), key = g.id + vi;
+  if (key === VO_KEY && !neu) return;
+  VO_KEY = key;
+  const v = vs[vi], ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.hidden = false;
+  box.innerHTML = `<div class="vo-kopf"><h3>Volte ${esc(g.n)}</h3>${vs.length > 1 ? `<div class="vo-var">${vs.map((x, i) => `<button type="button" data-vvar="${i}" aria-pressed="${i === vi}">${esc(x.n)}</button>`).join("")}</div>` : `<span class="vo-n">${esc(v.n)}</span>`}
+    <button type="button" class="vo-nochmal" data-vnochmal title="Animation nochmals abspielen" aria-label="Animation nochmals abspielen">↻</button></div>
+    <div class="vo-bild">${volteSvg(v, ruhig)}</div>
+    <div class="vo-leg">${volteLegende(v)}<span class="vo-chip"><i class="vo-i-ab"></i>Abbauraum</span><span class="vo-chip"><i class="vo-i-lp"></i>Landeplatz</span></div>
+    ${v.tx && v.tx.length ? `<ul class="vo-tx">${v.tx.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    <p class="vo-hin">Vereinfachte eigene Skizze, Norden oben, Pfeile zeigen woher der Wind kommt. Massgebend sind Flugschule und Tafel vor Ort.</p>`;
 }
 /* Ortssuche über swisstopo (Ortschaften, Berge, Flurnamen in der Schweiz) */
 async function standortSuchen(text){
@@ -762,7 +782,8 @@ function fusion(){
 }
 const bandTxt = () => DABS_B.von || DABS_B.bis ? `${DABS_B.von}–${DABS_B.bis ? DABS_B.bis + " m" : "ganz oben"}` : "alle Höhen";
 let LEG_OFFEN = false;
-document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("fp-legd")) LEG_OFFEN = e.target.open; }, true);
+let GR_OFFEN = false;
+document.addEventListener("toggle", e => { if (!e.target.classList) return; if (e.target.classList.contains("fp-legd")) LEG_OFFEN = e.target.open; if (e.target.classList.contains("fp-grd")) GR_OFFEN = e.target.open; }, true);
 function flugPrognose(){
   const el = $("#flugprog"); if (!el) return;
   const F = fusion();
@@ -819,7 +840,7 @@ function flugPrognose(){
     + reihe(F.v ? `Gemessen<small>${esc(F.v.name)}</small>` : "", vergZ)
     + reihe("Heute", heuteZ) + reihe("Morgen", morgenZ)
     + `<details class="fp-legd"${LEG_OFFEN ? " open" : ""}><summary>Legende</summary><p class="leg fp-leg"><span><i class="s0"></i>fliegbar</span><span><i class="s1"></i>aufpassen</span><span><i class="s2"></i>eher nicht</span><span>Zahlen: Wind / <small>Böen</small> km/h auf Flughöhe, <small class="fp-th">↑</small> Thermik bis (m)</span><span><em class="ic-f">F</em>Föhn <em class="ic-b">B</em>Bise <em class="ic-r">R</em>Regen <em class="ic-v">V</em>Regen naht (Böenwalze) <em class="ic-s">S</em>Saharastaub <em class="ic-g">G</em>Gewitter <em class="ic-n">N</em>Nebel <em class="ic-le">Lee</em>Lee hinter Gipfel <em class="ic-t">T</em>Bodenturbulenz <em class="ic-m">M</em>Modelle uneinig <em class="ic-l">L</em>Luftraum</span></p></details>`
-    + `<dl class="fp-gr">${f.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`
+    + `<details class="fp-grd"${GR_OFFEN ? " open" : ""}><summary>Gründe und Messwerte</summary><dl class="fp-gr">${f.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></details>`
     + (F.mv && F.mv.zeilen.length ? `<details class="fp-mv"><summary>Modellvergleich (Wind / Böen am Boden, km/h)</summary><table><thead><tr><th>Modell</th><th>Raster</th><th>Fehler letzte Std</th><th>13 Uhr</th><th>16 Uhr</th></tr></thead><tbody>${F.mv.zeilen.map(z => `<tr${F.mv.bestes && z.id === F.mv.bestes.id ? ' class="best"' : ""}><th>${esc(z.n)}</th><td>${z.raster}</td><td>${z.fehler != null ? "±" + z.fehler.toFixed(0) : "–"}</td><td>${z.h13 && z.h13.w != null ? `${rund(z.h13.w)} / <span class="${windKl(z.h13.g)}">${rund(z.h13.g)}</span>` : "–"}</td><td>${z.h16 && z.h16.w != null ? `${rund(z.h16.w)} / <span class="${windKl(z.h16.g)}">${rund(z.h16.g)}</span>` : "–"}</td></tr>`).join("")}</tbody></table><p class="hinweis">Gratis über Open-Meteo. «Fehler» = mittlere Abweichung vom gemessenen Wind der nächsten Station in den letzten Stunden.</p></details>` : "");
 }
 function bericht(){
@@ -1229,7 +1250,8 @@ function startZeichnen(){
     mk.setIcon(L.divIcon({ className:"fs " + cls, iconSize:[16, 16], iconAnchor:[8, 8], html:o.typ === "start" ? "▲" : o.typ === "landung" ? "L" : "" }));
   }
 }
-const MODI = { meteo:{ radar:true, msw:true, wm:true, shv:false, dabs:false, start:false }, luftraum:{ radar:false, msw:false, wm:false, shv:true, dabs:true, start:false }, gebiete:{ radar:false, msw:true, wm:true, shv:false, dabs:false, start:true } };
+/* Ansicht Fluggebiete ohne Windwerte (Pipo 2026-12-02) */
+const MODI = { meteo:{ radar:true, msw:true, wm:true, shv:false, dabs:false, start:false }, luftraum:{ radar:false, msw:false, wm:false, shv:true, dabs:true, start:false }, gebiete:{ radar:false, msw:false, wm:false, shv:false, dabs:false, start:true } };
 function modus(m){
   Object.assign(kart, MODI[m] || MODI.meteo);
   document.querySelectorAll("#modi [data-modus]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modus === m));
@@ -1529,6 +1551,9 @@ function start(){
   $("#sondenWahl").addEventListener("click", e => { const b = e.target.closest("[data-sonde]"); if (!b) return; sondeId = b.dataset.sonde; schreib("flug.sonde", sondeId); sonden(); });
   document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n, false, b.dataset.typ); });
   standortKopf();
+  $("#volte").addEventListener("click", e => { const b = e.target.closest("[data-vvar]"), r = e.target.closest("[data-vnochmal]"); if (!b && !r) return;
+    const g = SCHULE.find(x => Math.abs(STO.lat - x.lat) < 0.002 && Math.abs(STO.lon - x.lon) < 0.002); if (!g) return;
+    if (b) VO_VAR[g.id] = +b.dataset.vvar; volteZeichnen(true); });
   $("#stoFav").addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if (!b) return; const g = SCHULE.find(x => x.id === b.dataset.fav); if (g) standortSetzen({ n:g.n, lat:g.lat, lon:g.lon, ele:g.ele }); });
   $("#stoForm").addEventListener("submit", e => { e.preventDefault(); standortSuchen($("#stoFeld").value); });
   $("#stoIch").addEventListener("click", () => { if (!navigator.geolocation) return; $("#stoTreffer").innerHTML = `<p class="leer">Standort wird bestimmt …</p>`;
