@@ -239,7 +239,7 @@ export const VOLTEN = {
       { t:"volte", c:"r", ab:[35.6,44.5], p:[[35.6,44.5],[65.6,42],[66.4,21.5],[56.3,23.4]] },
       { t:"volte", c:"b", ab:[73.4,26.6], p:[[73.4,26.6],[68,21.5],[39,21.5],[39,40],[41,40],[41,26],[59.4,25.8]] },
     ], tx:["Diese Volte bei wenig Wind.", "Bei viel Talwind Rechtsvolte fliegen."] },
-    { n:"Landeplatz Süd", ld:[46.77534,9.18923,700], h:67, leg:{ r:"Wind aus Südwest", b:"Talwind aus Nordost" }, el:[
+    { n:"Landeplatz Süd", ld:[46.78104,9.22143,705], h:67, leg:{ r:"Wind aus Südwest", b:"Talwind aus Nordost" }, el:[
       { t:"wald", p:[[0,0],[30,0],[25,15],[18,30],[10,45],[0,50]] },
       { t:"acker", p:[[76.5,9.4],[85,9.4],[91.4,33],[84,33]] },
       { t:"line", k:"str", p:[[4.7,66.4],[65.6,0]] },
