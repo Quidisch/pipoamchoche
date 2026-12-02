@@ -92,8 +92,45 @@ async function holen(url, versuche = 3){
 const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, sonden:null, shv:null, gebiete:null, metar:null, bericht:null, zeit:0, fehler:[] };
 let tag = 0, stFilter = "alle", dabsTag = -1;
 
+/* Fluggebiete der Flugschule (Pipo 2026-12-02): nur Eignung, kein Originaltext. Windrichtungen = woher der Wind kommt. */
+const RICHT_BEREICH = { bise:[20, 110], nw:[285, 345], west:[235, 300] };
+const SCHULE = [
+  { id:"s_kronberg", n:"Kronberg", lat:47.2915, lon:9.3290, ele:1640, info:"Startplätze in jede Himmelsrichtung, gut bei wechselnden Winden. Landeplatz Jakobsbad: Tal- und Gontenwind (Bise) wechseln.", richt:"alle" },
+  { id:"s_ebenalp", n:"Ebenalp", lat:47.2840, lon:9.4110, ele:1590, info:"Vor allem bei Bise bis Nordwest und Hochdruck. SO-Start über der Äscherwand in der Thermiksaison gefährlich. Lee Alp Sigel beachten.", richt:["bise", "nw"] },
+  { id:"s_hoherkasten", n:"Hoher Kasten", lat:47.2840, lon:9.4850, ele:1790, info:"Westwind-Fluggebiet. Am Landeplatz ab etwa 20 km/h auf den alten Landeplatz ausweichen.", richt:["west"] },
+  { id:"s_stockberg", n:"Stockberg", lat:47.2350, lon:9.2760, ele:1780, info:"Landung bei Talwind in leichtes Lee, Zielpunkt auf Höhe Parkplatz.", richt:null },
+  { id:"s_montlingen", n:"Montlinger Schwamm", lat:47.3350, lon:9.5680, ele:800, info:"Sehr gutes Bisen-Fluggebiet.", richt:["bise"] },
+  { id:"s_grabs", n:"Grabs – Studnerberg", lat:47.1700, lon:9.4200, ele:1070, info:"Grosser Landeplatz, Überflugverbot über die Villen westlich.", richt:null },
+  { id:"s_rorschach", n:"Rorschacherberg", lat:47.4700, lon:9.5100, ele:900, info:"Ausweichgebiet: der Bodensee stabilisiert, fliegt oft noch, wenn es anderswo unsicher ist.", richt:null, ausweich:true },
+  { id:"s_vaduz", n:"Vaduz", lat:47.1400, lon:9.5400, ele:1200, info:"Bei zu viel Westwind oder Nebel an den Voralpen, vor allem Herbst und Winter. In der Thermiksaison sportlich.", richt:null, west:true },
+  { id:"s_fanas", n:"Fanas", lat:46.9950, lon:9.6700, ele:1700, info:"Hanglandung oder Landung im Tal.", richt:null },
+  { id:"s_ilanz", n:"Ilanz", lat:46.7740, lon:9.2050, ele:1900, info:"Prüfungsgebiet, eher seltene Wetterlagen.", richt:null },
+];
+const imBereich = (d, [a, b]) => d != null && (a <= b ? d >= a && d <= b : d >= a || d <= b);
+function schulGebiete(){
+  const heute = heuteISO();
+  const nebelVoralpen = (() => { const f = Object.values(D.msw || {}).filter(s => s.rh != null && s.alt < 900 && s.lat > 47.2 && s.lon > 8.9); return f.length && f.filter(s => s.rh >= 97).length / f.length > 0.5; })();
+  return SCHULE.map(g => {
+    const w = tagesWert(g.id, heute);
+    if (!w) return { g, w:null, st:9, gr:["keine Prognose"] };
+    let st = w.stufe; const gr = [...w.gruende];
+    const d = w.d85, wind = w.w85;
+    let passt = null;
+    if (Array.isArray(g.richt)){
+      passt = g.richt.some(r => imBereich(d, RICHT_BEREICH[r]));
+      if (!passt && wind >= 10){ st = Math.max(st, 1); gr.push(`Wind aus ${richtung(d)} passt nicht`); }
+      if (passt) gr.unshift(`Wind aus ${richtung(d)} passt`);
+    }
+    if (g.richt === "alle") gr.unshift("Start in jede Richtung möglich");
+    if (g.ausweich && SCHULE.some(x => x !== g && (tagesWert(x.id, heute) || {}).cape > 300)) gr.unshift("Ausweichgebiet bei unsicherem Wetter");
+    if (g.west && ((imBereich(d, RICHT_BEREICH.west) && wind >= 20) || nebelVoralpen)) gr.unshift(nebelVoralpen ? "Nebel an den Voralpen: hier oft frei" : "viel Westwind: hier oft besser");
+    const rang = st * 10 - (passt ? 3 : 0) - (g.richt === "alle" ? 1 : 0) - (g.ausweich && gr[0].startsWith("Ausweich") ? 2 : 0) - (g.west && gr[0] && /oft/.test(gr[0]) ? 3 : 0);
+    return { g, w, st, gr, rang };
+  }).sort((a, b) => a.rang - b.rang);
+}
+
 async function prognose(){
-  const pkt = [...REG, ...DRUCK];
+  const pkt = [...REG, ...DRUCK, ...SCHULE];
   const v = ["wind_speed_10m","wind_gusts_10m","wind_direction_10m","wind_speed_850hPa","wind_direction_850hPa",
     "wind_speed_700hPa","wind_direction_700hPa","temperature_850hPa","temperature_700hPa","temperature_2m","dew_point_2m",
     "cape","freezing_level_height","pressure_msl","precipitation","cloud_cover","sunshine_duration"].join(",");
@@ -381,7 +418,8 @@ function lage(){
   const FU = fusion();
   const flugSt = FU && FU.jetzt ? FU.jetzt.st : Math.max(tw ? tw.stufe : 0, messSt);
   const messTxt = mess ? `<small>Gemessen jetzt: ${esc(mess.name)} ${rund(mess.w)} km/h aus ${richtung(mess.dir)}${mess.g != null ? `, Böen ${rund(mess.g)}` : ""}${messSt ? (messSt === 2 ? " – zu viel Wind" : " – windig") : ""}</small>` : "";
-  const k = (titel, wert, txt, st = 0) => `<div class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span></div>`;
+  const k = (titel, wert, txt, st = 0) => `<button type="button" class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span></button>`;
+  LAGE_HOCH = hoch || null;
   $("#lage").innerHTML =
     k("Fliegen jetzt", tw || mess ? AMPEL[flugSt] : "–", `${tw ? `Thermik ${tw.thermik}${tw.basis > 0 ? ", Basis ~" + tw.basis + " m" : ""}${tw.gruende.length ? "<small>" + esc(tw.gruende.slice(0, 3).join(", ")) + "</small>" : ""}${tm ? `<small>Morgen: ${AMPEL[tm.stufe]}</small>` : ""}` : (mess ? "" : "Prognose wird geladen")}${messTxt}`, flugSt) +
     k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + `<small>Druck Süd − Nord, ${esc(paar.n)}${fa && fa.gem && fb && fb.gem ? " (gemessen)" : ""}${sued ? "<br>Minus = Nordföhn bei dir" : ""}</small>`, foSt) +
@@ -392,6 +430,31 @@ function lage(){
     k("Nullgradgrenze", jetzt && jetzt.frost != null ? Math.round(jetzt.frost / 50) * 50 + " m" : "–", "jetzt" + (jetzt && jetzt.basis != null ? `<small>Wolkenbasis am Boden gerechnet ~${jetzt.basis} m</small>` : "")) +
     k("Beste Region heute", best ? esc(best.r.n) : "–", best ? `${AMPEL[best.w.stufe]}, Thermik ${best.w.thermik}${best.w.basis > 0 ? ", Basis ~" + best.w.basis + " m" : ""}<small>ganze Schweiz, unabhängig vom Standort</small>` : "", best ? best.w.stufe : 0);
 }
+/* Kacheln anklickbar (Pipo 2026-12-02): direkt zum Thema springen oder Details zeigen */
+let LAGE_HOCH = null;
+const KACHEL_ZIEL = ["flug", "foehn", "bise", "wind", "berg", "temp", "null", "beste"];
+function kachelKlick(i){
+  const z = KACHEL_ZIEL[i], box = $("#kDetail");
+  const hin = el => el && el.scrollIntoView({ behavior:"smooth", block:"start" });
+  if (z !== "beste"){ box.hidden = true; box.innerHTML = ""; }
+  if (z === "flug") hin($(".fp"));
+  else if (z === "foehn" || z === "bise") hin($(".ns"));
+  else if (z === "wind" || z === "null") ortWaehlen(STO.lat, STO.lon, STO.n);
+  else if (z === "berg"){ hin($(".karte-box")); if (KARTE && LAGE_HOCH) setTimeout(() => KARTE.flyTo([LAGE_HOCH.lat, LAGE_HOCH.lon], 11, { duration:0.8 }), 300); }
+  else if (z === "temp"){ reiter("stationen"); window.scrollTo({ top:0, behavior:"smooth" }); }
+  else if (z === "beste"){
+    if (!box.hidden && box.dataset.z === "beste"){ box.hidden = true; return; }
+    const L_ = schulGebiete();
+    box.dataset.z = "beste"; box.hidden = false;
+    box.innerHTML = `<div class="kd-kopf"><h3>Deine Fluggebiete heute</h3><button type="button" class="kd-zu" aria-label="Schliessen">×</button></div>
+      <p class="hinweis">Sortiert nach Eignung: Prognose für jedes Gebiet, passende Windrichtung und die Hinweise deiner Flugschule. Antippen zeigt Prognose und Temp.</p>
+      <div class="kd-liste">${L_.map(x => `<button type="button" class="kd-geb s${Math.min(x.st, 2)}" data-lat="${x.g.lat}" data-lon="${x.g.lon}" data-n="${esc(x.g.n)}">
+        <span class="amp"></span><span class="kd-t"><b>${esc(x.g.n)}</b><small>${x.w ? AMPEL[Math.min(x.st, 2)] : "–"}${x.gr.length ? ": " + esc(x.gr.slice(0, 3).join(", ")) : ""}</small>
+        ${x.w ? `<small class="kd-w">1500 m ${pfeil(x.w.d85, x.w.w85, 12)} ${rund(x.w.w85)} km/h · Böen ${rund(x.w.boe)} · Thermik ${x.w.thermik}</small>` : ""}<small class="kd-i">${esc(x.g.info)}</small></span></button>`).join("")}</div>`;
+    hin(box);
+  }
+}
+
 /* ---------- Flugprognose aus allen Daten (Pipo 2026-12-02) ----------
    Vergangenheit: gemessener Verlauf der Stationen am Standort (winds.mobi, 6 Std).
    Jetzt: Messwerte. Zukunft: Modell am Standort, korrigiert mit der aktuellen Abweichung Messung–Modell
@@ -535,7 +598,18 @@ function fusion(){
     zuk[0].st = Math.max(zuk[0].st, messSt);
     if (trend && trend.d >= 6 && trend.b >= 12) for (const z of zuk.slice(0, 3)){ z.st = Math.max(z.st, 1); if (!z.gr.includes("Wind nimmt zu")) z.gr.push("Wind nimmt zu"); }
   }
-  return { zuk, verg, jetzt:zuk[0], umg, mw, fak, vgl, ele, leeJetzt, nebelSt, hochnebel, regenSt, trend, foM, biM, paar, dz, worte, v, messSt };
+  /* Kälte: Modelltemperatur auf maximaler Flughöhe (Basis oder Standort + 1300 m), Windchill bei Fluggeschwindigkeit */
+  let kaelte = null;
+  {
+    const iK = iJ >= 0 ? iJ : 0, T0 = H.temperature_2m[iK];
+    const tp = [{ z:ele, T:T0 }];
+    for (const [l, k] of [[850, "temperature_850hPa"], [700, "temperature_700hPa"]]){ const z = H[`geopotential_height_${l}hPa`] && H[`geopotential_height_${l}hPa`][iK]; if (z != null && H[k] && H[k][iK] != null && z > ele) tp.push({ z, T:H[k][iK] }); }
+    tp.sort((a, b) => a.z - b.z);
+    const zTop = Math.max(ele + 1300, (S[i0] && S[i0].basis) || 0);
+    const Tz = z => { for (let k = 1; k < tp.length; k++) if (z <= tp[k].z) return tp[k - 1].T + (tp[k].T - tp[k - 1].T) * (z - tp[k - 1].z) / (tp[k].z - tp[k - 1].z); const a = tp[tp.length - 1]; return a.T - 6.5 * (z - a.z) / 1000; };
+    if (T0 != null){ const tz = Tz(zTop), v = 35; const gef = 13.12 + 0.6215 * tz - 11.37 * Math.pow(v, 0.16) + 0.3965 * tz * Math.pow(v, 0.16); kaelte = { t0:T0, z:zTop, tz, gef:Math.min(gef, tz) }; }
+  }
+  return { zuk, verg, jetzt:zuk[0], umg, mw, fak, vgl, ele, kaelte, leeJetzt, nebelSt, hochnebel, regenSt, trend, foM, biM, paar, dz, worte, v, messSt };
 }
 const bandTxt = () => DABS_B.von || DABS_B.bis ? `${DABS_B.von}–${DABS_B.bis ? DABS_B.bis + " m" : "ganz oben"}` : "alle Höhen";
 function flugPrognose(){
@@ -565,6 +639,8 @@ function flugPrognose(){
   const leeH = F.zuk.find(x => x.lee);
   f.push(["Lee", F.leeJetzt ? `${esc(F.leeJetzt.name)} (${rund(F.leeJetzt.alt)} m) liegt im Luv und misst ${rund(F.leeJetzt.w)} km/h aus ${richtung(F.leeJetzt.dir)}: Rotoren und Turbulenz im Lee möglich` : leeH ? `ab ${leeH.std} Uhr Wind über ${esc(leeH.lee.name)} (${rund(leeH.lee.alt)} m) aus der Gegenrichtung deines Standorts: Lee möglich` : "kein höherer Gipfel mit starkem Wind im Luv"]);
   f.push(["Nebel", F.nebelSt ? `${esc(F.nebelSt.name)} (${rund(F.nebelSt.alt)} m): Feuchte ${rund(F.nebelSt.rh)} %, Taupunkt nur ${F.nebelSt.spread.toFixed(1)} °C unter der Temperatur: Nebel` : F.hochnebel ? `Hochnebel: ${esc(F.hochnebel.unter.name)} (${rund(F.hochnebel.unter.alt)} m) im Nebel, ${esc(F.hochnebel.ueber.name)} (${rund(F.hochnebel.ueber.alt)} m) trocken. Obergrenze etwa ${Math.round((F.hochnebel.unter.alt + F.hochnebel.ueber.alt) / 200) * 100} m${F.ele < F.hochnebel.unter.alt ? " – dein Standort liegt darin" : " – Landeplatz im Tal prüfen"}` : "Stationen und Prognose ohne Nebel (Sicht und Taupunkt)"]);
+  /* Kälte (Pipo 2026-12-02): Temperatur am Start und auf der maximalen Flughöhe, gefühlt bei ~35 km/h Fluggeschwindigkeit */
+  if (F.kaelte) f.push(["Kälte", `Am Standort ${F.kaelte.t0.toFixed(0)} °C, auf ${rund(F.kaelte.z)} m etwa ${F.kaelte.tz.toFixed(0)} °C, im Flug gefühlt ${F.kaelte.gef.toFixed(0)} °C (Fahrtwind ~35 km/h). ${F.kaelte.gef <= -10 ? "Sehr kalt: Winterhandschuhe, Sturmhaube, warme Schichten." : F.kaelte.gef <= 0 ? "Handschuhe und warme Jacke einpacken." : "Eine Schicht mehr als am Boden reicht."}`]);
   f.push(["Regen/Gewitter", F.regenSt ? `${esc(F.regenSt.name)} misst Regen (${F.regenSt.regen.toFixed(1)} mm in 10 Min): kein Flugwetter` : F.zuk.some(x => x.gr.includes("Regen") || x.gr.includes("Gewitter")) ? `Prognose: ${[...new Set(F.zuk.filter(x => x.gr.includes("Regen") || x.gr.includes("Gewitter")).map(x => x.tag === heuteISO() ? x.std + " Uhr" : "morgen " + x.std + " Uhr"))].slice(0, 4).join(", ")} Regen oder Gewitter – dann kein Flugwetter` : "kein Regen und keine Gewitter erwartet"]);
   f.push(["Druck", `Föhn ${F.foM != null ? (F.foM > 0 ? "+" : "") + F.foM.toFixed(1) + " hPa (" + esc(F.paar.n) + ")" : "–"}, Bise ${F.biM != null ? (F.biM > 0 ? "+" : "") + F.biM.toFixed(1) + " hPa" : "–"}, gemessen und mit Modelltrend weitergerechnet`]);
   const dzH = F.dz.filter(z => z.B > Date.now() && z.A < Date.now() + 36 * 3600e3);
@@ -1194,6 +1270,8 @@ function start(){
   /* Antippen eines Eintrags zeigt das Gebiet auf der Karte */
   $("#dabs").addEventListener("click", e => { if (e.target.closest("details, summary, a")) return; const d = e.target.closest("[data-dg]"); if (!d || !DKARTE) return; const c = DKREISE[d.dataset.dg]; if (!c) return;
     $("#dabsKarte").scrollIntoView({ behavior:"smooth", block:"center" }); DKARTE.fitBounds(c.getBounds(), { maxZoom:11, padding:[30, 30] }); c.openPopup(); });
+  $("#lage").addEventListener("click", e => { const b = e.target.closest(".kachel"); if (b) kachelKlick([...$("#lage").children].indexOf(b)); });
+  $("#kDetail").addEventListener("click", e => { if (e.target.closest(".kd-zu")){ $("#kDetail").hidden = true; return; } const b = e.target.closest(".kd-geb"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
   $("#stFilter").addEventListener("change", e => { if (e.target.id === "stSel"){ stFilter = e.target.value; stationen(); } });
   document.querySelectorAll("#kartenSchalter [data-k]").forEach(c => { c.checked = !!kart[c.dataset.k]; });
   $("#kartenSchalter").addEventListener("change", e => {
