@@ -739,6 +739,8 @@ function fusion(){
   return { zuk, verg, jetzt:zuk[0], regenNah, staubMax, thermik, umg, mw, fak, vgl, ele, kaelte, mv:MVv, leeJetzt, nebelSt, hochnebel, regenSt, trend, foM, biM, paar, dz, worte, v, messSt };
 }
 const bandTxt = () => DABS_B.von || DABS_B.bis ? `${DABS_B.von}–${DABS_B.bis ? DABS_B.bis + " m" : "ganz oben"}` : "alle Höhen";
+let LEG_OFFEN = false;
+document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("fp-legd")) LEG_OFFEN = e.target.open; }, true);
 function flugPrognose(){
   const el = $("#flugprog"); if (!el) return;
   const F = fusion();
@@ -794,7 +796,7 @@ function flugPrognose(){
   el.innerHTML = `<p class="fp-fazit s${F.jetzt ? F.jetzt.st : 0}"><b>${F.jetzt ? AMPEL[F.jetzt.st] : "–"}</b> jetzt${F.jetzt && F.jetzt.gr.length ? ` (${esc(F.jetzt.gr.join(", "))})` : ""}. ${fazit}</p>`
     + reihe(F.v ? `Gemessen<small>${esc(F.v.name)}</small>` : "", vergZ)
     + reihe("Heute", heuteZ) + reihe("Morgen", morgenZ)
-    + `<p class="leg fp-leg"><span><i class="s0"></i>fliegbar</span><span><i class="s1"></i>aufpassen</span><span><i class="s2"></i>eher nicht</span><span>Zahlen: Wind / <small>Böen</small> km/h auf Flughöhe, <small class="fp-th">↑</small> Thermik bis (m)</span><span><em class="ic-f">F</em>Föhn <em class="ic-b">B</em>Bise <em class="ic-r">R</em>Regen <em class="ic-v">V</em>Regen naht (Böenwalze) <em class="ic-s">S</em>Saharastaub <em class="ic-g">G</em>Gewitter <em class="ic-n">N</em>Nebel <em class="ic-le">Lee</em>Lee hinter Gipfel <em class="ic-t">T</em>Bodenturbulenz <em class="ic-m">M</em>Modelle uneinig <em class="ic-l">L</em>Luftraum</span></p>`
+    + `<details class="fp-legd"${LEG_OFFEN ? " open" : ""}><summary>Legende</summary><p class="leg fp-leg"><span><i class="s0"></i>fliegbar</span><span><i class="s1"></i>aufpassen</span><span><i class="s2"></i>eher nicht</span><span>Zahlen: Wind / <small>Böen</small> km/h auf Flughöhe, <small class="fp-th">↑</small> Thermik bis (m)</span><span><em class="ic-f">F</em>Föhn <em class="ic-b">B</em>Bise <em class="ic-r">R</em>Regen <em class="ic-v">V</em>Regen naht (Böenwalze) <em class="ic-s">S</em>Saharastaub <em class="ic-g">G</em>Gewitter <em class="ic-n">N</em>Nebel <em class="ic-le">Lee</em>Lee hinter Gipfel <em class="ic-t">T</em>Bodenturbulenz <em class="ic-m">M</em>Modelle uneinig <em class="ic-l">L</em>Luftraum</span></p></details>`
     + `<dl class="fp-gr">${f.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`
     + (F.mv && F.mv.zeilen.length ? `<details class="fp-mv"><summary>Modellvergleich (Wind / Böen am Boden, km/h)</summary><table><thead><tr><th>Modell</th><th>Raster</th><th>Fehler letzte Std</th><th>13 Uhr</th><th>16 Uhr</th></tr></thead><tbody>${F.mv.zeilen.map(z => `<tr${F.mv.bestes && z.id === F.mv.bestes.id ? ' class="best"' : ""}><th>${esc(z.n)}</th><td>${z.raster}</td><td>${z.fehler != null ? "±" + z.fehler.toFixed(0) : "–"}</td><td>${z.h13 && z.h13.w != null ? `${rund(z.h13.w)} / <span class="${windKl(z.h13.g)}">${rund(z.h13.g)}</span>` : "–"}</td><td>${z.h16 && z.h16.w != null ? `${rund(z.h16.w)} / <span class="${windKl(z.h16.g)}">${rund(z.h16.g)}</span>` : "–"}</td></tr>`).join("")}</tbody></table><p class="hinweis">Gratis über Open-Meteo. «Fehler» = mittlere Abweichung vom gemessenen Wind der nächsten Station in den letzten Stunden.</p></details>` : "");
 }

@@ -441,3 +441,4 @@ details.anleitung summary{font-weight:700;cursor:pointer}
 .sto-fav .fav.an.fx{background:var(--ink);color:var(--bg)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sto-fav .fav.f0{background:#1f3a26;color:#bfe6c9}:root:not([data-theme="light"]) .sto-fav .fav.f1{background:#3d3112;color:#f3dc9a}:root:not([data-theme="light"]) .sto-fav .fav.f2{background:#43201d;color:#f5bdb7}}
 :root[data-theme="dark"] .sto-fav .fav.f0{background:#1f3a26;color:#bfe6c9}:root[data-theme="dark"] .sto-fav .fav.f1{background:#3d3112;color:#f3dc9a}:root[data-theme="dark"] .sto-fav .fav.f2{background:#43201d;color:#f5bdb7}
+.fp-legd{margin:4px 0 10px}.fp-legd summary{cursor:pointer;font-size:.8rem;font-weight:600;color:var(--muted)}.fp-legd .fp-leg{margin-top:6px}
