@@ -23,16 +23,21 @@ const uhr = ([h, mi]) => `${h}.${String(mi).padStart(2, "0")}`;
 /* Pipo 2.12.: Türchen öffnen und Antworten eintippen geht nur in den Zeitfenstern: morgens 6.00 bis 8.00 Uhr und
    ab der Öffnungszeit des Tages bis Mitternacht. In einem Zeitfenster kann man auch verpasste Türchen der Vortage
    öffnen. Schon geöffnete Türchen kann man jederzeit anschauen. In der Vorschau (window.ADVENT_ALLE) gilt das nicht. */
-const MORGEN = [6 * 60, 8 * 60];
+/* Feste Zeitfenster: morgens 6.00–8.00 und über Mittag 11.45–13.30 Uhr (Pipo 2.12.), dazu ab Öffnungszeit bis Mitternacht. */
+const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
 /* Pipo 2.12.: Ab dem 20. Dezember (Ferien) gibt es keine Zeitsperren mehr: Türchen gehen um Mitternacht auf, bedienen jederzeit. */
 const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
+const hm = m => uhr([Math.floor(m / 60), m % 60]);
 function zeitfenster(d){
   if (ferien(d)) return { fenster: true, naechst: "", zeiten: "den ganzen Tag" };
   const min = d.getHours() * 60 + d.getMinutes(), ab = AB[d.getDay()], abm = ab[0] * 60 + ab[1];
-  const fenster = !!window.ADVENT_ALLE || (min >= MORGEN[0] && min < MORGEN[1]) || min >= abm;
-  const zusammen = abm <= MORGEN[1];
-  return { fenster, naechst: min < MORGEN[0] ? "6.00" : uhr(ab),
-    zeiten: zusammen ? "von 6.00 Uhr bis Mitternacht" : `von 6.00 bis 8.00 Uhr und von ${uhr(ab)} Uhr bis Mitternacht` };
+  /* Fenster des Tages sortieren und überlappende zusammenlegen */
+  const liste = [...FENSTER, [abm, 24 * 60]].sort((a, b) => a[0] - b[0]).reduce((l, f) => {
+    const z = l[l.length - 1]; if (z && f[0] <= z[1]) z[1] = Math.max(z[1], f[1]); else l.push([...f]); return l; }, []);
+  const fenster = !!window.ADVENT_ALLE || liste.some(f => min >= f[0] && min < f[1]);
+  const n = liste.find(f => f[0] > min);
+  const teile = liste.map(f => f[1] >= 24 * 60 ? `von ${hm(f[0])} Uhr bis Mitternacht` : `von ${hm(f[0])} bis ${hm(f[1])} Uhr`);
+  return { fenster, naechst: n ? hm(n[0]) : "", zeiten: teile.length > 1 ? `${teile.slice(0, -1).join(", ")} und ${teile[teile.length - 1]}` : teile[0] };
 }
 /* Pipo 2.12.: Der Reihe nach. Ein Türchen geht erst auf, wenn das vorherige gelöst ist (auch wenn sein Tag schon da ist).
    Schon geöffnete Türchen bleiben offen. In der Vorschau «alle Türchen offen» (window.ADVENT_FREI) gilt das nicht. */
