@@ -162,8 +162,8 @@ function wortHTML(){
   const muster = laengen.length > 1 ? `${laengen.length} Wörtern mit ${laengen.slice(0, -1).join(", ")} und ${laengen[laengen.length - 1]} Buchstaben` : `einem Wort mit ${laengen[0]} Buchstaben`;
   return `<div class="a-wort${fertig ? " fertig" : ""}"><p class="a-wort-titel">${fertig ? "Alle Buchstaben gefunden!" : "Buchstabensalat"}</p>
     <div class="a-wort-reihe a-salat" aria-label="${gefunden()} von ${L} Buchstaben gefunden">${kaesten}</div>
-    <p class="a-wort-info">${fertig ? `Jetzt musst du die Buchstaben noch in die richtige Reihenfolge bringen. Das Lösungswort besteht aus ${muster}. Schreib es auf und bring es Herrn Wetter nach den Weihnachtsferien mit. Dafür gibt es eine Belohnung!`
-      : "Für jedes gelöste Türchen bekommst du einen Buchstaben. Die Buchstaben sind gemischt. Wenn du alle hast, setzt du sie zum Lösungswort zusammen und bringst es Herrn Wetter nach den Weihnachtsferien mit!"}</p>
+    ${fertig ? `<p class="a-wort-info">Jetzt musst du die Buchstaben noch in die richtige Reihenfolge bringen. Das Lösungswort besteht aus ${muster}. Schreib es auf und bring es Herrn Wetter nach den Weihnachtsferien mit. Dafür gibt es eine Belohnung!</p>`
+      : `<details class="a-wort-mehr"><summary>So funktioniert’s</summary><p class="a-wort-info">Für jedes gelöste Türchen bekommst du einen Buchstaben. Die Buchstaben sind gemischt. Wenn du alle hast, setzt du sie zum Lösungswort zusammen und bringst es Herrn Wetter nach den Weihnachtsferien mit!</p></details>`}
     ${tippDa ? `<button type="button" class="a-wtipp" data-wtipp${tippOffen ? " hidden" : ""}>Tipp zum Lösungswort</button><p class="a-wtipp-text"${tippOffen ? "" : " hidden"}><b>Tipp:</b> ${esc(tipp)}</p>` : ""}</div>`;
 }
 function zeichne(){
