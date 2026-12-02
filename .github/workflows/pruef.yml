@@ -1,0 +1,27 @@
+name: pruef
+on: { push: { branches: [claude/project-thread-twxxv2] } }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          npm i playwright@1.49.1 >/dev/null 2>&1; npx playwright install chromium >/dev/null 2>&1
+          cat > a.js <<'JS'
+          const { chromium } = require("playwright");
+          (async () => { const b = await chromium.launch();
+            for (const [w,h,z] of [[1800,1100,1],[1512,945,1],[1440,900,1],[1800,1100,1.1]]){
+              const p = await b.newPage({ viewport:{ width:w, height:h } });
+              await p.addInitScript(() => sessionStorage.setItem("flug.ok", "0c3ad4222f9885a3d128085f67b584e09fc1add597af2b54cd1a3e64f36b3d41"));
+              await p.goto("https://pipoamchoche.ch/fliegen/", { waitUntil:"networkidle", timeout:60000 }).catch(e => console.log("goto", e.message));
+              await p.waitForTimeout(6000);
+              const r = await p.evaluate(() => { const W = document.documentElement.clientWidth; const q = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; };
+                const wide = [...document.querySelectorAll("body *")].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > W + 1; }).slice(0, 8).map(e => e.tagName + "." + String(e.className).slice(0, 40) + " " + Math.round(e.getBoundingClientRect().left) + ".." + Math.round(e.getBoundingClientRect().right));
+                return { W, sw:document.documentElement.scrollWidth, bw:document.body.scrollWidth, sx:scrollX, main:q("#fmain"), bar:q(".fbar"), inhalt:q("#inhalt"), stand:q(".stand"), lage:q("#lage"), body:q("body"), wide }; });
+              console.log("R", w, JSON.stringify(r));
+              await p.close();
+            }
+            await b.close(); })();
+          JS
+          node a.js
+          true
