@@ -718,16 +718,17 @@ function previZeichnen(){
 let sondeId = lies("flug.sonde") || "06610";
 function sonden(){
   const L = (D.sonden && D.sonden.sonden) || [];
-  if (!L.length){ $("#sondenWahl").innerHTML = ""; $("#sonde").innerHTML = `<p class="leer">Gerade keine Messdaten verfügbar.</p>`; return; }
+  if (!L.length){ $("#sondenWahl").innerHTML = ""; $("#sonde").innerHTML = `<p class="leer">Die Radiosonden-Daten (Uni Wyoming) sind gerade nicht erreichbar. Sie werden automatisch nachgeladen.</p>`; return; }
   if (!L.find(x => x.id === sondeId)) sondeId = L[0].id;
   $("#sondenWahl").innerHTML = L.map(x => `<button type="button" data-sonde="${esc(x.id)}" aria-pressed="${x.id === sondeId}">${esc(x.n)}</button>`).join("");
   const so = L.find(x => x.id === sondeId), st = so.stufen;
   const boden = st[0];
   const r = emagramm(st, boden, boden.z);
   const wann = new Date(so.zeit);
+  const fehlen = ["Payerne", "Stuttgart", "München"].filter(n => !L.find(x => x.n === n));
   $("#sonde").innerHTML = `<div class="temp-kopf"><b>${esc(so.n)}</b><span>Aufstieg ${wann.toLocaleDateString("de-CH", { weekday:"short", day:"numeric", month:"numeric", timeZone:"Europe/Zurich" })}, ${zeit(wann)} Uhr</span></div>
     <div class="temp">${r.svg}</div><p class="temp-text">${r.text}</p>
-    <p class="legende-d"><span><i class="lt"></i>Temperatur</span><span><i class="ltd"></i>Taupunkt</span><span><i class="lbl"></i>Thermikblase vom Boden</span><span>Pfeile: gemessener Wind</span></p>`;
+    <p class="legende-d"><span><i class="lt"></i>Temperatur</span><span><i class="ltd"></i>Taupunkt</span><span><i class="lbl"></i>Thermikblase vom Boden</span><span>Pfeile: gemessener Wind</span></p>${fehlen.length ? `<p class="hinweis">${esc(fehlen.join(" und "))}: gerade keine Daten von der Uni Wyoming, wird automatisch nachgeladen.</p>` : ""}`;
 }
 
 /* ---------- Start ---------- */
