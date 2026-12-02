@@ -181,7 +181,7 @@ export const VOLTEN = {
     ], tx:["Sehr grosser Landeplatz: Volte nicht zu weit ziehen.", "Villen westlich nie überfliegen.", "Am Landeplatz gilt Fahrverbot."] },
   ],
   s_vaduz: [
-    { n:"Landeplatz Vaduz", ld:[47.1420,9.5190,460], gq:"Gleitschirm Landeplatz Vaduz", h:80, leg:{ o:"Talwind", b:"Bergwind" }, el:[
+    { n:"Landeplatz Vaduz", ld:[47.12756,9.52166,455], h:80, leg:{ o:"Talwind", b:"Bergwind" }, el:[
       { t:"line", k:"str", p:[[0,8.8],[90,8.2]] },
       { t:"line", k:"str", p:[[35,69.5],[86,69]] },
       { t:"line", k:"str", p:[[86,0],[86,80]] },
