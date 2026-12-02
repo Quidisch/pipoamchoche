@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -6 72 72">
+  <title>Pipo am fliegen</title>
+  <style>
+    .g{animation:schweben 4s ease-in-out infinite;transform-origin:32px 30px}
+    @keyframes schweben{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+    .w path{fill:none;stroke:#cdb88a;stroke-width:2.4;stroke-linecap:round;opacity:0;animation:wind 3.2s ease-in-out infinite}
+    .w path:nth-child(2){animation-delay:-1.6s}
+    @keyframes wind{0%{opacity:0;transform:translateX(6px)}30%{opacity:.9}100%{opacity:0;transform:translateX(-8px)}}
+    @media (prefers-reduced-motion: reduce){.g,.w path{animation:none}.w path{opacity:.6}}
+  </style>
+  <g class="w"><path d="M50 44h10"/><path d="M4 50h9"/></g>
+  <g class="g">
+    <path d="M6 22C14 8 50 8 58 22l-6 4C44 16 20 16 12 26z" fill="#b8432f" stroke="#8f2f20" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M20 14.5 22 21.5M32 12v8M44 14.5 42 21.5" stroke="#f4efe3" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
+    <path d="M12 26 30 46M52 26 34 46M22 21.5 31 46M42 21.5 33 46" fill="none" stroke="#cdb88a" stroke-width="1.1" stroke-linecap="round"/>
+    <circle cx="32" cy="44.5" r="3.2" fill="#f4efe3" stroke="#8f2f20" stroke-width=".8"/>
+    <path d="M28.5 48.5h7l-1 7h-5z" fill="#e9a882" stroke="#8f2f20" stroke-width=".8" stroke-linejoin="round"/>
+  </g>
+</svg>
