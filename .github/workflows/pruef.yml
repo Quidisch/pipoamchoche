@@ -1,5 +1,6 @@
 name: pruef
 on:
+  workflow_dispatch:
   push:
     branches: [claude/project-thread-nuns46]
 permissions:
