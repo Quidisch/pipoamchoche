@@ -134,7 +134,7 @@ export const VOLTEN = {
     ], tx:["Bei Talwind Rechtsvolte wegen der Seilbahn.", "Ab etwa 20 km/h auf den alten Landeplatz ausweichen (Wiese unter dem Bauernhaus), kürzer und weiter weg vom Lee landen.", "Lee hinter Baumreihe und Bauernhaus, Zäune teils mit Stacheldraht."] },
   ],
   s_stockberg: [
-    { n:"Landeplatz Nesslau", ld:[47.2247,9.1990,760], gq:"Gleitschirm Landeplatz Nesslau", h:69, leg:{ o:"Talwind", b:"Bergwind" }, el:[
+    { n:"Landeplatz Nesslau", ld:[47.22245,9.19952,760], h:69, leg:{ o:"Talwind", b:"Bergwind" }, el:[
       { t:"line", k:"bach", p:[[18.8,0],[23.4,31],[20.3,51.6],[47,58],[100,55]], l:"Thur" },
       { t:"line", k:"str", p:[[59,0],[84,22],[100,26.5]] },
       { t:"line", k:"str", p:[[29.7,53],[87.5,50]] },
