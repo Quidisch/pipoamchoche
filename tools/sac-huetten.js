@@ -20,12 +20,13 @@ function kalender(html, label){
     const id = 2147000000 + n;
     let html = null;
     try{ const r = await fetch(`https://www.sac-cas.ch/de/huetten-und-touren/sac-tourenportal/${id}/`, { headers:{ "user-agent":"pipoamchoche.ch Biwak-Seite (statisch, wöchentlich)" } }); if (r.ok) html = await r.text(); }catch(e){}
-    await pause(400);
+    await pause(200);
     if (!html){ if (n > 250) leer++; continue; } leer = 0;
     const bew = kalender(html, "Hütte bewartet"); if (!bew) continue;
-    const t = ent(((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || (html.match(/<title>([^<]*)/) || [])[1] || "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").replace(/\s*\|.*$/, "").trim();
-    const hoehe = (ent(html).match(/(\d{3,4})\s*m(?:\s*ü\.\s*M\.)?\s*<\/h1>/) || [])[1];
-    aus.push({ id, n:t.replace(/\s+\d{3,4}\s*m$/, ""), e:hoehe ? +hoehe : null, bew, schutz:kalender(html, "Schutzraum offen") });
+    /* Name aus «Zusatzinformationen <Name>» (Titel und h1 der Seite sind allgemein) */
+    const t = ent((html.match(/Zusatzinformationen\s+([^<]+)<\/h3>/) || [])[1] || "").replace(/\s+/g, " ").trim();
+    if (!t) continue;
+    aus.push({ id, n:t, bew, schutz:kalender(html, "Schutzraum offen") });
   }
   if (aus.length > 100){ fs.mkdirSync("site/biwak", { recursive:true }); fs.writeFileSync(ZIEL, JSON.stringify({ stand:new Date().toISOString(), quelle:"SAC-Tourenportal", huetten:aus })); }
   console.log("SAC-Hütten:", aus.length, aus.slice(0, 5).map(x => `${x.n} ${x.e} ${x.bew}/${x.schutz}`).join(" · "));
