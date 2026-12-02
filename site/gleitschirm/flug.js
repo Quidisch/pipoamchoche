@@ -682,12 +682,12 @@ function druckKurve(){
 }
 
 /* Stationsliste nach Regionen (Pipo 2026-12-02): Berg-Regionen wie in der Prognose,
-   tiefe Stationen nördlich der Alpen in eigene Mittelland-Gruppen, von West nach Ost. */
-const GRUPPEN = [
-  { id:"gs", n:"Genferseegebiet" }, { id:"jura", n:"Jura" }, { id:"nw", n:"Nordwestschweiz / Basel" },
-  { id:"mw", n:"Mittelland West (Bern, Freiburg)" }, { id:"mm", n:"Mittelland Mitte (Aargau, Luzern)" }, { id:"mo", n:"Mittelland Ost (Zürich, Thurgau)" },
-  { id:"fr", n:"Freiburger Voralpen" }, { id:"bo", n:"Berner Oberland" }, { id:"vs", n:"Wallis" }, { id:"zs", n:"Zentralschweiz" },
-  { id:"gl", n:"Glarnerland / Walensee" }, { id:"os", n:"Ostschweiz / Alpstein" }, { id:"gr", n:"Graubünden" }, { id:"en", n:"Engadin" }, { id:"ti", n:"Tessin" },
+   tiefe Stationen nördlich der Alpen in eigene Mittelland-Gruppen, von Ost nach West. */
+const GRUPPEN = [   /* von Ost nach West (Pipo 2026-12-02) */
+  { id:"en", n:"Engadin" }, { id:"os", n:"Ostschweiz / Alpstein" }, { id:"gr", n:"Graubünden" }, { id:"gl", n:"Glarnerland / Walensee" },
+  { id:"mo", n:"Mittelland Ost (Zürich, Thurgau)" }, { id:"ti", n:"Tessin" }, { id:"zs", n:"Zentralschweiz" }, { id:"mm", n:"Mittelland Mitte (Aargau, Luzern)" },
+  { id:"bo", n:"Berner Oberland" }, { id:"nw", n:"Nordwestschweiz / Basel" }, { id:"vs", n:"Wallis" }, { id:"mw", n:"Mittelland West (Bern, Freiburg)" },
+  { id:"fr", n:"Freiburger Voralpen" }, { id:"jura", n:"Jura" }, { id:"gs", n:"Genferseegebiet" },
 ];
 function gruppe(s, reg){
   if (reg.id === "fr" && s.lon < 6.5) return "jura";
@@ -775,7 +775,7 @@ function kartenStart(){
    Tiefe Stationen erscheinen erst beim Hineinzoomen, damit die Karte ruhig bleibt. */
 const PF_FARBE = v => v < 10 ? "#8fe3e0" : v < 20 ? "#5cc94f" : v < 30 ? "#f2d13a" : v < 40 ? "#f08a2c" : "#e03a2a";
 function windIcon(s, klein){
-  const tief = (s.alt || 0) < (klein ? 1400 : 1000);
+  const tief = (s.alt || 0) < 1000;
   const cls = `wa${tief ? " tief" : ""}${klein ? " wm" : ""}`;
   if (s.w == null || s.dir == null || s.w < 3)
     return L.divIcon({ className:cls + " still", iconSize:[12, 12], iconAnchor:[6, 6], html:"" });

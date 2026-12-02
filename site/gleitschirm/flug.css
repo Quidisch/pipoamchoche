@@ -269,7 +269,7 @@ h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .wa b i{font-style:normal}
 .wa b i::before{content:"/";color:#cfd6da;margin:0 1px;font-weight:400}
 .wa.still{border-radius:50%;background:#fff;border:1.5px solid #1d2a33}
-.karte.nah .wa b,.karte .wa:not(.tief):not(.wm) b{display:inline-flex}
+.karte.nah .wa b,.karte .wa:not(.tief) b{display:inline-flex}
 /* Tiefe Stationen (Mittelland) immer zeigen (Pipo 2026-12-02), nur Windstille-Punkte erst beim Hineinzoomen */
 .karte:not(.nah) .wa.tief.still{display:none}
 /* Karten-Knöpfe und Vollbild */
