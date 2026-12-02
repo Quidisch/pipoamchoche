@@ -1,0 +1,24 @@
+name: OM Test
+on:
+  push:
+    branches: [claude/project-thread-twxxv2]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          L="1000 975 950 925 900 875 850 825 800 775 750 700 650 600 550 500 450 400"
+          V=""; for l in $L; do V="$V,temperature_${l}hPa,geopotential_height_${l}hPa"; done; V=${V#,}
+          for m in meteoswiss_icon_ch1 meteoswiss_icon_ch2 icon_d2 icon_seamless best_match; do
+            echo "=== $m"
+            curl -s -m 40 "https://api.open-meteo.com/v1/forecast?latitude=47.29&longitude=9.33&hourly=$V,temperature_2m&forecast_days=2&timezone=Europe%2FZurich&models=$m" > /tmp/o.json
+            python3 -c "
+          import json;d=json.load(open('/tmp/o.json'))
+          if 'error' in d or 'reason' in d: print('ERR',d.get('reason')); raise SystemExit
+          h=d['hourly'];i=12
+          ok=[k for k in h if k!='time' and h[k][i] is not None]; nn=[k for k in h if k!='time' and h[k][i] is None]
+          print('elev',d.get('elevation'),'len',len(h['time']),'ok',len(ok),'null',len(nn)); print('NULL:',' '.join(n.replace('temperature_','T').replace('geopotential_height_','Z') for n in nn))
+          print('lastvalid T850', max([j for j,v in enumerate(h['temperature_850hPa']) if v is not None] or [-1]))
+          "
+          done
