@@ -334,6 +334,24 @@ function tagName(d, i){
   if (i === 0) return "Heute"; if (i === 1) return "Morgen";
   return new Date(d + "T12:00").toLocaleDateString("de-CH", { weekday:"short", day:"numeric", month:"numeric" });
 }
+/* Zeitwahl mit Knöpfen statt Schieber (Pipo 2026-12-02): oben der Tag, darunter die Uhrzeit.
+   idx: [{ t:"2026-12-02T13:00", i }], pos: gewählte Stelle in idx. Gibt die neue Stelle an onWahl zurück. */
+function zeitWahl(box, idx, pos, onWahl){
+  if (!idx || !idx.length){ box.hidden = true; box.innerHTML = ""; return; }
+  const heute = new Date(heuteISO() + "T12:00");
+  const tageL = [...new Set(idx.map(x => x.t.slice(0, 10)))].slice(0, 3);
+  const akt = idx[Math.min(pos, idx.length - 1)], aktTag = akt.t.slice(0, 10);
+  const stunden = idx.map((x, n) => ({ ...x, n })).filter(x => x.t.slice(0, 10) === aktTag && (({ h }) => h >= 6 && h <= 20 && h % 2 === 0)({ h:+x.t.slice(11, 13) }) || x.n === pos && x.t.slice(0, 10) === aktTag);
+  box.innerHTML = `<div class="schalter zw-tage">${tageL.map(d => `<button type="button" data-zt="${d}" aria-pressed="${d === aktTag}">${tagName(d, Math.round((new Date(d + "T12:00") - heute) / 864e5))}</button>`).join("")}</div>
+    <div class="schalter zw-std">${stunden.map(x => `<button type="button" data-zn="${x.n}" aria-pressed="${x.n === pos}">${x.t.slice(11, 16)}</button>`).join("")}</div>`;
+  box.hidden = false;
+  box.onclick = e => {
+    const t = e.target.closest("[data-zt]"), s = e.target.closest("[data-zn]");
+    if (s) return onWahl(+s.dataset.zn);
+    if (t){ const d = t.dataset.zt; const auf = idx.findIndex(x => x.t.slice(0, 10) === d && x.t.slice(11, 13) === "13");
+      onWahl(auf >= 0 ? auf : idx.findIndex(x => x.t.slice(0, 10) === d)); }
+  };
+}
 function tagKnoepfe(){
   const t = tage();
   $("#tage").innerHTML = t.map((d, i) => `<button type="button" role="tab" data-tag="${i}" aria-pressed="${i === tag}">${tagName(d, i)}</button>`).join("");
@@ -569,14 +587,12 @@ async function ortLaden(){
   for (const l of LEV) v.push(`temperature_${l}hPa`, `dew_point_${l}hPa`, `wind_speed_${l}hPa`, `wind_direction_${l}hPa`, `geopotential_height_${l}hPa`);
   try{
     ORT.daten = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${ORT.lat}&longitude=${ORT.lon}&hourly=${v.join(",")}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
-  }catch(e){ $("#ortInfo").textContent = "Prognose für diesen Ort gerade nicht erreichbar. Tippe nochmals auf den Ort."; $("#ortSchieber").hidden = true; return; }
-  $("#ortSchieber").hidden = false;
+  }catch(e){ $("#ortInfo").textContent = "Prognose für diesen Ort gerade nicht erreichbar. Tippe nochmals auf den Ort."; $("#ortWahl").hidden = true; return; }
   const h = ORT.daten.hourly, jetzt = jetztStd();
   const idx = h.time.map((t, i) => ({ t, i })).filter(x => x.t.slice(0, 13) >= jetzt && +x.t.slice(11, 13) >= 6 && +x.t.slice(11, 13) <= 21);
   ORT.idx = idx;
-  const sl = $("#ortStunde"); sl.max = Math.max(0, idx.length - 1);
   const mittag = idx.findIndex(x => x.t.slice(11, 13) === "13");
-  if (!ORT.gesetzt) sl.value = mittag >= 0 && idx[0].t.slice(0, 10) === idx[mittag].t.slice(0, 10) ? mittag : 0;
+  if (!ORT.gesetzt || ORT.pos == null || ORT.pos >= idx.length) ORT.pos = mittag >= 0 && idx[0].t.slice(0, 10) === idx[mittag].t.slice(0, 10) ? mittag : 0;
   ORT.gesetzt = true;
   ortTage(); tempZeichnen();
 }
@@ -594,7 +610,8 @@ function ortTage(){
 /* Emagramm: Höhe senkrecht, Temperatur waagrecht. Rot = Luft, blau = Taupunkt, orange gestrichelt = Thermikblase vom Boden */
 function tempZeichnen(){
   const d = ORT.daten; if (!d || !ORT.idx || !ORT.idx.length) return;
-  const sel = ORT.idx[Math.min(+$("#ortStunde").value, ORT.idx.length - 1)], i = sel.i, h = d.hourly;
+  zeitWahl($("#ortWahl"), ORT.idx, ORT.pos, n => { ORT.pos = n; tempZeichnen(); });
+  const sel = ORT.idx[Math.min(ORT.pos, ORT.idx.length - 1)], i = sel.i, h = d.hourly;
   $("#ortZeit").textContent = new Date(sel.t + ":00").toLocaleDateString("de-CH", { weekday:"short", day:"numeric", month:"numeric" }) + ", " + sel.t.slice(11, 16) + " Uhr";
   const z0 = d.elevation || 0;
   const lv = LEV.map(l => ({ p:l, z:h[`geopotential_height_${l}hPa`][i], T:h[`temperature_${l}hPa`][i], Td:h[`dew_point_${l}hPa`][i], w:h[`wind_speed_${l}hPa`][i], dir:h[`wind_direction_${l}hPa`][i] }))
@@ -658,12 +675,12 @@ async function previLaden(){
   try{
     const d = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${P.a.lat},${P.b.lat}&longitude=${P.a.lon},${P.b.lon}&hourly=${v.join(",")}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
     PV.daten = d;
-  }catch(e){ PV.daten = null; $("#previSchieber").hidden = true; $("#previZeit").textContent = "";
+  }catch(e){ PV.daten = null; $("#previWahl").hidden = true; $("#previZeit").textContent = "";
     $("#previ").innerHTML = `<p class="leer">Prognose gerade nicht erreichbar. <button type="button" class="knopf-klein" id="previNochmal">Nochmals versuchen</button></p>`; return; }
-  $("#previSchieber").hidden = false;
   const h = PV.daten[0].hourly, jetzt = jetztStd();
   PV.idx = h.time.map((t, i) => ({ t, i })).filter(x => x.t.slice(0, 13) >= jetzt);
-  const sl = $("#previStunde"); sl.max = Math.max(0, PV.idx.length - 1); sl.value = 0;
+  const m13 = PV.idx.findIndex(x => x.t.slice(11, 13) === "13");
+  PV.pos = m13 >= 0 && PV.idx[0].t.slice(0, 10) === PV.idx[m13].t.slice(0, 10) ? m13 : 0;
   previZeichnen();
 }
 function profilAus(d, i){
@@ -676,7 +693,8 @@ function profilAus(d, i){
 function previZeichnen(){
   if (!PV.daten || !PV.idx || !PV.idx.length) return;
   const P = PAARE[PV.paar] || PAARE[0];
-  const sel = PV.idx[Math.min(+$("#previStunde").value, PV.idx.length - 1)];
+  zeitWahl($("#previWahl"), PV.idx, PV.pos, n => { PV.pos = n; previZeichnen(); });
+  const sel = PV.idx[Math.min(PV.pos, PV.idx.length - 1)];
   $("#previZeit").textContent = new Date(sel.t + ":00").toLocaleDateString("de-CH", { weekday:"short", day:"numeric", month:"numeric" }) + ", " + sel.t.slice(11, 16) + " Uhr";
   const A = profilAus(PV.daten[0], sel.i), B = profilAus(PV.daten[1], sel.i);
   const ZMAX = 9000, W = 440, H = 520, pl = 40, pr = 96, pt = 12, pb = 28;
@@ -733,9 +751,7 @@ function start(){
     const d = document.querySelector(`details[data-reg="${z.dataset.mr}"]`); if (d) d.scrollIntoView({ block:"center" });
   });
   $("#orte").addEventListener("click", e => { const b = e.target.closest("[data-ort]"); if (!b) return; const o = ORTE[+b.dataset.ort]; ortWaehlen(o.lat, o.lon, o.n); });
-  $("#ortStunde").addEventListener("input", () => tempZeichnen());
   $("#paare").addEventListener("click", e => { const b = e.target.closest("[data-paar]"); if (!b) return; PV.paar = +b.dataset.paar; schreib("flug.paar", PV.paar); previLaden(); });
-  $("#previStunde").addEventListener("input", () => previZeichnen());
   $("#previ").addEventListener("click", e => { if (e.target.closest("#previNochmal")){ $("#previ").innerHTML = `<p class="leer">Wird geladen …</p>`; previLaden(); } });
   $("#sondenWahl").addEventListener("click", e => { const b = e.target.closest("[data-sonde]"); if (!b) return; sondeId = b.dataset.sonde; schreib("flug.sonde", sondeId); sonden(); });
   document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
