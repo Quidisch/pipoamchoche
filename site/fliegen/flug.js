@@ -212,6 +212,7 @@ async function laden(){
   if (!D.gebiete) try{ D.gebiete = await holen("fluggebiete.json"); }catch(e){}
   try{ D.metar = await holen("metar.json?t=" + Date.now()); }catch(e){}
   try{ D.bericht = await holen("wetterbericht.json?t=" + Date.now()); }catch(e){}
+  try{ D.lokal = await holen("ms-lokal.json?t=" + Date.now()); }catch(e){}
   /* Europa-Bodenwetterkarte (DWD), beim Veröffentlichen geholt */
   try{ const wk = await holen("wetterkarte.json?t=" + Date.now()); const img = $("#wkBild");
     if (wk && wk.zeit && img){ const v = encodeURIComponent(wk.zeit); img.src = "wetterkarte.webp?v=" + v; $("#wkLink").href = "wetterkarte.webp?v=" + v; $("#wkLink").hidden = false; $("#wkLeer").hidden = true;
@@ -456,8 +457,13 @@ function volteZeichnen(neu){
   const [llat, llon, lele] = v.ld || [g.lat, g.lon, g.ele];
   const lw = [...Object.values(D.msw || {}), ...(D.wm || [])].filter(s => s.w != null && s.dir != null && s.lat != null && s.alt != null && Math.abs(s.alt - lele) <= 200)
     .map(s => ({ ...s, d:km(llat, llon, s.lat, s.lon) })).filter(s => s.d <= 8).sort((a, b) => a.d - b.d)[0] || null;
-  const wahl = volteWahl(v, lw || { w:0, dir:null }, new Date().getHours());
-  const wahlTxt = wahl ? `<p class="vo-jetzt"><i class="vo-jc" style="background:${VFARBE[wahl.c]}"></i><span>Jetzt passt: <b>${esc(wahl.leg || "diese Volte")}</b> – ${!lw ? `keine Messstation nahe am Landeplatz auf gleicher Höhe, Wahl nach Tageszeit` : lw.w < 5 ? `kaum Wind (${esc(lw.name)}, ${rund(lw.alt)} m, ${lw.d.toFixed(0)} km: ${rund(lw.w)} km/h), Wahl nach Tageszeit` : `gemessen ${esc(lw.name)} (${rund(lw.alt)} m, ${lw.d.toFixed(0)} km vom Landeplatz): ${rund(lw.w)} km/h aus ${richtung(lw.dir)}, Endanflug gegen den Wind`}</span></p>` : "";
+  /* Ohne Messstation: Lokalprognose MeteoSchweiz für diese Stunde (Pipo 2026-12-02, Ilanz) */
+  const lp = lw ? null : (() => { const p = Object.values((D.lokal && D.lokal.punkte) || {}).filter(q => Math.abs(q.alt - lele) <= 200)
+      .map(q => ({ ...q, d:km(llat, llon, q.lat, q.lon) })).filter(q => q.d <= 8).sort((a, b) => a.d - b.d)[0];
+    const jetzt = Date.now(), h = p && p.h.filter(x => Date.parse(x[0]) <= jetzt + 30 * 60e3 && x[2] != null).pop();
+    return h && Date.parse(h[0]) > jetzt - 3 * 3600e3 ? { name:p.name, alt:p.alt, d:p.d, w:h[2], g:h[3], dir:h[1] } : null; })();
+  const wahl = volteWahl(v, lw || lp || { w:0, dir:null }, new Date().getHours());
+  const wahlTxt = wahl ? `<p class="vo-jetzt"><i class="vo-jc" style="background:${VFARBE[wahl.c]}"></i><span>Jetzt passt: <b>${esc(wahl.leg || "diese Volte")}</b> – ${!lw && lp ? (lp.w < 5 ? `kaum Wind laut Prognose MeteoSchweiz für ${esc(lp.name)} (${rund(lp.w)} km/h), Wahl nach Tageszeit` : `Prognose MeteoSchweiz für ${esc(lp.name)} (keine Windmessung im Tal): ${rund(lp.w)} km/h aus ${richtung(lp.dir)}, Endanflug gegen den Wind`) : !lw ? `keine Messstation nahe am Landeplatz auf gleicher Höhe, Wahl nach Tageszeit` : lw.w < 5 ? `kaum Wind (${esc(lw.name)}, ${rund(lw.alt)} m, ${lw.d.toFixed(0)} km: ${rund(lw.w)} km/h), Wahl nach Tageszeit` : `gemessen ${esc(lw.name)} (${rund(lw.alt)} m, ${lw.d.toFixed(0)} km vom Landeplatz): ${rund(lw.w)} km/h aus ${richtung(lw.dir)}, Endanflug gegen den Wind`}</span></p>` : "";
   const key = g.id + vi + (wahl ? wahl.c : "");
   if (key === VO_KEY && !neu) return;
   VO_KEY = key;
