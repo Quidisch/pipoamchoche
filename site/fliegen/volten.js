@@ -227,7 +227,7 @@ export const VOLTEN = {
     ], tx:["Talwind: Abbau über der ersten grossen Halle, Gegenanflug über der Autostrasse.", "Achtung Bahnlinie mit Fahrleitung: Bergwind-Volte genug hoch darüber."] },
   ],
   s_ilanz: [
-    { n:"Landeplatz Nord", ld:[46.7738,9.2025,700], gq:"Gleitschirm Landeplatz Ilanz", h:70, leg:{ r:"Westwind / wenig Wind", b:"Talwind" }, el:[
+    { n:"Landeplatz Nord", ld:[46.77534,9.18923,700], h:70, leg:{ r:"Westwind / wenig Wind", b:"Talwind" }, el:[
       { t:"wald", p:[[0,0],[100,0],[100,15],[60,18],[30,12],[0,13]] },
       { t:"line", k:"str", p:[[0,19.5],[100,21]] },
       { t:"line", k:"str", p:[[0,58],[100,45]] },
@@ -239,7 +239,7 @@ export const VOLTEN = {
       { t:"volte", c:"r", ab:[35.6,44.5], p:[[35.6,44.5],[65.6,42],[66.4,21.5],[56.3,23.4]] },
       { t:"volte", c:"b", ab:[73.4,26.6], p:[[73.4,26.6],[68,21.5],[39,21.5],[39,40],[41,40],[41,26],[59.4,25.8]] },
     ], tx:["Diese Volte bei wenig Wind.", "Bei viel Talwind Rechtsvolte fliegen."] },
-    { n:"Landeplatz Süd", ld:[46.7650,9.1800,750], gq:"Gleitschirm Landeplatz Ilanz", h:67, leg:{ r:"Wind aus Südwest", b:"Talwind aus Nordost" }, el:[
+    { n:"Landeplatz Süd", ld:[46.77534,9.18923,700], h:67, leg:{ r:"Wind aus Südwest", b:"Talwind aus Nordost" }, el:[
       { t:"wald", p:[[0,0],[30,0],[25,15],[18,30],[10,45],[0,50]] },
       { t:"acker", p:[[76.5,9.4],[85,9.4],[91.4,33],[84,33]] },
       { t:"line", k:"str", p:[[4.7,66.4],[65.6,0]] },
