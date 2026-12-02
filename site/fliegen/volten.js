@@ -191,11 +191,12 @@ export const VOLTEN = {
       { t:"haeuser", p:[[5,2.5],[7.5,15],[3,22],[19,47.5],[19,55],[21,62],[24,58],[24,74],[65,10.6],[88,30],[89,34],[92,40],[90,48],[95,55],[88,62],[92,70],[70,75],[74,73],[46,13]] },
       { t:"zone", p:[[46.5,71.5],[60,71.5],[60,80],[46.5,80]], l:"Gefängnis", lx:53.2, ly:77 },
       { t:"haus", x:39, y:12.9, l:"Lampert-Dach" },
-      { t:"haus", x:41.3, y:75.5, l:"3 Tunnels", links:true },
+      { t:"block", p:[[38,71.6],[39.6,71.6],[39.6,79.2],[38,79.2]] }, { t:"block", p:[[40.6,71.6],[42.2,71.6],[42.2,79.2],[40.6,79.2]] }, { t:"block", p:[[43.2,71.6],[44.8,71.6],[44.8,79.2],[43.2,79.2]] },
+      { t:"txt", x:36.4, y:76.6, l:"3 Tunnels", links:true },
       { t:"lp", p:[[56,19],[80,19],[80,41],[58,41]] },
       { t:"falt", x:80, y:31.5, w:4, h:6 },
       { t:"volte", c:"o", ab:[38.8,13.2], p:[[38.8,13.2],[31.3,18.5],[33,64.2],[39,68.5],[45,66],[62,49],[71,45],[71.5,31.5]] },
-      { t:"volte", c:"b", ab:[41,72], p:[[41,72],[45.3,53.6],[63,15],[82.4,13.2],[72.5,30.5]] },
+      { t:"volte", c:"b", ab:[41.4,75.4], p:[[41.4,75.4],[45.3,53.6],[63,15],[82.4,13.2],[72.5,30.5]] },
       { t:"ziel", x:72, y:31 },
     ], tx:["Talwind: Abbau über dem Lampert-Dach (Schriftzug auf dem Dach).", "Abbau über den drei Tunnels neben dem Gefängnis, danach früh nach Norden zum Landeplatz abdrehen.", "Nie über das Gefängnis fliegen.", "Volte nie hinter Hindernisse wie die Baumreihe legen.", "Zu tief? Nicht mit dem Beschleuniger retten, lieber früh neu einteilen."] },
   ],
@@ -333,6 +334,7 @@ export function volteSvg(v, ruhig, bestC, bild){
       unten.push(`<polyline class="vo-${e.k}" points="${pkt(e.p)}"/>` + (e.l ? `<text class="vo-st${e.k === "kabel" ? " vo-warn" : ""}" transform="translate(${f1(mx)},${f1(my)}) rotate(${f1(w)})" dy="-1.2">${e.l}</text>` : "")); }
     else if (e.t === "wald") unten.unshift(`<polygon class="vo-wald" points="${pkt(e.p)}"/>`);
     else if (e.t === "acker") unten.unshift(`<polygon class="vo-acker" points="${pkt(e.p)}"/>`);
+    else if (e.t === "txt") unten.push(`<text class="vo-ht" x="${e.x}" y="${e.y}"${e.links ? ' text-anchor="end"' : ""}>${e.l}</text>`);
     else if (e.t === "block"){ const [x, y] = schwer(e.p); unten.push(`<polygon class="vo-block" points="${pkt(e.p)}"/>` + (e.l ? `<text class="vo-ht" x="${f1(x)}" y="${f1(y + 1)}" text-anchor="middle">${e.l}</text>` : "")); }
     else if (e.t === "haeuser") unten.push(e.p.map(([x, y]) => `<rect class="vo-haus2" x="${f1(x - 1.3)}" y="${f1(y - 1)}" width="2.6" height="2" rx=".3"/>`).join(""));
     else if (e.t === "faltp") unten.push(`<polygon class="vo-falt" points="${pkt(e.p)}"/>`);
