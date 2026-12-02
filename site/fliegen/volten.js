@@ -167,9 +167,10 @@ export const VOLTEN = {
       { t:"line", k:"bach", p:[[25,0],[27,40],[33,78]], l:"Bach" },
       { t:"line", k:"baum", p:[[62,12.5],[56,26],[50,41]], l:"Baumreihe" },
       { t:"acker", p:[[65,50],[81,50],[81,68],[65,68]] },
-      { t:"haeuser", p:[[5,2.5],[7.5,15],[3,22],[19,47.5],[19,55],[21,62],[24,58],[24,74],[65,10.6],[88,30],[89,34],[92,40],[90,48],[95,55],[88,62],[92,70],[52.5,75],[58,75],[70,75],[74,73],[46,13]] },
+      { t:"haeuser", p:[[5,2.5],[7.5,15],[3,22],[19,47.5],[19,55],[21,62],[24,58],[24,74],[65,10.6],[88,30],[89,34],[92,40],[90,48],[95,55],[88,62],[92,70],[70,75],[74,73],[46,13]] },
+      { t:"zone", p:[[46.5,71.5],[60,71.5],[60,80],[46.5,80]], l:"Gefängnis", lx:53.2, ly:77 },
       { t:"haus", x:39, y:12.9, l:"Lampert-Dach" },
-      { t:"haus", x:41.3, y:75.5, l:"3 Tunnels" },
+      { t:"haus", x:41.3, y:75.5, l:"3 Tunnels", links:true },
       { t:"lp", p:[[56,30],[80,30],[80,52],[58,52]] },
       { t:"falt", x:80, y:31.5, w:4, h:6 },
       { t:"volte", c:"o", ab:[38.8,13.2], p:[[38.8,13.2],[31.3,18.5],[33,64.2],[40,69.5],[73.3,70.3],[75,50],[74.3,42.7]] },
@@ -190,18 +191,18 @@ export const VOLTEN = {
       { t:"volte", c:"b", ab:[67.3,72.4], p:[[67.3,72.4],[54,78],[8.6,77],[7.9,41.7],[26.9,38.7]] },
       { t:"ziel", x:43.2, y:25.3 }, { t:"ziel", x:36.6, y:39.4 },
     ], tx:["Am Hang hangparallel einteilen und früh gegen den Hang drehen."] },
-    { n:"Landung im Tal (Schiers)", h:71, leg:{ o:"Talwind", b:"Bergwind" }, el:[
-      { t:"line", k:"str", p:[[0,13.5],[30,7.8],[55,8.3],[80,18],[100,25]], l:"Kantonsstrasse" },
-      { t:"line", k:"kabel", p:[[0,16.2],[30,10.6],[55,11],[80,20.8],[100,28]], l:"Bahn mit Fahrleitung!" },
-      { t:"line", k:"str", p:[[0,54.5],[50,56],[100,68]], l:"Feldweg" },
-      { t:"line", k:"str", p:[[16,12],[10,55]] },
-      { t:"acker", p:[[18,60],[100,66],[100,71],[18,71]] },
-      { t:"haus", x:36.5, y:33, l:"" }, { t:"haus", x:40, y:33, l:"Schöpfe" }, { t:"haus", x:62, y:35, l:"" },
-      { t:"falt", x:38, y:12.5, w:6, h:5 },
-      { t:"volte", c:"b", ab:[65.2,23], p:[[65.2,23],[27.6,2.3],[23.2,25],[34.4,25.8]] },
-      { t:"volte", c:"o", ab:[26,44.1], p:[[26,44.1],[40,48.7],[53.4,48.7],[54.5,30],[45.7,28.1]] },
-      { t:"ziel", x:39.7, y:26.9 },
-    ], tx:["Achtung Bahnlinie mit Fahrleitung entlang der Strasse: Bergwind-Volte genug hoch darüber.", "Abbauraum je nach Wind wechseln."] },
+    { n:"Landung im Tal (Schiers)", h:71, x0:-32, leg:{ o:"Talwind", b:"Bergwind" }, el:[
+      { t:"acker", p:[[-32,58],[100,60],[100,71],[-32,71]] },
+      { t:"line", k:"kabel", p:[[-32,14],[0,16.2],[30,10.6],[55,11],[80,20.8],[100,28]], l:"Bahn mit Fahrleitung!" },
+      { t:"line", k:"str", p:[[-32,52],[0,51],[40,52.5],[100,56]], l:"Autostrasse" },
+      { t:"line", k:"str", p:[[-12,12],[-18,51]] },
+      { t:"block", p:[[-9,38],[6,38],[6,50],[-9,50]], l:"Halle" },
+      { t:"haeuser", p:[[8.5,33],[12,33],[34,35],[60,30],[75,40],[88,45]] },
+      { t:"falt", x:10, y:12.5, w:6, h:5 },
+      { t:"volte", c:"b", ab:[37.2,23], p:[[37.2,23],[-0.4,2.3],[-4.8,25],[6.4,25.8]] },
+      { t:"volte", c:"o", ab:[-2,44.1], p:[[-2,44.1],[12,48.7],[25.4,48.7],[26.5,30],[17.7,28.1]] },
+      { t:"ziel", x:11.7, y:26.9 },
+    ], tx:["Talwind: Abbau über der ersten grossen Halle, Gegenanflug über der Autostrasse.", "Achtung Bahnlinie mit Fahrleitung: Bergwind-Volte genug hoch darüber."] },
   ],
   s_ilanz: [
     { n:"Landeplatz Nord", h:70, leg:{ r:"Westwind / wenig Wind", b:"Talwind" }, el:[
@@ -260,7 +261,7 @@ const schwer = p => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q)
 /* Gleitschirm-Figur für die Flug-Animation */
 const SCHIRM = `<g class="vo-gs" transform="translate(0,-1.2)"><path d="M-3.6,-1.2 Q0,-4.6 3.6,-1.2 Q0,-2.6 -3.6,-1.2Z"/><path d="M-3.3,-1.4 L0,1.8 L3.3,-1.4" class="ln"/><circle r=".85" cy="2"/></g>`;
 export function volteSvg(v, ruhig, bestC){
-  const h = v.h || 75; let n = 0, fl = 0;
+  const h = v.h || 75, x0 = v.x0 || 0; let n = 0, fl = 0;
   const unten = [], oben = [];
   for (const e of v.el){
     if (e.t === "zone"){ const [x, y] = e.lx != null ? [e.lx, e.ly] : schwer(e.p);
@@ -276,7 +277,7 @@ export function volteSvg(v, ruhig, bestC){
     else if (e.t === "block"){ const [x, y] = schwer(e.p); unten.push(`<polygon class="vo-block" points="${pkt(e.p)}"/>` + (e.l ? `<text class="vo-ht" x="${f1(x)}" y="${f1(y + 1)}" text-anchor="middle">${e.l}</text>` : "")); }
     else if (e.t === "haeuser") unten.push(e.p.map(([x, y]) => `<rect class="vo-haus2" x="${f1(x - 1.3)}" y="${f1(y - 1)}" width="2.6" height="2" rx=".3"/>`).join(""));
     else if (e.t === "faltp") unten.push(`<polygon class="vo-falt" points="${pkt(e.p)}"/>`);
-    else if (e.t === "haus") unten.push(`<rect class="vo-haus" x="${e.x - 1.6}" y="${e.y - 1.6}" width="3.2" height="3.2" rx=".5"/>${e.l ? `<text class="vo-ht" x="${e.x + 2.6}" y="${e.y + 1}">${e.l}</text>` : ""}`);
+    else if (e.t === "haus") unten.push(`<rect class="vo-haus" x="${e.x - 1.6}" y="${e.y - 1.6}" width="3.2" height="3.2" rx=".5"/>${e.l ? `<text class="vo-ht" x="${e.links ? e.x - 2.6 : e.x + 2.6}" y="${e.y + 1}"${e.links ? ' text-anchor="end"' : ""}>${e.l}</text>` : ""}`);
     else if (e.t === "falt") unten.push(`<rect class="vo-falt" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="1"/><text class="vo-ft" x="${e.x + e.w / 2}" y="${e.y + e.h + 3}">Falten</text>`);
     else if (e.t === "sack") oben.push(`<g class="vo-sack" transform="translate(${e.x},${e.y})"><line y1="0" y2="-4"/><path d="M0,-4 L4,-3.4 L4,-2.2 L0,-1.6Z"/></g>`);
     else if (e.t === "wind") oben.push(`<g class="vo-wind" style="--c:${VFARBE[e.c]};--i:${fl++}"><path d="${weg(e.p)}"/><polygon points="${spitze(e.p, 3.6)}"/></g>`);
@@ -291,9 +292,9 @@ export function volteSvg(v, ruhig, bestC){
         `</g>`);
     }
   }
-  return `<svg class="vo-svg" viewBox="0 0 100 ${h}" role="img" aria-label="Volte ${v.n}">
+  return `<svg class="vo-svg" viewBox="${x0} 0 ${100 - x0} ${h}" role="img" aria-label="Volte ${v.n}">
     <defs><pattern id="voSchraff" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="2.4" class="vo-schr"/></pattern></defs>
-    <rect class="vo-grund" width="100" height="${h}" rx="3"/>
+    <rect class="vo-grund" x="${x0}" width="${100 - x0}" height="${h}" rx="3"/>
     ${unten.join("")}${oben.join("")}
     <g class="vo-nord" transform="translate(95,${h - 9})"><path d="M0,-4 L2,1.5 L0,.5 L-2,1.5Z"/><text y="5.5">N</text></g>
   </svg>`;
