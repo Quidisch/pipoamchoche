@@ -45,7 +45,8 @@ body.a-open{overflow:hidden}
 .a-innen{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;
   background:#fffdf9;color:var(--th);box-shadow:inset 0 3px 10px rgba(0,0,0,.25)}
 .a-innen svg{width:42%;height:auto;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.a-innen small{font-family:var(--display);font-weight:700;font-size:.75rem;line-height:1.15;text-align:center;color:#3a332d;overflow-wrap:anywhere}
+.a-innen small{font-family:var(--display);font-weight:700;font-size:.75rem;line-height:1.15;text-align:center;color:#3a332d;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.a-innen{padding-top:30px}
 .a-innen em{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
 .a-innen em svg{width:14px;stroke:#fff;stroke-width:3}
 .a-innen em.ok{background:#3f8f4e}.a-innen em.nein{background:#b8862a}
@@ -175,3 +176,6 @@ body.a-open{overflow:hidden}
 .a-intro p{margin:0 0 10px;line-height:1.5}
 .a-intro h3{margin-top:0;padding-right:44px}
 .a-auftrag{background:#fdf4dc;border-left:4px solid #f2b632;border-radius:10px;padding:12px 14px;line-height:1.5;color:#3d3214}
+/* Pipo 2.12.: auch bei offenen Türchen klein oben links die Nummer */
+.a-nrk{position:absolute;top:6px;left:7px;min-width:22px;height:22px;padding:0 5px;border-radius:6px;display:grid;place-items:center;
+  background:var(--th);color:#fff;font-style:normal;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:.8rem;line-height:1}

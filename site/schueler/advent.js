@@ -138,7 +138,7 @@ function tuer(d, i, h){
   const gel = geloest(d), bu = gel ? buchstabe(d) : "";
   const lab = frei ? `Türchen ${d}${auf ? `, offen: ${x.titel}${gel ? ", gelöst" : ", noch nicht gelöst"}` : heu ? ", heute" : ""}` : `Türchen ${d}, noch gesperrt`;
   return `<button class="a-tuer${frei ? "" : " gesperrt"}${auf ? " auf" : ""}${heu ? " heute" : ""}" data-tag="${d}" style="--fa:${FARBEN[i % FARBEN.length]};--th:${t[1]}" aria-label="${esc(lab)}">
-    <span class="a-innen">${bu ? `<strong class="a-bu">${esc(bu)}</strong>` : t[2]}<small>${esc(x.titel)}</small>${gel ? `<em class="ok">${IC.ok}</em>` : auf ? `<em class="offen">?</em>` : ""}</span>
+    <span class="a-innen"><i class="a-nrk">${d}</i>${bu ? `<strong class="a-bu">${esc(bu)}</strong>` : t[2]}<small>${esc(x.titel)}</small>${gel ? `<em class="ok">${IC.ok}</em>` : auf ? `<em class="offen">?</em>` : ""}</span>
     <span class="a-blatt"><b>${d}</b>${frei ? "" : IC.schloss}${heu && !auf ? `<i>Heute!</i>` : ""}</span></button>`;
 }
 function meldung(t){
