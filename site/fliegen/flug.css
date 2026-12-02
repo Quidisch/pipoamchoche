@@ -538,3 +538,16 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .wk-bild img{display:block;width:100%;height:auto;aspect-ratio:4379/3269;background:var(--soft)}
 .morgen{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.92rem}
 .mo-p{flex:none;width:10px;height:10px;border-radius:50%;background:var(--gruen)}.mo-p.s1{background:var(--gelb,#d9a521)}.mo-p.s2{background:var(--rot,#c8352c)}
+
+/* Handy (Pipo 2026-12-02): alle Reiter sichtbar (2 Zeilen statt seitlich scrollen), Volten-Skizze breiter und Schrift grösser */
+@media (max-width:640px){
+  .reiter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible;padding:8px 12px;margin:0 -16px 14px}
+  .reiter button{padding:7px 4px;font-size:.84rem;text-align:center}
+  .volte{padding:12px 10px;margin-left:-6px;margin-right:-6px}
+  .vo-zt{font-size:3px}.vo-lt{font-size:2.9px}.vo-st{font-size:2.7px}.vo-ht,.vo-ft{font-size:2.8px}
+  .vo-nord text{font-size:3px}.vo-station text{font-size:2.8px}
+}
+@media (max-width:640px){
+  .temp svg{font-size:12.5px;overflow:visible}.temp .wk{font-size:11.5px}
+  .druck svg{font-size:17px}#druckKurve .zone{font-size:17px}
+}
