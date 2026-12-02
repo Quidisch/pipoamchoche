@@ -123,7 +123,7 @@ function zeichne(){
       <button class="a-zu" data-zu aria-label="Schliessen">${IC.zu}</button></div>
     ${wortHTML()}
     <div class="a-gitter">${ORDNUNG.map((d, i) => tuer(d, i, h)).join("")}</div>
-    <p class="a-fuss">Jeden Tag im Dezember geht ein neues Türchen auf. Abwechselnd wartet ein Lesetext mit einer kniffligen Frage oder eine Knobelaufgabe auf dich.</p>
+    <p class="a-fuss">Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter wartet ein Wissenstext mit einer kniffligen Frage oder eine Knobelaufgabe.</p>
     <div class="a-meldung" role="status" aria-live="polite"></div>`;
 }
 function tuer(d, i, h){
