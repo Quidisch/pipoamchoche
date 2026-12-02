@@ -274,10 +274,36 @@ function spitze(p, gr = 2.6){
   return pkt([[bx, by], [cx - uy * gr * .55, cy + ux * gr * .55], [cx + uy * gr * .55, cy - ux * gr * .55]]);
 }
 /* Flugweg mit Abbau: zwei Kreise im Abbauraum, dann die Volte (Pipo 2026-12-02 «Animation für das Abbauen, drehen») */
+/* Drehsinn der Volte (Pipo 2026-12-02: «nicht immer gleich drehen, voltenabhängig rechts oder links»):
+   Summe der Richtungswechsel entlang des Wegs; im SVG (y nach unten) heisst positiv = Rechtsvolte */
+function rechtsVolte(p){
+  let s = 0;
+  for (let i = 1; i < p.length - 1; i++){
+    const a = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]), b = Math.atan2(p[i + 1][1] - p[i][1], p[i + 1][0] - p[i][0]);
+    let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; s += d;
+  }
+  return s >= 0;
+}
+/* Ausflug aus dem Abbauraum (Pipo 2026-12-02: «flüssig aus dem Abbauen heraus, Strich trifft den gestrichelten Kreis auf der richtigen Seite»):
+   Tangentenpunkt am Kreis, an dem ein Schirm mit dem Drehsinn der Volte den Kreis Richtung nächstem Wegpunkt verlässt */
+const AB_R = 4.6;
+function ausflug(e){
+  const [cx, cy] = e.ab, re = rechtsVolte(e.p);
+  const k = e.p.findIndex(q => Math.hypot(q[0] - cx, q[1] - cy) > AB_R + .8);
+  const [nx, ny] = k >= 0 ? e.p[k] : [cx, cy - 10], D = Math.hypot(nx - cx, ny - cy), tn = Math.atan2(ny - cy, nx - cx), al = Math.acos(Math.min(1, AB_R / D));
+  let best = null;
+  for (const ph of [tn + al, tn - al]){
+    const tx = cx + AB_R * Math.cos(ph), ty = cy + AB_R * Math.sin(ph);
+    const sg = re ? 1 : -1, vx = -sg * Math.sin(ph), vy = sg * Math.cos(ph); /* Flugrichtung am Kreis (im SVG: Winkel wächst = Rechtsdrehung) */
+    const g = ((nx - tx) * vx + (ny - ty) * vy) / Math.hypot(nx - tx, ny - ty);
+    if (!best || g > best.g) best = { g, ph, t:[tx, ty] };
+  }
+  return { t:best.t, ph:best.ph, re, rest:k >= 0 ? e.p.slice(k) : e.p.slice(-1) };
+}
 function abbauWeg(e){
-  const [cx, cy] = e.ab, r = 3.2, o = [cx, cy - r], u = [cx, cy + r];
-  const kreis = `M${f1(o[0])},${f1(o[1])} A${r},${r} 0 1 1 ${f1(u[0])},${f1(u[1])} A${r},${r} 0 1 1 ${f1(o[0])},${f1(o[1])}`;
-  return kreis + " " + kreis.replace(/^M[^A]*/, "") + " " + weg([o, ...e.p.slice(1)]).replace(/^M[^ ]*/, "");
+  const [cx, cy] = e.ab, a = ausflug(e), sw = a.re ? 1 : 0, o = a.t, u = [2 * cx - o[0], 2 * cy - o[1]], r = AB_R;
+  const kreis = `M${f1(o[0])},${f1(o[1])} A${r},${r} 0 1 ${sw} ${f1(u[0])},${f1(u[1])} A${r},${r} 0 1 ${sw} ${f1(o[0])},${f1(o[1])}`;
+  return kreis + " " + kreis.replace(/^M[^A]*/, "") + " " + weg([o, ...a.rest]).replace(/^M[^ ]*/, "");
 }
 const schwer = p => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
 /* Gleitschirm-Figur für die Flug-Animation */
@@ -286,7 +312,7 @@ export function volteSvg(v, ruhig, bestC, bild){
   const h = v.h || 75, x0 = v.x0 || 0; let n = 0, fl = 0;
   const unten = [], oben = [];
   for (const e of v.el){
-    if (bild && (e.t === "wald" || e.t === "acker" || e.t === "haeuser")) continue;
+    if (e.t === "acker" || (bild && (e.t === "wald" || e.t === "haeuser"))) continue; // Pipo 2026-12-02: schlicht, ohne Äcker und Kartenbild
     if (e.t === "zone"){ const [x, y] = e.lx != null ? [e.lx, e.ly] : schwer(e.p);
       unten.push(`<polygon class="vo-zone" points="${pkt(e.p)}"/>` + (e.l ? `<text class="vo-zt" transform="translate(${f1(x)},${f1(y)})${e.rot ? ` rotate(${e.rot})` : ""}">${e.l}</text>` : "")); }
     else if (e.t === "lp"){ const [x, y] = schwer(e.p), fl = Math.abs(e.p.reduce((a, q, i) => { const r = e.p[(i + 1) % e.p.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2;
@@ -309,9 +335,9 @@ export function volteSvg(v, ruhig, bestC, bild){
     else if (e.t === "abbau") oben.push(`<circle class="vo-ab vo-ab-solo" style="--c:${VFARBE[e.c]};--i:0" cx="${e.x}" cy="${e.y}" r="4.6"/>`);
     else if (e.t === "ziel") oben.push(`<g class="vo-ziel" transform="translate(${e.x},${e.y})"><circle r="2.4"/><circle r="1"/></g>`);
     else if (e.t === "volte"){
-      const c = VFARBE[e.c], d = weg(e.p), i = n++;
+      const c = VFARBE[e.c], d = e.ab ? weg([ausflug(e).t, ...ausflug(e).rest]) : weg(e.p), i = n++;
       oben.push(`<g class="vo-v${bestC ? (e.c === bestC ? " vo-best" : " vo-blass") : ""}" style="--c:${c};--i:${i}">` +
-        (e.ab ? `<circle class="vo-ab" cx="${e.ab[0]}" cy="${e.ab[1]}" r="4.6"/>` : "") +
+        (e.ab ? `<circle class="vo-ab${rechtsVolte(e.p) ? "" : " vo-links"}" cx="${e.ab[0]}" cy="${e.ab[1]}" r="4.6"/>` : "") +
         `<path class="vo-bahn" d="${d}" pathLength="1"/><polygon class="vo-sp" points="${spitze(e.p)}"/>` +
         (ruhig ? "" : `<g class="vo-flieger">${SCHIRM}<animateMotion dur="${(5 + e.p.length * .5 + (e.ab ? 4 : 0)).toFixed(1)}s" begin="${(1.2 + i * .6).toFixed(1)}s" repeatCount="indefinite" rotate="0" path="${e.ab ? abbauWeg(e) : d}" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></g>`) +
         `</g>`);
