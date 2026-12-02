@@ -11,7 +11,7 @@ const PW_SALZ = "pipoamchoche-flug:";
 const OK_KEY = "flug.ok";
 const ALLE = 15 * 60 * 1000;
 
-import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=8";
+import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=9";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
@@ -411,7 +411,7 @@ function volteZeichnen(neu){
   box.hidden = false;
   box.innerHTML = `<div class="vo-kopf"><h3>Volte ${esc(g.n)}</h3>${vs.length > 1 ? `<div class="vo-var">${vs.map((x, i) => `<button type="button" data-vvar="${i}" aria-pressed="${i === vi}">${esc(x.n)}</button>`).join("")}</div>` : `<span class="vo-n">${esc(v.n)}</span>`}
     <button type="button" class="vo-nochmal" data-vnochmal title="Animation nochmals abspielen" aria-label="Animation nochmals abspielen">↻</button></div>
-    ${wahlTxt}<div class="vo-bild">${volteSvg(v, ruhig, wahl && wahl.c, `volten/${g.id}-${vi}.png?v=1`)}</div>
+    ${wahlTxt}<div class="vo-bild">${volteSvg(v, ruhig, wahl && wahl.c, `volten/${g.id}-${vi}.webp?v=2`)}</div>
     <div class="vo-leg">${volteLegende(v)}<span class="vo-chip"><i class="vo-i-ab"></i>Abbauraum</span><span class="vo-chip"><i class="vo-i-lp"></i>Landeplatz</span></div>
     ${v.tx && v.tx.length ? `<ul class="vo-tx">${v.tx.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     <p class="vo-hin">Vereinfachte eigene Skizze, Norden oben, Pfeile zeigen woher der Wind kommt. Massgebend sind Flugschule und Tafel vor Ort.</p>`;
