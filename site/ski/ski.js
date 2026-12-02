@@ -2,13 +2,14 @@
    Quellen (alle gratis):
    - Open-Meteo: Prognose (Neuschnee, Schneehöhe, Nullgradgrenze, Wind, Sonne, Temperaturen), im Browser
    - SLF und Lawinenwarndienste der EAWS: Lawinenbulletin (beim Veröffentlichen geholt: lawinen.json, tools/ski-lawinen.js)
+   - Schweiz Tourismus, Wintersportbericht (Meldungen der Bergbahnen über infosnow): offene Anlagen und Pisten (stündlich: pisten.json, tools/ski-pisten.js)
    - SLF-Messstationen (IMIS): Schneehöhe, Wind, Temperatur (beim Veröffentlichen: schnee.json, tools/ski-schnee.js)
    - swisstopo/SAC: Winterkarte, Skitouren, Schneeschuhrouten, Wanderwege, Hangneigung, Luftbild; BAFU: Wildruhezonen
    - © OpenStreetMap-Mitwirkende über OpenSnowMap: Pisten und Lifte; Esri: Luftbild ausserhalb der Schweiz
    - Mapzen/AWS Terrain Tiles: Höhe, Neigung und Exposition beim Antippen der Karte
    Das Passwort ist nur eine Türe (statische Website); im Code steht nur die SHA-256-Prüfsumme. */
 
-import { SKIGEBIETE, FAVORITEN, STAND } from "./skigebiete.js?v=1";
+import { SKIGEBIETE, FAVORITEN, STAND } from "./skigebiete.js?v=2";
 
 const PW_HASH = "d1c23d37d4b887d4365136c66f9f050be94d7d0bc59637745cf3f308e989d8e3";
 const PW_SALZ = "pipoamchoche-ski:";
@@ -145,10 +146,11 @@ async function gebieteProg(){
 async function laden(){
   $("#neu").classList.add("dreht");
   D.fehler = [];
-  const [g, l, s] = await Promise.allSettled([gebieteProg(), holen("lawinen.json?t=" + Date.now()), holen("schnee.json?t=" + Date.now()), standortProg()]);
+  const [g, l, s, , pi] = await Promise.allSettled([gebieteProg(), holen("lawinen.json?t=" + Date.now()), holen("schnee.json?t=" + Date.now()), standortProg(), holen("pisten.json?t=" + Date.now())]);
   if (g.status === "fulfilled") D.gebiete = g.value; else D.fehler.push("Prognose Skigebiete");
   if (l.status === "fulfilled") D.lawinen = l.value; else if (!D.lawinen) D.fehler.push("Lawinenbulletin");
   if (s.status === "fulfilled") D.schnee = s.value; else if (!D.schnee) D.fehler.push("SLF-Stationen");
+  if (pi.status === "fulfilled") D.pisten = pi.value; else if (!D.pisten) D.fehler.push("Pistenbericht");
   D.zeit = Date.now();
   $("#neu").classList.remove("dreht");
   alles();
@@ -194,6 +196,20 @@ function wetterIc(sonne, schnee){
 /* ---------- Schneestationen (SLF) ---------- */
 const stationenNah = (lat, lon, r = 30) => ((D.schnee && D.schnee.stationen) || []).map(s => ({ ...s, d:km(lat, lon, s.lat, s.lon) })).filter(s => s.d <= r).sort((a, b) => a.d - b.d);
 
+/* ---------- Skigebiete: Meldung der Bergbahnen (offene Anlagen und Pisten) ---------- */
+/* pisten.json: Wintersportbericht Schweiz Tourismus, die Bahnen melden über infosnow (tools/ski-pisten.js) */
+const isoZH = ms => new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Zurich" }).format(new Date(ms));
+function bericht(g){
+  const p = D.pisten && D.pisten.gebiete && D.pisten.gebiete[g.id];
+  if (!p || p.alt || p.an == null || !p.akt) return null;
+  const tage = Math.round((Date.parse(heuteISO()) - Date.parse(isoZH(p.akt))) / 864e5);
+  return tage > 7 ? null : { ...p, tage };
+}
+/* Für Skifahrer offen = Pisten-km offen (eine Bahn allein reicht nicht) */
+const pistenOffen = b => b.km != null ? b.km > 0 : b.an > 0;
+const km1 = v => v == null ? "–" : (Math.round(v * 10) / 10).toLocaleString("de-CH");
+const wann = b => b.tage === 0 ? "heute" : b.tage === 1 ? "gestern" : `vor ${b.tage} Tagen`;
+
 /* ---------- Skigebiete: Saison und «lohnt sich» ---------- */
 function saison(g, datum = heuteISO()){
   if (!g.start) return { st:"?", txt:"Saisonstart unbekannt", offen:null };
@@ -217,7 +233,13 @@ function gebietTag(g, i){
 }
 /* Punkte: Wetter (Sonne, wenig Wind, kein Regen) + Neuschnee + Grösse − Anfahrt − Preis. Jeder Teil wird angezeigt. */
 function lohnt(g, i){
-  const s = saison(g, heuteISO(i)), w = gebietTag(g, i), a = anfahrt(g);
+  let s = saison(g, heuteISO(i));
+  const w = gebietTag(g, i), a = anfahrt(g);
+  const b = i === 0 ? bericht(g) : null, heute = b && b.tage === 0;
+  if (heute){
+    if (pistenOffen(b)) s = { st:b.kmT && b.km / b.kmT < 0.6 ? "teil" : "offen", txt:`heute offen: ${b.an} von ${b.anT} Anlagen`, offen:true, bahn:true };
+    else s = { st:"zu", txt:"heute geschlossen (Meldung der Bahnen)", offen:false, bahn:true };
+  }
   if (!w) return { g, s, w, a, punkte:-99, gruende:["keine Prognose"], st:9 };
   const gr = []; let p = 0;
   p += Math.min(w.sonne, 7) * 1.2; gr.push(`${sonneTxt(w.sonne)} (${w.sonne.toFixed(1)} h Sonne)`);
@@ -228,10 +250,11 @@ function lohnt(g, i){
   if (w.hs != null && w.hs < 0.3){ p -= 3; gr.push(`wenig Schnee (${rund(w.hs * 100)} cm)`); }
   if (w.tmax > 5){ p -= 1; gr.push("weicher Schnee am Nachmittag"); }
   if (w.tmin < -15){ p -= 1; gr.push("sehr kalt"); }
-  p += Math.log2((g.km || 20) / 10) * 1.5;
+  if (heute && b.km != null){ p += Math.log2(Math.max(b.km, 3) / 10) * 1.5; gr.push(`${km1(b.km)} von ${km1(b.kmT)} km Pisten offen`); }
+  else p += Math.log2((g.km || 20) / 10) * 1.5;
   p -= a.min / 30 + Math.max(0, a.min - 120) / 20;   /* Tagesausflug: über 2 Std. Fahrt zählt doppelt */
   p -= (g.preis || 60) / 40;
-  if (s.st === "teil"){ p -= 2; gr.push("nur Teilbetrieb"); }
+  if (s.st === "teil" && !heute){ p -= 2; gr.push("nur Teilbetrieb"); }
   if (s.offen === false) p -= 50;
   const st = s.offen === false ? 9 : p >= 6 ? 0 : p >= 2 ? 1 : 2;
   return { g, s, w, a, punkte:p, gruende:gr, st };
@@ -303,7 +326,7 @@ function lage(){
     k("Wind am Berg", j ? `${pfeil(j.d70, j.w70, 22)} ${rund(j.w70)} km/h` : "–", j ? `auf 3000 m aus ${richtung(j.d70)}${j.w70 >= 30 ? "<small>Triebschnee wird verfrachtet</small>" : ""}${wSt ? `<small>gemessen ${esc(wSt.n)} (${wSt.alt} m): ${rund(wSt.w)}, Böen ${rund(wSt.g)} km/h</small>` : ""}` : "", j && j.w70 >= 60 ? 2 : j && j.w70 >= 35 ? 1 : 0, "karte") +
     k("Temperatur 2000 m", t2 != null ? `${grad(t2)} °C` : "–", t2 != null ? `jetzt${gef != null && gef < t2 - 2 ? `, gefühlt ${grad(gef)} °C` : ""}<small>am Standort ${j && j.temp != null ? grad(j.temp) + " °C" : "–"}${tw ? ` · heute ${grad(tw.tmin)} bis ${grad(tw.tmax)} °C` : ""}</small>` : "", gef != null && gef < -25 ? 1 : 0, "prognose") +
     k("Sonne heute", tw ? `${wetterIc(tw.sonne, tw.schnee)} ${tw.sonne.toFixed(1)} h` : "–", tw ? `${sonneTxt(tw.sonne)}, 9–17 Uhr${tw.nebel >= 3 ? "<small>Nebel/schlechte Sicht möglich</small>" : ""}${tw.schnee >= 3 ? `<small>Schneefall ${rund(tw.schnee)} cm</small>` : ""}` : "", tw && tw.sonne < 1 ? 1 : 0, "prognose") +
-    k("Lohnt sich heute", best ? esc(best.g.n) : "–", best ? `${esc(best.gruende.slice(0, 2).join(", "))}<small>${dauerTxt(best.a.min)} Anfahrt · ${best.g.km ? best.g.km + " km Pisten · " : ""}CHF ${best.g.preis}</small>` : D.gebiete ? "kein Gebiet offen" : "wird geladen", best ? best.st : 0, "gebiete");
+    k("Lohnt sich heute", best ? esc(best.g.n) : "–", best ? `${esc(best.gruende.slice(0, 2).join(", "))}<small>${dauerTxt(best.a.min)} Anfahrt · ${(b => b && b.tage === 0 ? `${b.an} von ${b.anT} Anlagen offen · ` : best.g.km ? best.g.km + " km Pisten · " : "")(bericht(best.g))}CHF ${best.g.preis}</small>` : D.gebiete ? "kein Gebiet offen" : "wird geladen", best ? best.st : 0, "gebiete");
 }
 function morgen(){
   const S = stundenAus(D.sto), m = tagWerte(S, heuteISO(1)), box = $("#morgen");
@@ -358,6 +381,18 @@ function lawinen(){
 }
 
 /* ---------- Skigebiete-Reiter ---------- */
+/* Offene Anlagen und Pisten laut Meldung der Bergbahnen */
+function pistenHtml(g){
+  const p = D.pisten && D.pisten.gebiete && D.pisten.gebiete[g.id], b = bericht(g);
+  if (!D.pisten) return "";
+  if (!b) return `<div class="gb-p leer"><span>${p && p.alt ? "Die Bergbahnen melden gerade keine aktuellen Daten." : "Keine aktuelle Meldung der Bergbahnen."}</span></div>`;
+  const balken = (n, t) => t ? `<i class="gb-bar" style="--p:${Math.min(1, n / t)}"></i>` : "";
+  return `<div class="gb-p${pistenOffen(b) ? "" : " zu"}"><span class="gb-pt">${b.tage === 0 ? "Heute" : wann(b)[0].toUpperCase() + wann(b).slice(1)} offen${b.spaet ? " (Tagesbetrieb)" : ""}</span>
+      <span class="gb-pz"><b>${b.an}</b> von ${b.anT} Anlagen ${balken(b.an, b.anT)}</span>
+      ${b.km != null ? `<span class="gb-pz"><b>${km1(b.km)}</b> von ${km1(b.kmT)} km Pisten ${balken(b.km, b.kmT)}</span>` : ""}
+      <span class="gb-pd">${[b.talT ? `Talabfahrten ${b.tal} von ${b.talT}` : "", b.zu ? `Pisten ${b.zu}` : "", b.hsO != null ? `Schnee oben ${b.hsO} cm` : "", b.hsU != null ? `unten ${b.hsU} cm` : ""].filter(Boolean).map(esc).join(" · ")}</span></div>
+    ${b.info ? `<p class="gb-info">${esc(b.info)}</p>` : ""}`;
+}
 let GEB_TAG = 0, GEB_ALLE = false;
 function gebiete(){
   const T = [0, 1, 2, 3, 4];
@@ -371,11 +406,14 @@ function gebiete(){
       ${w ? `<div class="gb-w">${wetterIc(w.sonne, w.schnee)}<span>${w.sonne.toFixed(1)} h Sonne</span><span>${w.neu48 >= 1 ? `<b>${rund(w.neu48)} cm</b> neu (48 h)` : "kein Neuschnee"}</span><span>${w.hs != null ? `Schnee ~${rund(w.hs * 100)} cm` : ""}</span><span>Böen ${rund(w.boe)} km/h</span><span>${rund(w.tmin)} bis ${rund(w.tmax)} °C</span></div>` : ""}
       <div class="gb-f"><span>${x.g.km ? `<b>${x.g.km} km</b> Pisten${x.g.kmTxt ? ` (${esc(x.g.kmTxt)})` : ""}` : "Pisten-km unbekannt"}</span><span>Tageskarte <b>${x.g.dyn ? "ab " : ""}CHF ${x.g.preisVon && !x.g.dyn ? `${x.g.preisVon}–${x.g.preisBis || x.g.preis}` : x.g.dyn && x.g.preisVon ? x.g.preisVon : x.g.preis}</b>${x.g.dyn ? " (dynamisch)" : ""}</span><span>${x.g.u}–${x.g.o} m</span><span>Anfahrt ~${dauerTxt(x.a.min)} (${rund(x.a.km)} km)</span></div>
       ${x.gruende.length ? `<p class="gb-gr">${esc(x.gruende.join(" · "))}</p>` : ""}
-      <div class="gb-links"><button type="button" class="gb-karte" data-geb="${x.g.id}">Auf der Karte</button><a href="https://www.google.com/search?q=${encodeURIComponent("Schneebericht " + x.g.n.replace(/\s*\(.*\)/, ""))}" target="_blank" rel="noopener">Offene Pisten und Lifte heute ↗</a></div></div>`; };
+      ${pistenHtml(x.g)}
+      <div class="gb-links"><button type="button" class="gb-karte" data-geb="${x.g.id}">Auf der Karte</button></div></div>`; };
   const zeig = GEB_ALLE ? offen : offen.slice(0, 8);
   $("#gebListe").innerHTML = (offen.length ? zeig.map((x, i) => karte(x, i + 1)).join("") : `<p class="leer">An diesem Tag ist laut Saisonkalender noch kein Gebiet offen.</p>`)
     + (offen.length > 8 ? `<button type="button" class="gb-mehr" id="gebMehr">${GEB_ALLE ? "Weniger zeigen" : `Alle ${offen.length} offenen Gebiete zeigen`}</button>` : "")
-    + (zu.length ? `<details class="gb-zu"><summary>Noch geschlossen (${zu.length})</summary><ul>${zu.sort((a, b) => (a.g.start || "9") < (b.g.start || "9") ? -1 : 1).map(x => `<li><b>${esc(x.g.n)}</b> ${esc(x.s.txt)} · CHF ${x.g.preis}${x.g.km ? ` · ${x.g.km} km` : ""}</li>`).join("")}</ul></details>` : "");
+    + (zu.length ? `<details class="gb-zu"><summary>${GEB_TAG === 0 ? "Heute geschlossen" : "Noch geschlossen"} (${zu.length})</summary><ul>${zu.sort((a, b) => (a.g.start || "9") < (b.g.start || "9") ? -1 : 1).map(x => { const b = GEB_TAG === 0 && bericht(x.g);
+        return `<li><b>${esc(x.g.n)}</b> ${esc(x.s.bahn ? `heute geschlossen, Saison ab ${datumKurz(x.g.start)}` : x.s.txt)} · CHF ${x.g.preis}${x.g.km ? ` · ${x.g.km} km` : ""}${b && b.info ? `<small>${esc(b.info)}</small>` : ""}</li>`; }).join("")}</ul></details>` : "")
+    + `<p class="gb-quelle">Offene Anlagen und Pisten: Wintersportbericht von Schweiz Tourismus, gemeldet von den Bergbahnen (infosnow). Wird stündlich geholt, ohne Gewähr.</p>`;
 }
 /* Skiwetter-Matrix: Gebiete nach Anfahrt, 5 Tage */
 function matrix(){
@@ -487,6 +525,7 @@ function karte(){
     const x = D.gebiete ? lohnt(g, 0) : { s:saison(g), st:9 };
     L.marker([g.lat, g.lon], { icon:L.divIcon({ className:`gm s${Math.min(x.st, 3)} ${x.s.st}`, iconSize:[24, 24], iconAnchor:[12, 12], html:`<svg viewBox="0 0 24 24"><path d="m3 19 6.5-11 3.5 6 2.5-4L21 19z"/></svg><em>${esc(g.n)}</em>` }), title:g.n })
       .bindPopup(`<div class="pop"><b>${esc(g.n)}</b><small>${g.u}–${g.o} m · ${esc(x.s.txt)}</small>${x.w ? `<div>${x.w.sonne.toFixed(1)} h Sonne · ${x.w.neu48 >= 1 ? rund(x.w.neu48) + " cm neu" : "kein Neuschnee"} · Böen ${rund(x.w.boe)} km/h</div>` : ""}
+        ${(b => b ? `<div>${wann(b)} offen: <b>${b.an} von ${b.anT}</b> Anlagen${b.km != null ? `, <b>${km1(b.km)} von ${km1(b.kmT)}</b> km Pisten` : ""}</div>` : "")(bericht(g))}
         <div>${g.km ? g.km + " km Pisten · " : ""}Tageskarte ${g.dyn ? "ab " : ""}CHF ${g.preis} · Anfahrt ~${dauerTxt(anfahrt(g).min)}</div>${x.st < 9 ? `<p><b>${LOHNT[x.st]}</b>${x.gruende && x.gruende.length ? ": " + esc(x.gruende.slice(0, 3).join(", ")) : ""}</p>` : ""}</div>`).addTo(EB.gebiete);
   }
   for (const s of (D.schnee && D.schnee.stationen) || []) if (s.hs != null)
