@@ -220,6 +220,8 @@ function renderSeason(){
   $("#saison-block").hidden = !list.length;
   $("#saison").innerHTML = list.map(r => { const c = cat(r.tags[0]);
     return `<a class="mini" href="#rezept/${r.id}"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small>${esc(r.tags[0])}<span class="tag">· ${inSeason(r, m) ? "Jetzt in Saison" : "Ganzes Jahr"}</span></small></span></a>`; }).join("");
+  /* Eingangsseite: dieselben Saisonrezepte als Vorgeschmack */
+  $("#e-h-saison").textContent = $("#h-saison").textContent; $("#e-saison-block").hidden = !list.length; $("#e-saison").innerHTML = $("#saison").innerHTML;
 }
 function renderTiles(){
   $("#tiles").innerHTML = TILE_CATS.map(t => { const c = cat(t), n = RECIPES.filter(r => r.tags.includes(t)).length;
