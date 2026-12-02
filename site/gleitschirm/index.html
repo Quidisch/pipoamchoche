@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="vendor/leaflet.css?v=1">
-<link rel="stylesheet" href="flug.css?v=27">
+<link rel="stylesheet" href="flug.css?v=28">
 </head>
 <body>
 <header class="fkopf">
@@ -182,6 +182,22 @@
     </section>
 </div>
 <div class="panel" data-panel="temps" hidden>
+    <details class="anleitung">
+      <summary>So liest du ein Temp</summary>
+      <div class="anl">
+        <p>Ein Temp zeigt, wie warm die Luft in jeder Höhe ist. Senkrecht steht die Höhe, waagrecht die Temperatur.</p>
+        <ol>
+          <li><b>Rote Linie (Luft):</b> Kippt sie stark nach links, wird es mit der Höhe schnell kälter: die Luft ist labil, Thermik geht gut. Steht sie fast senkrecht, ist die Luft stabil.</li>
+          <li><b>Knick nach rechts = Inversion:</b> Dort wird es nach oben wärmer. Die Thermik bleibt darunter hängen, oft mit Dunst oder Hochnebel darunter.</li>
+          <li><b>Blaue Linie (Taupunkt):</b> Je näher sie der roten Linie kommt, desto feuchter ist die Luft. Liegen beide aufeinander, ist dort Wolke oder Nebel.</li>
+          <li><b>Orange Thermikblase:</b> So kühlt eine Blase vom Boden beim Steigen ab (1 °C pro 100 m, in der Wolke etwa 0,6 °C). Solange sie rechts der roten Linie liegt (orange Fläche), ist sie wärmer als die Luft und steigt. Wo sie die rote Linie schneidet, endet die Thermik.</li>
+          <li><b>Basis:</b> Erreicht die Blase vorher den Taupunkt, bilden sich Quellwolken. Die gestrichelte graue Linie zeigt die Basis. Ohne Basis ist es Blauthermik.</li>
+          <li><b>Faustregeln:</b> Thermik bis weniger als 800 m über Grund ist kaum nutzbar, ab 1000 m gut, ab 1500 m sehr gut. Je grösser die orange Fläche, desto kräftiger das Steigen.</li>
+          <li><b>Pfeile rechts:</b> Höhenwind. Nimmt er nach oben stark zu oder dreht er, gibt es Scherung und Turbulenz in dieser Höhe.</li>
+          <li><b>Previtemps Nord–Süd:</b> Ist die Luft im Süden in gleicher Höhe deutlich wärmer und feuchter als im Norden, staut es im Süden und Föhn ist möglich, umgekehrt Nordföhn.</li>
+        </ol>
+      </div>
+    </details>
     <section>
       <div class="kopf"><h2>Previtemps (Prognose)</h2></div>
       <div class="schalter orte" id="paare"></div>

@@ -427,3 +427,6 @@ em.ic-t{background:#b07a1c}em.ic-v{background:#3b6e8f}em.ic-s{background:#b8893f
 
 .cape-txt{display:block;font-size:.72rem;font-weight:500;color:var(--muted,#6e675d);margin-top:2px}
 .fp-th{color:#c8741c;font-weight:700;font-size:.66rem}
+details.anleitung{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px}
+details.anleitung summary{font-weight:700;cursor:pointer}
+.anl p{margin:8px 0}.anl ol{margin:6px 0 4px;padding-left:20px}.anl li{margin:5px 0;line-height:1.45}
