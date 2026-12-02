@@ -11,7 +11,7 @@ const PW_SALZ = "pipoamchoche-flug:";
 const OK_KEY = "flug.ok";
 const ALLE = 15 * 60 * 1000;
 
-import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=27";
+import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=28";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
@@ -467,7 +467,7 @@ function volteZeichnen(neu){
     ${wahlTxt}<div class="vo-bild">${volteSvg(v, ruhig, wahl && wahl.c)}</div>
     <div class="vo-leg">${volteLegende(v)}<span class="vo-chip"><i class="vo-i-ab"></i>Abbauraum</span><span class="vo-chip"><i class="vo-i-lp"></i>Landeplatz</span></div>
     ${v.tx && v.tx.length ? `<ul class="vo-tx">${v.tx.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-    <a class="vo-gm" href="${v.gq ? `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(v.gq)}` : `https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=${llat},${llon}&amp;zoom=18&amp;basemap=satellite`}" target="_blank" rel="noopener">Landeplatz auf Google Maps ↗</a>
+    ${v.nogm ? "" : `<a class="vo-gm" href="${v.gq ? `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(v.gq)}` : `https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=${llat},${llon}&amp;zoom=18&amp;basemap=satellite`}" target="_blank" rel="noopener">Landeplatz auf Google Maps ↗</a>`}
     <p class="vo-hin">Vereinfachte eigene Skizze, Norden oben, Pfeile zeigen woher der Wind kommt. Massgebend sind Flugschule und Tafel vor Ort.</p>`;
 }
 /* Mausrad (Pipo 2026-12-02): Seite scrollt normal weiter; Zoomen mit dem Rad erst nach Klick in die Karte, bis die Maus sie verlässt */

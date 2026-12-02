@@ -89,7 +89,7 @@ export const VOLTEN = {
     ], tx:["Bise: Abbau beim Bahnhof, Gegenanflug über der Strasse talauswärts, Endanflug von Süden.", "Bergwind: Abbau über der Wiese beim Kiesweg, Gegenanflug über die Höfe, Endanflug von Nordosten.", "Parkieren nur auf dem markierten Parkplatz, nicht auf der durchgestrichenen Fläche."] },
   ],
   s_rorschach: [
-    { n:"Landeplatz Goldach", ld:[47.47141,9.47558,450], h:74, leg:{ o:"Talwind, Abbau West", b:"Talwind, Abbau Ost" }, el:[
+    { n:"Landeplatz Goldach", nogm:true, ld:[47.47141,9.47558,450], h:74, leg:{ o:"Talwind, Abbau West", b:"Talwind, Abbau Ost" }, el:[
       { t:"zone", p:[[46,0],[100,0],[100,29]], l:"CTR Altenrhein", lx:84, ly:9 },
       { t:"line", k:"str", p:[[0,15],[28,30],[59,46],[100,65]] },
       { t:"line", k:"str", p:[[28,30],[25,45],[20,74]] },
@@ -101,10 +101,9 @@ export const VOLTEN = {
       { t:"falt", x:46, y:36.5, w:6, h:2.5 }, { t:"falt", x:43, y:42.5, w:6, h:2.5 },
       { t:"volte", c:"o", ab:[52.8,11.2], p:[[52.8,11.2],[47,14],[41,24],[42,31],[51.5,34],[51.5,28.8]] },
       { t:"volte", c:"b", ab:[63.3,14.8], p:[[63.3,14.8],[72,22],[72.6,40.6],[64,42.5],[64,35]] },
-      { t:"abbau", c:"b", x:71.6, y:54.4 },
       { t:"ziel", x:52.8, y:28 }, { t:"ziel", x:65.3, y:34.4 },
     ], tx:["Grosser Landeplatz, aber Bäume in der Mitte und Kandelaber an der Strasse beachten.", "Kontrollzone Altenrhein nicht berühren."] },
-    { n:"Notlandeplatz", ld:[47.47156,9.49538,420], h:74, leg:{ r:"Talwind (vom See)", b:"Bergwind" }, el:[
+    { n:"Notlandeplatz", nogm:true, ld:[47.47156,9.49538,420], h:74, leg:{ r:"Talwind (vom See)", b:"Bergwind" }, el:[
       { t:"line", k:"str", p:[[0,23.5],[100,23.5]] },
       { t:"line", k:"str", p:[[26,23.5],[22,74]] },
       { t:"lp", p:[[28,27],[66,26],[69,50],[31,52]] },
@@ -208,24 +207,26 @@ export const VOLTEN = {
       { t:"line", k:"str", p:[[30,82],[60,80],[100,78]] },
       { t:"wald", p:[[0,8],[8,6],[10,30],[0,35]] },
       { t:"haeuser", p:[[33,30],[49,20],[92,13.5],[93,40],[63,45],[70,47],[73,50],[78,52],[84,51],[88,55],[52,63],[58,62],[62,68],[80,68],[88,72],[60,84],[18,79],[8,82],[66,71]] },
+      { t:"lp", p:[[27,12],[60,12],[62,30],[56,42],[28,45]], lx:50, ly:34 },
       { t:"falt", x:43, y:16, w:6, h:5 }, { t:"falt", x:33, y:34, w:6, h:5 },
       { t:"volte", c:"o", ab:[20.7,68.9], p:[[20.7,68.9],[26,75.9],[68.5,75.9],[69.4,24.4],[46,25.2]] },
       { t:"volte", c:"o", ab:[20.7,68.9], ast:5, p:[[20.7,68.9],[26,75.9],[68.5,75.9],[69.4,60],[69.4,52],[69.4,38.6],[39.4,39.3]] },
       { t:"volte", c:"b", ab:[67.3,72.4], p:[[67.3,72.4],[54,78],[8.6,77],[7.9,41.7],[33.8,39.6]] },
       { t:"ziel", x:43.2, y:25.3 }, { t:"ziel", x:36.6, y:39.4 },
     ], tx:["Am Hang hangparallel einteilen und früh gegen den Hang drehen."] },
-    { n:"Landung im Tal (Schiers)", ld:[46.96552,9.69390,640], h:71, x0:-32, leg:{ o:"Talwind", b:"Bergwind" }, el:[
-      { t:"acker", p:[[-32,58],[100,60],[100,71],[-32,71]] },
-      { t:"line", k:"kabel", p:[[-32,14],[0,16.2],[30,10.6],[55,11],[80,20.8],[100,28]], l:"Bahn mit Fahrleitung!" },
-      { t:"line", k:"str", p:[[-32,52],[0,51],[40,52.5],[100,56]] },
-      { t:"line", k:"str", p:[[-12,12],[-18,51]] },
-      { t:"block", p:[[-9,38],[6,38],[6,50],[-9,50]], l:"Halle" },
-      { t:"haeuser", p:[[8.5,33],[12,33],[34,35],[60,30],[75,40],[88,45]] },
-      { t:"falt", x:10, y:12.5, w:6, h:5 },
-      { t:"volte", c:"b", ab:[37.2,23], p:[[37.2,23],[-0.4,2.3],[-4.8,25],[8.9,26.6]] },
-      { t:"volte", c:"o", ab:[-2,44.1], p:[[-2,44.1],[12,48.7],[25.4,48.7],[26.5,30],[14.4,27.5]] },
-      { t:"ziel", x:11.7, y:26.9 },
-    ], tx:["Talwind: Abbau über der ersten grossen Halle, Gegenanflug über der Autostrasse.", "Achtung Bahnlinie mit Fahrleitung: Bergwind-Volte genug hoch darüber."] },
+    { n:"Landung im Tal (Schiers)", ld:[46.96552,9.69390,640], h:36, leg:{ o:"Talwind", b:"Bergwind" }, el:[
+      { t:"line", k:"kabel", p:[[0,5.7],[50,5.2],[100,4.7]], l:"Bahn mit Fahrleitung!" },
+      { t:"line", k:"str", p:[[100,19.3],[70,21.2],[39,23.4],[0,29.8]], l:"Autostrasse", lu:true },
+      { t:"line", k:"str", p:[[46,16.8],[100,16.2]] },
+      { t:"block", p:[[8.6,7],[12.6,7],[12.6,26.5],[8.6,26.5]] },
+      { t:"txt", x:16.5, y:9.5, l:"erste grosse Halle" },
+      { t:"block", p:[[30.3,28.4],[35.6,28.4],[35.6,32.6],[30.3,32.6]] },
+      { t:"haeuser", p:[[48,1],[62,1.6],[76,1.2]] },
+      { t:"lp", p:[[46.9,7.6],[80,7.2],[80,16],[46.9,16.6]], lx:72, ly:14.6 },
+      { t:"volte", c:"o", ab:[10.6,14], p:[[10.6,14],[16,22],[24,26.3],[39,23.6],[70,21.6],[86,20.3],[88,15],[84,11],[61.3,11.8]] },
+      { t:"volte", c:"b", ab:[90,11.5], p:[[90,11.5],[86,3.8],[60,3.6],[40,3.8],[36,8],[40,11.8],[55.5,11.9]] },
+      { t:"ziel", x:58.4, y:11.9 },
+    ], tx:["Talwind: Abbau über der ersten grossen Halle, Gegenanflug nach Osten über der Autostrasse, Queranflug nach Norden, Endanflug von Osten.", "Bergwind: Abbau im Osten über dem Feld, Gegenanflug nach Westen entlang der Bahn, Endanflug von Westen.", "Achtung Bahnlinie mit Fahrleitung: immer genug hoch darüber fliegen."] },
   ],
   s_ilanz: [
     { n:"Landeplatz Nord", ld:[46.77534,9.18923,700], h:70, leg:{ r:"Westwind / wenig Wind", b:"Talwind" }, el:[
@@ -238,7 +239,7 @@ export const VOLTEN = {
       { t:"wind", c:"r", p:[[5.8,46.4],[18.1,46.4]] },
       { t:"wind", c:"b", p:[[94.6,56],[79.6,56]] },
       { t:"volte", c:"r", ab:[35.6,44.5], p:[[35.6,44.5],[65.6,42],[66.4,21.5],[56.3,23.4]] },
-      { t:"volte", c:"b", ab:[73.4,26.6], p:[[73.4,26.6],[68,21.5],[39,21.5],[39,40],[41,40],[41,26],[59.4,25.8]] },
+      { t:"volte", c:"b", ab:[73.4,26.6], p:[[73.4,26.6],[68,21.5],[41,21.5],[39.5,24],[41,26.2],[59.4,25.8]] },
     ], tx:["Diese Volte bei wenig Wind.", "Bei viel Talwind Rechtsvolte fliegen."] },
     { n:"Landeplatz Süd", ld:[46.78104,9.22143,705], h:67, leg:{ r:"Wind aus Südwest", b:"Talwind aus Nordost" }, el:[
       { t:"wald", p:[[0,0],[30,0],[25,15],[18,30],[10,45],[0,50]] },
@@ -327,11 +328,11 @@ export function volteSvg(v, ruhig, bestC, bild){
     if (e.t === "zone"){ const [x, y] = e.lx != null ? [e.lx, e.ly] : schwer(e.p);
       unten.push(`<polygon class="vo-zone" points="${pkt(e.p)}"/>` + (e.l ? `<text class="vo-zt" transform="translate(${f1(x)},${f1(y)})${e.rot ? ` rotate(${e.rot})` : ""}">${e.l}</text>` : "")); }
     else if (e.t === "lp"){ const [x, y] = schwer(e.p), fl = Math.abs(e.p.reduce((a, q, i) => { const r = e.p[(i + 1) % e.p.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2;
-      unten.push(`<polygon class="vo-lp" points="${pkt(e.p)}"/>` + (fl > 60 ? `<text class="vo-lt" x="${f1(x)}" y="${f1(y)}">Landeplatz</text>` : "")); }
+      unten.push(`<polygon class="vo-lp" points="${pkt(e.p)}"/>` + (fl > 60 ? `<text class="vo-lt" x="${f1(e.lx != null ? e.lx : x)}" y="${f1(e.ly != null ? e.ly : y)}">Landeplatz</text>` : "")); }
     else if (e.t === "line"){ const [ax, ay] = e.p[0], [bx, by] = e.p[1];
       let w = Math.atan2(by - ay, bx - ax) * 180 / Math.PI; if (w > 90) w -= 180; if (w < -90) w += 180;
       const mx = (ax + bx) / 2, my = (ay + by) / 2;
-      unten.push(`<polyline class="vo-${e.k}" points="${pkt(e.p)}"/>` + (e.l ? `<text class="vo-st${e.k === "kabel" ? " vo-warn" : ""}" transform="translate(${f1(mx)},${f1(my)}) rotate(${f1(w)})" dy="-1.2">${e.l}</text>` : "")); }
+      unten.push(`<polyline class="vo-${e.k}" points="${pkt(e.p)}"/>` + (e.l ? `<text class="vo-st${e.k === "kabel" ? " vo-warn" : ""}" transform="translate(${f1(mx)},${f1(my)}) rotate(${f1(w)})" dy="${e.lu ? 2.8 : -1.2}">${e.l}</text>` : "")); }
     else if (e.t === "wald") unten.unshift(`<polygon class="vo-wald" points="${pkt(e.p)}"/>`);
     else if (e.t === "acker") unten.unshift(`<polygon class="vo-acker" points="${pkt(e.p)}"/>`);
     else if (e.t === "txt") unten.push(`<text class="vo-ht" x="${e.x}" y="${e.y}"${e.links ? ' text-anchor="end"' : ""}>${e.l}</text>`);
