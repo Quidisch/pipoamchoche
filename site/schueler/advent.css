@@ -74,7 +74,7 @@ body.a-open{overflow:hidden}
 .a-meldung.an{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- Inhalt eines Türchens ---------- */
-.a-dlg{position:fixed;inset:0;z-index:2;display:grid;place-items:center;padding:16px;background:rgba(20,18,16,.62);overflow-y:auto;animation:a-ein .2s ease-out}
+.a-dlg{position:fixed;inset:0;z-index:2;display:grid;padding:16px;background:rgba(20,18,16,.62);overflow-y:auto;animation:a-ein .2s ease-out}
 .a-blatt-gross{position:relative;width:min(560px,100%);background:#fffdf9;color:#221e1b;border-radius:22px;border-top:8px solid var(--th);
   padding:20px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:a-auf .3s cubic-bezier(.3,.7,.3,1.2);margin:auto}
 @keyframes a-auf{from{transform:scale(.9) translateY(10px);opacity:0}to{transform:none;opacity:1}}
@@ -134,7 +134,7 @@ body.a-open{overflow:hidden}
   .a-blatt i{font-size:.62rem;padding:2px 7px}
   .a-blatt-gross{padding:16px 16px 18px;border-radius:18px}
   .a-blatt-gross h3{font-size:1.25rem}
-  .a-dlg{place-items:end center;padding:10px}
+  .a-dlg{padding:10px}
 }
 @media (prefers-reduced-motion: reduce){
   .a-blatt,.a-karte,.a-ov,.a-dlg,.a-blatt-gross{transition:none;animation:none}
@@ -165,3 +165,13 @@ body.a-open{overflow:hidden}
   .a-wort-k b{width:22px;height:28px;font-size:.95rem;border-radius:5px}
   .a-bu{font-size:1.7rem}
 }
+
+/* ---------- Lesetext und erste Erklärung ---------- */
+.a-lesen{background:#f6f2ec;border-radius:14px;padding:12px 14px;margin:0 0 14px;max-height:none}
+.a-lesen span{display:block;font-size:.78rem;font-weight:700;color:#6e675f;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.a-lesen p{margin:0 0 8px;line-height:1.55;font-size:1.02rem}
+.a-lesen p:last-child{margin-bottom:0}
+.a-frage b{color:var(--th)}
+.a-intro p{margin:0 0 10px;line-height:1.5}
+.a-intro h3{margin-top:0;padding-right:44px}
+.a-auftrag{background:#fdf4dc;border-left:4px solid #f2b632;border-radius:10px;padding:12px 14px;line-height:1.5;color:#3d3214}

@@ -10,7 +10,7 @@ const INHALT = window.ADVENT_INHALT || [];
 const box = document.getElementById("sadvent");
 if (!box || INHALT.length < 24) return;
 const KEY = "schueler.advent";
-const load = () => { try{ const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? { o: Array.isArray(v.o) ? v.o : [], a: v.a && typeof v.a === "object" ? v.a : {} } : { o: [], a: {} }; }catch(e){ return { o: [], a: {} }; } };
+const load = () => { try{ const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? { o: Array.isArray(v.o) ? v.o : [], a: v.a && typeof v.a === "object" ? v.a : {}, i: !!v.i } : { o: [], a: {} }; }catch(e){ return { o: [], a: {} }; } };
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
 let st = load();
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -61,7 +61,7 @@ const buchstabe = d => { const i = TUER_VON.indexOf(d); return i < 0 ? "" : ZEIC
 /* Stand pro Tag: st.a[Tag] = "ok", sobald das Türchen richtig gelöst ist (beliebig viele Versuche) */
 const offen = n => st.o.includes(n);
 const geloest = d => st.a[d] === "ok";
-const norm = t => String(t || "").toLowerCase().replace(/[’'\s]/g, "").replace(/,/g, ".").replace(/uhr$/, "").replace(/\.$/, "");
+const norm = t => String(t || "").toLowerCase().replace(/[’'\s]/g, "").replace(/,/g, ".").replace(/[a-zäöü]+$/, "").replace(/\.$/, "");
 const pruefe = (x, t) => (x.loesung || []).some(l => norm(l) === norm(t));
 const falsch = {}; /* falsch angetippte Antworten, nur für diesen Besuch */
 
@@ -90,6 +90,7 @@ function oeffneKalender(){
   ov.className = "a-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Adventskalender");
   document.body.append(ov); document.body.classList.add("a-open");
   zeichne();
+  if (!st.i && L) zeigeIntro();
   ov.addEventListener("click", klick);
   ov.addEventListener("submit", senden);
   (ov.querySelector(".a-tuer.heute") || ov.querySelector(".a-zu"))?.focus({ preventScroll: true });
@@ -113,8 +114,8 @@ function wortHTML(){
   const fertig = gefunden() === L;
   return `<div class="a-wort${fertig ? " fertig" : ""}"><p class="a-wort-titel">${fertig ? "Geschafft! Dein Lösungswort ist komplett." : "Lösungswort"}</p>
     <div class="a-wort-reihe" aria-label="Lösungswort, ${gefunden()} von ${L} Buchstaben gefunden">${teile}</div>
-    <p class="a-wort-info">${fertig ? "Schreib es auf und bring es nach den Weihnachtsferien mit. Es wartet eine Überraschung auf dich!"
-      : "Für jedes gelöste Türchen bekommst du einen Buchstaben. Die kleine Zahl zeigt, aus welchem Türchen er kommt. Bring das Lösungswort nach den Weihnachtsferien mit!"}</p></div>`;
+    <p class="a-wort-info">${fertig ? "Schreib es auf und bring es Herrn Wetter nach den Weihnachtsferien mit. Dafür gibt es eine Belohnung!"
+      : "Für jedes gelöste Türchen bekommst du einen Buchstaben. Die kleine Zahl zeigt, aus welchem Türchen er kommt. Schreib das Lösungswort auf und bring es Herrn Wetter nach den Weihnachtsferien mit!"}</p></div>`;
 }
 function zeichne(){
   const h = heute();
@@ -122,7 +123,7 @@ function zeichne(){
       <button class="a-zu" data-zu aria-label="Schliessen">${IC.zu}</button></div>
     ${wortHTML()}
     <div class="a-gitter">${ORDNUNG.map((d, i) => tuer(d, i, h)).join("")}</div>
-    <p class="a-fuss">Jeden Tag im Dezember geht ein neues Türchen auf. Abwechselnd wartet eine Wissensfrage oder eine Knobelaufgabe auf dich.</p>
+    <p class="a-fuss">Jeden Tag im Dezember geht ein neues Türchen auf. Abwechselnd wartet ein Lesetext mit einer kniffligen Frage oder eine Knobelaufgabe auf dich.</p>
     <div class="a-meldung" role="status" aria-live="polite"></div>`;
 }
 function tuer(d, i, h){
@@ -140,6 +141,7 @@ function meldung(t){
 function klick(e){
   if (e.target.closest("[data-zu]")){ schliesse(); return; }
   if (dlg){
+    if (e.target.closest("[data-intro]") || (dlg.dataset.tag === "0" && e.target === dlg)){ st.i = true; save(); dlg.remove(); dlg = null; ov.querySelector(".a-tuer.heute, .a-zu")?.focus({ preventScroll: true }); return; }
     if (e.target.closest("[data-dzu]") || e.target === dlg){ schliesseInhalt(); return; }
     const d = +dlg.dataset.tag, x = INHALT[d - 1];
     if (e.target.closest("[data-tipp]")){ dlg.querySelector(".a-tipp").hidden = false; e.target.closest("[data-tipp]").remove(); return; }
@@ -199,8 +201,10 @@ function zeigeInhalt(d, nachAntwort){
   }
   dlg.innerHTML = `<div class="a-blatt-gross" style="--th:${t[1]}" role="document">
     <button class="a-dzu" data-dzu aria-label="Zurück zum Kalender">${IC.zu}</button>
-    <div class="a-tag"><span class="a-nr">${d}</span><span class="a-thema">${t[2]}${t[0]}</span><span class="a-art">${x.art === "knobel" ? "Knobelaufgabe" : "Wissensfrage"}</span></div>
-    <h3>${esc(x.titel)}</h3><p class="a-frage">${esc(x.frage)}</p>${teil}
+    <div class="a-tag"><span class="a-nr">${d}</span><span class="a-thema">${t[2]}${t[0]}</span><span class="a-art">${x.art === "knobel" ? "Knobelaufgabe" : "Lesen und knobeln"}</span></div>
+    <h3>${esc(x.titel)}</h3>
+    ${x.lesen ? `<div class="a-lesen"><span>Lies zuerst den Text genau:</span>${x.lesen.split(/\n\n+/).map(t => `<p>${esc(t)}</p>`).join("")}</div>` : ""}
+    <p class="a-frage">${x.lesen ? "<b>Frage:</b> " : ""}${esc(x.frage)}</p>${teil}
     ${x.tipp && !gel ? `<p class="a-tipp"${tippOffen ? "" : " hidden"}><b>Tipp:</b> ${esc(x.tipp)}</p>${tippOffen ? "" : `<div class="a-knoepfe"><button type="button" class="a-klein" data-tipp>Tipp anzeigen</button></div>`}` : ""}
     ${gel ? `<div class="a-erkl ok">${bu ? `<div class="a-bu-gross"><span>Dein Buchstabe</span><strong>${esc(bu)}</strong></div>` : ""}<b>Richtig, super!</b><p>${esc(x.text)}</p></div>` : ""}
     <button type="button" class="a-weiter" data-dzu>Zurück zum Kalender</button></div>`;
@@ -212,9 +216,22 @@ function zeigeInhalt(d, nachAntwort){
   }
   (gel ? dlg.querySelector(".a-weiter") : dlg.querySelector(".a-eingabe input, [data-antw]:not([aria-disabled])"))?.focus({ preventScroll: true });
 }
+/* Beim ersten Öffnen (Pipo 2.12.): Erklärung mit dem Auftrag, das Lösungswort Herrn Wetter zu bringen */
+function zeigeIntro(){
+  dlg = document.createElement("div"); dlg.className = "a-dlg"; dlg.dataset.tag = "0"; ov.append(dlg);
+  dlg.innerHTML = `<div class="a-blatt-gross a-intro" style="--th:#c8452c" role="document">
+    <button class="a-dzu" data-intro aria-label="Los geht's">${IC.zu}</button>
+    <h3>Willkommen beim Adventskalender!</h3>
+    <p>Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter wartet ein Lesetext mit einer kniffligen Frage oder eine Knobelaufgabe.</p>
+    <p>Für jedes Türchen, das du richtig löst, bekommst du einen <b>Buchstaben</b>. Zusammen ergeben alle Buchstaben ein <b>Lösungswort</b>.</p>
+    <div class="a-auftrag"><b>Dein Auftrag:</b> Schreib das Lösungswort auf und bring es <b>Herrn Wetter nach den Weihnachtsferien</b> mit. Dafür bekommst du eine Belohnung!</div>
+    <button type="button" class="a-weiter" data-intro>Los geht's!</button></div>`;
+  dlg.querySelector(".a-weiter").focus({ preventScroll: true });
+}
 function schliesseInhalt(){
   if (!dlg) return;
   const d = dlg.dataset.tag; dlg.remove(); dlg = null;
+  if (d === "0"){ st.i = true; save(); }
   ov?.querySelector(`.a-tuer[data-tag="${d}"]`)?.focus({ preventScroll: true });
 }
 addEventListener("keydown", e => {
