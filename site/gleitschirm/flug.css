@@ -430,3 +430,8 @@ em.ic-t{background:#b07a1c}em.ic-v{background:#3b6e8f}em.ic-s{background:#b8893f
 details.anleitung{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px}
 details.anleitung summary{font-weight:700;cursor:pointer}
 .anl p{margin:8px 0}.anl ol{margin:6px 0 4px;padding-left:20px}.anl li{margin:5px 0;line-height:1.45}
+.sto-fav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.sto-fav .fav-t{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.sto-fav .fav{font:inherit;font-size:.82rem;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sto-fav .fav.an{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sto-fav .fav i{width:8px;height:8px;border-radius:50%;background:#8a8580}.sto-fav .fav i.s0{background:#3f9a4a}.sto-fav .fav i.s1{background:#e2a21b}.sto-fav .fav i.s2{background:#c8352c}
