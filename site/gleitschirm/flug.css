@@ -303,3 +303,5 @@ body.kvoll{overflow:hidden}
 .zeitwahl[hidden]{display:none}
 .zeitwahl .schalter{flex-wrap:wrap}
 .zw-std button{font-variant-numeric:tabular-nums;min-width:3.6em}
+/* Radiosonde ohne aktuelle Daten: wählbar, aber blasser */
+#sondenWahl button.ohne{opacity:.55;border-style:dashed}
