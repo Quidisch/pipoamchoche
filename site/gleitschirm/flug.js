@@ -59,7 +59,9 @@ const DRUCK = [
 /* ---------- Hilfen ---------- */
 const RICHT = ["N","NNO","NO","ONO","O","OSO","SO","SSO","S","SSW","SW","WSW","W","WNW","NW","NNW"];
 const richtung = d => d == null || isNaN(d) ? "–" : RICHT[Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
-const windKl = v => v == null || isNaN(v) ? "w0" : v < 15 ? "w1" : v < 25 ? "w2" : v < 35 ? "w3" : "w4";
+/* Windfarben nach Fliegbarkeit (Pipo 2026-12-02, Skala wie Startplatzprognosen):
+   schwach <7, spürbar 7–14 grün, gut spürbar 15–24 gelb, stark 25–30 orange, Stopp 31–36 rot, >36 schwarz */
+const windKl = v => v == null || isNaN(v) ? "w0" : v < 6.5 ? "ws" : v < 14.5 ? "w1" : v < 24.5 ? "w2" : v < 30.5 ? "w3" : v < 36.5 ? "w4" : "w5";
 /* Pfeil zeigt, wohin der Wind weht (Richtung + 180°) */
 const pfeil = (d, v, gr = 18) => d == null || isNaN(d) ? `<span class="pf leer" style="width:${gr}px;height:${gr}px"></span>` :
   `<svg class="pf ${windKl(v)}" width="${gr}" height="${gr}" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${(d + 180) % 360}deg)"><path d="M12 2.5 19.5 21 12 16.2 4.5 21z"/></svg>`;
@@ -649,6 +651,15 @@ function fusion(){
     zuk[0].st = Math.max(zuk[0].st, messSt);
     if (trend && trend.d >= 6 && trend.b >= 12) for (const z of zuk.slice(0, 3)){ z.st = Math.max(z.st, 1); if (!z.gr.includes("Wind nimmt zu")) z.gr.push("Wind nimmt zu"); }
   }
+  /* Regen naht = Kaltluftausfluss/Böenwalze möglich (Pipo 2026-12-02): Stunde vor Regen «eher nicht», zwei Stunden davor «aufpassen»;
+     jetzt zusätzlich gemessener Regen 15–40 km entfernt */
+  const regenNah = Object.values(D.msw || {}).filter(s => s.regen > 0 && s.lat != null).map(s => ({ ...s, d:km(STO.lat, STO.lon, s.lat, s.lon) })).filter(s => s.d > 15 && s.d <= 40).sort((a, b) => a.d - b.d)[0] || null;
+  const nass = z => z && (z.gr.includes("Regen") || z.gr.includes("Gewitter"));
+  zuk.forEach((z, k) => {
+    if (nass(z)) return;
+    const lvl = nass(zuk[k + 1]) && zuk[k + 1].tag === z.tag ? 2 : nass(zuk[k + 2]) && zuk[k + 2].tag === z.tag ? 1 : (k === 0 && regenNah ? 1 : 0);
+    if (lvl){ z.st = Math.max(z.st, lvl); z.gr.push("Regen naht"); }
+  });
   /* Kälte: Modelltemperatur auf maximaler Flughöhe (Basis oder Standort + 1300 m), Windchill bei Fluggeschwindigkeit */
   let kaelte = null;
   {
@@ -661,7 +672,7 @@ function fusion(){
     if (T0 != null){ const tz = Tz(zTop), v = 35; const gef = 13.12 + 0.6215 * tz - 11.37 * Math.pow(v, 0.16) + 0.3965 * tz * Math.pow(v, 0.16); kaelte = { t0:T0, z:zTop, tz, gef:Math.min(gef, tz) }; }
   }
   const MVv = modellVergleich(verg, zuk);
-  return { zuk, verg, jetzt:zuk[0], umg, mw, fak, vgl, ele, kaelte, mv:MVv, leeJetzt, nebelSt, hochnebel, regenSt, trend, foM, biM, paar, dz, worte, v, messSt };
+  return { zuk, verg, jetzt:zuk[0], regenNah, umg, mw, fak, vgl, ele, kaelte, mv:MVv, leeJetzt, nebelSt, hochnebel, regenSt, trend, foM, biM, paar, dz, worte, v, messSt };
 }
 const bandTxt = () => DABS_B.von || DABS_B.bis ? `${DABS_B.von}–${DABS_B.bis ? DABS_B.bis + " m" : "ganz oben"}` : "alle Höhen";
 function flugPrognose(){
@@ -672,7 +683,7 @@ function flugPrognose(){
   const zelle = (x, art) => `<div class="fp-h ${art} s${x.st}" title="${esc((x.gr || []).join(", ") || "ruhig")}">
       <span class="fp-z">${art === "jetzt" ? "jetzt" : x.live ? `jetzt<br>${x.std}` : String(x.std).padStart(2, "0")}</span><i class="fp-a"></i>
       <span class="fp-p">${pfeil(x.d, x.w, 14)}</span><b class="${windKl(x.w)}">${rund(x.w)}</b><small class="${windKl(x.g)}">${rund(x.g)}</small>
-      <span class="fp-ic">${(x.gr || []).map(g => ({ "Föhn":"F", "Nordföhn":"F", "Föhntendenz":"f", "Bise":"B", "Regen":"R", "Schauer":"r", "Gewitter":"G", "Gewittergefahr":"g", "Luftraum":"L", "Nebel":"N", "Nebelgefahr":"n", "Lee":"Le", "Bodenturbulenz":"T", "Modell zeigt starke Böen":"M", "Modelle uneinig":"m" })[g]).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map(c => `<em class="ic-${c.toLowerCase()}">${c === "Le" ? "Lee" : c.toUpperCase()}</em>`).join("")}</span></div>`;
+      <span class="fp-ic">${(x.gr || []).map(g => ({ "Föhn":"F", "Nordföhn":"F", "Föhntendenz":"f", "Bise":"B", "Regen":"R", "Schauer":"r", "Gewitter":"G", "Gewittergefahr":"g", "Luftraum":"L", "Nebel":"N", "Nebelgefahr":"n", "Lee":"Le", "Bodenturbulenz":"T", "Modell zeigt starke Böen":"M", "Modelle uneinig":"m", "Regen naht":"V" })[g]).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map(c => `<em class="ic-${c.toLowerCase()}">${c === "Le" ? "Lee" : c.toUpperCase()}</em>`).join("")}</span></div>`;
   const heute = F.zuk.filter(x => x.tag === heuteISO()), morgen = F.zuk.filter(x => x.tag !== heuteISO());
   const reihe = (titel, inhalt) => inhalt ? `<div class="fp-reihe"><span class="fp-t">${titel}</span><div class="fp-leiste">${inhalt}</div></div>` : "";
   const vergZ = F.verg.slice(-7).map(x => zelle(x, x.live ? "verg live" : "verg")).join("");
@@ -693,6 +704,8 @@ function flugPrognose(){
   f.push(["Nebel", F.nebelSt ? `${esc(F.nebelSt.name)} (${rund(F.nebelSt.alt)} m): Feuchte ${rund(F.nebelSt.rh)} %, Taupunkt nur ${F.nebelSt.spread.toFixed(1)} °C unter der Temperatur: Nebel` : F.hochnebel ? `Hochnebel: ${esc(F.hochnebel.unter.name)} (${rund(F.hochnebel.unter.alt)} m) im Nebel, ${esc(F.hochnebel.ueber.name)} (${rund(F.hochnebel.ueber.alt)} m) trocken. Obergrenze etwa ${Math.round((F.hochnebel.unter.alt + F.hochnebel.ueber.alt) / 200) * 100} m${F.ele < F.hochnebel.unter.alt ? " – dein Standort liegt darin" : " – Landeplatz im Tal prüfen"}` : "Stationen und Prognose ohne Nebel (Sicht und Taupunkt)"]);
   /* Kälte (Pipo 2026-12-02): Temperatur am Start und auf der maximalen Flughöhe, gefühlt bei ~35 km/h Fluggeschwindigkeit */
   if (F.kaelte) f.push(["Kälte", `Am Standort ${F.kaelte.t0.toFixed(0)} °C, auf ${rund(F.kaelte.z)} m etwa ${F.kaelte.tz.toFixed(0)} °C, im Flug gefühlt ${F.kaelte.gef.toFixed(0)} °C (Fahrtwind ~35 km/h). ${F.kaelte.gef <= -10 ? "Sehr kalt: Winterhandschuhe, Sturmhaube, warme Schichten." : F.kaelte.gef <= 0 ? "Handschuhe und warme Jacke einpacken." : "Eine Schicht mehr als am Boden reicht."}`]);
+  { const rn = F.zuk.filter(x => x.gr.includes("Regen naht") && x.tag === heuteISO()).map(x => x.std);
+    if (rn.length || F.regenNah) f.push(["Regen naht", `${F.regenNah ? `${esc(F.regenNah.name)} (${Math.round(F.regenNah.d)} km) misst Regen. ` : ""}${rn.length ? `Vor dem Regen (heute ${rn.slice(0, 4).join(", ")} Uhr) ` : "Vor einem Regenband "}kann kalte Luft aus dem Regen vorauslaufen (Böenwalze): Temperatursturz und Böen über 50 km/h, auch ohne Gewitter. Keine schnellen Abgleiter vor dem Regen.`]); }
   f.push(["Regen/Gewitter", F.regenSt ? `${esc(F.regenSt.name)} misst Regen (${F.regenSt.regen.toFixed(1)} mm in 10 Min): kein Flugwetter` : F.zuk.some(x => x.gr.includes("Regen") || x.gr.includes("Gewitter")) ? `Prognose: ${[...new Set(F.zuk.filter(x => x.gr.includes("Regen") || x.gr.includes("Gewitter")).map(x => x.tag === heuteISO() ? x.std + " Uhr" : "morgen " + x.std + " Uhr"))].slice(0, 4).join(", ")} Regen oder Gewitter – dann kein Flugwetter` : "kein Regen und keine Gewitter erwartet"]);
   if (F.mv){
     const b = F.mv.bestes;
@@ -707,7 +720,7 @@ function flugPrognose(){
   el.innerHTML = `<p class="fp-fazit s${F.jetzt ? F.jetzt.st : 0}"><b>${F.jetzt ? AMPEL[F.jetzt.st] : "–"}</b> jetzt${F.jetzt && F.jetzt.gr.length ? ` (${esc(F.jetzt.gr.join(", "))})` : ""}. ${fazit}</p>`
     + reihe(F.v ? `Gemessen<small>${esc(F.v.name)}</small>` : "", vergZ)
     + reihe("Heute", heuteZ) + reihe("Morgen", morgenZ)
-    + `<p class="leg fp-leg"><span><i class="s0"></i>fliegbar</span><span><i class="s1"></i>aufpassen</span><span><i class="s2"></i>eher nicht</span><span>Zahlen: Wind / <small>Böen</small> km/h auf Flughöhe</span><span><em class="ic-f">F</em>Föhn <em class="ic-b">B</em>Bise <em class="ic-r">R</em>Regen <em class="ic-g">G</em>Gewitter <em class="ic-n">N</em>Nebel <em class="ic-le">Lee</em>Lee hinter Gipfel <em class="ic-t">T</em>Bodenturbulenz <em class="ic-m">M</em>Modelle uneinig <em class="ic-l">L</em>Luftraum</span></p>`
+    + `<p class="leg fp-leg"><span><i class="s0"></i>fliegbar</span><span><i class="s1"></i>aufpassen</span><span><i class="s2"></i>eher nicht</span><span>Zahlen: Wind / <small>Böen</small> km/h auf Flughöhe</span><span><em class="ic-f">F</em>Föhn <em class="ic-b">B</em>Bise <em class="ic-r">R</em>Regen <em class="ic-v">V</em>Regen naht (Böenwalze) <em class="ic-g">G</em>Gewitter <em class="ic-n">N</em>Nebel <em class="ic-le">Lee</em>Lee hinter Gipfel <em class="ic-t">T</em>Bodenturbulenz <em class="ic-m">M</em>Modelle uneinig <em class="ic-l">L</em>Luftraum</span></p>`
     + `<dl class="fp-gr">${f.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`
     + (F.mv && F.mv.zeilen.length ? `<details class="fp-mv"><summary>Modellvergleich (Wind / Böen am Boden, km/h)</summary><table><thead><tr><th>Modell</th><th>Raster</th><th>Fehler letzte Std</th><th>13 Uhr</th><th>16 Uhr</th></tr></thead><tbody>${F.mv.zeilen.map(z => `<tr${F.mv.bestes && z.id === F.mv.bestes.id ? ' class="best"' : ""}><th>${esc(z.n)}</th><td>${z.raster}</td><td>${z.fehler != null ? "±" + z.fehler.toFixed(0) : "–"}</td><td>${z.h13 && z.h13.w != null ? `${rund(z.h13.w)} / <span class="${windKl(z.h13.g)}">${rund(z.h13.g)}</span>` : "–"}</td><td>${z.h16 && z.h16.w != null ? `${rund(z.h16.w)} / <span class="${windKl(z.h16.g)}">${rund(z.h16.g)}</span>` : "–"}</td></tr>`).join("")}</tbody></table><p class="hinweis">Gratis über Open-Meteo. «Fehler» = mittlere Abweichung vom gemessenen Wind der nächsten Station in den letzten Stunden.</p></details>` : "");
 }
