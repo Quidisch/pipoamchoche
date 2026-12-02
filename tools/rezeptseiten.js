@@ -1,5 +1,6 @@
 /* Erzeugt für jedes Rezept eine statische Seite /rezept/<id>/ mit schema.org-Rezeptdaten.
-   Bring! (Rezept-Import) liest diese Seiten. Sie leiten bewusst nicht weiter, damit Bring! die Daten sicher findet.
+   Bring! (Rezept-Import) und Google lesen diese Seiten. Menschen werden per /rezept-weiter.js sofort ins Rezept
+   der Website (/#rezept/<id>) geschickt; Bots und Bring! bleiben hier (kein serverseitiger Redirect, sonst fehlen die Daten).
    Läuft beim Veröffentlichen (deploy.yml), die Seiten werden nicht eingecheckt. */
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..", "site");
@@ -30,7 +31,8 @@ function seite(r, n, ing, dir){
   const html = `<!doctype html>
 <html lang="de-CH"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'self'">
+<script src="/rezept-weiter.js?v=1"></script>
 <title>${esc(r.name)} · Rezept · Pipo am choche</title>
 <meta name="description" content="${esc(beschreibung)}">
 ${dir === r.id ? "" : '<meta name="robots" content="noindex">\n'}<link rel="canonical" href="${esc(url)}">
@@ -41,10 +43,14 @@ ${dir === r.id ? "" : '<meta name="robots" content="noindex">\n'}<link rel="cano
 <meta property="og:image" content="${esc(image)}">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
-<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#24211d;background:#faf7f2;line-height:1.5}a{color:#b8432f}</style>
+<link rel="stylesheet" href="/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="/rechtliches.css?v=2">
 </head><body>
-<main>
-<p><a href="/#rezept/${esc(r.id)}">Zum Rezept auf pipoamchoche.ch</a></p>
+<header><div class="wrap bar">
+  <a class="brand" href="/"><img src="/logo.svg?v=2" alt="">Pipo <span class="am">am</span> choche</a>
+  <a class="back" href="/#rezept/${esc(r.id)}">Zum Rezept →</a>
+</div></header>
+<main class="wrap">
 <h1>${esc(r.name)}</h1>
 <img src="${esc(image)}" alt="" width="240" style="max-width:100%;height:auto">
 <p>Für <span>${esc(yieldText)}</span></p>
