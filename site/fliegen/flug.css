@@ -449,13 +449,13 @@ details.anleitung summary{font-weight:700;cursor:pointer}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sto-fav .fav.an{background:#524a43;border-color:#524a43}}
 /* Volten-Skizze (Pipo 2026-12-02) */
 .volte{margin:14px 0 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.vo-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vo-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;max-width:720px;margin:0 auto}
 .vo-kopf h3{font-family:var(--display);font-weight:500;font-size:1.1rem;margin:0 4px 0 0}
 .vo-n{color:var(--muted);font-size:.85rem}
 .vo-var{display:flex;flex-wrap:wrap;gap:4px}
 .vo-var button{font:inherit;font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .vo-var button[aria-pressed="true"]{background:var(--kopf);border-color:var(--kopf);color:#f3ede4}
-.vo-nochmal{margin-left:auto;font:inherit;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.vo-nochmal{margin-left:0;font:inherit;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .vo-bild{margin:10px auto 0;max-width:720px}
 .vo-svg{display:block;width:100%;height:auto;border-radius:14px;font-family:var(--body)}
 .vo-grund{fill:var(--surface);stroke:var(--line);stroke-width:.3}
