@@ -11,7 +11,7 @@ const PW_SALZ = "pipoamchoche-flug:";
 const OK_KEY = "flug.ok";
 const ALLE = 15 * 60 * 1000;
 
-import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=14";
+import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=15";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
@@ -218,6 +218,9 @@ async function laden(){
   if (p.status === "fulfilled") D.prog = p.value; else D.fehler.push("Prognose");
   if (m.status === "fulfilled") D.msw = m.value; else D.fehler.push("MeteoSchweiz");
   if (w.status === "fulfilled") D.wm = w.value; else D.fehler.push("weitere Stationen");
+  /* Talstationen im Alpstein (Flugschule Alpstein, beim Veröffentlichen alle 15 Min. geholt, tools/alpstein.js) */
+  try{ const al = await holen("alpstein.json?t=" + Date.now()); const fr = (al.stationen || []).filter(s => Date.now() - s.t < 2 * 3600e3);
+    if (fr.length) D.wm = [...(D.wm || []).filter(s => !fr.some(f => km(f.lat, f.lon, s.lat, s.lon) < 0.3)), ...fr]; }catch(e){}
   if (r.status === "fulfilled") D.radar = r.value; else D.fehler.push("Radar");
   try{ await verlaufLaden(); }catch(e){ D.verlauf = []; }
   await Promise.allSettled([modelleLaden(), staubLaden()]);
@@ -429,7 +432,7 @@ function volteZeichnen(neu){
     ${wahlTxt}<div class="vo-bild">${volteSvg(v, ruhig, wahl && wahl.c)}</div>
     <div class="vo-leg">${volteLegende(v)}<span class="vo-chip"><i class="vo-i-ab"></i>Abbauraum</span><span class="vo-chip"><i class="vo-i-lp"></i>Landeplatz</span></div>
     ${v.tx && v.tx.length ? `<ul class="vo-tx">${v.tx.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-    <a class="vo-gm" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=${llat},${llon}&amp;zoom=18&amp;basemap=satellite" target="_blank" rel="noopener">Landeplatz auf Google Maps ↗</a>
+    <a class="vo-gm" href="${v.gq ? `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(v.gq)}` : `https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=${llat},${llon}&amp;zoom=18&amp;basemap=satellite`}" target="_blank" rel="noopener">Landeplatz auf Google Maps ↗</a>
     <p class="vo-hin">Vereinfachte eigene Skizze, Norden oben, Pfeile zeigen woher der Wind kommt. Massgebend sind Flugschule und Tafel vor Ort.</p>`;
 }
 /* Ortssuche über swisstopo (Ortschaften, Berge, Flurnamen in der Schweiz) */
@@ -555,7 +558,7 @@ function kachelKlick(i){
    und Stichworte aus dem MeteoSchweiz-Bericht. */
 const median = a => { const b = a.filter(v => v != null && isFinite(v)).sort((x, y) => x - y); return b.length ? (b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2) : null; };
 function stoStationen(){
-  const alle = [...Object.values(D.msw || {}).map(s => ({ ...s, wid:"meteoswiss-" + s.id, quelle:"MeteoSchweiz" })), ...(D.wm || []).map(s => ({ ...s, wid:s.id }))]
+  const alle = [...Object.values(D.msw || {}).map(s => ({ ...s, wid:"meteoswiss-" + s.id, quelle:"MeteoSchweiz" })), ...(D.wm || []).filter(s => !String(s.id).startsWith("alpstein-")).map(s => ({ ...s, wid:s.id }))]
     .filter(s => s.w != null && s.lat != null).map(s => ({ ...s, d:km(STO.lat, STO.lon, s.lat, s.lon) }));
   const berg = alle.filter(s => s.alt >= 900 && imFlugband(s.alt, s.d)).sort((a, b) => a.d - b.d);
   return berg.length ? berg : alle.filter(s => s.d <= 40).sort((a, b) => a.d - b.d);
