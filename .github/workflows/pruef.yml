@@ -36,16 +36,23 @@ jobs:
                 await p.screenshot({ path:`bilder/${name}-2-${t}.jpg`, type:"jpeg", quality:72, fullPage:true });
               }
               await p.click('[data-tab="lage"]'); await p.waitForTimeout(500);
+              await p.click('[data-fav="flumserberg"]'); await p.waitForTimeout(6000);
+              await p.evaluate(() => window.scrollTo(0, 0));
+              await p.screenshot({ path:`bilder/${name}-1b-flumserberg.jpg`, type:"jpeg", quality:72 });
+              await p.click('[data-tab="lawinen"]'); await p.waitForTimeout(600);
+              await p.screenshot({ path:`bilder/${name}-2b-lawinen-flumserberg.jpg`, type:"jpeg", quality:72, fullPage:true });
+              await p.click('[data-tab="lage"]'); await p.waitForTimeout(500);
+              await p.click('[data-modus="lawinen"]'); await p.waitForTimeout(2000);
               await p.evaluate(() => document.querySelector(".karte-box").scrollIntoView());
               await p.screenshot({ path:`bilder/${name}-3-lawinenkarte.jpg`, type:"jpeg", quality:72 });
               await p.click('[data-modus="touren"]');
               await p.waitForTimeout(4000);
               const bb = await (await p.$("#karte")).boundingBox();
-              await p.mouse.click(bb.x + bb.width / 2 + 20, bb.y + bb.height / 2 + 20);
+              await p.mouse.click(bb.x + bb.width / 2 + 60, bb.y + bb.height / 2 + 90);
               await p.waitForTimeout(5000);
               await p.evaluate(() => document.querySelector(".karte-box").scrollIntoView());
               await p.screenshot({ path:`bilder/${name}-4-tourenkarte.jpg`, type:"jpeg", quality:72 });
-              await p.evaluate(() => document.querySelector("#ortBox").scrollIntoView());
+              await p.evaluate(() => { const e = document.querySelector("#ortBox"); if (e) e.scrollIntoView(); });
               await p.waitForTimeout(400);
               await p.screenshot({ path:`bilder/${name}-5-punkt.jpg`, type:"jpeg", quality:72 });
               await p.click('[data-modus="gebiete"]'); await p.evaluate(() => document.querySelector(".karte-box").scrollIntoView()); await p.waitForTimeout(3000);

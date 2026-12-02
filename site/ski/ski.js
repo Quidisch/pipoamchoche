@@ -96,9 +96,15 @@ function inRing(x, y, ring){
   }
   return drin;
 }
+/* nur Regionen, für die es ein Bulletin gibt */
+function mitBulletin(){
+  if (!D.lawinen) return [];
+  if (D.lawinen._mb) return D.lawinen._mb;
+  const ids = new Set(D.lawinen.bulletins.flatMap(b => b.reg.map(r => r[0])));
+  return D.lawinen._mb = Object.entries(D.lawinen.regionen || {}).filter(([id]) => ids.has(id));
+}
 function regionBei(lat, lon){
-  const R = (D.lawinen && D.lawinen.regionen) || {};
-  for (const [id, polys] of Object.entries(R))
+  for (const [id, polys] of mitBulletin())
     for (const p of polys) if (inRing(lon, lat, p[0]) && !p.slice(1).some(h => inRing(lon, lat, h))) return id;
   return null;
 }
@@ -108,9 +114,9 @@ const regionName = id => { const b = bulletinFuer(id); const r = b && b.reg.find
 function regionNahe(lat, lon){
   const id = regionBei(lat, lon); if (id) return { id, nah:false };
   let best = null, bd = 1e9;
-  for (const [rid, polys] of Object.entries((D.lawinen && D.lawinen.regionen) || {}))
+  for (const [rid, polys] of mitBulletin())
     for (const p of polys) for (const [x, y] of p[0]){ const d = km(lat, lon, y, x); if (d < bd){ bd = d; best = rid; } }
-  return best && bd < 25 ? { id:best, nah:true, d:bd } : null;
+  return best && bd < 40 ? { id:best, nah:true, d:bd } : null;
 }
 
 /* ---------- Daten ---------- */
@@ -222,7 +228,7 @@ function lohnt(g, i){
   if (w.tmax > 5){ p -= 1; gr.push("weicher Schnee am Nachmittag"); }
   if (w.tmin < -15){ p -= 1; gr.push("sehr kalt"); }
   p += Math.log2((g.km || 20) / 10) * 1.5;
-  p -= a.min / 45;
+  p -= a.min / 30 + Math.max(0, a.min - 120) / 20;   /* Tagesausflug: über 2 Std. Fahrt zählt doppelt */
   p -= (g.preis || 60) / 40;
   if (s.st === "teil"){ p -= 2; gr.push("nur Teilbetrieb"); }
   if (s.offen === false) p -= 50;
@@ -287,7 +293,7 @@ function lage(){
   const k = (titel, wert, txt, st = 0, ziel = "") => `<button type="button" class="kachel s${st}" data-ziel="${ziel}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span></button>`;
   $("#lage").innerHTML =
     k("Lawinengefahr", B ? `<i class="lst" style="--c:${ST_FARBE[lst]}">${lst}</i>${subVon(B)} ${STUFEN[lst]}` : "–",
-      B ? `${esc(regionName(R.id))}${R.nah ? " (nächste Region)" : ""}${probleme.length ? `<small>${esc(probleme.join(", "))}</small>` : ""}<small>gültig bis ${new Date(B.bis).toLocaleString("de-CH", { weekday:"short", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Zurich" })}</small>`
+      B ? `${esc(regionName(R.id))}${R.nah ? `<small>nächste Warnregion, ${rund(R.d)} km entfernt</small>` : ""}${probleme.length ? `<small>${esc(probleme.join(", "))}</small>` : ""}<small>gültig bis ${new Date(B.bis).toLocaleString("de-CH", { weekday:"short", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Zurich" })}</small>`
         : D.lawinen ? "kein Bulletin für diesen Ort<small>Lawinenbulletin gilt in den Alpen und im Jura</small>" : "Bulletin wird geladen", ampelLawine(lst), "lawinen") +
     k("Neuschnee", `${rund(neu24)} cm`, `letzte 24 Std. (Modell)<small>nächste 48 Std.: ${rund(neu48z)} cm</small>${hsSt && hsSt.d24 != null ? `<small>gemessen ${esc(hsSt.n)}: ${hsSt.d24 > 0 ? "+" : ""}${rund(hsSt.d24)} cm in 24 Std.</small>` : ""}`, 0, "prognose") +
     k("Schneehöhe", hsSt ? `${rund(hsSt.hs)} cm` : j && j.hs != null ? `${rund(j.hs * 100)} cm` : "–",
@@ -343,7 +349,7 @@ function lawinen(){
   const box = $("#lwOrt"), liste = $("#lwListe");
   if (!D.lawinen || !D.lawinen.bulletins.length){ box.innerHTML = `<p class="leer">Lawinenbulletin gerade nicht verfügbar. Im Sommer gibt das SLF kein tägliches Bulletin heraus.</p>`; liste.innerHTML = ""; return; }
   const R = LW_REG ? { id:LW_REG } : regionNahe(STO.lat, STO.lon), b = R && bulletinFuer(R.id);
-  box.innerHTML = b ? bulletinHtml(b, R.id) : `<p class="leer">Für ${esc(STO.n)} gibt es kein Bulletin (ausserhalb der Warnregionen). Wähle unten eine Region oder tippe auf der Karte in ein Gebiet.</p>`;
+  box.innerHTML = b ? (R.nah ? `<p class="hinweis">${esc(STO.n)} liegt ausserhalb der Warnregionen. Gezeigt wird die nächste Region (${rund(R.d)} km).</p>` : "") + bulletinHtml(b, R.id) : `<p class="leer">Für ${esc(STO.n)} gibt es kein Bulletin (ausserhalb der Warnregionen). Wähle unten eine Region oder tippe auf der Karte in ein Gebiet.</p>`;
   /* alle Regionen nach Gefahrenstufe */
   const gruppen = [5, 4, 3, 2, 1].map(s => ({ s, l:D.lawinen.bulletins.filter(x => stufeVon(x) === s) })).filter(x => x.l.length);
   liste.innerHTML = gruppen.map(g => `<details class="lw-gr"${g.s >= 3 ? " open" : ""}><summary><i class="lst" style="--c:${ST_FARBE[g.s]}">${g.s}</i> ${STUFEN[g.s]} <small>${summe(g.l.map(x => x.reg.length))} Regionen</small></summary>
@@ -457,7 +463,11 @@ function modus(m){
   Object.assign(kart, MODI[m]); schreib("ski.ebenen", JSON.stringify(kart)); schreib("ski.modus", m);
   document.querySelectorAll("#modi [data-modus]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modus === m));
   document.querySelectorAll("#kartenSchalter [data-k]").forEach(c => { c.checked = !!kart[c.dataset.k]; });
-  if (m === "touren" && KARTE && KARTE.getZoom() < 11) KARTE.setZoom(11);
+  if (KARTE){
+    if (m === "touren" && KARTE.getZoom() < 11) KARTE.setZoom(11);
+    if (m === "gebiete" && KARTE.getZoom() > 9.5) KARTE.setView([STO.lat - 0.35, STO.lon], 9);
+    if (m === "lawinen" && KARTE.getZoom() > 10) KARTE.setZoom(9);
+  }
   karte();
 }
 function karte(){

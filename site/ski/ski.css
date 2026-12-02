@@ -98,7 +98,8 @@
 /* Gewählter Punkt */
 .ort-k{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .ort-k > div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:.86rem}
-.ort-k b{font-size:1.15rem;display:flex;align-items:center;gap:6px}
+.ort-k > div > b{font-size:1.15rem;display:flex;align-items:center;gap:6px}
+.ort-k span b{display:inline}
 .neig.n2{color:var(--w3)} .neig.n3{color:var(--rot)}
 .hc{margin:10px 0 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--gruen) 12%,var(--surface))}
 .hc.s1{background:color-mix(in srgb,var(--gelb) 18%,var(--surface))} .hc.s2{background:color-mix(in srgb,var(--rot) 14%,var(--surface))}
