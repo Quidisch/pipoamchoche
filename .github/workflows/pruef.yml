@@ -1,0 +1,23 @@
+name: pruef
+on:
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e
+          UA="pipoamchoche.ch Biwak-Seite"
+          curl -s -A "$UA" https://www.sac-cas.ch/robots.txt | head -40
+          echo "== sitemap"; curl -s -A "$UA" https://www.sac-cas.ch/sitemap.xml | head -c 1500; echo
+          echo "== seite"; curl -sL -A "$UA" "https://www.sac-cas.ch/de/huetten-und-touren/sac-tourenportal/glecksteinhuette-sac-2147000118/" -o g.html; ls -la g.html
+          grep -o -i "bewartet[^<]\{0,80\}\|Winterraum[^<]\{0,80\}\|Notunterkunft[^<]\{0,80\}" g.html | head -20
+          python3 - <<'P'
+          import re
+          s=open('g.html',encoding='utf8',errors='ignore').read()
+          i=s.lower().find('bewartet'); print(re.sub(r'\s+',' ',s[i-1500:i+3000]))
+          P
+          echo "== api?"; grep -o 'https\?://[^"]*api[^"]*' g.html | sort -u | head
+          grep -o 'data-[a-z-]*="[^"]\{0,80\}"' g.html | sort -u | head -30
+          true
