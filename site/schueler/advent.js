@@ -10,7 +10,7 @@ const INHALT = window.ADVENT_INHALT || [];
 const box = document.getElementById("sadvent");
 if (!box || INHALT.length < 24) return;
 const KEY = "schueler.advent";
-const load = () => { try{ const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? { o: Array.isArray(v.o) ? v.o : [], a: v.a && typeof v.a === "object" ? v.a : {}, i: !!v.i } : { o: [], a: {} }; }catch(e){ return { o: [], a: {} }; } };
+const load = () => { try{ const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? { o: Array.isArray(v.o) ? v.o : [], a: v.a && typeof v.a === "object" ? v.a : {}, i: !!v.i, k: v.k && typeof v.k === "object" ? v.k : {} } : { o: [], a: {} }; }catch(e){ return { o: [], a: {} }; } };
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
 let st = load();
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -161,7 +161,7 @@ function tuer(d, i, h){
   const lab = frei ? `Türchen ${d}${auf ? `, offen: ${x.titel}${gel ? ", gelöst" : ", noch nicht gelöst"}` : heu ? ", heute" : ""}` : `Türchen ${d}, noch gesperrt`;
   return `<button class="a-tuer${frei ? "" : " gesperrt"}${auf ? " auf" : ""}${heu ? " heute" : ""}" data-tag="${d}" style="--fa:${FARBEN[i % FARBEN.length]};--th:${t[1]}" aria-label="${esc(lab)}">
     <span class="a-innen"><i class="a-nrk">${d}</i>${bu ? `<strong class="a-bu">${esc(bu)}</strong>` : t[2]}<small>${esc(x.titel)}</small>${gel ? `<em class="ok">${IC.ok}</em>` : auf ? `<em class="offen">?</em>` : ""}</span>
-    <span class="a-blatt"><b>${d}</b>${frei ? "" : IC.schloss}${heu && !auf ? `<i>Heute!</i>` : ""}</span></button>`;
+    <span class="a-blatt"><b>${d}</b>${frei && !(gesperrtMitCode(d) && !auf) ? "" : IC.schloss}${heu && !auf ? `<i>Heute!</i>` : ""}</span></button>`;
 }
 function meldung(t){
   const m = ov?.querySelector(".a-meldung"); if (!m) return;
@@ -192,6 +192,7 @@ function klick(e){
     return;
   }
   if (offen(d)){ zeigeInhalt(d); return; }
+  if (gesperrtMitCode(d)){ zeigeCode(d); return; }
   st.o.push(d); save(); zaehle(d, "o");
   b.classList.add("auf"); b.setAttribute("aria-label", `Türchen ${d}, offen: ${INHALT[d - 1].titel}`);
   b.querySelector(".a-blatt i")?.remove();
@@ -201,6 +202,14 @@ function klick(e){
 }
 function senden(e){
   e.preventDefault(); if (!dlg) return;
+  if (dlg.dataset.tag.startsWith("c")){
+    const d = +dlg.dataset.tag.slice(1), inp = dlg.querySelector("input");
+    if (inp.value.replace(/[\s'’.]/g, "") === codeVon(INHALT[d - 1])){
+      st.k = st.k || {}; st.k[d] = true; save(); dlg.remove(); dlg = null;
+      const b = ov.querySelector(`.a-tuer[data-tag="${d}"]`); if (b) b.click(); return;
+    }
+    dlg.querySelector(".a-fehler").hidden = false; inp.select(); inp.classList.remove("wackel"); void inp.offsetWidth; inp.classList.add("wackel"); return;
+  }
   const d = +dlg.dataset.tag, x = INHALT[d - 1], inp = dlg.querySelector(".a-eingabe input"), t = inp.value.trim();
   if (!t){ inp.focus(); return; }
   if (pruefe(x, t)){ st.a[d] = "ok"; save(); zaehle(d, "g"); zeigeInhalt(d, true); return; }
@@ -236,7 +245,7 @@ function zeigeInhalt(d, nachAntwort){
     ${x.lesen ? `<div class="a-lesen"><span>Lies zuerst den Text genau:</span>${x.lesen.split(/\n\n+/).map(t => `<p>${esc(t)}</p>`).join("")}</div>` : ""}
     <p class="a-frage">${x.lesen ? "<b>Frage:</b> " : ""}${esc(x.frage)}</p>${teil}
     ${x.tipp && !gel ? `<p class="a-tipp"${tippOffen ? "" : " hidden"}><b>Tipp:</b> ${esc(x.tipp)}</p>${tippOffen ? "" : `<div class="a-knoepfe"><button type="button" class="a-klein" data-tipp>Tipp anzeigen</button></div>`}` : ""}
-    ${gel ? `<div class="a-erkl ok">${bu ? `<div class="a-bu-gross"><span>Dein Buchstabe</span><strong>${esc(bu)}</strong></div>` : ""}<b>Richtig, super!</b><p>${esc(x.text)}</p></div>` : ""}
+    ${gel ? `<div class="a-erkl ok">${bu ? `<div class="a-bu-gross"><span>Dein Buchstabe</span><strong>${esc(bu)}</strong></div>` : ""}<b>Richtig, super!</b><p>${esc(x.text)}</p></div>${x.hinweis ? `<div class="a-auftrag a-hinweis">${esc(x.hinweis)}</div>` : ""}` : ""}
     <button type="button" class="a-weiter" data-dzu>Zurück zum Kalender</button></div>`;
   if (nachAntwort){
     const g = ov.querySelector(`.a-tuer[data-tag="${d}"]`); if (g){ const i = [...ov.querySelectorAll(".a-tuer")].indexOf(g); g.outerHTML = tuer(d, i, heute()); }
@@ -257,6 +266,22 @@ function zeigeIntro(){
     <div class="a-auftrag"><b>Dein Auftrag:</b> Schreib das Lösungswort auf und bring es <b>Herrn Wetter nach den Weihnachtsferien</b> mit. Dafür bekommst du eine Belohnung!</div>
     <button type="button" class="a-weiter" data-intro>Los geht's!</button></div>`;
   dlg.querySelector(".a-weiter").focus({ preventScroll: true });
+}
+/* Geheimzahl (Pipo 2.12.): Türchen mit «code» gehen erst auf, wenn man die Zahl von Herrn Wetter eintippt.
+   Einmal richtig eingegeben, bleibt es auf diesem Gerät offen (st.k). */
+const codeVon = x => { try{ return x.code ? atob(x.code) : ""; }catch(e){ return ""; } };
+const gesperrtMitCode = d => !!codeVon(INHALT[d - 1]) && !st.k?.[d];
+function zeigeCode(d){
+  dlg = document.createElement("div"); dlg.className = "a-dlg"; dlg.dataset.tag = "c" + d; ov.append(dlg);
+  dlg.innerHTML = `<div class="a-blatt-gross a-intro" style="--th:#c8452c" role="document">
+    <button class="a-dzu" data-dzu aria-label="Zurück zum Kalender">${IC.zu}</button>
+    <h3>Türchen ${d} ist verschlossen</h3>
+    <p>Dieses Türchen hat ein Zahlenschloss. Die Geheimzahl bekommst du von <b>Herrn Wetter</b>.</p>
+    <form class="a-eingabe a-codeform" autocomplete="off"><label><span class="a-vh">Geheimzahl</span>
+      <input inputmode="numeric" placeholder="Geheimzahl" spellcheck="false"></label><button class="a-pruef">Öffnen</button></form>
+    <p class="a-fehler" role="alert" hidden>Das ist nicht die richtige Zahl. Frag Herrn Wetter!</p>
+    <button type="button" class="a-weiter" data-dzu>Zurück zum Kalender</button></div>`;
+  dlg.querySelector("input").focus({ preventScroll: true });
 }
 function schliesseInhalt(){
   if (!dlg) return;

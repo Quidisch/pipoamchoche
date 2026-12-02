@@ -182,3 +182,6 @@ body.a-open{overflow:hidden}
 .a-wtipp{margin-top:10px;border:2px solid #f2b632;background:transparent;color:#f2b632;border-radius:999px;padding:7px 16px;font-weight:800;min-height:40px}
 .a-wtipp:hover{background:rgba(242,182,50,.15)}
 .a-wtipp-text{margin:10px 0 0;background:#fdf4dc;color:#3d3214;border-radius:10px;padding:10px 12px;line-height:1.45}
+.a-hinweis{margin-top:12px}
+.a-codeform{margin:6px 0 0}
+.a-blatt-gross .a-dzu svg{stroke:currentColor}

@@ -3,7 +3,8 @@
    8 Türchen mit Knobelaufgabe (Pipo 2.12.: «mache noch 4 wissentexte» → Tage 2, 8, 16, 18 wurden Lesetexte). Pipo: «knobeliger, nicht so einfach», Appenzellerland-Themen, keine Landsgemeinde,
    6. Dezember Samichlaus, 21. Dezember kürzester Tag.
    Felder: art ("lesen" | "knobel"), thema (siehe THEMEN in advent.js), titel, lesen (freiwillig, Absätze mit \n\n),
-   frage, text (Erklärung nach dem Lösen), tipp (freiwillig).
+   frage, text (Erklärung nach dem Lösen), tipp (freiwillig), hinweis (freiwillig, nach dem Lösen hervorgehoben),
+   code (freiwillig, Base64): das Türchen geht erst auf, wenn man diese Geheimzahl eintippt (Pipo 2.12.: Türchen 8, Zahl von Herrn Wetter).
    Pipo 2.12.: keine Antworten zum Antippen mehr (man konnte einfach alle durchklicken). Alles wird eingetippt:
    loesung = [erlaubte Antworten] oder bereich = [min, max] für Schätzzahlen, einheit (freiwillig, darf mit eingetippt werden).
    antworten + richtig (Antippen) funktioniert technisch noch, wird aber nicht mehr verwendet. */
@@ -42,8 +43,9 @@ window.ADVENT_INHALT = [
     lesen: "Kraken gehören zu den klügsten Tieren im Meer. Mit ihren acht Armen voller Saugnäpfe können sie sogar Schraubdeckel von Gläsern öffnen.\n\nEin Krake hat drei Herzen: Zwei pumpen das Blut durch die Kiemen, das dritte durch den Rest des Körpers. Sein Blut ist blau, weil darin Kupfer den Sauerstoff transportiert. Bei uns Menschen macht das Eisen das Blut rot. Kraken haben keine Knochen. Darum können sie sich durch jedes Loch zwängen, das grösser ist als ihr harter Schnabel.",
     frage: "In einem Aquarium leben einige Kraken. Zusammen haben sie 48 Arme. Wie viele Herzen schlagen in diesem Aquarium?",
     loesung: ["18"], einheit: "Herzen", tipp: "Finde zuerst heraus, wie viele Kraken es sind.",
-    text: "18 Herzen. 48 Arme : 8 Arme = 6 Kraken, und 6 · 3 Herzen = 18 Herzen." },
-  /* 8 */ { art: "lesen", thema: "tiere", titel: "Kaiserpinguine",
+    text: "18 Herzen. 48 Arme : 8 Arme = 6 Kraken, und 6 · 3 Herzen = 18 Herzen.",
+    hinweis: "Achtung: Türchen 8 ist mit einer Geheimzahl verschlossen! Frag Herrn Wetter nach der Zahl. Ohne sie geht Türchen 8 nicht auf." },
+  /* 8 */ { art: "lesen", thema: "tiere", titel: "Kaiserpinguine", code: "OTEwMA==", /* Pipo 2.12.: Geheimzahl von Herrn Wetter (Base64) */
     lesen: "Kaiserpinguine sind die grössten Pinguine. Sie leben in der Antarktis, wo es im Winter bis −50 °C kalt wird. Mitten im antarktischen Winter, im Mai oder Juni, legt das Weibchen ein einziges Ei. Sofort übergibt es das Ei dem Männchen und wandert zum Meer, um Fische zu fressen.\n\nDas Männchen hält das Ei nun etwa 65 Tage lang auf seinen Füssen unter einer warmen Bauchfalte. In dieser Zeit frisst es nichts. Bei Sturm drängen sich Tausende von Männchen eng aneinander und wechseln sich ab: Wer aussen friert, darf nach einer Weile in die warme Mitte.",
     frage: "Ein Weibchen legt sein Ei am 20. Mai. An welchem Tag schlüpft das Küken ungefähr? Schreib das Datum, z. B. 3. März.",
     loesung: ["24. Juli", "24.7.", "24.07.", "24.7", "24.07", "am 24. Juli", "24 Juli"],
