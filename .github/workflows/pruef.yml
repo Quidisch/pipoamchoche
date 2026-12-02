@@ -9,8 +9,11 @@ jobs:
       - name: Seiten
         run: |
           set +e
-          curl -sS -m 30 -L -o f.html "https://snow.myswitzerland.com/schneebericht/piste/flumserberg/?integration=true&onlyupdated=0&noidx=1"
-          curl -sS -m 30 -L -o a.html "https://snow.myswitzerland.com/schneebericht/piste/?integration=true&onlyupdated=0&noidx=1"
-          curl -sS -m 30 -L -o s.html "https://snow.myswitzerland.com/schneebericht/piste.saisondaten/flumserberg/?noidx=1"
-          for f in f.html a.html s.html; do gzip -9c $f | base64 -w0 | sed "s/^/BILD $f.gz /"; echo; done
+          for p in 1 2 3 4 5 6 7; do
+            u="https://snow.myswitzerland.com/schneebericht/piste/"; [ $p -gt 1 ] && u="$u?p=$p"
+            curl -sS -m 30 -L -A "pipoamchoche.ch Schneebericht" -o p$p.html -w "FINAL $p %{url_effective} %{http_code} %{size_download}\n" "$u"
+            sleep 2
+          done
+          curl -sS -m 30 -L -o d.html -w "FINAL d %{url_effective} %{http_code}\n" "https://snow.myswitzerland.com/schneebericht/flumserberg-113/"
+          tar czf - p*.html d.html | base64 -w0 | sed "s/^/BILD alle.tgz /"; echo
           true
