@@ -17,7 +17,8 @@ const ALLE = 15 * 60 * 1000;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
+const rund = v => v == null || isNaN(v) ? "–" : Math.round(v) || 0;
+const grad = v => v == null || isNaN(v) ? "–" : String(Math.round(v) || 0);
 const lies = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
 const schreib = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
 const liesSitz = k => { try{ return sessionStorage.getItem(k); }catch(e){ return null; } };
@@ -300,7 +301,7 @@ function lage(){
       hsSt ? `gemessen, ${esc(hsSt.n)} (${hsSt.alt} m)<small>${rund(hsSt.d)} km entfernt · SLF · ${vor(hsSt.t)}</small>` : j ? "Modell am Standort<small>keine SLF-Station in 30 km</small>" : "", 0, "schnee") +
     k("Nullgradgrenze", j && j.nullg != null ? Math.round(j.nullg / 50) * 50 + " m" : "–", tw ? `heute bis ${Math.round(tw.nullMax / 50) * 50} m<small>${tw.nullMax > 2500 ? "Nassschnee am Nachmittag möglich" : tw.nullMax < 1000 ? "kalt, Pulver bleibt" : "Frühjahrs-/Sulzschnee nur an Südhängen"}</small>` : "", j && j.nullg > 2800 ? 1 : 0, "prognose") +
     k("Wind am Berg", j ? `${pfeil(j.d70, j.w70, 22)} ${rund(j.w70)} km/h` : "–", j ? `auf 3000 m aus ${richtung(j.d70)}${j.w70 >= 30 ? "<small>Triebschnee wird verfrachtet</small>" : ""}${wSt ? `<small>gemessen ${esc(wSt.n)} (${wSt.alt} m): ${rund(wSt.w)}, Böen ${rund(wSt.g)} km/h</small>` : ""}` : "", j && j.w70 >= 60 ? 2 : j && j.w70 >= 35 ? 1 : 0, "karte") +
-    k("Temperatur 2000 m", t2 != null ? `${t2.toFixed(0)} °C` : "–", t2 != null ? `jetzt${gef != null && gef < t2 - 2 ? `, gefühlt ${gef.toFixed(0)} °C` : ""}<small>am Standort ${j && j.temp != null ? j.temp.toFixed(0) + " °C" : "–"}${tw ? ` · heute ${tw.tmin.toFixed(0)} bis ${tw.tmax.toFixed(0)} °C` : ""}</small>` : "", gef != null && gef < -25 ? 1 : 0, "prognose") +
+    k("Temperatur 2000 m", t2 != null ? `${grad(t2)} °C` : "–", t2 != null ? `jetzt${gef != null && gef < t2 - 2 ? `, gefühlt ${grad(gef)} °C` : ""}<small>am Standort ${j && j.temp != null ? grad(j.temp) + " °C" : "–"}${tw ? ` · heute ${grad(tw.tmin)} bis ${grad(tw.tmax)} °C` : ""}</small>` : "", gef != null && gef < -25 ? 1 : 0, "prognose") +
     k("Sonne heute", tw ? `${wetterIc(tw.sonne, tw.schnee)} ${tw.sonne.toFixed(1)} h` : "–", tw ? `${sonneTxt(tw.sonne)}, 9–17 Uhr${tw.nebel >= 3 ? "<small>Nebel/schlechte Sicht möglich</small>" : ""}${tw.schnee >= 3 ? `<small>Schneefall ${rund(tw.schnee)} cm</small>` : ""}` : "", tw && tw.sonne < 1 ? 1 : 0, "prognose") +
     k("Lohnt sich heute", best ? esc(best.g.n) : "–", best ? `${esc(best.gruende.slice(0, 2).join(", "))}<small>${dauerTxt(best.a.min)} Anfahrt · ${best.g.km ? best.g.km + " km Pisten · " : ""}CHF ${best.g.preis}</small>` : D.gebiete ? "kein Gebiet offen" : "wird geladen", best ? best.st : 0, "gebiete");
 }
@@ -320,7 +321,7 @@ function wochen(){
     ${z("Wetter", w => `<td>${wetterIc(w.sonne, w.schnee)}<small>${w.sonne.toFixed(1)} h</small></td>`)}
     ${z("Neuschnee", w => `<td class="${w.schnee >= 10 ? "viel" : ""}">${w.schnee >= 0.5 ? rund(w.schnee) + " cm" : "–"}</td>`)}
     ${z("Nullgrad", w => `<td>${Math.round(w.nullg / 50) * 50} m</td>`)}
-    ${z("2000 m", w => `<td>${w.t2000 != null ? w.t2000.toFixed(0) + " °C" : "–"}</td>`)}
+    ${z("2000 m", w => `<td>${w.t2000 != null ? grad(w.t2000) + " °C" : "–"}</td>`)}
     ${z("Wind 3000 m", w => `<td>${pfeil(w.d70, w.w70, 14)} <b class="${windKl(w.w70)}">${rund(w.w70)}</b></td>`)}
     ${z("Böen Tal", w => `<td>${rund(w.boe)}</td>`)}
   </tbody></table>`;
