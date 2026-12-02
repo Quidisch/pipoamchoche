@@ -85,6 +85,11 @@ service cloud.firestore {
     // ---------- Durchschnitt aller bei den Übungsprüfungen (site/schulzimmer/pruefung-schnitt.js) ----------
     // Auch ohne Anmeldung. Pro Übungsprüfung nur { n: Anzahl Durchgänge, s: Summe der Prozente }.
     // Jeder Schreibvorgang darf nur einen Durchgang mit 0 bis 100 Prozent dazuzählen.
+    function adventGueltig(d) {
+      return d.keys().hasOnly(['o', 'g'])
+        && (!('o' in d) || (d.o is int && d.o >= 0))
+        && (!('g' in d) || (d.g is int && d.g >= 0));
+    }
     function schnittGueltig(d) {
       return d.keys().hasOnly(["n", "s"]) && d.keys().hasAll(["n", "s"])
           && d.n is int && d.s is int && d.s >= 0 && d.s <= d.n * 100;
@@ -99,6 +104,19 @@ service cloud.firestore {
                     && request.resource.data.n == resource.data.n + 1
                     && request.resource.data.s >= resource.data.s
                     && request.resource.data.s <= resource.data.s + 100;
+    }
+
+    // Adventskalender im Schülerbereich (Pipo 2.12.): pro Türchen t1…t24 nur Zähler o (geöffnet) und g (gelöst).
+    // Ohne Anmeldung, nur lesen und pro Schreibvorgang genau +1 in einem Feld. Keine Namen, keine Zeiten.
+    match /adventZahl/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 30;
+      allow create: if id.matches('^t([1-9]|1[0-9]|2[0-4])$')
+                    && adventGueltig(request.resource.data)
+                    && request.resource.data.get('o', 0) + request.resource.data.get('g', 0) == 1;
+      allow update: if adventGueltig(request.resource.data)
+                    && ((request.resource.data.get('o', 0) == resource.data.get('o', 0) + 1 && request.resource.data.get('g', 0) == resource.data.get('g', 0))
+                     || (request.resource.data.get('g', 0) == resource.data.get('g', 0) + 1 && request.resource.data.get('o', 0) == resource.data.get('o', 0)));
     }
 
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.

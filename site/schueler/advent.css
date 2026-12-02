@@ -1,0 +1,211 @@
+/* Wissens-Knobel-Kalender im Schülerbereich (Pipo 2.12.) */
+
+/* ---------- Balken oben im Schülerbereich ---------- */
+#sadvent{margin:0 auto 18px}
+.a-karte{position:relative;overflow:hidden;width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;text-align:left;
+  border:0;border-radius:22px;padding:14px 18px 14px 14px;color:var(--chalk);
+  background:radial-gradient(circle at 12% 30%,rgba(255,255,255,.14) 0 1.5px,transparent 2px) 0 0/46px 46px,
+    radial-gradient(circle at 70% 70%,rgba(255,255,255,.1) 0 1px,transparent 1.5px) 0 0/31px 31px,
+    linear-gradient(120deg,#2b2724 0%,#3a2622 60%,#5b2a1f 100%);
+  box-shadow:var(--shadow);transition:transform .15s}
+.a-karte:hover{transform:translateY(-2px)}
+.a-karte:active{transform:scale(.99)}
+.a-k-tuer{position:relative;display:grid;place-items:center;width:66px;height:74px;border-radius:12px;background:var(--terra);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 6px 14px -6px rgba(0,0,0,.6)}
+.a-k-tuer::before{content:"";position:absolute;inset:8px;border:2px dashed rgba(255,255,255,.35);border-radius:7px}
+.a-k-tuer b{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:2rem;color:#fff;line-height:1}
+.a-k-tuer i{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#f2b632;border:3px solid #2b2724;animation:a-puls 1.6s ease-in-out infinite}
+.a-k-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.a-k-text b{font-family:var(--display);font-weight:800;font-size:1.2rem;line-height:1.2}
+.a-k-text span{color:var(--chalk);opacity:.92}
+.a-k-text small{color:var(--gold);font-size:.82rem}
+.a-k-go{background:#f2b632;color:#2b2724;border-radius:999px;padding:10px 20px;font-weight:800;white-space:nowrap}
+@keyframes a-puls{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+
+/* ---------- Kalender im Vollbild ---------- */
+body.a-open{overflow:hidden}
+.a-ov{position:fixed;inset:0;z-index:160000;overflow-y:auto;overscroll-behavior:contain;color:var(--chalk);
+  background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.16) 0 1.5px,transparent 2px) 0 0/60px 60px,
+    radial-gradient(circle at 60% 80%,rgba(255,255,255,.1) 0 1px,transparent 1.5px) 0 0/37px 37px,
+    linear-gradient(#211e1c,#2b2724 45%,#3a2622);
+  padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  animation:a-ein .25s ease-out}
+@keyframes a-ein{from{opacity:0}to{opacity:1}}
+.a-kopf,.a-gitter,.a-fuss{width:min(820px,100%);margin-left:auto;margin-right:auto}
+.a-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.a-kopf h2{margin:0;font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(1.4rem,4.5vw,2.1rem);line-height:1.15}
+.a-stand{margin:6px 0 0;color:var(--gold);font-size:.92rem}
+.a-zu,.a-dzu{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:inherit}
+.a-zu:hover,.a-dzu:hover{background:rgba(255,255,255,.22)}
+.a-zu svg,.a-dzu svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.a-fuss{color:var(--gold);font-size:.88rem;text-align:center;margin-top:18px}
+
+.a-gitter{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.a-tuer{position:relative;aspect-ratio:4/5;border:0;padding:0;border-radius:14px;background:transparent;perspective:700px;color:#fff}
+.a-innen{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;
+  background:#fffdf9;color:var(--th);box-shadow:inset 0 3px 10px rgba(0,0,0,.25)}
+.a-innen svg{width:42%;height:auto;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.a-innen small{font-family:var(--display);font-weight:700;font-size:.75rem;line-height:1.15;text-align:center;color:#3a332d;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.a-innen{padding-top:20px}
+.a-innen em{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.a-innen em svg{width:14px;stroke:#fff;stroke-width:3}
+.a-innen em.ok{background:#3f8f4e}.a-innen em.nein{background:#b8862a}
+.a-blatt{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;background:var(--fa);transform-origin:left center;
+  transition:transform .65s cubic-bezier(.3,.7,.3,1),box-shadow .65s;backface-visibility:hidden;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.16),0 8px 18px -8px rgba(0,0,0,.7)}
+.a-blatt::before{content:"";position:absolute;inset:7px;border:2px dashed rgba(255,255,255,.3);border-radius:9px;pointer-events:none}
+.a-blatt::after{content:"";position:absolute;right:10px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:rgba(255,255,255,.55)}
+.a-blatt b{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(1.6rem,4.4vw,2.5rem);line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.a-blatt svg{position:absolute;bottom:9px;left:50%;width:16px;height:16px;margin-left:-8px;stroke:rgba(255,255,255,.8);fill:none;stroke-width:2;stroke-linecap:round}
+.a-blatt i{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:800;font-size:.72rem;letter-spacing:.02em;
+  background:#f2b632;color:#2b2724;border-radius:999px;padding:3px 9px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.a-tuer.gesperrt .a-blatt{filter:saturate(.35) brightness(.7)}
+.a-tuer.gesperrt .a-innen{visibility:hidden}
+.a-tuer.heute .a-blatt{animation:a-leuchten 2s ease-in-out infinite}
+@keyframes a-leuchten{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,255,255,.16),0 0 0 0 rgba(242,182,50,.0)}50%{box-shadow:inset 0 0 0 3px rgba(255,255,255,.3),0 0 0 6px rgba(242,182,50,.45)}}
+.a-tuer:not(.gesperrt):not(.auf):hover .a-blatt{transform:rotateY(-14deg)}
+.a-tuer.auf .a-blatt{transform:rotateY(-108deg);box-shadow:0 0 0 rgba(0,0,0,0);animation:none;pointer-events:none}
+.a-tuer.auf .a-blatt b,.a-tuer.auf .a-blatt::after{opacity:.7}
+.a-tuer:focus-visible{outline:3px solid #f2b632;outline-offset:3px}
+.a-tuer.wackel .a-blatt{animation:a-wackel .4s}
+@keyframes a-wackel{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+
+.a-meldung{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:#f2b632;color:#2b2724;font-weight:800;border-radius:999px;padding:10px 20px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;white-space:nowrap}
+.a-meldung.an{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Inhalt eines Türchens ---------- */
+.a-dlg{position:fixed;inset:0;z-index:2;display:grid;padding:16px;background:rgba(20,18,16,.62);overflow-y:auto;animation:a-ein .2s ease-out}
+.a-blatt-gross{position:relative;width:min(560px,100%);background:#fffdf9;color:#221e1b;border-radius:22px;border-top:8px solid var(--th);
+  padding:20px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:a-auf .3s cubic-bezier(.3,.7,.3,1.2);margin:auto}
+@keyframes a-auf{from{transform:scale(.9) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.a-blatt-gross .a-dzu{position:absolute;top:12px;right:12px;width:40px;height:40px;background:#efe8df;color:#6e675f}
+.a-tag{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-right:44px}
+.a-nr{display:grid;place-items:center;min-width:40px;height:40px;border-radius:10px;background:var(--th);color:#fff;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:1.3rem}
+.a-thema{display:inline-flex;align-items:center;gap:5px;color:var(--th);font-weight:700;font-size:.9rem}
+.a-thema svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.a-art{font-size:.78rem;font-weight:700;color:#6e675f;background:#efe8df;border-radius:999px;padding:3px 10px}
+.a-blatt-gross h3{margin:14px 0 6px;font-family:var(--display);font-weight:800;font-size:1.4rem;line-height:1.2}
+.a-frage{margin:0 0 14px;font-size:1.08rem;line-height:1.5}
+.a-antw{display:grid;gap:8px}
+.a-antw button{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid #e5ddd2;background:#fff;border-radius:14px;padding:10px 12px;font-weight:700;min-height:52px;color:#221e1b}
+.a-antw button:hover:not([aria-disabled]){border-color:var(--th)}
+.a-antw button span{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#efe8df;color:#6e675f;font-size:.9rem}
+.a-antw button svg{margin-left:auto;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.a-antw button[aria-disabled]{cursor:default}
+.a-antw .richtig{border-color:#3f8f4e;background:#e8f4ea;color:#2a6a37}
+.a-antw .richtig span{background:#3f8f4e;color:#fff}
+.a-antw .falsch{border-color:#c8452c;background:#fbe9e5;color:#9c321e}
+.a-antw .falsch span{background:#c8452c;color:#fff}
+.a-antw .aus{opacity:.5}
+.a-eingabe{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.a-eingabe label{flex:1 1 150px;min-width:0}
+.a-eingabe input{width:100%;font:inherit;font-size:1.2rem;font-weight:700;color:#221e1b;background:#fff;border:2px solid #e5ddd2;border-radius:14px;padding:10px 14px;min-height:52px;-webkit-appearance:none;appearance:none}
+.a-eingabe input:focus{outline:none;border-color:var(--th)}
+.a-eingabe input.wackel{animation:a-wackel-x .35s}
+@keyframes a-wackel-x{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.a-einheit{font-weight:700;color:#6e675f}
+.a-pruef{border:0;background:var(--th);color:#fff;border-radius:14px;padding:0 20px;min-height:52px;font-weight:800}
+.a-fehler{margin:10px 0 0;color:#9c321e;font-weight:700}
+.a-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.a-tipp{margin:12px 0 0;background:#fdf4dc;border-left:4px solid #f2b632;border-radius:10px;padding:10px 12px;color:#5c4a1c}
+.a-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.a-klein{border:2px solid #e5ddd2;background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;color:#6e675f;min-height:40px}
+.a-klein:hover{border-color:var(--th);color:#221e1b}
+.a-loes{margin:0;font-size:1.1rem}
+.a-erkl{margin-top:14px;border-radius:14px;padding:12px 14px}
+.a-erkl b{font-family:var(--display);font-size:1.1rem}
+.a-erkl p{margin:4px 0 0;line-height:1.5}
+.a-erkl.ok{background:#e8f4ea;color:#21502b}
+.a-erkl.nein{background:#fdf4dc;color:#5c4a1c}
+.a-weiter{display:block;width:100%;margin-top:16px;border:0;background:#2b2724;color:#f3ede4;border-radius:14px;padding:12px;font-weight:800;min-height:50px}
+
+@media (max-width:700px){
+  .a-gitter{grid-template-columns:repeat(4,1fr);gap:10px}
+}
+@media (max-width:560px){
+  .a-karte{grid-template-columns:auto 1fr;gap:12px;padding:12px}
+  .a-k-go{grid-column:1/-1;text-align:center}
+  .a-k-tuer{width:56px;height:62px}
+  .a-k-tuer b{font-size:1.7rem}
+  .a-k-text b{font-size:1.05rem}
+  .a-k-text span{font-size:.92rem}
+  .a-gitter{gap:8px}
+  .a-innen small{font-size:.66rem}
+  .a-blatt i{font-size:.62rem;padding:2px 7px}
+  .a-blatt-gross{padding:16px 16px 18px;border-radius:18px}
+  .a-blatt-gross h3{font-size:1.25rem}
+  .a-dlg{padding:10px}
+}
+@media (prefers-reduced-motion: reduce){
+  .a-blatt,.a-karte,.a-ov,.a-dlg,.a-blatt-gross{transition:none;animation:none}
+  .a-tuer.heute .a-blatt,.a-k-tuer i{animation:none}
+}
+
+/* ---------- Lösungswort ---------- */
+.a-wort{width:min(820px,100%);margin:0 auto 18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px 14px}
+.a-wort.fertig{background:rgba(242,182,50,.16);border-color:#f2b632}
+.a-wort-titel{margin:0 0 8px;font-family:var(--display);font-weight:800;font-size:1rem;color:#f2b632}
+.a-wort-reihe{display:flex;flex-wrap:wrap;gap:6px 14px}
+.a-wort-w{display:flex;gap:4px}
+.a-wort-k{display:flex;flex-direction:column;align-items:center;gap:2px}
+.a-wort-k b{display:grid;place-items:center;width:28px;height:34px;border-radius:7px;background:rgba(255,255,255,.1);border-bottom:3px solid rgba(255,255,255,.35);
+  font-family:var(--display);font-weight:800;font-size:1.15rem;color:#fff}
+.a-wort-k.da b{background:#fffdf9;color:#2b2724;border-bottom-color:#f2b632;animation:a-auf .35s}
+.a-wort-k small{font-size:.62rem;color:var(--gold);font-family:var(--mono)}
+.a-wort-info{margin:8px 0 0;color:var(--gold);font-size:.85rem;line-height:1.4}
+.a-bu{font-family:var(--display);font-weight:800;font-size:2.2rem;line-height:1;color:var(--th)}
+.a-innen em.offen{background:#b8862a;color:#fff;font-style:normal;font-weight:800;font-size:.8rem}
+.a-bu-gross{float:right;display:flex;flex-direction:column;align-items:center;margin:0 0 6px 12px;background:#fffdf9;border:2px solid #3f8f4e;border-radius:12px;padding:6px 12px}
+.a-bu-gross span{font-size:.7rem;font-weight:700;color:#2a6a37}
+.a-bu-gross strong{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1;color:#21502b}
+.a-antw button.falsch{cursor:default}
+@media (max-width:560px){
+  .a-wort-reihe{gap:6px 10px}
+  .a-wort-w{gap:3px}
+  .a-wort-k b{width:22px;height:28px;font-size:.95rem;border-radius:5px}
+  .a-bu{font-size:1.7rem}
+}
+
+/* ---------- Lesetext und erste Erklärung ---------- */
+.a-lesen{background:#f6f2ec;border-radius:14px;padding:12px 14px;margin:0 0 14px;max-height:none}
+.a-lesen span{display:block;font-size:.78rem;font-weight:700;color:#6e675f;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.a-lesen p{margin:0 0 8px;line-height:1.55;font-size:1.02rem}
+.a-lesen p:last-child{margin-bottom:0}
+.a-frage b{color:var(--th)}
+.a-intro p{margin:0 0 10px;line-height:1.5}
+.a-intro h3{margin-top:0;padding-right:44px}
+.a-auftrag{background:#fdf4dc;border-left:4px solid #f2b632;border-radius:10px;padding:12px 14px;line-height:1.5;color:#3d3214}
+/* Pipo 2.12.: auch bei offenen Türchen klein oben links die Nummer */
+.a-nrk{position:absolute;top:6px;left:7px;font-style:normal;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:.7rem;line-height:1;color:var(--th);opacity:.85}
+.a-salat{gap:6px 4px}
+.a-wtipp{margin-top:10px;border:2px solid #f2b632;background:transparent;color:#f2b632;border-radius:999px;padding:7px 16px;font-weight:800;min-height:40px}
+.a-wtipp:hover{background:rgba(242,182,50,.15)}
+.a-wtipp-text{margin:10px 0 0;background:#fdf4dc;color:#3d3214;border-radius:10px;padding:10px 12px;line-height:1.45}
+.a-hinweis{margin-top:12px}
+.a-codeform{margin:6px 0 0}
+.a-blatt-gross .a-dzu svg{stroke:currentColor}
+/* Pop-up-Hinweis nach dem Lösen (Pipo 2.12.) */
+.a-pop{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(20,18,16,.55);animation:a-ein .2s ease-out}
+.a-pop-k{width:min(420px,100%);background:#fffdf9;color:#221e1b;border-radius:22px;border-top:8px solid #f2b632;padding:22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:a-auf .3s cubic-bezier(.3,.7,.3,1.2)}
+.a-pop-ic{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:#fdf4dc}
+.a-pop-ic svg{width:30px;height:30px;stroke:#b07a0c;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.a-pop-k h3{margin:0 0 6px;font-family:var(--display);font-weight:800;font-size:1.4rem}
+.a-pop-k p{margin:0;line-height:1.5;font-size:1.05rem}
+/* Pipo 2.12.: Kalender ausserhalb der Zeitfenster zu */
+.a-pop-zeit{border-top-color:#3d5a95}
+.a-pop-zeit .a-pop-ic{background:#e6ecf7}
+.a-pop-zeit .a-pop-ic svg{stroke:#3d5a95}
+.a-pop-k .a-pop-naechst{margin-top:12px;padding:10px;border-radius:12px;background:#f3efe6;font-size:1.1rem}
+.a-pop-k .a-pop-klein{margin-top:10px;font-size:.92rem;color:#6b6259}
+.a-pop-k .a-weiter{margin-top:16px}
+.a-zuinfo{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#e6ecf7;color:#22314f;line-height:1.45}
+.a-zuinfo svg{flex:none;width:22px;height:22px;margin-top:1px;stroke:#3d5a95;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Pipo 2.12.: Erklärung zum Buchstabensalat zum Aufklappen, wie ein Tipp */
+.a-wort-mehr{margin-top:10px}
+.a-wort-mehr summary{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:5px 14px;border:2px solid #f2b632;border-radius:999px;color:#f2b632;font-weight:800;font-size:.9rem;cursor:pointer;list-style:none}
+.a-wort-mehr summary::-webkit-details-marker{display:none}
+.a-wort-mehr summary::after{content:"▾";transition:transform .2s}
+.a-wort-mehr[open] summary::after{transform:rotate(180deg)}
+.a-wort-mehr .a-wort-info{margin-top:8px}
+.a-pop-k .a-pop-ok{margin-top:10px}
