@@ -8,7 +8,12 @@
 const PROJ = "pipoamchoche", KEYAPI = "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA";
 const URL_ZAHL = `https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/adventZahl?pageSize=30&key=${KEYAPI}`;
 const zahl = f => f ? +(f.integerValue ?? f.doubleValue ?? 0) : 0;
-const heute = () => { const d = new Date(); return d.getMonth() === 11 ? Math.min(d.getDate(), 24) : d.getMonth() === 0 && d.getDate() <= 5 ? 24 : 0; };
+/* Gleiche Öffnungszeiten wie im Schülerbereich (Pipo 2.12.): Sa/So 7.00, Mo/Fr 15.15, Di/Do 16.00, Mi 12.00 Uhr.
+   Vor der Öffnungszeit zeigt die Tafel noch das Türchen vom Vortag. */
+const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]];
+const heute = () => { const d = new Date(), m = d.getMonth(), t = d.getDate();
+  if (m === 11 && t <= 24){ const ab = AB[d.getDay()]; return d.getHours() * 60 + d.getMinutes() < ab[0] * 60 + ab[1] ? t - 1 : t; }
+  return m === 11 || (m === 0 && t <= 5) ? 24 : 0; };
 
 ICON.advent = '<rect x="3" y="4" width="18" height="17" rx="2" /> <path d="M3 9h18" /> <path d="M8 2v4" /> <path d="M16 2v4" /> <path d="M12 12v6" /> <path d="m9.5 14.5 2.5-2.5 2.5 2.5" />';
 
@@ -31,7 +36,7 @@ W.advent = { title:"Adventskalender", w:460, h:400, init:{},
       if (!el.isConnected) return;
       const t = heute(), a = z[t] || { o: 0, g: 0 };
       el.querySelector(".adv-heute").innerHTML = t ? `<div class="adv-nr" aria-hidden="true">${t}</div>
-        <div><div class="adv-titel">Türchen ${t}${new Date().getMonth() === 11 && new Date().getDate() <= 24 ? " · heute" : ""}</div>
+        <div><div class="adv-titel">Türchen ${t}${new Date().getMonth() === 11 && new Date().getDate() === t ? " · heute" : ""}</div>
           <div class="adv-zahl"><b>${a.o}</b> ${a.o === 1 ? "Kind hat" : "Kinder haben"} es geöffnet</div>
           <div class="adv-zahl2"><b>${a.g}</b> davon gelöst</div></div>`
         : `<div class="adv-titel">Der Adventskalender startet am 1. Dezember.</div>`;

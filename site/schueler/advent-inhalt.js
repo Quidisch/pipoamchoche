@@ -44,7 +44,7 @@ window.ADVENT_INHALT = [
     frage: "In einem Aquarium leben einige Kraken. Zusammen haben sie 48 Arme. Wie viele Herzen schlagen in diesem Aquarium?",
     loesung: ["18"], einheit: "Herzen", tipp: "Finde zuerst heraus, wie viele Kraken es sind.",
     text: "18 Herzen. 48 Arme : 8 Arme = 6 Kraken, und 6 · 3 Herzen = 18 Herzen.",
-    hinweis: "Achtung: Türchen 8 ist mit einer Geheimzahl verschlossen! Frag Herrn Wetter nach der Zahl. Ohne sie geht Türchen 8 nicht auf." },
+    hinweis: "Türchen 8 ist mit einer Geheimzahl verschlossen! Frag Herrn Wetter nach der Zahl. Ohne sie geht Türchen 8 nicht auf." },
   /* 8 */ { art: "lesen", thema: "tiere", titel: "Kaiserpinguine", code: "OTEwMA==", /* Pipo 2.12.: Geheimzahl von Herrn Wetter (Base64) */
     lesen: "Kaiserpinguine sind die grössten Pinguine. Sie leben in der Antarktis, wo es im Winter bis −50 °C kalt wird. Mitten im antarktischen Winter, im Mai oder Juni, legt das Weibchen ein einziges Ei. Sofort übergibt es das Ei dem Männchen und wandert zum Meer, um Fische zu fressen.\n\nDas Männchen hält das Ei nun etwa 65 Tage lang auf seinen Füssen unter einer warmen Bauchfalte. In dieser Zeit frisst es nichts. Bei Sturm drängen sich Tausende von Männchen eng aneinander und wechseln sich ab: Wer aussen friert, darf nach einer Weile in die warme Mitte.",
     frage: "Ein Weibchen legt sein Ei am 20. Mai. An welchem Tag schlüpft das Küken ungefähr? Schreib das Datum, z. B. 3. März.",
@@ -135,4 +135,4 @@ window.ADVENT_INHALT = [
 /* Lösungswort (Base64, damit es nicht im Klartext dasteht). Neues Wort: btoa("MEIN WORT") in der Browserkonsole. */
 window.ADVENT_WORT = "U0NITkVFRkxPQ0tFIFVORCBMRUJLVUNIRU4=";
 /* Tipp zum Lösungswort (Pipo 2.12.): erscheint ab dem 24. Dezember als Knopf beim Buchstabensalat. Auch Base64. */
-window.ADVENT_WORT_TIPP = "RGFzIGVyc3RlIFdvcnQgZsOkbGx0IGltIFdpbnRlciBsZWlzZSB2b20gSGltbWVsLiBEYXMgbGV0enRlIGR1ZnRldCBuYWNoIEhvbmlnIHVuZCBaaW10IHVuZCBrb21tdCBhdXMgZGVtIE9mZW4u";
+window.ADVENT_WORT_TIPP = "RXMgc2luZCBkcmVpIFfDtnJ0ZXIuIERhcyBlcnN0ZSBXb3J0IGbDpGxsdCBpbSBXaW50ZXIgbGVpc2Ugdm9tIEhpbW1lbC4gRGFzIGxldHp0ZSBkdWZ0ZXQgbmFjaCBIb25pZyB1bmQgWmltdCB1bmQga29tbXQgYXVzIGRlbSBPZmVuLg==";

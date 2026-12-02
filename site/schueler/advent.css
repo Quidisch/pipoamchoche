@@ -185,3 +185,19 @@ body.a-open{overflow:hidden}
 .a-hinweis{margin-top:12px}
 .a-codeform{margin:6px 0 0}
 .a-blatt-gross .a-dzu svg{stroke:currentColor}
+/* Pop-up-Hinweis nach dem Lösen (Pipo 2.12.) */
+.a-pop{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:rgba(20,18,16,.55);animation:a-ein .2s ease-out}
+.a-pop-k{width:min(420px,100%);background:#fffdf9;color:#221e1b;border-radius:22px;border-top:8px solid #f2b632;padding:22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:a-auf .3s cubic-bezier(.3,.7,.3,1.2)}
+.a-pop-ic{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:#fdf4dc}
+.a-pop-ic svg{width:30px;height:30px;stroke:#b07a0c;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.a-pop-k h3{margin:0 0 6px;font-family:var(--display);font-weight:800;font-size:1.4rem}
+.a-pop-k p{margin:0;line-height:1.5;font-size:1.05rem}
+/* Pipo 2.12.: Kalender ausserhalb der Zeitfenster zu */
+.a-pop-zeit{border-top-color:#3d5a95}
+.a-pop-zeit .a-pop-ic{background:#e6ecf7}
+.a-pop-zeit .a-pop-ic svg{stroke:#3d5a95}
+.a-pop-k .a-pop-naechst{margin-top:12px;padding:10px;border-radius:12px;background:#f3efe6;font-size:1.1rem}
+.a-pop-k .a-pop-klein{margin-top:10px;font-size:.92rem;color:#6b6259}
+.a-pop-k .a-weiter{margin-top:16px}
+.a-zuinfo{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#e6ecf7;color:#22314f;line-height:1.45}
+.a-zuinfo svg{flex:none;width:22px;height:22px;margin-top:1px;stroke:#3d5a95;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

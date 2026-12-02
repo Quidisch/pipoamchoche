@@ -16,11 +16,30 @@ let st = load();
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* Welcher Tag ist offen? 0 = noch keiner (vor Dezember), 1–24 = bis und mit diesem Türchen, 25 = alle (nach Weihnachten). */
+/* Pipo 2.12.: Das Türchen des Tages geht erst zu einer bestimmten Uhrzeit auf (Zeit des Geräts):
+   Samstag/Sonntag 7.00, Montag/Freitag 15.15, Dienstag/Donnerstag 16.00, Mittwoch 12.00 Uhr. Vorher ist es noch zu. */
+const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]]; /* Index = getDay(), 0 = Sonntag */
+const uhr = ([h, mi]) => `${h}.${String(mi).padStart(2, "0")}`;
+/* Pipo 2.12.: Türchen öffnen und Antworten eintippen geht nur in den Zeitfenstern: morgens 6.00 bis 8.00 Uhr und
+   ab der Öffnungszeit des Tages bis Mitternacht. In einem Zeitfenster kann man auch verpasste Türchen der Vortage
+   öffnen. Schon geöffnete Türchen kann man jederzeit anschauen. In der Vorschau (window.ADVENT_ALLE) gilt das nicht. */
+const MORGEN = [6 * 60, 8 * 60];
+function zeitfenster(d){
+  const min = d.getHours() * 60 + d.getMinutes(), ab = AB[d.getDay()], abm = ab[0] * 60 + ab[1];
+  const fenster = !!window.ADVENT_ALLE || (min >= MORGEN[0] && min < MORGEN[1]) || min >= abm;
+  const zusammen = abm <= MORGEN[1];
+  return { fenster, naechst: min < MORGEN[0] ? "6.00" : uhr(ab),
+    zeiten: zusammen ? "von 6.00 Uhr bis Mitternacht" : `von 6.00 bis 8.00 Uhr und von ${uhr(ab)} Uhr bis Mitternacht` };
+}
 function heute(){
-  const d = window.ADVENT_DATUM ? new Date(window.ADVENT_DATUM) : new Date(), m = d.getMonth(), t = d.getDate();
-  if (m === 11) return { sichtbar: true, offen: Math.min(t, 25), heute: t <= 24 ? t : 0 };
-  if (m === 0 && t <= 5) return { sichtbar: true, offen: 25, heute: 0 };
-  return { sichtbar: false, offen: 0, heute: 0 };
+  const d = window.ADVENT_DATUM ? new Date(window.ADVENT_DATUM) : new Date(), m = d.getMonth(), t = d.getDate(), z = zeitfenster(d);
+  if (m === 11 && t <= 24){
+    const ab = AB[d.getDay()], vorher = !window.ADVENT_ALLE && d.getHours() * 60 + d.getMinutes() < ab[0] * 60 + ab[1];
+    return { sichtbar: true, offen: vorher ? t - 1 : t, heute: t, ab: vorher ? uhr(ab) : "", ...z };
+  }
+  if (m === 11) return { sichtbar: true, offen: 25, heute: 0, ...z };
+  if (m === 0 && t <= 5) return { sichtbar: true, offen: 25, heute: 0, ...z };
+  return { sichtbar: false, offen: 0, heute: 0, fenster: false };
 }
 
 const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -38,6 +57,7 @@ const THEMEN = {
 };
 const thema = x => THEMEN[x.thema] || THEMEN.logik;
 const IC = {
+  uhr: ic('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
   stern: ic('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
   schloss: ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
   zu: ic('<path d="M18 6 6 18M6 6l12 12"/>'),
@@ -91,9 +111,9 @@ function karte(){
   const h = heute();
   box.hidden = !h.sichtbar;
   if (!h.sichtbar){ box.innerHTML = ""; return; }
-  const txt = h.heute ? (offen(h.heute) ? `Türchen ${h.heute} hast du schon geöffnet. Morgen wartet das nächste!` : `Türchen ${h.heute} wartet auf dich!`)
+  const txt = !h.fenster ? `Der Adventskalender ist gerade zu. Er geht heute um ${h.naechst} Uhr wieder auf.` : h.ab ? `Türchen ${h.heute} geht heute um ${h.ab} Uhr auf.` : h.heute ? (offen(h.heute) ? `Türchen ${h.heute} hast du schon geöffnet. Morgen wartet das nächste!` : `Türchen ${h.heute} wartet auf dich!`)
     : "Alle 24 Türchen sind offen. Hast du das Lösungswort?";
-  const neu = h.heute && !offen(h.heute), n = gefunden();
+  const neu = h.heute && !h.ab && !offen(h.heute), n = gefunden();
   box.innerHTML = `<button class="a-karte" data-advent aria-label="Adventskalender öffnen">
     <span class="a-k-tuer" aria-hidden="true"><b>${h.heute || 24}</b>${neu ? "<i></i>" : ""}</span>
     <span class="a-k-text"><b>Adventskalender</b><span>${txt}</span>
@@ -152,7 +172,7 @@ function zeichne(){
       <button class="a-zu" data-zu aria-label="Schliessen">${IC.zu}</button></div>
     ${wortHTML()}
     <div class="a-gitter">${ORDNUNG.map((d, i) => tuer(d, i, h)).join("")}</div>
-    <p class="a-fuss">Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter wartet ein Wissenstext mit einer kniffligen Frage oder eine Knobelaufgabe.</p>
+    <p class="a-fuss">Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter wartet ein Wissenstext mit einer kniffligen Frage oder eine Knobelaufgabe.${window.ADVENT_ALLE ? "" : `<br>Heute offen ${h.zeiten}.`}</p>
     <div class="a-meldung" role="status" aria-live="polite"></div>`;
 }
 function tuer(d, i, h){
@@ -161,7 +181,7 @@ function tuer(d, i, h){
   const lab = frei ? `Türchen ${d}${auf ? `, offen: ${x.titel}${gel ? ", gelöst" : ", noch nicht gelöst"}` : heu ? ", heute" : ""}` : `Türchen ${d}, noch gesperrt`;
   return `<button class="a-tuer${frei ? "" : " gesperrt"}${auf ? " auf" : ""}${heu ? " heute" : ""}" data-tag="${d}" style="--fa:${FARBEN[i % FARBEN.length]};--th:${t[1]}" aria-label="${esc(lab)}">
     <span class="a-innen"><i class="a-nrk">${d}</i>${bu ? `<strong class="a-bu">${esc(bu)}</strong>` : t[2]}<small>${esc(x.titel)}</small>${gel ? `<em class="ok">${IC.ok}</em>` : auf ? `<em class="offen">?</em>` : ""}</span>
-    <span class="a-blatt"><b>${d}</b>${frei && !(gesperrtMitCode(d) && !auf) ? "" : IC.schloss}${heu && !auf ? `<i>Heute!</i>` : ""}</span></button>`;
+    <span class="a-blatt"><b>${d}</b>${frei && (h.fenster || auf) && !(gesperrtMitCode(d) && !auf) ? "" : IC.schloss}${heu && !auf ? `<i>${h.ab ? `ab ${h.ab} Uhr` : h.fenster ? "Heute!" : `ab ${h.naechst} Uhr`}</i>` : ""}</span></button>`;
 }
 function meldung(t){
   const m = ov?.querySelector(".a-meldung"); if (!m) return;
@@ -173,6 +193,7 @@ function klick(e){
   if (dlg){
     if (e.target.closest("[data-intro]") || (dlg.dataset.tag === "0" && e.target === dlg)){ st.i = true; save(); dlg.remove(); dlg = null; ov.querySelector(".a-tuer.heute, .a-zu")?.focus({ preventScroll: true }); return; }
     if (e.target.closest("[data-dzu]") || e.target === dlg){ schliesseInhalt(); return; }
+    if (e.target.closest("[data-pop]")){ dlg.querySelector(".a-pop")?.remove(); dlg.querySelector(".a-weiter")?.focus({ preventScroll: true }); return; }
     const d = +dlg.dataset.tag, x = INHALT[d - 1];
     if (e.target.closest("[data-tipp]")){ dlg.querySelector(".a-tipp").hidden = false; e.target.closest("[data-tipp]").remove(); return; }
     const a = e.target.closest("[data-antw]");
@@ -183,15 +204,17 @@ function klick(e){
     }
     return;
   }
+  if (e.target.closest("[data-pop]") || e.target.classList.contains("a-pop")){ ov.querySelector(".a-pop")?.remove(); ov.querySelector(".a-tuer.heute, .a-zu")?.focus({ preventScroll: true }); return; }
   const b = e.target.closest(".a-tuer"); if (!b) return;
   const d = +b.dataset.tag, h = heute();
   if (d > h.offen){
     const n = d - Math.max(h.heute, 0);
     b.classList.remove("wackel"); void b.offsetWidth; b.classList.add("wackel");
-    meldung(h.offen === 0 ? "Der Kalender startet am 1. Dezember." : n === 1 ? "Dieses Türchen geht morgen auf!" : `Noch ${n} Tage Geduld!`);
+    meldung(d === h.heute && h.ab ? `Dieses Türchen geht heute um ${h.ab} Uhr auf!` : h.offen === 0 && !h.heute ? "Der Kalender startet am 1. Dezember." : n === 1 ? "Dieses Türchen geht morgen auf!" : `Noch ${n} Tage Geduld!`);
     return;
   }
   if (offen(d)){ zeigeInhalt(d); return; }
+  if (!h.fenster){ zeigeZu(h); return; }
   if (gesperrtMitCode(d)){ zeigeCode(d); return; }
   st.o.push(d); save(); zaehle(d, "o");
   b.classList.add("auf"); b.setAttribute("aria-label", `Türchen ${d}, offen: ${INHALT[d - 1].titel}`);
@@ -200,8 +223,20 @@ function klick(e){
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   setTimeout(() => ov && zeigeInhalt(d), still ? 0 : 650);
 }
+/* Popup, wenn der Kalender gerade zu ist: wann man ihn bedienen kann */
+function zeigeZu(h){
+  ov.querySelector(".a-pop")?.remove();
+  const pop = document.createElement("div"); pop.className = "a-pop"; pop.setAttribute("role", "alertdialog"); pop.setAttribute("aria-label", "Kalender ist zu");
+  pop.innerHTML = `<div class="a-pop-k a-pop-zeit"><div class="a-pop-ic" aria-hidden="true">${IC.uhr}</div><h3>Der Kalender schläft gerade</h3>
+    <p>Türchen öffnen und Antworten eintippen kannst du heute ${h.zeiten}.</p>
+    <p class="a-pop-naechst">Nächstes Mal: heute um <b>${h.naechst} Uhr</b></p>
+    <p class="a-pop-klein">Verpasste Türchen kannst du in dieser Zeit auch nachholen.</p>
+    <button type="button" class="a-weiter" data-pop>Okay</button></div>`;
+  ov.append(pop); pop.querySelector("[data-pop]").focus({ preventScroll: true });
+}
 function senden(e){
   e.preventDefault(); if (!dlg) return;
+  if (!heute().fenster){ const d = +dlg.dataset.tag.replace("c", ""); if (dlg.dataset.tag.startsWith("c")){ dlg.remove(); dlg = null; zeigeZu(heute()); } else zeigeInhalt(d); return; }
   if (dlg.dataset.tag.startsWith("c")){
     const d = +dlg.dataset.tag.slice(1), inp = dlg.querySelector("input");
     if (inp.value.replace(/[\s'’.]/g, "") === codeVon(INHALT[d - 1])){
@@ -230,6 +265,9 @@ function zeigeInhalt(d, nachAntwort){
       const zu = gel || fx.has(i);
       return `<button type="button" data-antw="${i}" class="${k}"${zu ? ` aria-disabled="true"` : ""}><span>${"ABCD"[i]}</span>${esc(s)}${k === "richtig" ? IC.ok : k === "falsch" ? IC.falsch : ""}</button>`; }).join("")}</div>
       ${gel ? "" : `<p class="a-fehler" role="alert" hidden>Leider nicht. Versuch es nochmals!</p>`}`;
+  } else if (!gel && !heute().fenster){
+    const h = heute();
+    teil = `<p class="a-zuinfo">${IC.uhr}<span>Antworten eintippen kannst du heute ${h.zeiten}. Nächstes Mal: heute um <b>${h.naechst} Uhr</b>.</span></p>`;
   } else if (!gel){
     teil = `<form class="a-eingabe" autocomplete="off"><label><span class="a-vh">Deine Antwort</span>
         <input inputmode="${x.bereich || /^\d+$/.test(x.loesung[0]) ? "decimal" : "text"}" placeholder="Deine Antwort" spellcheck="false" autocapitalize="off"></label>
@@ -244,14 +282,22 @@ function zeigeInhalt(d, nachAntwort){
     <h3>${esc(x.titel)}</h3>
     ${x.lesen ? `<div class="a-lesen"><span>Lies zuerst den Text genau:</span>${x.lesen.split(/\n\n+/).map(t => `<p>${esc(t)}</p>`).join("")}</div>` : ""}
     <p class="a-frage">${x.lesen ? "<b>Frage:</b> " : ""}${esc(x.frage)}</p>${teil}
-    ${x.tipp && !gel ? `<p class="a-tipp"${tippOffen ? "" : " hidden"}><b>Tipp:</b> ${esc(x.tipp)}</p>${tippOffen ? "" : `<div class="a-knoepfe"><button type="button" class="a-klein" data-tipp>Tipp anzeigen</button></div>`}` : ""}
-    ${gel ? `<div class="a-erkl ok">${bu ? `<div class="a-bu-gross"><span>Dein Buchstabe</span><strong>${esc(bu)}</strong></div>` : ""}<b>Richtig, super!</b><p>${esc(x.text)}</p></div>${x.hinweis ? `<div class="a-auftrag a-hinweis">${esc(x.hinweis)}</div>` : ""}` : ""}
+    ${x.tipp && !gel && heute().fenster ? `<p class="a-tipp"${tippOffen ? "" : " hidden"}><b>Tipp:</b> ${esc(x.tipp)}</p>${tippOffen ? "" : `<div class="a-knoepfe"><button type="button" class="a-klein" data-tipp>Tipp anzeigen</button></div>`}` : ""}
+    ${gel ? `<div class="a-erkl ok">${bu ? `<div class="a-bu-gross"><span>Dein Buchstabe</span><strong>${esc(bu)}</strong></div>` : ""}<b>Richtig, super!</b><p>${esc(x.text)}</p></div>` : ""}
     <button type="button" class="a-weiter" data-dzu>Zurück zum Kalender</button></div>`;
   if (nachAntwort){
     const g = ov.querySelector(`.a-tuer[data-tag="${d}"]`); if (g){ const i = [...ov.querySelectorAll(".a-tuer")].indexOf(g); g.outerHTML = tuer(d, i, heute()); }
     ov.querySelector(".a-stand").textContent = stand();
     const w = ov.querySelector(".a-wort"); if (w) w.outerHTML = wortHTML();
     dlg.querySelector(".a-erkl")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    /* Pipo 2.12.: Hinweis (z. B. Geheimzahl für Türchen 8) als Pop-up gleich nach dem Lösen */
+    if (x.hinweis){
+      const pop = document.createElement("div"); pop.className = "a-pop"; pop.setAttribute("role", "alertdialog"); pop.setAttribute("aria-label", "Achtung");
+      pop.innerHTML = `<div class="a-pop-k"><div class="a-pop-ic" aria-hidden="true">${IC.schloss}</div><h3>Achtung!</h3><p>${esc(x.hinweis)}</p>
+        <button type="button" class="a-weiter" data-pop>Verstanden</button></div>`;
+      dlg.append(pop); pop.querySelector("[data-pop]").focus({ preventScroll: true });
+      return;
+    }
   }
   (gel ? dlg.querySelector(".a-weiter") : dlg.querySelector(".a-eingabe input, [data-antw]:not([aria-disabled])"))?.focus({ preventScroll: true });
 }
@@ -291,11 +337,16 @@ function schliesseInhalt(){
 }
 addEventListener("keydown", e => {
   if (!ov || e.key !== "Escape") return;
-  e.preventDefault(); e.stopPropagation(); dlg ? schliesseInhalt() : schliesse();
+  e.preventDefault(); e.stopPropagation();
+  const pop = (dlg || ov).querySelector(".a-pop"); if (pop){ pop.querySelector("[data-pop]")?.click(); return; }
+  dlg ? schliesseInhalt() : schliesse();
 }, true);
 /* Zurück-Taste (Handy) schliesst zuerst das Blatt, dann den Kalender */
 addEventListener("popstate", () => { if (!ov) return; dlg ? schliesseInhalt() : schliesse(); });
 /* Um Mitternacht oder wenn die Seite wieder sichtbar wird: neues Türchen? */
+/* Jede Minute prüfen, ob ein Türchen aufgegangen ist */
+let zuletzt = JSON.stringify(heute());
+setInterval(() => { const j = JSON.stringify(heute()); if (j !== zuletzt){ zuletzt = j; karte(); if (ov && !dlg) zeichne(); } }, 3e4);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ karte(); if (ov && !dlg) zeichne(); } });
 
 karte();
