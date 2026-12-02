@@ -336,7 +336,7 @@ async function standortProg(){
   }catch(e){ D.sto = null; }
 }
 async function standortSetzen(o){
-  Object.assign(STO, { n:o.n, lat:+(+o.lat).toFixed(4), lon:+(+o.lon).toFixed(4) });
+  Object.assign(STO, { n:o.n, lat:+(+o.lat).toFixed(4), lon:+(+o.lon).toFixed(4), ele:o.ele || null });
   schreib("flug.standort", JSON.stringify(STO));
   $("#stoTreffer").innerHTML = ""; $("#stoFeld").value = ""; standortKopf();
   $("#lage").classList.add("laedt");
@@ -346,6 +346,10 @@ async function standortSetzen(o){
   lage(); flugPrognose();
   if (KARTE) KARTE.flyTo([STO.lat, STO.lon], Math.max(KARTE.getZoom(), 9), { duration:0.8 });
 }
+/* Nur Stationen in der eigenen Flughöhe zählen (Pipo 2026-12-02 «wieso aufpassen» bei Vaduz wegen Wildseehorn 2689 m):
+   bis 25 km und höchstens 1300 m über Start, sehr nahe Gipfel (≤ 10 km, z. B. Säntis bei Ebenalp) immer */
+const startHoehe = () => STO.ele || (D.sto && D.sto.elevation) || 0;
+const imFlugband = (alt, d) => d <= 10 || (d <= 25 && alt <= startHoehe() + 1300);
 function standortKopf(){ $("#stoName").textContent = STO.n; favZeichnen(); }
 /* Favoriten = Fluggebiete der Flugschule (Pipo 2026-12-02): ein Tipp setzt den Standort, Punkt = Einschätzung heute */
 function favZeichnen(){
@@ -420,8 +424,8 @@ function lage(){
   const tMess = tSt && tSt.d <= 25 ? tSt : null;
   const tProg = D.sto && D.sto.hourly ? D.sto.hourly.temperature_2m[D.sto.hourly.time.findIndex(t => t.slice(0, 13) === jetztStd())] : null;
   const tMax = heute ? max(S.filter(x => x.tag === heute && x.std >= 10 && x.std <= 17).map(x => (D.sto.hourly.temperature_2m[D.sto.hourly.time.indexOf(x.t)]))) : null;
-  /* Messwerte der Stationen am Standort (25 km, ab 900 m) fliessen in die Ampel ein (Pipo 2026-12-02: Modell allein war zu optimistisch) */
-  const umg = alleSt.filter(x => x.alt >= 900 && km(STO.lat, STO.lon, x.lat, x.lon) <= 25)
+  /* Messwerte der Stationen am Standort (ab 900 m, in der Flughöhe, siehe imFlugband) fliessen in die Ampel ein (Pipo 2026-12-02: Modell allein war zu optimistisch) */
+  const umg = alleSt.filter(x => x.alt >= 900 && imFlugband(x.alt, km(STO.lat, STO.lon, x.lat, x.lon)))
     .map(x => ({ ...x, st:Math.max(x.w >= 20 ? 2 : x.w >= 14 ? 1 : 0, x.g >= 35 ? 2 : x.g >= 28 ? 1 : 0) }))
     .sort((a, b) => b.st - a.st || b.w - a.w);
   const mess = umg[0];
@@ -528,7 +532,7 @@ function fusion(){
   const jk = jetztStd();
   const i0 = Math.max(0, S.findIndex(x => x.t.slice(0, 13) === jk));
   const jetzt = S[i0];
-  const umg = stoStationen().filter(s => s.alt >= 900 && s.d <= 25);
+  const umg = stoStationen().filter(s => s.alt >= 900 && imFlugband(s.alt, s.d));
   /* Räumliches Windbild (Pipo 2026-12-02): Modellprofil 900–650 hPa am Standort, Messungen auf ihrer Höhe verglichen,
      höhere Gipfel im Luv (z. B. Säntis) als Lee-Gefahr. */
   const H = D.sto.hourly, ele = D.sto.elevation || 0;
@@ -1453,7 +1457,7 @@ function start(){
   $("#sondenWahl").addEventListener("click", e => { const b = e.target.closest("[data-sonde]"); if (!b) return; sondeId = b.dataset.sonde; schreib("flug.sonde", sondeId); sonden(); });
   document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n, false, b.dataset.typ); });
   standortKopf();
-  $("#stoFav").addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if (!b) return; const g = SCHULE.find(x => x.id === b.dataset.fav); if (g) standortSetzen({ n:g.n, lat:g.lat, lon:g.lon }); });
+  $("#stoFav").addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if (!b) return; const g = SCHULE.find(x => x.id === b.dataset.fav); if (g) standortSetzen({ n:g.n, lat:g.lat, lon:g.lon, ele:g.ele }); });
   $("#stoForm").addEventListener("submit", e => { e.preventDefault(); standortSuchen($("#stoFeld").value); });
   $("#stoIch").addEventListener("click", () => { if (!navigator.geolocation) return; $("#stoTreffer").innerHTML = `<p class="leer">Standort wird bestimmt …</p>`;
     navigator.geolocation.getCurrentPosition(p => standortSetzen({ n:"Mein Standort", lat:p.coords.latitude, lon:p.coords.longitude }), () => { $("#stoTreffer").innerHTML = `<p class="leer">Standort nicht freigegeben.</p>`; }, { timeout:10000 }); });
