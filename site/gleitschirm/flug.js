@@ -685,7 +685,9 @@ const ORTE = [
   { n:"Engelberg", lat:46.800, lon:8.410 }, { n:"Rigi", lat:47.056, lon:8.485 }, { n:"Fiesch", lat:46.425, lon:8.135 },
   { n:"Verbier", lat:46.096, lon:7.258 }, { n:"Monte Lema", lat:46.042, lon:8.836 }, { n:"Flims", lat:46.845, lon:9.280 },
 ];
-const LEV = [1000, 950, 925, 900, 850, 800, 700, 600, 500, 400];
+/* Temps: ICON-D2 (2 km, DWD) über Open-Meteo, ab Tag 3 ICON-EU; nur die echten Modellflächen, keine aufgefüllten Werte anderer Modelle */
+const TEMP_MODELL = "icon_seamless";
+const LEV = [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500, 400];
 const ORT = (() => { try{ const o = JSON.parse(lies("flug.ort")); if (o && isFinite(o.lat) && isFinite(o.lon)) return { ...o, daten:null }; }catch(e){} return { lat:null, lon:null, n:"", daten:null }; })();
 
 function ortKnoepfe(){
@@ -708,7 +710,7 @@ async function ortLaden(){
     "temperature_850hPa","temperature_700hPa","temperature_2m","dew_point_2m","cape","freezing_level_height","pressure_msl","precipitation","cloud_cover","sunshine_duration"];
   for (const l of LEV) v.push(`temperature_${l}hPa`, `dew_point_${l}hPa`, `wind_speed_${l}hPa`, `wind_direction_${l}hPa`, `geopotential_height_${l}hPa`);
   try{
-    ORT.daten = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${ORT.lat}&longitude=${ORT.lon}&hourly=${v.join(",")}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
+    ORT.daten = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${ORT.lat}&longitude=${ORT.lon}&hourly=${v.join(",")}&models=${TEMP_MODELL}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
   }catch(e){ $("#ortInfo").textContent = "Prognose für diesen Ort gerade nicht erreichbar. Tippe nochmals auf den Ort."; $("#ortWahl").hidden = true; return; }
   const h = ORT.daten.hourly, jetzt = jetztStd();
   const idx = h.time.map((t, i) => ({ t, i })).filter(x => x.t.slice(0, 13) >= jetzt && +x.t.slice(11, 13) >= 6 && +x.t.slice(11, 13) <= 21);
@@ -796,7 +798,7 @@ async function previLaden(){
   const v = ["temperature_2m", "dew_point_2m", "wind_speed_10m", "wind_direction_10m"];
   for (const l of LEV) v.push(`temperature_${l}hPa`, `dew_point_${l}hPa`, `wind_speed_${l}hPa`, `wind_direction_${l}hPa`, `geopotential_height_${l}hPa`);
   try{
-    const d = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${P.a.lat},${P.b.lat}&longitude=${P.a.lon},${P.b.lon}&hourly=${v.join(",")}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
+    const d = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${P.a.lat},${P.b.lat}&longitude=${P.a.lon},${P.b.lon}&hourly=${v.join(",")}&models=${TEMP_MODELL}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
     PV.daten = d;
   }catch(e){ PV.daten = null; $("#previWahl").hidden = true; $("#previZeit").textContent = "";
     $("#previ").innerHTML = `<p class="leer">Prognose gerade nicht erreichbar. <button type="button" class="knopf-klein" id="previNochmal">Nochmals versuchen</button></p>`; return; }
