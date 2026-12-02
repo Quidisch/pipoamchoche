@@ -11,7 +11,7 @@ const PW_SALZ = "pipoamchoche-flug:";
 const OK_KEY = "flug.ok";
 const ALLE = 15 * 60 * 1000;
 
-import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=6";
+import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=8";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
@@ -399,18 +399,19 @@ function volteZeichnen(neu){
   if (!vs){ box.hidden = true; box.innerHTML = ""; VO_KEY = ""; return; }
   const vi = Math.min(VO_VAR[g.id] || 0, vs.length - 1);
   const v = vs[vi], ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* Wind am Landeplatz jetzt: nächste Station bis 10 km, die tiefer als der Start liegt (Tal), sonst die nächste */
-  const alle = [...Object.values(D.msw || {}), ...(D.wm || [])].filter(s => s.w != null && s.lat != null).map(s => ({ ...s, d:km(g.lat, g.lon, s.lat, s.lon) })).filter(s => s.d <= 10);
-  const lw = alle.filter(s => s.alt <= g.ele - 250 && s.dir != null).sort((a, b) => a.d - b.d)[0] || alle.filter(s => s.dir != null).sort((a, b) => a.d - b.d)[0] || null;
-  const wahl = volteWahl(v, lw, new Date().getHours());
-  const wahlTxt = wahl ? `<p class="vo-jetzt"><i class="vo-jc" style="background:${VFARBE[wahl.c]}"></i><span>Jetzt passt: <b>${esc(wahl.leg || "diese Volte")}</b> – ${lw.w < 5 ? `kaum Wind (${esc(lw.name)} ${rund(lw.w)} km/h), Wahl nach Tageszeit` : `gemessen ${esc(lw.name)} (${lw.d.toFixed(0)} km): ${rund(lw.w)} km/h aus ${richtung(lw.dir)}, Endanflug gegen den Wind`}</span></p>` : "";
+  /* Wind am Landeplatz jetzt (Pipo 2026-12-02): nur Stationen nahe am Landeplatz (bis 8 km) und auf gleicher Höhe (± 200 m) */
+  const [llat, llon, lele] = v.ld || [g.lat, g.lon, g.ele];
+  const lw = [...Object.values(D.msw || {}), ...(D.wm || [])].filter(s => s.w != null && s.dir != null && s.lat != null && s.alt != null && Math.abs(s.alt - lele) <= 200)
+    .map(s => ({ ...s, d:km(llat, llon, s.lat, s.lon) })).filter(s => s.d <= 8).sort((a, b) => a.d - b.d)[0] || null;
+  const wahl = volteWahl(v, lw || { w:0, dir:null }, new Date().getHours());
+  const wahlTxt = wahl ? `<p class="vo-jetzt"><i class="vo-jc" style="background:${VFARBE[wahl.c]}"></i><span>Jetzt passt: <b>${esc(wahl.leg || "diese Volte")}</b> – ${!lw ? `keine Messstation nahe am Landeplatz auf gleicher Höhe, Wahl nach Tageszeit` : lw.w < 5 ? `kaum Wind (${esc(lw.name)}, ${rund(lw.alt)} m, ${lw.d.toFixed(0)} km: ${rund(lw.w)} km/h), Wahl nach Tageszeit` : `gemessen ${esc(lw.name)} (${rund(lw.alt)} m, ${lw.d.toFixed(0)} km vom Landeplatz): ${rund(lw.w)} km/h aus ${richtung(lw.dir)}, Endanflug gegen den Wind`}</span></p>` : "";
   const key = g.id + vi + (wahl ? wahl.c : "");
   if (key === VO_KEY && !neu) return;
   VO_KEY = key;
   box.hidden = false;
   box.innerHTML = `<div class="vo-kopf"><h3>Volte ${esc(g.n)}</h3>${vs.length > 1 ? `<div class="vo-var">${vs.map((x, i) => `<button type="button" data-vvar="${i}" aria-pressed="${i === vi}">${esc(x.n)}</button>`).join("")}</div>` : `<span class="vo-n">${esc(v.n)}</span>`}
     <button type="button" class="vo-nochmal" data-vnochmal title="Animation nochmals abspielen" aria-label="Animation nochmals abspielen">↻</button></div>
-    ${wahlTxt}<div class="vo-bild">${volteSvg(v, ruhig, wahl && wahl.c)}</div>
+    ${wahlTxt}<div class="vo-bild">${volteSvg(v, ruhig, wahl && wahl.c, `volten/${g.id}-${vi}.png?v=1`)}</div>
     <div class="vo-leg">${volteLegende(v)}<span class="vo-chip"><i class="vo-i-ab"></i>Abbauraum</span><span class="vo-chip"><i class="vo-i-lp"></i>Landeplatz</span></div>
     ${v.tx && v.tx.length ? `<ul class="vo-tx">${v.tx.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     <p class="vo-hin">Vereinfachte eigene Skizze, Norden oben, Pfeile zeigen woher der Wind kommt. Massgebend sind Flugschule und Tafel vor Ort.</p>`;

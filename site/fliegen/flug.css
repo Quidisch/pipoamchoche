@@ -508,3 +508,12 @@ polyline.vo-bahn{stroke:var(--ink);stroke-width:.4;stroke-dasharray:.4 1.4;strok
 .vo-acker{fill:color-mix(in srgb,#b8925a 18%,var(--surface))}
 .vo-block{fill:color-mix(in srgb,var(--muted) 30%,var(--surface));stroke:color-mix(in srgb,var(--muted) 50%,transparent);stroke-width:.2}
 .vo-haus2{fill:color-mix(in srgb,var(--muted) 55%,var(--surface))}
+.vo-karte{opacity:.95}
+:root[data-theme="dark"] .vo-karte{filter:invert(.88) hue-rotate(180deg) brightness(.9) saturate(.8)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vo-karte{filter:invert(.88) hue-rotate(180deg) brightness(.9) saturate(.8)}}
+.vo-mitbild .vo-str{opacity:.35}
+.vo-mitbild .vo-lp{fill:color-mix(in srgb,var(--gelb) 30%,transparent)}
+.vo-station rect{fill:var(--ink)}.vo-station path{stroke:var(--surface);stroke-width:.35;fill:none}
+.vo-station path{stroke:var(--ink)}.vo-station rect+path{stroke:var(--surface)}
+.vo-station text{font-size:2.3px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:.7px}
+.vo-ht,.vo-st,.vo-ft,.vo-lt{paint-order:stroke;stroke:var(--surface);stroke-width:.6px}
