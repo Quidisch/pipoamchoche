@@ -16,21 +16,21 @@ const KRON_BASIS = [
 const KRON_LEG = { o:"Talwind (häufig)", g:"Gontenwind / Bise (häufig)", b:"Bergwind (selten)" };
 export const VOLTEN = {
   s_kronberg: [
-    { n:"Landeplatz Jakobsbad", ld:[47.3160,9.3300,880], leg:KRON_LEG, el:[...KRON_BASIS,
+    { n:"Landeplatz Jakobsbad", ld:[47.31838,9.32926,880], leg:KRON_LEG, el:[...KRON_BASIS,
       { t:"haus", x:41, y:29.7, l:"Stall" },
       { t:"lp", p:[[25.5,40],[37.5,32],[54.7,46.9],[29.7,64.8]] },
       { t:"volte", c:"g", ab:[41,29.7], p:[[41,29.7],[62.5,54],[40.6,70.3],[32,48.4],[37.5,45]] },
       { t:"volte", c:"o", ab:[41,29.7], p:[[41,29.7],[60,54],[50,61.7],[40.3,45]] },
       { t:"volte", c:"b", ab:[71,31], p:[[71,31],[72,24],[64,13.5],[36,18.5],[30,24],[38.3,42]] },
     ], tx:["Abbau über dem Stall, Gegenanflug der Strasse entlang (Telefonleitung).", "Sperrzone rund um die Seilbahn nie überfliegen.", "Bergwind (blau) grossräumig um die anderen Volten herum."] },
-    { n:"Kleiner Landeplatz", ld:[47.3160,9.3300,880], h:76, leg:KRON_LEG, el:[...KRON_BASIS,
+    { n:"Kleiner Landeplatz", ld:[47.31910,9.32907,880], h:76, leg:KRON_LEG, el:[...KRON_BASIS,
       { t:"haus", x:41.4, y:30.5, l:"Stall" },
       { t:"lp", p:[[26.6,25],[35.6,19.5],[38,30],[33.6,36.7]] },
       { t:"volte", c:"g", ab:[41.4,30.5], p:[[41.4,30.5],[55.5,46],[35.2,66.4],[30.5,32],[34.4,26.9]] },
       { t:"volte", c:"o", ab:[41.4,30.5], p:[[41.4,30.5],[55.5,46],[45.3,55.5],[33.6,28.4]] },
       { t:"volte", c:"b", ab:[71,31], p:[[71,31],[72,24],[64,13.5],[38,18],[30.5,24],[31,32.8]] },
     ], tx:["Landeplatz liegt in einer Sackgasse: nicht zu hoch anfliegen.", "Wer in den Kinderspielplatz landet, erhält Flugverbot.", "Sperrzone Seilbahn bleibt tabu."] },
-    { n:"Oben beim Stall", ld:[47.3160,9.3300,880], h:68, leg:KRON_LEG, el:[
+    { n:"Oben beim Stall", ld:[47.31950,9.32954,890], h:68, leg:KRON_LEG, el:[
       { t:"zone", p:[[0,0],[55,0],[38,10.5],[22,19.5],[22,68],[0,68]], l:"Sperrzone Seilbahn", lx:10, ly:40, rot:-90 },
       { t:"line", k:"bahn", p:[[20.3,6],[18.8,68]], l:"Seilbahn" },
       { t:"station", x:20.3, y:6, l:"Talstation Kronbergbahn" },
@@ -49,7 +49,7 @@ export const VOLTEN = {
   ],
 
   s_ebenalp: [
-    { n:"Wasserauen Talwind", ld:[47.2861,9.4296,870], h:75, leg:{ o:"Talwind", b:"Bergwind" }, el:[
+    { n:"Wasserauen Talwind", ld:[47.28353,9.42706,870], h:75, leg:{ o:"Talwind", b:"Bergwind" }, el:[
       { t:"line", k:"str", p:[[0,63],[12,55],[22,47],[28,42],[31,38],[38,30],[48,20],[57,11],[64,3],[67,0]] },
       { t:"line", k:"str", p:[[61,13],[66,15],[73,18],[80,23],[88,24]] },
       { t:"line", k:"str", p:[[57,20],[58,28],[61,37],[66,42],[68,47]] },
@@ -68,7 +68,7 @@ export const VOLTEN = {
       { t:"volte", c:"b", ab:[59.5,44], p:[[59.5,44],[64.5,46],[72,39],[81,31],[94,20],[94,15.5],[88,9],[80,3],[74,3],[71,8],[65.5,15],[60,20.5]] },
       { t:"ziel", x:54.2, y:26.3 },
     ], tx:["Talwind: Abbau über dem Bahnhof, Gegenanflug der Strasse entlang talauswärts, Endanflug von Süden über die Wiese.", "Bergwind: Abbau über der Wiese beim Bach, Gegenanflug über die Höfe, Endanflug von Norden.", "Gegenanflug höher als die Oberkante der Felswand.", "Queranflug über dem Bach nicht zu weit über die Wiese hinaus ziehen."] },
-    { n:"Wasserauen Bise / Bergwind", ld:[47.2861,9.4296,870], h:74, leg:{ r:"Bise", g:"Bergwind" }, el:[
+    { n:"Wasserauen Bise / Bergwind", ld:[47.28353,9.42706,870], h:74, leg:{ r:"Bise", g:"Bergwind" }, el:[
       { t:"line", k:"str", p:[[0,64],[8,58],[15,50],[20,43],[27,36],[33,30],[40,23],[47,15],[53,6],[56,0]] },
       { t:"line", k:"str", p:[[13,36],[14,48],[15,52]] },
       { t:"line", k:"str", p:[[45,23],[52,22],[58,22],[64,25],[70,27]] },
@@ -89,7 +89,7 @@ export const VOLTEN = {
     ], tx:["Bise: Abbau beim Bahnhof, Gegenanflug über der Strasse talauswärts, Endanflug von Süden.", "Bergwind: Abbau über der Wiese beim Kiesweg, Gegenanflug über die Höfe, Endanflug von Nordosten.", "Parkieren nur auf dem markierten Parkplatz, nicht auf der durchgestrichenen Fläche."] },
   ],
   s_rorschach: [
-    { n:"Landeplatz Goldach", ld:[47.4700,9.4800,470], h:74, leg:{ o:"Talwind, Abbau West", b:"Talwind, Abbau Ost" }, el:[
+    { n:"Landeplatz Goldach", ld:[47.4700,9.4800,470], gq:"Gleitschirm Landeplatz Goldach", h:74, leg:{ o:"Talwind, Abbau West", b:"Talwind, Abbau Ost" }, el:[
       { t:"zone", p:[[46,0],[100,0],[100,29]], l:"CTR Altenrhein", lx:84, ly:9 },
       { t:"line", k:"str", p:[[0,15],[28,30],[59,46],[100,65]] },
       { t:"line", k:"str", p:[[28,30],[25,45],[20,74]] },
@@ -104,7 +104,7 @@ export const VOLTEN = {
       { t:"abbau", c:"b", x:71.6, y:54.4 },
       { t:"ziel", x:52.8, y:28 }, { t:"ziel", x:65.3, y:34.4 },
     ], tx:["Grosser Landeplatz, aber Bäume in der Mitte und Kandelaber an der Strasse beachten.", "Kontrollzone Altenrhein nicht berühren."] },
-    { n:"Notlandeplatz", ld:[47.4720,9.4750,450], h:74, leg:{ r:"Talwind (vom See)", b:"Bergwind" }, el:[
+    { n:"Notlandeplatz", ld:[47.4720,9.4750,450], gq:"Gleitschirm Landeplatz Goldach", h:74, leg:{ r:"Talwind (vom See)", b:"Bergwind" }, el:[
       { t:"line", k:"str", p:[[0,23.5],[100,23.5]] },
       { t:"line", k:"str", p:[[26,23.5],[22,74]] },
       { t:"lp", p:[[28,27],[66,26],[69,50],[31,52]] },
@@ -116,7 +116,7 @@ export const VOLTEN = {
     ], tx:["Nur mit Ausnahmebewilligung und nur wenn nötig hier landen.", "Das Feld ist oft gepflügt.", "Parkieren nur am Wochenende."] },
   ],
   s_hoherkasten: [
-    { n:"Landeplatz Brülisau", ld:[47.2975,9.4554,920], h:70, leg:{ r:"Talwind", y:"Bergwind / wenig Wind" }, el:[
+    { n:"Landeplatz Brülisau", ld:[47.29735,9.45837,920], h:70, leg:{ r:"Talwind", y:"Bergwind / wenig Wind" }, el:[
       { t:"wald", p:[[15,8],[70,0],[72,4],[45,11],[20,15]] },
       { t:"line", k:"bach", p:[[95,43],[88,55],[85,70]] },
       { t:"line", k:"str", p:[[22,31],[50,17],[69,4],[73,0]] },
@@ -134,7 +134,7 @@ export const VOLTEN = {
     ], tx:["Bei Talwind Rechtsvolte wegen der Seilbahn.", "Ab etwa 20 km/h auf den alten Landeplatz ausweichen (Wiese unter dem Bauernhaus), kürzer und weiter weg vom Lee landen.", "Lee hinter Baumreihe und Bauernhaus, Zäune teils mit Stacheldraht."] },
   ],
   s_stockberg: [
-    { n:"Landeplatz Nesslau", ld:[47.2247,9.1990,760], h:69, leg:{ o:"Talwind", b:"Bergwind" }, el:[
+    { n:"Landeplatz Nesslau", ld:[47.2247,9.1990,760], gq:"Gleitschirm Landeplatz Nesslau", h:69, leg:{ o:"Talwind", b:"Bergwind" }, el:[
       { t:"line", k:"bach", p:[[18.8,0],[23.4,31],[20.3,51.6],[47,58],[100,55]], l:"Thur" },
       { t:"line", k:"str", p:[[59,0],[84,22],[100,26.5]] },
       { t:"line", k:"str", p:[[29.7,53],[87.5,50]] },
@@ -148,7 +148,7 @@ export const VOLTEN = {
     ], tx:["Bei Talwind landest du in leichtem Lee, Zielpunkt auf Höhe Parkplatz.", "Je näher am Faltplatz, desto weniger Gegenwind: Gleitwinkel wird flach."] },
   ],
   s_montlingen: [
-    { n:"Montlinger Schwamm", ld:[47.3200,9.5150,1000], h:77, leg:{ y:"Talwind / Bise", g:"wenig Wind / Westtendenz" }, el:[
+    { n:"Montlinger Schwamm", ld:[47.3200,9.5150,1000], gq:"Montlinger Schwamm", h:77, leg:{ y:"Talwind / Bise", g:"wenig Wind / Westtendenz" }, el:[
       { t:"wald", p:[[0,58],[12,62],[25,77],[0,77]] }, { t:"wald", p:[[75,70],[100,64],[100,77],[80,77]] },
       { t:"line", k:"str", p:[[35,0],[78,64],[86,77]] },
       { t:"line", k:"str", p:[[40.6,65.6],[78,64]] },
@@ -166,7 +166,7 @@ export const VOLTEN = {
     ], tx:["Sehr gutes Bisen-Fluggebiet.", "Faltplatz der Strasse entlang, Durchgang für den Anflug frei lassen."] },
   ],
   s_grabs: [
-    { n:"Landeplatz Grabs", ld:[47.1800,9.4450,450], h:68, leg:{ r:"Talwind (Rechtsvolte)", y:"Bergwind" }, el:[
+    { n:"Landeplatz Grabs", ld:[47.17655,9.45543,446], h:68, leg:{ r:"Talwind (Rechtsvolte)", y:"Bergwind" }, el:[
       { t:"zone", p:[[0,31],[19.5,31],[28,68],[0,68]], l:"Überflugverbot Villen", lx:12, ly:52, rot:-90 },
       { t:"acker", p:[[43.8,12.5],[57.8,12.5],[59.4,53],[45,53]] },
       { t:"acker", p:[[66,45],[87,40],[100,55],[100,68],[75,68]] },
@@ -181,7 +181,7 @@ export const VOLTEN = {
     ], tx:["Sehr grosser Landeplatz: Volte nicht zu weit ziehen.", "Villen westlich nie überfliegen.", "Am Landeplatz gilt Fahrverbot."] },
   ],
   s_vaduz: [
-    { n:"Landeplatz Vaduz", ld:[47.1420,9.5190,460], h:80, leg:{ o:"Talwind", b:"Bergwind" }, el:[
+    { n:"Landeplatz Vaduz", ld:[47.1420,9.5190,460], gq:"Gleitschirm Landeplatz Vaduz", h:80, leg:{ o:"Talwind", b:"Bergwind" }, el:[
       { t:"line", k:"str", p:[[0,8.8],[90,8.2]] },
       { t:"line", k:"str", p:[[35,69.5],[86,69]] },
       { t:"line", k:"str", p:[[86,0],[86,80]] },
@@ -200,7 +200,7 @@ export const VOLTEN = {
     ], tx:["Talwind: Abbau über dem Lampert-Dach (Schriftzug auf dem Dach).", "Abbau über den drei Tunnels neben dem Gefängnis, danach früh nach Norden zum Landeplatz abdrehen.", "Nie über das Gefängnis fliegen.", "Volte nie hinter Hindernisse wie die Baumreihe legen.", "Zu tief? Nicht mit dem Beschleuniger retten, lieber früh neu einteilen."] },
   ],
   s_fanas: [
-    { n:"Hanglandung", ld:[46.9860,9.6640,920], h:87, leg:{ o:"Talwind", b:"Bergwind" }, el:[
+    { n:"Hanglandung", ld:[46.98824,9.66191,920], h:87, leg:{ o:"Talwind", b:"Bergwind" }, el:[
       { t:"line", k:"str", p:[[25,0],[60,3],[100,6]] },
       { t:"station", x:68, y:72, l:"Seilbahn Fanas", links:true },
       { t:"line", k:"str", p:[[45,58],[60,56],[70,62],[100,60]] },
@@ -213,7 +213,7 @@ export const VOLTEN = {
       { t:"volte", c:"b", ab:[67.3,72.4], p:[[67.3,72.4],[54,78],[8.6,77],[7.9,41.7],[26.9,38.7]] },
       { t:"ziel", x:43.2, y:25.3 }, { t:"ziel", x:36.6, y:39.4 },
     ], tx:["Am Hang hangparallel einteilen und früh gegen den Hang drehen."] },
-    { n:"Landung im Tal (Schiers)", ld:[46.9700,9.6800,650], h:71, x0:-32, leg:{ o:"Talwind", b:"Bergwind" }, el:[
+    { n:"Landung im Tal (Schiers)", ld:[46.9700,9.6800,650], gq:"Gleitschirm Landeplatz Schiers", h:71, x0:-32, leg:{ o:"Talwind", b:"Bergwind" }, el:[
       { t:"acker", p:[[-32,58],[100,60],[100,71],[-32,71]] },
       { t:"line", k:"kabel", p:[[-32,14],[0,16.2],[30,10.6],[55,11],[80,20.8],[100,28]], l:"Bahn mit Fahrleitung!" },
       { t:"line", k:"str", p:[[-32,52],[0,51],[40,52.5],[100,56]] },
@@ -227,7 +227,7 @@ export const VOLTEN = {
     ], tx:["Talwind: Abbau über der ersten grossen Halle, Gegenanflug über der Autostrasse.", "Achtung Bahnlinie mit Fahrleitung: Bergwind-Volte genug hoch darüber."] },
   ],
   s_ilanz: [
-    { n:"Landeplatz Nord", ld:[46.7738,9.2025,700], h:70, leg:{ r:"Westwind / wenig Wind", b:"Talwind" }, el:[
+    { n:"Landeplatz Nord", ld:[46.7738,9.2025,700], gq:"Gleitschirm Landeplatz Ilanz", h:70, leg:{ r:"Westwind / wenig Wind", b:"Talwind" }, el:[
       { t:"wald", p:[[0,0],[100,0],[100,15],[60,18],[30,12],[0,13]] },
       { t:"line", k:"str", p:[[0,19.5],[100,21]] },
       { t:"line", k:"str", p:[[0,58],[100,45]] },
@@ -239,7 +239,7 @@ export const VOLTEN = {
       { t:"volte", c:"r", ab:[35.6,44.5], p:[[35.6,44.5],[65.6,42],[66.4,21.5],[56.3,23.4]] },
       { t:"volte", c:"b", ab:[73.4,26.6], p:[[73.4,26.6],[68,21.5],[39,21.5],[39,40],[41,40],[41,26],[59.4,25.8]] },
     ], tx:["Diese Volte bei wenig Wind.", "Bei viel Talwind Rechtsvolte fliegen."] },
-    { n:"Landeplatz Süd", ld:[46.7650,9.1800,750], h:67, leg:{ r:"Wind aus Südwest", b:"Talwind aus Nordost" }, el:[
+    { n:"Landeplatz Süd", ld:[46.7650,9.1800,750], gq:"Gleitschirm Landeplatz Ilanz", h:67, leg:{ r:"Wind aus Südwest", b:"Talwind aus Nordost" }, el:[
       { t:"wald", p:[[0,0],[30,0],[25,15],[18,30],[10,45],[0,50]] },
       { t:"acker", p:[[76.5,9.4],[85,9.4],[91.4,33],[84,33]] },
       { t:"line", k:"str", p:[[4.7,66.4],[65.6,0]] },
