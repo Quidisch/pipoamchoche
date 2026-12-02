@@ -26,11 +26,12 @@ jobs:
               await p.evaluate(() => sessionStorage.setItem("ski.ok", "d1c23d37d4b887d4365136c66f9f050be94d7d0bc59637745cf3f308e989d8e3"));
               await p.goto("http://localhost:8000/ski/", { waitUntil:"load" }); await p.waitForTimeout(8000);
               if (n === "pc") console.log("KACHEL", await p.$$eval(".kachel", l => l.map(k => k.innerText.replace(/\n/g, " ")).slice(-1).join("")));
+              if (n === "handy") for (const b of ["fliegen", "biwak"]){ await p.goto(`http://localhost:8000/${b}/`, { waitUntil:"load" }); await p.waitForTimeout(1500); await p.screenshot({ path:`k-${b}.jpg`, type:"jpeg", quality:72, clip:{ x:0, y:0, width:390, height:70 } }); await p.goto("http://localhost:8000/ski/", { waitUntil:"load" }); await p.waitForTimeout(8000); }
               await p.click('[data-tab="gebiete"]'); await p.waitForTimeout(1500);
               await p.screenshot({ path:`${n}.jpg`, type:"jpeg", quality:72 });
             }
             await b.close(); })();
           JS
           node a.js
-          for f in pc handy; do echo "BILD $f.jpg $(base64 -w0 $f.jpg)"; done
+          for f in pc handy k-fliegen k-biwak; do echo "BILD $f.jpg $(base64 -w0 $f.jpg)"; done
           true
