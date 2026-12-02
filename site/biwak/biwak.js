@@ -164,7 +164,7 @@ async function besteLaden(){
     const j = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${kand.map(x => x.h.lat).join(",")}&longitude=${kand.map(x => x.h.lon).join(",")}&elevation=${kand.map(x => x.h.e || "nan").join(",")}&hourly=${HV}&daily=sunrise,sunset&past_days=1&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
     const arr = Array.isArray(j) ? j : [j];
     BESTE = kand.map((x, i) => ({ ...x, n:naechteAus(arr[i]).find(y => y.datum === morgen) })).filter(x => x.n).map(x => ({ ...x,
-      punkte:x.n.st * 100 + (x.n.wolken || 0) / 4 + Math.max(0, -5 - x.n.tmin) * 2 + Math.max(0, x.n.gmax - 20) / 2 + x.d / 10 - (x.o.k === "bew" ? 6 : x.o.k === "?" ? -4 : 0) }))
+      punkte:x.n.st * 100 + (x.n.wolken || 0) / 4 + Math.max(0, -5 - x.n.tmin) * 2 + Math.max(0, x.n.gmax - 20) / 2 + x.d / 10 - (x.o.k === "bew" ? 6 : x.o.k === "?" ? -4 : 0) + (/ohne Namen/.test(x.h.n) ? 15 : 0) }))
       .sort((a, b) => a.punkte - b.punkte);
   }catch(e){ BESTE = null; }
 }
