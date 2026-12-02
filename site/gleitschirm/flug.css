@@ -396,3 +396,4 @@ em.ic-f{background:#b0442c}em.ic-b{background:#3a6fb0}em.ic-r{background:#4f7fa0
 .fp-gr dt{font-weight:700}
 .fp-gr dd{margin:0;color:var(--muted)}
 @media (max-width:600px){.fp-reihe{flex-direction:column;gap:2px}.fp-t{width:auto;padding:0}.fp-t small{display:inline;margin-left:6px}.fp-gr{grid-template-columns:1fr}.fp-gr dd{margin-bottom:4px}}
+em.ic-n{background:#7d8a93}em.ic-le{background:#a05a2c}
