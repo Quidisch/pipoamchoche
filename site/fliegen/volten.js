@@ -213,7 +213,7 @@ export const VOLTEN = {
       { t:"volte", c:"b", ab:[67.3,72.4], p:[[67.3,72.4],[54,78],[8.6,77],[7.9,41.7],[26.9,38.7]] },
       { t:"ziel", x:43.2, y:25.3 }, { t:"ziel", x:36.6, y:39.4 },
     ], tx:["Am Hang hangparallel einteilen und früh gegen den Hang drehen."] },
-    { n:"Landung im Tal (Schiers)", ld:[46.9700,9.6800,650], gq:"Gleitschirm Landeplatz Schiers", h:71, x0:-32, leg:{ o:"Talwind", b:"Bergwind" }, el:[
+    { n:"Landung im Tal (Schiers)", ld:[46.96552,9.69390,640], h:71, x0:-32, leg:{ o:"Talwind", b:"Bergwind" }, el:[
       { t:"acker", p:[[-32,58],[100,60],[100,71],[-32,71]] },
       { t:"line", k:"kabel", p:[[-32,14],[0,16.2],[30,10.6],[55,11],[80,20.8],[100,28]], l:"Bahn mit Fahrleitung!" },
       { t:"line", k:"str", p:[[-32,52],[0,51],[40,52.5],[100,56]] },

@@ -11,7 +11,7 @@ const PW_SALZ = "pipoamchoche-flug:";
 const OK_KEY = "flug.ok";
 const ALLE = 15 * 60 * 1000;
 
-import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=20";
+import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=21";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
