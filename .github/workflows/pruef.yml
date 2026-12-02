@@ -4,16 +4,14 @@ on:
 jobs:
   p:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - run: |
           set +e
-          UA="pipoamchoche.ch Biwak-Seite"
-          curl -sL -A "$UA" "https://www.sac-cas.ch/de/huetten-und-touren/sac-tourenportal/2147000118/" -o g.html -w "%{http_code} %{url_effective}\n"
-          grep -o '<dt class="m-info-table__label[^>]*>[^<]*' g.html | sed 's/.*>//'
-          grep -o -i '"lat[a-z]*"\?[:=]"\?[0-9.]*\|data-lat[^ ]*\|data-lon[^ ]*\|data-coordinates="[^"]*"\|geo.position[^>]*\|"coordinates":\[[^]]*\]\|[0-9]\{7\}\.[0-9]*, *[0-9]\{7\}' g.html | head
-          grep -o '<h1[^>]*>[^<]*' g.html | head -2; grep -o '<meta property="og:title" content="[^"]*"' g.html
-          python3 -c "import re;s=open('g.html').read();i=s.find('Hütte bewartet');j=s.find('</dl>',s.find('</dl>',i)+5);print(re.sub(r'<[^>]+>|\\s+',' ',s[i:i+200]))"
-          python3 -c "import re;s=open('g.html').read();[print(m) for m in re.findall(r'(?:[Kk]oordinat|LV95|CH1903|WGS)[^<]{0,120}',s)[:6]]"
-          for id in 2147000001 2147000002 2147000050 2147000287 2147000300 2147000350 2147000400 2147000500 2147001000; do printf "$id "; curl -sL -A "$UA" -o t.html -w "%{http_code} %{url_effective} " "https://www.sac-cas.ch/de/huetten-und-touren/sac-tourenportal/$id/"; grep -o '<meta property="og:title" content="[^"]*"' t.html; echo; sleep 1; done
+          time node tools/sac-huetten.js --alles
+          python3 -c "import json;d=json.load(open('site/biwak/sac-huetten.json'))['huetten'];print(len(d));[print(x) for x in d[:12]];print(sum(1 for x in d if not x['schutz']),'ohne Schutzraum-Kalender')"
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/biwak/sac-huetten.json && git commit -qm "SAC-Hütten" && git push
           true
