@@ -1673,3 +1673,23 @@ function start(){
   document.addEventListener("visibilitychange", () => { if (!document.hidden && faellig()) laden(); });
 }
 tuer();
+
+/* Laptop (Pipo 2026-12-02: «nicht in der Mitte»): Das Aufziehen mit zwei Fingern auf dem Trackpad vergrössert nur einen
+   Ausschnitt der Seite, der dann seitlich verschoben steht. Darum hier kein Hineinzoomen per Trackpad (die Karten zoomen weiter
+   selbst), Herauszoomen bleibt immer möglich. Ist die Seite schon vergrössert, zeigt ein Hinweis, wie es zurückgeht.
+   ⌘ + und ⌘ − (ganze Seite grösser, bleibt mittig) funktionieren weiter. */
+(() => {
+  if (!matchMedia("(pointer:fine)").matches) return;
+  addEventListener("wheel", e => { if (e.ctrlKey && e.deltaY < 0 && (!window.visualViewport || visualViewport.scale >= 0.999)) e.preventDefault(); }, { passive:false });
+  const vv = window.visualViewport; if (!vv) return;
+  let tipp = null;
+  const pruefen = () => {
+    const gross = vv.scale > 1.02;
+    if (gross && !tipp){ tipp = document.createElement("div"); tipp.className = "zoom-tipp"; tipp.textContent = "Die Seite ist vergrössert und steht darum schief. Zum Zurücksetzen zwei Finger auf dem Trackpad zusammenziehen."; document.body.appendChild(tipp); }
+    if (!tipp) return;
+    tipp.hidden = !gross;
+    /* im sichtbaren Ausschnitt oben in der Mitte, in normaler Grösse */
+    if (gross) tipp.style.transform = `translate(${vv.pageLeft + vv.width / 2}px,${vv.pageTop + 12}px) translateX(-50%) scale(${1 / vv.scale})`;
+  };
+  vv.addEventListener("resize", pruefen); vv.addEventListener("scroll", pruefen); pruefen();
+})();
