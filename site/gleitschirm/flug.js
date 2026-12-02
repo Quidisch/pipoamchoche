@@ -279,7 +279,7 @@ const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
 
 /* ---------- Darstellung ---------- */
 function alles(){
-  stand(); lage(); flugPrognose(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
+  stand(); favZeichnen(); lage(); flugPrognose(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
 }
 
 /* Nord–Süd-Druckunterschied aus Flughafen-QNH (METAR), Ersatz: MeteoSchweiz-Stationen (QFF) */
@@ -346,7 +346,14 @@ async function standortSetzen(o){
   lage(); flugPrognose();
   if (KARTE) KARTE.flyTo([STO.lat, STO.lon], Math.max(KARTE.getZoom(), 9), { duration:0.8 });
 }
-function standortKopf(){ $("#stoName").textContent = STO.n; }
+function standortKopf(){ $("#stoName").textContent = STO.n; favZeichnen(); }
+/* Favoriten = Fluggebiete der Flugschule (Pipo 2026-12-02): ein Tipp setzt den Standort, Punkt = Einschätzung heute */
+function favZeichnen(){
+  const box = $("#stoFav"); if (!box) return;
+  const bew = {}; try{ if (D.prog) for (const x of schulGebiete()) bew[x.g.id] = x; }catch(e){}
+  box.innerHTML = `<span class="fav-t">Favoriten</span>` + SCHULE.map(g => { const b = bew[g.id], an = Math.abs(STO.lat - g.lat) < 0.002 && Math.abs(STO.lon - g.lon) < 0.002;
+    return `<button type="button" class="fav${an ? " an" : ""}" data-fav="${g.id}" title="${esc(b ? b.gr.slice(0, 2).join(", ") : g.info)}"><i class="s${b && b.st < 9 ? b.st : "x"}"></i>${esc(g.n)}</button>`; }).join("");
+}
 /* Ortssuche über swisstopo (Ortschaften, Berge, Flurnamen in der Schweiz) */
 async function standortSuchen(text){
   const box = $("#stoTreffer");
@@ -1446,6 +1453,7 @@ function start(){
   $("#sondenWahl").addEventListener("click", e => { const b = e.target.closest("[data-sonde]"); if (!b) return; sondeId = b.dataset.sonde; schreib("flug.sonde", sondeId); sonden(); });
   document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n, false, b.dataset.typ); });
   standortKopf();
+  $("#stoFav").addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if (!b) return; const g = SCHULE.find(x => x.id === b.dataset.fav); if (g) standortSetzen({ n:g.n, lat:g.lat, lon:g.lon }); });
   $("#stoForm").addEventListener("submit", e => { e.preventDefault(); standortSuchen($("#stoFeld").value); });
   $("#stoIch").addEventListener("click", () => { if (!navigator.geolocation) return; $("#stoTreffer").innerHTML = `<p class="leer">Standort wird bestimmt …</p>`;
     navigator.geolocation.getCurrentPosition(p => standortSetzen({ n:"Mein Standort", lat:p.coords.latitude, lon:p.coords.longitude }), () => { $("#stoTreffer").innerHTML = `<p class="leer">Standort nicht freigegeben.</p>`; }, { timeout:10000 }); });
