@@ -143,7 +143,15 @@ function refocus(){ const k = back?.dataset?.ex || back?.dataset?.dk; back = nul
    Die Zurück-Taste des Browsers bleibt hier stehen. */
 const lock = () => { if (!history.state?.schueler) history.pushState({ schueler: 1 }, "", location.href); };
 lock(); addEventListener("pointerdown", lock, { once: true }); addEventListener("keydown", lock, { once: true });
-addEventListener("popstate", () => history.pushState({ schueler: 1 }, "", "#" + tab));
+/* Pipo 2.12.: Die Zurück-Taste (Browser, Handy-Wischgeste) bleibt im Schülerbereich, führt aber innerhalb zurück:
+   offenes Türchen -> Kalender -> Übersicht, Karteikarten-Übung -> Auswahl -> Übersicht, Übungsprüfung -> «Wirklich beenden?». */
+function zurueck(){
+  const q = sel => document.querySelector(sel);
+  const b = q("[data-dzu]") || q("[data-zu]") || (ov && (ov.querySelector('[data-k="menu"]') || ov.querySelector('[data-k="close"]'))) || q('[data-p="quit"]');
+  if (b){ b.click(); return; }
+  if (ov) closeDeck();
+}
+addEventListener("popstate", () => { history.pushState({ schueler: 1 }, "", "#" + tab); zurueck(); });
 
 window.Schueler = { render };
 render();
