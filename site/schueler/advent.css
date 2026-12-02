@@ -140,3 +140,28 @@ body.a-open{overflow:hidden}
   .a-blatt,.a-karte,.a-ov,.a-dlg,.a-blatt-gross{transition:none;animation:none}
   .a-tuer.heute .a-blatt,.a-k-tuer i{animation:none}
 }
+
+/* ---------- Lösungswort ---------- */
+.a-wort{width:min(820px,100%);margin:0 auto 18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px 14px}
+.a-wort.fertig{background:rgba(242,182,50,.16);border-color:#f2b632}
+.a-wort-titel{margin:0 0 8px;font-family:var(--display);font-weight:800;font-size:1rem;color:#f2b632}
+.a-wort-reihe{display:flex;flex-wrap:wrap;gap:6px 14px}
+.a-wort-w{display:flex;gap:4px}
+.a-wort-k{display:flex;flex-direction:column;align-items:center;gap:2px}
+.a-wort-k b{display:grid;place-items:center;width:28px;height:34px;border-radius:7px;background:rgba(255,255,255,.1);border-bottom:3px solid rgba(255,255,255,.35);
+  font-family:var(--display);font-weight:800;font-size:1.15rem;color:#fff}
+.a-wort-k.da b{background:#fffdf9;color:#2b2724;border-bottom-color:#f2b632;animation:a-auf .35s}
+.a-wort-k small{font-size:.62rem;color:var(--gold);font-family:var(--mono)}
+.a-wort-info{margin:8px 0 0;color:var(--gold);font-size:.85rem;line-height:1.4}
+.a-bu{font-family:var(--display);font-weight:800;font-size:2.2rem;line-height:1;color:var(--th)}
+.a-innen em.offen{background:#b8862a;color:#fff;font-style:normal;font-weight:800;font-size:.8rem}
+.a-bu-gross{float:right;display:flex;flex-direction:column;align-items:center;margin:0 0 6px 12px;background:#fffdf9;border:2px solid #3f8f4e;border-radius:12px;padding:6px 12px}
+.a-bu-gross span{font-size:.7rem;font-weight:700;color:#2a6a37}
+.a-bu-gross strong{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1;color:#21502b}
+.a-antw button.falsch{cursor:default}
+@media (max-width:560px){
+  .a-wort-reihe{gap:6px 10px}
+  .a-wort-w{gap:3px}
+  .a-wort-k b{width:22px;height:28px;font-size:.95rem;border-radius:5px}
+  .a-bu{font-size:1.7rem}
+}
