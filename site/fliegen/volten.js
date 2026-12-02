@@ -286,7 +286,7 @@ export function volteSvg(v, ruhig, bestC, bild){
   const h = v.h || 75, x0 = v.x0 || 0; let n = 0, fl = 0;
   const unten = [], oben = [];
   for (const e of v.el){
-    if (bild && (e.t === "wald" || e.t === "acker" || e.t === "haeuser" || (e.t === "line" && e.k === "str"))) continue;
+    if (bild && (e.t === "wald" || e.t === "acker" || e.t === "haeuser")) continue;
     if (e.t === "zone"){ const [x, y] = e.lx != null ? [e.lx, e.ly] : schwer(e.p);
       unten.push(`<polygon class="vo-zone" points="${pkt(e.p)}"/>` + (e.l ? `<text class="vo-zt" transform="translate(${f1(x)},${f1(y)})${e.rot ? ` rotate(${e.rot})` : ""}">${e.l}</text>` : "")); }
     else if (e.t === "lp"){ const [x, y] = schwer(e.p), fl = Math.abs(e.p.reduce((a, q, i) => { const r = e.p[(i + 1) % e.p.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0)) / 2;
@@ -301,6 +301,7 @@ export function volteSvg(v, ruhig, bestC, bild){
     else if (e.t === "haeuser") unten.push(e.p.map(([x, y]) => `<rect class="vo-haus2" x="${f1(x - 1.3)}" y="${f1(y - 1)}" width="2.6" height="2" rx=".3"/>`).join(""));
     else if (e.t === "faltp") unten.push(`<polygon class="vo-falt" points="${pkt(e.p)}"/>`);
     else if (e.t === "station") oben.push(`<g class="vo-station" transform="translate(${e.x},${e.y})"><rect x="-2" y="-2" width="4" height="4" rx=".8"/><path d="M-1.2,-.4 h2.4 M0,-1.4 v-1.4 M-2.6,-3 L2.6,-2.6"/><text x="${e.links ? -3.2 : 3.2}" y="1"${e.links ? ' text-anchor="end"' : ""}>${e.l}</text></g>`);
+    else if (e.t === "haus" && bild){ if (e.l) unten.push(`<rect class="vo-haus" x="${e.x - 1.2}" y="${e.y - 1.2}" width="2.4" height="2.4" rx=".4"/><text class="vo-ht" x="${e.links ? e.x - 2.6 : e.x + 2.6}" y="${e.y + 1}"${e.links ? ' text-anchor="end"' : ""}>${e.l}</text>`); }
     else if (e.t === "haus") unten.push(`<rect class="vo-haus" x="${e.x - 1.6}" y="${e.y - 1.6}" width="3.2" height="3.2" rx=".5"/>${e.l ? `<text class="vo-ht" x="${e.links ? e.x - 2.6 : e.x + 2.6}" y="${e.y + 1}"${e.links ? ' text-anchor="end"' : ""}>${e.l}</text>` : ""}`);
     else if (e.t === "falt") unten.push(`<rect class="vo-falt" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="1"/><text class="vo-ft" x="${e.x + e.w / 2}" y="${e.y + e.h + 3}">Falten</text>`);
     else if (e.t === "sack") oben.push(`<g class="vo-sack" transform="translate(${e.x},${e.y})"><line y1="0" y2="-4"/><path d="M0,-4 L4,-3.4 L4,-2.2 L0,-1.6Z"/></g>`);

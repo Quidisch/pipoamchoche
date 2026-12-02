@@ -11,7 +11,7 @@ const PW_SALZ = "pipoamchoche-flug:";
 const OK_KEY = "flug.ok";
 const ALLE = 15 * 60 * 1000;
 
-import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=9";
+import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=10";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
@@ -364,19 +364,34 @@ function standortKopf(){ $("#stoName").textContent = STO.n; favZeichnen(); volte
 /* Favoriten = Fluggebiete der Flugschule (Pipo 2026-12-02): ein Tipp setzt den Standort, Punkt = Einschätzung heute */
 /* Favoriten-Farbe = Lage JETZT, gleich gerechnet wie «Fliegen jetzt» (Pipo 2026-12-02 «Farbe passt nicht immer»):
    gewählter Platz = Flugprognose (fusion), andere = Modell dieser Stunde am Platz + Messung in der Flughöhe */
+/* Sonnenuntergang (NOAA-Näherung, auf ein paar Minuten genau) als Zeitpunkt in ms */
+function sonnenUnter(lat, lon, tag = new Date()){
+  const r = Math.PI / 180, t0 = Date.UTC(tag.getFullYear(), tag.getMonth(), tag.getDate());
+  const g = 2 * Math.PI / 365 * ((t0 - Date.UTC(tag.getFullYear(), 0, 1)) / 864e5);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const de = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const ha = Math.acos(Math.cos(90.833 * r) / (Math.cos(lat * r) * Math.cos(de)) - Math.tan(lat * r) * Math.tan(de)) / r;
+  return t0 + (720 - 4 * (lon - ha) - eq) * 60e3;
+}
+const hm = ms => new Date(ms).toLocaleTimeString("de-CH", { hour:"2-digit", minute:"2-digit" });
+/* Stunden von jetzt bis Sonnenuntergang (Pipo 2026-12-02: «nicht fliegbar jetzt, sondern jetzt bis Sonnenuntergang») */
+const bisAbend = (liste, lat, lon) => { const su = sonnenUnter(lat, lon), j = jetztStd(); return liste.filter(x => x.t.slice(0, 13) >= j && Date.parse(x.t) < su); };
 function favJetzt(g, an){
-  if (an){ try{ const F = fusion(); if (F && F.jetzt) return { st:F.jetzt.st, gr:F.jetzt.gr }; }catch(e){} }
-  const x = stunden(g.id).find(h => h.t.slice(0, 13) === jetztStd());
-  if (!x) return null;
+  if (an){ try{ const F = fusion(); const fe = F && bisAbend(F.zuk, STO.lat, STO.lon); if (fe && fe.length){ const w = fe.reduce((a, b) => b.st > a.st ? b : a); return { st:w.st, gr:w.gr }; } if (F && F.jetzt) return { st:F.jetzt.st, gr:F.jetzt.gr }; }catch(e){} }
+  const alle = stunden(g.id), fe = bisAbend(alle, g.lat, g.lon);
+  const hs = fe.length ? fe : alle.filter(h => h.t.slice(0, 13) === jetztStd());
+  if (!hs.length) return null;
   let st = 0; const gr = [];
-  const p = (b, s_, t) => { if (b){ st = Math.max(st, s_); gr.push(t); } };
+  const p = (b, s_, t) => { if (b){ st = Math.max(st, s_); if (!gr.includes(t)) gr.push(t); } };
+  for (const x of hs){
   const w = x.w85, gb = x.g10;
   p(w >= 30, 2, "starker Wind"); p(w >= 20 && w < 30, 1, "Wind");
   p(gb >= 40, 2, "starke Böen"); p(gb >= 28 && gb < 40, 1, "Böen");
   p(x.regen >= 0.1, 2, "Regen"); p(x.cape >= 800, 2, "Gewitter");
-  const fo = (foehnIdx().find(h => h.t && h.t.slice(0, 13) === jetztStd()) || {}).v, bi = (biseIdx().find(h => h.t && h.t.slice(0, 13) === jetztStd()) || {}).v;
+  const fo = (foehnIdx().find(h => h.t && h.t.slice(0, 13) === x.t.slice(0, 13)) || {}).v, bi = (biseIdx().find(h => h.t && h.t.slice(0, 13) === x.t.slice(0, 13)) || {}).v;
   p(fo != null && Math.abs(fo) > 6, 2, "Föhn"); p(fo != null && Math.abs(fo) > 4 && Math.abs(fo) <= 6, 1, "Föhntendenz");
   p(bi != null && bi > 5, 2, "Bise"); p(bi != null && bi > 3 && bi <= 5, 1, "Bise");
+  }
   const m = [...Object.values(D.msw || {}), ...(D.wm || [])].filter(s => s.w != null && s.lat != null && s.alt >= Math.min(900, g.ele - 300))
     .map(s => ({ ...s, d:km(g.lat, g.lon, s.lat, s.lon) })).filter(s => s.d <= 10 || (s.d <= 25 && s.alt <= g.ele + 1300))
     .map(s => ({ ...s, st:windSt(s.w, s.g) })).sort((a, b) => b.st - a.st || b.w - a.w)[0];
@@ -385,7 +400,7 @@ function favJetzt(g, an){
 }
 function favZeichnen(){
   const box = $("#stoFav"); if (!box) return;
-  box.innerHTML = `<span class="fav-t">Favoriten jetzt</span>` + SCHULE.map(g => { const an = Math.abs(STO.lat - g.lat) < 0.002 && Math.abs(STO.lon - g.lon) < 0.002;
+  box.innerHTML = `<span class="fav-t">Favoriten bis Sonnenuntergang</span>` + SCHULE.map(g => { const an = Math.abs(STO.lat - g.lat) < 0.002 && Math.abs(STO.lon - g.lon) < 0.002;
     let b = null; try{ if (D.prog) b = favJetzt(g, an); }catch(e){}
     const k = b ? b.st : "x";
     return `<button type="button" class="fav f${k}${an ? " an" : ""}" data-fav="${g.id}" title="${esc(b ? `${AMPEL[b.st]}${b.gr.length ? ": " + b.gr.slice(0, 3).join(", ") : ""}` : g.info)}"><i class="s${k}"></i>${esc(g.n)}</button>`; }).join("");
@@ -411,9 +426,10 @@ function volteZeichnen(neu){
   box.hidden = false;
   box.innerHTML = `<div class="vo-kopf"><h3>Volte ${esc(g.n)}</h3>${vs.length > 1 ? `<div class="vo-var">${vs.map((x, i) => `<button type="button" data-vvar="${i}" aria-pressed="${i === vi}">${esc(x.n)}</button>`).join("")}</div>` : `<span class="vo-n">${esc(v.n)}</span>`}
     <button type="button" class="vo-nochmal" data-vnochmal title="Animation nochmals abspielen" aria-label="Animation nochmals abspielen">↻</button></div>
-    ${wahlTxt}<div class="vo-bild">${volteSvg(v, ruhig, wahl && wahl.c, `volten/${g.id}-${vi}.webp?v=2`)}</div>
+    ${wahlTxt}<div class="vo-bild">${volteSvg(v, ruhig, wahl && wahl.c, `volten/${g.id}-${vi}.webp?v=3`)}</div>
     <div class="vo-leg">${volteLegende(v)}<span class="vo-chip"><i class="vo-i-ab"></i>Abbauraum</span><span class="vo-chip"><i class="vo-i-lp"></i>Landeplatz</span></div>
     ${v.tx && v.tx.length ? `<ul class="vo-tx">${v.tx.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    <a class="vo-gm" href="https://www.google.com/maps/@?api=1&amp;map_action=map&amp;center=${llat},${llon}&amp;zoom=18&amp;basemap=satellite" target="_blank" rel="noopener">Landeplatz auf Google Maps ↗</a>
     <p class="vo-hin">Vereinfachte eigene Skizze, Norden oben, Pfeile zeigen woher der Wind kommt. Massgebend sind Flugschule und Tafel vor Ort.</p>`;
 }
 /* Ortssuche über swisstopo (Ortschaften, Berge, Flurnamen in der Schweiz) */
@@ -489,12 +505,16 @@ function lage(){
   const mess = umg[0];
   const messSt = mess ? mess.st : 0;
   const FU = fusion();
-  const flugSt = FU && FU.jetzt ? FU.jetzt.st : Math.max(tw ? tw.stufe : 0, messSt);
+  const su = sonnenUnter(STO.lat, STO.lon), fenster = FU ? bisAbend(FU.zuk, STO.lat, STO.lon) : [];
+  const schlecht = fenster.length ? fenster.reduce((a, b) => b.st > a.st ? b : a) : null;
+  const flugSt = schlecht ? schlecht.st : FU && FU.jetzt ? FU.jetzt.st : Math.max(tw ? tw.stufe : 0, messSt);
+  const jetztSt = FU && FU.jetzt ? FU.jetzt.st : flugSt;
+  const fensterTxt = fenster.length ? `<small>${schlecht.st > jetztSt ? `jetzt ${AMPEL[jetztSt]}, ab ${schlecht.std} Uhr ${AMPEL[schlecht.st]}${schlecht.gr.length ? " (" + esc(schlecht.gr.slice(0, 2).join(", ")) + ")" : ""} · ` : ""}Sonnenuntergang ${hm(su)}</small>` : `<small>Sonne schon untergegangen (${hm(su)})</small>`;
   const messTxt = mess ? `<small>Gemessen jetzt: ${esc(mess.name)} ${rund(mess.w)} km/h aus ${richtung(mess.dir)}${mess.g != null ? `, Böen ${rund(mess.g)}` : ""}${messSt ? (messSt === 2 ? " – zu viel Wind" : " – windig") : ""}</small>` : "";
   const k = (titel, wert, txt, st = 0) => `<button type="button" class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span></button>`;
   LAGE_HOCH = hoch || null;
   $("#lage").innerHTML =
-    k("Fliegen jetzt", tw || mess ? AMPEL[flugSt] : "–", `${tw ? `Thermik ${tw.thermik}${tw.basis > 0 ? ", Basis ~" + tw.basis + " m" : ""}${tw.gruende.length ? "<small>" + esc(tw.gruende.slice(0, 3).join(", ")) + "</small>" : ""}${tm ? `<small>Morgen: ${AMPEL[tm.stufe]}</small>` : ""}` : (mess ? "" : "Prognose wird geladen")}${messTxt}`, flugSt) +
+    k(fenster.length ? "Fliegen bis Sonnenuntergang" : "Fliegen jetzt", tw || mess ? AMPEL[flugSt] : "–", `${fensterTxt}${tw ? `Thermik ${tw.thermik}${tw.basis > 0 ? ", Basis ~" + tw.basis + " m" : ""}${tw.gruende.length ? "<small>" + esc(tw.gruende.slice(0, 3).join(", ")) + "</small>" : ""}${tm ? `<small>Morgen: ${AMPEL[tm.stufe]}</small>` : ""}` : (mess ? "" : "Prognose wird geladen")}${messTxt}`, flugSt) +
     k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + `<small>Druck Süd − Nord, ${esc(paar.n)}${fa && fa.gem && fb && fb.gem ? " (gemessen)" : ""}${sued ? "<br>Minus = Nordföhn bei dir" : ""}</small>`, foSt) +
     k("Bise", bi == null ? "–" : (bi > 0 ? "+" : "") + bi.toFixed(1) + " hPa", esc(biTxt) + `<small>Zürich − Genf${ba && ba.gem && bb && bb.gem ? " (gemessen)" : ""}</small>`, biSt) +
     k("Wind auf 3000 m", jetzt ? `${pfeil(jetzt.d70, jetzt.w70, 22)} ${rund(jetzt.w70)} km/h` : "–", jetzt ? `aus ${richtung(jetzt.d70)}<small>1500 m: ${rund(jetzt.w85)} km/h aus ${richtung(jetzt.d85)}</small>` : "", jetzt && jetzt.w70 > 45 ? 2 : jetzt && jetzt.w70 > 30 ? 1 : 0) +
