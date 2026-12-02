@@ -209,7 +209,7 @@ export const VOLTEN = {
       { t:"haeuser", p:[[33,30],[49,20],[92,13.5],[93,40],[63,45],[70,47],[73,50],[78,52],[84,51],[88,55],[52,63],[58,62],[62,68],[80,68],[88,72],[60,84],[18,79],[8,82],[66,71]] },
       { t:"falt", x:43, y:16, w:6, h:5 }, { t:"falt", x:33, y:34, w:6, h:5 },
       { t:"volte", c:"o", ab:[20.7,68.9], p:[[20.7,68.9],[26,75.9],[68.5,75.9],[69.4,24.4],[51.5,24.8]] },
-      { t:"volte", c:"o", p:[[69.4,52],[69.4,38.6],[46,37.8]] },
+      { t:"volte", c:"o", ab:[20.7,68.9], ast:3, p:[[20.7,68.9],[26,75.9],[68.5,75.9],[69.4,38.6],[46,37.8]] },
       { t:"volte", c:"b", ab:[67.3,72.4], p:[[67.3,72.4],[54,78],[8.6,77],[7.9,41.7],[26.9,38.7]] },
       { t:"ziel", x:43.2, y:25.3 }, { t:"ziel", x:36.6, y:39.4 },
     ], tx:["Am Hang hangparallel einteilen und früh gegen den Hang drehen."] },
@@ -335,11 +335,12 @@ export function volteSvg(v, ruhig, bestC, bild){
     else if (e.t === "abbau") oben.push(`<circle class="vo-ab vo-ab-solo" style="--c:${VFARBE[e.c]};--i:0" cx="${e.x}" cy="${e.y}" r="4.6"/>`);
     else if (e.t === "ziel") oben.push(`<g class="vo-ziel" transform="translate(${e.x},${e.y})"><circle r="2.4"/><circle r="1"/></g>`);
     else if (e.t === "volte"){
-      const c = VFARBE[e.c], d = e.ab ? weg([ausflug(e).t, ...ausflug(e).rest]) : weg(e.p), i = n++;
+      /* ast = Abzweigung (z. B. Fanas, zweiter Endanflug): nur der Ast ab p[ast-1] wird gezeichnet, der Schirm fliegt trotzdem ab dem Abbauraum */
+      const c = VFARBE[e.c], d = e.ast ? weg(e.p.slice(e.ast - 1)) : e.ab ? weg([ausflug(e).t, ...ausflug(e).rest]) : weg(e.p), i = n++;
       oben.push(`<g class="vo-v${bestC ? (e.c === bestC ? " vo-best" : " vo-blass") : ""}" style="--c:${c};--i:${i}">` +
-        (e.ab ? `<circle class="vo-ab${rechtsVolte(e.p) ? "" : " vo-links"}" cx="${e.ab[0]}" cy="${e.ab[1]}" r="4.6"/>` : "") +
+        (e.ab && !e.ast ? `<circle class="vo-ab${rechtsVolte(e.p) ? "" : " vo-links"}" cx="${e.ab[0]}" cy="${e.ab[1]}" r="4.6"/>` : "") +
         `<path class="vo-bahn" d="${d}" pathLength="1"/><polygon class="vo-sp" points="${spitze(e.p)}"/>` +
-        (ruhig ? "" : `<g class="vo-flieger">${SCHIRM}<animateMotion dur="${(5 + e.p.length * .5 + (e.ab ? 4 : 0)).toFixed(1)}s" begin="${(1.2 + i * .6).toFixed(1)}s" repeatCount="indefinite" rotate="0" path="${e.ab ? abbauWeg(e) : d}" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></g>`) +
+        (ruhig ? "" : `<g class="vo-flieger">${SCHIRM}<animateMotion dur="${(5 + e.p.length * .5 + (e.ab ? 4 : 0)).toFixed(1)}s" begin="${(1.2 + i * .6 + (e.ast ? 4 : 0)).toFixed(1)}s" repeatCount="indefinite" rotate="0" path="${e.ab ? abbauWeg(e) : d}" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></g>`) +
         `</g>`);
     }
   }
