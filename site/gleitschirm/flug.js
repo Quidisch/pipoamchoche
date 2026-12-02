@@ -663,12 +663,12 @@ function emagramm(prof, boden, z0){
   let top = null;
   for (let z = z0 + 50; z <= ZMAX; z += 25) if (blase(z) < envT(z)){ top = z; break; }
   const wolke = top != null && top > zKond;
-  const W = 420, H = 440, pl = 40, pr = 70, pt = 12, pb = 28;
+  const W = 432, H = 440, pl = 52, pr = 70, pt = 12, pb = 28;
   const Ts = prof.filter(x => x.z <= ZMAX).map(x => x.T).filter(v => v != null);
   const tlo = Math.floor((Math.min(...Ts) - 12) / 5) * 5, thi = Math.ceil((Math.max(...Ts, boden.T) + 4) / 5) * 5;
   const X = t => pl + (W - pl - pr) * (t - tlo) / (thi - tlo), Y = z => pt + (H - pt - pb) * (ZMAX - z) / (ZMAX - ZMIN);
   let g = "";
-  for (let z = Math.ceil(ZMIN / 1000) * 1000; z <= ZMAX; z += 1000) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(z)}" y2="${Y(z)}" class="gl"/><text x="${pl - 5}" y="${Y(z) + 4}" text-anchor="end">${z / 1000}k</text>`;
+  for (let z = Math.ceil(ZMIN / 1000) * 1000; z <= ZMAX; z += 1000) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(z)}" y2="${Y(z)}" class="gl"/><text x="${pl - 5}" y="${Y(z) + 4}" text-anchor="end">${z} m</text>`;
   for (let t = tlo; t <= thi; t += 5) g += `<line y1="${pt}" y2="${H - pb}" x1="${X(t)}" x2="${X(t)}" class="${t === 0 ? "null" : "gl"}"/><text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}°</text>`;
   const pfad = (k) => prof.filter(x => x[k] != null && x.z <= ZMAX + 500).map((x, n) => `${n ? "L" : "M"}${X(Math.max(tlo, x[k])).toFixed(1)},${Y(Math.min(x.z, ZMAX + 500)).toFixed(1)}`).join("");
   let bl = ""; for (let z = z0; z <= (top || ZMAX); z += 50) bl += `${bl ? "L" : "M"}${X(blase(z)).toFixed(1)},${Y(z).toFixed(1)}`;
@@ -728,12 +728,12 @@ function previZeichnen(){
   const sel = PV.idx[Math.min(PV.pos, PV.idx.length - 1)];
   $("#previZeit").textContent = new Date(sel.t + ":00").toLocaleDateString("de-CH", { weekday:"short", day:"numeric", month:"numeric" }) + ", " + sel.t.slice(11, 16) + " Uhr";
   const A = profilAus(PV.daten[0], sel.i), B = profilAus(PV.daten[1], sel.i);
-  const ZMAX = 9000, W = 440, H = 520, pl = 40, pr = 96, pt = 12, pb = 28;
+  const ZMAX = 9000, W = 452, H = 520, pl = 52, pr = 96, pt = 12, pb = 28;
   const alle = [...A.prof, ...B.prof].filter(x => x.z <= ZMAX).map(x => x.T);
   const tlo = Math.floor((Math.min(...alle) - 8) / 5) * 5, thi = Math.ceil((Math.max(...alle) + 4) / 5) * 5;
   const X = t => pl + (W - pl - pr) * (Math.max(tlo, t) - tlo) / (thi - tlo), Y = z => pt + (H - pt - pb) * (ZMAX - z) / ZMAX;
   let g = "";
-  for (let z = 0; z <= ZMAX; z += 1000) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(z)}" y2="${Y(z)}" class="gl"/><text x="${pl - 5}" y="${Y(z) + 4}" text-anchor="end">${z / 1000}k</text>`;
+  for (let z = 0; z <= ZMAX; z += 1000) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(z)}" y2="${Y(z)}" class="gl"/><text x="${pl - 5}" y="${Y(z) + 4}" text-anchor="end">${z} m</text>`;
   for (let t = tlo; t <= thi; t += 5) g += `<line y1="${pt}" y2="${H - pb}" x1="${X(t)}" x2="${X(t)}" class="${t === 0 ? "null" : "gl"}"/><text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}°</text>`;
   const pfad = (pr_, k) => pr_.filter(x => x[k] != null && x.z <= ZMAX + 500).map((x, n) => `${n ? "L" : "M"}${X(x[k]).toFixed(1)},${Y(x.z).toFixed(1)}`).join("");
   const wind = (pr_, x0, cls) => pr_.filter(x => x.z <= ZMAX && x.w != null).filter(dichte(ZMAX / 1.2)).map(x => `<g transform="translate(${x0},${Y(x.z)})" class="${cls}">${x.w < 3 ? `<circle r="4" class="still"/>` : pfeilSvg(x.dir, x.w)}</g><text x="${x0 + 9}" y="${Y(x.z) + 4}" class="wz ${cls}">${rund(x.w)}</text>`).join("");
