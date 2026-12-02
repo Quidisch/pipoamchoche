@@ -24,6 +24,7 @@ async function hoehen(pts){
     const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${t.map(p => p[0].toFixed(5)).join(",")}&longitude=${t.map(p => p[1].toFixed(5)).join(",")}`, { signal:AbortSignal.timeout(30000) });
     if (!r.ok) throw new Error("Elevation " + r.status);
     out.push(...(await r.json()).elevation);
+    if (i + 100 < pts.length) await new Promise(res => setTimeout(res, 11000)); /* Open-Meteo: höchstens ~600 Orte pro Minute */
   }
   return out;
 }
@@ -48,7 +49,7 @@ async function hangrichtung(starts){
   let alt = null;
   try{
     const r = await fetch("https://pipoamchoche.ch/fliegen/fluggebiete.json", { signal:AbortSignal.timeout(15000) });
-    if (r.ok){ alt = await r.json(); if (alt.v === VERSION && alt.geholt && Date.now() - new Date(alt.geholt) < 24 * 3600e3 && alt.orte && alt.orte.length){ fs.writeFileSync(ZIEL, JSON.stringify(alt)); return; } }
+    if (r.ok){ alt = await r.json(); if (alt.v === VERSION && alt.gelaende && alt.geholt && Date.now() - new Date(alt.geholt) < 24 * 3600e3 && alt.orte && alt.orte.length){ fs.writeFileSync(ZIEL, JSON.stringify(alt)); return; } }
   }catch(e){}
   let orte;
   try{
@@ -74,8 +75,9 @@ async function hangrichtung(starts){
     if (n){ o.richt = n; o.richtQ = "name"; }
   }
   const ohne = orte.filter(o => o.typ === "start" && !o.richt);
-  try{ await hangrichtung(ohne); }catch(e){ console.log("Hangrichtung nicht berechnet:", e.message); }
+  let gelaende = false;
+  try{ await hangrichtung(ohne); gelaende = true; }catch(e){ console.log("Hangrichtung nicht berechnet:", e.message); }
   const st = orte.filter(o => o.typ === "start");
   console.log("Fluggebiete:", orte.length, "Starts:", st.length, "Richtung OSM/Name/Gelände:", ["osm", "name", "gelaende"].map(q => st.filter(o => o.richtQ === q).length).join("/"));
-  fs.writeFileSync(ZIEL, JSON.stringify({ v:VERSION, geholt:new Date().toISOString(), quelle:"© OpenStreetMap-Mitwirkende (ODbL), Gelände: Copernicus DEM über Open-Meteo", orte }));
+  fs.writeFileSync(ZIEL, JSON.stringify({ v:VERSION, gelaende, geholt:new Date().toISOString(), quelle:"© OpenStreetMap-Mitwirkende (ODbL), Gelände: Copernicus DEM über Open-Meteo", orte }));
 })().catch(e => { console.log("Fluggebiete nicht geholt:", e.message); if (!fs.existsSync(ZIEL)) fs.writeFileSync(ZIEL, '{"orte":[]}'); });
