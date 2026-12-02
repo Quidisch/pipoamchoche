@@ -450,7 +450,7 @@ details.anleitung summary{font-weight:700;cursor:pointer}
 .vo-var button{font:inherit;font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .vo-var button[aria-pressed="true"]{background:var(--kopf);border-color:var(--kopf);color:#f3ede4}
 .vo-nochmal{margin-left:auto;font:inherit;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-.vo-bild{margin-top:10px;max-width:620px}
+.vo-bild{margin:10px auto 0;max-width:720px}
 .vo-svg{display:block;width:100%;height:auto;border-radius:14px;font-family:var(--body)}
 .vo-grund{fill:var(--surface);stroke:var(--line);stroke-width:.3}
 .vo-zone{fill:url(#voSchraff);stroke:var(--rot);stroke-width:.35;stroke-dasharray:1.2 .8}
@@ -482,7 +482,7 @@ polyline.vo-bahn{stroke:var(--ink);stroke-width:.4;stroke-dasharray:.4 1.4;strok
 .vo-ab.vo-links{animation-direction:normal,reverse}
 @keyframes voWehen{to{stroke-dashoffset:-3.6}}
 @media (prefers-reduced-motion:reduce){.vo-v .vo-bahn{animation:none;stroke-dashoffset:0}.vo-v .vo-sp,.vo-ab{animation:none;opacity:1}.vo-wind path{animation:none}}
-.vo-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.82rem;color:var(--muted)}
+.vo-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px;font-size:.82rem;color:var(--muted)}
 .vo-chip{display:inline-flex;align-items:center;gap:6px}
 .vo-chip i{width:16px;height:4px;border-radius:2px}
 .vo-chip i.vo-i-ab{width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--muted)}
