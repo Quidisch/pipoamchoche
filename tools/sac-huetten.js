@@ -6,7 +6,7 @@ const fs = require("fs");
 const ZIEL = "site/biwak/sac-huetten.json";
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const alt = tage => { try{ return Date.now() - Date.parse(JSON.parse(fs.readFileSync(ZIEL)).stand) > tage * 864e5; }catch(e){ return true; } };
-const ent = s => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n));
+const ent = s => s.replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)));
 function kalender(html, label){
   const i = html.indexOf(`>${label}</dt>`); if (i < 0) return null;
   const teil = html.slice(i, html.indexOf("</dl>", i));

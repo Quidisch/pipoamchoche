@@ -68,3 +68,6 @@
 .bh-w.s0 .amp{background:var(--gruen)}
 @media (max-width:700px){.bh{grid-template-columns:26px 1fr}.bh-w,.bh .hz-k{grid-column:2}}
 .legende.sg i.ln{height:3px;background:#3aa63a;border-radius:2px}
+.of-nb{background:var(--soft);color:var(--muted)} .pop .of-nb{color:#6e675d}
+.of-wid{color:var(--rot)}
+.of-x{color:var(--rot)}

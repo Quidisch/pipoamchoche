@@ -93,52 +93,104 @@ async function favPrognose(){
   D.favP = Array.isArray(j) ? j : [j];
 }
 async function huetten(){
-  const [j, st] = await Promise.all([holen("huetten.json?v=" + Math.floor(Date.now() / 864e5)), holen("huetten-status.json?v=" + Math.floor(Date.now() / 36e5)).catch(() => null)]);
+  const [j, st, sac] = await Promise.all([holen("huetten.json?v=" + Math.floor(Date.now() / 864e5)), holen("huetten-status.json?v=" + Math.floor(Date.now() / 36e5)).catch(() => null), holen("sac-huetten.json?v=" + Math.floor(Date.now() / 864e5)).catch(() => null)]);
   D.h = j.huetten || []; D.hStand = j.stand || "";
-  /* Status aus dem Reservationssystem (hut-reservation.org) der passenden OSM-Hütte zuordnen (bis 500 m), sonst als eigene Hütte ergänzen */
+  /* Status aus dem Reservationssystem (hut-reservation.org) der passenden OSM-Hütte zuordnen (Prüfung 2026-12-02):
+     zuerst gleicher Namenskern bis 40 km (einige Koordinaten im Reservationssystem sind falsch, z. B. Blüemlisalphütte 33 km daneben → OSM-Lage gilt),
+     sonst nur sehr nahe (150 m); Testeinträge weglassen; sonst als eigene Hütte ergänzen */
   D.resStand = st && st.stand || "";
+  const kern = D.kern = n => norm(n).replace(/hutte|huette|cabane|capanna|rifugio|chamanna|camona|refuge|berghaus|biwak|bivacco|\b(sac|cas|des|de|du|la|le|da|di|d|del|alp|alpe)\b|[^a-z ]/g, " ").split(/\s+/).filter(w => w.length > 2);
   for (const r of (st && st.huetten) || []){
-    let best = null, bd = 0.5;
-    for (const h of D.h) if (h.a !== "s"){ const d = km(r.lat, r.lon, h.lat, h.lon); if (d < bd){ bd = d; best = h; } }
+    if (/^(zzz|test)/i.test(r.n)) continue;
+    const kr = kern(r.n);
+    let best = null, bd = 40;
+    for (const h of D.h) if (h.a !== "s" && kern(h.n).some(w => kr.includes(w))){ const d = km(r.lat, r.lon, h.lat, h.lon); if (d < bd){ bd = d; best = h; } }
+    if (!best){ bd = 0.15; for (const h of D.h) if (h.a !== "s"){ const d = km(r.lat, r.lon, h.lat, h.lon); if (d < bd){ bd = d; best = h; } } }
     if (!best){ best = { n:r.n, a:"h", lat:r.lat, lon:r.lon, e:r.e, w:r.w, b:r.b }; D.h.push(best); }
+    if (best.res) continue;
     best.res = { id:r.id, tage:r.tage }; if (!best.b && r.b) best.b = r.b; if (!best.w && r.w) best.w = r.w;
+  }
+  /* SAC-Tourenportal: Bewartung und Schutzraum je Monat (zum Gegenprüfen). Zuordnung über den Namenskern,
+     bei mehreren Treffern die SAC-Hütte (OSM operator SAC) mit der passendsten Höhe */
+  for (const x of (sac && sac.huetten) || []){
+    const kx = kern(x.n); if (!kx.length) continue;
+    const tr = D.h.filter(h => h.a !== "s" && !h.sacK && kern(h.n).some(w => kx.includes(w)) && (!h.res || true));
+    if (!tr.length) continue;
+    tr.sort((a, b) => (b.sac || 0) - (a.sac || 0) || Math.abs((a.e || 9999) - (x.e || 0)) - Math.abs((b.e || 9999) - (x.e || 0)));
+    const h = tr[0]; if (x.e && h.e && Math.abs(h.e - x.e) > 150) continue;
+    h.sacK = { id:x.id, bew:x.bew, schutz:x.schutz };
   }
 }
 /* Offen oder nicht an einem Datum (JJJJ-MM-TT):
    1. Reservationssystem (bewartet / unbewartet / geschlossen, freie Plätze), 2. Biwaks immer offen,
    3. Öffnungszeiten aus OpenStreetMap (Monate wie «Jun-Sep»), sonst unbekannt */
 const MON = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+/* Nur eindeutige Saisonangaben aus OpenStreetMap übernehmen (z. B. «Jun-Sep», «Jun 15-Oct 15», «May-Oct Mo-Su; Nov-Apr closed»);
+   alles andere (Wochentage, Uhrzeiten, Text, Jahreszahlen, «Jan-Jan») gilt als unbekannt (Prüfung 2026-12-02) */
 function ohMonate(oh){
-  const t = String(oh || "").toLowerCase();
-  if (/^(24\/7|jan\s*-\s*dec)/.test(t)) return { ganz:true };
-  if (/^(off|closed)$/.test(t)) return { zu:true };
-  const m = t.match(/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s*(\d{1,2})?\s*-\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s*(\d{1,2})?/);
-  if (!m) return null;
+  const t = String(oh || "").toLowerCase().trim();
+  if (/^(24\/7|jan\s*-\s*dec(\s+mo-su)?|jan\s*1\s*-\s*dec\s*31)$/.test(t)) return { ganz:true };
+  const M = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)";
+  const m = t.match(new RegExp(`^${M}\\s*(\\d{1,2})?\\s*-\\s*${M}\\s*(\\d{1,2})?(\\s+(mo-su|open)(,ph)?(\\s+sunrise-sunset)?)?(\\s*;\\s*${M}\\s*(\\d{1,2})?\\s*-\\s*${M}\\s*(\\d{1,2})?\\s+(closed|off))?$`));
+  if (!m || m[1] === m[3] && !m[2]) return null;
   return { von:[MON[m[1]], +(m[2] || 1)], bis:[MON[m[3]], +(m[4] || 31)] };
 }
+/* Offen oder nicht an einem Datum (JJJJ-MM-TT), immer gegengeprüft (Pipo 2026-12-02 «immer gegenchecken»):
+   Quellen: Reservationssystem (tagesgenau), SAC-Tourenportal (Monat: bewartet / teilweise / zu, Schutzraum), OpenStreetMap (Saison).
+   Massgebend ist die genaueste Quelle; widersprechen sich zwei, steht ein Warnzeichen mit der Erklärung. */
 function offen(h, datum){
+  const q = [];   /* { quelle, bew:true|false|null (null = teilweise), schutz:true|false|undefined, txt } */
   if (h.res){
     const t = h.res.tage.find(x => x.d === datum);
     if (t){
-      if (t.s === "SERVICED") return { k:"bew", txt:t.f != null ? `bewartet, ${t.f} frei` : "bewartet", f:t.f };
-      if (t.s === "UNSERVICED") return { k:"unbew", txt:t.p ? `unbewartet, Winterraum ${t.p} Plätze` : "unbewartet (Winterraum)", f:t.f };
-      if (t.s === "CLOSED") return { k:"zu", txt:"geschlossen" };
+      if (t.s === "SERVICED") q.push({ quelle:"Reservation", bew:true, txt:t.f != null ? `bewartet, ${t.f} frei` : "bewartet", f:t.f });
+      else if (t.s === "UNSERVICED") q.push({ quelle:"Reservation", bew:false, schutz:true, txt:"nicht bewartet, Winterraum offen", f:t.f });
+      else if (t.s === "CLOSED") q.push({ quelle:"Reservation", bew:false, txt:"nicht bewartet" });
     }
   }
-  if (h.a === "b") return { k:"immer", txt:"unbewartet, immer offen" };
+  if (h.sacK){
+    const m = new Date(datum + "T12:00").getMonth(), b = h.sacK.bew[m], sz = h.sacK.schutz ? h.sacK.schutz[m] : null;
+    q.push({ quelle:"SAC", bew:b === "o" ? true : b === "z" ? false : null, schutz:sz === "o" ? true : sz === "z" ? false : undefined,
+      txt:b === "o" ? "bewartet" : b === "t" ? "teilweise bewartet" : "nicht bewartet" });
+  }
   const o = ohMonate(h.oh);
   if (o){
-    if (o.ganz) return { k:"bew", txt:"ganzjährig offen" };
-    if (o.zu) return { k:"zu", txt:"geschlossen" };
-    const d = new Date(datum + "T12:00"), x = d.getMonth() * 100 + d.getDate(), a = o.von[0] * 100 + o.von[1], b = o.bis[0] * 100 + o.bis[1];
-    const drin = a <= b ? x >= a && x <= b : x >= a || x <= b;
-    return drin ? { k:"bew", txt:"in der Saison offen" } : { k:h.wr ? "unbew" : "zu", txt:h.wr ? "ausser Saison, Winterraum" : "ausser Saison geschlossen" };
+    let drin = true;
+    if (!o.ganz){ const d = new Date(datum + "T12:00"), x = d.getMonth() * 100 + d.getDate(), a = o.von[0] * 100 + o.von[1], b = o.bis[0] * 100 + o.bis[1]; drin = a <= b ? x >= a && x <= b : x >= a || x <= b; }
+    q.push({ quelle:"OSM", bew:drin, txt:drin ? "in der Saison" : "ausser Saison" });
   }
-  if (h.wr) return { k:"unbew", txt:"Winterraum vorhanden" };
-  return { k:"?", txt:"offen? unbekannt" };
+  if (!q.length){
+    if (h.a === "b") return { k:"immer", txt:"unbewartet, immer offen", q };
+    if (h.wr) return { k:"unbew", txt:"Winterraum vorhanden (laut OSM)", q };
+    return { k:"?", txt:"offen? unbekannt", q };
+  }
+  /* Reservation meldet für Biwaks und Winter oft «bewartet» als Standard; der SAC-Kalender wird von den Hütten gepflegt.
+     Widersprechen sich die beiden, gilt der SAC (Warnzeichen bleibt). */
+  const sacQ = q.find(x => x.quelle === "SAC");
+  const haupt = q[0].quelle === "Reservation" && sacQ && sacQ.bew !== null && q[0].bew !== null && sacQ.bew !== q[0].bew ? sacQ : q[0];
+  /* Schutzraum / Winterraum: Reservation oder SAC */
+  const schutz = q.find(x => x.schutz !== undefined && x.schutz !== null);
+  let k, txt;
+  if (haupt.bew === true){ k = "bew"; txt = haupt.txt; }
+  else if (haupt.bew === null){ k = "bew"; txt = "teilweise bewartet" + (schutz && schutz.schutz ? ", Schutzraum offen" : ""); }
+  else if (schutz && schutz.schutz){ k = "unbew"; txt = "nicht bewartet, " + (h.res && haupt.quelle === "Reservation" && haupt.schutz ? "Winterraum offen" : "Schutzraum offen"); }
+  else if (schutz && schutz.schutz === false){ k = "zu"; txt = "geschlossen, kein Schutzraum"; }
+  else if (h.wr){ k = "unbew"; txt = "nicht bewartet, Winterraum"; }
+  else { k = "nb"; txt = "nicht bewartet, Winterraum prüfen"; }
+  /* Gegenprüfung: Quellen mit klarer Aussage vergleichen (SAC «teilweise» passt zu beidem) */
+  const klar = q.filter(x => x.bew !== null), stark = klar.filter(x => x.quelle !== "OSM");
+  /* Stimmen Reservation und SAC überein, zählt eine veraltete OSM-Angabe nicht als Widerspruch */
+  const basis = stark.length >= 2 ? stark : klar;
+  const wid = basis.filter(x => x.bew !== basis[0].bew);
+  const check = q.length < 2 ? "nur eine Quelle" : wid.length ? "Widerspruch" : "geprüft";
+  const detail = q.map(x => `${x.quelle}: ${x.txt}`).join(" · ");
+  /* Reservation und SAC widersprechen sich: nichts behaupten, als unklar markieren */
+  if (wid.length && stark.length >= 2){ k = "?"; txt = "unklar, Quellen widersprechen sich"; }
+  return { k, txt, q, check, detail, f:haupt.f };
 }
 const datumIn = n => new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Zurich" }).format(new Date(Date.now() + n * 864e5));
-const offenBadge = h => { const o = offen(h, datumIn(0)); return o.k === "?" ? "" : `<span class="of of-${o.k === "?" ? "x" : o.k}">${esc(o.txt)}</span>`; };
+const ofSpan = o => `<span class="of of-${o.k === "?" ? "x" : o.k}" title="${esc(o.detail || o.txt)}">${o.check === "Widerspruch" ? "⚠ " : o.check === "geprüft" ? "✓ " : ""}${esc(o.txt)}</span>`;
+const offenBadge = h => { const o = offen(h, datumIn(0)); return o.k === "?" && o.check !== "Widerspruch" ? "" : ofSpan(o); };
 async function radar(){
   const j = await holen("https://api.rainviewer.com/public/weather-maps.json");
   D.radar = { host:j.host, frames:(j.radar && j.radar.past) || [] };
@@ -160,13 +212,13 @@ async function besteLaden(){
   if (key === BESTE_KEY) return; BESTE_KEY = key;
   const morgen = datumIn(1);
   const kand = D.h.filter(h => h.a !== "s").map(h => ({ h, d:km(STO.lat, STO.lon, h.lat, h.lon), o:offen(h, morgen) }))
-    .filter(x => x.d <= 50 && x.o.k !== "zu" && !(x.o.f === 0 && x.o.k === "bew")).sort((a, b) => a.d - b.d).slice(0, 40);
+    .filter(x => x.d <= 50 && x.o.k !== "zu" && !(x.o.f === 0 && (x.o.k === "bew" || x.o.k === "unbew"))).sort((a, b) => a.d - b.d).slice(0, 40);
   if (!kand.length){ BESTE = []; return; }
   try{
     const j = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${kand.map(x => x.h.lat).join(",")}&longitude=${kand.map(x => x.h.lon).join(",")}&elevation=${kand.map(x => x.h.e || "nan").join(",")}&hourly=${HV}&daily=sunrise,sunset&past_days=1&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
     const arr = Array.isArray(j) ? j : [j];
     BESTE = kand.map((x, i) => ({ ...x, n:naechteAus(arr[i]).find(y => y.datum === morgen) })).filter(x => x.n).map(x => ({ ...x,
-      punkte:x.n.st * 100 + (x.n.wolken || 0) / 4 + Math.max(0, -5 - x.n.tmin) * 2 + Math.max(0, x.n.gmax - 20) / 2 + x.d / 10 - (x.o.k === "bew" ? 6 : x.o.k === "?" ? -4 : 0) + (/ohne Namen/.test(x.h.n) ? 15 : 0) }))
+      punkte:x.n.st * 100 + (x.n.wolken || 0) / 4 + Math.max(0, -5 - x.n.tmin) * 2 + Math.max(0, x.n.gmax - 20) / 2 + x.d / 10 - (x.o.k === "bew" ? 6 : x.o.k === "?" || x.o.k === "nb" ? -4 : 0) + (/ohne Namen/.test(x.h.n) ? 15 : 0) }))
       .sort((a, b) => a.punkte - b.punkte);
   }catch(e){ BESTE = null; }
 }
@@ -176,7 +228,7 @@ function besteZeigen(){
   if (!BESTE.length){ box.innerHTML = `<p class="leer">Keine offene Hütte bis 50 km vom Standort gefunden.</p>`; return; }
   const z = (x, i) => `<div class="bh${i === 0 ? " erste" : ""}" data-h="${D.h.indexOf(x.h)}">
       <span class="bh-r">${i + 1}</span>
-      <span class="bh-n"><b>${esc(x.h.n)}</b><small>${x.h.e ? x.h.e + " m · " : ""}${kmTxt(x.d)} · <span class="of of-${x.o.k === "?" ? "x" : x.o.k}">${esc(x.o.txt)}</span></small></span>
+      <span class="bh-n"><b>${esc(x.h.n)}</b><small>${x.h.e ? x.h.e + " m · " : ""}${kmTxt(x.d)} · ${ofSpan(x.o)}</small></span>
       <span class="bh-w s${x.n.st}"><i class="amp"></i><span>${AMPEL[x.n.st]} · ${grad(x.n.tmin)} °C · Böen ${rund(x.n.gmax)} · ${wolkenTxt(x.n.wolken)}${x.n.gr.length ? `<small>${esc(x.n.gr.slice(0, 2).join(", "))}</small>` : ""}</span></span>
       <span class="hz-k"><button type="button" class="sto-knopf" data-hk="karte">Karte</button><button type="button" class="sto-knopf" data-hk="wetter">Wetter</button></span></div>`;
   box.innerHTML = BESTE.slice(0, 3).map(z).join("") + `<p class="hinweis">Morgen Nacht (${wtag(datumIn(1))}), Hütten und Biwaks bis 50 km von ${esc(STO.n)}, die offen sind. Bewertet nach Ampel, Wolken, Kälte, Wind und Weg.</p>`;
@@ -358,7 +410,7 @@ function hInfo(h){
 function hZeile(h, d){
   return `<div class="hz-z" data-h="${D.h.indexOf(h)}">
     <i class="hz-a" style="--c:${ART[h.a].farbe}"></i>
-    <span class="hz-n"><b>${esc(h.n)} ${h.a !== "s" ? offenBadge(h) : ""}</b><small>${esc(hInfo(h).join(" · "))}${h.op && !h.sac ? ` · ${esc(h.op)}` : ""}</small></span>
+    <span class="hz-n"><b>${esc(h.n)} ${h.a !== "s" ? offenBadge(h) : ""}</b><small>${esc(hInfo(h).join(" · "))}${h.op && !h.sac ? ` · ${esc(h.op)}` : ""}${(() => { if (h.a === "s") return ""; const o = offen(h, datumIn(0)); return o.check === "Widerspruch" ? `<br><span class="of-wid">⚠ ${esc(o.detail)}</span>` : ""; })()}</small></span>
     <span class="hz-d">${d != null ? kmTxt(d) : ""}</span>
     <span class="hz-k"><button type="button" class="sto-knopf" data-hk="karte">Karte</button><button type="button" class="sto-knopf" data-hk="wetter">Wetter</button>${h.w ? `<a class="sto-knopf" href="${esc(h.w)}" target="_blank" rel="noopener">Website</a>` : ""}</span>
   </div>`;
@@ -376,17 +428,17 @@ function hListe(){
   const l = D.h.filter(h => hFilter === "alle" || (hFilter === "offen" ? h.a !== "s" && ["bew", "unbew", "immer"].includes(offen(h, heute).k) : hFilter === "sac" ? h.sac : hFilter === "wr" ? h.wr : h.a === hFilter))
     .filter(h => !q || norm(h.n).includes(q) || norm(h.op || "").includes(q))
     .map(h => ({ h, d:km(STO.lat, STO.lon, h.lat, h.lon) })).sort((a, b) => a.d - b.d);
-  $("#hInfo").textContent = D.h.length ? `${l.length} Einträge, nach Entfernung von ${STO.n} sortiert. Daten aus OpenStreetMap${D.hStand ? ", Stand " + new Date(D.hStand).toLocaleDateString("de-CH") : ""}. Offen/geschlossen: Reservationssystem der Alpenvereine (hut-reservation.org), sonst Öffnungszeiten aus OpenStreetMap.` : "";
+  $("#hInfo").textContent = D.h.length ? `${l.length} Einträge, nach Entfernung von ${STO.n} sortiert. Daten aus OpenStreetMap${D.hStand ? ", Stand " + new Date(D.hStand).toLocaleDateString("de-CH") : ""}. Bewartet / Schutzraum: Reservationssystem der Alpenvereine, SAC-Tourenportal und OpenStreetMap werden gegeneinander geprüft: ✓ = Quellen stimmen überein, ⚠ = Widerspruch (vorher anrufen). Fahre mit der Maus über die Angabe oder tippe auf die Hütte für die Einzelheiten.` : "";
   $("#hListe").innerHTML = l.length ? l.slice(0, hMehr).map(x => hZeile(x.h, x.d)).join("") + (l.length > hMehr ? `<button type="button" class="sto-knopf h-mehr" id="hMehr">Weitere ${Math.min(60, l.length - hMehr)} zeigen</button>` : "") : `<p class="leer">${D.h.length ? "Keine Hütte gefunden." : "Hüttenliste nicht verfügbar."}</p>`;
 }
 function hPopup(h){
   const t = hInfo(h);
   const o0 = offen(h, datumIn(0)), o1 = offen(h, datumIn(1));
   return `<div class="pop"><b>${esc(h.n)}</b><small>${esc(t.join(" · "))}</small>
-    ${h.a !== "s" ? `<div>Heute: <span class="of of-${o0.k === "?" ? "x" : o0.k}">${esc(o0.txt)}</span><br>Morgen: <span class="of of-${o1.k === "?" ? "x" : o1.k}">${esc(o1.txt)}</span></div>` : ""}
+    ${h.a !== "s" ? `<div>Heute: ${ofSpan(o0)}<br>Morgen: ${ofSpan(o1)}</div>${o0.detail ? `<small>${o0.check === "Widerspruch" ? "⚠ Quellen widersprechen sich, vorher anrufen. " : o0.check === "geprüft" ? "✓ Quellen stimmen überein. " : ""}${esc(o0.detail)}</small>` : ""}` : ""}
     ${h.op ? `<div>${esc(h.op)}</div>` : ""}
     ${h.oh ? `<div>Offen: ${esc(h.oh)}</div>` : ""}
-    <div class="pop-l">${h.res ? `<a href="https://www.hut-reservation.org/reservation/book-hut/${h.res.id}/wizard" target="_blank" rel="noopener">Reservieren</a>` : ""}${h.w ? `<a href="${esc(h.w)}" target="_blank" rel="noopener">Website</a>` : ""}${h.tel ? `<a href="tel:${esc(h.tel.replace(/\s+/g, ""))}">${esc(h.tel)}</a>` : ""}<a href="${mapLink(h)}" target="_blank" rel="noopener">swisstopo</a></div>
+    <div class="pop-l">${h.sacK ? `<a href="https://www.sac-cas.ch/de/huetten-und-touren/sac-tourenportal/${h.sacK.id}/" target="_blank" rel="noopener">SAC</a>` : ""}${h.res ? `<a href="https://www.hut-reservation.org/reservation/book-hut/${h.res.id}/wizard" target="_blank" rel="noopener">Reservieren</a>` : ""}${h.w ? `<a href="${esc(h.w)}" target="_blank" rel="noopener">Website</a>` : ""}${h.tel ? `<a href="tel:${esc(h.tel.replace(/\s+/g, ""))}">${esc(h.tel)}</a>` : ""}<a href="${mapLink(h)}" target="_blank" rel="noopener">swisstopo</a></div>
     <button type="button" class="pop-ort" data-hw="${D.h.indexOf(h)}">Biwakwetter hier</button></div>`;
 }
 function hZeigen(h){
