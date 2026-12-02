@@ -66,7 +66,7 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 <p>Beim Abmelden werden die Daten von deinem Gerät entfernt, im Konto bleiben sie erhalten. Unter «Konto löschen» kannst du dein Konto mit allen Daten darin jederzeit selbst endgültig löschen.</p>
 
 <h2>Kommentare unter Rezepten</h2>
-<p>Wenn du angemeldet bist und deine E-Mail-Adresse bestätigt hast, kannst du Rezepte kommentieren. Dein Kommentar ist <b>öffentlich</b>: Alle Besucherinnen und Besucher der Website sehen den Text, deinen Namen aus dem Konto und das Datum. Deine E-Mail-Adresse wird nie angezeigt.</p>
+<p>Wenn du angemeldet bist und deine E-Mail-Adresse bestätigt hast, kannst du Rezepte kommentieren. Dein Kommentar ist <b>öffentlich</b>: Alle Besucherinnen und Besucher der Website sehen den Text, deinen Namen aus dem Konto und wie alt der Kommentar ist. Deine E-Mail-Adresse wird nie angezeigt.</p>
 <p>Gespeichert werden der Text, dein Name, das Rezept, der Zeitpunkt und eine interne Kennung deines Kontos (damit nur du deine Kommentare löschen kannst). Damit niemand die Kommentare mit Werbung überflutet, wird zudem der Zeitpunkt deines letzten Kommentars gespeichert. Die Daten liegen wie die übrigen Kontodaten in Cloud Firestore von Google in Zürich.</p>
 <p>Du kannst deine Kommentare jederzeit selbst löschen. Wenn du dein Konto löschst, werden auch alle deine Kommentare gelöscht. Als Betreiber kann ich alle Kommentare löschen und lösche solche, die gegen die <a href="../nutzungsbedingungen/">AGB</a> verstossen. Bitte schreib in Kommentaren keine Angaben über andere Personen und keine besonders schützenswerten Daten über dich.</p>
 
@@ -77,12 +77,24 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 <h2>Bring! (Einkaufsliste)</h2>
 <p>Wenn du bei einem Rezept oder in der Einkaufsliste auf «In Bring! übernehmen» drückst, öffnet sich die App bzw. Website von Bring! (Bring! Labs AG, Zürich). Bring! erhält dabei den Link zum Rezept und deine IP-Adresse und liest die Zutaten von meiner Website. Ohne diesen Klick wird nichts an Bring! übertragen. Für die Nutzung von Bring! gelten die Datenschutzbestimmungen von Bring!.</p>
 
-<h2>Mikrofon, Kamera und Texterkennung</h2>
-<p>Der Lärmmesser verwendet das Mikrofon, das Kamera-Werkzeug die Kamera. Dein Browser fragt vorher um Erlaubnis. Ton und Bild werden nur direkt auf deinem Gerät verarbeitet, nicht aufgezeichnet und nicht übertragen. Ein Standbild der Kamera bleibt ebenfalls nur in deinem Browser.</p>
+<h2>Mikrofon und Texterkennung</h2>
+<p>Der Lärmmesser verwendet das Mikrofon. Dein Browser fragt vorher um Erlaubnis. Der Ton wird nur direkt auf deinem Gerät verarbeitet, nicht aufgezeichnet und nicht übertragen.</p>
 <p>Wenn du Karteikarten aus einem Foto, einer PDF- oder Word-Datei einliest, wird die Datei direkt in deinem Browser ausgewertet (Texterkennung mit Tesseract, das auf dieser Website mitgeliefert wird). Die Datei wird nicht hochgeladen. Gespeichert werden nur die erkannten Karten.</p>
 
 <h2>Übersetzen auf der Tafel</h2>
 <p>Das Werkzeug «Übersetzen» schickt den eingegebenen Text an den Übersetzungsdienst MyMemory (Translated srl, Italien), und zwar nur, wenn du auf Übersetzen drückst. MyMemory erhält dabei den Text und deine IP-Adresse. Gib dort deshalb keine Namen oder anderen Personendaten ein. Mehr dazu in den <a href="https://mymemory.translated.net/doc/en/tos.php" rel="noopener">Nutzungsbedingungen von MyMemory</a>.</p>
+
+<h2 id="fliegen">Gleitschirm-Bereich «Pipo am fliegen»</h2>
+<p>Der Gleitschirm-Bereich ist privat und mit einem Passwort geschützt. Das Passwort wird nicht übertragen, sondern nur in deinem Browser geprüft. Die Freigabe gilt nur, bis du den Browser bzw. Tab schliesst (sessionStorage). Deine Einstellungen dort (zum Beispiel gewählter Ort, Standort, Kartenebenen) bleiben im Speicher deines Browsers.</p>
+<p>Wenn du «Mein Standort» wählst, fragt dein Browser vorher um Erlaubnis. Der Standort wird nicht an mich übertragen, sondern nur als Koordinaten an die Wetterdienste geschickt, um die Prognose für diesen Ort zu holen.</p>
+<p>Um Wetter, Karten und Lufträume anzuzeigen, lädt dein Browser Daten direkt von diesen Anbietern. Sie erhalten dabei technisch bedingt deine IP-Adresse und die abgefragten Koordinaten oder Suchbegriffe:</p>
+<ul>
+<li>Open-Meteo (Open-Meteo.com, Schweiz) für Prognosen und Saharastaub,</li>
+<li>MeteoSchweiz und swisstopo über geo.admin.ch (Bund, Schweiz) für Messwerte, Karten und die Ortssuche,</li>
+<li>winds.mobi (Schweiz) für Windmessungen von Stationen,</li>
+<li>RainViewer für das Niederschlagsradar.</li>
+</ul>
+<p>Links zu weiteren Diensten wie Skyguide (DABS), SHV oder der Universität Wyoming öffnen sich erst, wenn du sie anklickst. Dann gelten die Datenschutzbestimmungen dieser Anbieter.</p>
 
 <h2>Besucherzählung (GoatCounter)</h2>
 <p>Um zu sehen, wie oft die Seiten und Rezepte aufgerufen werden, verwende ich den Besucherzähler GoatCounter (goatcounter.com). Er setzt keine Cookies, legt nichts in deinem Browser ab und erstellt keine Profile. Übertragen werden nur die aufgerufene Seite, ihr Titel, die Website, von der du gekommen bist, die Bildschirmgrösse sowie technisch bedingt deine IP-Adresse und deine Browserangaben. GoatCounter speichert die IP-Adresse nicht, sondern bildet daraus nur kurzzeitig einen anonymen Wert, um doppelte Aufrufe zu erkennen. Ich sehe nur zusammengezählte Zahlen, nie einzelne Personen. Mehr dazu in der <a href="https://www.goatcounter.com/help/privacy" rel="noopener">Datenschutzerklärung von GoatCounter</a>.</p>
@@ -91,7 +103,7 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 <p>Die Website wird über GitHub Pages bereitgestellt (GitHub Inc., USA, eine Tochter von Microsoft). Beim Aufruf der Seite verarbeitet GitHub technisch nötige Daten wie deine IP-Adresse, Zeitpunkt und aufgerufene Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen. Dabei können Daten in die USA übermittelt werden. Mehr dazu im <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Datenschutzhinweis von GitHub</a>.</p>
 
 <h2>Schriften und Programmteile von Google</h2>
-<p>Die Schriften dieser Website liegen direkt auf pipoamchoche.ch und werden nicht von Google geladen. Nur die Programmteile für Konto und Abgleich (Firebase) lädt dein Browser von Google (gstatic.com, Google LLC, USA). Dabei erhält Google deine IP-Adresse. Mehr dazu in der <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Datenschutzerklärung von Google</a>.</p>
+<p>Alle Schriften dieser Website liegen direkt auf pipoamchoche.ch und werden nicht von Google geladen. Nur die Programmteile für Konto und Abgleich (Firebase) lädt dein Browser von Google (gstatic.com, Google LLC, USA). Dabei erhält Google deine IP-Adresse. Mehr dazu in der <a href="https://policies.google.com/privacy?hl=de" rel="noopener">Datenschutzerklärung von Google</a>.</p>
 
 <h2>Kontakt per E-Mail</h2>
 <p>Wenn du mir eine E-Mail schreibst, verwende ich deine Angaben nur, um dir zu antworten, und lösche sie, wenn sie nicht mehr gebraucht werden.</p>
@@ -101,7 +113,6 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 
 <h2>Änderungen</h2>
 <p>Ich passe diese Erklärung an, wenn sich an der Website etwas ändert. Es gilt die hier veröffentlichte Fassung.</p>
-<p class="stand">Stand: 1. Dezember 2026</p>
 </main>
 <footer><div class="wrap legal">
   <a href="../impressum/">Impressum</a>
