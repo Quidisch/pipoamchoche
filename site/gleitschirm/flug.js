@@ -338,12 +338,13 @@ function lage(){
   const best = heuteCH ? REG.map(r => ({ r, w:tagesWert(r.id, heuteCH) })).filter(x => x.w).sort((a, b) => a.w.stufe - b.w.stufe || b.w.lapse - a.w.lapse)[0] : null;
   const k = (titel, wert, txt, st = 0) => `<div class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span></div>`;
   $("#lage").innerHTML =
-    k("Fliegen heute", tw ? AMPEL[tw.stufe] : "–", tw ? `Thermik ${tw.thermik}${tw.basis > 0 ? ", Basis ~" + tw.basis + " m" : ""}${tw.gruende.length ? "<small>" + esc(tw.gruende.slice(0, 3).join(", ")) + "</small>" : ""}${tm ? `<small>Morgen: ${AMPEL[tm.stufe]}</small>` : ""}${best ? `<small>Beste Region CH: ${esc(best.r.n)}</small>` : ""}` : "Prognose wird geladen", tw ? tw.stufe : 0) +
+    k("Fliegen heute", tw ? AMPEL[tw.stufe] : "–", tw ? `Thermik ${tw.thermik}${tw.basis > 0 ? ", Basis ~" + tw.basis + " m" : ""}${tw.gruende.length ? "<small>" + esc(tw.gruende.slice(0, 3).join(", ")) + "</small>" : ""}${tm ? `<small>Morgen: ${AMPEL[tm.stufe]}</small>` : ""}` : "Prognose wird geladen", tw ? tw.stufe : 0) +
     k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + `<small>Druck Süd − Nord, ${esc(paar.n)}${fa && fa.gem && fb && fb.gem ? " (gemessen)" : ""}${sued ? "<br>Minus = Nordföhn bei dir" : ""}</small>`, foSt) +
     k("Bise", bi == null ? "–" : (bi > 0 ? "+" : "") + bi.toFixed(1) + " hPa", esc(biTxt) + `<small>Zürich − Genf${ba && ba.gem && bb && bb.gem ? " (gemessen)" : ""}</small>`, biSt) +
     k("Wind auf 3000 m", jetzt ? `${pfeil(jetzt.d70, jetzt.w70, 22)} ${rund(jetzt.w70)} km/h` : "–", jetzt ? `aus ${richtung(jetzt.d70)}<small>1500 m: ${rund(jetzt.w85)} km/h aus ${richtung(jetzt.d85)}</small>` : "", jetzt && jetzt.w70 > 45 ? 2 : jetzt && jetzt.w70 > 30 ? 1 : 0) +
     k(nah.length ? "Bergwind in der Nähe" : "Stärkster Bergwind", hoch ? `${pfeil(hoch.dir, hoch.w, 22)} ${rund(hoch.w)} km/h` : "–", hoch ? esc(hoch.name) + ` (${rund(hoch.alt)} m)<small>Böen ${rund(hoch.g)} km/h${nah.length ? ` · ${rund(km(STO.lat, STO.lon, hoch.lat, hoch.lon))} km entfernt` : ""}</small>` : "", hoch && hoch.g > 50 ? 2 : hoch && hoch.g > 35 ? 1 : 0) +
-    k("Nullgradgrenze", jetzt && jetzt.frost != null ? Math.round(jetzt.frost / 50) * 50 + " m" : "–", "jetzt" + (jetzt && jetzt.basis != null ? `<small>Wolkenbasis am Boden gerechnet ~${jetzt.basis} m</small>` : ""));
+    k("Nullgradgrenze", jetzt && jetzt.frost != null ? Math.round(jetzt.frost / 50) * 50 + " m" : "–", "jetzt" + (jetzt && jetzt.basis != null ? `<small>Wolkenbasis am Boden gerechnet ~${jetzt.basis} m</small>` : "") +
+    k("Beste Region heute", best ? esc(best.r.n) : "–", best ? `${AMPEL[best.w.stufe]}, Thermik ${best.w.thermik}${best.w.basis > 0 ? ", Basis ~" + best.w.basis + " m" : ""}<small>ganze Schweiz, unabhängig vom Standort</small>` : "", best ? best.w.stufe : 0));
 }
 function bericht(){
   const b = D.bericht; const el = $("#bericht"); if (!el) return;
