@@ -123,6 +123,11 @@ function schulGebiete(){
       if (!passt && wind >= 10){ st = Math.max(st, 1); gr.push(`Wind aus ${richtung(d)} passt nicht`); }
       if (passt) gr.unshift(`Wind aus ${richtung(d)} passt`);
     }
+    /* Messwerte in der Flughöhe des Platzes (Pipo 2026-12-02 «übernehme das bei allen plätzen»): ≤ 10 km immer, sonst ≤ 25 km und höchstens 1300 m über Start */
+    const mess = [...Object.values(D.msw || {}), ...(D.wm || [])].filter(s => s.w != null && s.lat != null && s.alt >= Math.min(900, g.ele - 300))
+      .map(s => ({ ...s, d:km(g.lat, g.lon, s.lat, s.lon) })).filter(s => s.d <= 10 || (s.d <= 25 && s.alt <= g.ele + 1300))
+      .map(s => ({ ...s, st:windSt(s.w, s.g) })).sort((a, b) => b.st - a.st || b.w - a.w)[0];
+    if (mess){ if (mess.st) gr.unshift(`gemessen ${mess.name} ${rund(mess.w)}/${rund(mess.g)} km/h – ${mess.st === 2 ? "zu viel Wind" : "windig"}`); st = Math.max(st, mess.st); }
     if (g.richt === "alle") gr.unshift("Start in jede Richtung möglich");
     if (g.ausweich && SCHULE.some(x => x !== g && (tagesWert(x.id, heute) || {}).cape > 300)) gr.unshift("Ausweichgebiet bei unsicherem Wetter");
     if (g.west && ((imBereich(d, RICHT_BEREICH.west) && wind >= 20) || nebelVoralpen)) gr.unshift(nebelVoralpen ? "Nebel an den Voralpen: hier oft frei" : "viel Westwind: hier oft besser");
@@ -479,7 +484,7 @@ const median = a => { const b = a.filter(v => v != null && isFinite(v)).sort((x,
 function stoStationen(){
   const alle = [...Object.values(D.msw || {}).map(s => ({ ...s, wid:"meteoswiss-" + s.id, quelle:"MeteoSchweiz" })), ...(D.wm || []).map(s => ({ ...s, wid:s.id }))]
     .filter(s => s.w != null && s.lat != null).map(s => ({ ...s, d:km(STO.lat, STO.lon, s.lat, s.lon) }));
-  const berg = alle.filter(s => s.alt >= 900 && s.d <= 25).sort((a, b) => a.d - b.d);
+  const berg = alle.filter(s => s.alt >= 900 && imFlugband(s.alt, s.d)).sort((a, b) => a.d - b.d);
   return berg.length ? berg : alle.filter(s => s.d <= 40).sort((a, b) => a.d - b.d);
 }
 async function verlaufLaden(){
