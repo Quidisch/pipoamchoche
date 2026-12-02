@@ -15,6 +15,7 @@ jobs:
             p.on("response", r => { if (r.status() >= 400) console.log("HTTP", r.status(), r.url().slice(0, 160)); });
             p.on("pageerror", e => console.log("PAGEERROR", e.message));
             await p.goto("https://raw.githack.com/Quidisch/pipoamchoche/b98e9cd4a739604c6815e6dffe9829810d2a0451/site/ski/index.html", { waitUntil:"networkidle", timeout:60000 }).catch(e => console.log("goto", e.message));
+            const k = await p.$("text=Open the page"); if (k){ await Promise.all([p.waitForNavigation({ waitUntil:"networkidle" }).catch(() => {}), k.click()]); console.log("GEKLICKT", p.url()); }
             await p.evaluate(() => sessionStorage.setItem("ski.ok", "d1c23d37d4b887d4365136c66f9f050be94d7d0bc59637745cf3f308e989d8e3"));
             await p.reload({ waitUntil:"networkidle" }); await p.waitForTimeout(8000);
             console.log("TITEL", await p.title(), "KACHELN", await p.$$eval(".kachel", l => l.map(k => k.innerText.split("\n").slice(0, 2).join(":")).join(" | ")));
