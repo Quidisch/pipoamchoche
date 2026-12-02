@@ -151,7 +151,7 @@ async function dabs(){
 async function laden(){
   $("#neu").classList.add("dreht");
   D.fehler = [];
-  const [p, m, w, r, a, so] = await Promise.allSettled([prognose(), meteoschweiz(), windsMobi(), radar(), dabs(), holen("sonden.json?t=" + Date.now())]);
+  const [p, m, w, r, a, so] = await Promise.allSettled([prognose(), meteoschweiz(), windsMobi(), radar(), dabs(), holen("sonden.json?t=" + Date.now()), standortProg()]);
   if (so.status === "fulfilled") D.sonden = so.value;
   if (!D.shv) try{ D.shv = await holen("shv-luftraum.json"); }catch(e){}
   if (!D.gebiete) try{ D.gebiete = await holen("fluggebiete.json"); }catch(e){}
@@ -267,33 +267,81 @@ function stand(){
     + (D.fehler.length ? ` · <span class="fehl">nicht erreichbar: ${esc(D.fehler.join(", "))}</span>` : "");
 }
 
+/* ---------- Standort (Pipo 2026-12-02): Kacheln gelten für diesen Ort, Standard St. Gallen ---------- */
+const STO_STANDARD = { n:"St. Gallen", lat:47.4245, lon:9.3767 };
+const STO = (() => { try{ const o = JSON.parse(lies("flug.standort")); if (o && isFinite(o.lat) && isFinite(o.lon) && o.n) return o; }catch(e){} return { ...STO_STANDARD }; })();
+const km = (a, b, c, d) => { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.sqrt(x * x + y * y) * 6371; };
+const PROG_V = ["wind_speed_10m","wind_gusts_10m","wind_direction_10m","wind_speed_850hPa","wind_direction_850hPa",
+  "wind_speed_700hPa","wind_direction_700hPa","temperature_850hPa","temperature_700hPa","temperature_2m","dew_point_2m",
+  "cape","freezing_level_height","pressure_msl","precipitation","cloud_cover","sunshine_duration"].join(",");
+async function standortProg(){
+  try{
+    D.sto = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${STO.lat}&longitude=${STO.lon}&hourly=${PROG_V}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
+  }catch(e){ D.sto = null; }
+}
+async function standortSetzen(o){
+  Object.assign(STO, { n:o.n, lat:+(+o.lat).toFixed(4), lon:+(+o.lon).toFixed(4) });
+  schreib("flug.standort", JSON.stringify(STO));
+  $("#stoTreffer").innerHTML = ""; $("#stoFeld").value = ""; standortKopf();
+  $("#lage").classList.add("laedt");
+  await standortProg();
+  $("#lage").classList.remove("laedt");
+  lage();
+  if (KARTE) KARTE.flyTo([STO.lat, STO.lon], Math.max(KARTE.getZoom(), 9), { duration:0.8 });
+}
+function standortKopf(){ $("#stoName").textContent = STO.n; }
+/* Ortssuche über swisstopo (Ortschaften, Berge, Flurnamen in der Schweiz) */
+async function standortSuchen(text){
+  const box = $("#stoTreffer");
+  if (!text.trim()){ box.innerHTML = ""; return; }
+  box.innerHTML = `<p class="leer">Suche …</p>`;
+  try{
+    const j = await holen(`https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&limit=8&sr=4326&lang=de&searchText=${encodeURIComponent(text.trim())}`);
+    const t = (j.results || []).map(r => r.attrs).filter(a => a && isFinite(a.lat) && isFinite(a.lon))
+      .map(a => ({ n:a.label.replace(/<[^>]+>/g, "").trim(), lat:a.lat, lon:a.lon }));
+    box.innerHTML = t.length ? t.map((x, i) => `<button type="button" data-sto="${i}">${esc(x.n)}</button>`).join("") : `<p class="leer">Nichts gefunden.</p>`;
+    box.onclick = e => { const b = e.target.closest("[data-sto]"); if (b){ const x = t[+b.dataset.sto]; standortSetzen({ ...x, n:x.n.replace(/\s*\(.*\)$/, "") }); } };
+  }catch(e){ box.innerHTML = `<p class="leer">Suche gerade nicht erreichbar.</p>`; }
+}
+
 function lage(){
   const m = D.msw || {};
-  const fl = {}; for (const f of (D.metar && D.metar.flug) || []) if (f.qnh != null) fl[f.id] = f.qnh;
-  const q = id => m[id] && m[id].qff;
-  /* Föhn gemessen aus Lugano − Zürich (QNH der Flughäfen), sonst MeteoSchweiz, sonst Prognose */
-  const fo = fl.LSZA != null && fl.LSZH != null ? fl.LSZA - fl.LSZH : q("LUG") != null && q("SMA") != null ? q("LUG") - q("SMA") : (foehnIdx().find(x => x.t.slice(0, 13) === jetztStd()) || {}).v;
-  const bi = fl.LSZH != null && fl.LSGG != null ? fl.LSZH - fl.LSGG : q("KLO") != null && q("GVE") != null ? q("KLO") - q("GVE") : (biseIdx().find(x => x.t.slice(0, 13) === jetztStd()) || {}).v;
+  const fl = {}; for (const f of (D.metar && D.metar.flug) || []) if (f.qnh != null) fl[f.id] = f;
+  const wert = ([icao, ms]) => fl[icao] ? { q:fl[icao].qnh, gem:true } : m[ms] && m[ms].qff != null ? { q:m[ms].qff, gem:false } : null;
+  /* Föhn: Paar mit der nächstgelegenen Nord-Station zum Standort */
+  const NORD = [{ p:0, lat:47.46, lon:8.55 }, { p:2, lat:47.48, lon:9.56 }, { p:3, lat:46.91, lon:7.50 }];
+  const wallis = STO.lat < 46.45 && STO.lon > 6.8 && STO.lon < 8.3;
+  const paar = wallis ? NS_PAARE[4] : NS_PAARE[NORD.sort((x, y) => km(STO.lat, STO.lon, x.lat, x.lon) - km(STO.lat, STO.lon, y.lat, y.lon))[0].p];
+  const sued = STO.lat < 46.45 && STO.lon > 8.3;
+  const fa = wert(paar.s), fb = wert(paar.nn);
+  const fo = fa && fb ? fa.q - fb.q : (foehnIdx().find(x => x.t.slice(0, 13) === jetztStd()) || {}).v;
+  const ba = wert(BISE.s), bb = wert(BISE.nn);
+  const bi = ba && bb ? ba.q - bb.q : (biseIdx().find(x => x.t.slice(0, 13) === jetztStd()) || {}).v;
   const foTxt = fo == null ? "–" : fo > 8 ? "starker Südföhn" : fo > 4 ? "Südföhn wahrscheinlich" : fo > 2 ? "leichte Föhntendenz" : fo < -8 ? "starker Nordföhn" : fo < -4 ? "Nordföhn möglich" : "kein Föhn";
   const biTxt = bi == null ? "–" : bi > 5 ? "starke Bise" : bi > 3 ? "mässige Bise" : bi > 1.5 ? "schwache Bise" : bi < -3 ? "Westwindlage" : "keine Bise";
   const foSt = fo == null ? 0 : Math.abs(fo) > 6 ? 2 : Math.abs(fo) > 4 ? 1 : 0;
   const biSt = bi == null ? 0 : bi > 5 ? 2 : bi > 3 ? 1 : 0;
-  const berg = Object.values(m).filter(s => s.alt >= 2000 && s.w != null);
-  const hoch = berg.sort((a, b) => b.w - a.w)[0];
-  const jetzt = REG.map(r => stunden(r.id).find(x => x.t.slice(0, 13) === jetztStd())).filter(Boolean);
-  const w70 = jetzt.length ? Math.round(summe(jetzt.map(x => x.w70)) / jetzt.length) : null;
-  const d70 = jetzt.length ? jetzt[Math.floor(jetzt.length / 2)].d70 : null;
-  const frost = jetzt.length ? Math.round(summe(jetzt.map(x => x.frost)) / jetzt.length / 50) * 50 : null;
-  const heute = tage()[0];
-  const best = heute ? REG.map(r => ({ r, w:tagesWert(r.id, heute) })).filter(x => x.w).sort((a, b) => a.w.stufe - b.w.stufe || b.w.lapse - a.w.lapse)[0] : null;
-  const k = (titel, wert, txt, st = 0, extra = "") => `<div class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span>${extra}</div>`;
+  /* Bergwind in der Umgebung (60 km, ab 1500 m), sonst ganze Schweiz */
+  const alleSt = [...Object.values(m), ...(D.wm || [])].filter(x => x.w != null && x.lat != null);
+  const nah = alleSt.filter(x => x.alt >= 1500 && km(STO.lat, STO.lon, x.lat, x.lon) <= 60);
+  const hoch = (nah.length ? nah : alleSt.filter(x => x.alt >= 2000)).sort((a, b) => b.w - a.w)[0];
+  /* Prognose am Standort */
+  const S = stundenAus(D.sto);
+  const jetzt = S.find(x => x.t.slice(0, 13) === jetztStd());
+  const heute = S.length ? S[0].tag : null;
+  const tw = heute ? tagesWertAus(S, heute) : null;
+  const morgenD = [...new Set(S.map(x => x.tag))][1];
+  const tm = morgenD ? tagesWertAus(S, morgenD) : null;
+  const heuteCH = tage()[0];
+  const best = heuteCH ? REG.map(r => ({ r, w:tagesWert(r.id, heuteCH) })).filter(x => x.w).sort((a, b) => a.w.stufe - b.w.stufe || b.w.lapse - a.w.lapse)[0] : null;
+  const k = (titel, wert, txt, st = 0) => `<div class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span></div>`;
   $("#lage").innerHTML =
-    k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + `<small>${D.metar && D.metar.flug && D.metar.flug.some(f => f.id === "LSZA") ? "Druck Süd − Nord, Lugano − Zürich (gemessen)" : "Druck Süd − Nord, Lugano − Zürich"}</small>`, foSt) +
-    k("Bise", bi == null ? "–" : (bi > 0 ? "+" : "") + bi.toFixed(1) + " hPa", esc(biTxt) + `<small>${D.metar && D.metar.flug && D.metar.flug.some(f => f.id === "LSGG") ? "Zürich − Genf (gemessen)" : "Kloten − Genf"}</small>`, biSt) +
-    k("Wind auf 3000 m", w70 == null ? "–" : `${pfeil(d70, w70, 22)} ${w70} km/h`, "aus " + richtung(d70) + "<small>Mittel aller Regionen</small>", w70 > 45 ? 2 : w70 > 30 ? 1 : 0) +
-    k("Stärkster Bergwind", hoch ? `${pfeil(hoch.dir, hoch.w, 22)} ${rund(hoch.w)} km/h` : "–", hoch ? esc(hoch.name) + ` (${rund(hoch.alt)} m)<small>Böen ${rund(hoch.g)} km/h</small>` : "", hoch && hoch.g > 50 ? 2 : hoch && hoch.g > 35 ? 1 : 0) +
-    k("Nullgradgrenze", frost == null ? "–" : frost + " m", "jetzt, Mittel Schweiz") +
-    k("Beste Region heute", best ? esc(best.r.n) : "–", best ? AMPEL[best.w.stufe] + ", Thermik " + best.w.thermik : "", best ? best.w.stufe : 0);
+    k("Fliegen heute", tw ? AMPEL[tw.stufe] : "–", tw ? `Thermik ${tw.thermik}${tw.basis > 0 ? ", Basis ~" + tw.basis + " m" : ""}${tw.gruende.length ? "<small>" + esc(tw.gruende.slice(0, 3).join(", ")) + "</small>" : ""}${tm ? `<small>Morgen: ${AMPEL[tm.stufe]}</small>` : ""}${best ? `<small>Beste Region CH: ${esc(best.r.n)}</small>` : ""}` : "Prognose wird geladen", tw ? tw.stufe : 0) +
+    k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + `<small>Druck Süd − Nord, ${esc(paar.n)}${fa && fa.gem && fb && fb.gem ? " (gemessen)" : ""}${sued ? "<br>Minus = Nordföhn bei dir" : ""}</small>`, foSt) +
+    k("Bise", bi == null ? "–" : (bi > 0 ? "+" : "") + bi.toFixed(1) + " hPa", esc(biTxt) + `<small>Zürich − Genf${ba && ba.gem && bb && bb.gem ? " (gemessen)" : ""}</small>`, biSt) +
+    k("Wind auf 3000 m", jetzt ? `${pfeil(jetzt.d70, jetzt.w70, 22)} ${rund(jetzt.w70)} km/h` : "–", jetzt ? `aus ${richtung(jetzt.d70)}<small>1500 m: ${rund(jetzt.w85)} km/h aus ${richtung(jetzt.d85)}</small>` : "", jetzt && jetzt.w70 > 45 ? 2 : jetzt && jetzt.w70 > 30 ? 1 : 0) +
+    k(nah.length ? "Bergwind in der Nähe" : "Stärkster Bergwind", hoch ? `${pfeil(hoch.dir, hoch.w, 22)} ${rund(hoch.w)} km/h` : "–", hoch ? esc(hoch.name) + ` (${rund(hoch.alt)} m)<small>Böen ${rund(hoch.g)} km/h${nah.length ? ` · ${rund(km(STO.lat, STO.lon, hoch.lat, hoch.lon))} km entfernt` : ""}</small>` : "", hoch && hoch.g > 50 ? 2 : hoch && hoch.g > 35 ? 1 : 0) +
+    k("Nullgradgrenze", jetzt && jetzt.frost != null ? Math.round(jetzt.frost / 50) * 50 + " m" : "–", "jetzt" + (jetzt && jetzt.basis != null ? `<small>Wolkenbasis am Boden gerechnet ~${jetzt.basis} m</small>` : ""));
 }
 function bericht(){
   const b = D.bericht; const el = $("#bericht"); if (!el) return;
@@ -792,6 +840,11 @@ function start(){
   $("#previ").addEventListener("click", e => { if (e.target.closest("#previNochmal")){ $("#previ").innerHTML = `<p class="leer">Wird geladen …</p>`; previLaden(); } });
   $("#sondenWahl").addEventListener("click", e => { const b = e.target.closest("[data-sonde]"); if (!b) return; sondeId = b.dataset.sonde; schreib("flug.sonde", sondeId); sonden(); });
   document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
+  standortKopf();
+  $("#stoForm").addEventListener("submit", e => { e.preventDefault(); standortSuchen($("#stoFeld").value); });
+  $("#stoIch").addEventListener("click", () => { if (!navigator.geolocation) return; $("#stoTreffer").innerHTML = `<p class="leer">Standort wird bestimmt …</p>`;
+    navigator.geolocation.getCurrentPosition(p => standortSetzen({ n:"Mein Standort", lat:p.coords.latitude, lon:p.coords.longitude }), () => { $("#stoTreffer").innerHTML = `<p class="leer">Standort nicht freigegeben.</p>`; }, { timeout:10000 }); });
+  $("#stoStd").addEventListener("click", () => standortSetzen(STO_STANDARD));
   kartenStart();
   modus(lies("flug.modus") && MODI[lies("flug.modus")] ? lies("flug.modus") : "meteo");
   ortKnoepfe();
