@@ -14,18 +14,10 @@ jobs:
           set +e
           git log -1 --format=%s | grep -qx "Legenden" && exit 0
           mkdir -p legende
-          for l in ch.bafu.wrz-wildruhezonen_portal ch.bafu.bundesinventare-jagdbanngebiete; do
-            curl -s "https://api3.geo.admin.ch/rest/services/api/MapServer/$l/legend?lang=de" -o legende/$l.html
-            sed 's/<[^>]*>/ /g' legende/$l.html | tr -s ' \n'
-            i=0; for u in $(grep -o 'src="[^"]*"' legende/$l.html | sed 's/src="//;s/"$//'); do i=$((i+1)); case $u in http*) ;; //*) u="https:$u";; *) u="https://api3.geo.admin.ch$u";; esac; echo "BILD $u"; curl -s "$u" -o legende/$l-$i.png; done
-          done
-          ls -la legende
-          echo "== hut-reservation"
-          for u in "https://www.hut-reservation.org/api/v1/manage/hutsList" "https://www.hut-reservation.org/api/v1/reservation/hutInfo/1" "https://www.hut-reservation.org/api/v1/reservation/getHutAvailability?hutId=1&step=WIZARD" "https://www.hut-reservation.org/robots.txt"; do
-            echo "-- $u"; curl -s -m 30 -w "\nHTTP %{http_code}\n" "$u" | head -c 1500; echo
-          done
-          curl -s -m 60 "https://www.hut-reservation.org/api/v1/manage/hutsList" -o legende/hutslist.json
-          for id in 1 2 3; do curl -s -m 30 "https://www.hut-reservation.org/api/v1/reservation/hutInfo/$id" -o legende/hut-$id.json; done
+          for l in ch.bafu.wrz-wildruhezonen_portal ch.bafu.bundesinventare-jagdbanngebiete; do curl -s "https://api3.geo.admin.ch/static/images/legends/${l}_de.png" -o legende/$l.png; done
+          time node tools/huetten-status.js --alles
+          python3 -c "import json,collections;d=json.load(open('site/biwak/huetten-status.json'));print(collections.Counter(t['s'] for h in d['huetten'] for t in h['tage']));print([(h['n'],h['tage'][1]) for h in d['huetten'][:8]])"
+          git add site/biwak/huetten-status.json site/biwak/huetten-verzeichnis.json
           git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add legende && git commit -qm "Legenden" && git push
+          git add legende site/biwak && git commit -qm "Legenden" && git push
           true
