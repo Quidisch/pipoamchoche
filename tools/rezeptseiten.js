@@ -76,10 +76,11 @@ for (const r of RECIPES){
 }
 /* sitemap.xml für Suchmaschinen: Hauptseiten und je Rezept die Originalseite (nicht die Einkaufsseiten) */
 const basis = "https://pipoamchoche.ch/";
-const urls = ["", "schulzimmer/", "schueler/", "impressum/", "datenschutz/", "nutzungsbedingungen/"].map(u => basis + u)
-  .concat(RECIPES.map(r => basis + "rezept/" + r.id + "/"));
+/* Startseite zuerst und am wichtigsten. Impressum, Datenschutz und AGB tragen «noindex» und fehlen hier (Pipo 2026-12-02:
+   bei Google soll die Startseite oben stehen, nicht die AGB). */
+const urls = [["", "1.0"], ["schulzimmer/", "0.8"], ["schueler/", "0.5"]].concat(RECIPES.map(r => ["rezept/" + r.id + "/", "0.6"]));
 fs.writeFileSync(path.join(root, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-  + urls.map(u => "  <url><loc>" + esc(u) + "</loc></url>").join("\n") + "\n</urlset>\n");
+  + urls.map(([u, p]) => "  <url><loc>" + esc(basis + u) + "</loc><priority>" + p + "</priority></url>").join("\n") + "\n</urlset>\n");
 /* Hinweise für neue Rezepte: Zutaten ohne Regal/Packung (Regel in site/einkauf.js ergänzen) und Zeichnungen ohne PNG */
 const ohne = [...new Set(E.einkaufPosten(RECIPES.map(r => ({ id:r.id, n:r.serves })), RECIPES).filter(i => i.gang === 10 && !/^wasser/i.test(i.name)).map(i => i.name))];
 if (ohne.length) console.log("Ohne Regal (Sonstiges): " + ohne.join(", "));
