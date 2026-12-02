@@ -11,7 +11,7 @@ const PW_SALZ = "pipoamchoche-flug:";
 const OK_KEY = "flug.ok";
 const ALLE = 15 * 60 * 1000;
 
-import { VOLTEN, volteSvg, volteLegende } from "./volten.js?v=1";
+import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=4";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
@@ -95,19 +95,20 @@ async function holen(url, versuche = 3){
 const D = { prog:null, msw:null, wm:[], radar:null, dabs:null, sonden:null, shv:null, gebiete:null, metar:null, bericht:null, zeit:0, fehler:[] };
 let tag = 0, stFilter = "alle", dabsTag = -1;
 
-/* Fluggebiete der Flugschule (Pipo 2026-12-02): nur Eignung, kein Originaltext. Windrichtungen = woher der Wind kommt. */
+/* Fluggebiete der Flugschule (Pipo 2026-12-02): nur Eignung, kein Originaltext. Windrichtungen = woher der Wind kommt.
+   Koordinaten = Startplatz, 2026-12-02 gegen swisstopo-Namen und Open-Meteo-Höhe geprüft (Montlinger Schwamm lag im Rheintal → falscher Talnebel). */
 const RICHT_BEREICH = { bise:[20, 110], nw:[285, 345], west:[235, 300] };
 const SCHULE = [
   { id:"s_kronberg", n:"Kronberg", lat:47.2915, lon:9.3290, ele:1640, info:"Startplätze in jede Himmelsrichtung, gut bei wechselnden Winden. Landeplatz Jakobsbad: Tal- und Gontenwind (Bise) wechseln.", richt:"alle" },
   { id:"s_ebenalp", n:"Ebenalp", lat:47.2840, lon:9.4110, ele:1590, info:"Vor allem bei Bise bis Nordwest und Hochdruck. SO-Start über der Äscherwand in der Thermiksaison gefährlich. Lee Alp Sigel beachten.", richt:["bise", "nw"] },
   { id:"s_hoherkasten", n:"Hoher Kasten", lat:47.2840, lon:9.4850, ele:1790, info:"Westwind-Fluggebiet. Am Landeplatz ab etwa 20 km/h auf den alten Landeplatz ausweichen.", richt:["west"] },
-  { id:"s_stockberg", n:"Stockberg", lat:47.2350, lon:9.2760, ele:1780, info:"Landung bei Talwind in leichtes Lee, Zielpunkt auf Höhe Parkplatz.", richt:null },
-  { id:"s_montlingen", n:"Montlinger Schwamm", lat:47.3350, lon:9.5680, ele:800, info:"Sehr gutes Bisen-Fluggebiet.", richt:["bise"] },
-  { id:"s_grabs", n:"Grabs – Studnerberg", lat:47.1700, lon:9.4200, ele:1070, info:"Grosser Landeplatz, Überflugverbot über die Villen westlich.", richt:null },
-  { id:"s_rorschach", n:"Rorschacherberg", lat:47.4700, lon:9.5100, ele:900, info:"Ausweichgebiet: der Bodensee stabilisiert, fliegt oft noch, wenn es anderswo unsicher ist.", richt:null, ausweich:true },
+  { id:"s_stockberg", n:"Stockberg", lat:47.2288, lon:9.2431, ele:1780, info:"Landung bei Talwind in leichtes Lee, Zielpunkt auf Höhe Parkplatz.", richt:null },
+  { id:"s_montlingen", n:"Montlinger Schwamm", lat:47.3115, lon:9.5093, ele:1130, info:"Sehr gutes Bisen-Fluggebiet.", richt:["bise"] },
+  { id:"s_grabs", n:"Grabs – Studnerberg", lat:47.1727, lon:9.4371, ele:1070, info:"Grosser Landeplatz, Überflugverbot über die Villen westlich.", richt:null },
+  { id:"s_rorschach", n:"Rorschacherberg", lat:47.4554, lon:9.5113, ele:960, info:"Ausweichgebiet: der Bodensee stabilisiert, fliegt oft noch, wenn es anderswo unsicher ist.", richt:null, ausweich:true },
   { id:"s_vaduz", n:"Vaduz", lat:47.1400, lon:9.5400, ele:1200, info:"Bei zu viel Westwind oder Nebel an den Voralpen, vor allem Herbst und Winter. In der Thermiksaison sportlich.", richt:null, west:true },
-  { id:"s_fanas", n:"Fanas", lat:46.9950, lon:9.6700, ele:1700, info:"Hanglandung oder Landung im Tal.", richt:null },
-  { id:"s_ilanz", n:"Ilanz", lat:46.7740, lon:9.2050, ele:1900, info:"Prüfungsgebiet, eher seltene Wetterlagen.", richt:null },
+  { id:"s_fanas", n:"Fanas", lat:46.9929, lon:9.6761, ele:1700, info:"Hanglandung oder Landung im Tal.", richt:null },
+  { id:"s_ilanz", n:"Ilanz", lat:46.7426, lon:9.1604, ele:2000, info:"Prüfungsgebiet, eher seltene Wetterlagen.", richt:null },
 ];
 const imBereich = (d, [a, b]) => d != null && (a <= b ? d >= a && d <= b : d >= a || d <= b);
 function schulGebiete(){
@@ -285,7 +286,7 @@ const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
 
 /* ---------- Darstellung ---------- */
 function alles(){
-  stand(); favZeichnen(); lage(); flugPrognose(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
+  stand(); favZeichnen(); volteZeichnen(); lage(); flugPrognose(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
 }
 
 /* Nord–Süd-Druckunterschied aus Flughafen-QNH (METAR), Ersatz: MeteoSchweiz-Stationen (QFF) */
@@ -327,7 +328,10 @@ function stand(){
 
 /* ---------- Standort (Pipo 2026-12-02): Kacheln gelten für diesen Ort, Standard St. Gallen ---------- */
 const STO_STANDARD = { n:"St. Gallen", lat:47.4245, lon:9.3767 };
-const STO = (() => { try{ const o = JSON.parse(lies("flug.standort")); if (o && isFinite(o.lat) && isFinite(o.lon) && o.n) return o; }catch(e){} return { ...STO_STANDARD }; })();
+const STO = (() => { try{ const o = JSON.parse(lies("flug.standort")); if (o && isFinite(o.lat) && isFinite(o.lon) && o.n){
+  /* gespeicherter Schul-Platz mit alten Koordinaten → aktuelle übernehmen */
+  const g = SCHULE.find(x => x.n === o.n); if (g) Object.assign(o, { lat:g.lat, lon:g.lon, ele:g.ele });
+  return o; } }catch(e){} return { ...STO_STANDARD }; })();
 const km = (a, b, c, d) => { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.sqrt(x * x + y * y) * 6371; };
 const PROG_V = ["wind_speed_10m","wind_gusts_10m","wind_direction_10m","wind_speed_850hPa","wind_direction_850hPa",
   "wind_speed_700hPa","wind_direction_700hPa","temperature_850hPa","temperature_700hPa","temperature_2m","dew_point_2m",
@@ -393,14 +397,20 @@ function volteZeichnen(neu){
   const g = SCHULE.find(x => Math.abs(STO.lat - x.lat) < 0.002 && Math.abs(STO.lon - x.lon) < 0.002);
   const vs = g && VOLTEN[g.id];
   if (!vs){ box.hidden = true; box.innerHTML = ""; VO_KEY = ""; return; }
-  const vi = Math.min(VO_VAR[g.id] || 0, vs.length - 1), key = g.id + vi;
+  const vi = Math.min(VO_VAR[g.id] || 0, vs.length - 1);
+  const v = vs[vi], ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Wind am Landeplatz jetzt: nächste Station bis 10 km, die tiefer als der Start liegt (Tal), sonst die nächste */
+  const alle = [...Object.values(D.msw || {}), ...(D.wm || [])].filter(s => s.w != null && s.lat != null).map(s => ({ ...s, d:km(g.lat, g.lon, s.lat, s.lon) })).filter(s => s.d <= 10);
+  const lw = alle.filter(s => s.alt <= g.ele - 250 && s.dir != null).sort((a, b) => a.d - b.d)[0] || alle.filter(s => s.dir != null).sort((a, b) => a.d - b.d)[0] || null;
+  const wahl = volteWahl(v, lw, new Date().getHours());
+  const wahlTxt = wahl ? `<p class="vo-jetzt"><i class="vo-jc" style="background:${VFARBE[wahl.c]}"></i><span>Jetzt passt: <b>${esc(wahl.leg || "diese Volte")}</b> – ${lw.w < 5 ? `kaum Wind (${esc(lw.name)} ${rund(lw.w)} km/h), Wahl nach Tageszeit` : `gemessen ${esc(lw.name)} (${lw.d.toFixed(0)} km): ${rund(lw.w)} km/h aus ${richtung(lw.dir)}, Endanflug gegen den Wind`}</span></p>` : "";
+  const key = g.id + vi + (wahl ? wahl.c : "");
   if (key === VO_KEY && !neu) return;
   VO_KEY = key;
-  const v = vs[vi], ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
   box.hidden = false;
   box.innerHTML = `<div class="vo-kopf"><h3>Volte ${esc(g.n)}</h3>${vs.length > 1 ? `<div class="vo-var">${vs.map((x, i) => `<button type="button" data-vvar="${i}" aria-pressed="${i === vi}">${esc(x.n)}</button>`).join("")}</div>` : `<span class="vo-n">${esc(v.n)}</span>`}
     <button type="button" class="vo-nochmal" data-vnochmal title="Animation nochmals abspielen" aria-label="Animation nochmals abspielen">↻</button></div>
-    <div class="vo-bild">${volteSvg(v, ruhig)}</div>
+    ${wahlTxt}<div class="vo-bild">${volteSvg(v, ruhig, wahl && wahl.c)}</div>
     <div class="vo-leg">${volteLegende(v)}<span class="vo-chip"><i class="vo-i-ab"></i>Abbauraum</span><span class="vo-chip"><i class="vo-i-lp"></i>Landeplatz</span></div>
     ${v.tx && v.tx.length ? `<ul class="vo-tx">${v.tx.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     <p class="vo-hin">Vereinfachte eigene Skizze, Norden oben, Pfeile zeigen woher der Wind kommt. Massgebend sind Flugschule und Tafel vor Ort.</p>`;
@@ -582,9 +592,10 @@ function fusion(){
   const umg = stoStationen().filter(s => s.alt >= 900 && imFlugband(s.alt, s.d));
   /* Räumliches Windbild (Pipo 2026-12-02): Modellprofil 900–650 hPa am Standort, Messungen auf ihrer Höhe verglichen,
      höhere Gipfel im Luv (z. B. Säntis) als Lee-Gefahr. */
-  const H = D.sto.hourly, ele = D.sto.elevation || 0;
+  /* Höhe = echte Platzhöhe (SCHULE/Suche), nicht die geglättete Modellhöhe (Pipo 2026-12-02: «es hat keinen Nebel» am Montlinger Schwamm) */
+  const H = D.sto.hourly, mEle = D.sto.elevation || 0, ele = STO.ele || mEle;
   const profil = i => {
-    const pr = [{ z:ele + 10, w:H.wind_speed_10m[i], d:H.wind_direction_10m[i] }];
+    const pr = [{ z:mEle + 10, w:H.wind_speed_10m[i], d:H.wind_direction_10m[i] }];
     for (const l of STO_LEV){ const z = H[`geopotential_height_${l}hPa`] && H[`geopotential_height_${l}hPa`][i], w = H[`wind_speed_${l}hPa`] && H[`wind_speed_${l}hPa`][i]; if (z != null && w != null && z > ele + 10) pr.push({ z, w, d:H[`wind_direction_${l}hPa`][i] }); }
     return pr.sort((x, y) => x.z - y.z);
   };
@@ -605,11 +616,16 @@ function fusion(){
   /* Nebel jetzt: Stationen bis 15 km auf ähnlicher Höhe mit Feuchte ≥ 97 % (Taupunkt fast gleich Temperatur) */
   const tau = (T, rh) => { const a = 17.62, b = 243.12, g = Math.log(rh / 100) + a * T / (b + T); return b * g / (a - g); };
   const feucht = Object.values(D.msw || {}).filter(s => s.rh != null && s.temp != null && s.lat != null).map(s => ({ ...s, d:km(STO.lat, STO.lon, s.lat, s.lon), spread:s.temp - tau(s.temp, s.rh) }));
-  const nebelSt = feucht.filter(s => s.d <= 15 && Math.abs(s.alt - ele) <= 400 && s.spread <= 1 && (s.w == null || s.w < 12)).sort((a, b) => a.spread - b.spread)[0] || null;
+  const nebelSt = feucht.filter(s => s.d <= 15 && Math.abs(s.alt - ele) <= 250 && s.spread <= 1 && (s.w == null || s.w < 12)).sort((a, b) => a.spread - b.spread)[0] || null;
+  /* trockene Station auf Platzhöhe (± 250 m) = dort kein Nebel, auch wenn das Modell Nebel zeigt */
+  const trockenSt = feucht.filter(s => s.d <= 20 && Math.abs(s.alt - ele) <= 250 && s.spread > 3).sort((a, b) => a.d - b.d)[0] || null;
   /* Hochnebel-Obergrenze grob: höchste Station bis 40 km im Nebel, darüber eine trockene */
   const neb40 = feucht.filter(s => s.d <= 40 && s.spread <= 1).sort((a, b) => b.alt - a.alt)[0];
   const tro40 = neb40 ? feucht.filter(s => s.d <= 40 && s.alt > neb40.alt && s.spread > 3).sort((a, b) => a.alt - b.alt)[0] : null;
   const hochnebel = neb40 && tro40 ? { unter:neb40, ueber:tro40 } : null;
+  /* Modell-Nebel nur glauben, wenn die Modellhöhe zur Platzhöhe passt und der Platz nicht über der gemessenen Nebelobergrenze liegt */
+  const ueberNebel = (hochnebel && ele >= (hochnebel.unter.alt + hochnebel.ueber.alt) / 2) || !!trockenSt;
+  const modellNebelOk = Math.abs(mEle - ele) <= 300 && !ueberNebel;
   /* Regen jetzt gemessen (MeteoSchweiz, 10 Min, bis 15 km) */
   const regenSt = Object.values(D.msw || {}).filter(s => s.regen > 0 && s.lat != null && km(STO.lat, STO.lon, s.lat, s.lon) <= 15).sort((a, b) => b.regen - a.regen)[0] || null;
   /* Druck: gemessen jetzt gegen Modell jetzt, Differenz in die Zukunft mitnehmen */
@@ -658,7 +674,7 @@ function fusion(){
     const code = H.weather_code ? H.weather_code[iH] : null;
     /* Trockenheit + überadiabatische Bodenluft (Faustregel): bodennah turbulent, Böen bis in den Abend */
     const T2 = H.temperature_2m[iH], T9 = H.temperature_900hPa ? H.temperature_900hPa[iH] : null, z9 = H.geopotential_height_900hPa ? H.geopotential_height_900hPa[iH] : null;
-    const gradient = T2 != null && T9 != null && z9 != null && z9 > ele + 150 ? (T2 - T9) / (z9 - ele) * 100 : null;
+    const gradient = T2 != null && T9 != null && z9 != null && z9 > mEle + 150 ? (T2 - T9) / (z9 - mEle) * 100 : null;
     const boden = H.soil_moisture_0_to_1cm ? H.soil_moisture_0_to_1cm[iH] : null;
     const ueberad = gradient != null && gradient > 1.0 && x.sonne > 1200;
     const trocken = boden != null && boden < 0.15;
@@ -675,7 +691,8 @@ function fusion(){
     p(x.regen >= 0.1 || (code != null && code >= 51 && code < 95), 2, "Regen");
     p((code != null && code >= 95) || x.cape >= 800 || (x.cape >= 400 && x.regen > 0), 2, "Gewitter"); p(x.cape >= 250 && x.cape < 800 && !(x.regen > 0), 1, "Gewittergefahr");
     /* Nebel: Sichtweite, Feuchte, tiefe Wolken */
-    p(vis != null && vis < 1000 || (code === 45 || code === 48), 2, "Nebel"); p(vis != null && vis >= 1000 && vis < 4000 || (rh >= 97 && low >= 80), 1, "Nebelgefahr");
+    const mn = h < 1 ? modellNebelOk : Math.abs(mEle - ele) <= 300 || !ueberNebel;
+    p(mn && (vis != null && vis < 1000 || (code === 45 || code === 48)), 2, "Nebel"); p(mn && (vis != null && vis >= 1000 && vis < 4000 || (rh >= 97 && low >= 80)), 1, "Nebelgefahr");
     if (h < 1){ p(!!nebelSt, 2, "Nebel"); p(!!regenSt, 2, "Regen"); }
     p(ueberad && trocken && x.std >= 14 && x.std <= 19 && g >= 25, 2, "Bodenturbulenz"); p(ueberad && (trocken || x.std >= 14), 1, "Bodenturbulenz");
     /* Modelle: zeigt eines starke Böen, vorsichtiger einstufen */
@@ -726,17 +743,17 @@ function fusion(){
   /* Thermik pro Stunde (Pipo 2026-12-02, Faustregeln Thermikprognose): Blase vom Boden (trocken bis Basis, darüber ~6 °C/km)
      gegen Modellprofil am Standort. Nutzbar ab 800 m über Grund, gut ab 1000 m, sehr gut ab 1500 m. */
   const thermikBei = i => {
-    const pr = [{ z:ele, T:H.temperature_2m[i] }];
-    for (const l of STO_LEV){ const z = (H[`geopotential_height_${l}hPa`] || [])[i], T = (H[`temperature_${l}hPa`] || [])[i]; if (z != null && T != null && z > ele + 30) pr.push({ z, T }); }
+    const pr = [{ z:mEle, T:H.temperature_2m[i] }];
+    for (const l of STO_LEV){ const z = (H[`geopotential_height_${l}hPa`] || [])[i], T = (H[`temperature_${l}hPa`] || [])[i]; if (z != null && T != null && z > mEle + 30) pr.push({ z, T }); }
     pr.sort((a, b) => a.z - b.z);
     const T0 = H.temperature_2m[i], Td0 = (H.dew_point_2m || [])[i];
     if (pr.length < 3 || T0 == null || Td0 == null) return null;
-    const zK = ele + 125 * Math.max(0, T0 - Td0);
+    const zK = mEle + 125 * Math.max(0, T0 - Td0);
     const env = z => { for (let k = 1; k < pr.length; k++) if (z <= pr[k].z) return pr[k - 1].T + (pr[k].T - pr[k - 1].T) * (z - pr[k - 1].z) / (pr[k].z - pr[k - 1].z); return null; };
-    const bl = z => z <= zK ? T0 + 0.5 - 9.8 * (z - ele) / 1000 : T0 + 0.5 - 9.8 * (zK - ele) / 1000 - 6 * (z - zK) / 1000;
-    let top = ele;
-    for (let z = ele + 50; z <= pr[pr.length - 1].z; z += 50){ const e = env(z); if (e == null || bl(z) < e) break; top = z; }
-    return { top, agl:top - ele, basis:top > zK ? zK : null };
+    const bl = z => z <= zK ? T0 + 0.5 - 9.8 * (z - mEle) / 1000 : T0 + 0.5 - 9.8 * (zK - mEle) / 1000 - 6 * (z - zK) / 1000;
+    let top = mEle;
+    for (let z = mEle + 50; z <= pr[pr.length - 1].z; z += 50){ const e = env(z); if (e == null || bl(z) < e) break; top = z; }
+    return { top, agl:top - mEle, basis:top > zK ? zK : null };
   };
   for (const z of zuk){
     const i = H.time.indexOf(z.t);
