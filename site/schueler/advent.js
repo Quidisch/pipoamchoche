@@ -55,7 +55,9 @@ const WORT = (() => { try{ return decodeURIComponent(escape(atob(window.ADVENT_W
 const ZEICHEN = [...WORT].filter(c => c.trim()).slice(0, 24);
 const L = ZEICHEN.length;
 /* Buchstabe i gehört zu Türchen TUER_VON[i] */
-const TUER_VON = ZEICHEN.map((_, i) => L === 24 ? i + 1 : Math.min(24, Math.round((i + .5) * 24 / L + .5)));
+/* Pipo 2.12.: gemischt, damit man das Wort nicht schon nach den ersten Tagen von vorne lesen kann */
+const MISCHUNG = [9, 17, 3, 22, 12, 6, 19, 1, 14, 24, 7, 11, 20, 4, 16, 2, 23, 10, 13, 5, 21, 8, 18, 15];
+const TUER_VON = ZEICHEN.map((_, i) => MISCHUNG[i]);
 const buchstabe = d => { const i = TUER_VON.indexOf(d); return i < 0 ? "" : ZEICHEN[i]; };
 
 /* Stand pro Tag: st.a[Tag] = "ok", sobald das Türchen richtig gelöst ist (beliebig viele Versuche) */
@@ -112,17 +114,21 @@ function stand(){
   return `${st.o.filter(d => d <= n).length} von 24 Türchen entdeckt · ${Array.from({ length: n }, (_, i) => i + 1).filter(geloest).length} gelöst`;
 }
 /* Lösungswort-Leiste: Kästchen in Wortreihenfolge, darunter die Nummer des Türchens */
+/* Pipo 2.12.: Buchstabensalat. Die Buchstaben stehen in der Reihenfolge der Türchen (1 bis 24), nicht in der
+   Reihenfolge des Worts. So kann man das Lösungswort nicht schon nach wenigen Tagen lesen: Erst wenn alle Buchstaben
+   da sind, setzt man sie zum Wort zusammen. Als Hilfe steht dann, wie viele Wörter mit wie vielen Buchstaben es sind. */
 function wortHTML(){
   if (!L) return "";
-  let i = 0;
-  const teile = WORT.trim().split(/\s+/).map(w => `<span class="a-wort-w">${[...w].map(() => {
-    const d = TUER_VON[i], c = ZEICHEN[i++], da = d && geloest(d);
-    return `<span class="a-wort-k${da ? " da" : ""}"><b>${da ? esc(c) : ""}</b><small>${d || ""}</small></span>`; }).join("")}</span>`).join("");
+  const tueren = [...TUER_VON].sort((a, b) => a - b);
+  const kaesten = tueren.map(d => { const da = geloest(d), c = buchstabe(d);
+    return `<span class="a-wort-k${da ? " da" : ""}"><b>${da ? esc(c) : ""}</b><small>${d}</small></span>`; }).join("");
   const fertig = gefunden() === L;
-  return `<div class="a-wort${fertig ? " fertig" : ""}"><p class="a-wort-titel">${fertig ? "Geschafft! Dein Lösungswort ist komplett." : "Lösungswort"}</p>
-    <div class="a-wort-reihe" aria-label="Lösungswort, ${gefunden()} von ${L} Buchstaben gefunden">${teile}</div>
-    <p class="a-wort-info">${fertig ? "Schreib es auf und bring es Herrn Wetter nach den Weihnachtsferien mit. Dafür gibt es eine Belohnung!"
-      : "Für jedes gelöste Türchen bekommst du einen Buchstaben. Die kleine Zahl zeigt, aus welchem Türchen er kommt. Schreib das Lösungswort auf und bring es Herrn Wetter nach den Weihnachtsferien mit!"}</p></div>`;
+  const laengen = WORT.trim().split(/\s+/).map(w => [...w].length);
+  const muster = laengen.length > 1 ? `${laengen.length} Wörtern mit ${laengen.slice(0, -1).join(", ")} und ${laengen[laengen.length - 1]} Buchstaben` : `einem Wort mit ${laengen[0]} Buchstaben`;
+  return `<div class="a-wort${fertig ? " fertig" : ""}"><p class="a-wort-titel">${fertig ? "Alle Buchstaben gefunden!" : "Buchstabensalat"}</p>
+    <div class="a-wort-reihe a-salat" aria-label="${gefunden()} von ${L} Buchstaben gefunden">${kaesten}</div>
+    <p class="a-wort-info">${fertig ? `Jetzt musst du die Buchstaben noch in die richtige Reihenfolge bringen. Das Lösungswort besteht aus ${muster}. Schreib es auf und bring es Herrn Wetter nach den Weihnachtsferien mit. Dafür gibt es eine Belohnung!`
+      : "Für jedes gelöste Türchen bekommst du einen Buchstaben. Die Buchstaben sind gemischt. Wenn du alle hast, setzt du sie zum Lösungswort zusammen und bringst es Herrn Wetter nach den Weihnachtsferien mit!"}</p></div>`;
 }
 function zeichne(){
   const h = heute();
@@ -230,7 +236,7 @@ function zeigeIntro(){
     <button class="a-dzu" data-intro aria-label="Los geht's">${IC.zu}</button>
     <h3>Willkommen beim Adventskalender!</h3>
     <p>Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter findest du spannende Aufgaben zum Tüfteln und Knobeln. Lies genau, denk gut nach und tippe deine Antwort selber ein.</p>
-    <p>Für jedes Türchen, das du richtig löst, bekommst du einen <b>Buchstaben</b>. Zusammen ergeben alle Buchstaben ein <b>Lösungswort</b>.</p>
+    <p>Für jedes Türchen, das du richtig löst, bekommst du einen <b>Buchstaben</b>. Die Buchstaben sind gemischt. Wenn du alle hast, setzt du sie zum <b>Lösungswort</b> zusammen.</p>
     <div class="a-auftrag"><b>Dein Auftrag:</b> Schreib das Lösungswort auf und bring es <b>Herrn Wetter nach den Weihnachtsferien</b> mit. Dafür bekommst du eine Belohnung!</div>
     <button type="button" class="a-weiter" data-intro>Los geht's!</button></div>`;
   dlg.querySelector(".a-weiter").focus({ preventScroll: true });
