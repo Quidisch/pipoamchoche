@@ -89,7 +89,7 @@ export const VOLTEN = {
     ], tx:["Bise: Abbau beim Bahnhof, Gegenanflug über der Strasse talauswärts, Endanflug von Süden.", "Bergwind: Abbau über der Wiese beim Kiesweg, Gegenanflug über die Höfe, Endanflug von Nordosten.", "Parkieren nur auf dem markierten Parkplatz, nicht auf der durchgestrichenen Fläche."] },
   ],
   s_rorschach: [
-    { n:"Landeplatz Goldach", ld:[47.4700,9.4800,470], gq:"Gleitschirm Landeplatz Goldach", h:74, leg:{ o:"Talwind, Abbau West", b:"Talwind, Abbau Ost" }, el:[
+    { n:"Landeplatz Goldach", ld:[47.47141,9.47558,450], h:74, leg:{ o:"Talwind, Abbau West", b:"Talwind, Abbau Ost" }, el:[
       { t:"zone", p:[[46,0],[100,0],[100,29]], l:"CTR Altenrhein", lx:84, ly:9 },
       { t:"line", k:"str", p:[[0,15],[28,30],[59,46],[100,65]] },
       { t:"line", k:"str", p:[[28,30],[25,45],[20,74]] },
