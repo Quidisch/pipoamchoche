@@ -45,3 +45,6 @@
 .p-gr input{margin-top:3px;accent-color:var(--akzent)}
 .p-gr input:checked + *,.p-gr label:has(input:checked){color:var(--muted);text-decoration:line-through}
 #morgen{margin-bottom:22px}
+.legende.sg i{background:var(--c);border-radius:3px}
+.legende.sg i.gs{background:repeating-linear-gradient(45deg,var(--c) 0 2px,transparent 2px 4px);border:1px solid var(--c)}
+.karte-fuss .legende.sg{width:100%;justify-content:flex-end}

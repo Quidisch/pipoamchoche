@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="../fonts/fonts.css?v=1">
 <link rel="stylesheet" href="../fliegen/vendor/leaflet.css?v=1">
 <link rel="stylesheet" href="../fliegen/flug.css?v=51">
-<link rel="stylesheet" href="biwak.css?v=1">
+<link rel="stylesheet" href="biwak.css?v=2">
 </head>
 <body>
 <header class="fkopf">
@@ -91,7 +91,9 @@
             <label><input type="checkbox" data-k="radar" checked> Regenradar</label>
             <b>Wo nicht biwakieren</b>
             <label><input type="checkbox" data-k="wrz" checked> Wildruhezonen</label>
+            <span class="leg"><i style="--c:#e8838a"></i>verbindlich (Wegegebot, oft Dez.–April) <i style="--c:#e9cf5a"></i>empfohlen</span>
             <label><input type="checkbox" data-k="jagd" checked> Jagdbanngebiete</label>
+            <span class="leg"><i style="--c:#e5a43c" class="gs"></i>gelb-orange schraffiert: Zelten verboten</span>
             <label><input type="checkbox" data-k="np"> Schweizerischer Nationalpark</label>
             <label><input type="checkbox" data-k="moor"> Moorlandschaften</label>
             <label><input type="checkbox" data-k="auen"> Auengebiete</label>
@@ -111,6 +113,7 @@
       <div class="karte-fuss">
         <span class="kh">Tippe auf eine Hütte für Details, oder irgendwo auf die Karte für das Biwakwetter an diesem Ort.</span>
         <span class="legende hl"><i class="hl-h"></i>Berghütte <i class="hl-b"></i>Biwak/Winterraum <i class="hl-s"></i>Schutzhütte</span>
+        <span class="legende sg"><i style="--c:#e8838a"></i>Wildruhezone verbindlich <i style="--c:#e9cf5a"></i>Wildruhezone empfohlen <i class="gs" style="--c:#e5a43c"></i>Jagdbanngebiet</span>
       </div>
     </section>
 
