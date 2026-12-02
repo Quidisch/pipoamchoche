@@ -1,0 +1,51 @@
+/* Eingangsseite (Pipo 2026-12-02): neutrale Startseite mit grossen Kacheln zu allen Bereichen.
+   Die Rezepte liegen unter #rezepte. Farben aus tafelgruen.css (Anthrazit + Paprika). */
+.eingang{padding-bottom:clamp(48px,8vw,96px)}
+.e-band{background:var(--band,#2b2724);color:var(--chalk,#f3ede4);padding-block:clamp(36px,5vw,64px) clamp(76px,9vw,104px)}
+.e-kopf{display:flex;align-items:center;gap:clamp(18px,4vw,40px)}
+.e-logo{width:clamp(88px,14vw,140px);height:auto;flex:none}
+.e-gruss{margin:0 0 6px;font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#c9b79a)}
+.eingang h1{font-size:clamp(2.4rem,6.6vw,4.6rem);font-weight:400;letter-spacing:-.025em;color:var(--chalk,#f3ede4)}
+.eingang h1 em{font-style:italic;color:var(--peach,#e2694a)}
+.e-sub{margin:10px 0 0;font-size:clamp(1rem,1.6vw,1.15rem);color:var(--chalk-2,rgba(244,239,227,.75));max-width:46ch}
+
+.e-kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;align-items:stretch;margin-top:clamp(-72px,-7vw,-52px);position:relative;z-index:2}
+.e-kachel{display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:16px;padding:22px;border-radius:var(--r,20px);background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:var(--shadow);border:1px solid var(--line);transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease}
+.e-kachel:hover{transform:translateY(-3px);border-color:var(--apple)}
+.e-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#2b2724;color:#f3ede4}
+.e-ic .ic{width:28px;height:28px;stroke-width:1.6}
+.e-kachel:hover .e-ic{background:var(--apple);color:#fff}
+.e-txt{display:grid;gap:4px;min-width:0}
+.e-txt b{font-family:var(--serif);font-weight:400;font-size:1.45rem;line-height:1.15}
+.e-txt small{color:var(--muted);font-size:.92rem;line-height:1.45}
+.e-privat{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:.8rem;font-weight:600;color:var(--apple)}
+.e-privat .ic{width:14px;height:14px}
+.e-pfeil{align-self:center;color:var(--muted);transition:transform .2s, color .2s}
+.e-pfeil .ic{width:20px;height:20px}
+.e-kachel:hover .e-pfeil{color:var(--apple);transform:translateX(3px)}
+@media (prefers-reduced-motion: reduce){.e-kachel,.e-pfeil{transition:none}.e-kachel:hover{transform:none}.e-kachel:hover .e-pfeil{transform:none}}
+
+/* Dunkel: Symbolkreise etwas heller, damit sie sich abheben */
+:root[data-theme="dark"] .e-ic{background:#524a43}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .e-ic{background:#524a43}}
+
+/* Kopfzeile: alle Bereiche als Symbole, der aktuelle leuchtet */
+nav a.nav-icon[aria-current="page"]{opacity:1;color:var(--chalk,#f3ede4)}
+nav a.nav-icon[aria-current="page"] .side-ic{color:var(--peach,#e2694a)}
+nav a.nav-icon#nav-shop{position:relative}
+nav a.nav-icon#nav-shop .count{position:absolute;top:-2px;right:-6px;margin:0}
+
+@media screen and (max-width:640px){
+  .e-band{padding-block:28px 72px}
+  .e-kopf{gap:16px}
+  .e-kacheln{grid-template-columns:1fr;gap:12px}
+  .e-kachel{padding:16px;gap:14px}
+  .e-ic{width:48px;height:48px}
+  .e-ic .ic{width:24px;height:24px}
+  .e-txt b{font-size:1.25rem}
+  .e-txt small{font-size:.88rem}
+  /* Leiste unten: so viele Spalten wie Bereiche */
+  header nav{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
+}
+
+@media print{.eingang{display:none!important}}
