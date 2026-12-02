@@ -212,6 +212,8 @@ function klick(e){
     }
     return;
   }
+  const geh = e.target.closest("[data-geh]");
+  if (geh){ const n = geh.dataset.geh; ov.querySelector(".a-pop")?.remove(); ov.querySelector(`.a-tuer[data-tag="${n}"]`)?.click(); return; }
   if (e.target.closest("[data-pop]") || e.target.classList.contains("a-pop")){ ov.querySelector(".a-pop")?.remove(); ov.querySelector(".a-tuer.heute, .a-zu")?.focus({ preventScroll: true }); return; }
   const b = e.target.closest(".a-tuer"); if (!b) return;
   const d = +b.dataset.tag, h = heute();
@@ -225,7 +227,7 @@ function klick(e){
   if (vorherLoesen(d)){
     const n = Array.from({ length: d - 1 }, (_, i) => i + 1).find(k => !geloest(k));
     b.classList.remove("wackel"); void b.offsetWidth; b.classList.add("wackel");
-    meldung(`Löse zuerst Türchen ${n}. Dann geht das nächste auf!`); return;
+    zeigeReihe(n); return;
   }
   if (!h.fenster){ zeigeZu(h); return; }
   if (gesperrtMitCode(d)){ zeigeCode(d); return; }
@@ -246,6 +248,16 @@ function zeigeZu(h){
     <p class="a-pop-klein">Verpasste Türchen kannst du in dieser Zeit auch nachholen.</p>
     <button type="button" class="a-weiter" data-pop>Okay</button></div>`;
   ov.append(pop); pop.querySelector("[data-pop]").focus({ preventScroll: true });
+}
+/* Pipo 2.12.: Popup, wenn ein früheres Türchen noch nicht gelöst ist */
+function zeigeReihe(n){
+  ov.querySelector(".a-pop")?.remove();
+  const pop = document.createElement("div"); pop.className = "a-pop"; pop.setAttribute("role", "alertdialog"); pop.setAttribute("aria-label", "Der Reihe nach");
+  pop.innerHTML = `<div class="a-pop-k"><div class="a-pop-ic" aria-hidden="true">${IC.schloss}</div><h3>Schön der Reihe nach!</h3>
+    <p>Löse zuerst Türchen <b>${n}</b>. Erst wenn alle Türchen davor gelöst sind, geht das nächste auf.</p>
+    <button type="button" class="a-weiter" data-geh="${n}">Zu Türchen ${n}</button>
+    <button type="button" class="a-klein a-pop-ok" data-pop>Okay</button></div>`;
+  ov.append(pop); pop.querySelector("[data-geh]").focus({ preventScroll: true });
 }
 function senden(e){
   e.preventDefault(); if (!dlg) return;

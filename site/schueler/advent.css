@@ -208,3 +208,4 @@ body.a-open{overflow:hidden}
 .a-wort-mehr summary::after{content:"▾";transition:transform .2s}
 .a-wort-mehr[open] summary::after{transform:rotate(180deg)}
 .a-wort-mehr .a-wort-info{margin-top:8px}
+.a-pop-k .a-pop-ok{margin-top:10px}
