@@ -104,7 +104,7 @@ export const VOLTEN = {
       { t:"abbau", c:"b", x:71.6, y:54.4 },
       { t:"ziel", x:52.8, y:28 }, { t:"ziel", x:65.3, y:34.4 },
     ], tx:["Grosser Landeplatz, aber Bäume in der Mitte und Kandelaber an der Strasse beachten.", "Kontrollzone Altenrhein nicht berühren."] },
-    { n:"Notlandeplatz", ld:[47.4720,9.4750,450], gq:"Gleitschirm Landeplatz Goldach", h:74, leg:{ r:"Talwind (vom See)", b:"Bergwind" }, el:[
+    { n:"Notlandeplatz", ld:[47.47156,9.49538,420], h:74, leg:{ r:"Talwind (vom See)", b:"Bergwind" }, el:[
       { t:"line", k:"str", p:[[0,23.5],[100,23.5]] },
       { t:"line", k:"str", p:[[26,23.5],[22,74]] },
       { t:"lp", p:[[28,27],[66,26],[69,50],[31,52]] },
