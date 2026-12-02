@@ -299,11 +299,28 @@ async function standortSuchen(text){
   if (!text.trim()){ box.innerHTML = ""; return; }
   box.innerHTML = `<p class="leer">Suche …</p>`;
   try{
-    const j = await holen(`https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&limit=8&sr=4326&lang=de&searchText=${encodeURIComponent(text.trim())}`);
-    const t = (j.results || []).map(r => r.attrs).filter(a => a && isFinite(a.lat) && isFinite(a.lon))
-      .map(a => ({ n:a.label.replace(/<[^>]+>/g, "").trim(), lat:a.lat, lon:a.lon }));
-    box.innerHTML = t.length ? t.map((x, i) => `<button type="button" data-sto="${i}">${esc(x.n)}</button>`).join("") : `<p class="leer">Nichts gefunden.</p>`;
-    box.onclick = e => { const b = e.target.closest("[data-sto]"); if (b){ const x = t[+b.dataset.sto]; standortSetzen({ ...x, n:x.n.replace(/\s*\(.*\)$/, "") }); } };
+    /* Nur Gemeinden, Orte, Gipfel und Flurnamen; keine Gebäude, Bahnen, Ausfahrten; gleiche Orte nur einmal (Pipo 2026-12-02: zu viel Auswahl) */
+    const j = await holen(`https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&origins=gg25,gazetteer&limit=30&sr=4326&lang=de&searchText=${encodeURIComponent(text.trim())}`);
+    const OK = /^(|Ort|Gipfel|Hauptgipfel|Alpiner Gipfel|Haupthügel|Hügel|Felskopf|Grat|Pass|Aussichtspunkt|Gebiet|Flurname swisstopo|Tal|Alp)$/i;
+    const q = text.trim().toLowerCase();
+    const roh = (j.results || []).map(r => r.attrs).filter(a => a && isFinite(a.lat) && isFinite(a.lon)).map(a => {
+      const art = ((a.label.match(/<i>(.*?)<\/i>/) || [])[1] || "").trim();
+      const name = ((a.label.match(/<b>([\s\S]*?)<\/b>/) || [])[1] || a.label).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().replace(/\s*\((?:[A-Z]{2},?)+\)$/, "");
+      const kt = (a.label.replace(/<b>[\s\S]*?<\/b>/, "").match(/\(([A-Z]{2})/) || a.label.match(/\(([A-Z]{2})\)/) || [])[1] || "";
+      const gde = ((a.label.match(/\s-\s([^,]+)/) || [])[1] || "").trim();
+      return { art, name, kt, gde, lat:a.lat, lon:a.lon, gem:a.origin === "gg25" };
+    }).filter(x => x.gem || OK.test(x.art));
+    roh.sort((a, b) => (b.name.toLowerCase() === q) - (a.name.toLowerCase() === q) || b.gem - a.gem);
+    const t = [];
+    for (const x of roh){
+      if (t.some(y => y.name.toLowerCase() === x.name.toLowerCase() && km(y.lat, y.lon, x.lat, x.lon) < 5)) continue;
+      t.push({ ...x, n:x.name, zeig:`${x.name}${x.kt ? ` (${x.kt})` : ""}` });
+      if (t.length >= 5) break;
+    }
+    for (const x of t) if (t.filter(y => y.zeig === x.zeig).length > 1 && x.gde) x.zeig2 = `${x.name} (${x.kt}, ${x.gde})`;
+    for (const x of t) if (x.zeig2) x.zeig = x.zeig2;
+    box.innerHTML = t.length ? t.map((x, i) => `<button type="button" data-sto="${i}">${esc(x.zeig)}</button>`).join("") : `<p class="leer">Nichts gefunden.</p>`;
+    box.onclick = e => { const b = e.target.closest("[data-sto]"); if (b){ const x = t[+b.dataset.sto]; standortSetzen({ n:x.name, lat:x.lat, lon:x.lon }); } };
   }catch(e){ box.innerHTML = `<p class="leer">Suche gerade nicht erreichbar.</p>`; }
 }
 
