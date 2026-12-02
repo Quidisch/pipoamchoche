@@ -164,6 +164,7 @@ async function laden(){
   if (m.status === "fulfilled") D.msw = m.value; else D.fehler.push("MeteoSchweiz");
   if (w.status === "fulfilled") D.wm = w.value; else D.fehler.push("weitere Stationen");
   if (r.status === "fulfilled") D.radar = r.value; else D.fehler.push("Radar");
+  try{ await verlaufLaden(); }catch(e){ D.verlauf = []; }
   D.zeit = Date.now();
   $("#neu").classList.remove("dreht");
   alles();
@@ -229,7 +230,7 @@ const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
 
 /* ---------- Darstellung ---------- */
 function alles(){
-  stand(); lage(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
+  stand(); lage(); flugPrognose(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
 }
 
 /* Nord–Süd-Druckunterschied aus Flughafen-QNH (METAR), Ersatz: MeteoSchweiz-Stationen (QFF) */
@@ -286,9 +287,9 @@ async function standortSetzen(o){
   schreib("flug.standort", JSON.stringify(STO));
   $("#stoTreffer").innerHTML = ""; $("#stoFeld").value = ""; standortKopf();
   $("#lage").classList.add("laedt");
-  await standortProg();
+  await Promise.allSettled([standortProg(), verlaufLaden()]);
   $("#lage").classList.remove("laedt");
-  lage();
+  lage(); flugPrognose();
   if (KARTE) KARTE.flyTo([STO.lat, STO.lon], Math.max(KARTE.getZoom(), 9), { duration:0.8 });
 }
 function standortKopf(){ $("#stoName").textContent = STO.n; }
@@ -347,7 +348,8 @@ function lage(){
     .sort((a, b) => b.st - a.st || b.w - a.w);
   const mess = umg[0];
   const messSt = mess ? mess.st : 0;
-  const flugSt = Math.max(tw ? tw.stufe : 0, messSt);
+  const FU = fusion();
+  const flugSt = FU && FU.jetzt ? FU.jetzt.st : Math.max(tw ? tw.stufe : 0, messSt);
   const messTxt = mess ? `<small>Gemessen jetzt: ${esc(mess.name)} ${rund(mess.w)} km/h aus ${richtung(mess.dir)}${mess.g != null ? `, Böen ${rund(mess.g)}` : ""}${messSt ? (messSt === 2 ? " – zu viel Wind" : " – windig") : ""}</small>` : "";
   const k = (titel, wert, txt, st = 0) => `<div class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span></div>`;
   $("#lage").innerHTML =
@@ -359,6 +361,141 @@ function lage(){
     k("Temperatur", tMess ? `${(+tMess.temp).toFixed(1)} °C` : tProg != null ? `${(+tProg).toFixed(1)} °C` : "–", tMess ? `gemessen, ${esc(tMess.name)}<small>${rund(tMess.d)} km entfernt${isFinite(tMax) ? ` · heute bis ${Math.round(tMax)} °C` : ""}</small>` : tProg != null ? `Prognose am Standort${isFinite(tMax) ? `<small>heute bis ${Math.round(tMax)} °C</small>` : ""}` : "") +
     k("Nullgradgrenze", jetzt && jetzt.frost != null ? Math.round(jetzt.frost / 50) * 50 + " m" : "–", "jetzt" + (jetzt && jetzt.basis != null ? `<small>Wolkenbasis am Boden gerechnet ~${jetzt.basis} m</small>` : "")) +
     k("Beste Region heute", best ? esc(best.r.n) : "–", best ? `${AMPEL[best.w.stufe]}, Thermik ${best.w.thermik}${best.w.basis > 0 ? ", Basis ~" + best.w.basis + " m" : ""}<small>ganze Schweiz, unabhängig vom Standort</small>` : "", best ? best.w.stufe : 0);
+}
+/* ---------- Flugprognose aus allen Daten (Pipo 2026-12-02) ----------
+   Vergangenheit: gemessener Verlauf der Stationen am Standort (winds.mobi, 6 Std).
+   Jetzt: Messwerte. Zukunft: Modell am Standort, korrigiert mit der aktuellen Abweichung Messung–Modell
+   (die Korrektur nimmt mit der Zeit ab), dazu Föhn/Bise (gemessen + Modelltrend), Luftraum (DABS in deiner Höhe)
+   und Stichworte aus dem MeteoSchweiz-Bericht. */
+const median = a => { const b = a.filter(v => v != null && isFinite(v)).sort((x, y) => x - y); return b.length ? (b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2) : null; };
+function stoStationen(){
+  const alle = [...Object.values(D.msw || {}).map(s => ({ ...s, wid:"meteoswiss-" + s.id, quelle:"MeteoSchweiz" })), ...(D.wm || []).map(s => ({ ...s, wid:s.id }))]
+    .filter(s => s.w != null && s.lat != null).map(s => ({ ...s, d:km(STO.lat, STO.lon, s.lat, s.lon) }));
+  const berg = alle.filter(s => s.alt >= 900 && s.d <= 25).sort((a, b) => a.d - b.d);
+  return berg.length ? berg : alle.filter(s => s.d <= 40).sort((a, b) => a.d - b.d);
+}
+async function verlaufLaden(){
+  const st = stoStationen().slice(0, 3);
+  const res = await Promise.allSettled(st.map(s => holen(`https://winds.mobi/api/2.3/stations/${encodeURIComponent(s.wid)}/historic/?duration=21600&keys=w-avg&keys=w-max&keys=w-dir`, 2)
+    .then(j => ({ name:s.name, alt:s.alt, pts:(j || []).map(p => ({ t:p._id * 1000, w:p["w-avg"], g:p["w-max"], d:p["w-dir"] })).filter(p => p.w != null).sort((a, b) => a.t - b.t) }))));
+  D.verlauf = res.filter(r => r.status === "fulfilled" && r.value.pts.length > 2).map(r => r.value);
+}
+const stdKey = ms => new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Zurich", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", hour12:false }).format(new Date(ms)).replace(" ", "T").slice(0, 13);
+const windSt = (w, g) => Math.max(w >= 20 ? 2 : w >= 14 ? 1 : 0, g >= 35 ? 2 : g >= 28 ? 1 : 0);
+function fusion(){
+  const S = stundenAus(D.sto);
+  if (!S.length) return null;
+  const jk = jetztStd();
+  const i0 = Math.max(0, S.findIndex(x => x.t.slice(0, 13) === jk));
+  const jetzt = S[i0];
+  const umg = stoStationen().filter(s => s.alt >= 900 && s.d <= 25);
+  /* Abweichung Messung–Modell jetzt (Wind auf Stationshöhe ~ 850 hPa) */
+  const mw = median(umg.map(s => s.w)), mg = median(umg.map(s => s.g));
+  const fak = mw != null && jetzt.w85 > 4 ? Math.min(2.2, Math.max(0.5, mw / jetzt.w85)) : 1;
+  /* Druck: gemessen jetzt gegen Modell jetzt, Differenz in die Zukunft mitnehmen */
+  const fl = {}; for (const f of (D.metar && D.metar.flug) || []) if (f.qnh != null) fl[f.id] = f;
+  const m = D.msw || {};
+  const wert = ([icao, ms]) => fl[icao] ? fl[icao].qnh : m[ms] && m[ms].qff != null ? m[ms].qff : null;
+  const NORD = [{ p:0, lat:47.46, lon:8.55 }, { p:2, lat:47.48, lon:9.56 }, { p:3, lat:46.91, lon:7.50 }];
+  const wallis = STO.lat < 46.45 && STO.lon > 6.8 && STO.lon < 8.3;
+  const paar = wallis ? NS_PAARE[4] : NS_PAARE[[...NORD].sort((x, y) => km(STO.lat, STO.lon, x.lat, x.lon) - km(STO.lat, STO.lon, y.lat, y.lon))[0].p];
+  const foM = wert(paar.s) != null && wert(paar.nn) != null ? wert(paar.s) - wert(paar.nn) : null;
+  const biM = wert(BISE.s) != null && wert(BISE.nn) != null ? wert(BISE.s) - wert(BISE.nn) : null;
+  const FI = {}; for (const x of foehnIdx()) FI[x.t.slice(0, 13)] = x.v;
+  const BI = {}; for (const x of biseIdx()) BI[x.t.slice(0, 13)] = x.v;
+  const foOff = foM != null && FI[jk] != null ? foM - FI[jk] : 0, biOff = biM != null && BI[jk] != null ? biM - BI[jk] : 0;
+  /* Luftraum in der Nähe (Rand höchstens 10 km entfernt), nur Zonen unter deiner Flughöhe */
+  const T = dabsTageListe();
+  const dz = [];
+  for (const t of T) for (const g of t.gebiete) if (g.lat != null && g.km && dabsImBand(g) && km(STO.lat, STO.lon, g.lat, g.lon) - g.km <= 10)
+    for (const [a, b] of g.zeiten){ const A = utc(t.datum, a), B = utc(t.datum, b); if (B < A) B.setUTCDate(B.getUTCDate() + 1); dz.push({ name:g.name, A:+A, B:+B, unten:g.unten.txt, oben:g.oben.txt }); }
+  /* MeteoSchweiz-Bericht: Stichworte */
+  const txt = ((D.bericht && [...(D.bericht.lage || []), ...(D.bericht.nord || [])]) || []).join(" ");
+  const worte = [["Föhn", /föhn/i], ["Bise", /\bbise/i], ["Gewitter", /gewitter/i], ["Sturm", /sturm|stürmisch/i], ["Nebel/Hochnebel", /nebel/i], ["Schauer", /schauer/i]].filter(([, r]) => r.test(txt)).map(([w]) => w);
+  /* Zukunft: Stunden ab jetzt bis 20 Uhr morgen */
+  const zuk = S.slice(i0).filter(x => x.tag <= heuteISO(1) && x.std >= 7 && x.std <= 20).slice(0, 26).map(x => {
+    const h = (Date.parse(x.t) - Date.now()) / 3600e3;
+    const decay = Math.exp(-Math.max(0, h) / 6);
+    const k = 1 + (fak - 1) * decay;
+    const w = x.w85 * k, g = Math.max(x.g10 || 0, (mg != null && mw ? mg / Math.max(mw, 1) * w : (x.g10 || 0)));
+    const fo = FI[x.t.slice(0, 13)] != null ? FI[x.t.slice(0, 13)] + foOff * decay : foM;
+    const bi = BI[x.t.slice(0, 13)] != null ? BI[x.t.slice(0, 13)] + biOff * decay : biM;
+    const t0 = Date.parse(x.t);
+    const luft = dz.filter(z => z.A < t0 + 3600e3 && z.B > t0);
+    const gr = [];
+    let st = 0;
+    const p = (b, s, t) => { if (b){ st = Math.max(st, s); gr.push(t); } };
+    p(w >= 30, 2, "starker Wind"); p(w >= 20 && w < 30, 1, "Wind");
+    p(g >= 40, 2, "starke Böen"); p(g >= 28 && g < 40, 1, "Böen");
+    p(x.w70 >= 45, 2, "Höhenwind"); p(x.w70 >= 30 && x.w70 < 45, 1, "Höhenwind");
+    p(fo != null && Math.abs(fo) > 6, 2, fo > 0 ? "Föhn" : "Nordföhn"); p(fo != null && Math.abs(fo) > 4 && Math.abs(fo) <= 6, 1, "Föhntendenz");
+    p(bi != null && bi > 5, 2, "Bise"); p(bi != null && bi > 3 && bi <= 5, 1, "Bise");
+    p(x.regen >= 1, 2, "Regen"); p(x.regen >= 0.3 && x.regen < 1, 1, "Schauer");
+    p(x.cape >= 800, 2, "Gewitter"); p(x.cape >= 400 && x.cape < 800, 1, "Gewittergefahr");
+    if (luft.length) gr.push("Luftraum");
+    return { t:x.t, tag:x.tag, std:x.std, w, g, d:x.d85, st, gr, luft, therm:x.lapse, sonne:x.sonne };
+  });
+  /* Vergangenheit: Stundenmittel der nächsten Messstation mit Verlauf */
+  const v = (D.verlauf || [])[0];
+  const verg = [];
+  if (v){
+    const grp = {};
+    for (const p of v.pts){ const kk = stdKey(p.t); (grp[kk] ||= []).push(p); }
+    for (const [kk, ps] of Object.entries(grp)) if (kk < jk){
+      const w = ps.reduce((s, p) => s + p.w, 0) / ps.length, g = max(ps.map(p => p.g));
+      verg.push({ t:kk, std:+kk.slice(11, 13), w, g, d:ps[ps.length - 1].d, st:windSt(w, g), gem:true });
+    }
+    verg.sort((a, b) => a.t.localeCompare(b.t));
+  }
+  /* Trend der letzten 3 Stunden */
+  let trend = null;
+  if (v){
+    const n = Date.now(), alt = v.pts.filter(p => p.t < n - 2.5 * 3600e3 && p.t > n - 3.5 * 3600e3), neu = v.pts.filter(p => p.t > n - 40 * 60e3);
+    if (alt.length && neu.length){ const a = alt.reduce((s, p) => s + p.w, 0) / alt.length, b = neu.reduce((s, p) => s + p.w, 0) / neu.length; trend = { a, b, d:b - a, name:v.name }; }
+  }
+  /* Jetzt: Modell-korrigiert und Messung, dazu steigender Trend */
+  const messSt = umg.length ? Math.max(...umg.map(s => windSt(s.w, s.g))) : 0;
+  if (zuk[0]){
+    zuk[0].st = Math.max(zuk[0].st, messSt);
+    if (trend && trend.d >= 6 && trend.b >= 12) for (const z of zuk.slice(0, 3)){ z.st = Math.max(z.st, 1); if (!z.gr.includes("Wind nimmt zu")) z.gr.push("Wind nimmt zu"); }
+  }
+  return { zuk, verg, jetzt:zuk[0], umg, mw, fak, trend, foM, biM, paar, dz, worte, v, messSt };
+}
+const bandTxt = () => DABS_B.von || DABS_B.bis ? `${DABS_B.von}–${DABS_B.bis ? DABS_B.bis + " m" : "ganz oben"}` : "alle Höhen";
+function flugPrognose(){
+  const el = $("#flugprog"); if (!el) return;
+  const F = fusion();
+  $("#fpOrt").textContent = STO.n;
+  if (!F){ el.innerHTML = `<p class="leer">Prognose wird geladen …</p>`; return; }
+  const zelle = (x, art) => `<div class="fp-h ${art} s${x.st}" title="${esc((x.gr || []).join(", ") || "ruhig")}">
+      <span class="fp-z">${art === "jetzt" ? "jetzt" : String(x.std).padStart(2, "0")}</span><i class="fp-a"></i>
+      <span class="fp-p">${pfeil(x.d, x.w, 14)}</span><b class="${windKl(x.w)}">${rund(x.w)}</b><small class="${windKl(x.g)}">${rund(x.g)}</small>
+      <span class="fp-ic">${(x.gr || []).map(g => ({ "Föhn":"F", "Nordföhn":"F", "Föhntendenz":"f", "Bise":"B", "Regen":"R", "Schauer":"r", "Gewitter":"G", "Gewittergefahr":"g", "Luftraum":"L" })[g]).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map(c => `<em class="ic-${c.toLowerCase()}">${c.toUpperCase()}</em>`).join("")}</span></div>`;
+  const heute = F.zuk.filter(x => x.tag === heuteISO()), morgen = F.zuk.filter(x => x.tag !== heuteISO());
+  const reihe = (titel, inhalt) => inhalt ? `<div class="fp-reihe"><span class="fp-t">${titel}</span><div class="fp-leiste">${inhalt}</div></div>` : "";
+  const vergZ = F.verg.slice(-6).map(x => zelle(x, "verg")).join("");
+  const heuteZ = heute.map((x, i) => zelle(x, i === 0 ? "jetzt" : "zuk")).join("");
+  const morgenZ = morgen.map(x => zelle(x, "zuk")).join("");
+  /* Fenster: längste Folge «fliegbar» heute */
+  let best = null, cur = null;
+  for (const x of heute.filter(x => x.std >= 9 && x.std <= 18)){ if (x.st === 0){ cur = cur ? { ...cur, b:x.std } : { a:x.std, b:x.std }; if (!best || cur.b - cur.a > best.b - best.a) best = { ...cur }; } else cur = null; }
+  const fazit = !F.jetzt ? "" : best ? `Bestes Fenster heute: <b>${best.a}–${best.b + 1} Uhr</b>` : heute.some(x => x.st === 1) ? "Heute nur mit Vorsicht, nirgends ganz ruhig." : "Heute eher nicht fliegen.";
+  const f = [];
+  if (F.umg.length) f.push(["Messung jetzt", `${F.umg.slice(0, 3).map(s => `${esc(s.name)} ${rund(s.w)}/${rund(s.g)} km/h`).join(", ")}${F.messSt ? (F.messSt === 2 ? " – zu viel Wind" : " – windig") : " – ruhig"}`]);
+  else f.push(["Messung jetzt", "keine Bergstation in 25 km"]);
+  if (F.trend) f.push(["Verlauf 3 Std", `${esc(F.trend.name)}: ${rund(F.trend.a)} → ${rund(F.trend.b)} km/h, ${F.trend.d >= 4 ? "Wind nimmt zu" : F.trend.d <= -4 ? "Wind nimmt ab" : "gleichbleibend"}`]);
+  else f.push(["Verlauf 3 Std", "kein Verlauf verfügbar"]);
+  if (F.mw != null && Math.abs(F.fak - 1) >= 0.15) f.push(["Modell-Korrektur", `Gemessen ${rund(F.mw)} km/h, Modell ${rund(F.mw / F.fak)} km/h: Prognose ${F.fak > 1 ? "erhöht" : "gesenkt"} um ${Math.round(Math.abs(F.fak - 1) * 100)} % (wird gegen später schwächer)`]);
+  else if (F.mw != null) f.push(["Modell-Korrektur", "Modell passt zur Messung, keine Korrektur"]);
+  f.push(["Druck", `Föhn ${F.foM != null ? (F.foM > 0 ? "+" : "") + F.foM.toFixed(1) + " hPa (" + esc(F.paar.n) + ")" : "–"}, Bise ${F.biM != null ? (F.biM > 0 ? "+" : "") + F.biM.toFixed(1) + " hPa" : "–"}, gemessen und mit Modelltrend weitergerechnet`]);
+  const dzH = F.dz.filter(z => z.B > Date.now() && z.A < Date.now() + 36 * 3600e3);
+  f.push(["Luftraum", dzH.length ? `${[...new Set(dzH.map(z => z.name))].map(esc).join(", ")} in der Nähe aktiv (${bandTxt()}), siehe Reiter Luftraum` : `keine DABS-Zone in der Nähe (${bandTxt()})`]);
+  if (F.worte.length) f.push(["MeteoSchweiz", "Bericht erwähnt: " + esc(F.worte.join(", "))]);
+  el.innerHTML = `<p class="fp-fazit s${F.jetzt ? F.jetzt.st : 0}"><b>${F.jetzt ? AMPEL[F.jetzt.st] : "–"}</b> jetzt${F.jetzt && F.jetzt.gr.length ? ` (${esc(F.jetzt.gr.join(", "))})` : ""}. ${fazit}</p>`
+    + reihe(F.v ? `Gemessen<small>${esc(F.v.name)}</small>` : "", vergZ)
+    + reihe("Heute", heuteZ) + reihe("Morgen", morgenZ)
+    + `<p class="leg fp-leg"><span><i class="s0"></i>fliegbar</span><span><i class="s1"></i>aufpassen</span><span><i class="s2"></i>eher nicht</span><span>Zahlen: Wind / <small>Böen</small> km/h auf Flughöhe</span><span><em class="ic-f">F</em>Föhn <em class="ic-b">B</em>Bise <em class="ic-r">R</em>Regen <em class="ic-g">G</em>Gewitter <em class="ic-l">L</em>Luftraum</span></p>`
+    + `<dl class="fp-gr">${f.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`;
 }
 function bericht(){
   const b = D.bericht; const el = $("#bericht"); if (!el) return;
@@ -382,6 +519,12 @@ const dabsName = datum => datum === heuteISO() ? "Heute" : datum === heuteISO(1)
 function dabsTageListe(){ return (D.dabs && D.dabs.tage || []).filter(t => t.datum); }
 /* Eigene DABS-Karte (Pipo 2026-12-02): alle Gebiete eingezeichnet, aktive rot */
 let DKARTE = null, DKREISE = {};
+const DABS_GROSS = 40;
+const DABS_STUFEN = [0, 300, 600, 900, 1200, 1500, 1800, 2100, 2400, 2700, 3000, 3500, 4000, 4500, 5000, 6000];
+const DABS_B = (() => { try{ const o = JSON.parse(lies("flug.band")); if (o && DABS_STUFEN.includes(o.von) && DABS_STUFEN.includes(o.bis)) return o; }catch(e){} return { von:0, bis:0 }; })();
+/* Zone berührt das Band: Untergrenze unter «bis» und Obergrenze über «von»; unbekannte Höhen immer zeigen */
+const dabsImBand = g => (!DABS_B.bis || g.unten.m == null || g.unten.m < DABS_B.bis) && (!DABS_B.von || g.oben.m == null || g.oben.m > DABS_B.von);
+const hTxt = h => /^FL/.test(h.txt) && h.m != null ? `${h.txt} (≈${Math.round(h.m / 50) * 50} m)` : h.txt;
 function dabsKarte(t, geb){
   if (!window.L) return;
   if (DKARTE){ DKARTE.remove(); DKARTE = null; }
@@ -390,17 +533,20 @@ function dabsKarte(t, geb){
     .fitBounds([[45.82, 5.96], [47.81, 10.49]]);
   L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg", { maxZoom:16, className:"grund" }).addTo(DKARTE);
   const jetzt = Date.now();
+  /* Karte bei jeder Grössenänderung neu ausmessen (sonst verschobene Kacheln, wenn sie im versteckten Reiter entsteht) */
+  if (window.ResizeObserver){ const el = $("#dabsKarte"), k = DKARTE; let b0 = 0; new ResizeObserver(() => { if (k !== DKARTE || !el.offsetWidth) return; k.invalidateSize(); if (!b0++) k.fitBounds([[45.82, 5.96], [47.81, 10.49]]); }).observe(el); }
+  /* Grossräumige Zonen (über 40 km Radius) nur als Umriss ohne Füllung, damit sie nichts überdecken */
   for (const g of geb.filter(g => g.lat != null && g.lon != null && g.km)){
     const akt = dabsAktiv(g, t.datum);
     const ende = Math.max(...g.zeiten.map(([a, b]) => { const A = utc(t.datum, a), B = utc(t.datum, b); if (B < A) B.setUTCDate(B.getUTCDate() + 1); return +B; }));
     const art = akt ? "akt" : ende < jetzt ? "vorbei" : "spaeter";
     const farbe = { akt:"#c8352c", spaeter:"#d9822b", vorbei:"#8a8580" }[art];
     const zeiten = g.zeiten.map(([a, b]) => `${zeit(utc(t.datum, a))}–${zeit(utc(t.datum, b))}`).join(", ");
-    const c = L.circle([g.lat, g.lon], { radius:g.km * 1000, color:farbe, weight:akt ? 2.5 : 1.5, dashArray:akt ? null : "5 4", fillColor:farbe, fillOpacity:akt ? 0.3 : art === "spaeter" ? 0.12 : 0.05 })
+    const c = L.circle([g.lat, g.lon], { radius:g.km * 1000, color:farbe, weight:akt ? 2.5 : 1.5, dashArray:akt ? null : "5 4", fill:g.km <= DABS_GROSS, fillColor:farbe, fillOpacity:g.km > DABS_GROSS ? 0 : akt ? 0.3 : art === "spaeter" ? 0.12 : 0.05 })
       .bindTooltip(`${esc(g.name)}${akt ? " · aktiv" : ""}`, { permanent:true, direction:"top", className:"dabs-tt dt-" + art, offset:[0, -4] })
-      .bindPopup(`<div class="pop"><b>${esc(g.name)}</b>${akt ? ` <span class="badge">aktiv</span>` : ""}<small>${esc(zeiten)}</small><div>${esc(g.unten.txt)} bis ${esc(g.oben.txt)} · Radius ${esc(g.km)} km</div><p>${esc(g.text)}</p></div>`)
+      .bindPopup(`<div class="pop"><b>${esc(g.name)}</b>${akt ? ` <span class="badge">aktiv</span>` : ""}<small>${esc(zeiten)}</small><div>${esc(hTxt(g.unten))} bis ${esc(hTxt(g.oben))} · Radius ${esc(g.km)} km</div><p>${esc(g.text)}</p></div>`)
       .addTo(DKARTE);
-    if (akt) c.bringToFront();
+    if (g.km > DABS_GROSS) c.bringToBack(); else if (akt) c.bringToFront();
     DKREISE[g.name] = c;
   }
 }
@@ -414,17 +560,25 @@ function dabsZeigen(){
   if (dabsTag < 0 || dabsTag >= T.length){ dabsTag = T.findIndex(t => t.datum === heuteISO()); if (dabsTag < 0) dabsTag = 0; }
   $("#dabsTage").innerHTML = T.map((t, i) => `<button type="button" data-dt="${i}" aria-pressed="${i === dabsTag}">${dabsName(t.datum)}</button>`).join("");
   const t = T[dabsTag], bild = dabsTag === 0 ? "dabs-heute.png" : "dabs-morgen.png";
-  const geb = [...t.gebiete].sort((a, b) => (a.zeiten[0] || [""])[0].localeCompare((b.zeiten[0] || [""])[0]));
+  const alleGeb = [...t.gebiete].sort((a, b) => (a.zeiten[0] || [""])[0].localeCompare((b.zeiten[0] || [""])[0]));
+  /* Eigenes Höhenband (Pipo 2026-12-02), z. B. 0–600 m: nur Zonen, die dieses Band berühren */
+  const geb = alleGeb.filter(dabsImBand);
+  const weg = alleGeb.length - geb.length;
+  const opt = (v, sel, txt) => `<option value="${v}"${v === sel ? " selected" : ""}>${txt}</option>`;
+  const hoeheWahl = `<div class="dabs-hoehe"><span class="dh-t">Meine Flughöhe</span>
+    <label>von <select id="dabsVon">${DABS_STUFEN.map(h => opt(h, DABS_B.von, h + " m")).join("")}</select></label>
+    <label>bis <select id="dabsBis">${DABS_STUFEN.filter(h => h > 0).map(h => opt(h, DABS_B.bis, h + " m")).join("")}${opt(0, DABS_B.bis, "ganz oben")}</select></label>
+    <small>${DABS_B.von || DABS_B.bis ? `Gezeigt: Zonen zwischen ${DABS_B.von} m und ${DABS_B.bis ? DABS_B.bis + " m" : "ganz oben"} (Meter über Meer).${weg ? ` ${weg} ${weg === 1 ? "Zone liegt" : "Zonen liegen"} ausserhalb und ${weg === 1 ? "ist" : "sind"} ausgeblendet.` : ""}` : "Alle Zonen, unabhängig von der Höhe."} Flightlevels sind in Meter umgerechnet.</small></div>`;
   const liste = geb.length ? geb.map(g => {
     const akt = dabsAktiv(g, t.datum);
     const zeiten = g.zeiten.map(([a, b]) => `${zeit(utc(t.datum, a))}–${zeit(utc(t.datum, b))}`).join(", ");
     return `<div class="dg${akt ? " akt" : ""}${g.karte ? "" : " gross"}"${g.lat != null ? ` data-dg="${esc(g.name)}"` : ""}>
       <div class="dg-k"><b>${esc(g.name)}</b>${akt ? `<span class="badge">aktiv</span>` : ""}<span class="dz">${esc(zeiten)}</span></div>
-      <div class="dg-h">${esc(g.unten.txt)} bis ${esc(g.oben.txt)}${g.km ? ` · Radius ${esc(g.km)} km` : ""}</div>
+      <div class="dg-h">${esc(hTxt(g.unten))} bis ${esc(hTxt(g.oben))}${g.km ? ` · Radius ${esc(g.km)} km` : ""}${g.km > DABS_GROSS ? ` · <i>grossräumig</i>` : ""}</div>
       <details><summary>Ganzer Text</summary><p>${esc(g.text)}</p></details></div>`;
-  }).join("") : `<p class="leer">Keine Einträge.</p>`;
-  $("#dabs").innerHTML = `<div class="dabs-karte" id="dabsKarte"></div>
-    <p class="leg dabs-leg"><span><i class="dl-akt"></i>jetzt aktiv</span><span><i class="dl-spaeter"></i>${dabsTag === 0 ? "kommt heute noch" : "aktiv an diesem Tag"}</span><span><i class="dl-vorbei"></i>heute vorbei</span></p>
+  }).join("") : `<p class="leer">${weg ? "Keine Zonen in deinem Höhenband." : "Keine Einträge."}</p>`;
+  $("#dabs").innerHTML = `${hoeheWahl}<div class="dabs-karte" id="dabsKarte"></div>
+    <p class="leg dabs-leg"><span><i class="dl-akt"></i>jetzt aktiv</span><span><i class="dl-spaeter"></i>${dabsTag === 0 ? "kommt heute noch" : "aktiv an diesem Tag"}</span><span><i class="dl-vorbei"></i>heute vorbei</span><span>Kreis = Umkreis laut DABS, die genaue Form zeigt die Skyguide-Karte</span></p>
     <div class="dabs-liste">${liste}</div>
     <a class="dabs-bild" href="${bild}?v=${esc(t.version)}" target="_blank" rel="noopener"><img src="${bild}?v=${esc(t.version)}" alt="DABS-Karte ${esc(dabsName(t.datum))}" loading="lazy"></a>
     <p class="hinweis">Zeiten in Schweizer Zeit. DABS-Version ${esc(t.version)} von Skyguide. Massgebend ist immer das <a href="https://www.skybriefing.com/o/dabs?${dabsTag === 0 ? "today" : "tomorrow"}" target="_blank" rel="noopener">Original-PDF</a> (Skyguide-Karte daneben, antippen zum Vergrössern).</p>`;
@@ -902,6 +1056,12 @@ function start(){
   $("#radarPlay").addEventListener("click", radarSpielen);
   $("#tage").addEventListener("click", e => { const b = e.target.closest("[data-tag]"); if (!b) return; tag = +b.dataset.tag; tagKnoepfe(); regionen(); });
   $("#dabsTage").addEventListener("click", e => { const b = e.target.closest("[data-dt]"); if (!b) return; dabsTag = +b.dataset.dt; dabsZeigen(); });
+  $("#dabs").addEventListener("change", e => {
+    if (e.target.id !== "dabsVon" && e.target.id !== "dabsBis") return;
+    DABS_B.von = +$("#dabsVon").value; DABS_B.bis = +$("#dabsBis").value;
+    if (DABS_B.bis && DABS_B.bis <= DABS_B.von) DABS_B.bis = DABS_STUFEN.find(h => h > DABS_B.von) || 0;
+    schreib("flug.band", JSON.stringify(DABS_B)); dabsZeigen(); lage(); flugPrognose();
+  });
   /* Antippen eines Eintrags zeigt das Gebiet auf der Karte */
   $("#dabs").addEventListener("click", e => { if (e.target.closest("details, summary, a")) return; const d = e.target.closest("[data-dg]"); if (!d || !DKARTE) return; const c = DKREISE[d.dataset.dg]; if (!c) return;
     $("#dabsKarte").scrollIntoView({ behavior:"smooth", block:"center" }); DKARTE.fitBounds(c.getBounds(), { maxZoom:11, padding:[30, 30] }); c.openPopup(); });
