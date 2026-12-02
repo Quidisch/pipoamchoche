@@ -61,8 +61,15 @@ const buchstabe = d => { const i = TUER_VON.indexOf(d); return i < 0 ? "" : ZEIC
 /* Stand pro Tag: st.a[Tag] = "ok", sobald das Türchen richtig gelöst ist (beliebig viele Versuche) */
 const offen = n => st.o.includes(n);
 const geloest = d => st.a[d] === "ok";
-const norm = t => String(t || "").toLowerCase().replace(/[’'\s]/g, "").replace(/,/g, ".").replace(/[a-zäöü]+$/, "").replace(/\.$/, "");
-const pruefe = (x, t) => (x.loesung || []).some(l => norm(l) === norm(t));
+/* Vergleich: Gross/Klein, Leerzeichen, Apostrophe, Komma/Punkt und ein Punkt am Ende egal; ä/ae usw. gleich;
+   die Einheit (z. B. «kg», «Tage», «Uhr») darf man mittippen. */
+const norm = t => String(t || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+  .replace(/[’'\s-]/g, "").replace(/,/g, ".").replace(/\.$/, "");
+const ohneEinheit = (x, t) => { let n = norm(t); for (const u of [x.einheit, "uhr", "fr", "franken", "rp", "rappen", "tagen", "tage", "tag", "jahren", "jahre", "kilogramm", "kilo", "kg", "cm"]){ const e = norm(u); if (e && n.length > e.length && n.endsWith(e)) n = n.slice(0, -e.length).replace(/\.$/, ""); } return n; };
+const pruefe = (x, t) => {
+  if (x.bereich){ const z = parseFloat(ohneEinheit(x, t).replace(/^(etwa|ungefaehr|ca\.?)/, "")); return z >= x.bereich[0] && z <= x.bereich[1]; }
+  return (x.loesung || []).some(l => { const a = norm(l), b = norm(t), c = ohneEinheit(x, t); return a === b || a === c || ohneEinheit(x, l) === c; });
+};
 const falsch = {}; /* falsch angetippte Antworten, nur für diesen Besuch */
 
 /* ---------- Karte im Schülerbereich ---------- */
@@ -193,11 +200,11 @@ function zeigeInhalt(d, nachAntwort){
       ${gel ? "" : `<p class="a-fehler" role="alert" hidden>Leider nicht. Versuch es nochmals!</p>`}`;
   } else if (!gel){
     teil = `<form class="a-eingabe" autocomplete="off"><label><span class="a-vh">Deine Antwort</span>
-        <input inputmode="${/^\d/.test(x.loesung[0]) ? "decimal" : "text"}" placeholder="Deine Antwort" spellcheck="false" autocapitalize="off"></label>
+        <input inputmode="${x.bereich || /^\d+$/.test(x.loesung[0]) ? "decimal" : "text"}" placeholder="Deine Antwort" spellcheck="false" autocapitalize="off"></label>
         ${x.einheit ? `<span class="a-einheit">${esc(x.einheit)}</span>` : ""}<button class="a-pruef">Prüfen</button></form>
       <p class="a-fehler" role="alert" hidden></p>`;
   } else {
-    teil = `<p class="a-loes">Lösung: <b>${esc(x.loesung[0])}${x.einheit ? (x.einheit[0] === "." ? "" : " ") + esc(x.einheit) : ""}</b></p>`;
+    teil = `<p class="a-loes">Lösung: <b>${esc(x.loesung ? x.loesung[0] : (x.loesungText || ""))}${x.loesung && x.einheit ? (x.einheit[0] === "." ? "" : " ") + esc(x.einheit) : ""}</b></p>`;
   }
   dlg.innerHTML = `<div class="a-blatt-gross" style="--th:${t[1]}" role="document">
     <button class="a-dzu" data-dzu aria-label="Zurück zum Kalender">${IC.zu}</button>
@@ -222,7 +229,7 @@ function zeigeIntro(){
   dlg.innerHTML = `<div class="a-blatt-gross a-intro" style="--th:#c8452c" role="document">
     <button class="a-dzu" data-intro aria-label="Los geht's">${IC.zu}</button>
     <h3>Willkommen beim Adventskalender!</h3>
-    <p>Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter wartet ein Lesetext mit einer kniffligen Frage oder eine Knobelaufgabe.</p>
+    <p>Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter findest du einen spannenden Wissenstext mit einer kniffligen Frage oder eine Knobelaufgabe zum Tüfteln. Lies genau, denk gut nach und tippe deine Antwort selber ein.</p>
     <p>Für jedes Türchen, das du richtig löst, bekommst du einen <b>Buchstaben</b>. Zusammen ergeben alle Buchstaben ein <b>Lösungswort</b>.</p>
     <div class="a-auftrag"><b>Dein Auftrag:</b> Schreib das Lösungswort auf und bring es <b>Herrn Wetter nach den Weihnachtsferien</b> mit. Dafür bekommst du eine Belohnung!</div>
     <button type="button" class="a-weiter" data-intro>Los geht's!</button></div>`;
