@@ -1,0 +1,25 @@
+name: pruef
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-nuns46]
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e
+          git log -1 --format=%s | grep -q "Legenden" && exit 0
+          mkdir -p legende
+          for l in ch.bafu.wrz-wildruhezonen_portal ch.bafu.bundesinventare-jagdbanngebiete; do
+            curl -s "https://api3.geo.admin.ch/rest/services/api/MapServer/$l/legend?lang=de" -o legende/$l.html
+            sed 's/<[^>]*>/ /g' legende/$l.html | tr -s ' \n'
+            i=0; for u in $(grep -o 'src="[^"]*"' legende/$l.html | sed 's/src="//;s/"$//'); do i=$((i+1)); case $u in http*) ;; //*) u="https:$u";; *) u="https://api3.geo.admin.ch$u";; esac; echo "BILD $u"; curl -s "$u" -o legende/$l-$i.png; done
+          done
+          ls -la legende
+          git config user.name "github-actions"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add legende && git commit -qm "Legenden" && git push
+          true
