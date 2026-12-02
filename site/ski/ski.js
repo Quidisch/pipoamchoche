@@ -9,6 +9,7 @@
    - Mapzen/AWS Terrain Tiles: Höhe, Neigung und Exposition beim Antippen der Karte
    Das Passwort ist nur eine Türe (statische Website); im Code steht nur die SHA-256-Prüfsumme. */
 
+import { angemeldetFrei } from "../konto/frei.js?v=1";
 import { SKIGEBIETE, FAVORITEN, STAND } from "./skigebiete.js?v=2";
 
 const PW_HASH = "d1c23d37d4b887d4365136c66f9f050be94d7d0bc59637745cf3f308e989d8e3";
@@ -58,6 +59,7 @@ async function sha(t){
 }
 async function tuer(){
   if (liesSitz(OK_KEY) === PW_HASH) return start();
+  if (await angemeldetFrei()){ schreibSitz(OK_KEY, PW_HASH); return start(); }   /* angemeldet: kein Passwort nötig */
   $("#sperre").hidden = false;
   $("#sperrePw").focus();
   $("#sperreForm").addEventListener("submit", async e => {
