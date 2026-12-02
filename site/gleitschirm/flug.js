@@ -341,9 +341,17 @@ function lage(){
   const tMess = tSt && tSt.d <= 25 ? tSt : null;
   const tProg = D.sto && D.sto.hourly ? D.sto.hourly.temperature_2m[D.sto.hourly.time.findIndex(t => t.slice(0, 13) === jetztStd())] : null;
   const tMax = heute ? max(S.filter(x => x.tag === heute && x.std >= 10 && x.std <= 17).map(x => (D.sto.hourly.temperature_2m[D.sto.hourly.time.indexOf(x.t)]))) : null;
+  /* Messwerte der Stationen am Standort (25 km, ab 900 m) fliessen in die Ampel ein (Pipo 2026-12-02: Modell allein war zu optimistisch) */
+  const umg = alleSt.filter(x => x.alt >= 900 && km(STO.lat, STO.lon, x.lat, x.lon) <= 25)
+    .map(x => ({ ...x, st:Math.max(x.w >= 20 ? 2 : x.w >= 14 ? 1 : 0, x.g >= 35 ? 2 : x.g >= 28 ? 1 : 0) }))
+    .sort((a, b) => b.st - a.st || b.w - a.w);
+  const mess = umg[0];
+  const messSt = mess ? mess.st : 0;
+  const flugSt = Math.max(tw ? tw.stufe : 0, messSt);
+  const messTxt = mess ? `<small>Gemessen jetzt: ${esc(mess.name)} ${rund(mess.w)} km/h aus ${richtung(mess.dir)}${mess.g != null ? `, Böen ${rund(mess.g)}` : ""}${messSt ? (messSt === 2 ? " – zu viel Wind" : " – windig") : ""}</small>` : "";
   const k = (titel, wert, txt, st = 0) => `<div class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span></div>`;
   $("#lage").innerHTML =
-    k("Fliegen heute", tw ? AMPEL[tw.stufe] : "–", tw ? `Thermik ${tw.thermik}${tw.basis > 0 ? ", Basis ~" + tw.basis + " m" : ""}${tw.gruende.length ? "<small>" + esc(tw.gruende.slice(0, 3).join(", ")) + "</small>" : ""}${tm ? `<small>Morgen: ${AMPEL[tm.stufe]}</small>` : ""}` : "Prognose wird geladen", tw ? tw.stufe : 0) +
+    k("Fliegen jetzt", tw || mess ? AMPEL[flugSt] : "–", `${tw ? `Thermik ${tw.thermik}${tw.basis > 0 ? ", Basis ~" + tw.basis + " m" : ""}${tw.gruende.length ? "<small>" + esc(tw.gruende.slice(0, 3).join(", ")) + "</small>" : ""}${tm ? `<small>Morgen: ${AMPEL[tm.stufe]}</small>` : ""}` : (mess ? "" : "Prognose wird geladen")}${messTxt}`, flugSt) +
     k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + `<small>Druck Süd − Nord, ${esc(paar.n)}${fa && fa.gem && fb && fb.gem ? " (gemessen)" : ""}${sued ? "<br>Minus = Nordföhn bei dir" : ""}</small>`, foSt) +
     k("Bise", bi == null ? "–" : (bi > 0 ? "+" : "") + bi.toFixed(1) + " hPa", esc(biTxt) + `<small>Zürich − Genf${ba && ba.gem && bb && bb.gem ? " (gemessen)" : ""}</small>`, biSt) +
     k("Wind auf 3000 m", jetzt ? `${pfeil(jetzt.d70, jetzt.w70, 22)} ${rund(jetzt.w70)} km/h` : "–", jetzt ? `aus ${richtung(jetzt.d70)}<small>1500 m: ${rund(jetzt.w85)} km/h aus ${richtung(jetzt.d85)}</small>` : "", jetzt && jetzt.w70 > 45 ? 2 : jetzt && jetzt.w70 > 30 ? 1 : 0) +
@@ -372,6 +380,30 @@ function dabsAktiv(g, datum, jetzt = Date.now()){
 const heuteISO = (plus = 0) => { const d = new Date(Date.now() + plus * 864e5); return new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Zurich" }).format(d); };
 const dabsName = datum => datum === heuteISO() ? "Heute" : datum === heuteISO(1) ? "Morgen" : datum === heuteISO(-1) ? "Gestern" : new Date(datum + "T12:00").toLocaleDateString("de-CH", { weekday:"short", day:"numeric", month:"numeric" });
 function dabsTageListe(){ return (D.dabs && D.dabs.tage || []).filter(t => t.datum); }
+/* Eigene DABS-Karte (Pipo 2026-12-02): alle Gebiete eingezeichnet, aktive rot */
+let DKARTE = null, DKREISE = {};
+function dabsKarte(t, geb){
+  if (!window.L) return;
+  if (DKARTE){ DKARTE.remove(); DKARTE = null; }
+  DKREISE = {};
+  DKARTE = L.map("dabsKarte", { zoomSnap:0.5, minZoom:7, maxZoom:13, maxBounds:[[45.2, 5.0], [48.4, 11.4]], attributionControl:false })
+    .fitBounds([[45.82, 5.96], [47.81, 10.49]]);
+  L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg", { maxZoom:16, className:"grund" }).addTo(DKARTE);
+  const jetzt = Date.now();
+  for (const g of geb.filter(g => g.lat != null && g.lon != null && g.km)){
+    const akt = dabsAktiv(g, t.datum);
+    const ende = Math.max(...g.zeiten.map(([a, b]) => { const A = utc(t.datum, a), B = utc(t.datum, b); if (B < A) B.setUTCDate(B.getUTCDate() + 1); return +B; }));
+    const art = akt ? "akt" : ende < jetzt ? "vorbei" : "spaeter";
+    const farbe = { akt:"#c8352c", spaeter:"#d9822b", vorbei:"#8a8580" }[art];
+    const zeiten = g.zeiten.map(([a, b]) => `${zeit(utc(t.datum, a))}–${zeit(utc(t.datum, b))}`).join(", ");
+    const c = L.circle([g.lat, g.lon], { radius:g.km * 1000, color:farbe, weight:akt ? 2.5 : 1.5, dashArray:akt ? null : "5 4", fillColor:farbe, fillOpacity:akt ? 0.3 : art === "spaeter" ? 0.12 : 0.05 })
+      .bindTooltip(`${esc(g.name)}${akt ? " · aktiv" : ""}`, { permanent:true, direction:"top", className:"dabs-tt dt-" + art, offset:[0, -4] })
+      .bindPopup(`<div class="pop"><b>${esc(g.name)}</b>${akt ? ` <span class="badge">aktiv</span>` : ""}<small>${esc(zeiten)}</small><div>${esc(g.unten.txt)} bis ${esc(g.oben.txt)} · Radius ${esc(g.km)} km</div><p>${esc(g.text)}</p></div>`)
+      .addTo(DKARTE);
+    if (akt) c.bringToFront();
+    DKREISE[g.name] = c;
+  }
+}
 function dabsZeigen(){
   const T = dabsTageListe();
   if (!T.length){
@@ -386,14 +418,16 @@ function dabsZeigen(){
   const liste = geb.length ? geb.map(g => {
     const akt = dabsAktiv(g, t.datum);
     const zeiten = g.zeiten.map(([a, b]) => `${zeit(utc(t.datum, a))}–${zeit(utc(t.datum, b))}`).join(", ");
-    return `<div class="dg${akt ? " akt" : ""}${g.karte ? "" : " gross"}">
+    return `<div class="dg${akt ? " akt" : ""}${g.karte ? "" : " gross"}"${g.lat != null ? ` data-dg="${esc(g.name)}"` : ""}>
       <div class="dg-k"><b>${esc(g.name)}</b>${akt ? `<span class="badge">aktiv</span>` : ""}<span class="dz">${esc(zeiten)}</span></div>
       <div class="dg-h">${esc(g.unten.txt)} bis ${esc(g.oben.txt)}${g.km ? ` · Radius ${esc(g.km)} km` : ""}</div>
       <details><summary>Ganzer Text</summary><p>${esc(g.text)}</p></details></div>`;
   }).join("") : `<p class="leer">Keine Einträge.</p>`;
-  $("#dabs").innerHTML = `<div class="dabs-liste">${liste}</div>
-    <a class="dabs-bild" href="${bild}?v=${esc(t.version)}" target="_blank" rel="noopener"><img src="${bild}?v=${esc(t.version)}" alt="DABS-Karte ${esc(dabsName(t.datum))}" loading="lazy"></a>
-    <p class="hinweis">Zeiten in Schweizer Zeit. DABS-Version ${esc(t.version)} von Skyguide. Massgebend ist immer das <a href="https://www.skybriefing.com/o/dabs?${dabsTag === 0 ? "today" : "tomorrow"}" target="_blank" rel="noopener">Original-PDF</a>.</p>`;
+  $("#dabs").innerHTML = `<div class="dabs-karte" id="dabsKarte"></div>
+    <p class="leg dabs-leg"><span><i class="dl-akt"></i>jetzt aktiv</span><span><i class="dl-spaeter"></i>${dabsTag === 0 ? "kommt heute noch" : "aktiv an diesem Tag"}</span><span><i class="dl-vorbei"></i>heute vorbei</span></p>
+    <div class="dabs-liste">${liste}</div>
+    <p class="hinweis">Zeiten in Schweizer Zeit. DABS-Version ${esc(t.version)} von Skyguide. Massgebend ist immer das <a href="https://www.skybriefing.com/o/dabs?${dabsTag === 0 ? "today" : "tomorrow"}" target="_blank" rel="noopener">Original-PDF</a> (<a href="${bild}?v=${esc(t.version)}" target="_blank" rel="noopener">Skyguide-Karte als Bild</a>).</p>`;
+  dabsKarte(t, geb);
 }
 
 /* ---------- Register und Übersichtstabelle ---------- */
@@ -403,6 +437,7 @@ function reiter(id){
   document.querySelectorAll("#reiter [data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === id));
   schreib("flug.reiter", id);
   if (id === "lage" && KARTE) setTimeout(() => KARTE.invalidateSize(), 0);
+  if (id === "luftraum" && DKARTE) setTimeout(() => { DKARTE.invalidateSize(); DKARTE.fitBounds([[45.82, 5.96], [47.81, 10.49]]); }, 0);
 }
 function matrix(){
   const T = tage();
@@ -831,6 +866,9 @@ function start(){
   $("#radarPlay").addEventListener("click", radarSpielen);
   $("#tage").addEventListener("click", e => { const b = e.target.closest("[data-tag]"); if (!b) return; tag = +b.dataset.tag; tagKnoepfe(); regionen(); });
   $("#dabsTage").addEventListener("click", e => { const b = e.target.closest("[data-dt]"); if (!b) return; dabsTag = +b.dataset.dt; dabsZeigen(); });
+  /* Antippen eines Eintrags zeigt das Gebiet auf der Karte */
+  $("#dabs").addEventListener("click", e => { if (e.target.closest("details, summary, a")) return; const d = e.target.closest("[data-dg]"); if (!d || !DKARTE) return; const c = DKREISE[d.dataset.dg]; if (!c) return;
+    $("#dabsKarte").scrollIntoView({ behavior:"smooth", block:"center" }); DKARTE.fitBounds(c.getBounds(), { maxZoom:11, padding:[30, 30] }); c.openPopup(); });
   $("#stFilter").addEventListener("change", e => { if (e.target.id === "stSel"){ stFilter = e.target.value; stationen(); } });
   document.querySelectorAll("#kartenSchalter [data-k]").forEach(c => { c.checked = !!kart[c.dataset.k]; });
   $("#kartenSchalter").addEventListener("change", e => {
