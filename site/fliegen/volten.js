@@ -148,7 +148,7 @@ export const VOLTEN = {
     ], tx:["Bei Talwind landest du in leichtem Lee, Zielpunkt auf Höhe Parkplatz.", "Je näher am Faltplatz, desto weniger Gegenwind: Gleitwinkel wird flach."] },
   ],
   s_montlingen: [
-    { n:"Montlinger Schwamm", ld:[47.3200,9.5150,1000], gq:"Montlinger Schwamm", h:77, leg:{ y:"Talwind / Bise", g:"wenig Wind / Westtendenz" }, el:[
+    { n:"Montlinger Schwamm", ld:[47.32956,9.53616,420], h:77, leg:{ y:"Talwind / Bise", g:"wenig Wind / Westtendenz" }, el:[
       { t:"wald", p:[[0,58],[12,62],[25,77],[0,77]] }, { t:"wald", p:[[75,70],[100,64],[100,77],[80,77]] },
       { t:"line", k:"str", p:[[35,0],[78,64],[86,77]] },
       { t:"line", k:"str", p:[[40.6,65.6],[78,64]] },
