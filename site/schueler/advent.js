@@ -74,6 +74,18 @@ const pruefe = (x, t) => {
 };
 const falsch = {}; /* falsch angetippte Antworten, nur für diesen Besuch */
 
+/* Zähler für die Tafel (Pipo 2.12.): pro Türchen +1 «geöffnet» (o) und +1 «gelöst» (g), höchstens einmal pro Gerät,
+   weil st.o und st.a das schon festhalten. Keine Namen, keine Zeiten. Firestore adventZahl/t{Tag}, REST ohne Bibliothek.
+   In der Vorschau (window.ADVENT_DATUM gesetzt) wird nichts gezählt. */
+function zaehle(d, feld){
+  if (window.ADVENT_DATUM || !(d >= 1 && d <= 24)) return;
+  const PROJ = "pipoamchoche", KEYAPI = "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA";
+  const name = `projects/${PROJ}/databases/(default)/documents/adventZahl/t${d}`;
+  try{ fetch(`https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents:commit?key=${KEYAPI}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+    body: JSON.stringify({ writes: [{ transform: { document: name, fieldTransforms: [{ fieldPath: feld, increment: { integerValue: "1" } }] } }] }) }).catch(() => {}); }catch(e){}
+}
+
 /* ---------- Karte im Schülerbereich ---------- */
 function karte(){
   const h = heute();
@@ -117,18 +129,22 @@ function stand(){
 /* Pipo 2.12.: Buchstabensalat. Die Buchstaben stehen in der Reihenfolge der Türchen (1 bis 24), nicht in der
    Reihenfolge des Worts. So kann man das Lösungswort nicht schon nach wenigen Tagen lesen: Erst wenn alle Buchstaben
    da sind, setzt man sie zum Wort zusammen. Als Hilfe steht dann, wie viele Wörter mit wie vielen Buchstaben es sind. */
+let tippOffen = false;
 function wortHTML(){
   if (!L) return "";
   const tueren = [...TUER_VON].sort((a, b) => a - b);
   const kaesten = tueren.map(d => { const da = geloest(d), c = buchstabe(d);
     return `<span class="a-wort-k${da ? " da" : ""}"><b>${da ? esc(c) : ""}</b><small>${d}</small></span>`; }).join("");
   const fertig = gefunden() === L;
+  const tipp = (() => { try{ return decodeURIComponent(escape(atob(window.ADVENT_WORT_TIPP || ""))); }catch(e){ return ""; } })();
+  const tippDa = tipp && heute().offen >= 24;
   const laengen = WORT.trim().split(/\s+/).map(w => [...w].length);
   const muster = laengen.length > 1 ? `${laengen.length} Wörtern mit ${laengen.slice(0, -1).join(", ")} und ${laengen[laengen.length - 1]} Buchstaben` : `einem Wort mit ${laengen[0]} Buchstaben`;
   return `<div class="a-wort${fertig ? " fertig" : ""}"><p class="a-wort-titel">${fertig ? "Alle Buchstaben gefunden!" : "Buchstabensalat"}</p>
     <div class="a-wort-reihe a-salat" aria-label="${gefunden()} von ${L} Buchstaben gefunden">${kaesten}</div>
     <p class="a-wort-info">${fertig ? `Jetzt musst du die Buchstaben noch in die richtige Reihenfolge bringen. Das Lösungswort besteht aus ${muster}. Schreib es auf und bring es Herrn Wetter nach den Weihnachtsferien mit. Dafür gibt es eine Belohnung!`
-      : "Für jedes gelöste Türchen bekommst du einen Buchstaben. Die Buchstaben sind gemischt. Wenn du alle hast, setzt du sie zum Lösungswort zusammen und bringst es Herrn Wetter nach den Weihnachtsferien mit!"}</p></div>`;
+      : "Für jedes gelöste Türchen bekommst du einen Buchstaben. Die Buchstaben sind gemischt. Wenn du alle hast, setzt du sie zum Lösungswort zusammen und bringst es Herrn Wetter nach den Weihnachtsferien mit!"}</p>
+    ${tippDa ? `<button type="button" class="a-wtipp" data-wtipp${tippOffen ? " hidden" : ""}>Tipp zum Lösungswort</button><p class="a-wtipp-text"${tippOffen ? "" : " hidden"}><b>Tipp:</b> ${esc(tipp)}</p>` : ""}</div>`;
 }
 function zeichne(){
   const h = heute();
@@ -153,6 +169,7 @@ function meldung(t){
 }
 function klick(e){
   if (e.target.closest("[data-zu]")){ schliesse(); return; }
+  if (e.target.closest("[data-wtipp]")){ tippOffen = true; e.target.closest("[data-wtipp]").hidden = true; ov.querySelector(".a-wtipp-text").hidden = false; return; }
   if (dlg){
     if (e.target.closest("[data-intro]") || (dlg.dataset.tag === "0" && e.target === dlg)){ st.i = true; save(); dlg.remove(); dlg = null; ov.querySelector(".a-tuer.heute, .a-zu")?.focus({ preventScroll: true }); return; }
     if (e.target.closest("[data-dzu]") || e.target === dlg){ schliesseInhalt(); return; }
@@ -161,7 +178,7 @@ function klick(e){
     const a = e.target.closest("[data-antw]");
     if (a && !geloest(d)){
       const i = +a.dataset.antw;
-      if (i === x.richtig){ st.a[d] = "ok"; save(); zeigeInhalt(d, true); }
+      if (i === x.richtig){ st.a[d] = "ok"; save(); zaehle(d, "g"); zeigeInhalt(d, true); }
       else { (falsch[d] = falsch[d] || new Set()).add(i); zeigeInhalt(d); dlg.querySelector(".a-fehler").hidden = false; }
     }
     return;
@@ -175,7 +192,7 @@ function klick(e){
     return;
   }
   if (offen(d)){ zeigeInhalt(d); return; }
-  st.o.push(d); save();
+  st.o.push(d); save(); zaehle(d, "o");
   b.classList.add("auf"); b.setAttribute("aria-label", `Türchen ${d}, offen: ${INHALT[d - 1].titel}`);
   b.querySelector(".a-blatt i")?.remove();
   ov.querySelector(".a-stand").textContent = stand();
@@ -186,7 +203,7 @@ function senden(e){
   e.preventDefault(); if (!dlg) return;
   const d = +dlg.dataset.tag, x = INHALT[d - 1], inp = dlg.querySelector(".a-eingabe input"), t = inp.value.trim();
   if (!t){ inp.focus(); return; }
-  if (pruefe(x, t)){ st.a[d] = "ok"; save(); zeigeInhalt(d, true); return; }
+  if (pruefe(x, t)){ st.a[d] = "ok"; save(); zaehle(d, "g"); zeigeInhalt(d, true); return; }
   const f = dlg.querySelector(".a-fehler");
   f.textContent = x.tipp && dlg.querySelector("[data-tipp]") ? "Leider nicht. Versuch es nochmals oder hol dir einen Tipp!" : "Leider nicht. Versuch es nochmals!";
   f.hidden = false; inp.select();

@@ -132,3 +132,5 @@ window.ADVENT_INHALT = [
 
 /* Lösungswort (Base64, damit es nicht im Klartext dasteht). Neues Wort: btoa("MEIN WORT") in der Browserkonsole. */
 window.ADVENT_WORT = "U0NITkVFRkxPQ0tFIFVORCBMRUJLVUNIRU4=";
+/* Tipp zum Lösungswort (Pipo 2.12.): erscheint ab dem 24. Dezember als Knopf beim Buchstabensalat. Auch Base64. */
+window.ADVENT_WORT_TIPP = "RGFzIGVyc3RlIFdvcnQgZsOkbGx0IGltIFdpbnRlciBsZWlzZSB2b20gSGltbWVsLiBEYXMgbGV0enRlIGR1ZnRldCBuYWNoIEhvbmlnIHVuZCBaaW10IHVuZCBrb21tdCBhdXMgZGVtIE9mZW4u";

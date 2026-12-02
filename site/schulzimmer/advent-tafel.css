@@ -1,0 +1,20 @@
+/* Adventskalender-Zähler auf der Tafel (Pipo 2.12.) */
+.adv-t{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:10px 14px 12px;container-type:inline-size}
+.adv-heute{display:flex;align-items:center;gap:14px}
+.adv-nr{flex:none;display:grid;place-items:center;width:clamp(56px,20cqw,96px);aspect-ratio:4/5;border-radius:12px;background:#c8452c;color:#fff;
+  font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(1.6rem,10cqw,3rem);box-shadow:inset 0 0 0 3px rgba(255,255,255,.2)}
+.adv-titel{font-family:var(--display);font-weight:800;font-size:clamp(1rem,5cqw,1.5rem);line-height:1.2}
+.adv-zahl{font-size:clamp(.95rem,4.4cqw,1.35rem);margin-top:4px}
+.adv-zahl b{font-family:var(--display);font-weight:800;font-size:1.6em;color:#c8452c}
+.adv-zahl2{font-size:clamp(.85rem,3.6cqw,1.1rem);color:var(--muted)}
+.adv-zahl2 b{color:#3f8f4e;font-size:1.2em}
+.adv-tage{flex:1;min-height:60px;display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end}
+.adv-tag{display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}
+.adv-saeule{position:relative;flex:1;width:100%;max-width:18px;background:rgba(0,0,0,.06);border-radius:4px;overflow:hidden}
+.adv-saeule i{position:absolute;left:0;right:0;bottom:0;background:#e2a493;border-radius:4px 4px 0 0}
+.adv-saeule i.g{background:#3f8f4e;left:25%;right:25%}
+.adv-tag small{font-size:.62rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.adv-tag.jetzt .adv-saeule{outline:2px solid #f2b632;outline-offset:1px}
+.adv-tag.jetzt small{color:var(--ink);font-weight:700}
+.adv-tag.zu .adv-saeule{background:repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0 3px,transparent 3px 6px)}
+.adv-hint{margin-top:-4px}
