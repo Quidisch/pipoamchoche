@@ -11,7 +11,7 @@ const PW_SALZ = "pipoamchoche-flug:";
 const OK_KEY = "flug.ok";
 const ALLE = 15 * 60 * 1000;
 
-import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=26";
+import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=27";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
@@ -212,6 +212,10 @@ async function laden(){
   if (!D.gebiete) try{ D.gebiete = await holen("fluggebiete.json"); }catch(e){}
   try{ D.metar = await holen("metar.json?t=" + Date.now()); }catch(e){}
   try{ D.bericht = await holen("wetterbericht.json?t=" + Date.now()); }catch(e){}
+  /* Europa-Bodenwetterkarte (DWD), beim Veröffentlichen geholt */
+  try{ const wk = await holen("wetterkarte.json?t=" + Date.now()); const img = $("#wkBild");
+    if (wk && wk.zeit && img){ const v = encodeURIComponent(wk.zeit); img.src = "wetterkarte.webp?v=" + v; $("#wkLink").href = "wetterkarte.webp?v=" + v; $("#wkLink").hidden = false; $("#wkLeer").hidden = true;
+      $("#wkZeit").textContent = "Stand " + new Date(wk.zeit).toLocaleString("de-CH", { timeZone:"Europe/Zurich", weekday:"short", day:"numeric", month:"numeric", hour:"2-digit", minute:"2-digit" }) + " Uhr."; } }catch(e){}
   /* Leeres DABS nie über ein bereits geladenes schreiben */
   if (a.status === "fulfilled" && ((a.value && a.value.tage || []).some(t => t.datum) || !D.dabs)) D.dabs = a.value;
   if (a.status !== "fulfilled" && !D.dabs) D.fehler.push("DABS");

@@ -534,3 +534,5 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 #inhalt>.quellen{margin-top:auto;padding-top:18px;padding-bottom:12px}
 .rad-tipp{position:absolute;inset:auto 0 50% 0;margin:0 auto;width:max-content;max-width:90%;z-index:1000;padding:8px 14px;border-radius:999px;background:rgba(30,27,24,.82);color:#fff;font-size:.86rem;pointer-events:none;opacity:0;transition:opacity .2s}
 .rad-tipp.zeigen{opacity:1}
+.wk-bild{display:block;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.wk-bild img{display:block;width:100%;height:auto;aspect-ratio:4379/3269;background:var(--soft)}
