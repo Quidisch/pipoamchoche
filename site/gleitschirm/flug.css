@@ -305,3 +305,24 @@ body.kvoll{overflow:hidden}
 .zw-std button{font-variant-numeric:tabular-nums;min-width:3.6em}
 /* Radiosonde ohne aktuelle Daten: wählbar, aber blasser */
 #sondenWahl button.ohne{opacity:.55;border-style:dashed}
+
+/* Nord–Süd-Druckunterschied */
+.ns{margin-top:18px}
+.ns h2{margin:0 0 4px}
+.nstab{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-variant-numeric:tabular-nums}
+.nstab th,.nstab td{padding:8px 10px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+.nstab thead th{border-top:0;font-size:.78rem;color:var(--muted);font-weight:600}
+.nstab tbody th{font-weight:600}
+.nstab small{display:block;font-weight:400;font-size:.74rem;color:var(--muted)}
+.nstab tr[data-bise] th,.nstab tr[data-bise] td{border-top:2px solid var(--line)}
+.nsq{white-space:nowrap}
+.nsd b{font-size:1.05rem}
+.nsd span:last-child{display:block;font-size:.8rem;color:var(--muted)}
+.nstab tr.s1 .nsd span:last-child{color:var(--gelb)} .nstab tr.s2 .nsd span:last-child{color:var(--rot);font-weight:600}
+.nsb{position:relative;display:block;height:6px;margin:4px 0;background:var(--line);border-radius:3px;min-width:90px}
+.nsb-m{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted)}
+.nsb-w{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--gruen)}
+.nsb-w.s1{background:var(--gelb)} .nsb-w.s2{background:var(--rot)}
+.ns-erkl{margin-top:10px;font-size:.86rem;line-height:1.45;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.ns-erkl p{margin:4px 0}
+@media (max-width:560px){.nstab thead{display:none}.nstab th,.nstab td{padding:7px 8px}.nstab tr{display:grid;grid-template-columns:1fr 1fr;}.nstab tbody th{grid-column:1/-1}.nstab .nsd{grid-column:1/-1;border-top:0}.nstab .nsq{border-top:0}}

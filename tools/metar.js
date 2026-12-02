@@ -3,7 +3,7 @@
 const fs = require("fs");
 const ZIEL = "site/gleitschirm/metar.json";
 const FP = {
-  LSZH:"Zürich", LSGG:"Genf", LSZB:"Bern", LSZA:"Lugano", LSGS:"Sion", LSZS:"Samedan", LSGC:"La Chaux-de-Fonds", LSMP:"Payerne", LSZR:"St. Gallen", LSZG:"Grenchen",
+  LSZH:"Zürich", LSGG:"Genf", LSZB:"Bern", LSZA:"Lugano", LSGS:"Sion", LSZS:"Samedan", LSGC:"La Chaux-de-Fonds", LSMP:"Payerne", LSZR:"St. Gallen", LSZG:"Grenchen", LSZL:"Locarno",
 };
 (async () => {
   const r = await fetch("https://aviationweather.gov/api/data/metar?ids=" + Object.keys(FP).join(",") + "&format=json",

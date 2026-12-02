@@ -227,7 +227,37 @@ const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
 
 /* ---------- Darstellung ---------- */
 function alles(){
-  stand(); lage(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
+  stand(); lage(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
+}
+
+/* Nord–Süd-Druckunterschied aus Flughafen-QNH (METAR), Ersatz: MeteoSchweiz-Stationen (QFF) */
+const NS_PAARE = [
+  { n:"Lugano – Zürich", s:["LSZA", "LUG"], nn:["LSZH", "SMA"], info:"Hauptindex Südföhn Zentral- und Ostschweiz" },
+  { n:"Locarno – Zürich", s:["LSZL", "OTL"], nn:["LSZH", "SMA"], info:"Föhn Reusstal, Gotthard" },
+  { n:"Lugano – St. Gallen", s:["LSZA", "LUG"], nn:["LSZR", "STG"], info:"Föhn Rheintal, Alpstein" },
+  { n:"Lugano – Bern", s:["LSZA", "LUG"], nn:["LSZB", "BER"], info:"Föhn Berner Oberland, Haslital" },
+  { n:"Sion – Bern", s:["LSGS", "SIO"], nn:["LSZB", "BER"], info:"Wallis gegen Mittelland" },
+];
+const BISE = { n:"Zürich – Genf (Bise)", s:["LSZH", "SMA"], nn:["LSGG", "GVE"], info:"Ost gegen West über das Mittelland" };
+function nordSued(){
+  const fl = {}; for (const f of (D.metar && D.metar.flug) || []) if (f.qnh != null) fl[f.id] = f;
+  const m = D.msw || {};
+  const wert = ([icao, ms]) => fl[icao] ? { q:fl[icao].qnh, n:fl[icao].n, gem:true } : m[ms] && m[ms].qff != null ? { q:m[ms].qff, n:m[ms].name, gem:false } : null;
+  const zeile = (p, bise) => {
+    const a = wert(p.s), b = wert(p.nn);
+    if (!a || !b) return `<tr><th>${esc(p.n)}<small>${esc(p.info)}</small></th><td colspan="3" class="leer">keine Messung</td></tr>`;
+    const d = a.q - b.q;
+    const st = bise ? (d > 5 ? 2 : d > 3 ? 1 : 0) : (Math.abs(d) > 8 ? 3 : Math.abs(d) > 4 ? 2 : Math.abs(d) > 2 ? 1 : 0);
+    const txt = bise ? (d > 5 ? "starke Bise" : d > 3 ? "mässige Bise" : d > 1.5 ? "schwache Bise" : d < -3 ? "Westwind" : "keine Bise")
+      : (d > 8 ? "starker Südföhn" : d > 4 ? "Südföhn" : d > 2 ? "Föhntendenz Süd" : d < -8 ? "starker Nordföhn" : d < -4 ? "Nordföhn" : d < -2 ? "Föhntendenz Nord" : "ruhig");
+    const breite = Math.min(50, Math.abs(d) / 12 * 50);
+    const balken = `<span class="nsb"><span class="nsb-m"></span><span class="nsb-w s${Math.min(st, 2)}" style="${d >= 0 ? "left:50%" : "right:50%"};width:${breite.toFixed(1)}%"></span></span>`;
+    return `<tr class="s${Math.min(st, 2)}"><th>${esc(p.n)}<small>${esc(p.info)}</small></th>
+      <td class="nsq">${a.q.toFixed(1)}<small>${esc(a.n)}</small></td><td class="nsq">${b.q.toFixed(1)}<small>${esc(b.n)}</small></td>
+      <td class="nsd"><b>${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d).toFixed(1)} hPa</b>${balken}<span>${txt}</span></td></tr>`;
+  };
+  $("#nordsued").innerHTML = `<table class="nstab"><thead><tr><th>Paar</th><th>Süd hPa</th><th>Nord hPa</th><th>Unterschied</th></tr></thead><tbody>
+    ${NS_PAARE.map(p => zeile(p, false)).join("")}${zeile(BISE, true).replace("<tr", '<tr data-bise="1"')}</tbody></table>`;
 }
 
 /* Immer zur vollen Stunde, Viertel nach, halb und Viertel vor neu laden (Pipo 2026-12-02) */
@@ -258,7 +288,7 @@ function lage(){
   const best = heute ? REG.map(r => ({ r, w:tagesWert(r.id, heute) })).filter(x => x.w).sort((a, b) => a.w.stufe - b.w.stufe || b.w.lapse - a.w.lapse)[0] : null;
   const k = (titel, wert, txt, st = 0, extra = "") => `<div class="kachel s${st}"><span class="kt">${titel}</span><b>${wert}</b><span class="kx">${txt}</span>${extra}</div>`;
   $("#lage").innerHTML =
-    k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + `<small>${D.metar && D.metar.flug && D.metar.flug.some(f => f.id === "LSZA") ? "Lugano − Zürich (gemessen)" : "Lugano − Zürich"}</small>`, foSt) +
+    k("Föhn", fo == null ? "–" : (fo > 0 ? "+" : "") + fo.toFixed(1) + " hPa", esc(foTxt) + `<small>${D.metar && D.metar.flug && D.metar.flug.some(f => f.id === "LSZA") ? "Druck Süd − Nord, Lugano − Zürich (gemessen)" : "Druck Süd − Nord, Lugano − Zürich"}</small>`, foSt) +
     k("Bise", bi == null ? "–" : (bi > 0 ? "+" : "") + bi.toFixed(1) + " hPa", esc(biTxt) + `<small>${D.metar && D.metar.flug && D.metar.flug.some(f => f.id === "LSGG") ? "Zürich − Genf (gemessen)" : "Kloten − Genf"}</small>`, biSt) +
     k("Wind auf 3000 m", w70 == null ? "–" : `${pfeil(d70, w70, 22)} ${w70} km/h`, "aus " + richtung(d70) + "<small>Mittel aller Regionen</small>", w70 > 45 ? 2 : w70 > 30 ? 1 : 0) +
     k("Stärkster Bergwind", hoch ? `${pfeil(hoch.dir, hoch.w, 22)} ${rund(hoch.w)} km/h` : "–", hoch ? esc(hoch.name) + ` (${rund(hoch.alt)} m)<small>Böen ${rund(hoch.g)} km/h</small>` : "", hoch && hoch.g > 50 ? 2 : hoch && hoch.g > 35 ? 1 : 0) +
