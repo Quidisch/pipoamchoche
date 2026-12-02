@@ -298,3 +298,8 @@ body.kvoll{overflow:hidden}
 .bb h3{margin:0 0 8px;font-family:var(--display);font-weight:500;font-size:1.1rem}
 .bb p{margin:0 0 6px}
 .bericht .quellen{grid-column:1/-1;margin:0}
+/* Zeitwahl: Tag- und Uhrzeit-Knöpfe */
+.zeitwahl{display:grid;gap:6px;margin:8px 0 4px}
+.zeitwahl[hidden]{display:none}
+.zeitwahl .schalter{flex-wrap:wrap}
+.zw-std button{font-variant-numeric:tabular-nums;min-width:3.6em}
