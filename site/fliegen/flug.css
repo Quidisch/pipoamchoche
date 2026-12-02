@@ -291,7 +291,7 @@ body.kvoll{overflow:hidden}
 /* Start- und Landeplätze */
 .leaflet-div-icon.fs{display:grid;place-items:center;border-radius:50%;border:1.5px solid #fff;font-size:9px;font-weight:700;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .fs-start{background:#2463a6} .fs-start.fs-gruen{background:#3f9a5c} .fs-start.fs-rot{background:#c8352c} .fs-start.fs-grau{background:#8a8580}
-.pop .amp{margin:4px 0;padding:3px 6px;border-radius:6px;font-size:.8rem;color:#fff} .amp-gruen{background:#3f9a5c} .amp-rot{background:#c8352c} .amp-grau{background:#8a8580}
+.pop .sa{margin:4px 0;padding:4px 8px;border-radius:6px;font-size:.8rem;line-height:1.35;color:#fff} .sa-gruen{background:#3f9a5c} .sa-rot{background:#c8352c} .sa-grau{background:#8a8580}
 .fs-land{background:#2f8a4f}
 .fs-geb{background:#6a5acd}
 /* Stand der Daten */
