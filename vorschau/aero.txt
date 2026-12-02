@@ -1,0 +1,142 @@
+href="#"
+href="#top"
+href="/agb/"
+href="/https://www.aerocenter.ch/school-inside/aktuelle-termine-oeffnungszeiten/"
+href="/kontakt/feedback-referenzen/#contact"
+href="/passagierfluege/#angebote"
+href="/team/"
+href="http://+41 71 220 00 04"
+href="http://www.aerocenter.ch/agb/"
+href="http://www.aerocenter.ch/flyingtours-gleitschirmreisen/"
+href="http://www.aerocenter.ch/gleitschirm-schnupperkurs/"
+href="http://www.aerocenter.ch/kontakt/impressum-disclaimer/"
+href="http://www.aerocenter.ch/passagierfluege/"
+href="http://www.aerocenter.ch/sitemap/"
+href="http://www.aerocenter.ch/weiterbildung/"
+href="https://www.aerocenter.ch/"
+href="https://www.aerocenter.ch/feedback-referenzen-flyingtours-2/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/aerocenter-flyingtour-brasilien-2/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/aerocenter-parakite-flyingtour-brasilien/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/anfrage-anmeldung/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/feedback-referenzen-flyingtours/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/griechenland/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/hike-nfly-4000-aiguilledutour/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/hike-nfly-4000-ortler/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/hike-nfly-4000-rosenhorn/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/hike-nfly-4000-walenstock/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/hike-nfly-4000-wellenkuppe/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/hike-nfly-4000-wetterhorn/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/normandie/"
+href="https://www.aerocenter.ch/flyingtours-gleitschirmreisen/thermiktour-sommerferien/"
+href="https://www.aerocenter.ch/gleitschirm-schnupperkurs-2/"
+href="https://www.aerocenter.ch/gleitschirm-schnupperkurs/"
+href="https://www.aerocenter.ch/gleitschirm-schnupperkurs/feedback-referenzen-flyingtours-2/"
+href="https://www.aerocenter.ch/gleitschirmausbildung-in-der-ostschweiz/"
+href="https://www.aerocenter.ch/kontakt/"
+href="https://www.aerocenter.ch/kontakt/newsletter/"
+href="https://www.aerocenter.ch/kontakt/team/"
+href="https://www.aerocenter.ch/kontakt/telefonischer-kontakt/"
+href="https://www.aerocenter.ch/kosten/"
+href="https://www.aerocenter.ch/notschirm-packen/"
+href="https://www.aerocenter.ch/passagierfluege/"
+href="https://www.aerocenter.ch/passagierfluege/feedback-referenzen-flyingtours-2-3-2/"
+href="https://www.aerocenter.ch/school-inside/"
+href="https://www.aerocenter.ch/school-inside/aktuelle-termine-oeffnungszeiten-2-2/"
+href="https://www.aerocenter.ch/school-inside/aktuelle-termine-oeffnungszeiten-2-3/"
+href="https://www.aerocenter.ch/school-inside/aktuelle-termine-oeffnungszeiten-2/"
+href="https://www.aerocenter.ch/school-inside/aktuelle-termine-oeffnungszeiten/"
+href="https://www.aerocenter.ch/school-inside/gleitschirm-spezial-wetter/"
+href="https://www.aerocenter.ch/school-inside/team/"
+href="https://www.aerocenter.ch/school-inside/videos/"
+href="https://www.aerocenter.ch/school-inside/webcams/"
+href="https://www.aerocenter.ch/school-inside/wissen/"
+href="https://www.aerocenter.ch/school-inside/wissen/risikomanagement-im-gleitschirmsport/"
+href="https://www.aerocenter.ch/service-werkstatt-2/"
+href="https://www.aerocenter.ch/service-werkstatt/"
+href="https://www.aerocenter.ch/shop-demopool/"
+href="https://www.aerocenter.ch/sitemap/"
+href="https://www.aerocenter.ch/weiterbildung/"
+href="https://www.aerocenter.ch/weiterbildung/aerocenter-fliegerplausch-fp/"
+href="https://www.aerocenter.ch/weiterbildung/anfrage-anmeldung-2/"
+href="https://www.aerocenter.ch/weiterbildung/doppelsitzer-a-b/"
+href="https://www.aerocenter.ch/weiterbildung/feedback-referenzen-flyingtours-2-3-2/"
+href="https://www.aerocenter.ch/weiterbildung/feedback-referenzen-flyingtours-2-3/"
+href="https://www.aerocenter.ch/weiterbildung/performance-training/"
+href="https://www.aerocenter.ch/weiterbildung/speedflying/"
+href="https://www.aerocenter.ch/wp-content/uploads/2015/08/cropped-aerocenter-logo-full-180x180.jpg"
+href="https://www.aerocenter.ch/wp-content/uploads/2015/08/cropped-aerocenter-logo-full-192x192.jpg"
+href="https://www.aerocenter.ch/wp-content/uploads/2015/08/cropped-aerocenter-logo-full-32x32.jpg"
+href="https://www.aerocenter.ch/wp-json/"
+href="https://www.aerocenter.ch/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.aerocenter.ch%2F"
+href="https://www.aerocenter.ch/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.aerocenter.ch%2F&#038;format=xml"
+href="https://www.aerocenter.ch/wp-json/tribe/events/v1/"
+href="https://www.aerocenter.ch/wp-json/wp/v2/pages/2"
+href="https://www.aerocenter.ch/xmlrpc.php?rsd"
+href="https://www.facebook.com/aerocenter.ch"
+src="//www.aerocenter.ch/wp-content/uploads/pum/pum-site-scripts.js?defer&#038;generated=1761478879&#038;ver=1.25.0"
+src="http://www.aerocenter.ch/wp-content/uploads/2015/06/111111_b4778ec961faf1a618407cea5578e420-e1441703755558-300x200.jpg"
+src="http://www.aerocenter.ch/wp-content/uploads/2015/06/111112_b631a65156ec8234ac098897ac53b3631.jpg"
+src="http://www.aerocenter.ch/wp-content/uploads/2015/06/Gleitschirm_Furka1_041_YZ6S98061-e1462276376590-300x200.jpg"
+ 
+ 
+ 
+ 
+<meta
+ http-equiv="X-UA-Compatible"
+ content="IE=edge">
+<meta
+ name="viewport"
+ content="width=device-width, initial-scale=1">
+ 
+ - AeroCENTER - AeroCENTER 
+ 
+ 
+ 
+	var gtm4wp_datalayer_name = "dataLayer";
+	var dataLayer = dataLayer || [];
+	(function(){dataLayer.push(arguments);})('set', 'developer_id.dNGJiYT', true);
+ 
+ 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 {"@context":"https:\/\/schema.org","@graph":[{"@type":"WebPage","@id":"https:\/\/www.aerocenter.ch\/","url":"https:\/\/www.aerocenter.ch\/","name":"- AeroCENTER","isPartOf":{"@id":"https:\/\/www.aerocenter.ch\/#website"},"primaryImageOfPage":{"@id":"https:\/\/www.aerocenter.ch\/#primaryimage"},"image":{"@id":"https:\/\/www.aerocenter.ch\/#primaryimage"},"thumbnailUrl":"https:\/\/www.aerocenter.ch\/wp-content\/uploads\/2015\/06\/hintergrund04.jpg","datePublished":"2015-06-23T10:29:01+00:00","dateModified":"2026-08-21T12:19:09+00:00","breadcrumb":{"@id":"https:\/\/www.aerocenter.ch\/#breadcrumb"},"inLanguage":"de","potentialAction":[{"@type":"ReadAction","target":["https:\/\/www.aerocenter.ch\/"]}]},{"@type":"ImageObject","inLanguage":"de","@id":"https:\/\/www.aerocenter.ch\/#primaryimage","url":"https:\/\/www.aerocenter.ch\/wp-content\/uploads\/2015\/06\/hintergrund04.jpg","contentUrl":"https:\/\/www.aerocenter.ch\/wp-content\/uploads\/2015\/06\/hintergrund04.jpg","width":955,"height":399},{"@type":"BreadcrumbList","@id":"https:\/\/www.aerocenter.ch\/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Start"}]},{"@type":"WebSite","@id":"https:\/\/www.aerocenter.ch\/#website","url":"https:\/\/www.aerocenter.ch\/","name":"AeroCENTER","description":"Abheben leicht gemacht ...","potentialAction":[{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https:\/\/www.aerocenter.ch\/?s={search_term_string}"},"query-input":{"@type":"PropertyValueSpecification","valueRequired":true,"valueName":"search_term_string"}}],"inLanguage":"de"}]} 
+	 
+ 
+ 
+ 
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+ 
+ 
+ 
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+ 
+ 
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursoUser-agent: *
+Allow: /
+
+Sitemap: https://www.aerocenter.ch/sitemap_index.xml

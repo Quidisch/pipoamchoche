@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Alle 15 Minuten (zur vollen Stunde, Viertel nach …): DABS für den Gleitschirm-Bereich auffrischen (Pipo 2026-12-02)
+  schedule:
+    - cron: "0,15,30,45 * * * *"
 
 permissions:
   contents: read
@@ -27,6 +30,8 @@ jobs:
       - run: echo "${{ github.sha }}" > site/version.txt
       # Statische Rezeptseiten für den Bring!-Import (tools/rezeptseiten.js)
       - run: node tools/rezeptseiten.js
+      # Luftraum (DABS) für den Gleitschirm-Bereich (tools/flugdaten.sh, Fehler stoppen nichts)
+      - run: bash tools/flugdaten.sh
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
