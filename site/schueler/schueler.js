@@ -139,11 +139,7 @@ new MutationObserver(() => { const open = document.body.classList.contains("pov-
 function refocus(){ const k = back?.dataset?.ex || back?.dataset?.dk; back = null; if (!k) return;
   main.querySelector(`[data-ex="${CSS.escape(k)}"],[data-dk="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
 
-/* Pipo 1.12.: aus dem Schülerbereich kommt man nicht zurück auf die übrige Website (ausser über die Adresszeile).
-   Die Zurück-Taste des Browsers bleibt hier stehen. */
-const lock = () => { if (!history.state?.schueler) history.pushState({ schueler: 1 }, "", location.href); };
-lock(); addEventListener("pointerdown", lock, { once: true }); addEventListener("keydown", lock, { once: true });
-addEventListener("popstate", () => history.pushState({ schueler: 1 }, "", "#" + tab));
+/* Pipo 2.12.: Zurück-Sperre entfernt, oben gibt es jetzt die Leiste der ganzen Website. */
 
 window.Schueler = { render };
 render();
