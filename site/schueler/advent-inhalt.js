@@ -85,7 +85,7 @@ window.ADVENT_INHALT = [
     frage: "Anna sagt: «Ich habe gleich viele Brüder wie Schwestern.» Ihr Bruder Ben sagt: «Ich habe doppelt so viele Schwestern wie Brüder.» Wie viele Kinder hat die Familie?",
     loesung: ["7"], einheit: "Kinder", tipp: "Anna zählt sich selber nicht mit, Ben auch nicht. Probier es mit 4 Mädchen.",
     text: "7 Kinder: 4 Mädchen und 3 Buben. Anna hat 3 Schwestern und 3 Brüder. Ben hat 4 Schwestern und 2 Brüder, also doppelt so viele Schwestern." },
-  /* 21 */ { art: "wissen", thema: "natur", titel: "Wintersonnenwende",
+  /* 21 */ { art: "wissen", thema: "natur", titel: "Der kürzeste Tag",
     frage: "Was ist um den 21. Dezember besonders?",
     antworten: ["der kälteste Tag des Jahres", "der Tag mit dem wenigsten Tageslicht", "Vollmond"], richtig: 1,
     text: "Um den 21. Dezember ist Wintersonnenwende: der Tag mit dem wenigsten Tageslicht im ganzen Jahr. Ab jetzt werden die Tage wieder jeden Tag ein kleines bisschen länger. Am kältesten ist es meistens erst im Januar." },
