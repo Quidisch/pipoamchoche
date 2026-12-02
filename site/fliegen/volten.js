@@ -65,7 +65,7 @@ export const VOLTEN = {
       { t:"station", x:66, y:3, l:"Talstation Ebenalpbahn", links:true },
       { t:"lp", p:[[49.5,26],[56.5,19],[59.5,21.5],[52.5,28.5]] },
       { t:"volte", c:"o", ab:[61,10], p:[[61,10],[56,12.5],[47,18],[39,25],[33.5,32.5],[31.5,40],[34,47],[40,55],[46,62],[50,67.5],[51.5,70.5],[49.5,71.5],[45.5,67],[40.5,60],[38,52],[39,44],[44,36.5],[51,30.5]] },
-      { t:"volte", c:"b", ab:[59.5,44], p:[[59.5,44],[64.5,46],[72,39],[81,31],[94,20],[94,15.5],[88,9],[80,3],[74,3],[71,8],[65.5,15],[60,20.5]] },
+      { t:"volte", c:"b", ab:[59.5,44], p:[[59.5,44],[64.5,46],[72,39],[81,31],[94,20],[94,15.5],[88,9],[80,3],[74,3],[71,8],[65.5,15],[60,20.5],[57.3,23.2]] },
       { t:"ziel", x:54.2, y:26.3 },
     ], tx:["Talwind: Abbau über dem Bahnhof, Gegenanflug der Strasse entlang talauswärts, Endanflug von Süden über die Wiese.", "Bergwind: Abbau über der Wiese beim Bach, Gegenanflug über die Höfe, Endanflug von Norden.", "Gegenanflug höher als die Oberkante der Felswand.", "Queranflug über dem Bach nicht zu weit über die Wiese hinaus ziehen."] },
     { n:"Wasserauen Bise / Bergwind", ld:[47.28353,9.42706,870], h:74, leg:{ r:"Bise", g:"Bergwind" }, el:[
@@ -84,7 +84,7 @@ export const VOLTEN = {
       { t:"station", x:53, y:6, l:"Talstation Ebenalpbahn", links:true },
       { t:"lp", p:[[38.5,34.5],[42.5,29],[44,30],[40,35.5]] },
       { t:"volte", c:"r", ab:[46.5,15], p:[[46.5,15],[42,13],[36,18],[28,27],[21,37],[17,47],[16,58],[18,67],[22,72.5],[27,73.5],[32.5,71],[31.5,63],[31,54],[33.5,46],[38,40],[41.5,35.5]] },
-      { t:"volte", c:"g", ab:[51,56], p:[[51,56],[56.5,59],[66,48.5],[78,37],[88.5,27],[88.5,25.5],[79,16],[70,9.5],[67.5,9.5],[60,16],[50,22.5]] },
+      { t:"volte", c:"g", ab:[51,56], p:[[51,56],[56.5,59],[66,48.5],[78,37],[88.5,27],[88.5,25.5],[79,16],[70,9.5],[67.5,9.5],[60,16],[50,22.5],[42.6,30.6]] },
       { t:"ziel", x:41.2, y:32.3 },
     ], tx:["Bise: Abbau beim Bahnhof, Gegenanflug über der Strasse talauswärts, Endanflug von Süden.", "Bergwind: Abbau über der Wiese beim Kiesweg, Gegenanflug über die Höfe, Endanflug von Nordosten.", "Parkieren nur auf dem markierten Parkplatz, nicht auf der durchgestrichenen Fläche."] },
   ],
