@@ -3,12 +3,19 @@
 const fs = require("fs");
 const ZIEL = "site/gleitschirm/wetterbericht.json";
 const B = "https://www.meteoschweiz.admin.ch/product/output/";
-const htmlText = h => h.replace(/<\/(p|div|h\d|li|tr)>/gi, "\n").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&([a-z]+);/g, " ").split(/\n/).map(x => x.trim()).filter(Boolean);
+/* HTML-Zeichen wie &uuml; &ouml; &szlig; &#252; richtig in Buchstaben umwandeln (vorher wurden sie zu Leerzeichen) */
+const ENT = { nbsp:" ", amp:"&", lt:"<", gt:">", quot:'"', apos:"'", auml:"ä", ouml:"ö", uuml:"ü", Auml:"Ä", Ouml:"Ö", Uuml:"Ü", szlig:"ß",
+  eacute:"é", egrave:"è", ecirc:"ê", agrave:"à", aacute:"á", acirc:"â", ccedil:"ç", icirc:"î", ocirc:"ô", ucirc:"û", euml:"ë", iuml:"ï",
+  Eacute:"É", Egrave:"È", Agrave:"À", deg:"°", ndash:"–", mdash:"—", hellip:"…", laquo:"«", raquo:"»", lsquo:"‘", rsquo:"’", ldquo:"“", rdquo:"”", bdquo:"„", shy:"", middot:"·", minus:"−" };
+const entities = t => t.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&([a-zA-Z]+);/g, (m, n) => n in ENT ? ENT[n] : m);
+const htmlText = h => entities(h.replace(/<\/(p|div|h\d|li|tr)>/gi, "\n").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, ""))
+  .replace(/\u00a0/g, " ").split(/\n/).map(x => x.replace(/[ \t]+/g, " ").trim()).filter(Boolean);
 async function text(pfad, ver){
   try{
     const r = await fetch(`${B}${pfad}/version__${ver}/textproduct_de.xhtml`, { signal:AbortSignal.timeout(20000) });
     if (!r.ok) return null;
-    return htmlText(await r.text());
+    return htmlText(new TextDecoder("utf-8").decode(await r.arrayBuffer()));
   }catch(e){ return null; }
 }
 (async () => {
