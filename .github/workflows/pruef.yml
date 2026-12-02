@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e
-          node tools/huetten.js
+          node tools/huetten.js; head -c 1500 site/biwak/huetten.json; echo
           curl -s https://wmts.geo.admin.ch/EPSG/3857/1.0.0/WMTSCapabilities.xml -o cap.xml
           for l in ch.bafu.wrz-wildruhezonen_portal ch.bafu.bundesinventare-jagdbanngebiete ch.bafu.schutzgebiete-schweizerischer_nationalpark ch.bafu.bundesinventare-moorlandschaften ch.bafu.bundesinventare-hochmoore ch.bafu.schutzgebiete-paerke_nationaler_bedeutung ch.swisstopo-karto.skitouren ch.swisstopo-karto.schneeschuhrouten ch.swisstopo.hangneigung-ueber_30 ch.swisstopo.swisstlm3d-wanderwege ch.bafu.bundesinventare-auen ch.bafu.bundesinventare-amphibien ch.bafu.schutzgebiete-wildruhezonen; do
             n=$(grep -c "<ows:Identifier>$l</ows:Identifier>" cap.xml); fmt=$(grep -A40 "<ows:Identifier>$l</ows:Identifier>" cap.xml | grep -m1 -o "<Format>[^<]*" ); echo "$l $n $fmt"

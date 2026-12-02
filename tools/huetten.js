@@ -46,6 +46,7 @@ const ja = v => /^(yes|true|1)$/i.test(String(v || ""));
   }
   h.sort((a, b) => a.n.localeCompare(b.n, "de"));
   const aus = { stand:new Date().toISOString().slice(0, 10), quelle:"© OpenStreetMap-Mitwirkende (ODbL)", huetten:h };
+  fs.mkdirSync("site/biwak", { recursive:true });
   fs.writeFileSync(ZIEL, JSON.stringify(aus));
   const z = h.reduce((m, x) => (m[x.a] = (m[x.a] || 0) + 1, m), {});
   console.log("Hütten geschrieben:", h.length, JSON.stringify(z), Math.round(fs.statSync(ZIEL).size / 1024) + " KB");
