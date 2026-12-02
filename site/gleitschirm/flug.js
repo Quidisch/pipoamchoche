@@ -688,6 +688,7 @@ const pfeilSvg = (d, v) => d == null ? "" : `<g class="${windKl(v)}" transform="
 
 /* ---------- Previtemps: Nord-Süd-Paare im gleichen Emagramm (wie MeteoSchweiz-App) ---------- */
 const PAARE = [
+  { n:"Zürich – Lugano", a:{ n:"Zürich", lat:47.38, lon:8.57 }, b:{ n:"Lugano", lat:46.00, lon:8.96 } },
   { n:"Altdorf – Locarno", a:{ n:"Altdorf", lat:46.88, lon:8.64 }, b:{ n:"Locarno", lat:46.17, lon:8.79 } },
   { n:"St. Gallen – Lugano", a:{ n:"St. Gallen", lat:47.42, lon:9.37 }, b:{ n:"Lugano", lat:46.00, lon:8.95 } },
   { n:"Luzern – Locarno", a:{ n:"Luzern", lat:47.05, lon:8.31 }, b:{ n:"Locarno", lat:46.17, lon:8.79 } },
@@ -696,7 +697,7 @@ const PAARE = [
   { n:"Genf – Aosta", a:{ n:"Genf", lat:46.20, lon:6.14 }, b:{ n:"Aosta", lat:45.74, lon:7.32 } },
   { n:"Bern – Sion", a:{ n:"Bern", lat:46.95, lon:7.44 }, b:{ n:"Sion", lat:46.23, lon:7.36 } },
 ];
-const PV = { paar:+(lies("flug.paar") || 0) || 0, daten:null, idx:null };
+const PV = { paar:+(lies("flug.paar2") ?? (lies("flug.paar") != null ? +lies("flug.paar") + 1 : 0)) || 0, daten:null, idx:null };
 async function previLaden(){
   const P = PAARE[PV.paar] || PAARE[0];
   $("#paare").innerHTML = PAARE.map((x, i) => `<button type="button" data-paar="${i}" aria-pressed="${i === PV.paar}">${esc(x.n)}</button>`).join("");
@@ -787,7 +788,7 @@ function start(){
     const d = document.querySelector(`details[data-reg="${z.dataset.mr}"]`); if (d) d.scrollIntoView({ block:"center" });
   });
   $("#orte").addEventListener("click", e => { const b = e.target.closest("[data-ort]"); if (!b) return; const o = ORTE[+b.dataset.ort]; ortWaehlen(o.lat, o.lon, o.n); });
-  $("#paare").addEventListener("click", e => { const b = e.target.closest("[data-paar]"); if (!b) return; PV.paar = +b.dataset.paar; schreib("flug.paar", PV.paar); previLaden(); });
+  $("#paare").addEventListener("click", e => { const b = e.target.closest("[data-paar]"); if (!b) return; PV.paar = +b.dataset.paar; schreib("flug.paar2", PV.paar); previLaden(); });
   $("#previ").addEventListener("click", e => { if (e.target.closest("#previNochmal")){ $("#previ").innerHTML = `<p class="leer">Wird geladen …</p>`; previLaden(); } });
   $("#sondenWahl").addEventListener("click", e => { const b = e.target.closest("[data-sonde]"); if (!b) return; sondeId = b.dataset.sonde; schreib("flug.sonde", sondeId); sonden(); });
   document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
