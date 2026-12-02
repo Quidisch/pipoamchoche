@@ -987,6 +987,26 @@ function regionen(offen){
   }).join("");
 }
 
+/* Föhn und Bise (Pipo 2026-12-02 «nichts aussagend»): zwei getrennte Felder mit beschrifteten Zonen,
+   dazu pro Tag ein klarer Satz (8–18 Uhr). */
+function druckSatz(werte, art){
+  const v = werte.filter(x => x != null); if (!v.length) return "keine Daten";
+  const hi = Math.max(...v), lo = Math.min(...v), f = x => (x > 0 ? "+" : "") + x.toFixed(1).replace(".", ",");
+  if (art === "f"){
+    if (hi > 6) return `<b class="w4">Südföhn</b> (bis ${f(hi)} hPa) – in Föhntälern nicht fliegen`;
+    if (hi > 4) return `<b class="w3">Südföhn möglich</b> (bis ${f(hi)} hPa)`;
+    if (lo < -6) return `<b class="w4">Nordföhn</b> (bis ${f(lo)} hPa) – im Tessin/Süden nicht fliegen, Norden Stau`;
+    if (lo < -4) return `<b class="w3">Nordföhn möglich</b> (bis ${f(lo)} hPa) – Süden böig, Norden eher Stau/Wolken`;
+    if (hi > 2) return `<b class="w2">leichte Südföhn-Tendenz</b> (${f(hi)} hPa)`;
+    if (lo < -2) return `<b class="w2">leichte Nordföhn-Tendenz</b> (${f(lo)} hPa)`;
+    return `<b class="w1">kein Föhn</b> (${f(lo)} bis ${f(hi)} hPa)`;
+  }
+  if (hi > 6) return `<b class="w4">starke Bise</b> (bis ${f(hi)} hPa) – Mittelland und Jura nicht fliegen`;
+  if (hi > 4) return `<b class="w3">Bise</b> (bis ${f(hi)} hPa) – nur Bise-Gebiete, böig`;
+  if (hi > 2) return `<b class="w2">leichte Bise</b> (${f(hi)} hPa) – Bise-Gebiete gut`;
+  if (lo < -4) return `<b class="w2">Westwind-Lage</b> (${f(lo)} hPa)`;
+  return `<b class="w1">keine Bise</b> (${f(lo)} bis ${f(hi)} hPa)`;
+}
 function druckKurve(){
   const fo = foehnIdx(), bi = biseIdx();
   if (!fo.length){ $("#druckKurve").innerHTML = `<p class="leer">Nicht verfügbar.</p>`; return; }
@@ -994,16 +1014,28 @@ function druckKurve(){
   let s = fo.findIndex(x => x.t.slice(0, 13) >= jetzt); if (s < 0) s = 0;
   const n = Math.min(72, fo.length - s);
   const F = fo.slice(s, s + n), B = bi.slice(s, s + n);
-  const W = 720, H = 200, pl = 34, pr = 10, pt = 10, pb = 26;
-  const lo = Math.min(-8, ...F.map(x => x.v ?? 0), ...B.map(x => x.v ?? 0)), hi = Math.max(8, ...F.map(x => x.v ?? 0), ...B.map(x => x.v ?? 0));
-  const X = i => pl + (W - pl - pr) * i / Math.max(1, n - 1), Y = v => pt + (H - pt - pb) * (hi - v) / (hi - lo);
-  const linie = A => A.map((x, i) => x.v == null ? "" : `${i && A[i - 1].v != null ? "L" : "M"}${X(i).toFixed(1)},${Y(x.v).toFixed(1)}`).join("");
-  let g = "";
-  for (let v = Math.ceil(lo / 4) * 4; v <= hi; v += 4) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" class="${v === 0 ? "null" : "gl"}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v > 0 ? "+" : ""}${v}</text>`;
-  const band = `<rect x="${pl}" width="${W - pl - pr}" y="${Y(hi)}" height="${Y(4) - Y(hi)}" class="band"/><rect x="${pl}" width="${W - pl - pr}" y="${Y(-4)}" height="${Y(lo) - Y(-4)}" class="band"/>`;
-  F.forEach((x, i) => { if (x.std === 0 && i) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H - pb}" class="tg"/>`; if (x.std === 12) g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">${tagName(x.tag, tage().indexOf(x.tag))}</text>`; });
-  $("#druckKurve").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Föhn- und Bisenindex der nächsten 72 Stunden">${band}${g}<path d="${linie(F)}" class="lf"/><path d="${linie(B)}" class="lb"/></svg>
-    <p class="legende-d"><span><i class="lf"></i>Föhn (Lugano − Zürich)</span><span><i class="lb"></i>Bise (Kloten − Genf)</span><span><i class="band"></i>ab ±4 hPa kritisch</span></p>`;
+  const feld = (A, kl, oben, unten, titel) => {
+    const W = 720, H = 150, pl = 34, pr = 10, pt = 8, pb = 22;
+    const lo = Math.min(-8, ...A.map(x => x.v ?? 0)), hi = Math.max(8, ...A.map(x => x.v ?? 0));
+    const X = i => pl + (W - pl - pr) * i / Math.max(1, n - 1), Y = v => pt + (H - pt - pb) * (hi - v) / (hi - lo);
+    const linie = A.map((x, i) => x.v == null ? "" : `${i && A[i - 1].v != null ? "L" : "M"}${X(i).toFixed(1)},${Y(x.v).toFixed(1)}`).join("");
+    let g = "";
+    for (let v = Math.ceil(lo / 4) * 4; v <= hi; v += 4) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" class="${v === 0 ? "null" : "gl"}"/><text x="${pl - 6}" y="${Y(v) + 4}" text-anchor="end">${v > 0 ? "+" : ""}${v}</text>`;
+    const band = `<rect x="${pl}" width="${W - pl - pr}" y="${Y(hi)}" height="${Y(4) - Y(hi)}" class="band"/><rect x="${pl}" width="${W - pl - pr}" y="${Y(-4)}" height="${Y(lo) - Y(-4)}" class="band"/>`
+      + `<text x="${W - pr - 6}" y="${Y(hi) + 14}" text-anchor="end" class="zone">${oben}</text><text x="${W - pr - 6}" y="${Y(lo) - 6}" text-anchor="end" class="zone">${unten}</text>`;
+    A.forEach((x, i) => { if (x.std === 0 && i) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H - pb}" class="tg"/>`; if (x.std === 12) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${tagName(x.tag, tage().indexOf(x.tag))}</text>`; });
+    g += `<line x1="${X(0)}" x2="${X(0)}" y1="${pt}" y2="${H - pb}" class="jetzt-l"/><text x="${X(0) + 4}" y="${pt + 10}" class="zone">jetzt</text>`;
+    return `<div class="dk-feld"><b class="dk-t">${titel}</b><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${titel}">${band}${g}<path d="${linie}" class="${kl}"/></svg></div>`;
+  };
+  const tageL = [...new Set(F.map(x => x.tag))].slice(0, 3);
+  const satz = tageL.map(t => {
+    const fT = fo.filter(x => x.tag === t && x.std >= 8 && x.std <= 18).map(x => x.v), bT = bi.filter(x => x.tag === t && x.std >= 8 && x.std <= 18).map(x => x.v);
+    return `<li><b>${tagName(t, tage().indexOf(t))}:</b> ${druckSatz(fT, "f")}; ${druckSatz(bT, "b")}</li>`;
+  }).join("");
+  $("#druckKurve").innerHTML = `<ul class="dk-satz">${satz}</ul>`
+    + feld(F, "lf", "Südföhn (Süd drückt)", "Nordföhn (Nord drückt)", "Föhn: Druck Lugano − Zürich")
+    + feld(B, "lb", "Bise (Ost drückt)", "Westlage", "Bise: Druck Kloten − Genf")
+    + `<p class="legende-d"><span><i class="band"></i>ab ±4 hPa kritisch</span><span>Werte am Tag 8–18 Uhr</span></p>`;
 }
 
 /* Stationsliste nach Regionen (Pipo 2026-12-02): Berg-Regionen wie in der Prognose,

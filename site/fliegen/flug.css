@@ -442,3 +442,8 @@ details.anleitung summary{font-weight:700;cursor:pointer}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sto-fav .fav.f0{background:#1f3a26;color:#bfe6c9}:root:not([data-theme="light"]) .sto-fav .fav.f1{background:#3d3112;color:#f3dc9a}:root:not([data-theme="light"]) .sto-fav .fav.f2{background:#43201d;color:#f5bdb7}}
 :root[data-theme="dark"] .sto-fav .fav.f0{background:#1f3a26;color:#bfe6c9}:root[data-theme="dark"] .sto-fav .fav.f1{background:#3d3112;color:#f3dc9a}:root[data-theme="dark"] .sto-fav .fav.f2{background:#43201d;color:#f5bdb7}
 .fp-legd{margin:4px 0 10px}.fp-legd summary{cursor:pointer;font-size:.8rem;font-weight:600;color:var(--muted)}.fp-legd .fp-leg{margin-top:6px}
+.dk-satz{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:.92rem}
+.dk-satz b.w1,.dk-satz b.w2,.dk-satz b.w3,.dk-satz b.w4{font-weight:700}
+.dk-feld{margin:6px 0 4px}.dk-t{display:block;font-size:.8rem;color:var(--muted);margin-bottom:2px}
+#druckKurve .zone{font-size:11px;fill:var(--muted);font-weight:600}
+#druckKurve .jetzt-l{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3}
