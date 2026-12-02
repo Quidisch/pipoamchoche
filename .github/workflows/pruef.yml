@@ -1,0 +1,21 @@
+name: pruef
+on: { push: { branches: [claude/project-thread-yt5rsy] } }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          O="-H Origin:https://pipoamchoche.ch"
+          for u in "https://aws.slf.ch/api/bulletin/caaml/de/json" "https://aws.slf.ch/api/bulletin/caaml/de/geojson" "https://measurement-api.slf.ch/public/api/imis/stations" "https://measurement-api.slf.ch/public/api/imis/measurements" "https://static.avalanche.report/bulletins/latest/EUREGIO_de_CAAMLv6.json" "https://static.lawinen-warnung.eu/bulletins/latest/AT-08.json" "https://regions.avalanches.org/micro-regions/CH_micro-regions.geojson.json" "https://tiles.opensnowmap.org/pistes/10/536/358.png" "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/10/536/358.png" "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo-karto.skitouren/default/current/3857/12/2145/1434.png" "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.hangneigung-ueber_30/default/current/3857/12/2145/1434.png" "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo-karto.schneeschuhrouten/default/current/3857/12/2145/1434.png" "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe-winter/default/current/3857/12/2145/1434.jpeg" "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/12/2145/1434.jpeg" "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swisstlm3d-wanderwege/default/current/3857/12/2145/1434.png" "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/12/1434/2145" "https://api.open-meteo.com/v1/forecast?latitude=47.1&longitude=9.3&hourly=snowfall,snow_depth,freezing_level_height&daily=snowfall_sum&past_days=3&forecast_days=2"; do
+            echo "=== $u"; curl -s -m 30 $O -D - -o body "$u" | grep -iE "^HTTP|access-control-allow-origin|content-type"; head -c 1500 body | tr -d '\0' ; echo; ls -la body
+          done
+          curl -s https://aws.slf.ch/api/bulletin/caaml/de/json > b.json; python3 -c "
+          import json;d=json.load(open('b.json'));print(d.keys());b=d['bulletins'];print(len(b));print(json.dumps(b[0],ensure_ascii=False)[:4000])"
+          curl -s https://aws.slf.ch/api/bulletin/caaml/de/geojson > g.json; python3 -c "
+          import json;d=json.load(open('g.json'));print(type(d), list(d.keys()) if isinstance(d,dict) else len(d));f=d.get('features',[]);print(len(f));print(json.dumps(f[0],ensure_ascii=False)[:1500] if f else '')"
+          curl -s https://measurement-api.slf.ch/public/api/imis/stations | head -c 1500; echo
+          curl -s "https://measurement-api.slf.ch/public/api/imis/measurements" | head -c 1500; echo
+          curl -s "https://measurement-api.slf.ch/public/api/imis/station/STN2/measurements" | head -c 800; echo
+          curl -sI https://api.github.com/repos/eaws/eaws-regions | head -3
+          true
