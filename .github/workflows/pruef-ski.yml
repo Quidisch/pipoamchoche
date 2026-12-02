@@ -1,6 +1,6 @@
 # Temporär: Screenshots des Ski-Bereichs (wird vor dem Mergen entfernt)
-name: pruef
-on: { push: { branches: [claude/project-thread-yt5rsy] } }
+name: pruef-ski
+on: { push: { branches: [claude/project-thread-yt5rsy] }, workflow_dispatch: {} }
 jobs:
   p:
     runs-on: ubuntu-latest
