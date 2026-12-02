@@ -157,7 +157,9 @@ async function laden(){
   if (!D.gebiete) try{ D.gebiete = await holen("fluggebiete.json"); }catch(e){}
   try{ D.metar = await holen("metar.json?t=" + Date.now()); }catch(e){}
   try{ D.bericht = await holen("wetterbericht.json?t=" + Date.now()); }catch(e){}
-  if (a.status === "fulfilled") D.dabs = a.value; else D.fehler.push("DABS");
+  /* Leeres DABS nie über ein bereits geladenes schreiben */
+  if (a.status === "fulfilled" && ((a.value && a.value.tage || []).some(t => t.datum) || !D.dabs)) D.dabs = a.value;
+  if (a.status !== "fulfilled" && !D.dabs) D.fehler.push("DABS");
   if (p.status === "fulfilled") D.prog = p.value; else D.fehler.push("Prognose");
   if (m.status === "fulfilled") D.msw = m.value; else D.fehler.push("MeteoSchweiz");
   if (w.status === "fulfilled") D.wm = w.value; else D.fehler.push("weitere Stationen");

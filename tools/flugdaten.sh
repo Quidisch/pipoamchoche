@@ -8,7 +8,13 @@ tmp=$(mktemp -d)
 command -v pdftotext >/dev/null || { sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq poppler-utils >/dev/null; }
 for d in today:heute tomorrow:morgen; do
   en=${d%%:*}; de=${d##*:}
-  if curl -sfL -m 60 "https://www.skybriefing.com/o/dabs?$en" -o "$tmp/$de.pdf" && head -c 4 "$tmp/$de.pdf" | grep -q "%PDF"; then
+  # bis zu dreimal versuchen: Skyguide antwortet gelegentlich nicht
+  ok=""
+  for v in 1 2 3; do
+    if curl -sfL -m 60 "https://www.skybriefing.com/o/dabs?$en" -o "$tmp/$de.pdf" && head -c 4 "$tmp/$de.pdf" | grep -q "%PDF"; then ok=1; break; fi
+    echo "DABS $en Versuch $v fehlgeschlagen"; sleep $((v * 5))
+  done
+  if [ -n "$ok" ]; then
     pdftotext -layout "$tmp/$de.pdf" "$tmp/$de.txt" || true
     # Karte ist die Seite mit der wenigsten Schrift (meist Seite 2)
     n=$(pdfinfo "$tmp/$de.pdf" 2>/dev/null | awk '/^Pages:/{print $2}'); best=2; min=999999
@@ -24,5 +30,11 @@ node tools/fluggebiete.js || true
 node tools/metar.js || true
 node tools/ms-text.js || true
 node tools/dabs.js "$tmp/heute.txt" "$tmp/morgen.txt" > "$ziel/dabs.json" || echo '{"tage":[]}' > "$ziel/dabs.json"
+# Kein DABS bekommen? Dann die bisher veröffentlichte Fassung behalten (statt «nicht verfügbar»)
+if ! node -e 'const d=require("./'"$ziel"'/dabs.json");process.exit(d.tage&&d.tage.some(t=>t.datum)?0:1)' 2>/dev/null; then
+  echo "DABS leer, behalte die veröffentlichte Fassung"
+  curl -sf -m 20 https://pipoamchoche.ch/gleitschirm/dabs.json -o "$tmp/alt.json" && node -e 'const d=require(process.argv[1]);process.exit(d.tage&&d.tage.some(t=>t.datum)?0:1)' "$tmp/alt.json" && cp "$tmp/alt.json" "$ziel/dabs.json"
+  for de in heute morgen; do [ -f "$ziel/dabs-$de.png" ] || curl -sf -m 30 "https://pipoamchoche.ch/gleitschirm/dabs-$de.png" -o "$ziel/dabs-$de.png" || rm -f "$ziel/dabs-$de.png"; done
+fi
 rm -rf "$tmp"
 exit 0
