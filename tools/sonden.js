@@ -1,14 +1,14 @@
 // Gemessene Temps (Radiosonden) für den Gleitschirm-Bereich: Payerne und Nachbarn.
-// Quelle: University of Wyoming (weather.uwyo.edu), CSV. Ausgabe: site/gleitschirm/sonden.json
+// Quelle: University of Wyoming (weather.uwyo.edu), CSV. Ausgabe: site/fliegen/sonden.json
 // Schonend: nur einmal pro Stunde neu holen, sonst die veröffentlichte Datei weiterverwenden.
 const fs = require("fs");
-const ZIEL = "site/gleitschirm/sonden.json";
+const ZIEL = "site/fliegen/sonden.json";
 const STATIONEN = [
   { id:"06610", n:"Payerne" }, { id:"10739", n:"Stuttgart" }, { id:"10868", n:"München" },
 ];
 
 async function alt(){
-  try{ const r = await fetch("https://pipoamchoche.ch/gleitschirm/sonden.json", { signal:AbortSignal.timeout(15000) }); if (r.ok) return await r.json(); }catch(e){}
+  try{ const r = await fetch("https://pipoamchoche.ch/fliegen/sonden.json", { signal:AbortSignal.timeout(15000) }); if (r.ok) return await r.json(); }catch(e){}
   return null;
 }
 function termine(){

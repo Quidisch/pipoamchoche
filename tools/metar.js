@@ -1,7 +1,7 @@
 // Flughafen-Messwerte (METAR, aviationweather.gov, frei) für die gemessene Nord-Süd-Druckdifferenz.
-// Beim Veröffentlichen geholt (kein CORS-Header -> nicht im Browser). Ausgabe: site/gleitschirm/metar.json
+// Beim Veröffentlichen geholt (kein CORS-Header -> nicht im Browser). Ausgabe: site/fliegen/metar.json
 const fs = require("fs");
-const ZIEL = "site/gleitschirm/metar.json";
+const ZIEL = "site/fliegen/metar.json";
 const FP = {
   LSZH:"Zürich", LSGG:"Genf", LSZB:"Bern", LSZA:"Lugano", LSGS:"Sion", LSZS:"Samedan", LSGC:"La Chaux-de-Fonds", LSMP:"Payerne", LSZR:"St. Gallen", LSZG:"Grenchen", LSZL:"Locarno",
 };

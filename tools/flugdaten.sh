@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Luftraum-Bulletin DABS (Skyguide, öffentlich) für den Gleitschirm-Bereich holen:
-# site/gleitschirm/dabs.json (Gebiete als Liste) und dabs-heute.png / dabs-morgen.png (Karte aus dem PDF).
+# site/fliegen/dabs.json (Gebiete als Liste) und dabs-heute.png / dabs-morgen.png (Karte aus dem PDF).
 # Läuft beim Veröffentlichen und alle 15 Minuten (deploy.yml). Fehler hier dürfen das Veröffentlichen nie stoppen.
 set -u
-ziel=site/gleitschirm
+ziel=site/fliegen
 tmp=$(mktemp -d)
 command -v pdftotext >/dev/null || { sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq poppler-utils >/dev/null; }
 for d in today:heute tomorrow:morgen; do
@@ -33,8 +33,8 @@ node tools/dabs.js "$tmp/heute.txt" "$tmp/morgen.txt" > "$ziel/dabs.json" || ech
 # Kein DABS bekommen? Dann die bisher veröffentlichte Fassung behalten (statt «nicht verfügbar»)
 if ! node -e 'const d=require("./'"$ziel"'/dabs.json");process.exit(d.tage&&d.tage.some(t=>t.datum)?0:1)' 2>/dev/null; then
   echo "DABS leer, behalte die veröffentlichte Fassung"
-  curl -sf -m 20 https://pipoamchoche.ch/gleitschirm/dabs.json -o "$tmp/alt.json" && node -e 'const d=require(process.argv[1]);process.exit(d.tage&&d.tage.some(t=>t.datum)?0:1)' "$tmp/alt.json" && cp "$tmp/alt.json" "$ziel/dabs.json"
-  for de in heute morgen; do [ -f "$ziel/dabs-$de.png" ] || curl -sf -m 30 "https://pipoamchoche.ch/gleitschirm/dabs-$de.png" -o "$ziel/dabs-$de.png" || rm -f "$ziel/dabs-$de.png"; done
+  curl -sf -m 20 https://pipoamchoche.ch/fliegen/dabs.json -o "$tmp/alt.json" && node -e 'const d=require(process.argv[1]);process.exit(d.tage&&d.tage.some(t=>t.datum)?0:1)' "$tmp/alt.json" && cp "$tmp/alt.json" "$ziel/dabs.json"
+  for de in heute morgen; do [ -f "$ziel/dabs-$de.png" ] || curl -sf -m 30 "https://pipoamchoche.ch/fliegen/dabs-$de.png" -o "$ziel/dabs-$de.png" || rm -f "$ziel/dabs-$de.png"; done
 fi
 rm -rf "$tmp"
 exit 0

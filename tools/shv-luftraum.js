@@ -1,7 +1,7 @@
 // Lufträume der Schweiz vom SHV (map.shv-fsvl.ch, offene GeoJSON-Schnittstelle V2) für den Gleitschirm-Bereich.
-// Verkleinert (Koordinaten gerundet, nur nötige Angaben) nach site/gleitschirm/shv-luftraum.json.
+// Verkleinert (Koordinaten gerundet, nur nötige Angaben) nach site/fliegen/shv-luftraum.json.
 const fs = require("fs");
-const ZIEL = "site/gleitschirm/shv-luftraum.json";
+const ZIEL = "site/fliegen/shv-luftraum.json";
 const hoehe = h => { const a = h && h.Metric && h.Metric.Alt; if (!a) return ""; return a.Altitude === 0 && /AGL|GND/.test(a.Type) ? "Boden" : `${a.Altitude} ${a.Type}`; };
 const rund = c => Array.isArray(c[0]) ? c.map(rund) : [+c[0].toFixed(4), +c[1].toFixed(4)];
 (async () => {

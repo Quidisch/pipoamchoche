@@ -126,7 +126,7 @@ function schulGebiete(){
     if (g.richt === "alle") gr.unshift("Start in jede Richtung möglich");
     if (g.ausweich && SCHULE.some(x => x !== g && (tagesWert(x.id, heute) || {}).cape > 300)) gr.unshift("Ausweichgebiet bei unsicherem Wetter");
     if (g.west && ((imBereich(d, RICHT_BEREICH.west) && wind >= 20) || nebelVoralpen)) gr.unshift(nebelVoralpen ? "Nebel an den Voralpen: hier oft frei" : "viel Westwind: hier oft besser");
-    const rang = st * 10 - (passt ? 3 : 0) - (g.richt === "alle" ? 1 : 0) - (g.ausweich && gr[0].startsWith("Ausweich") ? 2 : 0) - (g.west && gr[0] && /oft/.test(gr[0]) ? 3 : 0);
+    const rang = st * 10 - (passt ? 3 : 0) - (g.richt === "alle" ? 1 : 0) - (g.ausweich && (gr[0] || "").startsWith("Ausweich") ? 2 : 0) - (g.west && gr[0] && /oft/.test(gr[0]) ? 3 : 0);
     return { g, w, st, gr, rang };
   }).sort((a, b) => a.rang - b.rang);
 }
@@ -352,7 +352,7 @@ function favZeichnen(){
   const box = $("#stoFav"); if (!box) return;
   const bew = {}; try{ if (D.prog) for (const x of schulGebiete()) bew[x.g.id] = x; }catch(e){}
   box.innerHTML = `<span class="fav-t">Favoriten</span>` + SCHULE.map(g => { const b = bew[g.id], an = Math.abs(STO.lat - g.lat) < 0.002 && Math.abs(STO.lon - g.lon) < 0.002;
-    return `<button type="button" class="fav${an ? " an" : ""}" data-fav="${g.id}" title="${esc(b ? b.gr.slice(0, 2).join(", ") : g.info)}"><i class="s${b && b.st < 9 ? b.st : "x"}"></i>${esc(g.n)}</button>`; }).join("");
+    return `<button type="button" class="fav f${b && b.st < 9 ? b.st : "x"}${an ? " an" : ""}" data-fav="${g.id}" title="${esc(b ? b.gr.slice(0, 2).join(", ") : g.info)}"><i class="s${b && b.st < 9 ? b.st : "x"}"></i>${esc(g.n)}</button>`; }).join("");
 }
 /* Ortssuche über swisstopo (Ortschaften, Berge, Flurnamen in der Schweiz) */
 async function standortSuchen(text){
