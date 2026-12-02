@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://wmts.geo.admin.ch https://tiles.opensnowmap.org https://server.arcgisonline.com https://s3.amazonaws.com https://pipo.goatcounter.com; connect-src 'self' https://api.open-meteo.com https://api3.geo.admin.ch; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="../schutz.js"></script>
+<script src="../look.js?v=2"></script>
+<script src="../app.js?v=4" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pipo am skifahren</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="ski-logo.svg?v=1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest?v=1">
+<meta name="theme-color" content="#2b2724">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ski">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="../fonts/fonts.css?v=1">
+<link rel="stylesheet" href="../fliegen/vendor/leaflet.css?v=1">
+<link rel="stylesheet" href="../fliegen/flug.css?v=52">
+<link rel="stylesheet" href="ski.css?v=2">
+</head>
+<body>
+<header class="fkopf">
+  <div class="fwrap fbar">
+    <a class="fbrand" href="./" title="Pipo am skifahren"><img src="ski-logo.svg?v=1" alt=""><b>Pipo <i>am</i> skifahren</b></a>
+    <nav class="fnav" aria-label="Bereiche der Website">
+      <a href="../" title="Startseite" aria-label="Startseite"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></a>
+      <a href="../#rezepte" title="Rezepte" aria-label="Rezepte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg></a>
+      <a href="../schulzimmer/" title="Klassenzimmer" aria-label="Klassenzimmer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M7 20l2-4M17 20l-2-4M8 9h3M8 12h6"/></svg></a>
+      <a href="../fliegen/" title="Pipo am fliegen" aria-label="Pipo am fliegen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8C6 3.5 18 3.5 21.5 8L19 9.5c-3.5-2.6-10.5-2.6-14 0z"/><path d="M5 9.5l6 8M19 9.5l-6 8M8.5 8.1l2.5 9.4M15.5 8.1 13 17.5"/><circle cx="12" cy="18.7" r="1.3"/></svg></a>
+      <a href="./" class="an" aria-current="page" title="Pipo am skifahren" aria-label="Pipo am skifahren"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="4.5" r="1.8"/><path d="m3 18 18 4M8.5 13.5 12 10l3 3-2.5 4.5M12 10l-1.5-2.5L15 6.5l2.5 4 2.5.5"/></svg></a>
+      <a href="../biwak/" title="Pipo am biwakieren" aria-label="Pipo am biwakieren"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 12 5l9 15z"/><path d="M12 5 9.5 20M12 5l2.5 15"/><path d="M2 20h20"/></svg></a>
+      <span class="fnav-sep" aria-hidden="true"></span>
+      <a href="../#einkaufsliste" title="Einkaufsliste" aria-label="Einkaufsliste"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg></a>
+      <a href="../konto/" title="Konto" aria-label="Konto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main class="fwrap" id="fmain">
+  <section class="sperre" id="sperre" hidden>
+    <img class="sperre-ic" src="ski-logo.svg?v=1" alt="">
+    <h1>Privater Bereich</h1>
+    <p>Bitte gib das Passwort ein.</p>
+    <form id="sperreForm" autocomplete="off">
+      <input id="sperrePw" type="password" aria-label="Passwort" placeholder="Passwort" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="submit">Öffnen</button>
+    </form>
+    <p class="sperre-fehler" id="sperreFehler" hidden>Das Passwort stimmt nicht.</p>
+  </section>
+
+  <div id="inhalt" hidden>
+    <div class="stand">
+      <h1>Skiwetter <span id="titelOrt"></span></h1>
+      <div class="stand-r">
+        <span id="stand">Daten werden geladen …</span>
+        <button type="button" id="neu" class="knopf-neu" title="Jetzt aktualisieren"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Jetzt</button>
+      </div>
+    </div>
+
+    <nav class="reiter" id="reiter" aria-label="Bereiche">
+      <button type="button" data-tab="lage" aria-pressed="true">Übersicht</button>
+      <button type="button" data-tab="lawinen" aria-pressed="false">Lawinen</button>
+      <button type="button" data-tab="gebiete" aria-pressed="false">Skigebiete</button>
+      <button type="button" data-tab="prognose" aria-pressed="false">Prognose</button>
+      <button type="button" data-tab="schnee" aria-pressed="false">Schnee</button>
+      <button type="button" data-tab="links" aria-pressed="false">Links</button>
+    </nav>
+
+<div class="panel" data-panel="lage">
+    <section class="standort" aria-label="Standort">
+      <div class="sto-kopf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Standort: <b id="stoName">St. Gallen</b></div>
+      <form class="sto-form" id="stoForm" role="search">
+        <input type="search" id="stoFeld" placeholder="Ort, Berg oder Skigebiet" autocomplete="off" aria-label="Standort suchen">
+        <button type="submit" class="sto-knopf haupt">Suchen</button>
+        <button type="button" class="sto-knopf" id="stoIch" title="Mein Standort">Hier</button>
+        <button type="button" class="sto-knopf" id="stoStd" title="Zurück zu St. Gallen">St. Gallen</button>
+      </form>
+      <div class="schalter sto-treffer" id="stoTreffer"></div>
+      <div class="sto-fav" id="stoFav"></div>
+    </section>
+    <section class="lage" id="lage" aria-label="Lage am Standort"></section>
+    <p class="morgen" id="morgen" hidden></p>
+
+    <section class="karte-box">
+      <div class="kopf">
+        <h2>Karte</h2>
+        <div class="kopf-r">
+          <div class="schalter" id="grundWahl"><button type="button" data-grund="winter" aria-pressed="true">Winterkarte</button><button type="button" data-grund="luft" aria-pressed="false">Luftbild</button></div>
+          <details class="ebenen" id="kartenSchalter">
+            <summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Ebenen</summary>
+            <div class="ebenen-liste">
+              <b>Lawinen und Schnee</b>
+              <label><input type="checkbox" data-k="lawinen"> Lawinenbulletin (SLF, EAWS)</label>
+              <label><input type="checkbox" data-k="neigung"> Hangneigung über 30°</label>
+              <span class="leg"><i style="--c:#f0e442"></i>30–35° <i style="--c:#f39c12"></i>35–40° <i style="--c:#e74c3c"></i>40–45° <i style="--c:#8e44ad"></i>über 45°</span>
+              <label><input type="checkbox" data-k="stationen"> Schneehöhe SLF-Stationen</label>
+              <b>Touren</b>
+              <label><input type="checkbox" data-k="touren"> Skitouren (swisstopo/SAC)</label>
+              <label><input type="checkbox" data-k="schneeschuh"> Schneeschuhrouten</label>
+              <label><input type="checkbox" data-k="wander"> Wanderwege</label>
+              <b>Skigebiete</b>
+              <label><input type="checkbox" data-k="pisten"> Pisten und Lifte (OpenStreetMap)</label>
+              <label><input type="checkbox" data-k="gebiete"> Skigebiete mit Saison und Preis</label>
+              <b>Schutzgebiete</b>
+              <label><input type="checkbox" data-k="wrz"> Wildruhezonen</label>
+              <label><input type="checkbox" data-k="jagd"> Jagdbanngebiete</label>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="karte-rahmen"><div class="karte" id="karte"></div>
+        <div class="modi" id="modi" role="tablist" aria-label="Kartenansicht">
+          <button type="button" data-modus="lawinen" aria-pressed="true">Lawinen</button>
+          <button type="button" data-modus="touren" aria-pressed="false">Touren</button>
+          <button type="button" data-modus="gebiete" aria-pressed="false">Skigebiete</button>
+        </div></div>
+      <div class="karte-fuss">
+        <span class="kh">Tippe auf die Karte: Höhe, Hangneigung, Exposition, Lawinengefahr und Wetter für diesen Punkt.</span>
+        <span class="legende" id="lwLeg"><i style="background:#ccff66"></i>1 gering <i style="background:#ffff00"></i>2 mässig <i style="background:#ff9900"></i>3 erheblich <i style="background:#ff0000"></i>4 gross <i style="background:#a50000"></i>5 sehr gross</span>
+      </div>
+    </section>
+
+    <section class="ort" id="ortBox" hidden>
+      <div class="kopf"><h2>Gewählter Punkt</h2></div>
+      <div id="ort"></div>
+    </section>
+
+    <section>
+      <div class="kopf"><h2>Nächste Tage am Standort</h2></div>
+      <div class="matrix wochen" id="wochen"></div>
+      <p class="hinweis">Neuschnee und Wetter am Standort (Modell), Temperatur auf 2000 m, Wind auf 3000 m. Quelle Open-Meteo.</p>
+    </section>
+</div>
+
+<div class="panel" data-panel="lawinen" hidden>
+    <section>
+      <div class="kopf"><h2>Lawinenbulletin</h2></div>
+      <div class="lw-box" id="lwOrt"><p class="leer">Wird geladen …</p></div>
+    </section>
+    <section>
+      <div class="kopf"><h2>Alle Regionen</h2></div>
+      <div id="lwListe"></div>
+    </section>
+    <details class="anleitung">
+      <summary>Faustregeln zur Gefahrenstufe (SLF)</summary>
+      <div class="anl">
+        <ol>
+          <li><b>1 gering:</b> allgemein günstig. Extrem steile Hänge einzeln befahren, Absturzgefahr beachten.</li>
+          <li><b>2 mässig:</b> meist günstig. Sehr steile Hänge (über 35°) in den im Bulletin genannten Expositionen und Höhen vorsichtig, einzeln.</li>
+          <li><b>3 erheblich:</b> die kritische Stufe, die meisten Unfälle. Hänge über 30° in der Kernzone meiden, über 35° überall meiden. Erfahrung nötig.</li>
+          <li><b>4 gross:</b> Hänge über 30° meiden, auch Auslaufzonen. Touren nur in flachem Gelände.</li>
+          <li><b>5 sehr gross:</b> keine Touren.</li>
+          <li><b>Kernzone</b> = Expositionen (Rose: gefüllte Sektoren) und Höhenlagen, in denen das Lawinenproblem gilt.</li>
+        </ol>
+        <p>Für die Planung: <a href="https://www.skitourenguru.ch/" target="_blank" rel="noopener">Skitourenguru</a> bewertet Touren automatisch mit dem Bulletin, das SLF erklärt das in der <a href="https://www.slf.ch/de/lawinen/kernteam-lawinenausbildung-kat/kat-uebungssammlung/tourenplanung-mit-skitourenguru/" target="_blank" rel="noopener">KAT-Übung «Tourenplanung mit Skitourenguru»</a>.</p>
+      </div>
+    </details>
+</div>
+
+<div class="panel" data-panel="gebiete" hidden>
+    <section>
+      <div class="kopf">
+        <h2>Wo lohnt es sich?</h2>
+        <div class="schalter" id="gebTage"></div>
+      </div>
+      <p class="hinweis">Sortiert nach Wetter (Sonne, Wind, Regen), Neuschnee, Schneehöhe, Grösse, Anfahrt ab deinem Standort und Preis. Saisondaten, Preise und Pistenkilometer: eigene Recherche, Stand <span id="stand0"></span>. Heute zählen die offenen Pisten-km, die die Bergbahnen melden.</p>
+      <div class="geb" id="gebListe"><p class="leer">Wird geladen …</p></div>
+    </section>
+</div>
+
+<div class="panel" data-panel="prognose" hidden>
+    <section>
+      <div class="kopf"><h2>Skiwetter nächste 5 Tage</h2></div>
+      <div class="matrix gmatrix" id="matrix"></div>
+      <p class="hinweis">Die 14 nächsten Skigebiete ab deinem Standort. Zeichen = Wetter, Zahl = Neuschnee, Farbe = lohnt sich (grün), geht (gelb), eher nicht (rot), grau = zu. Antippen zeigt die Rangliste dieses Tages.</p>
+    </section>
+</div>
+
+<div class="panel" data-panel="schnee" hidden>
+    <section>
+      <div class="kopf">
+        <h2>Schneehöhe gemessen (SLF)</h2>
+        <div class="schalter" id="stFilter"></div>
+      </div>
+      <div class="stationen" id="stationen"></div>
+      <p class="hinweis">Automatische Stationen des SLF (IMIS), alle 30 Minuten. «24 h» = Veränderung der Schneehöhe (Neuschnee minus Setzung). Wind in km/h, kleine Zahl = Spitze.</p>
+    </section>
+</div>
+
+<div class="panel" data-panel="links" hidden>
+    <section>
+      <div class="kopf"><h2>Links</h2></div>
+      <div class="links">
+        <a href="https://www.slf.ch/de/lawinenbulletin-und-schneesituation/" target="_blank" rel="noopener"><b>SLF Lawinenbulletin</b><span>Bulletin, Schneekarten, Messwerte</span></a>
+        <a href="https://www.avalanches.org/" target="_blank" rel="noopener"><b>EAWS</b><span>Lawinenwarndienste aller Alpenländer</span></a>
+        <a href="https://www.lawinen-warnung.eu/" target="_blank" rel="noopener"><b>LWD Vorarlberg</b><span>Lawinenbulletin Vorarlberg</span></a>
+        <a href="https://lawinen.report/" target="_blank" rel="noopener"><b>Lawinen.report</b><span>Tirol, Südtirol, Trentino</span></a>
+        <a href="https://www.skitourenguru.ch/" target="_blank" rel="noopener"><b>Skitourenguru</b><span>Touren automatisch nach Lawinenrisiko bewertet</span></a>
+        <a href="https://www.slf.ch/de/lawinen/kernteam-lawinenausbildung-kat/kat-uebungssammlung/tourenplanung-mit-skitourenguru/" target="_blank" rel="noopener"><b>Tourenplanung mit Skitourenguru</b><span>KAT-Übung des SLF</span></a>
+        <a href="https://www.sac-cas.ch/de/huetten-und-touren/sac-tourenportal/" target="_blank" rel="noopener"><b>SAC-Tourenportal</b><span>Routenbeschriebe (teils für Mitglieder)</span></a>
+        <a href="https://map.geo.admin.ch/?lang=de&amp;topic=ech&amp;layers=ch.swisstopo-karto.skitouren,ch.swisstopo.hangneigung-ueber_30&amp;bgLayer=ch.swisstopo.pixelkarte-farbe-winter" target="_blank" rel="noopener"><b>Winterkarte swisstopo</b><span>Skitouren und Hangneigung</span></a>
+        <a href="https://whiterisk.ch/" target="_blank" rel="noopener"><b>White Risk</b><span>Lawinen-Lernplattform des SLF</span></a>
+        <a href="https://www.meteoschweiz.admin.ch/lokalprognose" target="_blank" rel="noopener"><b>MeteoSchweiz</b><span>Prognosen und Warnungen</span></a>
+        <a href="https://www.myswitzerland.com/de-ch/erlebnisse/winter/schneebericht/" target="_blank" rel="noopener"><b>Schneebericht Schweiz</b><span>Offene Pisten und Lifte aller Gebiete</span></a>
+        <a href="https://www.respektiere-deine-grenzen.ch/" target="_blank" rel="noopener"><b>Respektiere deine Grenzen</b><span>Wildruhezonen und Wildtiere im Winter</span></a>
+      </div>
+    </section>
+</div>
+
+    <p class="quellen"><a href="../nutzungsbedingungen/#quellen-ski">Datenquellen und Haftung (AGB)</a> · <a href="../datenschutz/#ski">Datenschutz</a> · <a href="../impressum/">Impressum</a></p>
+  </div>
+</main>
+
+<script src="../fliegen/vendor/leaflet.js?v=1"></script>
+<script type="module" src="ski.js?v=2"></script>
+</body>
+</html>

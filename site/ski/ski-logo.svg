@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -6 72 72">
+  <title>Pipo am skifahren</title>
+  <style>
+    .f{animation:fall 3.6s linear infinite;opacity:0}
+    .f:nth-child(2){animation-delay:-1.2s}.f:nth-child(3){animation-delay:-2.4s}
+    @keyframes fall{0%{opacity:0;transform:translateY(-6px)}20%{opacity:.95}100%{opacity:0;transform:translateY(14px)}}
+    .s{animation:spur 3.6s ease-in-out infinite;stroke-dasharray:60;stroke-dashoffset:60}
+    @keyframes spur{0%{stroke-dashoffset:60}55%,100%{stroke-dashoffset:0}}
+    @media (prefers-reduced-motion: reduce){.f,.s{animation:none}.f{opacity:.8}.s{stroke-dashoffset:0}}
+  </style>
+  <g fill="#f4efe3"><circle class="f" cx="12" cy="8" r="1.6"/><circle class="f" cx="50" cy="5" r="1.4"/><circle class="f" cx="31" cy="2" r="1.2"/></g>
+  <path d="M2 54 24 18l9 14 7-9 22 31z" fill="#b8432f" stroke="#8f2f20" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="M18.5 27 24 18l5 7.5-3-1.4-2.5 2.6-2-1.5z M37 27.5l3-4.5 5.4 7.7-2.6-1.2-2 1.8z" fill="#f4efe3"/>
+  <path class="s" d="M24 20c4 8-6 12-2 19s10 6 6 15" fill="none" stroke="#f4efe3" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M6 59h52" stroke="#cdb88a" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,132 @@
+/* Ski-Bereich: baut auf flug.css auf (gleiche Farbwelt und Bausteine), hier nur Ergänzungen */
+.sperre-ic{width:64px;height:64px}
+.kopf-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.kachel{text-align:left;font:inherit;color:inherit;cursor:pointer}
+.kachel:hover{border-color:var(--muted)}
+.lage.laedt{opacity:.55}
+
+/* Gefahrenstufe als Quadrat in EAWS-Farbe */
+.lst{display:inline-grid;place-items:center;width:1.35em;height:1.35em;border-radius:5px;background:var(--c);color:#1b1716;font-style:normal;font-weight:800;font-size:.95em;border:1px solid rgba(0,0,0,.25);flex:none}
+.lst.gross{width:56px;height:56px;font-size:1.9rem;border-radius:12px}
+
+/* Wetterzeichen */
+.wic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+.wic.sonne{color:#e0a21b} .wic.teil{color:#c69a3a} .wic.wolke{color:var(--muted)} .wic.schnee{color:#3b7fc4}
+.viel{color:#3b7fc4;font-weight:700}
+
+/* Wochen- und Gebietsmatrix */
+.wochen td{padding:6px 4px;font-variant-numeric:tabular-nums}
+.wochen td small{display:block;color:var(--muted);font-size:.72rem}
+.wochen tbody th{color:var(--muted);font-weight:600;font-size:.82rem}
+.gmatrix tbody th small{display:block;color:var(--muted);font-weight:400;font-size:.72rem}
+.gmatrix .mz{min-width:64px;justify-content:center;border:2px solid transparent}
+.gmatrix .mz b{font-size:.8rem;color:#3b7fc4}
+.mz.s0{background:color-mix(in srgb,var(--gruen) 22%,var(--surface))} .mz.s1{background:color-mix(in srgb,var(--gelb) 24%,var(--surface))}
+.mz.s2{background:color-mix(in srgb,var(--rot) 18%,var(--surface))} .mz.s3{background:var(--soft);opacity:.55}
+
+/* Lawinen */
+.lw-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.lw-kopf{display:flex;gap:14px;align-items:center}
+.lw-kopf h3{margin:0;font-family:var(--display);font-weight:500;font-size:1.5rem}
+.lw-kopf p{margin:2px 0}
+.lw-kopf small{color:var(--muted);font-size:.8rem}
+.lw-titel{font-weight:700;margin:12px 0 6px}
+.lw-zeit{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+.lw-probleme{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:10px 0}
+.lw-pr{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lw-pr p{margin:6px 0 0;font-size:.88rem}
+.lw-pr .lw-kern{font-weight:600}
+.lw-pr-k{display:flex;align-items:center;gap:10px}
+.lw-pr-k span{display:flex;flex-direction:column}
+.lw-pr-k small{color:var(--muted);font-size:.8rem}
+.rose{flex:none}
+.rose path{fill:var(--soft);stroke:var(--muted);stroke-width:.6}
+.rose path.an{fill:#2b2724}
+:root[data-theme="dark"] .rose path.an{fill:#efe9e1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .rose path.an{fill:#efe9e1}}
+.rose text{font-size:7px;font-weight:700;fill:var(--muted)}
+.lw-mehr{margin-top:8px}
+.lw-mehr summary{font-weight:600;cursor:pointer}
+.lw-mehr p{font-size:.9rem;margin:6px 0 0}
+.lw-link{display:inline-block;margin-top:10px;font-weight:600;color:var(--akzent)}
+.lw-gr{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.lw-gr summary{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;list-style:none}
+.lw-gr summary::-webkit-details-marker{display:none}
+.lw-gr summary small{color:var(--muted);font-weight:500}
+.lw-regs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.lw-regs button{font:inherit;font-size:.84rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.lw-regs button[aria-pressed="true"]{background:var(--kopf);color:#f3ede4;border-color:var(--kopf)}
+.lw-tt{font-weight:600}
+
+/* Skigebiete */
+.geb{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px;align-items:start}
+.gb{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.gb.s0{border-left-color:var(--gruen)} .gb.s1{border-left-color:var(--gelb)} .gb.s2{border-left-color:var(--rot)}
+.gb-kopf{display:flex;align-items:center;gap:10px}
+.gb-rang{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft);font-weight:800;flex:none}
+.gb-n{display:flex;flex-direction:column;flex:1;min-width:0}
+.gb-n b{font-size:1.08rem}
+.gb-s{font-size:.8rem;color:var(--muted)}
+.gb-s.offen{color:var(--gruen);font-weight:600} .gb-s.teil{color:var(--gelb);font-weight:600}
+.gb-l{font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.gb.s0 .gb-l{background:color-mix(in srgb,var(--gruen) 22%,transparent)} .gb.s1 .gb-l{background:color-mix(in srgb,var(--gelb) 25%,transparent)} .gb.s2 .gb-l{background:color-mix(in srgb,var(--rot) 18%,transparent)}
+.gb-w,.gb-f{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:.86rem}
+.gb-f{color:var(--muted)} .gb-f b{color:var(--ink)}
+.gb-gr{margin:0;font-size:.8rem;color:var(--muted)}
+.gb-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.84rem}
+.gb-links a{color:var(--akzent);font-weight:600}
+.gb-karte{font:inherit;font-size:.84rem;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.gb-mehr{grid-column:1/-1;justify-self:center;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
+.gb-zu{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.gb-zu summary{font-weight:700;cursor:pointer}
+.gb-zu ul{margin:8px 0 0;padding-left:18px;font-size:.88rem}
+.gb-zu li{margin:3px 0}
+.gb-zu li small{display:block;color:var(--muted);font-size:.8rem;margin:1px 0 4px}
+/* offene Anlagen und Pisten (Meldung der Bergbahnen) */
+.gb-p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:color-mix(in srgb,var(--gruen) 9%,var(--bg));border-radius:12px;padding:8px 10px;font-size:.88rem}
+.gb-p.zu{background:color-mix(in srgb,var(--rot) 8%,var(--bg))}
+.gb-p.leer{background:var(--soft);color:var(--muted);font-size:.84rem}
+.gb-pt{width:100%;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.gb-pz{display:inline-flex;align-items:center;gap:6px}
+.gb-pz b{font-size:1.05rem}
+.gb-bar{display:inline-block;width:54px;height:6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 14%,transparent);position:relative;overflow:hidden}
+.gb-bar::after{content:"";position:absolute;inset:0;width:calc(var(--p) * 100%);background:var(--gruen);border-radius:inherit}
+.gb-p.zu .gb-bar::after{background:var(--rot)}
+.gb-pd{width:100%;font-size:.8rem;color:var(--muted)}
+.gb-pd:empty{display:none}
+.gb-info{margin:0;font-size:.8rem;color:var(--muted);border-left:3px solid var(--line);padding-left:8px}
+.gb-quelle{grid-column:1/-1;margin:4px 2px 0;font-size:.76rem;color:var(--muted)}
+
+/* SLF-Stationen */
+.st.sst{grid-template-columns:1fr 70px 52px 92px 52px}
+
+/* Karte */
+.gm{background:none;border:0}
+.gm svg{width:24px;height:24px;fill:#9a948b;stroke:#fff;stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.gm.s0 svg{fill:#3f9a5c} .gm.s1 svg{fill:#d9a521} .gm.s2 svg{fill:#c8352c}
+.gm em{position:absolute;left:50%;top:24px;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:10.5px;font-weight:700;color:#24211d;background:rgba(255,255,255,.88);border-radius:4px;padding:0 3px;display:none}
+.karte.nah .gm em,.leaflet-zoom-anim .gm em{display:block}
+.sm{background:none;border:0;display:grid;place-items:center}
+.sm b{font-size:11px;font-weight:800;color:#fff;background:#3b7fc4;border:1.5px solid #fff;border-radius:999px;padding:0 5px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.karte .grund{filter:none}
+
+/* Gewählter Punkt */
+.ort-k{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ort-k > div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:.86rem}
+.ort-k > div > b{font-size:1.15rem;display:flex;align-items:center;gap:6px}
+.ort-k span b{display:inline}
+.neig.n2{color:var(--w3)} .neig.n3{color:var(--rot)}
+.hc{margin:10px 0 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--gruen) 12%,var(--surface))}
+.hc.s1{background:color-mix(in srgb,var(--gelb) 18%,var(--surface))} .hc.s2{background:color-mix(in srgb,var(--rot) 14%,var(--surface))}
+.ort-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;font-size:.88rem}
+.ort-l a{color:var(--akzent);font-weight:600}
+.morgen .wic{width:26px;height:26px}
+
+@media (max-width:820px){.ort-k{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){
+  .geb{grid-template-columns:1fr}
+  .lw-probleme{grid-template-columns:1fr}
+  .st.sst{grid-template-columns:1fr 56px 40px 78px 40px;gap:6px;padding:8px 10px}
+  .reiter{display:grid;grid-template-columns:repeat(3,1fr)}
+  .kopf-r{width:100%;justify-content:space-between}
+}
