@@ -1384,12 +1384,8 @@ function radarSpielen(){
 }
 
 /* ---------- Ort: Prognose und Temp (Emagramm) ---------- */
-const ORTE = [
-  { n:"Ebenalp", lat:47.285, lon:9.405 }, { n:"Hoher Kasten", lat:47.284, lon:9.484 }, { n:"Kronberg", lat:47.290, lon:9.325 },
-  { n:"Amden", lat:47.163, lon:9.165 }, { n:"Niesen", lat:46.645, lon:7.651 }, { n:"Beatenberg", lat:46.702, lon:7.788 },
-  { n:"Engelberg", lat:46.800, lon:8.410 }, { n:"Rigi", lat:47.056, lon:8.485 }, { n:"Fiesch", lat:46.425, lon:8.135 },
-  { n:"Verbier", lat:46.096, lon:7.258 }, { n:"Monte Lema", lat:46.042, lon:8.836 }, { n:"Flims", lat:46.845, lon:9.280 },
-];
+/* Ortswahl = Favoriten (Schul-Fluggebiete), Pipo 2026-12-02 */
+const ORTE = SCHULE.map(g => ({ n:g.n, lat:g.lat, lon:g.lon }));
 /* Temps: ICON-D2 (2 km, DWD) über Open-Meteo, ab Tag 3 ICON-EU; nur die echten Modellflächen, keine aufgefüllten Werte anderer Modelle */
 const TEMP_MODELL = "icon_seamless";
 const LEV = [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500, 400];
