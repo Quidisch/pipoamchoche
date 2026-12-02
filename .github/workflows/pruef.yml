@@ -5,10 +5,59 @@ jobs:
   p:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
           set +e
-          for s in www.skiresort.info www.bergfex.ch www.snow-forecast.com www.myswitzerland.com www.skitourenguru.ch www.sac-cas.ch www.flumserberg.ch www.pizol.com; do echo "=== robots $s"; curl -sL -m 20 -A "Mozilla/5.0" "https://$s/robots.txt" | head -40; done
-          for u in "https://static.lawinen-warnung.eu/bulletins/latest/AT-08.json" "https://static.avalanche.report/bulletins/latest/EUREGIO_de_CAAMLv6.json" "https://regions.avalanches.org/micro-regions/AT-08_micro-regions.geojson.json" "https://regions.avalanches.org/micro-regions/AT-07_micro-regions.geojson.json" "https://www.skiresort.info/snow-reports/switzerland/" "https://www.bergfex.ch/schweiz/schneewerte/"; do echo "=== $u"; curl -sL -m 30 -A "Mozilla/5.0" -D - -o body "$u" | grep -iE "^HTTP|^location|content-type"; ls -la body; head -c 1200 body; echo; done
-          curl -sL -A "Mozilla/5.0" https://www.bergfex.ch/schweiz/schneewerte/ | grep -oE 'Flumserberg[^<]{0,80}|Pisten[^<]{0,80}|offen[^<]{0,80}' | head -20
-          curl -sL -A "Mozilla/5.0" https://www.skiresort.info/snow-reports/switzerland/ | grep -oE 'Flumserberg.{0,300}' | head -5
+          bash tools/skidaten.sh
+          ls -la site/ski
+          node -e 'const d=require("./site/ski/lawinen.json");console.log("LAWINEN", JSON.stringify(d.quellen), d.bulletins.length, Object.keys(d.regionen).length)'
+          node -e 'const d=require("./site/ski/schnee.json");console.log("SCHNEE", d.stationen.length, JSON.stringify(d.stationen.slice(0,2)))'
+          (cd site && python3 -m http.server 8080 >/dev/null 2>&1 &)
+          npm i playwright@1.49.1 >/dev/null 2>&1; npx playwright install chromium >/dev/null 2>&1
+          mkdir -p bilder
+          cat > a.js <<'JS'
+          const { chromium } = require("playwright");
+          const OK = "d1c23d37d4b887d4365136c66f9f050be94d7d0bc59637745cf3f308e989d8e3";
+          (async () => { const b = await chromium.launch();
+            for (const [name, opt] of [["pc", { viewport:{ width:1440, height:900 }, deviceScaleFactor:1 }], ["handy", { viewport:{ width:390, height:844 }, deviceScaleFactor:2, isMobile:true, hasTouch:true }]]){
+              const c = await b.newContext({ ...opt, locale:"de-CH", timezoneId:"Europe/Zurich" });
+              const p = await c.newPage();
+              p.on("console", m => { if (m.type() === "error" || m.type() === "warning") console.log(name, "CONSOLE", m.text().slice(0, 300)); });
+              p.on("pageerror", e => console.log(name, "PAGEERROR", e.message));
+              await p.goto("http://localhost:8080/ski/", { waitUntil:"networkidle" });
+              await p.screenshot({ path:`bilder/${name}-0-passwort.png` });
+              await p.evaluate(k => sessionStorage.setItem("ski.ok", k), OK);
+              await p.reload({ waitUntil:"networkidle" });
+              await p.waitForTimeout(9000);
+              await p.screenshot({ path:`bilder/${name}-1-uebersicht.png`, fullPage:true });
+              for (const t of ["lawinen", "gebiete", "prognose", "schnee", "links"]){
+                await p.click(`[data-tab="${t}"]`); await p.waitForTimeout(800);
+                await p.screenshot({ path:`bilder/${name}-2-${t}.png`, fullPage:true });
+              }
+              await p.click('[data-tab="lage"]'); await p.waitForTimeout(500);
+              await p.evaluate(() => document.querySelector(".karte-box").scrollIntoView());
+              await p.screenshot({ path:`bilder/${name}-3-lawinenkarte.png` });
+              await p.click('[data-modus="touren"]');
+              await p.waitForTimeout(4000);
+              const bb = await (await p.$("#karte")).boundingBox();
+              await p.mouse.click(bb.x + bb.width / 2 + 20, bb.y + bb.height / 2 + 20);
+              await p.waitForTimeout(5000);
+              await p.evaluate(() => document.querySelector(".karte-box").scrollIntoView());
+              await p.screenshot({ path:`bilder/${name}-4-tourenkarte.png` });
+              await p.evaluate(() => document.querySelector("#ortBox").scrollIntoView());
+              await p.waitForTimeout(400);
+              await p.screenshot({ path:`bilder/${name}-5-punkt.png` });
+              await p.click('[data-modus="gebiete"]'); await p.evaluate(() => document.querySelector(".karte-box").scrollIntoView()); await p.waitForTimeout(3000);
+              await p.screenshot({ path:`bilder/${name}-6-skigebietekarte.png` });
+              await c.close();
+            }
+            const c = await b.newContext({ viewport:{ width:1440, height:900 } }); const p = await c.newPage();
+            await p.goto("http://localhost:8080/", { waitUntil:"networkidle" }); await p.waitForTimeout(1500);
+            await p.screenshot({ path:"bilder/startseite.png" });
+            await b.close(); })();
+          JS
+          node a.js
+          ls -la bilder
           true
+      - uses: actions/upload-artifact@v4
+        with: { name: bilder, path: bilder }
