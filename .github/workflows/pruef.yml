@@ -1,0 +1,13 @@
+# Temporär: Datenstand für die Vorschau holen (wird vor dem Mergen entfernt)
+name: pruef-ski
+on: { push: { branches: [claude/project-thread-yt5rsy] }, workflow_dispatch: {} }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e
+          bash tools/skidaten.sh
+          for f in site/ski/lawinen.json site/ski/schnee.json; do echo "BILD $f $(gzip -9c $f | base64 -w0)"; done
+          true
