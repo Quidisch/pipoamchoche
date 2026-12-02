@@ -30,6 +30,7 @@ node tools/fluggebiete.js || true
 node tools/metar.js || true
 node tools/alpstein.js || true
 node tools/ms-text.js || true
+node tools/ms-lokal.js || true
 # Europa-Bodenwetterkarte (DWD Open Data); ohne neue Karte die veröffentlichte behalten
 python3 -c "import PIL" 2>/dev/null || pip install -q pillow >/dev/null 2>&1 || true
 if ! python3 tools/wetterkarte.py; then
