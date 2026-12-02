@@ -1,0 +1,31 @@
+name: pruef
+# Temporärer Test (nicht mergen): Quellen für offene Pisten/Lifte prüfen
+on:
+  workflow_dispatch:
+jobs:
+  pruef:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Quellen
+        run: |
+          set +e
+          echo "=== robots snow.myswitzerland.com"
+          curl -sS -m 20 https://snow.myswitzerland.com/robots.txt | head -30
+          echo "=== robots www.myswitzerland.com"
+          curl -sS -m 20 https://www.myswitzerland.com/robots.txt | head -40
+          for r in Flumserberg Pizol LAAX Laax "Davos%20Klosters" "Arosa%20Lenzerheide" Elm; do
+            u="https://snow.myswitzerland.com/integration/index.jsf?resort=$r&lang=de&category=1&onlyupdated=0"
+            echo "=== HEAD $u"
+            curl -sS -m 25 -o /tmp/b.html -D - -L "$u" | grep -iE "^HTTP|x-frame|content-security|location|content-type"
+            echo "LEN $(wc -c < /tmp/b.html)"
+            python3 - <<'EOF'
+          import re,html
+          s=open("/tmp/b.html",encoding="utf-8",errors="replace").read()
+          s=re.sub(r"(?s)<script.*?</script>|<style.*?</style>","",s)
+          t=html.unescape(re.sub(r"<[^>]+>"," ",s)); t=re.sub(r"\s+"," ",t)
+          print("TXT", t[:2500])
+          EOF
+          done
+          echo "=== Rohes HTML Flumserberg (Ausschnitt)"
+          curl -sS -m 25 -L "https://snow.myswitzerland.com/integration/index.jsf?resort=Flumserberg&lang=de&category=1&onlyupdated=0" | grep -aiE "anlage|piste|offen|geöffnet|km|resort|ajax|json|xhr|\.jsf" | cut -c1-300 | head -60
+          true
