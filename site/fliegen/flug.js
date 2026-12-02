@@ -1190,20 +1190,20 @@ function shvZeichnen(){
 /* Start- und Landeplätze (OpenStreetMap, beim Veröffentlichen geholt: fluggebiete.json) */
 /* Startrichtung gegen gemessenen Wind (Pipo 2026-12-02): grün passt, rot Böen > 20 oder falsche Richtung, grau keine Station */
 const RGRAD = { N:0, NNE:22.5, NNO:22.5, NE:45, NO:45, ENE:67.5, ONO:67.5, E:90, O:90, ESE:112.5, OSO:112.5, SE:135, SO:135, SSE:157.5, SSO:157.5, S:180, SSW:202.5, SW:225, WSW:247.5, W:270, WNW:292.5, NW:315, NNW:337.5 };
-function startRichtungen(txt){
+function startRichtungen(txt, breit){
   if (!txt) return null;
   const bereiche = [];
   for (const teil of String(txt).toUpperCase().split(/[;,/ ]+/).filter(Boolean)){
     const r = teil.split("-").map(x => RGRAD[x] != null ? RGRAD[x] : /^\d+$/.test(x) ? +x : null);
     if (r.some(x => x == null)) continue;
-    if (r.length === 1) bereiche.push([r[0] - 30, r[0] + 30]);
+    if (r.length === 1) bereiche.push([r[0] - (breit || 30), r[0] + (breit || 30)]);
     else { let a = r[0], b = r[1]; if (b < a) b += 360; bereiche.push([a - 20, b + 20]); }
   }
   return bereiche.length ? bereiche : null;
 }
 const imRBereich = (d, [a, b]) => { for (const k of [-360, 0, 360]) if (d + k >= a && d + k <= b) return true; return false; };
 function startAmpel(o){
-  const ber = startRichtungen(o.richt);
+  const ber = startRichtungen(o.richt, o.richtQ === "gelaende" ? 50 : 35);
   const m = messNah(o.lat, o.lon, o.ele || null);
   if (!m) return { kl:"grau", txt:"keine Messstation in der Nähe" };
   const wo = `${esc(m.name)}: ${rund(m.w)}${m.g != null ? "/" + rund(m.g) : ""} km/h aus ${richtung(m.dir)}`;
@@ -1219,7 +1219,7 @@ function startZeichnen(){
     startGez = true;
     for (const o of D.gebiete.orte){
       const mk = L.marker([o.lat, o.lon], { title:o.n })
-        .bindPopup(() => { const a = o.typ === "start" ? startAmpel(o) : null; return `<div class="pop"><b>${esc(o.n || (o.typ === "start" ? "Startplatz" : o.typ === "landung" ? "Landeplatz" : "Fluggebiet"))}</b><small>${o.typ === "start" ? "Startplatz" : o.typ === "landung" ? "Landeplatz" : "Fluggebiet"}${o.ele ? " · " + o.ele + " m" : ""}${o.hg ? " · auch Hängegleiter" : ""}</small>${o.richt ? `<div>Startrichtung ${esc(o.richt)}</div>` : ""}${a ? `<div class="amp amp-${a.kl}">${a.txt}</div>` : ""}
+        .bindPopup(() => { const a = o.typ === "start" ? startAmpel(o) : null; return `<div class="pop"><b>${esc(o.n || (o.typ === "start" ? "Startplatz" : o.typ === "landung" ? "Landeplatz" : "Fluggebiet"))}</b><small>${o.typ === "start" ? "Startplatz" : o.typ === "landung" ? "Landeplatz" : "Fluggebiet"}${o.ele ? " · " + o.ele + " m" : ""}${o.hg ? " · auch Hängegleiter" : ""}</small>${o.richt ? `<div>Startrichtung ${esc(o.richt)}${o.richtQ === "gelaende" ? ` <small>(aus dem Gelände, Hang ${o.neigung}°)</small>` : o.richtQ === "name" ? " <small>(aus dem Namen)</small>" : ""}</div>` : ""}${a ? `<div class="sa sa-${a.kl}">${a.txt}</div>` : ""}
         <button type="button" class="pop-ort" data-lat="${o.lat}" data-lon="${o.lon}" data-n="${esc(o.n || (o.typ === "landung" ? "Landeplatz" : "Startplatz"))}" data-typ="${o.typ}">Prognose und Temp hier</button></div>`; }).addTo(EB.start);
       START_M.push([mk, o]);
     }
