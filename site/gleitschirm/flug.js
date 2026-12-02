@@ -16,6 +16,10 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&
 const rund = v => v == null || isNaN(v) ? "–" : Math.round(v);
 const lies = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
 const schreib = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+/* Passwort-Freigabe nur für die laufende Sitzung (nicht dauerhaft): wer die URL kennt,
+   muss das Passwort bei jedem neuen Besuch erneut eingeben. */
+const liesSitz = k => { try{ return sessionStorage.getItem(k); }catch(e){ return null; } };
+const schreibSitz = (k, v) => { try{ sessionStorage.setItem(k, v); }catch(e){} };
 
 /* ---------- Passwort ---------- */
 async function sha(t){
@@ -23,13 +27,13 @@ async function sha(t){
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
 async function tuer(){
-  if (lies(OK_KEY) === PW_HASH) return start();
+  if (liesSitz(OK_KEY) === PW_HASH) return start();
   $("#sperre").hidden = false;
   $("#sperrePw").focus();
   $("#sperreForm").addEventListener("submit", async e => {
     e.preventDefault();
     const h = await sha(PW_SALZ + $("#sperrePw").value.trim().toLowerCase());
-    if (h === PW_HASH){ schreib(OK_KEY, h); $("#sperre").hidden = true; start(); }
+    if (h === PW_HASH){ schreibSitz(OK_KEY, h); $("#sperre").hidden = true; start(); }
     else { $("#sperreFehler").hidden = false; $("#sperrePw").select(); }
   });
 }
