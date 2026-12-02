@@ -20,7 +20,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="../fonts/fonts.css?v=1">
 <link rel="stylesheet" href="vendor/leaflet.css?v=1">
-<link rel="stylesheet" href="flug.css?v=45">
+<link rel="stylesheet" href="flug.css?v=46">
 </head>
 <body>
 <header class="fkopf">
@@ -131,6 +131,18 @@
         <p><b>Faustregel:</b> unter 2 hPa ruhig · 2–4 hPa Föhntendenz, in den Tälern aufpassen · 4–8 hPa Föhn wahrscheinlich, Föhntäler meiden · über 8 hPa starker Föhn, nicht fliegen.</p>
         <p><b>Bise</b> (unterste Zeile): Zürich minus Genf. Positiv = Bise über dem Mittelland, ab 3 hPa mässig, ab 5 hPa stark.</p>
         <p>Verlauf der nächsten 3 Tage: Reiter <b>Prognose</b>, «Föhn und Bise».</p>
+      </div>
+    </section>
+
+    <section class="ns wk" aria-labelledby="wkTitel">
+      <h2 id="wkTitel">Wetterlage Europa</h2>
+      <p class="hinweis">Bodenwetterkarte (Analyse) mit Hochs, Tiefs und Fronten. <span id="wkZeit"></span></p>
+      <a class="wk-bild" id="wkLink" href="wetterkarte.webp" target="_blank" rel="noopener" hidden><img id="wkBild" alt="Bodenwetterkarte Europa mit Hochs, Tiefs und Fronten" loading="lazy"></a>
+      <p class="leer" id="wkLeer">Wetterkarte gerade nicht verfügbar.</p>
+      <div class="ns-erkl">
+        <p><b>H</b> = Hoch (meist ruhig, stabil, im Winter oft Hochnebel) · <b>T</b> = Tief (Wind, Wolken, Niederschlag) · schwarze Linien = gleicher Luftdruck (Isobaren), je enger, desto mehr Wind.</p>
+        <p><b>Blaue Linie mit Dreiecken</b> = Kaltfront · <b>rote Linie mit Halbkreisen</b> = Warmfront · <b>violett</b> = Okklusion. Die Zeichen zeigen in die Zugrichtung der Front.</p>
+        <p>Bild antippen für die grosse Ansicht. Quelle: Deutscher Wetterdienst.</p>
       </div>
     </section>
 
@@ -258,11 +270,11 @@
 
 </div>
 
-    <p class="quellen">Daten: <a href="https://www.meteoschweiz.admin.ch/" target="_blank" rel="noopener">MeteoSchweiz</a> (Messwerte), <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Prognose, Saharastaub aus Copernicus CAMS, CC BY 4.0), <a href="https://winds.mobi/" target="_blank" rel="noopener">winds.mobi</a> (Holfuy, Windline, Pioupiou und weitere), <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> (Radar), <a href="https://map.shv-fsvl.ch/" target="_blank" rel="noopener">SHV</a> (Lufträume), BAFU/BAZL (Schutzgebiete, Hindernisse), © OpenStreetMap-Mitwirkende (Start- und Landeplätze, ODbL), <a href="https://weather.uwyo.edu/" target="_blank" rel="noopener">Uni Wyoming</a> (Radiosonden), <a href="https://www.skybriefing.com/" target="_blank" rel="noopener">Skyguide</a> (DABS), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> (Karte). Alle Angaben ohne Gewähr, sie ersetzen keine eigene Flugvorbereitung. <a href="../nutzungsbedingungen/#fliegen">AGB</a> · <a href="../datenschutz/#fliegen">Datenschutz</a> · <a href="../impressum/">Impressum</a></p>
+    <p class="quellen">Daten: <a href="https://www.meteoschweiz.admin.ch/" target="_blank" rel="noopener">MeteoSchweiz</a> (Messwerte), <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutscher Wetterdienst</a> (Wetterkarte Europa), <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Prognose, Saharastaub aus Copernicus CAMS, CC BY 4.0), <a href="https://winds.mobi/" target="_blank" rel="noopener">winds.mobi</a> (Holfuy, Windline, Pioupiou und weitere), <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> (Radar), <a href="https://map.shv-fsvl.ch/" target="_blank" rel="noopener">SHV</a> (Lufträume), BAFU/BAZL (Schutzgebiete, Hindernisse), © OpenStreetMap-Mitwirkende (Start- und Landeplätze, ODbL), <a href="https://weather.uwyo.edu/" target="_blank" rel="noopener">Uni Wyoming</a> (Radiosonden), <a href="https://www.skybriefing.com/" target="_blank" rel="noopener">Skyguide</a> (DABS), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> (Karte). Alle Angaben ohne Gewähr, sie ersetzen keine eigene Flugvorbereitung. <a href="../nutzungsbedingungen/#fliegen">AGB</a> · <a href="../datenschutz/#fliegen">Datenschutz</a> · <a href="../impressum/">Impressum</a></p>
   </div>
 </main>
 
 <script src="vendor/leaflet.js?v=1"></script>
-<script type="module" src="flug.js?v=62"></script>
+<script type="module" src="flug.js?v=64"></script>
 </body>
 </html>

@@ -30,6 +30,11 @@ node tools/fluggebiete.js || true
 node tools/metar.js || true
 node tools/alpstein.js || true
 node tools/ms-text.js || true
+# Europa-Bodenwetterkarte (DWD Open Data); ohne neue Karte die veröffentlichte behalten
+python3 -c "import PIL" 2>/dev/null || pip install -q pillow >/dev/null 2>&1 || true
+if ! python3 tools/wetterkarte.py; then
+  curl -sf -m 30 https://pipoamchoche.ch/fliegen/wetterkarte.webp -o "$ziel/wetterkarte.webp" && curl -sf -m 20 https://pipoamchoche.ch/fliegen/wetterkarte.json -o "$ziel/wetterkarte.json" || rm -f "$ziel/wetterkarte.webp" "$ziel/wetterkarte.json"
+fi
 node tools/dabs.js "$tmp/heute.txt" "$tmp/morgen.txt" > "$ziel/dabs.json" || echo '{"tage":[]}' > "$ziel/dabs.json"
 # Kein DABS bekommen? Dann die bisher veröffentlichte Fassung behalten (statt «nicht verfügbar»)
 if ! node -e 'const d=require("./'"$ziel"'/dabs.json");process.exit(d.tage&&d.tage.some(t=>t.datum)?0:1)' 2>/dev/null; then
