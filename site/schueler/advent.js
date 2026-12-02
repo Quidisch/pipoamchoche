@@ -1,6 +1,6 @@
 /* Wissens-Knobel-Kalender (Adventskalender) im Schülerbereich, 5. Klasse (Pipo 2.12.).
    - 24 Türchen, jeden Tag im Dezember geht eines auf (Datum des Geräts). Frühere Tage bleiben offen, spätere sind gesperrt.
-   - Sichtbar vom 1. Dezember bis zum 6. Januar (danach verschwindet die Karte bis zum nächsten Dezember).
+   - Sichtbar vom 1. Dezember bis und mit 5. Januar (Pipo 2.12.) (danach verschwindet die Karte bis zum nächsten Dezember).
    - Inhalte stehen in advent-inhalt.js (window.ADVENT_INHALT).
    - Jedes gelöste Türchen gibt einen Buchstaben des Lösungsworts (Pipo: wer es nach den Weihnachtsferien bringt, bekommt eine Überraschung).
    - Was geöffnet und gelöst wurde, bleibt auf dem Gerät: localStorage schueler.advent = {o:[Tage], a:{Tag:"ok"}}. */
@@ -19,7 +19,7 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 function heute(){
   const d = window.ADVENT_DATUM ? new Date(window.ADVENT_DATUM) : new Date(), m = d.getMonth(), t = d.getDate();
   if (m === 11) return { sichtbar: true, offen: Math.min(t, 25), heute: t <= 24 ? t : 0 };
-  if (m === 0 && t <= 6) return { sichtbar: true, offen: 25, heute: 0 };
+  if (m === 0 && t <= 5) return { sichtbar: true, offen: 25, heute: 0 };
   return { sichtbar: false, offen: 0, heute: 0 };
 }
 

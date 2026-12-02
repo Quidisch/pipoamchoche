@@ -8,7 +8,7 @@
 const PROJ = "pipoamchoche", KEYAPI = "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA";
 const URL_ZAHL = `https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/adventZahl?pageSize=30&key=${KEYAPI}`;
 const zahl = f => f ? +(f.integerValue ?? f.doubleValue ?? 0) : 0;
-const heute = () => { const d = new Date(); return d.getMonth() === 11 ? Math.min(d.getDate(), 24) : d.getMonth() === 0 && d.getDate() <= 6 ? 24 : 0; };
+const heute = () => { const d = new Date(); return d.getMonth() === 11 ? Math.min(d.getDate(), 24) : d.getMonth() === 0 && d.getDate() <= 5 ? 24 : 0; };
 
 ICON.advent = '<rect x="3" y="4" width="18" height="17" rx="2" /> <path d="M3 9h18" /> <path d="M8 2v4" /> <path d="M16 2v4" /> <path d="M12 12v6" /> <path d="m9.5 14.5 2.5-2.5 2.5 2.5" />';
 
