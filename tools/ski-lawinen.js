@@ -8,7 +8,7 @@ const QUELLEN = [
   { n:"LWD Vorarlberg", url:"https://static.lawinen-warnung.eu/bulletins/latest/AT-08_de_CAAMLv6.json", link:"https://www.lawinen-warnung.eu/" },
   { n:"Lawinen.report (Tirol, Südtirol, Trentino)", url:"https://static.avalanche.report/bulletins/latest/EUREGIO_de_CAAMLv6.json", link:"https://lawinen.report/" },
 ];
-const REGIONEN = ["CH", "LI", "AT-08", "AT-07", "IT-32-BZ"];
+const REGIONEN = ["CH", "AT-08", "AT-07", "IT-32-BZ"];
 const STUFE = { low:1, moderate:2, considerable:3, high:4, very_high:5 };
 const PROBLEM = { new_snow:"Neuschnee", wind_slab:"Triebschnee", persistent_weak_layers:"Altschnee", wet_snow:"Nassschnee", gliding_snow:"Gleitschnee", favourable_situation:"Günstige Situation", no_distinct_avalanche_problem:"Kein ausgeprägtes Lawinenproblem", cornices:"Wechten" };
 const txt = s => String(s || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
