@@ -298,3 +298,8 @@ body.kvoll{overflow:hidden}
 .bb h3{margin:0 0 8px;font-family:var(--display);font-weight:500;font-size:1.1rem}
 .bb p{margin:0 0 6px}
 .bericht .quellen{grid-column:1/-1;margin:0}
+/* Zeit-Schieber mit Beschriftung */
+.schieber{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font-size:.85rem;color:var(--muted)}
+.schieber[hidden]{display:none}
+.schieber span{white-space:nowrap}
+.schieber input{flex:1;min-width:0}

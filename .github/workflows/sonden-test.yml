@@ -1,0 +1,17 @@
+name: Sonden Test
+on:
+  push:
+    branches: [claude/project-thread-twxxv2]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          D=$(date -u +%Y%m%d)
+          echo "== uwyo wsgi"; curl -s -m 30 -o /tmp/a -w "%{http_code} %{size_download}\n" -A "Mozilla/5.0" "https://weather.uwyo.edu/wsgi/sounding?datetime=$(date -u +%Y-%m-%d)%2000:00:00&id=06610&type=TEXT:CSV"; head -c 300 /tmp/a; echo
+          echo "== uwyo cgi"; curl -s -m 30 -o /tmp/b -w "%{http_code} %{size_download}\n" -A "Mozilla/5.0" "https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=$(date -u +%Y)&MONTH=$(date -u +%m)&FROM=$(date -u +%d)00&TO=$(date -u +%d)00&STNM=06610"; head -c 300 /tmp/b; echo
+          for st in 06610 10739 10868; do
+            echo "== noaa raob $st"; curl -s -m 40 -o /tmp/c -w "%{http_code} %{size_download}\n" "https://rucsoundings.noaa.gov/get_raobs.cgi?data_source=RAOB&latest=latest&n_hrs=24&fcst_len=shortest&airport=$st&text=Ascii%20text%20%28GSD%20format%29&hydrometeors=false&start=latest"; head -c 900 /tmp/c; echo
+          done
+          echo "== ogimet"; curl -s -m 30 -o /tmp/d -w "%{http_code} %{size_download}\n" "https://www.ogimet.com/cgi-bin/gtemps?ind=06610&ano=$(date -u +%Y)&mes=$(date -u +%m)&day=$(date -u +%d)&hora=00&min=0&tipo=TTAA&send=send"; head -c 600 /tmp/d; echo

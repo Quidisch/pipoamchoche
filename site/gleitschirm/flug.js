@@ -76,10 +76,16 @@ function lv95(e, n){
 const naechsteRegion = (lat, lon) => REG.reduce((b, r) => { const d = (r.lat - lat) ** 2 + ((r.lon - lon) * 0.68) ** 2; return d < b.d ? { r, d } : b; }, { r:null, d:1e9 }).r;
 const inCH = (lat, lon) => lat > 45.75 && lat < 47.9 && lon > 5.85 && lon < 10.6;
 
-async function holen(url){
-  const r = await fetch(url, { cache:"no-store" });
-  if (!r.ok) throw new Error(r.status + " " + url);
-  return r.json();
+/* Mit bis zu zwei Wiederholungen: Open-Meteo & Co. antworten bei vielen gleichzeitigen Abfragen kurz mit 429/5xx */
+async function holen(url, versuche = 3){
+  for (let n = 1; ; n++){
+    try{
+      const r = await fetch(url, { cache:"no-store" });
+      if (r.ok) return r.json();
+      if (n >= versuche || !(r.status === 429 || r.status >= 500)) throw new Error(r.status + " " + url);
+    }catch(e){ if (n >= versuche) throw e; }
+    await new Promise(res => setTimeout(res, 1200 * n));
+  }
 }
 
 /* ---------- Daten ---------- */
@@ -563,7 +569,8 @@ async function ortLaden(){
   for (const l of LEV) v.push(`temperature_${l}hPa`, `dew_point_${l}hPa`, `wind_speed_${l}hPa`, `wind_direction_${l}hPa`, `geopotential_height_${l}hPa`);
   try{
     ORT.daten = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${ORT.lat}&longitude=${ORT.lon}&hourly=${v.join(",")}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
-  }catch(e){ $("#ortInfo").textContent = "Prognose für diesen Ort nicht erreichbar."; return; }
+  }catch(e){ $("#ortInfo").textContent = "Prognose für diesen Ort gerade nicht erreichbar. Tippe nochmals auf den Ort."; $("#ortSchieber").hidden = true; return; }
+  $("#ortSchieber").hidden = false;
   const h = ORT.daten.hourly, jetzt = jetztStd();
   const idx = h.time.map((t, i) => ({ t, i })).filter(x => x.t.slice(0, 13) >= jetzt && +x.t.slice(11, 13) >= 6 && +x.t.slice(11, 13) <= 21);
   ORT.idx = idx;
@@ -651,7 +658,9 @@ async function previLaden(){
   try{
     const d = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${P.a.lat},${P.b.lat}&longitude=${P.a.lon},${P.b.lon}&hourly=${v.join(",")}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
     PV.daten = d;
-  }catch(e){ $("#previ").innerHTML = `<p class="leer">Prognose nicht erreichbar.</p>`; return; }
+  }catch(e){ PV.daten = null; $("#previSchieber").hidden = true; $("#previZeit").textContent = "";
+    $("#previ").innerHTML = `<p class="leer">Prognose gerade nicht erreichbar. <button type="button" class="knopf-klein" id="previNochmal">Nochmals versuchen</button></p>`; return; }
+  $("#previSchieber").hidden = false;
   const h = PV.daten[0].hourly, jetzt = jetztStd();
   PV.idx = h.time.map((t, i) => ({ t, i })).filter(x => x.t.slice(0, 13) >= jetzt);
   const sl = $("#previStunde"); sl.max = Math.max(0, PV.idx.length - 1); sl.value = 0;
@@ -727,6 +736,7 @@ function start(){
   $("#ortStunde").addEventListener("input", () => tempZeichnen());
   $("#paare").addEventListener("click", e => { const b = e.target.closest("[data-paar]"); if (!b) return; PV.paar = +b.dataset.paar; schreib("flug.paar", PV.paar); previLaden(); });
   $("#previStunde").addEventListener("input", () => previZeichnen());
+  $("#previ").addEventListener("click", e => { if (e.target.closest("#previNochmal")){ $("#previ").innerHTML = `<p class="leer">Wird geladen …</p>`; previLaden(); } });
   $("#sondenWahl").addEventListener("click", e => { const b = e.target.closest("[data-sonde]"); if (!b) return; sondeId = b.dataset.sonde; schreib("flug.sonde", sondeId); sonden(); });
   document.addEventListener("click", e => { const b = e.target.closest(".pop-ort"); if (b) ortWaehlen(+b.dataset.lat, +b.dataset.lon, b.dataset.n); });
   kartenStart();
