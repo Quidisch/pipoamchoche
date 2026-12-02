@@ -527,25 +527,57 @@ function druckKurve(){
     <p class="legende-d"><span><i class="lf"></i>Föhn (Lugano − Zürich)</span><span><i class="lb"></i>Bise (Kloten − Genf)</span><span><i class="band"></i>ab ±4 hPa kritisch</span></p>`;
 }
 
+/* Stationsliste nach Regionen (Pipo 2026-12-02): Berg-Regionen wie in der Prognose,
+   tiefe Stationen nördlich der Alpen in eigene Mittelland-Gruppen, von West nach Ost. */
+const GRUPPEN = [
+  { id:"gs", n:"Genferseegebiet" }, { id:"jura", n:"Jura" }, { id:"nw", n:"Nordwestschweiz / Basel" },
+  { id:"mw", n:"Mittelland West (Bern, Freiburg)" }, { id:"mm", n:"Mittelland Mitte (Aargau, Luzern)" }, { id:"mo", n:"Mittelland Ost (Zürich, Thurgau)" },
+  { id:"fr", n:"Freiburger Voralpen" }, { id:"bo", n:"Berner Oberland" }, { id:"vs", n:"Wallis" }, { id:"zs", n:"Zentralschweiz" },
+  { id:"gl", n:"Glarnerland / Walensee" }, { id:"os", n:"Ostschweiz / Alpstein" }, { id:"gr", n:"Graubünden" }, { id:"en", n:"Engadin" }, { id:"ti", n:"Tessin" },
+];
+function gruppe(s, reg){
+  if (reg.id === "fr" && s.lon < 6.5) return "jura";
+  const alt = s.alt || 0, nord = reg.id !== "ti" && reg.id !== "vs" && reg.id !== "en";
+  if (nord && alt < 1000){
+    if (s.lat < 46.62 && s.lon < 7.1) return "gs";
+    if (s.lat > 47.35 && s.lon < 7.9 && s.lon > 7.2) return "nw";
+    if (reg.id === "jura" && (s.lat > 47.2 || s.lon < 7.0)) return "jura";
+    if (reg.id === "os" && s.lon > 9.0 && s.lat > 47.2) return "os";
+    /* Alpennordrand grob als Linie von Vevey bis Rheintal */
+    if (s.lat > 46.7 + (s.lon - 7.0) * 0.2){
+      if (s.lon < 7.65) return "mw";
+      if (s.lon < 8.45) return "mm";
+      return "mo";
+    }
+  }
+  return reg.id;
+}
 function alleStationen(){
   const m = Object.values(D.msw || {}).filter(s => s.w != null).map(s => ({ ...s, quelle:"MeteoSchweiz" }));
-  return [...m, ...D.wm].map(s => ({ ...s, reg:naechsteRegion(s.lat, s.lon) }));
+  return [...m, ...D.wm].map(s => { const reg = naechsteRegion(s.lat, s.lon); return { ...s, reg, grp:gruppe(s, reg) }; });
 }
 function stationenFilter(){
-  const opts = [["alle", "Alle"], ["berg", "Ab 1500 m"], ...REG.map(r => [r.id, r.n])];
+  const opts = [["alle", "Alle Regionen"], ["berg", "Nur ab 1500 m"], ...GRUPPEN.map(r => [r.id, r.n])];
   $("#stFilter").innerHTML = `<select id="stSel" aria-label="Stationen filtern">${opts.map(([v, t]) => `<option value="${v}"${v === stFilter ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
+}
+function stationZeile(s){
+  return `<div class="st"><span class="sn"><b>${esc(s.name)}</b><small>${rund(s.alt)} m · ${esc(s.quelle)} · ${vor(s.t)}</small></span>
+     <span class="sw">${pfeil(s.dir, s.w)}<b class="${windKl(s.w)}">${rund(s.w)}</b><small>${richtung(s.dir)}</small></span>
+     <span class="sg"><b class="${windKl(s.g)}">${rund(s.g)}</b>${s.g != null && s.w != null && s.g - s.w >= 15 ? `<small>böig</small>` : ""}</span><span>${s.temp == null ? "–" : (+s.temp).toFixed(1)}</span></div>`;
 }
 function stationen(){
   let l = alleStationen();
   if (stFilter === "berg") l = l.filter(s => s.alt >= 1500);
-  else if (stFilter !== "alle") l = l.filter(s => s.reg && s.reg.id === stFilter);
+  else if (stFilter !== "alle") l = l.filter(s => s.grp === stFilter);
   else l = l.filter(s => s.alt >= 1000 || s.quelle === "MeteoSchweiz");
-  l.sort((a, b) => (b.alt || 0) - (a.alt || 0));
   if (!l.length){ $("#stationen").innerHTML = `<p class="leer">Keine aktuellen Messwerte.</p>`; return; }
-  $("#stationen").innerHTML = `<div class="st kopf"><span>Station</span><span>Wind km/h</span><span>Spitze</span><span>°C</span></div>` + l.slice(0, 120).map(s =>
-    `<div class="st"><span class="sn"><b>${esc(s.name)}</b><small>${rund(s.alt)} m · ${esc(s.quelle)} · ${vor(s.t)}</small></span>
-     <span class="sw">${pfeil(s.dir, s.w)}<b class="${windKl(s.w)}">${rund(s.w)}</b><small>${richtung(s.dir)}</small></span>
-     <span class="sg"><b class="${windKl(s.g)}">${rund(s.g)}</b>${s.g != null && s.w != null && s.g - s.w >= 15 ? `<small>böig</small>` : ""}</span><span>${s.temp == null ? "–" : (+s.temp).toFixed(1)}</span></div>`).join("");
+  const kopf = `<div class="st kopf"><span>Station</span><span>Wind km/h</span><span>Spitze</span><span>°C</span></div>`;
+  $("#stationen").innerHTML = kopf + GRUPPEN.map(g => {
+    const st = l.filter(s => s.grp === g.id).sort((a, b) => (b.alt || 0) - (a.alt || 0));
+    if (!st.length) return "";
+    const max = st.reduce((m, s) => s.w > (m ? m.w : -1) ? s : m, null);
+    return `<div class="st-reg"><b>${esc(g.n)}</b><small>${st.length} ${st.length === 1 ? "Station" : "Stationen"}${max ? ` · stärkster Wind ${rund(max.w)} km/h` : ""}</small></div>` + st.map(stationZeile).join("");
+  }).join("");
 }
 
 /* ---------- Interaktive Karte (Leaflet, swisstopo) ---------- */
