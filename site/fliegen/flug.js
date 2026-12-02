@@ -11,6 +11,7 @@ const PW_SALZ = "pipoamchoche-flug:";
 const OK_KEY = "flug.ok";
 const ALLE = 15 * 60 * 1000;
 
+import { angemeldetFrei } from "../konto/frei.js?v=1";
 import { VOLTEN, VFARBE, volteSvg, volteLegende, volteWahl } from "./volten.js?v=30";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -29,6 +30,7 @@ async function sha(t){
 }
 async function tuer(){
   if (liesSitz(OK_KEY) === PW_HASH) return start();
+  if (await angemeldetFrei()){ schreibSitz(OK_KEY, PW_HASH); return start(); }   /* angemeldet: kein Passwort nötig */
   $("#sperre").hidden = false;
   $("#sperrePw").focus();
   $("#sperreForm").addEventListener("submit", async e => {

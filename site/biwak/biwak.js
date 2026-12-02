@@ -4,6 +4,7 @@
    - OpenStreetMap (Overpass, beim Veröffentlichen höchstens wöchentlich geholt): Hütten, Biwaks, Schutzhütten → huetten.json
    - swisstopo: Karten, Ortssuche; BAFU: Schutzgebiete; RainViewer: Regenradar
    Das Passwort ist nur eine Türe (statische Website); im Code steht nur die SHA-256-Prüfsumme. */
+import { angemeldetFrei } from "../konto/frei.js?v=1";
 
 const PW_HASH = "b66a94c62ee64294172ed9efb24fbac108d17a48ce20b23c8b54fa80a127edbd";
 const PW_SALZ = "pipoamchoche-biwak:";
@@ -26,6 +27,7 @@ async function sha(t){
 }
 async function tuer(){
   if (liesSitz(OK_KEY) === PW_HASH) return start();
+  if (await angemeldetFrei()){ schreibSitz(OK_KEY, PW_HASH); return start(); }   /* angemeldet: kein Passwort nötig */
   $("#sperre").hidden = false;
   $("#sperrePw").focus();
   $("#sperreForm").addEventListener("submit", async e => {

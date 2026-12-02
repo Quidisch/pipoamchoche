@@ -575,3 +575,4 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
   .fbrand{gap:6px}.fbrand b{font-size:1rem;white-space:nowrap}.fbrand img{width:34px;height:34px}
 }
 @media (max-width:440px){ .fbrand b{display:none} .fnav a{width:38px} }
+.sperre .sperre-konto{font-size:.85rem;opacity:.75;margin:14px 0 0}.sperre .sperre-konto a{color:inherit}

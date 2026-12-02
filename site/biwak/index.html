@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://wmts.geo.admin.ch https://tilecache.rainviewer.com https://pipo.goatcounter.com; connect-src 'self' https://api.open-meteo.com https://api3.geo.admin.ch https://data.geo.admin.ch https://api.rainviewer.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://wmts.geo.admin.ch https://tilecache.rainviewer.com https://pipo.goatcounter.com; connect-src 'self' https://*.googleapis.com https://api.open-meteo.com https://api3.geo.admin.ch https://data.geo.admin.ch https://api.rainviewer.com; frame-src https://pipoamchoche.firebaseapp.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="../schutz.js"></script>
 <script src="../look.js?v=2"></script>
@@ -20,7 +20,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="../fonts/fonts.css?v=1">
 <link rel="stylesheet" href="../fliegen/vendor/leaflet.css?v=1">
-<link rel="stylesheet" href="../fliegen/flug.css?v=52">
+<link rel="stylesheet" href="../fliegen/flug.css?v=53">
 <link rel="stylesheet" href="biwak.css?v=3">
 </head>
 <body>
@@ -51,6 +51,7 @@
       <button type="submit">Öffnen</button>
     </form>
     <p class="sperre-fehler" id="sperreFehler" hidden>Das Passwort stimmt nicht.</p>
+    <p class="sperre-konto">Mit Konto angemeldet? Dann brauchst du kein Passwort. <a href="/konto/">Anmelden</a></p>
   </section>
 
   <div id="inhalt" hidden>
@@ -211,6 +212,6 @@
 </main>
 
 <script src="../fliegen/vendor/leaflet.js?v=1"></script>
-<script type="module" src="biwak.js?v=3"></script>
+<script type="module" src="biwak.js?v=4"></script>
 </body>
 </html>
