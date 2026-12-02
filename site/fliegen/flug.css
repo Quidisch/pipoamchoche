@@ -487,10 +487,10 @@ polyline.vo-bahn{stroke:var(--ink);stroke-width:.4;stroke-dasharray:.4 1.4;strok
 .vo-chip i{width:16px;height:4px;border-radius:2px}
 .vo-chip i.vo-i-ab{width:10px;height:10px;border-radius:50%;border:1.5px dashed var(--muted)}
 .vo-chip i.vo-i-lp{width:12px;height:9px;border-radius:2px;background:color-mix(in srgb,var(--gelb) 30%,transparent);border:1.5px solid var(--gelb)}
-.vo-tx{margin:8px 0 0;padding-left:18px;font-size:.88rem}
+.vo-tx{margin:8px auto 0;max-width:720px;box-sizing:border-box;padding-left:18px;font-size:.88rem}
 .vo-tx li{margin:2px 0}
-.vo-hin{margin:6px 0 0;color:var(--muted);font-size:.78rem}
-.vo-gm{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:.88rem;font-weight:600;color:inherit;text-decoration:none}
+.vo-hin{margin:6px auto 0;max-width:720px;text-align:center;color:var(--muted);font-size:.78rem}
+.vo-gm{display:flex;width:fit-content;align-items:center;gap:6px;margin:10px auto 2px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:.88rem;font-weight:600;color:inherit;text-decoration:none}
 .vo-gm:hover{background:color-mix(in srgb,var(--muted) 12%,transparent)}
 .fp-legd{margin:4px 0 10px}.fp-legd summary{cursor:pointer;font-size:.8rem;font-weight:600;color:var(--muted)}.fp-legd .fp-leg{margin-top:6px}
 .dk-satz{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px;font-size:.92rem}
@@ -499,7 +499,7 @@ polyline.vo-bahn{stroke:var(--ink);stroke-width:.4;stroke-dasharray:.4 1.4;strok
 #druckKurve .zone{font-size:11px;fill:var(--muted);font-weight:600}
 #druckKurve .jetzt-l{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3}
 .fp-grd{margin:4px 0 10px}.fp-grd>summary{cursor:pointer;font-size:.8rem;font-weight:600;color:var(--muted)}.fp-grd .fp-gr{margin-top:6px}
-.vo-jetzt{display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:.88rem}
+.vo-jetzt{display:flex;align-items:center;gap:8px;margin:10px auto 0;max-width:720px;box-sizing:border-box;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:.88rem}
 .vo-jc{flex:none;width:18px;height:5px;border-radius:3px}
 .vo-blass{opacity:.28}.vo-blass .vo-flieger{display:none}
 .vo-best .vo-bahn{stroke-width:1.3}

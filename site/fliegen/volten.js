@@ -208,9 +208,9 @@ export const VOLTEN = {
       { t:"wald", p:[[0,8],[8,6],[10,30],[0,35]] },
       { t:"haeuser", p:[[33,30],[49,20],[92,13.5],[93,40],[63,45],[70,47],[73,50],[78,52],[84,51],[88,55],[52,63],[58,62],[62,68],[80,68],[88,72],[60,84],[18,79],[8,82],[66,71]] },
       { t:"falt", x:43, y:16, w:6, h:5 }, { t:"falt", x:33, y:34, w:6, h:5 },
-      { t:"volte", c:"o", ab:[20.7,68.9], p:[[20.7,68.9],[26,75.9],[68.5,75.9],[69.4,24.4],[51.5,24.8]] },
-      { t:"volte", c:"o", ab:[20.7,68.9], ast:5, p:[[20.7,68.9],[26,75.9],[68.5,75.9],[69.4,60],[69.4,52],[69.4,38.6],[46,37.8]] },
-      { t:"volte", c:"b", ab:[67.3,72.4], p:[[67.3,72.4],[54,78],[8.6,77],[7.9,41.7],[26.9,38.7]] },
+      { t:"volte", c:"o", ab:[20.7,68.9], p:[[20.7,68.9],[26,75.9],[68.5,75.9],[69.4,24.4],[46,25.2]] },
+      { t:"volte", c:"o", ab:[20.7,68.9], ast:5, p:[[20.7,68.9],[26,75.9],[68.5,75.9],[69.4,60],[69.4,52],[69.4,38.6],[39.4,39.3]] },
+      { t:"volte", c:"b", ab:[67.3,72.4], p:[[67.3,72.4],[54,78],[8.6,77],[7.9,41.7],[33.8,39.6]] },
       { t:"ziel", x:43.2, y:25.3 }, { t:"ziel", x:36.6, y:39.4 },
     ], tx:["Am Hang hangparallel einteilen und früh gegen den Hang drehen."] },
     { n:"Landung im Tal (Schiers)", ld:[46.96552,9.69390,640], h:71, x0:-32, leg:{ o:"Talwind", b:"Bergwind" }, el:[
@@ -221,8 +221,8 @@ export const VOLTEN = {
       { t:"block", p:[[-9,38],[6,38],[6,50],[-9,50]], l:"Halle" },
       { t:"haeuser", p:[[8.5,33],[12,33],[34,35],[60,30],[75,40],[88,45]] },
       { t:"falt", x:10, y:12.5, w:6, h:5 },
-      { t:"volte", c:"b", ab:[37.2,23], p:[[37.2,23],[-0.4,2.3],[-4.8,25],[6.4,25.8]] },
-      { t:"volte", c:"o", ab:[-2,44.1], p:[[-2,44.1],[12,48.7],[25.4,48.7],[26.5,30],[17.7,28.1]] },
+      { t:"volte", c:"b", ab:[37.2,23], p:[[37.2,23],[-0.4,2.3],[-4.8,25],[8.9,26.6]] },
+      { t:"volte", c:"o", ab:[-2,44.1], p:[[-2,44.1],[12,48.7],[25.4,48.7],[26.5,30],[14.4,27.5]] },
       { t:"ziel", x:11.7, y:26.9 },
     ], tx:["Talwind: Abbau über der ersten grossen Halle, Gegenanflug über der Autostrasse.", "Achtung Bahnlinie mit Fahrleitung: Bergwind-Volte genug hoch darüber."] },
   ],
@@ -246,8 +246,8 @@ export const VOLTEN = {
       { t:"haeuser", p:[[51,10],[55,12],[57,16],[72.6,11.7],[64,2.3],[30,20],[34,22],[37,25],[33,28],[38,19],[31,64],[37.5,64],[72,56]] },
       { t:"wind", c:"r", p:[[9.4,60],[23.4,54.7]] },
       { t:"wind", c:"b", p:[[93.8,46],[79.7,53]] },
-      { t:"volte", c:"r", ab:[42.5,53], p:[[42.5,53],[75,39],[68.8,27.3],[62.5,15.6],[69,29.5],[56.3,34.4]] },
-      { t:"volte", c:"b", ab:[72.3,35.6], p:[[72.3,35.6],[46.9,54.7],[38.3,42.2],[48.4,39]] },
+      { t:"volte", c:"r", ab:[42.5,53], p:[[42.5,53],[75,39],[68.8,27.3],[62.5,15.6],[69,29.5],[53.9,35.6]] },
+      { t:"volte", c:"b", ab:[72.3,35.6], p:[[72.3,35.6],[46.9,54.7],[38.3,42.2],[48.7,37.8]] },
       { t:"ziel", x:51.3, y:36.7 },
     ], tx:["Prüfungsgebiet, eher seltene Wetterlagen."] },
   ],
@@ -300,6 +300,16 @@ function ausflug(e){
   }
   return { t:best.t, ph:best.ph, re, rest:k >= 0 ? e.p.slice(k) : e.p.slice(-1) };
 }
+/* Schirm: genau zwei Kreise im Abbauraum (zusammen ~3 s), danach gleichmässig bis zum Landeplatz (Pipo: sonst zu lang) */
+const KREIS_S = 3, TEMPO = 11;
+function flugAnim(e, d, i){
+  const beginn = (1.2 + i * .6 + (e.ast ? 4 : 0)).toFixed(1);
+  if (!e.ab) return `<animateMotion dur="${(5 + e.p.length * .5).toFixed(1)}s" begin="${beginn}s" repeatCount="indefinite" rotate="0" path="${d}" calcMode="linear"/>`;
+  const a = ausflug(e), rest = [a.t, ...a.rest];
+  let lr = 0; for (let k = 1; k < rest.length; k++) lr += Math.hypot(rest[k][0] - rest[k - 1][0], rest[k][1] - rest[k - 1][1]);
+  const lk = 2 * 2 * Math.PI * AB_R, dur = KREIS_S + lr / TEMPO, kp = (lk / (lk + lr)).toFixed(3), kt = (KREIS_S / dur).toFixed(3);
+  return `<animateMotion dur="${dur.toFixed(1)}s" begin="${beginn}s" repeatCount="indefinite" rotate="0" path="${abbauWeg(e)}" keyPoints="0;${kp};1" keyTimes="0;${kt};1" calcMode="linear"/>`;
+}
 function abbauWeg(e){
   const [cx, cy] = e.ab, a = ausflug(e), sw = a.re ? 1 : 0, o = a.t, u = [2 * cx - o[0], 2 * cy - o[1]], r = AB_R;
   const kreis = `M${f1(o[0])},${f1(o[1])} A${r},${r} 0 1 ${sw} ${f1(u[0])},${f1(u[1])} A${r},${r} 0 1 ${sw} ${f1(o[0])},${f1(o[1])}`;
@@ -340,7 +350,7 @@ export function volteSvg(v, ruhig, bestC, bild){
       oben.push(`<g class="vo-v${bestC ? (e.c === bestC ? " vo-best" : " vo-blass") : ""}" style="--c:${c};--i:${i}">` +
         (e.ab && !e.ast ? `<circle class="vo-ab${rechtsVolte(e.p) ? "" : " vo-links"}" cx="${e.ab[0]}" cy="${e.ab[1]}" r="4.6"/>` : "") +
         `<path class="vo-bahn" d="${d}" pathLength="1"/><polygon class="vo-sp" points="${spitze(e.p)}"/>` +
-        (ruhig ? "" : `<g class="vo-flieger">${SCHIRM}<animateMotion dur="${(5 + e.p.length * .5 + (e.ab ? 4 : 0)).toFixed(1)}s" begin="${(1.2 + i * .6 + (e.ast ? 4 : 0)).toFixed(1)}s" repeatCount="indefinite" rotate="0" path="${e.ab ? abbauWeg(e) : d}" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></g>`) +
+        (ruhig ? "" : `<g class="vo-flieger">${SCHIRM}${flugAnim(e, d, i)}</g>`) +
         `</g>`);
     }
   }
