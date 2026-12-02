@@ -586,7 +586,7 @@ function fusion(){
   const T = dabsTageListe();
   const dz = [];
   for (const t of T) for (const g of t.gebiete) if (g.lat != null && g.km && dabsImBand(g) && km(STO.lat, STO.lon, g.lat, g.lon) - g.km <= 10)
-    for (const [a, b] of g.zeiten){ const A = utc(t.datum, a), B = utc(t.datum, b); if (B < A) B.setUTCDate(B.getUTCDate() + 1); dz.push({ name:g.name, A:+A, B:+B, unten:g.unten.txt, oben:g.oben.txt }); }
+    for (const [a, b] of g.zeiten){ const A = utc(t.datum, a), B = utc(t.datum, b); if (B < A) B.setUTCDate(B.getUTCDate() + 1); dz.push({ name:g.name, A:+A, B:+B, unten:g.unten.txt, oben:g.oben.txt, um:g.unten.m }); }
   /* MeteoSchweiz-Bericht: Stichworte */
   const txt = ((D.bericht && [...(D.bericht.lage || []), ...(D.bericht.nord || [])]) || []).join(" ");
   const worte = [["Föhn", /föhn/i], ["Bise", /\bbise/i], ["Gewitter", /gewitter/i], ["Sturm", /sturm|stürmisch/i], ["Nebel/Hochnebel", /nebel/i], ["Schauer", /schauer/i]].filter(([, r]) => r.test(txt)).map(([w]) => w);
@@ -702,6 +702,14 @@ function fusion(){
     const t = thermikBei(i); if (!t) continue;
     z.thermik = { ...t, kl:t.agl >= 1500 ? "sehr gut" : t.agl >= 1000 ? "gut" : t.agl >= 800 ? "schwach" : null, steigen:t.agl >= 1500 ? 2 : t.agl >= 1000 ? 1 : t.agl >= 800 ? 0.5 : 0 };
   }
+  /* Luftraum nur, wenn erreichbar (Pipo 2026-12-02): Untergrenze unter Starthöhe bzw. Thermik-Obergrenze + 300 m */
+  const sH = Math.max(startHoehe(), ele);
+  for (const z of zuk){
+    z.reich = Math.max(sH, z.thermik ? z.thermik.top : 0) + 300;
+    const vor = z.luft.length;
+    z.luft = z.luft.filter(l => l.um == null || l.um < z.reich);
+    if (vor && !z.luft.length) z.gr = z.gr.filter(x => x !== "Luftraum");
+  }
   const thH = zuk.filter(z => z.tag === heuteISO() && z.thermik);
   const thStart = thH.find(z => z.thermik.agl >= 800) || null;
   const thBest = thH.length ? thH.reduce((a, b) => b.thermik.agl > a.thermik.agl ? b : a) : null;
@@ -778,7 +786,10 @@ function flugPrognose(){
   f.push(["Trockenheit", tu ? `Bodenluft überadiabatisch (${tu.gradient.toFixed(1)} °C/100 m)${tu.trocken ? ", Boden trocken" : ""}: bodennah turbulent, Böen nehmen bis in den Abend zu. Am ruhigsten am Morgen.` : `Bodenluft nicht überadiabatisch${F.zuk[0] && F.zuk[0].boden != null ? `, Bodenfeuchte ${Math.round(F.zuk[0].boden * 100)} %` : ""}: keine besondere Bodenturbulenz.`]);
   f.push(["Druck", `Föhn ${F.foM != null ? (F.foM > 0 ? "+" : "") + F.foM.toFixed(1) + " hPa (" + esc(F.paar.n) + ")" : "–"}, Bise ${F.biM != null ? (F.biM > 0 ? "+" : "") + F.biM.toFixed(1) + " hPa" : "–"}, gemessen und mit Modelltrend weitergerechnet`]);
   const dzH = F.dz.filter(z => z.B > Date.now() && z.A < Date.now() + 36 * 3600e3);
-  f.push(["Luftraum", dzH.length ? `${[...new Set(dzH.map(z => z.name))].map(esc).join(", ")} in der Nähe aktiv (${bandTxt()}), siehe Reiter Luftraum` : `keine DABS-Zone in der Nähe (${bandTxt()})`]);
+  { const rMax = Math.max(...F.zuk.filter(z => z.tag === heuteISO()).map(z => z.reich || 0), 0);
+    const hoch = dzH.filter(z => z.um != null && z.um >= rMax), tief = dzH.filter(z => !(z.um != null && z.um >= rMax));
+    if (hoch.length) f.push(["Luftraum", `${tief.length ? `${[...new Set(tief.map(z => z.name))].map(esc).join(", ")} aktiv und erreichbar. ` : ""}${[...new Set(hoch.map(z => z.name))].map(esc).join(", ")} ab ${[...new Set(hoch.map(z => z.unten))].map(esc).join(", ")}: mit der heutigen Thermik nicht erreichbar (höchstens etwa ${Math.round(rMax / 100) * 100} m).`]);
+    else f.push(["Luftraum", dzH.length ? `${[...new Set(dzH.map(z => z.name))].map(esc).join(", ")} in der Nähe aktiv (${bandTxt()}), siehe Reiter Luftraum` : `keine DABS-Zone in der Nähe (${bandTxt()})`]); }
   if (F.worte.length) f.push(["MeteoSchweiz", "Bericht erwähnt: " + esc(F.worte.join(", "))]);
   el.innerHTML = `<p class="fp-fazit s${F.jetzt ? F.jetzt.st : 0}"><b>${F.jetzt ? AMPEL[F.jetzt.st] : "–"}</b> jetzt${F.jetzt && F.jetzt.gr.length ? ` (${esc(F.jetzt.gr.join(", "))})` : ""}. ${fazit}</p>`
     + reihe(F.v ? `Gemessen<small>${esc(F.v.name)}</small>` : "", vergZ)
