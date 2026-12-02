@@ -32,7 +32,7 @@ a{color:inherit}
 .ftitel .ic{width:22px;height:22px}
 
 /* Passwort */
-.sperre{max-width:360px;margin:12vh auto;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px 24px}
+.sperre{box-sizing:border-box;width:100%;max-width:400px;margin:12vh auto;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px 24px}
 .sperre-ic{width:56px;height:56px;fill:none;stroke:var(--akzent);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .sperre h1{font-family:var(--display);font-weight:500;margin:8px 0 4px}
 .sperre p{color:var(--muted);margin:0 0 16px}
@@ -562,3 +562,16 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 /* Hinweis bei Trackpad-Vergrösserung (Pipo 2026-12-02) */
 .zoom-tipp{position:absolute;left:0;top:0;transform-origin:50% 0;z-index:3000;max-width:min(560px,92vw);padding:10px 16px;border-radius:14px;background:rgba(30,27,24,.9);color:#fff;font-size:.9rem;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .zoom-tipp[hidden]{display:none}
+
+/* Leiste der ganzen Website auch hier (Pipo 2026-12-02) */
+.fnav{display:flex;align-items:center;gap:4px}
+.fnav a{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#f3ede4;opacity:.78;text-decoration:none;transition:background .15s,opacity .15s}
+.fnav a:hover,.fnav a:focus-visible{opacity:1;background:rgba(255,255,255,.1)}
+.fnav a.an{opacity:1;background:rgba(255,255,255,.14);box-shadow:inset 0 -2px 0 #e2694a}
+.fnav .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fnav-sep{width:1px;height:22px;background:rgba(255,255,255,.22);margin:0 4px}
+@media (max-width:520px){
+  .fnav{gap:0}.fnav a{width:34px;height:36px}.fnav .ic{width:20px;height:20px}.fnav-sep{margin:0 2px}
+  .fbrand{gap:6px}.fbrand b{font-size:1rem;white-space:nowrap}.fbrand img{width:34px;height:34px}
+}
+@media (max-width:440px){ .fbrand b{display:none} .fnav a{width:38px} }
