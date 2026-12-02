@@ -357,11 +357,33 @@ const startHoehe = () => STO.ele || (D.sto && D.sto.elevation) || 0;
 const imFlugband = (alt, d) => d <= 10 || (d <= 25 && alt <= startHoehe() + 1300);
 function standortKopf(){ $("#stoName").textContent = STO.n; favZeichnen(); }
 /* Favoriten = Fluggebiete der Flugschule (Pipo 2026-12-02): ein Tipp setzt den Standort, Punkt = Einschätzung heute */
+/* Favoriten-Farbe = Lage JETZT, gleich gerechnet wie «Fliegen jetzt» (Pipo 2026-12-02 «Farbe passt nicht immer»):
+   gewählter Platz = Flugprognose (fusion), andere = Modell dieser Stunde am Platz + Messung in der Flughöhe */
+function favJetzt(g, an){
+  if (an){ try{ const F = fusion(); if (F && F.jetzt) return { st:F.jetzt.st, gr:F.jetzt.gr }; }catch(e){} }
+  const x = stunden(g.id).find(h => h.t.slice(0, 13) === jetztStd());
+  if (!x) return null;
+  let st = 0; const gr = [];
+  const p = (b, s_, t) => { if (b){ st = Math.max(st, s_); gr.push(t); } };
+  const w = x.w85, gb = x.g10;
+  p(w >= 30, 2, "starker Wind"); p(w >= 20 && w < 30, 1, "Wind");
+  p(gb >= 40, 2, "starke Böen"); p(gb >= 28 && gb < 40, 1, "Böen");
+  p(x.regen >= 0.1, 2, "Regen"); p(x.cape >= 800, 2, "Gewitter");
+  const fo = (foehnIdx().find(h => h.t && h.t.slice(0, 13) === jetztStd()) || {}).v, bi = (biseIdx().find(h => h.t && h.t.slice(0, 13) === jetztStd()) || {}).v;
+  p(fo != null && Math.abs(fo) > 6, 2, "Föhn"); p(fo != null && Math.abs(fo) > 4 && Math.abs(fo) <= 6, 1, "Föhntendenz");
+  p(bi != null && bi > 5, 2, "Bise"); p(bi != null && bi > 3 && bi <= 5, 1, "Bise");
+  const m = [...Object.values(D.msw || {}), ...(D.wm || [])].filter(s => s.w != null && s.lat != null && s.alt >= Math.min(900, g.ele - 300))
+    .map(s => ({ ...s, d:km(g.lat, g.lon, s.lat, s.lon) })).filter(s => s.d <= 10 || (s.d <= 25 && s.alt <= g.ele + 1300))
+    .map(s => ({ ...s, st:windSt(s.w, s.g) })).sort((a, b) => b.st - a.st || b.w - a.w)[0];
+  if (m && m.st){ st = Math.max(st, m.st); gr.unshift(`gemessen ${m.name} ${rund(m.w)}/${rund(m.g)} km/h`); }
+  return { st, gr };
+}
 function favZeichnen(){
   const box = $("#stoFav"); if (!box) return;
-  const bew = {}; try{ if (D.prog) for (const x of schulGebiete()) bew[x.g.id] = x; }catch(e){}
-  box.innerHTML = `<span class="fav-t">Favoriten</span>` + SCHULE.map(g => { const b = bew[g.id], an = Math.abs(STO.lat - g.lat) < 0.002 && Math.abs(STO.lon - g.lon) < 0.002;
-    return `<button type="button" class="fav f${b && b.st < 9 ? b.st : "x"}${an ? " an" : ""}" data-fav="${g.id}" title="${esc(b ? b.gr.slice(0, 2).join(", ") : g.info)}"><i class="s${b && b.st < 9 ? b.st : "x"}"></i>${esc(g.n)}</button>`; }).join("");
+  box.innerHTML = `<span class="fav-t">Favoriten jetzt</span>` + SCHULE.map(g => { const an = Math.abs(STO.lat - g.lat) < 0.002 && Math.abs(STO.lon - g.lon) < 0.002;
+    let b = null; try{ if (D.prog) b = favJetzt(g, an); }catch(e){}
+    const k = b ? b.st : "x";
+    return `<button type="button" class="fav f${k}${an ? " an" : ""}" data-fav="${g.id}" title="${esc(b ? `${AMPEL[b.st]}${b.gr.length ? ": " + b.gr.slice(0, 3).join(", ") : ""}` : g.info)}"><i class="s${k}"></i>${esc(g.n)}</button>`; }).join("");
 }
 /* Ortssuche über swisstopo (Ortschaften, Berge, Flurnamen in der Schweiz) */
 async function standortSuchen(text){
