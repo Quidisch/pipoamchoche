@@ -923,7 +923,20 @@ function flugPrognose(){
 function bericht(){
   const b = D.bericht; const el = $("#bericht"); if (!el) return;
   if (!b || (!b.lage && !b.nord)){ el.innerHTML = `<p class="leer">Textprognose gerade nicht verfügbar. <a href="https://www.meteoschweiz.admin.ch/wetter/wetterbericht.html" target="_blank" rel="noopener">Bei MeteoSchweiz öffnen</a></p>`; return; }
-  const block = (titel, zeilen) => zeilen && zeilen.length ? `<div class="bb"><h3>${titel}</h3>${zeilen.map(z => `<p>${esc(z)}</p>`).join("")}</div>` : "";
+  /* Pipo 2026-12-02: Zeilen, die mitten im Satz umbrechen, wieder zusammenfügen; Tagesnamen als Überschrift, Tage als Karten nebeneinander */
+  const istTitel = z => z.length <= 40 && !/[.,;!?]$/.test(z) && /^(Heute|Morgen|Übermorgen|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Wochenende|Am |In der Nacht|Nacht|Abend)/.test(z) && !/\b(mit|und|in|der|die|das|um|bis|auf)$/.test(z);
+  const gruppen = zeilen => { const g = []; let akt = { t:"", p:[] };
+    for (const z of zeilen){
+      if (istTitel(z)){ if (akt.t || akt.p.length) g.push(akt); akt = { t:z, p:[] }; continue; }
+      const l = akt.p.length - 1;
+      if (l >= 0 && (!/[.!?:]$/.test(akt.p[l]) || /^[a-zäöü]/.test(z))) akt.p[l] += " " + z; else akt.p.push(z);
+    }
+    if (akt.t || akt.p.length) g.push(akt); return g; };
+  const block = (titel, zeilen) => { if (!zeilen || !zeilen.length) return "";
+    const g = gruppen(zeilen), tage = g.filter(x => x.t).length >= 2;
+    const inhalt = tage ? `<div class="bb-tage">${g.map(x => `<div class="bb-tag">${x.t ? `<h4>${esc(x.t)}</h4>` : ""}${x.p.map(z => `<p>${esc(z)}</p>`).join("")}</div>`).join("")}</div>`
+      : g.map(x => (x.t ? `<h4>${esc(x.t)}</h4>` : "") + x.p.map(z => `<p>${esc(z)}</p>`).join("")).join("");
+    return `<div class="bb${tage ? " bb-breit" : ""}"><h3>${titel}</h3>${inhalt}</div>`; };
   el.innerHTML = block("Allgemeine Lage", b.lage) + block("Deutschschweiz und Nordbünden", b.nord) + block("Aussichten", b.ausblick)
     + `<p class="quellen">Quelle: MeteoSchweiz. Massgebend ist der <a href="https://www.meteoschweiz.admin.ch/wetter/wetterbericht.html" target="_blank" rel="noopener">Originalbericht</a>.</p>`;
 }
