@@ -208,7 +208,7 @@ h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .quellen{color:var(--muted);font-size:.78rem}
 
 @media (max-width:640px){
-  .fbrand b{display:none}
+  .ftitel{display:none}
   .regionen{grid-template-columns:1fr}
   .lage{grid-template-columns:1fr 1fr}
   .kachel b{font-size:1.15rem}
