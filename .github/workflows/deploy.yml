@@ -32,6 +32,8 @@ jobs:
       - run: node tools/rezeptseiten.js
       # Luftraum (DABS) für den Gleitschirm-Bereich (tools/flugdaten.sh, Fehler stoppen nichts)
       - run: bash tools/flugdaten.sh
+      # Lawinenbulletin und SLF-Schneestationen für den Ski-Bereich (tools/skidaten.sh, Fehler stoppen nichts)
+      - run: bash tools/skidaten.sh
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
