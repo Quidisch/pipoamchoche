@@ -62,7 +62,7 @@ const richtung = d => d == null || isNaN(d) ? "–" : RICHT[Math.round(((d % 360
 const windKl = v => v == null || isNaN(v) ? "w0" : v < 15 ? "w1" : v < 25 ? "w2" : v < 35 ? "w3" : "w4";
 /* Pfeil zeigt, wohin der Wind weht (Richtung + 180°) */
 const pfeil = (d, v, gr = 18) => d == null || isNaN(d) ? `<span class="pf leer" style="width:${gr}px;height:${gr}px"></span>` :
-  `<svg class="pf ${windKl(v)}" width="${gr}" height="${gr}" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${(d + 180) % 360}deg)"><path d="M12 3l6 9h-4v9h-4v-9H6z"/></svg>`;
+  `<svg class="pf ${windKl(v)}" width="${gr}" height="${gr}" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${(d + 180) % 360}deg)"><path d="M12 2.5 19.5 21 12 16.2 4.5 21z"/></svg>`;
 const zeit = d => d.toLocaleTimeString("de-CH", { hour:"2-digit", minute:"2-digit", timeZone:"Europe/Zurich" });
 const vor = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? "gerade eben" : m < 60 ? `vor ${m} Min` : `vor ${Math.round(m / 60)} Std`; };
 
@@ -426,7 +426,8 @@ function dabsZeigen(){
   $("#dabs").innerHTML = `<div class="dabs-karte" id="dabsKarte"></div>
     <p class="leg dabs-leg"><span><i class="dl-akt"></i>jetzt aktiv</span><span><i class="dl-spaeter"></i>${dabsTag === 0 ? "kommt heute noch" : "aktiv an diesem Tag"}</span><span><i class="dl-vorbei"></i>heute vorbei</span></p>
     <div class="dabs-liste">${liste}</div>
-    <p class="hinweis">Zeiten in Schweizer Zeit. DABS-Version ${esc(t.version)} von Skyguide. Massgebend ist immer das <a href="https://www.skybriefing.com/o/dabs?${dabsTag === 0 ? "today" : "tomorrow"}" target="_blank" rel="noopener">Original-PDF</a> (<a href="${bild}?v=${esc(t.version)}" target="_blank" rel="noopener">Skyguide-Karte als Bild</a>).</p>`;
+    <a class="dabs-bild" href="${bild}?v=${esc(t.version)}" target="_blank" rel="noopener"><img src="${bild}?v=${esc(t.version)}" alt="DABS-Karte ${esc(dabsName(t.datum))}" loading="lazy"></a>
+    <p class="hinweis">Zeiten in Schweizer Zeit. DABS-Version ${esc(t.version)} von Skyguide. Massgebend ist immer das <a href="https://www.skybriefing.com/o/dabs?${dabsTag === 0 ? "today" : "tomorrow"}" target="_blank" rel="noopener">Original-PDF</a> (Skyguide-Karte daneben, antippen zum Vergrössern).</p>`;
   dabsKarte(t, geb);
 }
 
@@ -541,10 +542,10 @@ function stationen(){
   else l = l.filter(s => s.alt >= 1000 || s.quelle === "MeteoSchweiz");
   l.sort((a, b) => (b.alt || 0) - (a.alt || 0));
   if (!l.length){ $("#stationen").innerHTML = `<p class="leer">Keine aktuellen Messwerte.</p>`; return; }
-  $("#stationen").innerHTML = `<div class="st kopf"><span>Station</span><span>Wind</span><span>Böen</span><span>°C</span></div>` + l.slice(0, 120).map(s =>
+  $("#stationen").innerHTML = `<div class="st kopf"><span>Station</span><span>Wind km/h</span><span>Spitze</span><span>°C</span></div>` + l.slice(0, 120).map(s =>
     `<div class="st"><span class="sn"><b>${esc(s.name)}</b><small>${rund(s.alt)} m · ${esc(s.quelle)} · ${vor(s.t)}</small></span>
      <span class="sw">${pfeil(s.dir, s.w)}<b class="${windKl(s.w)}">${rund(s.w)}</b><small>${richtung(s.dir)}</small></span>
-     <span class="${windKl(s.g)}">${rund(s.g)}</span><span>${s.temp == null ? "–" : (+s.temp).toFixed(1)}</span></div>`).join("");
+     <span class="sg"><b class="${windKl(s.g)}">${rund(s.g)}</b>${s.g != null && s.w != null && s.g - s.w >= 15 ? `<small>böig</small>` : ""}</span><span>${s.temp == null ? "–" : (+s.temp).toFixed(1)}</span></div>`).join("");
 }
 
 /* ---------- Interaktive Karte (Leaflet, swisstopo) ---------- */
@@ -592,9 +593,10 @@ function windIcon(s, klein){
   const cls = `wa${tief ? " tief" : ""}${klein ? " wm" : ""}`;
   if (s.w == null || s.dir == null || s.w < 3)
     return L.divIcon({ className:cls + " still", iconSize:[12, 12], iconAnchor:[6, 6], html:"" });
-  const g = Math.min(34, 18 + s.w * 0.35);
+  const g = Math.min(30, 18 + s.w * 0.3);
+  const boe = s.g != null && !isNaN(s.g) ? `<i style="color:${PF_FARBE(s.g)}">${rund(s.g)}</i>` : "";
   return L.divIcon({ className:cls, iconSize:[g, g], iconAnchor:[g / 2, g / 2],
-    html:`<svg viewBox="0 0 24 24" style="transform:rotate(${(s.dir + 180) % 360}deg)"><path d="M12 1.5 19 11h-4.2v11.5H9.2V11H5z" fill="${PF_FARBE(s.w)}"/></svg><b>${rund(s.w)}</b>` });
+    html:`<svg viewBox="0 0 24 24" style="transform:rotate(${(s.dir + 180) % 360}deg)"><path d="M12 1.5 20.5 22.5 12 17.2 3.5 22.5z" fill="${PF_FARBE(s.w)}"/></svg><b><span style="color:${PF_FARBE(s.w)}">${rund(s.w)}</span>${boe}</b>` });
 }
 function stationPopup(s){
   return `<div class="pop"><b>${esc(s.name)}</b><small>${rund(s.alt)} m · ${esc(s.quelle || "MeteoSchweiz")} · ${vor(s.t)}</small>
@@ -778,7 +780,7 @@ function emagramm(prof, boden, z0){
     : wTop - z0 < 300 ? "Stabil: kaum Thermik." : wolke ? `Thermik bis etwa <b>${wTop} m</b>, Wolkenbasis um <b>${Math.round(zKond / 50) * 50} m</b>.` : `Blauthermik bis etwa <b>${wTop} m</b> (keine Quellwolken).`;
   return { svg, text };
 }
-const pfeilSvg = (d, v) => d == null ? "" : `<g class="${windKl(v)}" transform="rotate(${(d + 180) % 360})"><path class="pa" d="M0,-8 L5,1 L1.6,1 L1.6,8 L-1.6,8 L-1.6,1 L-5,1 Z" fill="currentColor"/></g>`;
+const pfeilSvg = (d, v) => d == null ? "" : `<g class="${windKl(v)}" transform="rotate(${(d + 180) % 360})"><path class="pa" d="M0,-8 L6,7 L0,3.4 L-6,7 Z" fill="currentColor"/></g>`;
 
 /* ---------- Previtemps: Nord-Süd-Paare im gleichen Emagramm (wie MeteoSchweiz-App) ---------- */
 const PAARE = [
