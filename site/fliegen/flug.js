@@ -289,7 +289,7 @@ const AMPEL = ["fliegbar", "aufpassen", "eher nicht"];
 
 /* ---------- Darstellung ---------- */
 function alles(){
-  stand(); favZeichnen(); volteZeichnen(); camsZeichnen(); lage(); flugPrognose(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
+  stand(); favZeichnen(); volteZeichnen(); lage(); flugPrognose(); nordSued(); bericht(); matrix(); dabsZeigen(); tagKnoepfe(); regionen(); druckKurve(); stationenFilter(); stationen(); karte(); sonden(); previLaden(); if (ORT.lat != null) ortLaden();
 }
 
 /* Nord–Süd-Druckunterschied aus Flughafen-QNH (METAR), Ersatz: MeteoSchweiz-Stationen (QFF) */
@@ -363,7 +363,7 @@ async function standortSetzen(o){
    bis 25 km und höchstens 1300 m über Start, sehr nahe Gipfel (≤ 10 km, z. B. Säntis bei Ebenalp) immer */
 const startHoehe = () => STO.ele || (D.sto && D.sto.elevation) || 0;
 const imFlugband = (alt, d) => d <= 10 || (d <= 25 && alt <= startHoehe() + 1300);
-function standortKopf(){ $("#stoName").textContent = STO.n; $("#titelOrt").textContent = STO.n; favZeichnen(); volteZeichnen(); camsZeichnen(); }
+function standortKopf(){ $("#stoName").textContent = STO.n; $("#titelOrt").textContent = STO.n; favZeichnen(); volteZeichnen(); }
 /* Favoriten = Fluggebiete der Flugschule (Pipo 2026-12-02): ein Tipp setzt den Standort, Punkt = Einschätzung heute */
 /* Favoriten-Farbe = Lage JETZT, gleich gerechnet wie «Fliegen jetzt» (Pipo 2026-12-02 «Farbe passt nicht immer»):
    gewählter Platz = Flugprognose (fusion), andere = Modell dieser Stunde am Platz + Messung in der Flughöhe */
@@ -445,31 +445,6 @@ function radErstNachKlick(map){
     if (!tipp){ tipp = document.createElement("div"); tipp.className = "rad-tipp"; tipp.textContent = "In die Karte klicken, dann mit dem Mausrad zoomen"; el.appendChild(tipp); }
     tipp.classList.add("zeigen"); clearTimeout(zeit); zeit = setTimeout(() => tipp.classList.remove("zeigen"), 1400);
   }, { passive:true });
-}
-/* Webcams der Bergbahnen (Pipo 2026-12-02): nur Kameras vor Ort (Fluggebiet: fest zugeordnet, sonst ≤ 3 km), sonst kein Webcam-Bereich. Vorschaubild direkt von roundshot, Klick öffnet das Panorama */
-const CAMS = [
-  { n:"Säntis", lat:47.2493, lon:9.3433, rs:156, url:"https://saentis.roundshot.com/" },
-  { n:"Ebenalp", g:"s_ebenalp", lat:47.2846, lon:9.4094, rs:724, url:"https://ebenalp.roundshot.com/" },
-  { n:"Kronberg Gipfel", g:"s_kronberg", lat:47.2912, lon:9.3260, rs:1272, url:"https://kronberg.roundshot.com/gipfel/" },
-  { n:"Kronberg Talstation", g:"s_kronberg", lat:47.3199, lon:9.3283, rs:1275, url:"https://kronberg.roundshot.com/talstation/" },
-  { n:"Hoher Kasten Rheintal", g:"s_hoherkasten", lat:47.2837, lon:9.4851, bild:"https://webcam.hoherkasten.ch/rheintal.jpg", url:"https://www.hoherkasten.ch/en/learn/webcam-weather/" },
-  { n:"Wolzenalp", lat:47.2560, lon:9.1830, rs:796, url:"https://wolzenalp.roundshot.com/" },
-  { n:"Chäserrugg", lat:47.1550, lon:9.3130, rs:75, url:"https://chaeserrugg.roundshot.com/" },
-  { n:"Altstätten", lat:47.3770, lon:9.5480, rs:1437, url:"https://altstaetten.roundshot.com/" },
-  { n:"Heiden", lat:47.4420, lon:9.5330, rs:30, url:"https://heiden.roundshot.com/" },
-  { n:"Triesenberg", g:"s_vaduz", lat:47.1180, lon:9.5430, rs:1576, url:"https://triesenberg.roundshot.com/" },
-  { n:"Malbun Sareis", lat:47.0930, lon:9.6130, rs:1546, url:"https://malbun.roundshot.com/sareis/" },
-];
-function camsZeichnen(){
-  const box = $("#cams"); if (!box) return;
-  const g = SCHULE.find(x => Math.abs(STO.lat - x.lat) < 0.002 && Math.abs(STO.lon - x.lon) < 0.002);
-  const nah = CAMS.map(c => ({ ...c, d:km(STO.lat, STO.lon, c.lat, c.lon) })).filter(c => g ? c.g === g.id : c.d <= 3).sort((a, b) => a.d - b.d).slice(0, 3);
-  if (!nah.length){ box.hidden = true; box.innerHTML = ""; return; }
-  const t = Math.floor(Date.now() / 600000);
-  box.hidden = false;
-  box.innerHTML = `<div class="vo-kopf"><h3>Webcams</h3><span class="vo-n">${esc(g ? g.n : STO.n)}</span></div>
-    <div class="cam-reihe">${nah.map(c => `<a class="cam" href="${c.url}" target="_blank" rel="noopener"><img src="${c.rs ? `https://backend.roundshot.com/cams/${c.rs}/thumbnail` : c.bild}?t=${t}" alt="Webcam ${esc(c.n)}" loading="lazy" referrerpolicy="no-referrer"><span>${esc(c.n)} ↗</span></a>`).join("")}</div>`;
-  box.querySelectorAll(".cam img").forEach(i => i.addEventListener("error", () => i.closest(".cam").classList.add("cam-weg"), { once:true }));
 }
 /* Ortssuche über swisstopo (Ortschaften, Berge, Flurnamen in der Schweiz) */
 async function standortSuchen(text){

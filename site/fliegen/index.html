@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://backend.roundshot.com https://*.roundshot.com https://webcam.hoherkasten.ch https://wmts.geo.admin.ch https://tilecache.rainviewer.com https://pipo.goatcounter.com; connect-src 'self' https://api.open-meteo.com https://air-quality-api.open-meteo.com https://api3.geo.admin.ch https://data.geo.admin.ch https://winds.mobi https://api.rainviewer.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://wmts.geo.admin.ch https://tilecache.rainviewer.com https://pipo.goatcounter.com; connect-src 'self' https://api.open-meteo.com https://air-quality-api.open-meteo.com https://api3.geo.admin.ch https://data.geo.admin.ch https://winds.mobi https://api.rainviewer.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="../schutz.js"></script>
 <script src="../look.js?v=2"></script>
@@ -20,7 +20,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="stylesheet" href="../fonts/fonts.css?v=1">
 <link rel="stylesheet" href="vendor/leaflet.css?v=1">
-<link rel="stylesheet" href="flug.css?v=44">
+<link rel="stylesheet" href="flug.css?v=45">
 </head>
 <body>
 <header class="fkopf">
@@ -75,7 +75,6 @@
     </section>
     <section class="lage" id="lage" aria-label="Lage am Standort"></section>
     <section class="volte" id="volte" hidden aria-label="Volte am Landeplatz"></section>
-    <section class="volte cams" id="cams" hidden aria-label="Webcams"></section>
     <section class="kdetail" id="kDetail" hidden></section>
     <section class="fp">
       <div class="kopf"><h2>Flugprognose <span id="fpOrt"></span></h2></div>
@@ -264,6 +263,6 @@
 </main>
 
 <script src="vendor/leaflet.js?v=1"></script>
-<script type="module" src="flug.js?v=60"></script>
+<script type="module" src="flug.js?v=61"></script>
 </body>
 </html>
