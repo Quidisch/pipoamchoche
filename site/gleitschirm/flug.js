@@ -684,7 +684,7 @@ function druckKurve(){
 /* Stationsliste nach Regionen (Pipo 2026-12-02): Berg-Regionen wie in der Prognose,
    tiefe Stationen nördlich der Alpen in eigene Mittelland-Gruppen, von Ost nach West. */
 const GRUPPEN = [   /* von Ost nach West (Pipo 2026-12-02) */
-  { id:"en", n:"Engadin" }, { id:"os", n:"Ostschweiz / Alpstein" }, { id:"gr", n:"Graubünden" }, { id:"gl", n:"Glarnerland / Walensee" },
+  { id:"os", n:"Ostschweiz / Alpstein" }, { id:"en", n:"Engadin" }, { id:"gr", n:"Graubünden" }, { id:"gl", n:"Glarnerland / Walensee" },
   { id:"mo", n:"Mittelland Ost (Zürich, Thurgau)" }, { id:"ti", n:"Tessin" }, { id:"zs", n:"Zentralschweiz" }, { id:"mm", n:"Mittelland Mitte (Aargau, Luzern)" },
   { id:"bo", n:"Berner Oberland" }, { id:"nw", n:"Nordwestschweiz / Basel" }, { id:"vs", n:"Wallis" }, { id:"mw", n:"Mittelland West (Bern, Freiburg)" },
   { id:"fr", n:"Freiburger Voralpen" }, { id:"jura", n:"Jura" }, { id:"gs", n:"Genferseegebiet" },
