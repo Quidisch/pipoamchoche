@@ -290,7 +290,8 @@ body.kvoll{overflow:hidden}
 .karte-box.voll .karte-rahmen{flex:1;display:flex}
 /* Start- und Landeplätze */
 .leaflet-div-icon.fs{display:grid;place-items:center;border-radius:50%;border:1.5px solid #fff;font-size:9px;font-weight:700;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.fs-start{background:#2463a6}
+.fs-start{background:#2463a6} .fs-start.fs-gruen{background:#3f9a5c} .fs-start.fs-rot{background:#c8352c} .fs-start.fs-grau{background:#8a8580}
+.pop .amp{margin:4px 0;padding:3px 6px;border-radius:6px;font-size:.8rem;color:#fff} .amp-gruen{background:#3f9a5c} .amp-rot{background:#c8352c} .amp-grau{background:#8a8580}
 .fs-land{background:#2f8a4f}
 .fs-geb{background:#6a5acd}
 /* Stand der Daten */
@@ -425,3 +426,4 @@ em.ic-t{background:#b07a1c}em.ic-v{background:#3b6e8f}em.ic-s{background:#b8893f
 .fp-mv .hinweis{font-size:.76rem;color:var(--muted);margin:6px 0 2px}
 
 .cape-txt{display:block;font-size:.72rem;font-weight:500;color:var(--muted,#6e675d);margin-top:2px}
+.fp-th{color:#c8741c;font-weight:700;font-size:.66rem}

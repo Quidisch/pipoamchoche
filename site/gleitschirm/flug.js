@@ -328,8 +328,8 @@ const PROG_V = ["wind_speed_10m","wind_gusts_10m","wind_direction_10m","wind_spe
   "cape","freezing_level_height","pressure_msl","precipitation","cloud_cover","sunshine_duration"].join(",");
 /* Am Standort zusätzlich das ganze Windprofil (900–650 hPa), Sicht, tiefe Wolken, Feuchte und Wettercode */
 const STO_LEV = [900, 850, 800, 750, 700, 650];
-const STO_V = [...new Set([...PROG_V.split(","), "visibility", "cloud_cover_low", "relative_humidity_2m", "weather_code", "soil_moisture_0_to_1cm", "temperature_900hPa",
-  ...STO_LEV.flatMap(l => [`wind_speed_${l}hPa`, `wind_direction_${l}hPa`, `geopotential_height_${l}hPa`])])].join(",");
+const STO_V = [...new Set([...PROG_V.split(","), "visibility", "cloud_cover_low", "relative_humidity_2m", "weather_code", "soil_moisture_0_to_1cm",
+  ...STO_LEV.flatMap(l => [`wind_speed_${l}hPa`, `wind_direction_${l}hPa`, `geopotential_height_${l}hPa`, `temperature_${l}hPa`])])].join(",");
 async function standortProg(){
   try{
     D.sto = await holen(`https://api.open-meteo.com/v1/forecast?latitude=${STO.lat}&longitude=${STO.lon}&hourly=${STO_V}&forecast_days=3&timezone=Europe%2FZurich&wind_speed_unit=kmh`);
@@ -665,6 +665,31 @@ function fusion(){
     const lvl = nass(zuk[k + 1]) && zuk[k + 1].tag === z.tag ? 2 : nass(zuk[k + 2]) && zuk[k + 2].tag === z.tag ? 1 : (k === 0 && regenNah ? 1 : 0);
     if (lvl){ z.st = Math.max(z.st, lvl); z.gr.push("Regen naht"); }
   });
+  /* Thermik pro Stunde (Pipo 2026-12-02, Faustregeln Thermikprognose): Blase vom Boden (trocken bis Basis, darüber ~6 °C/km)
+     gegen Modellprofil am Standort. Nutzbar ab 800 m über Grund, gut ab 1000 m, sehr gut ab 1500 m. */
+  const thermikBei = i => {
+    const pr = [{ z:ele, T:H.temperature_2m[i] }];
+    for (const l of STO_LEV){ const z = (H[`geopotential_height_${l}hPa`] || [])[i], T = (H[`temperature_${l}hPa`] || [])[i]; if (z != null && T != null && z > ele + 30) pr.push({ z, T }); }
+    pr.sort((a, b) => a.z - b.z);
+    const T0 = H.temperature_2m[i], Td0 = (H.dew_point_2m || [])[i];
+    if (pr.length < 3 || T0 == null || Td0 == null) return null;
+    const zK = ele + 125 * Math.max(0, T0 - Td0);
+    const env = z => { for (let k = 1; k < pr.length; k++) if (z <= pr[k].z) return pr[k - 1].T + (pr[k].T - pr[k - 1].T) * (z - pr[k - 1].z) / (pr[k].z - pr[k - 1].z); return null; };
+    const bl = z => z <= zK ? T0 + 0.5 - 9.8 * (z - ele) / 1000 : T0 + 0.5 - 9.8 * (zK - ele) / 1000 - 6 * (z - zK) / 1000;
+    let top = ele;
+    for (let z = ele + 50; z <= pr[pr.length - 1].z; z += 50){ const e = env(z); if (e == null || bl(z) < e) break; top = z; }
+    return { top, agl:top - ele, basis:top > zK ? zK : null };
+  };
+  for (const z of zuk){
+    const i = H.time.indexOf(z.t);
+    if (i < 0 || !(z.sonne > 600) || z.std < 9 || z.std > 18) continue;
+    const t = thermikBei(i); if (!t) continue;
+    z.thermik = { ...t, kl:t.agl >= 1500 ? "sehr gut" : t.agl >= 1000 ? "gut" : t.agl >= 800 ? "schwach" : null, steigen:t.agl >= 1500 ? 2 : t.agl >= 1000 ? 1 : t.agl >= 800 ? 0.5 : 0 };
+  }
+  const thH = zuk.filter(z => z.tag === heuteISO() && z.thermik);
+  const thStart = thH.find(z => z.thermik.agl >= 800) || null;
+  const thBest = thH.length ? thH.reduce((a, b) => b.thermik.agl > a.thermik.agl ? b : a) : null;
+  const thermik = { start:thStart, best:thBest, n:thH.length };
   /* Saharastaub pro Stunde */
   const SH = D.staub && D.staub.hourly && D.staub.hourly.time ? D.staub.hourly : null;
   let staubMax = null;
@@ -687,7 +712,7 @@ function fusion(){
     if (T0 != null){ const tz = Tz(zTop), v = 35; const gef = 13.12 + 0.6215 * tz - 11.37 * Math.pow(v, 0.16) + 0.3965 * tz * Math.pow(v, 0.16); kaelte = { t0:T0, z:zTop, tz, gef:Math.min(gef, tz) }; }
   }
   const MVv = modellVergleich(verg, zuk);
-  return { zuk, verg, jetzt:zuk[0], regenNah, staubMax, umg, mw, fak, vgl, ele, kaelte, mv:MVv, leeJetzt, nebelSt, hochnebel, regenSt, trend, foM, biM, paar, dz, worte, v, messSt };
+  return { zuk, verg, jetzt:zuk[0], regenNah, staubMax, thermik, umg, mw, fak, vgl, ele, kaelte, mv:MVv, leeJetzt, nebelSt, hochnebel, regenSt, trend, foM, biM, paar, dz, worte, v, messSt };
 }
 const bandTxt = () => DABS_B.von || DABS_B.bis ? `${DABS_B.von}–${DABS_B.bis ? DABS_B.bis + " m" : "ganz oben"}` : "alle Höhen";
 function flugPrognose(){
@@ -697,7 +722,7 @@ function flugPrognose(){
   if (!F){ el.innerHTML = `<p class="leer">Prognose wird geladen …</p>`; return; }
   const zelle = (x, art) => `<div class="fp-h ${art} s${x.st}" title="${esc((x.gr || []).join(", ") || "ruhig")}">
       <span class="fp-z">${art === "jetzt" ? "jetzt" : x.live ? `jetzt<br>${x.std}` : String(x.std).padStart(2, "0")}</span><i class="fp-a"></i>
-      <span class="fp-p">${pfeil(x.d, x.w, 14)}</span><b class="${windKl(x.w)}">${rund(x.w)}</b><small class="${windKl(x.g)}">${rund(x.g)}</small>
+      <span class="fp-p">${pfeil(x.d, x.w, 14)}</span><b class="${windKl(x.w)}">${rund(x.w)}</b><small class="${windKl(x.g)}">${rund(x.g)}</small>${x.thermik && x.thermik.kl ? `<small class="fp-th" title="Thermik bis ${Math.round(x.thermik.top / 50) * 50} m, ${x.thermik.kl}">↑${Math.round(x.thermik.top / 50) * 50}</small>` : ""}
       <span class="fp-ic">${(x.gr || []).map(g => ({ "Föhn":"F", "Nordföhn":"F", "Föhntendenz":"f", "Bise":"B", "Regen":"R", "Schauer":"r", "Gewitter":"G", "Gewittergefahr":"g", "Luftraum":"L", "Nebel":"N", "Nebelgefahr":"n", "Lee":"Le", "Bodenturbulenz":"T", "Modell zeigt starke Böen":"M", "Modelle uneinig":"m", "Regen naht":"V", "Saharastaub":"S" })[g]).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map(c => `<em class="ic-${c.toLowerCase()}">${c === "Le" ? "Lee" : c.toUpperCase()}</em>`).join("")}</span></div>`;
   const heute = F.zuk.filter(x => x.tag === heuteISO()), morgen = F.zuk.filter(x => x.tag !== heuteISO());
   const reihe = (titel, inhalt) => inhalt ? `<div class="fp-reihe"><span class="fp-t">${titel}</span><div class="fp-leiste">${inhalt}</div></div>` : "";
@@ -721,6 +746,10 @@ function flugPrognose(){
   if (F.kaelte) f.push(["Kälte", `Am Standort ${F.kaelte.t0.toFixed(0)} °C, auf ${rund(F.kaelte.z)} m etwa ${F.kaelte.tz.toFixed(0)} °C, im Flug gefühlt ${F.kaelte.gef.toFixed(0)} °C (Fahrtwind ~35 km/h). ${F.kaelte.gef <= -10 ? "Sehr kalt: Winterhandschuhe, Sturmhaube, warme Schichten." : F.kaelte.gef <= 0 ? "Handschuhe und warme Jacke einpacken." : "Eine Schicht mehr als am Boden reicht."}`]);
   { const rn = F.zuk.filter(x => x.gr.includes("Regen naht") && x.tag === heuteISO()).map(x => x.std);
     if (rn.length || F.regenNah) f.push(["Regen naht", `${F.regenNah ? `${esc(F.regenNah.name)} (${Math.round(F.regenNah.d)} km) misst Regen. ` : ""}${rn.length ? `Vor dem Regen (heute ${rn.slice(0, 4).join(", ")} Uhr) ` : "Vor einem Regenband "}kann kalte Luft aus dem Regen vorauslaufen (Böenwalze): Temperatursturz und Böen über 50 km/h, auch ohne Gewitter. Keine schnellen Abgleiter vor dem Regen.`]); }
+  { const th = F.thermik;
+    if (th && th.n) f.push(["Thermik", !th.best || th.best.thermik.agl < 800
+      ? `Heute keine nutzbare Thermik am Standort (Blase höchstens ${th.best ? Math.round(th.best.thermik.agl / 50) * 50 : 0} m über Grund, nutzbar erst ab etwa 800 m).`
+      : `Nutzbar ab etwa <b>${th.start.std} Uhr</b> (800 m über Grund). Am besten um ${th.best.std} Uhr bis etwa <b>${Math.round(th.best.thermik.top / 50) * 50} m</b> (${Math.round(th.best.thermik.agl / 50) * 50} m über Grund, ${th.best.thermik.kl}, Steigen ${th.best.thermik.steigen >= 2 ? "um 2 m/s" : th.best.thermik.steigen >= 1 ? "um 1 m/s" : "unter 1 m/s"})${th.best.thermik.basis ? `, Quellwolken mit Basis um ${Math.round(th.best.thermik.basis / 50) * 50} m` : ", blau (keine Quellwolken)"}.`]); }
   if (F.staubMax) f.push(["Saharastaub", F.staubMax.aod >= 0.5 || F.staubMax.dust >= 150
     ? `Viel Staub in der Luft (Aerosol ${F.staubMax.aod.toFixed(2)}${F.staubMax.dust != null ? `, Staub ${Math.round(F.staubMax.dust)} µg/m³` : ""}): diesig, weniger Sonne am Boden, Thermik schwächer und kürzer als die Modelle rechnen, schlechte Sicht.`
     : `Wenig Staub (Aerosol höchstens ${F.staubMax.aod.toFixed(2)}, ab 0.5 wird es diesig und die Thermik schwächer).`]);
@@ -738,7 +767,7 @@ function flugPrognose(){
   el.innerHTML = `<p class="fp-fazit s${F.jetzt ? F.jetzt.st : 0}"><b>${F.jetzt ? AMPEL[F.jetzt.st] : "–"}</b> jetzt${F.jetzt && F.jetzt.gr.length ? ` (${esc(F.jetzt.gr.join(", "))})` : ""}. ${fazit}</p>`
     + reihe(F.v ? `Gemessen<small>${esc(F.v.name)}</small>` : "", vergZ)
     + reihe("Heute", heuteZ) + reihe("Morgen", morgenZ)
-    + `<p class="leg fp-leg"><span><i class="s0"></i>fliegbar</span><span><i class="s1"></i>aufpassen</span><span><i class="s2"></i>eher nicht</span><span>Zahlen: Wind / <small>Böen</small> km/h auf Flughöhe</span><span><em class="ic-f">F</em>Föhn <em class="ic-b">B</em>Bise <em class="ic-r">R</em>Regen <em class="ic-v">V</em>Regen naht (Böenwalze) <em class="ic-s">S</em>Saharastaub <em class="ic-g">G</em>Gewitter <em class="ic-n">N</em>Nebel <em class="ic-le">Lee</em>Lee hinter Gipfel <em class="ic-t">T</em>Bodenturbulenz <em class="ic-m">M</em>Modelle uneinig <em class="ic-l">L</em>Luftraum</span></p>`
+    + `<p class="leg fp-leg"><span><i class="s0"></i>fliegbar</span><span><i class="s1"></i>aufpassen</span><span><i class="s2"></i>eher nicht</span><span>Zahlen: Wind / <small>Böen</small> km/h auf Flughöhe, <small class="fp-th">↑</small> Thermik bis (m)</span><span><em class="ic-f">F</em>Föhn <em class="ic-b">B</em>Bise <em class="ic-r">R</em>Regen <em class="ic-v">V</em>Regen naht (Böenwalze) <em class="ic-s">S</em>Saharastaub <em class="ic-g">G</em>Gewitter <em class="ic-n">N</em>Nebel <em class="ic-le">Lee</em>Lee hinter Gipfel <em class="ic-t">T</em>Bodenturbulenz <em class="ic-m">M</em>Modelle uneinig <em class="ic-l">L</em>Luftraum</span></p>`
     + `<dl class="fp-gr">${f.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`
     + (F.mv && F.mv.zeilen.length ? `<details class="fp-mv"><summary>Modellvergleich (Wind / Böen am Boden, km/h)</summary><table><thead><tr><th>Modell</th><th>Raster</th><th>Fehler letzte Std</th><th>13 Uhr</th><th>16 Uhr</th></tr></thead><tbody>${F.mv.zeilen.map(z => `<tr${F.mv.bestes && z.id === F.mv.bestes.id ? ' class="best"' : ""}><th>${esc(z.n)}</th><td>${z.raster}</td><td>${z.fehler != null ? "±" + z.fehler.toFixed(0) : "–"}</td><td>${z.h13 && z.h13.w != null ? `${rund(z.h13.w)} / <span class="${windKl(z.h13.g)}">${rund(z.h13.g)}</span>` : "–"}</td><td>${z.h16 && z.h16.w != null ? `${rund(z.h16.w)} / <span class="${windKl(z.h16.g)}">${rund(z.h16.g)}</span>` : "–"}</td></tr>`).join("")}</tbody></table><p class="hinweis">Gratis über Open-Meteo. «Fehler» = mittlere Abweichung vom gemessenen Wind der nächsten Station in den letzten Stunden.</p></details>` : "");
 }
@@ -1076,15 +1105,45 @@ function shvZeichnen(){
   }).addTo(EB.shv);
 }
 /* Start- und Landeplätze (OpenStreetMap, beim Veröffentlichen geholt: fluggebiete.json) */
-let startGez = false;
+/* Startrichtung gegen gemessenen Wind (Pipo 2026-12-02): grün passt, rot Böen > 20 oder falsche Richtung, grau keine Station */
+const RGRAD = { N:0, NNE:22.5, NNO:22.5, NE:45, NO:45, ENE:67.5, ONO:67.5, E:90, O:90, ESE:112.5, OSO:112.5, SE:135, SO:135, SSE:157.5, SSO:157.5, S:180, SSW:202.5, SW:225, WSW:247.5, W:270, WNW:292.5, NW:315, NNW:337.5 };
+function startRichtungen(txt){
+  if (!txt) return null;
+  const bereiche = [];
+  for (const teil of String(txt).toUpperCase().split(/[;,/ ]+/).filter(Boolean)){
+    const r = teil.split("-").map(x => RGRAD[x] != null ? RGRAD[x] : /^\d+$/.test(x) ? +x : null);
+    if (r.some(x => x == null)) continue;
+    if (r.length === 1) bereiche.push([r[0] - 30, r[0] + 30]);
+    else { let a = r[0], b = r[1]; if (b < a) b += 360; bereiche.push([a - 20, b + 20]); }
+  }
+  return bereiche.length ? bereiche : null;
+}
+const imRBereich = (d, [a, b]) => { for (const k of [-360, 0, 360]) if (d + k >= a && d + k <= b) return true; return false; };
+function startAmpel(o){
+  const ber = startRichtungen(o.richt);
+  const m = messNah(o.lat, o.lon, o.ele || null);
+  if (!m) return { kl:"grau", txt:"keine Messstation in der Nähe" };
+  const wo = `${esc(m.name)}: ${rund(m.w)}${m.g != null ? "/" + rund(m.g) : ""} km/h aus ${richtung(m.dir)}`;
+  if (m.g != null && m.g > 20) return { kl:"rot", txt:`${wo} – Böen über 20 km/h` };
+  if (!ber || m.dir == null) return { kl:m.w > 20 ? "rot" : "grau", txt:`${wo}${ber ? "" : " – Startrichtung unbekannt"}` };
+  if (m.w < 6) return { kl:"gruen", txt:`${wo} – schwach, Richtung kaum wichtig` };
+  return ber.some(b => imRBereich(m.dir, b)) ? { kl:"gruen", txt:`${wo} – passt zur Startrichtung` } : { kl:"rot", txt:`${wo} – passt nicht zur Startrichtung` };
+}
+let startGez = false; const START_M = [];
 function startZeichnen(){
-  if (startGez || !D.gebiete || !D.gebiete.orte || !D.gebiete.orte.length) return;
-  startGez = true;
-  for (const o of D.gebiete.orte){
-    const cls = o.typ === "start" ? "fs-start" : o.typ === "landung" ? "fs-land" : "fs-geb";
-    L.marker([o.lat, o.lon], { icon:L.divIcon({ className:"fs " + cls, iconSize:[16, 16], iconAnchor:[8, 8], html:o.typ === "start" ? "▲" : o.typ === "landung" ? "L" : "" }), title:o.n })
-      .bindPopup(`<div class="pop"><b>${esc(o.n || (o.typ === "start" ? "Startplatz" : o.typ === "landung" ? "Landeplatz" : "Fluggebiet"))}</b><small>${o.typ === "start" ? "Startplatz" : o.typ === "landung" ? "Landeplatz" : "Fluggebiet"}${o.ele ? " · " + o.ele + " m" : ""}${o.hg ? " · auch Hängegleiter" : ""}</small>${o.richt ? `<div>Startrichtung ${esc(o.richt)}</div>` : ""}
-        <button type="button" class="pop-ort" data-lat="${o.lat}" data-lon="${o.lon}" data-n="${esc(o.n || (o.typ === "landung" ? "Landeplatz" : "Startplatz"))}" data-typ="${o.typ}">Prognose und Temp hier</button></div>`).addTo(EB.start);
+  if (!D.gebiete || !D.gebiete.orte || !D.gebiete.orte.length) return;
+  if (!startGez){
+    startGez = true;
+    for (const o of D.gebiete.orte){
+      const mk = L.marker([o.lat, o.lon], { title:o.n })
+        .bindPopup(() => { const a = o.typ === "start" ? startAmpel(o) : null; return `<div class="pop"><b>${esc(o.n || (o.typ === "start" ? "Startplatz" : o.typ === "landung" ? "Landeplatz" : "Fluggebiet"))}</b><small>${o.typ === "start" ? "Startplatz" : o.typ === "landung" ? "Landeplatz" : "Fluggebiet"}${o.ele ? " · " + o.ele + " m" : ""}${o.hg ? " · auch Hängegleiter" : ""}</small>${o.richt ? `<div>Startrichtung ${esc(o.richt)}</div>` : ""}${a ? `<div class="amp amp-${a.kl}">${a.txt}</div>` : ""}
+        <button type="button" class="pop-ort" data-lat="${o.lat}" data-lon="${o.lon}" data-n="${esc(o.n || (o.typ === "landung" ? "Landeplatz" : "Startplatz"))}" data-typ="${o.typ}">Prognose und Temp hier</button></div>`; }).addTo(EB.start);
+      START_M.push([mk, o]);
+    }
+  }
+  for (const [mk, o] of START_M){
+    const cls = o.typ === "start" ? "fs-start fs-" + startAmpel(o).kl : o.typ === "landung" ? "fs-land" : "fs-geb";
+    mk.setIcon(L.divIcon({ className:"fs " + cls, iconSize:[16, 16], iconAnchor:[8, 8], html:o.typ === "start" ? "▲" : o.typ === "landung" ? "L" : "" }));
   }
 }
 const MODI = { meteo:{ radar:true, msw:true, wm:true, shv:false, dabs:false, start:false }, luftraum:{ radar:false, msw:false, wm:false, shv:true, dabs:true, start:false }, gebiete:{ radar:false, msw:true, wm:true, shv:false, dabs:false, start:true } };
