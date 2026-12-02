@@ -7,8 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for q in "Studner" "Grabserberg" "Studen Grabs" "Rossbüchel" "Fünfländerblick" "Eggli" "Rorschacherberg Rossbüchel" "Hitzeggen" "Cuolm Sura" "Gaflei" "Stockberg Nesslau"; do
+          for q in "Voralp Grabs" "Gamperfin"; do
             echo "== $q"; curl -s "https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&origins=gazetteer,gg25&limit=6&sr=4326&searchText=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$q")" | python3 -c "import json,sys;[print(r['attrs'].get('label'),r['attrs'].get('origin'),round(r['attrs']['lat'],4),round(r['attrs']['lon'],4)) for r in json.load(sys.stdin).get('results',[])]"
           done
           echo "== Höhen SCHULE"
-          curl -s "https://api.open-meteo.com/v1/elevation?latitude=47.3115,47.2288,47.2320,47.1426,47.1400,46.9929,46.9997,47.0050,46.7426,46.7453&longitude=9.5093,9.2431,9.2524,9.5444,9.5400,9.6761,9.6906,9.6850,9.1604,9.1511"
+          curl -s "https://api.open-meteo.com/v1/elevation?latitude=47.1727,47.4554,47.1700,47.1750,46.7426,47.3115&longitude=9.4371,9.5113,9.4300,9.4250,9.1604,9.5093"
