@@ -1,3 +1,4 @@
+# Temporär: Screenshots des Ski-Bereichs (wird vor dem Mergen entfernt)
 name: pruef
 on: { push: { branches: [claude/project-thread-yt5rsy] } }
 jobs:
