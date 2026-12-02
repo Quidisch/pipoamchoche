@@ -141,8 +141,8 @@ h2{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .temp .gl{stroke:var(--line)} .temp .null{stroke:#2c6fb7;stroke-dasharray:3 3;opacity:.6}
 .temp .erde{fill:color-mix(in srgb,var(--muted) 18%,transparent)}
 .temp path{fill:none;stroke-width:2.4;stroke-linejoin:round}
-.temp path.lt{stroke:#c8352c} .temp path.ltd{stroke:#2c6fb7} .temp path.lbl{stroke:#e0892e;stroke-dasharray:5 4;stroke-width:2}
-.temp .basis{stroke:#6e675d;stroke-dasharray:2 3} .temp .top{stroke:#e0892e;stroke-dasharray:2 3}
+.temp path.lt{stroke:#c8352c} .temp path.ltd{stroke:#2c6fb7} .temp path.lbl{stroke:#e0892e;stroke-width:3.2} .temp path.lbl2{stroke:#e0892e;stroke-dasharray:3 4;stroke-width:1.5;opacity:.55} .temp path.bla{fill:#e0892e;fill-opacity:.28;stroke:none} .temp circle.blp{fill:#e0892e;stroke:#fff;stroke-width:2}
+.temp .basis{stroke:#6e675d;stroke-dasharray:2 3} .temp .top{stroke:#e0892e;stroke-width:1.5;stroke-dasharray:4 3}
 .temp .bt,.temp .tt{font-weight:600;fill:var(--ink)}
 .temp .wz{font-weight:700;fill:currentColor} .temp .wk{font-size:10px}
 .temp-text{margin:6px 0 0}
@@ -415,3 +415,13 @@ button.kachel:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .kd-t small{color:var(--muted);font-size:.8rem}
 .kd-t .kd-i{font-size:.76rem}
 @media (max-width:700px){.kd-liste{grid-template-columns:1fr}}
+em.ic-t{background:#b07a1c}em.ic-m{background:#5b5f9a}
+.fp-mv{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+.fp-mv summary{cursor:pointer;font-weight:700;font-size:.9rem}
+.fp-mv table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.86rem;font-variant-numeric:tabular-nums}
+.fp-mv th,.fp-mv td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.fp-mv thead th{font-size:.72rem;color:var(--muted);text-transform:uppercase}
+.fp-mv tr.best th,.fp-mv tr.best td{background:color-mix(in srgb,var(--gruen) 14%,transparent)}
+.fp-mv .hinweis{font-size:.76rem;color:var(--muted);margin:6px 0 2px}
+
+.cape-txt{display:block;font-size:.72rem;font-weight:500;color:var(--muted,#6e675d);margin-top:2px}
