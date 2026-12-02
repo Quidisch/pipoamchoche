@@ -2,7 +2,7 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://wmts.geo.admin.ch https://tilecache.rainviewer.com https://pipo.goatcounter.com; connect-src 'self' https://api.open-meteo.com https://api3.geo.admin.ch https://data.geo.admin.ch https://winds.mobi https://api.rainviewer.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://wmts.geo.admin.ch https://tilecache.rainviewer.com https://pipo.goatcounter.com; connect-src 'self' https://api.open-meteo.com https://air-quality-api.open-meteo.com https://api3.geo.admin.ch https://data.geo.admin.ch https://winds.mobi https://api.rainviewer.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="../schutz.js"></script>
 <script src="../look.js?v=2"></script>
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="vendor/leaflet.css?v=1">
-<link rel="stylesheet" href="flug.css?v=25">
+<link rel="stylesheet" href="flug.css?v=26">
 </head>
 <body>
 <header class="fkopf">
@@ -241,11 +241,11 @@
 
 </div>
 
-    <p class="quellen">Daten: <a href="https://www.meteoschweiz.admin.ch/" target="_blank" rel="noopener">MeteoSchweiz</a> (Messwerte), <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Prognose, CC BY 4.0), <a href="https://winds.mobi/" target="_blank" rel="noopener">winds.mobi</a> (Holfuy, Windline, Pioupiou und weitere), <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> (Radar), <a href="https://map.shv-fsvl.ch/" target="_blank" rel="noopener">SHV</a> (Lufträume), BAFU/BAZL (Schutzgebiete, Hindernisse), © OpenStreetMap-Mitwirkende (Start- und Landeplätze, ODbL), <a href="https://weather.uwyo.edu/" target="_blank" rel="noopener">Uni Wyoming</a> (Radiosonden), <a href="https://www.skybriefing.com/" target="_blank" rel="noopener">Skyguide</a> (DABS), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> (Karte). Alle Angaben ohne Gewähr.</p>
+    <p class="quellen">Daten: <a href="https://www.meteoschweiz.admin.ch/" target="_blank" rel="noopener">MeteoSchweiz</a> (Messwerte), <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (Prognose, Saharastaub aus Copernicus CAMS, CC BY 4.0), <a href="https://winds.mobi/" target="_blank" rel="noopener">winds.mobi</a> (Holfuy, Windline, Pioupiou und weitere), <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> (Radar), <a href="https://map.shv-fsvl.ch/" target="_blank" rel="noopener">SHV</a> (Lufträume), BAFU/BAZL (Schutzgebiete, Hindernisse), © OpenStreetMap-Mitwirkende (Start- und Landeplätze, ODbL), <a href="https://weather.uwyo.edu/" target="_blank" rel="noopener">Uni Wyoming</a> (Radiosonden), <a href="https://www.skybriefing.com/" target="_blank" rel="noopener">Skyguide</a> (DABS), <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> (Karte). Alle Angaben ohne Gewähr.</p>
   </div>
 </main>
 
 <script src="vendor/leaflet.js?v=1"></script>
-<script type="module" src="flug.js?v=34"></script>
+<script type="module" src="flug.js?v=35"></script>
 </body>
 </html>
