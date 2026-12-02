@@ -1,0 +1,17 @@
+name: pruef
+on: push
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for ld in "Ilanz-N 46.7650 9.1800 750" "Ilanz-S 46.7738 9.2025 700" "Schiers 46.9700 9.6800 650" "Fanas 46.9860 9.6640 920" "Vaduz 47.1420 9.5190 460" "Grabs 47.1800 9.4450 450" "Nesslau 47.2247 9.1990 760" "Wasserauen 47.2861 9.4296 870" "Bruelisau 47.2975 9.4554 920" "Jakobsbad 47.3160 9.3300 880" "Montlingen 47.3200 9.5150 1000" "Goldach 47.4700 9.4800 470"; do
+            set -- $ld; echo "== $1 ($4 m)"
+            curl -s "https://winds.mobi/api/2.3/stations/?limit=15&near-lat=$2&near-lon=$3&near-distance=12000" | python3 -c "
+          import json,sys,math,time
+          la,lo=$2,$3
+          for s in json.load(sys.stdin):
+            x,y=s['loc']['coordinates']; d=math.hypot((y-la)*111,(x-lo)*111*math.cos(math.radians(la)))
+            l=s.get('last') or {}; age=(time.time()-l.get('_id',0))/60
+            print(f\"  {s.get('short') or s['name']:30s} {s.get('alt')} m {d:4.1f} km {s['pv-name']:15s} w={l.get('w-avg')} dir={l.get('w-dir')} age={age:.0f}min\")"
+          done
