@@ -23,8 +23,14 @@ async function station(s){
   for (const d of termine()){
     const url = `https://weather.uwyo.edu/wsgi/sounding?datetime=${encodeURIComponent(iso(d))}&id=${s.id}&type=TEXT:CSV`;
     try{
-      const r = await fetch(url, { signal:AbortSignal.timeout(30000), headers:{ "User-Agent":"pipoamchoche.ch Gleitschirm (privat)" } });
-      if (!r.ok){ console.log("Sonde", s.id, iso(d), r.status); continue; }
+      /* Uni Wyoming meldet oft kurz «too busy» (503): bis zu dreimal mit Pause versuchen */
+      let r;
+      for (let n = 1; n <= 3; n++){
+        r = await fetch(url, { signal:AbortSignal.timeout(30000), headers:{ "User-Agent":"pipoamchoche.ch Gleitschirm (privat)" } });
+        if (r.status !== 503 && r.status !== 429) break;
+        await new Promise(res => setTimeout(res, 4000 * n));
+      }
+      if (!r.ok){ console.log("Sonde", s.id, iso(d), r.status); if (r.status === 503) break; continue; }
       const txt = await r.text();
       const z = txt.trim().split(/\r?\n/);
       if (z.length < 20 || !/pressure/.test(z[0])){ console.log("Sonde", s.id, iso(d), "leer", z.length); continue; }
