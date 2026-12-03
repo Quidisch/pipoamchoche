@@ -78,8 +78,8 @@ function render(){
       ${q ? `<button class="s-sx" data-sx aria-label="Suche löschen">×</button>` : ""}</div>
     <p class="s-hint">${tab === "karten" ? "Wähle einen Stapel und übe die Wörter. Je öfter du richtig liegst, desto voller wird der Balken."
       : "Wähle eine Übungsprüfung. Am Schluss siehst du deine Punkte und kannst die Fehler nochmals üben."}</p>
-    ${tests.length ? `<section class="s-fach" style="--fc:#e0a100"><h2><i></i>Zum Testen<small>nur über deinen Testlink sichtbar</small></h2>
-      <div class="s-grid">${tests.map(examCard).join("")}</div></section>` : ""}
+    ${[...new Set(tests.map(fachOf))].sort(byFach).map(f => `<section class="s-fach" style="--fc:${colOf(f)}"><h2><i></i>${E(f)}<small>Test, nur über deinen Testlink sichtbar</small></h2>
+      <div class="s-grid">${tests.filter(x => fachOf(x) === f).map(examCard).join("")}</div></section>`).join("")}
     ${faecher.map(f => { const xs = list.filter(x => fachOf(x) === f), auf = words.length || open.has(f), shown = auf ? xs : xs.slice(0, MAX);
       return `<section class="s-fach" style="--fc:${colOf(f)}"><h2><i></i>${E(f)}${xs.length > MAX && !words.length ? `<small>${auf ? `alle ${xs.length}` : `die ersten ${MAX} von ${xs.length}`}</small>` : ""}</h2>
       <div class="s-grid">${shown.map(tab === "karten" ? deckCard : examCard).join("")}</div>

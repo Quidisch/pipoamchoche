@@ -224,10 +224,9 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  /* Pipo 3.12.: Dis donc! Unité 2 (6. Klasse) in vier Stufen (sterneVon: 4). Eigene Texte nach den Buchseiten 43–71:
     Räume und Stockwerke, Lage (sur, sous, devant, derrière, entre, à gauche de, à droite de, au milieu de), Möbel,
     Verneinung ne … pas / n' … pas, Fragewörter, 1er/2ème, Laut «ou», Logical «Qui habite où?», Ludwig XIV.
-    test: true = erst Pipo testet über /schueler/#test-pub-franz-disdonc6-u2 (zeigt alle vier). */
+    Pipo hat sie am 3.12. für die Kinder freigegeben. */
  {
   id: "pub-franz-disdonc6-u2-1",
-  test: true,
   name: "Dis donc! Unité 2",
   fach: "Französisch",
   stufe: "6. Klasse",
@@ -254,7 +253,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-franz-disdonc6-u2-2",
-  test: true,
   name: "Dis donc! Unité 2",
   fach: "Französisch",
   stufe: "6. Klasse",
@@ -286,7 +284,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-franz-disdonc6-u2-3",
-  test: true,
   name: "Dis donc! Unité 2",
   fach: "Französisch",
   stufe: "6. Klasse",
@@ -318,7 +315,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-franz-disdonc6-u2-4",
-  test: true,
   name: "Dis donc! Unité 2",
   fach: "Französisch",
   stufe: "6. Klasse",
