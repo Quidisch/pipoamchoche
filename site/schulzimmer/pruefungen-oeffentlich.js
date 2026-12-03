@@ -218,7 +218,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "eingabe", auftrag: "Die Selbstlaute sind vertauscht. Schreibe den Satz richtig.",
      fragen: "Um Wuntur fullun ducku Fluckun. = Im Winter fallen dicke Flocken.\nWor pockon don Schlotton. = Wir packen den Schlitten.\nDaa Katza satzt aaf dar Trappa. = Die Katze sitzt auf der Treppe.\nMiin Vitir trinkt hiissin Tii. = Mein Vater trinkt heissen Tee." },
    { typ: "eingabe", auftrag: "Im Winter: Die Wörter stehen rückwärts. Schreibe jeden Satz richtig. Achte auf tz, ck und ss.",
-     fragen: "Mütze warme eine trägt Lea. = Lea trägt eine warme Mütze.\nSchlitten dem mit fahren Sie. = Sie fahren mit dem Schlitten.\nSchneemann einen baut Nick. = Nick baut einen Schneemann.\nhinunter Hügel den flitzen Kinder Die. = Die Kinder flitzen den Hügel hinunter.\nTee heissen trinken sie Danach. = Danach trinken sie heissen Tee.\nOfen warmen am sitzen Alle. = Alle sitzen am warmen Ofen." }
+     fragen: "Mütze warme eine trägt Lea. = Lea trägt eine warme Mütze.\nSchlitten dem mit fahren Sie. = Sie fahren mit dem Schlitten.\nSchneemann einen baut Nick. = Nick baut einen Schneemann.\nhinunter Hügel den flitzen Kinder Die. = Die Kinder flitzen den Hügel hinunter.\nTee heissen trinkt Mia. = Mia trinkt heissen Tee.\nOfen warmen am sitzt Katze Die. = Die Katze sitzt am warmen Ofen." }
   ]
  }
 ];
