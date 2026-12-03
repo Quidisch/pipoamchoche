@@ -36,7 +36,7 @@ jobs:
       - run: bash tools/skidaten.sh
       # Hütten und Biwaks für den Biwak-Bereich (OpenStreetMap, höchstens wöchentlich neu, tools/huetten.sh)
       - run: bash tools/huetten.sh
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ./site
       # Erster Versuch; GitHub findet das Artefakt manchmal erst nach ein paar Sekunden.
