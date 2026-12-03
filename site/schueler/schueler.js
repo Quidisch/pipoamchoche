@@ -60,7 +60,9 @@ function render(){
   if (stufe && !stufen.includes(stufe)) stufe = "";
   const fit = x => !stufe || !stufeOf(x) || stufeOf(x) === stufe;
   const words = norm(q).split(/\s+/).filter(Boolean);
-  const all = (tab === "karten" ? K : P).filter(fit);
+  /* Pipo 3.12.: Prüfungen im Test immer zuoberst, unabhängig von «Meine Klasse» und Suche */
+  const tests = tab === "karten" ? [] : P.filter(p => p.test).sort(newestFirst);
+  const all = (tab === "karten" ? K : P).filter(x => !x.test && fit(x));
   const list = all.filter(x => words.every(w => hay(x).includes(w))).sort(newestFirst);
   const faecher = [...new Set(list.map(fachOf))].sort(byFach);
   const nP = P.filter(fit).length, nK = K.filter(fit).length;
@@ -76,11 +78,13 @@ function render(){
       ${q ? `<button class="s-sx" data-sx aria-label="Suche löschen">×</button>` : ""}</div>
     <p class="s-hint">${tab === "karten" ? "Wähle einen Stapel und übe die Wörter. Je öfter du richtig liegst, desto voller wird der Balken."
       : "Wähle eine Übungsprüfung. Am Schluss siehst du deine Punkte und kannst die Fehler nochmals üben."}</p>
+    ${tests.length ? `<section class="s-fach" style="--fc:#e0a100"><h2><i></i>Zum Testen<small>nur über deinen Testlink sichtbar</small></h2>
+      <div class="s-grid">${tests.map(examCard).join("")}</div></section>` : ""}
     ${faecher.map(f => { const xs = list.filter(x => fachOf(x) === f), auf = words.length || open.has(f), shown = auf ? xs : xs.slice(0, MAX);
       return `<section class="s-fach" style="--fc:${colOf(f)}"><h2><i></i>${E(f)}${xs.length > MAX && !words.length ? `<small>${auf ? `alle ${xs.length}` : `die ersten ${MAX} von ${xs.length}`}</small>` : ""}</h2>
       <div class="s-grid">${shown.map(tab === "karten" ? deckCard : examCard).join("")}</div>
       ${xs.length > MAX && !words.length ? `<button class="s-mehr" data-mehr="${E(f)}" aria-expanded="${auf}">${auf ? "Weniger anzeigen" : `Alle ${xs.length} anzeigen`}</button>` : ""}</section>`; }).join("")}
-    ${list.length ? "" : `<div class="s-leer"><p>${words.length ? `Nichts gefunden für «${E(q)}».` : `${tab === "karten" ? "Hier gibt es noch keine Karteikarten" : "Hier gibt es noch keine Übungsprüfungen"}${stufe ? ` für die ${E(stufe)}` : ""}.`}</p></div>`}`;
+    ${list.length || tests.length ? "" : `<div class="s-leer"><p>${words.length ? `Nichts gefunden für «${E(q)}».` : `${tab === "karten" ? "Hier gibt es noch keine Karteikarten" : "Hier gibt es noch keine Übungsprüfungen"}${stufe ? ` für die ${E(stufe)}` : ""}.`}</p></div>`}`;
 }
 const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne" role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
 function examCard(p){
@@ -161,7 +165,10 @@ function zurueck(){
   if (b){ b.click(); return; }
   if (ov) closeDeck();
 }
-addEventListener("popstate", () => { history.pushState({ schueler: 1 }, "", "#" + tab); zurueck(); });
+addEventListener("popstate", () => {
+  /* Ein Testlink im schon offenen Schülerbereich (#test-…) ist auch ein popstate: nicht überschreiben, sondern anzeigen */
+  const h = location.hash; if (/^#test-/.test(h)){ fromHash(); history.pushState({ schueler: 1 }, "", h); render(); startTest(); return; }
+  history.pushState({ schueler: 1 }, "", "#" + tab); zurueck(); });
 
 window.Schueler = { render };
 render(); startTest();
