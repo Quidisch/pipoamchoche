@@ -166,7 +166,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-3",
-  test: true, /* Pipo 3.12.: zuerst selber testen, dann für die Kinder freigeben */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -195,7 +194,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-4",
-  test: true, /* Pipo 3.12.: zuerst selber testen, dann für die Kinder freigeben */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
