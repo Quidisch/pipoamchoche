@@ -93,6 +93,8 @@ html[data-look="dark"]:has(body.pov-open),html[data-look="dark"] body.pov-open{b
 .ptippb{justify-self:center;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;border-radius:99px;padding:6px 14px;min-height:40px;cursor:pointer;margin-top:2px}
 .ptippb svg{width:18px;height:18px;color:var(--p-mid)}
 .ptippb[aria-expanded="true"]{background:color-mix(in srgb,var(--p-mid) 16%,var(--card));border-color:var(--p-mid)}
+/* Lesetext über einer Aufgabe (Feld lesetext) */
+.plese{margin:0 auto 14px;max-width:640px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:14px 18px;line-height:1.6;font-size:1.05rem;white-space:normal}
 .ptipp{margin:0 auto;max-width:600px;background:color-mix(in srgb,var(--p-mid) 13%,var(--card));border-radius:14px;padding:12px 16px;line-height:1.5}
 .pwork{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;justify-items:center;min-width:0}
 .phint{margin:0;color:var(--muted);font-size:.92rem;text-align:center}

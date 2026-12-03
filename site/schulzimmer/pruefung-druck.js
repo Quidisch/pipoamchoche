@@ -78,16 +78,16 @@ const VIEW = {
 };
 
 function blatt(p, items, L){
-  const max = items.reduce((s, x) => s + x.max, 0), n = Math.max(0, Math.min(3, Math.round(+p.sterne || 0)));
+  const max = items.reduce((s, x) => s + x.max, 0), v = Math.min(5, Math.max(3, Math.round(+p.sterneVon || 3))), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0)));
   const meta = [p.fach, p.stufe].map(x => String(x || "").trim()).filter(Boolean).map(E).join(" · ");
   return `<section class="dr-blatt">
-    <div class="dr-kopf"><div>${meta || n ? `<p class="dr-meta">${meta}${n ? `${meta ? " · " : ""}<span class="dr-st">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>` : ""}</p>` : ""}
+    <div class="dr-kopf"><div>${meta || n ? `<p class="dr-meta">${meta}${n ? `${meta ? " · " : ""}<span class="dr-st">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""}</p>` : ""}
       <h1>${E(p.name)}${L ? `<span class="dr-loes">Lösungen</span>` : ""}</h1>${p.thema ? `<p class="dr-thema">${E(p.thema)}</p>` : ""}</div>
       <div class="dr-tot"><b>${pts(max)}</b>Punkte</div></div>
     ${L ? "" : `<div class="dr-felder"><span class="dr-name">Name</span><span class="dr-pk">Punkte</span><span class="dr-nt">Note</span></div>`}
     ${items.map((x, i) => `<div class="dr-a"><div class="dr-ah"><span class="dr-n">${i + 1}</span><h2>${md(x.a.auftrag || T[x.a.typ].auftrag)}</h2>
       <span class="dr-pt">${L ? "" : "<span></span>"}${L ? "" : "/ "}${pts(x.max)} ${x.max === 1 ? "Punkt" : "Punkte"}</span></div>
-      <div class="dr-body">${VIEW[x.a.typ](x.a, x.st, L)}</div></div>`).join("")}
+      ${x.a.lesetext ? `<div class="dr-lese">${md(x.a.lesetext)}</div>` : ""}<div class="dr-body">${VIEW[x.a.typ](x.a, x.st, L)}</div></div>`).join("")}
   </section>`;
 }
 
