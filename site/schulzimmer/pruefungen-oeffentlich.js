@@ -176,7 +176,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
      tipp: "Klatsche die Silben: Löf-fel. Hörst du nach einem kurzen Selbstlaut den Laut zweimal, schreibst du ff. Nach einem langen Laut nur f: Kä-fer.",
      text: "Lö[ff]el · Ha[f]er · tre[ff]en · Stu[f]e · Wa[ff]el · Ru[f] · Gri[ff] · Lu[f]t · Pfe[ff]er · Ho[f] · Kä[f]er · Gira[ff]e" },
    { typ: "lueckentext", auftrag: "t oder tt? Schreibe die fehlenden Buchstaben.", bausteine: false,
-     text: "Bu[tt]er · Ra[t]e · Mi[tt]ag · Fu[tt]er · Bo[t]e · Ke[tt]e · Gi[tt]er · Hü[t]e · Wa[tt]e · Kno[t]en · We[tt]er · Flö[t]e" },
+     text: "Bu[tt]er · Ra[tt]e · Mi[tt]ag · Fu[tt]er · Bo[t]e · Ke[tt]e · Gi[tt]er · Hü[tt]e · Wa[tt]e · Kno[t]en · We[tt]er · Flö[t]e" },
    { typ: "lueckentext", auftrag: "k oder ck? Schreibe die fehlenden Buchstaben.", bausteine: false,
      tipp: "ck steht nur nach einem kurzen Selbstlaut: Glo-cke. Nach l, n, r und nach einem langen Laut steht k: Bal-ken, Pau-ke.",
      text: "Bä[ck]er · Lü[ck]e · Bal[k]en · Glo[ck]e · Dan[k] · Ste[ck]er · Sto[ck] · Pau[k]e · Rö[ck]e · Win[k]el · E[k]el · Zu[ck]er" },
