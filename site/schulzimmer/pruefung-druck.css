@@ -40,6 +40,7 @@
 /* Aufgaben */
 #pdruck .dr-a{padding:13px 0 12px;border-bottom:1px solid var(--line);break-inside:avoid}
 #pdruck .dr-a:last-child{border-bottom:0}
+#pdruck .dr-lese{border:1px solid #999;border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:10.5pt;line-height:1.45}
 #pdruck .dr-ah{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
 #pdruck .dr-n{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--ink);border-radius:50%;font:700 10pt/1 "Atkinson Hyperlegible",sans-serif;transform:translateY(-1px)}
 #pdruck .dr-ah h2{flex:1;margin:0;font:700 11.5pt/1.35 "Atkinson Hyperlegible",sans-serif}

@@ -101,6 +101,7 @@ function draw(){
   const foot = Ty.foot ? Ty.foot(a, st, c) : "";
   ov.innerHTML = head + `<div class="pbody"><div class="ptask pt-${a.typ}">
       <div class="pauf"><h2>${md(auftrag)}</h2></div>
+      ${a.lesetext ? `<div class="plese">${md(a.lesetext)}</div>` : ""}
       ${a.tipp ? `<button class="ptippb" data-p="tipp" aria-expanded="${P.tipp}">${IC.bulb}Tipp</button>` : ""}
       ${a.tipp && P.tipp ? `<p class="ptipp">${md(a.tipp)}</p>` : ""}
       <div class="pwork">${Ty.view(a, st, c)}</div></div></div>
@@ -210,8 +211,10 @@ function render(m){
   };
 }
 /* Pipo 1.12.: einfache Übungsprüfungen zuerst (★ vor ★★ vor ★★★), ohne Sterne danach in bisheriger Reihenfolge */
-const starsOf = p => { const n = Math.round(+p.sterne || 0); return n >= 1 && n <= 3 ? n : 9; };
-const sterneHTML = p => { const n = Math.max(0, Math.min(3, Math.round(+p.sterne || 0))); return n ? `<span class="psterne" role="img" aria-label="Schwierigkeit ${n} von 3" title="Schwierigkeit ${n} von 3">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>` : ""; };
+/* sterneVon: 4 = vier Stufen (Pipo 3.12., Dis donc! Unité 2), sonst drei */
+const vonOf = p => Math.min(5, Math.max(3, Math.round(+p.sterneVon || 3)));
+const starsOf = p => { const n = Math.round(+p.sterne || 0); return n >= 1 && n <= vonOf(p) ? n : 9; };
+const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="psterne" role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
 function card(p){
   const n = usable(p).length, max = maxOf(p), s = stand()[p.id];
   return `<div class="kdeck pcard" data-id="${p.id}" style="--fc:${colOf(fachOf(p))}">
@@ -238,7 +241,7 @@ function download(p){
 const str = (v, n) => typeof v === "string" ? v.slice(0, n) : typeof v === "number" || typeof v === "boolean" ? v : undefined;
 function cleanTask(a){
   if (!a || !T[a.typ]) return null; const o = { id: uid(), typ: a.typ };
-  ["auftrag", "tipp", "punkte", ...T[a.typ].felder.map(f => f.k)].forEach(k => { const v = str(a[k], 20000); if (v !== undefined && v !== "") o[k] = v; });
+  ["auftrag", "lesetext", "tipp", "punkte", ...T[a.typ].felder.map(f => f.k)].forEach(k => { const v = str(a[k], 20000); if (v !== undefined && v !== "") o[k] = v; });
   return o;
 }
 function upload(){

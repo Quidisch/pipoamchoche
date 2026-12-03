@@ -29,13 +29,16 @@ const nA = n => `${n} ${n === 1 ? "Aufgabe" : "Aufgaben"}`;
 const PA = window.PruefAufgaben, T = PA.TYPEN;
 /* test: true = Pipo testet zuerst; nur über den direkten Link #test-<id> sichtbar (dann auch in der Liste, zum nochmals Starten) */
 const testIds = new Set();
+/* #test-<id> zeigt auch alle Stufen einer Reihe: #test-pub-franz-disdonc6-u2 → …-u2-1 bis …-u2-4 */
+const inTest = id => [...testIds].some(t => id === t || id.startsWith(t + "-"));
 const exams = () => (Array.isArray(window.PRUEFUNGEN_OEFFENTLICH) ? window.PRUEFUNGEN_OEFFENTLICH : [])
-  .filter(p => p && Array.isArray(p.tasks) && !p.offline && (!p.test || testIds.has(p.id)) && p.tasks.some(a => T[a.typ] && !T[a.typ].ok?.(a)));
+  .filter(p => p && Array.isArray(p.tasks) && !p.offline && (!p.test || inTest(p.id)) && p.tasks.some(a => T[a.typ] && !T[a.typ].ok?.(a)));
 const decks = () => D.all().filter(d => d.pub && D.usable(d).length);
 /* «Neu» = weiter hinten in der veröffentlichten Liste (es gibt bewusst keine Zeitstempel) */
 const ageOf = x => { const L = (tab === "karten" ? window.KARTEN_OEFFENTLICH : window.PRUEFUNGEN_OEFFENTLICH) || []; return L.findIndex(y => y.id === x.id); };
 /* Pipo 1.12.: einfache zuerst (★ vor ★★ vor ★★★), ohne Sterne danach; sonst die neusten zuerst */
-const starsOf = x => { const n = Math.round(+x.sterne || 0); return n >= 1 && n <= 3 ? n : 9; };
+const vonOf = x => Math.min(5, Math.max(3, Math.round(+x.sterneVon || 3))); /* sterneVon: 4 = vier Stufen */
+const starsOf = x => { const n = Math.round(+x.sterne || 0); return n >= 1 && n <= vonOf(x) ? n : 9; };
 const newestFirst = (a, b) => starsOf(a) - starsOf(b) || ageOf(b) - ageOf(a);
 /* Pipo 1.12.: pro Fach nur die 3 neusten zeigen, den Rest aufklappen oder suchen */
 const MAX = 3;
@@ -79,7 +82,7 @@ function render(){
       ${xs.length > MAX && !words.length ? `<button class="s-mehr" data-mehr="${E(f)}" aria-expanded="${auf}">${auf ? "Weniger anzeigen" : `Alle ${xs.length} anzeigen`}</button>` : ""}</section>`; }).join("")}
     ${list.length ? "" : `<div class="s-leer"><p>${words.length ? `Nichts gefunden für «${E(q)}».` : `${tab === "karten" ? "Hier gibt es noch keine Karteikarten" : "Hier gibt es noch keine Übungsprüfungen"}${stufe ? ` für die ${E(stufe)}` : ""}.`}</p></div>`}`;
 }
-const sterneHTML = p => { const n = Math.max(0, Math.min(3, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne" role="img" aria-label="Schwierigkeit ${n} von 3" title="Schwierigkeit ${n} von 3">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>` : ""; };
+const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne" role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
 function examCard(p){
   const s = pstand()[p.id], best = s && s.b ? Math.round(s.b[0] / s.b[1] * 100) : null;
   const n = p.tasks.filter(a => T[a.typ] && !T[a.typ].ok?.(a)).length;
