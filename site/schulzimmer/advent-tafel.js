@@ -9,11 +9,11 @@ const PROJ = "pipoamchoche", KEYAPI = "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA";
 const URL_ZAHL = `https://firestore.googleapis.com/v1/projects/${PROJ}/databases/(default)/documents/adventZahl?pageSize=30&key=${KEYAPI}`;
 const zahl = f => f ? +(f.integerValue ?? f.doubleValue ?? 0) : 0;
 /* Gleiche Öffnungszeiten wie im Schülerbereich (Pipo 2.12.): Sa/So 7.00, Mo/Fr 15.15, Di/Do 16.00, Mi 12.00 Uhr.
-   Vor der Öffnungszeit zeigt die Tafel noch das Türchen vom Vortag. */
+   Pipo 3.12.: An Schultagen geht das Türchen um 6.00 Uhr auf. Vor der Öffnungszeit zeigt die Tafel noch das Türchen vom Vortag. */
 const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]];
 const heute = () => { const d = new Date(), m = d.getMonth(), t = d.getDate();
   if (m === 11 && t >= 20 && t <= 24) return t; /* ab 20.12. (Ferien) keine Zeitsperren mehr */
-  if (m === 11 && t <= 24){ const ab = AB[d.getDay()]; return d.getHours() * 60 + d.getMinutes() < ab[0] * 60 + ab[1] ? t - 1 : t; }
+  if (m === 11 && t <= 24){ const ab = d.getDay() % 6 === 0 ? AB[d.getDay()] : [6, 0]; return d.getHours() * 60 + d.getMinutes() < ab[0] * 60 + ab[1] ? t - 1 : t; }
   return m === 11 || (m === 0 && t <= 5) ? 24 : 0; };
 
 ICON.advent = '<rect x="3" y="4" width="18" height="17" rx="2" /> <path d="M3 9h18" /> <path d="M8 2v4" /> <path d="M16 2v4" /> <path d="M12 12v6" /> <path d="m9.5 14.5 2.5-2.5 2.5 2.5" />';
