@@ -27,8 +27,10 @@ const nA = n => `${n} ${n === 1 ? "Aufgabe" : "Aufgaben"}`;
 
 /* ---------- Daten: nur Veröffentlichtes ---------- */
 const PA = window.PruefAufgaben, T = PA.TYPEN;
+/* test: true = Pipo testet zuerst; nur über den direkten Link #test-<id> sichtbar (dann auch in der Liste, zum nochmals Starten) */
+const testIds = new Set();
 const exams = () => (Array.isArray(window.PRUEFUNGEN_OEFFENTLICH) ? window.PRUEFUNGEN_OEFFENTLICH : [])
-  .filter(p => p && Array.isArray(p.tasks) && !p.offline && p.tasks.some(a => T[a.typ] && !T[a.typ].ok?.(a)));
+  .filter(p => p && Array.isArray(p.tasks) && !p.offline && (!p.test || testIds.has(p.id)) && p.tasks.some(a => T[a.typ] && !T[a.typ].ok?.(a)));
 const decks = () => D.all().filter(d => d.pub && D.usable(d).length);
 /* «Neu» = weiter hinten in der veröffentlichten Liste (es gibt bewusst keine Zeitstempel) */
 const ageOf = x => { const L = (tab === "karten" ? window.KARTEN_OEFFENTLICH : window.PRUEFUNGEN_OEFFENTLICH) || []; return L.findIndex(y => y.id === x.id); };
@@ -43,7 +45,9 @@ let q = "", open = new Set();
 const pstand = () => LS.get("tafel.pruefStand", {}) || {};
 
 let tab = LS.get("schueler.tab", "pruefungen"), stufe = LS.get("schueler.stufe", "");
-const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen") tab = h; };
+let testStart = "";
+const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen") tab = h;
+  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); tab = "pruefungen"; testStart = t[1]; } };
 fromHash();
 const main = document.getElementById("smain");
 
@@ -115,7 +119,10 @@ main.addEventListener("keydown", e => {
   tab = tab === "karten" ? "pruefungen" : "karten"; LS.set("schueler.tab", tab); history.replaceState(history.state, "", "#" + tab); render();
   main.querySelector(`[data-tab="${tab}"]`)?.focus();
 });
-addEventListener("hashchange", () => { fromHash(); render(); });
+addEventListener("hashchange", () => { fromHash(); render(); startTest(); });
+/* Direkter Link zu einer Übungsprüfung im Test: gleich öffnen */
+function startTest(){ const id = testStart; testStart = ""; if (!id || !exams().some(p => p.id === id)) return;
+  window.Pruefungen.start(id, null, !!pstand()[id]); }
 
 /* ---------- Karteikarten üben (Vollbild, wie im Klassenzimmer, aber ohne Bearbeiten) ---------- */
 let ov = null, ovS = null, ovCtx = null, back = null;
@@ -154,5 +161,5 @@ function zurueck(){
 addEventListener("popstate", () => { history.pushState({ schueler: 1 }, "", "#" + tab); zurueck(); });
 
 window.Schueler = { render };
-render();
+render(); startTest();
 })();
