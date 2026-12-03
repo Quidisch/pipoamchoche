@@ -42,10 +42,12 @@ function zeitfenster(d){
 /* Pipo 2.12.: Der Reihe nach. Ein Türchen geht erst auf, wenn das vorherige gelöst ist (auch wenn sein Tag schon da ist).
    Schon geöffnete Türchen bleiben offen. In der Vorschau «alle Türchen offen» (window.ADVENT_FREI) gilt das nicht. */
 const vorherLoesen = d => !window.ADVENT_FREI && d > 1 && !geloest(d - 1) && !offen(d);
+const tuerAb = d => { const a = AB[d.getDay()], m = FENSTER[1][0]; return a[0] * 60 + a[1] <= m ? a : [Math.floor(m / 60), m % 60]; };
 function heute(){
   const d = window.ADVENT_DATUM ? new Date(window.ADVENT_DATUM) : new Date(), m = d.getMonth(), t = d.getDate(), z = zeitfenster(d);
   if (m === 11 && t <= 24){
-    const ab = AB[d.getDay()], vorher = !window.ADVENT_ALLE && !ferien(d) && d.getHours() * 60 + d.getMinutes() < ab[0] * 60 + ab[1];
+    /* Pipo 3.12.: Das Türchen des Tages geht spätestens über Mittag (11.45 Uhr) auf, sonst zur früheren Öffnungszeit (Mi 12.00 → 11.45, Sa/So 7.00). */
+    const ab = tuerAb(d), vorher = !window.ADVENT_ALLE && !ferien(d) && d.getHours() * 60 + d.getMinutes() < ab[0] * 60 + ab[1];
     return { sichtbar: true, offen: vorher ? t - 1 : t, heute: t, ab: vorher ? uhr(ab) : "", ...z };
   }
   if (m === 11) return { sichtbar: true, offen: 25, heute: 0, ...z };
