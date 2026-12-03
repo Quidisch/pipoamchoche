@@ -25,7 +25,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       # Versionsnummer für das automatische Neuladen offener Seiten (app.js)
       - run: echo "${{ github.sha }}" > site/version.txt
       # Statische Rezeptseiten für den Bring!-Import (tools/rezeptseiten.js)
