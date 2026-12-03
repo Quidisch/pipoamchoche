@@ -94,8 +94,10 @@ function draw(){
   let fb = "";
   if (c.done){ const full = r.p >= r.max;
     fb = `<div class="pfb ${full ? "pgood" : r.p > 0 ? "phalf" : "pbadf"}" role="status"><b>${full ? "Richtig!" : r.p > 0 ? "Teilweise richtig" : "Leider nicht richtig"}</b><span>${pts(r.p)} von ${pts(r.max)} ${r.max === 1 ? "Punkt" : "Punkten"}</span></div>`; }
-  const acts = c.done ? `${r.p < r.max ? `<button class="pxbtn" data-p="loes" aria-pressed="${c.loes}">${IC.eye}${c.loes ? "Lösung verbergen" : "Lösung zeigen"}</button>` : ""}<button class="pxbtn pgo" data-p="next">${P.i < n - 1 ? "Weiter" : "Auswertung"}</button>`
-    : `<button class="pxbtn pgo" data-p="check">Prüfen</button>`;
+  /* Pipo 3.12.: Zurück-Knopf zur vorherigen Aufgabe (bereits geprüfte bleiben geprüft) */
+  const backB = P.i > 0 ? `<button class="pxbtn pback" data-p="prev" aria-label="Zurück zur vorherigen Aufgabe" title="Zurück">${IC.back}<span>Zurück</span></button>` : "";
+  const acts = backB + (c.done ? `${r.p < r.max ? `<button class="pxbtn" data-p="loes" aria-pressed="${c.loes}">${IC.eye}${c.loes ? "Lösung verbergen" : "Lösung zeigen"}</button>` : ""}<button class="pxbtn pgo" data-p="next">${P.i < n - 1 ? "Weiter" : "Auswertung"}</button>`
+    : `<button class="pxbtn pgo" data-p="check">Prüfen</button>`);
   const foot = Ty.foot ? Ty.foot(a, st, c) : "";
   ov.innerHTML = head + `<div class="pbody"><div class="ptask pt-${a.typ}">
       <div class="pauf"><h2>${md(auftrag)}</h2></div>
@@ -135,6 +137,7 @@ function onEvt(e){
     if (k === "tipp"){ P.tipp = !P.tipp; draw(); return; }
     if (k === "check"){ finishTask(); return; }
     if (k === "loes"){ P.loes[P.i] = !P.loes[P.i]; draw(); return; }
+    if (k === "prev"){ if (P.i > 0){ P.i--; P.tipp = false; draw(); ov.querySelector(".pbody")?.scrollTo(0, 0); } return; }
     if (k === "next"){ if (P.i < P.tasks.length - 1){ P.i++; P.tipp = false; draw(); ov.querySelector(".pbody")?.scrollTo(0, 0); } else toEnd(); return; }
     if (k === "again"){ start(P.id, null, true); return; }
     if (k === "wrong"){ const w = P.res.map((r, i) => r.p < r.max ? P.idx[i] : null).filter(x => x != null); start(P.id, w, true); return; }

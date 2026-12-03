@@ -104,6 +104,7 @@ html[data-look="dark"]:has(body.pov-open),html[data-look="dark"] body.pov-open{b
 .pacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .pxbtn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 20px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:1.02rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pxbtn svg{width:20px;height:20px}
+.pxbtn.pback{margin-right:auto}
 .pxbtn.pgo{background:var(--ink);border-color:var(--ink);color:var(--card);min-width:150px}
 .pxbtn:hover{filter:brightness(1.06)}
 /* Zahlen-Tastatur: Ziffern und Prüfen nebeneinander (wie auf dem Tablet gewohnt) */
@@ -252,6 +253,8 @@ input.pgap:focus{outline:none;box-shadow:inset 0 0 0 3px var(--p-sel)}
   .ppadf .pacts .pgo{flex:1}
   .ppad button{min-height:48px}
   .pacts .pxbtn{flex:1}
+  .pacts .pxbtn.pback{flex:none;padding:10px 14px}
+  .pacts .pxbtn.pback span{display:none}
   .pqrow{grid-template-columns:1fr;gap:6px}
   .ptgrid{grid-template-columns:minmax(0,1fr)}
   .pchip{font-size:1rem;padding:8px 13px}
