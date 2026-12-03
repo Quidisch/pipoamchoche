@@ -123,7 +123,7 @@ function toEnd(){
   P.end = true;
   if (P.full){ const tot = P.res.reduce((s, r) => s + r.p, 0), max = P.res.reduce((s, r) => s + r.max, 0), s = stand(), o = s[P.id] || {};
     o.l = [PA.half(tot), max]; if (!o.b || tot / max > o.b[0] / o.b[1]) o.b = [PA.half(tot), max]; s[P.id] = o; LS.set(SKEY, s); 
-    if (P.p.pub && max) window.PruefSchnitt?.eintragen(P.id, tot / max * 100); }
+    if (P.p.pub && !P.p.test && max) window.PruefSchnitt?.eintragen(P.id, tot / max * 100); }
   draw(); ov.querySelector(".pbody")?.scrollTo(0, 0);
 }
 function onEvt(e){
@@ -206,10 +206,10 @@ const sterneHTML = p => { const n = Math.max(0, Math.min(3, Math.round(+p.sterne
 function card(p){
   const n = usable(p).length, max = maxOf(p), s = stand()[p.id];
   return `<div class="kdeck pcard" data-id="${p.id}" style="--fc:${colOf(fachOf(p))}">
-    <button class="kdhead" data-ps ${n ? "" : "disabled"} aria-label="${E(p.name)} starten"><span class="kdt"><b>${E(p.name)}</b>${p.stufe ? `<span class="pstufe">${E(p.stufe)}</span>` : ""}${s ? `<span class="kdpct" title="Bestes Ergebnis">${Math.round(s.b[0] / s.b[1] * 100)} %</span>` : ""}</span>
+    <button class="kdhead" data-ps ${n ? "" : "disabled"} aria-label="${E(p.name)} starten"><span class="kdt"><b>${E(p.name)}</b>${p.stufe ? `<span class="pstufe">${E(p.stufe)}</span>` : ""}${p.test ? `<span class="pstufe ptest" title="Noch nicht im Schülerbereich">Test</span>` : ""}${s ? `<span class="kdpct" title="Bestes Ergebnis">${Math.round(s.b[0] / s.b[1] * 100)} %</span>` : ""}</span>
       ${p.thema ? `<span class="pthema">${E(p.thema)}</span>` : ""}
       ${sterneHTML(p)}
-      <small>${nA(n)} · ${pts(max)} Punkte${p.pub ? ` · <span class="kpub">Veröffentlicht</span>` : ""}</small>
+      <small>${nA(n)} · ${pts(max)} Punkte${p.pub ? ` · <span class="kpub">${p.test ? "Noch nicht im Schülerbereich" : "Veröffentlicht"}</span>` : ""}</small>
       ${window.PruefSchnitt?.text(p.id) ? `<small class="pschnitt">${window.PruefSchnitt.text(p.id)}</small>` : ""}
       ${s ? `<small class="pres">Zuletzt ${pts(s.l[0])} von ${pts(s.l[1])} · Bestes ${pts(s.b[0])} von ${pts(s.b[1])}</small>` : ""}</button>
     <div class="krowb"><button class="kbtn kpri" data-ps ${n ? "" : "disabled"}>${IC.play}Starten</button>

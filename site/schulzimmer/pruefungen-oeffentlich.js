@@ -1,6 +1,7 @@
 /* Veröffentlichte Übungsprüfungen (Pipo 1.12.): für alle frei zugänglich (ohne Passwort).
    Aufbau einer Aufgabe: { typ, auftrag?, punkte?, tipp?, ...Felder des Typs } (siehe pruefung-aufgaben.js).
    stufe: "5. Klasse" zeigt die Klassenstufe als Etikett, sterne: 1–3 die Schwierigkeit. offline: true blendet eine Übungsprüfung aus, ohne sie zu löschen.
+   test: true = Pipo testet zuerst: im Klassenzimmer sichtbar (Etikett «Test»), im Schülerbereich nur über den direkten Link /schueler/#test-<id>, zählt nicht für «Ø aller».
    Neue Prüfung: eindeutige id. Pipo schickt ein Foto oder Dokument, daraus wird hier eine Prüfung. */
 "use strict";
 window.PRUEFUNGEN_OEFFENTLICH = [
@@ -161,6 +162,58 @@ window.PRUEFUNGEN_OEFFENTLICH = [
      teile: "Ras\nsig\nsu\nchen\nwir\nin\nei\nner\nHüt\nte\nUn\nter\nschlupf." },
    { typ: "eingabe", auftrag: "Im Sommer: Die Wörter stehen rückwärts. Schreibe jeden Satz richtig. Achte auf tz, ck und ss.",
      fragen: "Hitze dieser bei schwitzen Lisa und Reto. = Reto und Lisa schwitzen bei dieser Hitze.\nBadi die in radeln Sie. = Sie radeln in die Badi.\nKinder andere sie treffen Dort. = Dort treffen sie andere Kinder.\nEis schlecken und Witze machen Sie. = Sie machen Witze und schlecken Eis.\nWette die um schwimmen Anna und Pia. = Pia und Anna schwimmen um die Wette.\nschneller ist Pia. = Pia ist schneller.\nBadetuch ein auf sich setzen Beide. = Beide setzen sich auf ein Badetuch.\nSüsses etwas beiden den bringt Reto. = Reto bringt den beiden etwas Süsses." }
+  ]
+ },
+ {
+  id: "pub-mathe-multiplikation-1",
+  test: true, /* Pipo 3.12.: zuerst selber testen, dann für die Kinder freigeben */
+  stufe: "5. Klasse",
+  sterne: 2,
+  name: "Schriftliche Multiplikation",
+  fach: "Mathematik",
+  thema: "Mehrstellige Zahlen mal ein- und zweistellige Zahlen",
+  tasks: [
+   { typ: "multiplikation", a: "437", b: "6", tipp: "Beginne ganz rechts: 6 · 7. Den Zehner merkst du dir und zählst ihn beim nächsten Schritt dazu." },
+   { typ: "multiplikation", a: "1285", b: "4" },
+   { typ: "multiplikation", a: "2908", b: "7", tipp: "Bei der 0 rechnest du 7 · 0 = 0 und zählst nur den gemerkten Übertrag dazu." },
+   { typ: "multiplikation", a: "346", b: "23", tipp: "Rechne zuerst 346 · 2 (Zehner, eine Stelle nach links verschoben), dann 346 · 3. Am Schluss zählst du beide Zeilen zusammen." },
+   { typ: "multiplikation", a: "518", b: "47" },
+   { typ: "multiplikation", a: "1206", b: "35" },
+   { typ: "rechnen", auftrag: "Rechne im Kopf.", tipp: "40 · 30: Rechne 4 · 3 und hänge die beiden Nullen an.",
+     liste: "40 · 30\n600 · 8\n25 · 4\n120 · 5\n7 · __ = 4200\n__ · 9 = 360" },
+   { typ: "auswahl", auftrag: "Überschlagen: Was passt am besten?", tipp: "Runde die Zahlen, bis du gut im Kopf rechnen kannst.",
+     fragen: "Welcher Überschlag passt zu 489 · 21?\n* 500 · 20\n- 400 · 20\n- 500 · 30\n\nUngefähr wie viel gibt 3112 · 9?\n* etwa 27 000\n- etwa 2 700\n- etwa 270 000\n\nUngefähr wie viel gibt 198 · 52?\n* etwa 10 000\n- etwa 1 000\n- etwa 100 000" },
+   { typ: "eingabe", auftrag: "Rechne auf einem Blatt und schreibe nur das Ergebnis (die Zahl) hin.",
+     fragen: "Ein Bus hat 52 Plätze. Wie viele Plätze haben 14 Busse? = 728\nEine Packung hat 24 Farbstifte. Die Schule kauft 36 Packungen. Wie viele Farbstifte sind das? = 864\nEin Eintritt kostet 18 Franken. 125 Kinder gehen in den Zoo. Wie viele Franken kostet das? = 2250 | 2'250\nEin Apfelbaum trägt 312 Äpfel. Im Garten stehen 8 Bäume. Wie viele Äpfel sind das? = 2496 | 2'496" }
+  ]
+ },
+ {
+  id: "pub-deutsch-zeitformen-1",
+  test: true, /* Pipo 3.12.: zuerst selber testen, dann für die Kinder freigeben */
+  name: "Zeitformen",
+  fach: "Deutsch",
+  stufe: "5. Klasse",
+  sterne: 2,
+  thema: "Präsens, Präteritum, Perfekt und Futur: Verben selber schreiben",
+  tasks: [
+   { typ: "eingabe", auftrag: "Schreibe das Verb im Präteritum.",
+     tipp: "Das Präteritum ist die Erzählform der Vergangenheit: er spielt → er spielte, er geht → er ging.",
+     fragen: "spielen: er … = spielte\nlachen: sie … = lachte\ngehen: er … = ging\nsingen: sie … = sang\nkommen: es … = kam\nschreiben: er … = schrieb\nlaufen: sie … = lief\nessen: er … = ass | aß\ntrinken: wir … = tranken\nsehen: ihr … = saht" },
+   { typ: "eingabe", auftrag: "Schreibe das Verb im Perfekt. Vergiss «hat» oder «ist» nicht.",
+     tipp: "Das Perfekt hat zwei Teile: hat gespielt, ist gegangen. Bei Bewegung von einem Ort zum andern brauchst du meistens «ist».",
+     fragen: "spielen: er … = hat gespielt\ngehen: sie … = ist gegangen\nschreiben: er … = hat geschrieben\nfahren: sie … = ist gefahren\nbringen: es … = hat gebracht\nfallen: er … = ist gefallen\ndenken: sie … = hat gedacht\nspringen: er … = ist gesprungen" },
+   { typ: "lueckentext", auftrag: "Im Wald: Setze die Verben im Präteritum ein. Das Verb in Klammern hilft dir.", bausteine: false,
+     text: "Gestern [ging] (gehen) Tim mit seinem Hund in den Wald. Plötzlich [sah] (sehen) er ein Reh. Der Hund [bellte] (bellen) laut, und das Reh [rannte] (rennen) davon. Tim [lachte] (lachen) und [rief] (rufen) den Hund zurück. Am Abend [erzählte] (erzählen) er alles seiner Schwester." },
+   { typ: "sortieren", auftrag: "In welcher Zeitform steht der Satz?",
+     tipp: "Präsens = jetzt, Präteritum = ein Verbteil in der Vergangenheit, Perfekt = hat/ist + Partizip, Futur = wird + Grundform.",
+     gruppen: "Präsens, Präteritum, Perfekt, Futur",
+     woerter: "Lena liest ein Buch. = Präsens\nDer Ball rollt weg. = Präsens\nWir backten Kekse. = Präteritum\nEr fand den Schlüssel. = Präteritum\nIch habe gewonnen. = Perfekt\nSie sind gerannt. = Perfekt\nMorgen wird es schneien. = Futur\nIhr werdet staunen. = Futur" },
+   { typ: "eingabe", auftrag: "Schreibe den Satz im Perfekt.",
+     fragen: "Ich male ein Bild. = Ich habe ein Bild gemalt.\nWir fahren nach Bern. = Wir sind nach Bern gefahren.\nDu findest den Schlüssel. = Du hast den Schlüssel gefunden.\nDie Kinder spielen im Schnee. = Die Kinder haben im Schnee gespielt." },
+   { typ: "eingabe", auftrag: "Schreibe den Satz im Futur.", tipp: "Futur = werden + Grundform am Schluss: Ich werde lernen.",
+     fragen: "Ich lerne. = Ich werde lernen.\nEr kommt morgen. = Er wird morgen kommen.\nWir spielen Fussball. = Wir werden Fussball spielen." },
+   { typ: "richtigfalsch", auftrag: "Richtig oder falsch?",
+     aussagen: "R: «Ich ging» steht im Präteritum.\nF: Das Perfekt besteht nur aus einem Verbteil.\nR: Für das Perfekt braucht es «haben» oder «sein».\nF: «Er wird kommen» steht im Präsens.\nR: «Wir sind gerannt» steht im Perfekt.\nF: Das Präteritum von «bringen» heisst «bringte»." }
   ]
  }
 ];
