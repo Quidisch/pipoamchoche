@@ -72,7 +72,7 @@ function start(id, onlyIdx, mixed){
   let idx = tasks.map(a => usable(p).indexOf(a));
   if (mixed){ const o = shuf(tasks.map((a, i) => i)); idx = o.map(i => idx[i]); tasks = o.map(i => mixTask(tasks[i])); }
   close(true);
-  P = { p, id, full: !onlyIdx, idx, tasks, i: 0, st: tasks.map(a => T[a.typ].init(a)), done: [], loes: [], res: [], tipp: false, end: false };
+  P = { p, id, full: !onlyIdx, idx, tasks, i: 0, st: tasks.map(a => T[a.typ].init(a)), done: [], loes: [], res: [], leer: [], tipp: false, end: false };
   ov = document.createElement("div"); ov.className = "pov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", p.name);
   ov.style.setProperty("--fc", colOf(fachOf(p)));
   document.body.append(ov); document.body.classList.add("pov-open"); themeOn();
@@ -118,7 +118,11 @@ function endView(){
     <div class="pendb">${wrong.length ? `<button class="pxbtn pgo" data-p="wrong">${IC.again}Fehler nochmals üben</button>` : ""}<button class="pxbtn${wrong.length ? "" : " pgo"}" data-p="again">${IC.again}Ganze Übungsprüfung nochmals</button><button class="pxbtn" data-p="quitnow">Fertig</button></div>
   </div></div>`;
 }
+/* Pipo 3.12.: wurde eine Aufgabe leer abgegeben (zu schnell getippt), darf man sie mit «Zurück» nochmals lösen */
+const filled = x => x != null && (typeof x === "string" ? x.trim() !== "" : Array.isArray(x) ? x.some(filled) : typeof x === "object" ? Object.values(x).some(filled) : true);
+const isEmpty = st => !(filled(st.v) || (Array.isArray(st.at) && st.at.some(i => i >= 0)) || st.line?.length || (st.link && Object.keys(st.link).length) || st.found?.length);
 function finishTask(){
+  P.leer[P.i] = isEmpty(P.st[P.i]);
   const a = P.tasks[P.i]; P.res[P.i] = PA.score(a, P.st[P.i]); P.done[P.i] = true; draw();
 }
 function toEnd(){
@@ -137,7 +141,9 @@ function onEvt(e){
     if (k === "tipp"){ P.tipp = !P.tipp; draw(); return; }
     if (k === "check"){ finishTask(); return; }
     if (k === "loes"){ P.loes[P.i] = !P.loes[P.i]; draw(); return; }
-    if (k === "prev"){ if (P.i > 0){ P.i--; P.tipp = false; draw(); ov.querySelector(".pbody")?.scrollTo(0, 0); } return; }
+    if (k === "prev"){ if (P.i > 0){ P.i--; P.tipp = false;
+      const j = P.i; if (P.done[j] && P.leer[j]){ P.done[j] = false; P.res[j] = undefined; P.loes[j] = false; P.leer[j] = false; P.st[j] = T[P.tasks[j].typ].init(P.tasks[j]); }
+      draw(); ov.querySelector(".pbody")?.scrollTo(0, 0); } return; }
     if (k === "next"){ if (P.i < P.tasks.length - 1){ P.i++; P.tipp = false; draw(); ov.querySelector(".pbody")?.scrollTo(0, 0); } else toEnd(); return; }
     if (k === "again"){ start(P.id, null, true); return; }
     if (k === "wrong"){ const w = P.res.map((r, i) => r.p < r.max ? P.idx[i] : null).filter(x => x != null); start(P.id, w, true); return; }
