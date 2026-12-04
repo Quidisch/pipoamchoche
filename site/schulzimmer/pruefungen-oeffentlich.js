@@ -488,7 +488,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
      woerter: "Herisau = Appenzell Ausserrhoden\nTrogen = Appenzell Ausserrhoden\nHeiden = Appenzell Ausserrhoden\nUrnäsch = Appenzell Ausserrhoden\nTeufen = Appenzell Ausserrhoden\nWalzenhausen = Appenzell Ausserrhoden\nAppenzell = Appenzell Innerrhoden\nGonten = Appenzell Innerrhoden\nOberegg = Appenzell Innerrhoden\nSchwende = Appenzell Innerrhoden\nRüte = Appenzell Innerrhoden\nSchlatt-Haslen = Appenzell Innerrhoden" },
    { typ: "auswahl", auftrag: "Wähle die richtige Antwort.",
      fragen: "Wie viele Gemeinden hat Appenzell Ausserrhoden?\n* 20\n- 6\n- 26\n\nWie viele Bezirke hat Appenzell Innerrhoden?\n* 6\n- 20\n- 3\n\nWelcher Bezirk von Innerrhoden liegt ganz allein im Osten?\n* Oberegg\n- Gonten\n- Schwende\n\nWelches ist die grösste Gemeinde von Ausserrhoden?\n* Herisau\n- Wald\n- Stein" },
-   { typ: "paare", auftrag: "Blick zum Säntis: Was ist das?", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»",
+   { typ: "paare", auftrag: "Blick zum Säntis: Was ist das?", bild: "alpstein.svg", bildtext: "Blick von Osten auf den Alpstein mit dem Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»",
      tipp: "Der Säntis hat oben eine hohe Antenne. Der See liegt im Tal.",
      paare: "Nummer 9 = Säntis\nNummer 6 = Seealpsee\nNummer 7 = Wasserauen\nNummer 3 = Altmann\nNummer 10 = Ebenalp\nNummer 4 = Meglisalp" },
    { typ: "richtigfalsch", auftrag: "Richtig oder falsch?",
@@ -511,7 +511,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "paare", auftrag: "Gemeinden: Welcher Ort hat diese Nummer auf der Skizze?", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
      tipp: "Die Nummern sind gleich wie auf deinem Arbeitsblatt «20 Gemeinden in Ausserrhoden».",
      paare: "1 = Urnäsch\n2 = Herisau\n8 = Teufen\n10 = Gais\n12 = Trogen\n16 = Heiden\nI = Appenzell\nVI = Oberegg" },
-   { typ: "auswahl", auftrag: "Blick zum Säntis: Was ist die Nummer?", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»",
+   { typ: "auswahl", auftrag: "Blick zum Säntis: Was ist die Nummer?", bild: "alpstein.svg", bildtext: "Blick von Osten auf den Alpstein mit dem Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»",
      fragen: "Nummer 1\n* Zwinglipass\n- Rotsteinpass\n- Lisengrat\n\nNummer 5\n* Rotsteinpass\n- Zwinglipass\n- Öhrli\n\nNummer 8\n* Lisengrat\n- Marwees\n- Schäfler\n\nNummer 14\n* Stockberg\n- Girenspitz\n- Ebenalp" }
   ]
  },
@@ -532,7 +532,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "eingabe", auftrag: "Gemeinden: Schreibe den Namen zur Nummer auf der Skizze.", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
      tipp: "Kreise sind Gemeinden von Ausserrhoden, Vierecke sind Bezirke von Innerrhoden.",
      fragen: "3 = Schwellbrunn\n4 = Hundwil\n5 = Stein\n7 = Waldstatt\n9 = Bühler\n11 = Speicher\n13 = Rehetobel\n19 = Walzenhausen\nIV = Schlatt-Haslen | Schlatt Haslen\nV = Gonten" },
-   { typ: "eingabe", auftrag: "Blick zum Säntis: Schreibe den Namen zur Nummer.", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»", klein: true,
+   { typ: "eingabe", auftrag: "Blick zum Säntis: Schreibe den Namen zur Nummer.", bild: "alpstein.svg", bildtext: "Blick von Osten auf den Alpstein mit dem Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»", klein: true,
      fragen: "9 = Säntis\n6 = Seealpsee\n7 = Wasserauen\n3 = Altmann\n2 = Marwees\n11 = Girenspitz\n12 = Öhrli | Oehrli\n13 = Schäfler | Schaefler" },
    { typ: "richtigfalsch", auftrag: "Säntis und Alpstein: Richtig oder falsch?",
      aussagen: "R: Der Seealpsee ist ein See im Alpstein.\nF: Die Ebenalp ist ein See.\nR: Wasserauen liegt unten im Tal.\nF: Der Zwinglipass ist ein See.\nR: Der Säntis ist der höchste Berg im Alpstein." }
@@ -555,7 +555,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
      fragen: "11 = Speicher\n12 = Trogen\n13 = Rehetobel\n14 = Wald\n15 = Grub\n16 = Heiden\n17 = Wolfhalden\n18 = Lutzenberg\n19 = Walzenhausen\n20 = Reute" },
    { typ: "eingabe", auftrag: "Innerrhoden: Schreibe die 6 Bezirke.", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
      fragen: "I = Appenzell\nII = Schwende\nIII = Rüte\nIV = Schlatt-Haslen | Schlatt Haslen\nV = Gonten\nVI = Oberegg" },
-   { typ: "eingabe", auftrag: "Blick zum Säntis: Schreibe den Namen zur Nummer.", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»", klein: true,
+   { typ: "eingabe", auftrag: "Blick zum Säntis: Schreibe den Namen zur Nummer.", bild: "alpstein.svg", bildtext: "Blick von Osten auf den Alpstein mit dem Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»", klein: true,
      fragen: "1 = Zwinglipass\n2 = Marwees\n3 = Altmann\n4 = Meglisalp\n5 = Rotsteinpass\n6 = Seealpsee\n7 = Wasserauen\n8 = Lisengrat\n9 = Säntis\n10 = Ebenalp\n11 = Girenspitz\n12 = Öhrli | Oehrli\n13 = Schäfler | Schaefler\n14 = Stockberg" }
   ]
  }
