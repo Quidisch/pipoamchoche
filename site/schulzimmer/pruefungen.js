@@ -172,7 +172,7 @@ function onEvt(e){
   if (!e.type.startsWith("pointer") && Ty.pointer && e.type !== "input") return;
   if (e.type === "pointerdown" && e.target.closest?.("[data-rc]")) e.preventDefault();
   const r = Ty.on?.(e, a, P.st[P.i], c);
-  if (r) draw();
+  if (r){ draw(); Ty.nach?.(ov.querySelector(".pbody"), P.st[P.i]); }
 }
 addEventListener("keydown", e => {
   if (!ov || !P) return;
