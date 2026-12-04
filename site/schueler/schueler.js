@@ -46,7 +46,7 @@ const newestFirst = (a, b) => teilOf(a) - teilOf(b) || starsOf(a) - starsOf(b) |
 const MAX = 3;
 const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'");
 const hay = x => norm([x.name, x.thema, x.fach, x.stufe].join(" "));
-let q = "", open = new Set();
+let q = "", open = new Set(), alt = new Set(); /* alt: Fächer mit aufgeklapptem Reiter «Vergangene» */
 const pstand = () => LS.get("tafel.pruefStand", {}) || {};
 
 let tab = LS.get("schueler.tab", "pruefungen"), stufe = LS.get("schueler.stufe", "");
@@ -82,10 +82,15 @@ function render(){
       : "Wähle eine Übungsprüfung. Am Schluss siehst du deine Punkte und kannst die Fehler nochmals üben."}</p>
     ${[...new Set(tests.map(fachOf))].sort(byFach).map(f => `<section class="s-fach" style="--fc:${colOf(f)}"><h2><i></i>${E(f)}<small>Test, nur über deinen Testlink sichtbar</small></h2>
       <div class="s-grid">${tests.filter(x => fachOf(x) === f).map(examCard).join("")}</div></section>`).join("")}
-    ${faecher.map(f => { const xs = list.filter(x => fachOf(x) === f), auf = words.length || open.has(f), shown = auf ? xs : xs.slice(0, MAX);
+    ${faecher.map(f => { const inF = list.filter(x => fachOf(x) === f), past = tab === "karten" ? [] : inF.filter(x => x.vergangen), xs = inF.filter(x => !past.includes(x));
+      const auf = words.length || open.has(f), shown = auf ? xs : xs.slice(0, MAX), altAuf = !!words.length && past.length > 0 || alt.has(f);
+      /* Pipo 4.12.: unten bei jedem Fach der Reiter «Vergangene» (Feld vergangen: true), aufklappbar, Prüfungen bleiben lösbar */
+      const vergangene = tab === "karten" ? "" : `<div class="s-alt"><button class="s-altb" data-alt="${E(f)}" aria-expanded="${altAuf}"><span>Vergangene</span><small>${past.length}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        ${altAuf ? (past.length ? `<div class="s-grid">${past.map(examCard).join("")}</div>` : `<p class="s-altleer">Hier gibt es noch keine vergangenen Übungsprüfungen.</p>`) : ""}</div>`;
       return `<section class="s-fach" style="--fc:${colOf(f)}"><h2><i></i>${E(f)}${xs.length > MAX && !words.length ? `<small>${auf ? `alle ${xs.length}` : `die ersten ${MAX} von ${xs.length}`}</small>` : ""}</h2>
-      <div class="s-grid">${shown.map(tab === "karten" ? deckCard : examCard).join("")}</div>
-      ${xs.length > MAX && !words.length ? `<button class="s-mehr" data-mehr="${E(f)}" aria-expanded="${auf}">${auf ? "Weniger anzeigen" : `Alle ${xs.length} anzeigen`}</button>` : ""}</section>`; }).join("")}
+      ${xs.length ? `<div class="s-grid">${shown.map(tab === "karten" ? deckCard : examCard).join("")}</div>` : ""}
+      ${xs.length > MAX && !words.length ? `<button class="s-mehr" data-mehr="${E(f)}" aria-expanded="${auf}">${auf ? "Weniger anzeigen" : `Alle ${xs.length} anzeigen`}</button>` : ""}
+      ${vergangene}</section>`; }).join("")}
     ${list.length || tests.length ? "" : `<div class="s-leer"><p>${words.length ? `Nichts gefunden für «${E(q)}».` : `${tab === "karten" ? "Hier gibt es noch keine Karteikarten" : "Hier gibt es noch keine Übungsprüfungen"}${stufe ? ` für die ${E(stufe)}` : ""}.`}</p></div>`}`;
 }
 const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne" role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
@@ -113,6 +118,7 @@ function deckCard(d){
 
 main.addEventListener("click", e => {
   if (e.target.closest("[data-sx]")){ q = ""; render(); main.querySelector("#sq")?.focus(); return; }
+  const ab = e.target.closest("[data-alt]"); if (ab){ const f = ab.dataset.alt; alt.has(f) ? alt.delete(f) : alt.add(f); render(); main.querySelector(`[data-alt="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); return; }
   const mb = e.target.closest("[data-mehr]"); if (mb){ const f = mb.dataset.mehr; open.has(f) ? open.delete(f) : open.add(f); render(); main.querySelector(`[data-mehr="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); return; }
   const st = e.target.closest("[data-st]"); if (st){ stufe = st.dataset.st; LS.set("schueler.stufe", stufe); render(); return; }
   const tb = e.target.closest("[data-tab]"); if (tb){ tab = tb.dataset.tab; LS.set("schueler.tab", tab); history.replaceState(history.state, "", "#" + tab); render(); return; }

@@ -2,6 +2,7 @@
    Aufbau einer Aufgabe: { typ, auftrag?, punkte?, tipp?, ...Felder des Typs } (siehe pruefung-aufgaben.js).
    stufe: "5. Klasse" zeigt die Klassenstufe als Etikett, sterne: 1–3 die Schwierigkeit. offline: true blendet eine Übungsprüfung aus, ohne sie zu löschen.
    karte: true / false = vor dem Start ein Fenster «Mit Karte» / «Ohne Karte» (und ein Etikett auf der Karte).
+   vergangen: true = im Schülerbereich unten im aufklappbaren Reiter «Vergangene» (bleibt lösbar).
    test: true = Pipo testet zuerst: im Klassenzimmer sichtbar (Etikett «Test»), im Schülerbereich nur über den direkten Link /schueler/#test-<id>, zählt nicht für «Ø aller».
    Rechnen: mehrere Lücken in einer Zeile mit «| 8; 10» (Lösungen mit ; trennen); fest: true = Zeilen beim Wiederholen nicht mischen (Auswahl: Antworten in der geschriebenen Reihenfolge).
    Neue Prüfung: eindeutige id. Pipo schickt ein Foto oder Dokument, daraus wird hier eine Prüfung. */
@@ -9,6 +10,7 @@
 window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-mathe-division-1",
+  vergangen: true, /* Pipo 4.12.: im Schülerbereich unter «Vergangene» */
   stufe: "5. Klasse",
   sterne: 1,
   name: "Schriftliche Division",
@@ -39,6 +41,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-mathe-division-2",
+  vergangen: true, /* Pipo 4.12.: im Schülerbereich unter «Vergangene» */
   stufe: "5. Klasse",
   sterne: 2,
   name: "Division mit zweistelligem Teiler",
@@ -55,6 +58,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-mathe-division-3",
+  vergangen: true, /* Pipo 4.12.: im Schülerbereich unter «Vergangene» */
   stufe: "5. Klasse",
   sterne: 3,
   name: "Division mit dreistelligem Teiler",
