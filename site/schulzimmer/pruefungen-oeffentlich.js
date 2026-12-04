@@ -368,8 +368,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "auswahl", auftrag: "Massstab: Die Schulkarte Appenzellerland hat den Massstab 1 : 75 000.",
      tipp: "1 : 75 000 heisst: 1 cm auf der Karte sind 75 000 cm in Wirklichkeit. Das sind 750 m.",
      fragen: "1 cm auf der Karte ist in Wirklichkeit …\n* 750 m\n- 75 m\n- 7,5 km\n\n2 cm auf der Karte sind in Wirklichkeit …\n* 1,5 km\n- 150 m\n- 15 km\n\n4 cm auf der Karte sind in Wirklichkeit …\n* 3 km\n- 4 km\n- 30 km" },
-   { typ: "auswahl", auftrag: "Höhenstufen: Auf welcher Höhe liegt die Grenze?",
-     fragen: "Die Schneegrenze liegt auf …\n* 2400 m\n- 1600 m\n- 600 m\n\nDie Nadelwaldgrenze liegt auf …\n* 1600 m\n- 2400 m\n- 1200 m\n\nDie Laubwaldgrenze liegt auf …\n* 1200 m\n- 600 m\n- 1600 m\n\nDie Acker- und Rebengrenze liegt auf …\n* 600 m\n- 1200 m\n- 2400 m" },
    { typ: "auswahl", auftrag: "Ergänze mit der Karte, dem Massstreifen und der Windrose: Welcher Ort ist es?",
      tipp: "Suche zuerst den Ort am Schluss. Lege dort den Massstreifen an und drehe ihn in die Himmelsrichtung.",
      fragen: "Ortschaft, etwa 5 km SW von Gais\n* Appenzell\n- Trogen\n- Teufen\n\nOrtschaft, etwa 8 km N von Urnäsch\n* Herisau\n- Heiden\n- Appenzell\n\nBerg, etwa 6,5 km SW von der Ebenalp\n* Säntis\n- Kronberg\n- Gäbris\n\nFlugplatz, etwa 5,5 km NW von Walzenhausen\n* Altenrhein\n- Altstätten\n- St. Gallen" },
