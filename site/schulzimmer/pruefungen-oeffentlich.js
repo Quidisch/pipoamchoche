@@ -457,7 +457,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "eingabe", auftrag: "Windrose: Schreibe die Abkürzung der Himmelsrichtung.", bild: "windrose.svg", bildtext: "Windrose mit 16 Spitzen, oben N, die anderen Spitzen nummeriert",
      fragen: "Nummer 3 = ONO\nNummer 4 = O\nNummer 7 = SSO\nNummer 8 = S\nNummer 10 = SW\nNummer 11 = WSW\nNummer 12 = W" },
    { typ: "eingabe", auftrag: "Kartenzeichen: Schreibe, was das Zeichen bedeutet.", bild: "signaturen.svg", bildtext: "Zwanzig nummerierte Kartenzeichen wie in der Legende der Schulkarte", klein: true,
-     fragen: "2 = Autobahn\n3 = Ruine\n4 = Kantonsgrenze\n6 = Schmalspurbahn\n8 = Zählkurve\n10 = Nebenstrasse\n11 = Kloster\n13 = Schloss | Burg | Schloss, Burg\n14 = Klubhütte | Hütte\n16 = Luftseilbahn | Seilbahn | Sesselbahn | Luftseilbahn und Sesselbahn\n18 = Normalspurbahn | Eisenbahn | Bahn\n19 = Fahrweg" },
+     fragen: "2 = Autobahn\n3 = Ruine\n4 = Kantonsgrenze\n8 = Zählkurve\n10 = Nebenstrasse\n11 = Kloster\n13 = Schloss | Burg | Schloss, Burg\n14 = Klubhütte | Hütte\n16 = Luftseilbahn | Seilbahn | Sesselbahn | Luftseilbahn und Sesselbahn\n18 = Bahn | Eisenbahn | Zug | Normalspurbahn | Schmalspurbahn | Zahnradbahn\n19 = Fahrweg" },
    { typ: "eingabe", auftrag: "Ergänze mit der Karte, dem Massstreifen und der Windrose: Welcher Ort ist es?", klein: true,
      tipp: "Lege den Massstreifen beim zweiten Ort an und drehe ihn in die richtige Himmelsrichtung.",
      fragen: "Hügel, 6,5 km SO von Herisau = Hundwiler Höhi | Hundwilerhöhi | Hundwiler Höhe\nHöhle, 7,5 km SO von Gais = Kristallhöhle\nFlugplatz, 5,5 km NW von Walzenhausen = Altenrhein\nHügel, 6 km W von Altstätten = Gäbris\nBerg, 5,5 km S von der Hundwiler Höhi = Kronberg\nBahnstation, 3 km NO vom Seealpsee = Wasserauen\nKapelle, 8 km NO von Gais = St. Anton | St.Anton | Sankt Anton" },
@@ -504,7 +504,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
   stufe: "5. Klasse",
   sterne: 2,
   sterneVon: 4,
-  thema: "Ohne Karte: Gemeinden zuordnen, Säntis-Bild und Höhen",
+  thema: "Ohne Karte: Gemeinden zuordnen und Säntis-Bild",
   tasks: [
    { typ: "lueckentext", auftrag: "Setze ein.", bausteine: true, extra: "26, Trogen, Ebenalp",
      text: "Appenzell Ausserrhoden hat [20] Gemeinden.\n\nAppenzell Innerrhoden hat [6] Bezirke.\n\nDie grösste Gemeinde von Ausserrhoden ist [Herisau].\n\nDer Hauptort von Innerrhoden heisst [Appenzell].\n\nDer höchste Berg im Alpstein ist der [Säntis]." },
@@ -512,10 +512,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
      tipp: "Die Nummern sind gleich wie auf deinem Arbeitsblatt «20 Gemeinden in Ausserrhoden».",
      paare: "1 = Urnäsch\n2 = Herisau\n8 = Teufen\n10 = Gais\n12 = Trogen\n16 = Heiden\nI = Appenzell\nVI = Oberegg" },
    { typ: "auswahl", auftrag: "Blick zum Säntis: Was ist die Nummer?", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»",
-     fragen: "Nummer 1\n* Zwinglipass\n- Rotsteinpass\n- Lisengrat\n\nNummer 5\n* Rotsteinpass\n- Zwinglipass\n- Öhrli\n\nNummer 8\n* Lisengrat\n- Marwees\n- Schäfler\n\nNummer 14\n* Stockberg\n- Girenspitz\n- Ebenalp" },
-   { typ: "paare", auftrag: "Säntis und seine Nachbarn: Wie hoch ist das?",
-     tipp: "Der Säntis ist am höchsten, Wasserauen liegt ganz unten im Tal.",
-     paare: "Säntis = 2503 m\nAltmann = 2435 m\nEbenalp = 1640 m\nMeglisalp = 1517 m\nSeealpsee = 1141 m\nWasserauen = 868 m" }
+     fragen: "Nummer 1\n* Zwinglipass\n- Rotsteinpass\n- Lisengrat\n\nNummer 5\n* Rotsteinpass\n- Zwinglipass\n- Öhrli\n\nNummer 8\n* Lisengrat\n- Marwees\n- Schäfler\n\nNummer 14\n* Stockberg\n- Girenspitz\n- Ebenalp" }
   ]
  },
  {
@@ -538,7 +535,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "eingabe", auftrag: "Blick zum Säntis: Schreibe den Namen zur Nummer.", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»", klein: true,
      fragen: "9 = Säntis\n6 = Seealpsee\n7 = Wasserauen\n3 = Altmann\n2 = Marwees\n11 = Girenspitz\n12 = Öhrli | Oehrli\n13 = Schäfler | Schaefler" },
    { typ: "richtigfalsch", auftrag: "Säntis und Alpstein: Richtig oder falsch?",
-     aussagen: "R: Der Seealpsee liegt tiefer als die Meglisalp.\nF: Die Ebenalp ist höher als der Säntis.\nR: Wasserauen liegt unten im Tal.\nF: Der Zwinglipass ist ein See.\nR: Das Öhrli ist höher als der Schäfler." }
+     aussagen: "R: Der Seealpsee ist ein See im Alpstein.\nF: Die Ebenalp ist ein See.\nR: Wasserauen liegt unten im Tal.\nF: Der Zwinglipass ist ein See.\nR: Der Säntis ist der höchste Berg im Alpstein." }
   ]
  },
  {
@@ -559,9 +556,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "eingabe", auftrag: "Innerrhoden: Schreibe die 6 Bezirke.", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
      fragen: "I = Appenzell\nII = Schwende\nIII = Rüte\nIV = Schlatt-Haslen | Schlatt Haslen\nV = Gonten\nVI = Oberegg" },
    { typ: "eingabe", auftrag: "Blick zum Säntis: Schreibe den Namen zur Nummer.", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»", klein: true,
-     fragen: "1 = Zwinglipass\n2 = Marwees\n3 = Altmann\n4 = Meglisalp\n5 = Rotsteinpass\n6 = Seealpsee\n7 = Wasserauen\n8 = Lisengrat\n9 = Säntis\n10 = Ebenalp\n11 = Girenspitz\n12 = Öhrli | Oehrli\n13 = Schäfler | Schaefler\n14 = Stockberg" },
-   { typ: "reihenfolge", auftrag: "Ordne vom höchsten zum tiefsten Ort.", nebeneinander: false,
-     teile: "Säntis (2503 m)\nGirenspitz\nAltmann\nÖhrli\nRotsteinpass\nSchäfler\nEbenalp\nSeealpsee\nWasserauen" }
+     fragen: "1 = Zwinglipass\n2 = Marwees\n3 = Altmann\n4 = Meglisalp\n5 = Rotsteinpass\n6 = Seealpsee\n7 = Wasserauen\n8 = Lisengrat\n9 = Säntis\n10 = Ebenalp\n11 = Girenspitz\n12 = Öhrli | Oehrli\n13 = Schäfler | Schaefler\n14 = Stockberg" }
   ]
  }
 ];
