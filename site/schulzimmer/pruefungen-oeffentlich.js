@@ -75,6 +75,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-franz-disdonc-u1",
+  vergangen: true, /* Pipo 4.12.: im Schülerbereich unter «Vergangene» */
   name: "Dis donc! Unité 1",
   stufe: "5. Klasse", /* Pipo: Unité 1 = 5. Klasse, Unité 2 = 6. Klasse */
   fach: "Französisch",
