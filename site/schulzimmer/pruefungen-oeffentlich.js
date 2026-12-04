@@ -621,5 +621,84 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "richtigfalsch", auftrag: "Richtig oder falsch?",
      aussagen: "R: Oberegg gehört zu Innerrhoden, liegt aber nicht beim übrigen Innerrhoden.\nF: Herisau gehört zu Innerrhoden.\nR: Walzenhausen liegt nahe am Bodensee.\nF: Schönengrund liegt im Osten von Ausserrhoden.\nR: Der Seealpsee liegt zwischen Wasserauen und der Meglisalp.\nF: Teufen gehört zu Innerrhoden." }
   ]
+ },
+ {
+  id: "pub-deutsch-rechtschreiben-rep13-5",
+  test: true, /* Pipo 4.12.: zuerst selber testen, dann für die Kinder freigeben */
+  name: "Rechtschreiben (Repetition 1-3)",
+  fach: "Deutsch",
+  stufe: "5. Klasse",
+  sterne: 1,
+  thema: "Dopplungen, tz/ck und langes ie: neue Wörter einsetzen",
+  tasks: [
+   { typ: "lueckentext", auftrag: "l oder ll? Setze ein.", bausteine: true,
+     tipp: "Klatsche die Silben: Kel-ler. Hörst du nach einem kurzen Selbstlaut den Laut zweimal, schreibst du ll.",
+     text: "Ba[ll] · Ke[ll]er · Wo[ll]e · Sa[l]at · Bri[ll]e · Fe[ll] · Mau[l] · Schu[l]e · Ro[ll]er · Ta[l] · Gri[ll] · Ze[ll]e" },
+   { typ: "lueckentext", auftrag: "n oder nn? Setze ein.", bausteine: true,
+     text: "Ta[nn]e · Kro[n]e · So[nn]e · Ka[nn]e · Ho[n]ig · Ri[nn]e · Mo[n]d · Wa[nn]e · Ka[n]u · Spi[nn]e · Ki[n]o · Ba[n]ane" },
+   { typ: "lueckentext", auftrag: "p oder pp? Setze ein.", bausteine: true,
+     text: "Su[pp]e · Pu[pp]e · Gru[pp]e · Lu[p]e · Ka[pp]e · Li[pp]e · Tre[pp]e · Ra[pp]en · Pa[p]ier · Kla[pp]e · Tul[p]e · Ma[pp]e" },
+   { typ: "paare", auftrag: "Welche zwei Silben gehören zusammen?",
+     paare: "Kis = sen\nTel = ler\nKan = ne\nPup = pe\nWol = ke\nTep = pich\nSchlüs = sel\nMit = tag" },
+   { typ: "lueckentext", auftrag: "ie oder i? Setze ein.", bausteine: true,
+     tipp: "Hörst du ein langes i, schreibst du meistens ie: Sp-ie-l. Ein kurzes i schreibst du nur i: K-i-nd.",
+     text: "Sp[ie]l · W[i]nter · B[ie]ne · K[i]nd · Fl[ie]ge · G[i]ft · W[ie]se · R[i]ng · D[ie]b · St[i]ft · Z[ie]l · S[i]lber" },
+   { typ: "lueckentext", auftrag: "Auf dem Bauernhof: Was gehört in die Lücken?", bausteine: true,
+     text: "Lea wohnt auf einem Bauernhof. Am Morgen fü[tt]ert sie die Hühner. Die Ka[tz]e schläft in der So[nn]e. Im Sta[ll] steht eine braune Kuh. Lea bringt ihr frisches Wa[ss]er. Am Abend ko[mm]t ihr Vater nach Hause. Alle e[ss]en zusammen eine Su[pp]e." },
+   { typ: "auswahl", auftrag: "Welches Wort ist richtig geschrieben?",
+     fragen: "Was steht auf dem Tisch?\n* Teller\n- Teler\n- Tehler\n\nWas trägst du im Winter auf dem Kopf?\n* Mütze\n- Müze\n- Müzze\n\nWas bringt die Post?\n* Brief\n- Brif\n- Brihf\n\nWas läutet im Kirchturm?\n* Glocke\n- Gloke\n- Glokke\n\nWas machen die Fische?\n* schwimmen\n- schwimen\n- schwiemen" }
+  ]
+ },
+ {
+  id: "pub-deutsch-rechtschreiben-rep13-6",
+  test: true, /* Pipo 4.12.: zuerst selber testen, dann für die Kinder freigeben */
+  name: "Rechtschreiben (Repetition 1-3)",
+  fach: "Deutsch",
+  stufe: "5. Klasse",
+  sterne: 2,
+  thema: "Dopplungen, tz/ck und langes ie: neue Wörter, Buchstaben selber tippen",
+  tasks: [
+   { typ: "lueckentext", auftrag: "s oder ss? Schreibe die fehlenden Buchstaben.", bausteine: false,
+     tipp: "Nach einem kurzen Selbstlaut hörst du beim Klatschen den Laut zweimal: Kis-sen. Dann schreibst du ss. Nach einem langen Laut nur s: Do-se.",
+     text: "Ki[ss]en · Do[s]e · Fa[ss] · Me[ss]er · Ta[ss]e · Flu[ss] · Glä[s]er · Schlo[ss] · Ho[s]e · Ka[ss]e · Ri[ss] · Rie[s]e" },
+   { typ: "lueckentext", auftrag: "m oder mm? Schreibe die fehlenden Buchstaben.", bausteine: false,
+     text: "Ha[mm]er · Blu[m]e · Zi[mm]er · Na[m]e · Schwa[mm] · Kla[mm]er · Tro[mm]el · Hu[mm]el · Krü[m]el · Sa[m]en · Li[m]o · Fla[mm]e" },
+   { typ: "lueckentext", auftrag: "z oder tz? Schreibe die fehlenden Buchstaben.", bausteine: false,
+     tipp: "tz steht nur nach einem kurzen Selbstlaut: Blitz. Nach l, n, r und nach einem langen Laut oder ei, au, eu steht z: Salz, Heizung.",
+     text: "Bli[tz] · Wi[tz] · Schmer[z] · Ta[tz]e · Sal[z] · Si[tz] · Hei[z]ung · Schwei[z] · Ar[z]t · Spa[tz] · Ne[tz] · Glan[z]" },
+   { typ: "lueckentext", auftrag: "k oder ck? Schreibe die fehlenden Buchstaben.", bausteine: false,
+     tipp: "ck steht nur nach einem kurzen Selbstlaut: De-cke. Nach l, n, r und nach einem langen Laut steht k: Wol-ke, Ra-ke-te.",
+     text: "Sa[ck] · Bal[k]on · Fle[ck] · Ra[k]ete · Schne[ck]e · De[ck]e · Wol[k]e · Hen[k]el · Spe[ck] · Brü[ck]e · Mar[k]t · Bli[ck]" },
+   { typ: "lueckentext", auftrag: "ie oder i? Schreibe die fehlenden Buchstaben.", bausteine: false,
+     text: "Sch[ie]ne · Pr[i]nz · Bl[i]tz · W[ie]ge · T[i]nte · D[ie]nstag · S[ie]b · F[i]nger · Sch[i]rm · G[ie]sskanne · K[i]ste · Pap[ie]r" },
+   { typ: "lueckentext", auftrag: "Im Zoo: Schreibe die fehlenden Buchstaben.", bausteine: false,
+     text: "Heute besuchen wir den Zoo. Zuerst sehen wir die A[ff]en. Sie kle[tt]ern auf einen Baum. Ein kleiner A[ff]e fri[ss]t eine Banane. Danach schauen wir den Robben zu. Sie schwi[mm]en schnell im Wa[ss]er. Das war ein spa[nn]ender Tag!" }
+  ]
+ },
+ {
+  id: "pub-deutsch-rechtschreiben-rep13-7",
+  test: true, /* Pipo 4.12.: zuerst selber testen, dann für die Kinder freigeben */
+  name: "Rechtschreiben (Repetition 1-3)",
+  fach: "Deutsch",
+  stufe: "5. Klasse",
+  sterne: 3,
+  thema: "Dopplungen, tz/ck und langes ie: Verben, Mehrzahl und Rätsel selber schreiben",
+  tasks: [
+   { typ: "eingabe", auftrag: "Schreibe die Er-Form. Die Dopplung bleibt.",
+     tipp: "rollen → er rollt: Das ll bleibt.",
+     fragen: "küssen: er … = küsst\npassen: es … = passt\nfassen: er … = fasst\nkippen: er … = kippt\nklappen: es … = klappt\nrollen: er … = rollt\nknallen: es … = knallt\nschaffen: er … = schafft\ndrücken: er … = drückt\nstimmen: es … = stimmt" },
+   { typ: "lueckentext", auftrag: "Setze das Verb in der richtigen Form ein. Das Verb in Klammern hilft dir.", bausteine: false,
+     tipp: "Die Dopplung bleibt, auch wenn sich das Verb verändert: schwimmen → sie schwimmt. Achtung: essen → er isst.",
+     text: "Der Hund [bellt] (bellen) laut. Du [rennst] (rennen) schnell nach Hause. Lea [schwimmt] (schwimmen) im See. Der Ball [rollt] (rollen) unter das Auto. Papa [backt] (backen) einen Kuchen. Die Katze [sitzt] (sitzen) auf dem Dach. Opa [isst] (essen) eine Suppe. Mama [füllt] (füllen) die Flasche." },
+   { typ: "eingabe", auftrag: "Schreibe die Mehrzahl.",
+     tipp: "Aus a wird manchmal ä, aus o wird ö und aus u wird ü: der Ball → die Bälle.",
+     fragen: "der Ball → die … = Bälle | die Bälle\nder Kamm → die … = Kämme | die Kämme\ndas Schloss → die … = Schlösser | die Schlösser\nder Fluss → die … = Flüsse | die Flüsse\ndie Nuss → die … = Nüsse | die Nüsse\nder Kuss → die … = Küsse | die Küsse\ndas Fass → die … = Fässer | die Fässer\ndas Bett → die … = Betten | die Betten\nder Klotz → die … = Klötze | die Klötze\ndas Brett → die … = Bretter | die Bretter" },
+   { typ: "eingabe", auftrag: "Rätsel: Schreibe das Nomen. Jedes Wort hat einen doppelten Mitlaut, tz, ck oder ie.",
+     fragen: "Daraus trinkt man Tee: die … = Tasse | Teetasse\nDarin schläft man in der Nacht: das … = Bett\nDamit schneidet man Brot: das … = Messer\nDieses Tier trägt sein Haus auf dem Rücken: die … = Schnecke\nEr leuchtet bei einem Gewitter am Himmel: der … = Blitz\nDarauf legt man in der Nacht den Kopf: das … = Kissen | Kopfkissen\nSie summt und macht Honig: die … = Biene\nDamit schliesst man eine Tür auf: der … = Schlüssel" },
+   { typ: "eingabe", auftrag: "Die Selbstlaute sind vertauscht. Schreibe den Satz richtig.",
+     fragen: "Am Sammar schwamman war am Saa. = Im Sommer schwimmen wir im See.\nMoon Brodor osst gorn Nosso. = Mein Bruder isst gern Nüsse.\nDii Kitzi klittirt iif din Biim. = Die Katze klettert auf den Baum.\nWur buckun um Muntug Kuksu. = Wir backen am Montag Kekse." },
+   { typ: "eingabe", auftrag: "Die Wörter stehen rückwärts. Schreibe jeden Satz richtig. Achte auf die Dopplungen, tz und ck.",
+     fragen: "Wasser im schwimmt Fisch Der. = Der Fisch schwimmt im Wasser.\nSuppe heisse eine kocht Papa. = Papa kocht eine heisse Suppe.\nKissen weiche das auf sich legt Tim. = Tim legt sich auf das weiche Kissen.\nBrille neue eine hat Oma. = Oma hat eine neue Brille.\nTrommel die auf schlägt Mia. = Mia schlägt auf die Trommel.\nNüsse sammelt Eichhörnchen Das. = Das Eichhörnchen sammelt Nüsse." }
+  ]
  }
 ];
