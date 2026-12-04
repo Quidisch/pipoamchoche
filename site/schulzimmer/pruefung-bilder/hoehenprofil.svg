@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1075 560">
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="70" y="337.7" width="930" height="92.3" fill="#f3e6b8"/>
+<rect x="70" y="245.4" width="930" height="92.3" fill="#d9ecc9"/>
+<rect x="70" y="183.8" width="930" height="61.5" fill="#b9d9b0"/>
+<rect x="70" y="60.8" width="930" height="123.1" fill="#ece5d6"/>
+<rect x="70" y="30.0" width="930" height="30.8" fill="#eef3f7"/>
+<line x1="70" x2="1000" y1="430.0" y2="430.0" stroke="#2f2a24" stroke-opacity="0.35" stroke-width="1"/>
+<text x="62" y="435.0" text-anchor="end" font-size="14" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">0</text>
+<line x1="70" x2="1000" y1="414.6" y2="414.6" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="399.2" y2="399.2" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="383.8" y2="383.8" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="368.5" y2="368.5" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="353.1" y2="353.1" stroke="#2f2a24" stroke-opacity="0.35" stroke-width="1"/>
+<text x="62" y="358.1" text-anchor="end" font-size="14" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">500</text>
+<line x1="70" x2="1000" y1="337.7" y2="337.7" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="322.3" y2="322.3" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="306.9" y2="306.9" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="291.5" y2="291.5" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="276.2" y2="276.2" stroke="#2f2a24" stroke-opacity="0.35" stroke-width="1"/>
+<text x="62" y="281.2" text-anchor="end" font-size="14" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">1000</text>
+<line x1="70" x2="1000" y1="260.8" y2="260.8" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="245.4" y2="245.4" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="230.0" y2="230.0" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="214.6" y2="214.6" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="199.2" y2="199.2" stroke="#2f2a24" stroke-opacity="0.35" stroke-width="1"/>
+<text x="62" y="204.2" text-anchor="end" font-size="14" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">1500</text>
+<line x1="70" x2="1000" y1="183.8" y2="183.8" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="168.5" y2="168.5" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="153.1" y2="153.1" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="137.7" y2="137.7" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="122.3" y2="122.3" stroke="#2f2a24" stroke-opacity="0.35" stroke-width="1"/>
+<text x="62" y="127.3" text-anchor="end" font-size="14" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">2000</text>
+<line x1="70" x2="1000" y1="106.9" y2="106.9" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="91.5" y2="91.5" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="76.2" y2="76.2" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="60.8" y2="60.8" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="70" x2="1000" y1="45.4" y2="45.4" stroke="#2f2a24" stroke-opacity="0.35" stroke-width="1"/>
+<text x="62" y="50.4" text-anchor="end" font-size="14" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">2500</text>
+<line x1="70" x2="1000" y1="30.0" y2="30.0" stroke="#2f2a24" stroke-opacity="0.12" stroke-width="1"/>
+<line x1="90.0" x2="90.0" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="124.2" x2="124.2" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="158.5" x2="158.5" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="192.7" x2="192.7" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="226.9" x2="226.9" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="261.2" x2="261.2" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="295.4" x2="295.4" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="329.6" x2="329.6" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="363.8" x2="363.8" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="398.1" x2="398.1" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="432.3" x2="432.3" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="466.5" x2="466.5" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="500.8" x2="500.8" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="535.0" x2="535.0" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="569.2" x2="569.2" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="603.5" x2="603.5" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="637.7" x2="637.7" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="671.9" x2="671.9" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="706.2" x2="706.2" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="740.4" x2="740.4" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="774.6" x2="774.6" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="808.8" x2="808.8" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="843.1" x2="843.1" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="877.3" x2="877.3" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="911.5" x2="911.5" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="945.8" x2="945.8" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="980.0" x2="980.0" y1="30" y2="430" stroke="#2f2a24" stroke-opacity=".12"/>
+<line x1="70" x2="1000" y1="337.7" y2="337.7" stroke="#c8452c" stroke-width="2.2" stroke-dasharray="10 5"/>
+<text x="78" y="355.7" font-size="14" font-weight="700" fill="#a3361f" font-family="Nunito, Arial, sans-serif">Acker- und Rebengrenze 600 m</text>
+<line x1="70" x2="1000" y1="245.4" y2="245.4" stroke="#c8452c" stroke-width="2.2" stroke-dasharray="10 5"/>
+<text x="994" y="239.4" text-anchor="end" font-size="14" font-weight="700" fill="#a3361f" font-family="Nunito, Arial, sans-serif">Laubwaldgrenze 1200 m</text>
+<line x1="70" x2="1000" y1="183.8" y2="183.8" stroke="#c8452c" stroke-width="2.2" stroke-dasharray="10 5"/>
+<text x="994" y="177.8" text-anchor="end" font-size="14" font-weight="700" fill="#a3361f" font-family="Nunito, Arial, sans-serif">Nadelwaldgrenze 1600 m</text>
+<line x1="70" x2="1000" y1="60.8" y2="60.8" stroke="#c8452c" stroke-width="2.2" stroke-dasharray="10 5"/>
+<text x="994" y="54.8" text-anchor="end" font-size="14" font-weight="700" fill="#a3361f" font-family="Nunito, Arial, sans-serif">Schneegrenze 2400 m</text>
+<path d="M90.0 45.4 L124.2 230.0 L158.5 268.5 L192.7 199.2 L226.9 299.2 L261.2 260.8 L295.4 291.5 L329.6 283.8 L363.8 306.9 L398.1 291.5 L432.3 314.6 L466.5 283.8 L500.8 322.3 L535.0 306.9 L569.2 330.0 L603.5 306.9 L637.7 276.2 L671.9 268.5 L706.2 291.5 L740.4 322.3 L774.6 283.8 L808.8 260.8 L843.1 306.9 L877.3 322.3 L911.5 368.5 L945.8 353.1 L980.0 368.5" fill="none" stroke="#2f2a24" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="90.0" cy="45.4" r="4.5" fill="#2f2a24"/>
+<text transform="translate(94.0 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Säntis</text>
+<circle cx="124.2" cy="230.0" r="4.5" fill="#2f2a24"/>
+<text transform="translate(128.2 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Schwägalp</text>
+<circle cx="158.5" cy="268.5" r="4.5" fill="#2f2a24"/>
+<text transform="translate(162.5 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Tosbach</text>
+<circle cx="192.7" cy="199.2" r="4.5" fill="#2f2a24"/>
+<text transform="translate(196.7 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Spitzli</text>
+<circle cx="226.9" cy="299.2" r="4.5" fill="#2f2a24"/>
+<text transform="translate(230.9 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Urnäsch</text>
+<circle cx="261.2" cy="260.8" r="4.5" fill="#2f2a24"/>
+<text transform="translate(265.2 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Tüfenberg</text>
+<circle cx="295.4" cy="291.5" r="4.5" fill="#2f2a24"/>
+<text transform="translate(299.4 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Brisig</text>
+<circle cx="329.6" cy="283.8" r="4.5" fill="#2f2a24"/>
+<text transform="translate(333.6 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Schwellbrunn</text>
+<circle cx="363.8" cy="306.9" r="4.5" fill="#2f2a24"/>
+<text transform="translate(367.8 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Ädelswil</text>
+<circle cx="398.1" cy="291.5" r="4.5" fill="#2f2a24"/>
+<text transform="translate(402.1 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Nieschberg</text>
+<circle cx="432.3" cy="314.6" r="4.5" fill="#2f2a24"/>
+<text transform="translate(436.3 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Herisau Säge</text>
+<circle cx="466.5" cy="283.8" r="4.5" fill="#2f2a24"/>
+<text transform="translate(470.5 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Rechberg</text>
+<circle cx="500.8" cy="322.3" r="4.5" fill="#2f2a24"/>
+<text transform="translate(504.8 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Urnäsch (Fluss)</text>
+<circle cx="535.0" cy="306.9" r="4.5" fill="#2f2a24"/>
+<text transform="translate(539.0 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Stein</text>
+<circle cx="569.2" cy="330.0" r="4.5" fill="#2f2a24"/>
+<text transform="translate(573.2 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Sitter</text>
+<circle cx="603.5" cy="306.9" r="4.5" fill="#2f2a24"/>
+<text transform="translate(607.5 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Niederteufen</text>
+<circle cx="637.7" cy="276.2" r="4.5" fill="#2f2a24"/>
+<text transform="translate(641.7 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Frölichsegg</text>
+<circle cx="671.9" cy="268.5" r="4.5" fill="#2f2a24"/>
+<text transform="translate(675.9 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Waldegg</text>
+<circle cx="706.2" cy="291.5" r="4.5" fill="#2f2a24"/>
+<text transform="translate(710.2 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Speicher</text>
+<circle cx="740.4" cy="322.3" r="4.5" fill="#2f2a24"/>
+<text transform="translate(744.4 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Chaschtenloch</text>
+<circle cx="774.6" cy="283.8" r="4.5" fill="#2f2a24"/>
+<text transform="translate(778.6 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Rehetobel</text>
+<circle cx="808.8" cy="260.8" r="4.5" fill="#2f2a24"/>
+<text transform="translate(812.8 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Kaien</text>
+<circle cx="843.1" cy="306.9" r="4.5" fill="#2f2a24"/>
+<text transform="translate(847.1 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Heiden</text>
+<circle cx="877.3" cy="322.3" r="4.5" fill="#2f2a24"/>
+<text transform="translate(881.3 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Wolfhalden</text>
+<circle cx="911.5" cy="368.5" r="4.5" fill="#2f2a24"/>
+<text transform="translate(915.5 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Thal</text>
+<circle cx="945.8" cy="353.1" r="4.5" fill="#2f2a24"/>
+<text transform="translate(949.8 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Steinig Tisch</text>
+<circle cx="980.0" cy="368.5" r="4.5" fill="#2f2a24"/>
+<text transform="translate(984.0 442) rotate(55)" font-size="13" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Alter Rhein</text>
+<text transform="translate(18 230.0) rotate(-90)" text-anchor="middle" font-size="14" font-weight="700" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">Meter über Meer</text>
+<rect x="70" y="30" width="930" height="400" fill="none" stroke="#2f2a24" stroke-width="1.6"/>
+</svg>

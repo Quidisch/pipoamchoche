@@ -1,6 +1,7 @@
 /* Veröffentlichte Übungsprüfungen (Pipo 1.12.): für alle frei zugänglich (ohne Passwort).
    Aufbau einer Aufgabe: { typ, auftrag?, punkte?, tipp?, ...Felder des Typs } (siehe pruefung-aufgaben.js).
    stufe: "5. Klasse" zeigt die Klassenstufe als Etikett, sterne: 1–3 die Schwierigkeit. offline: true blendet eine Übungsprüfung aus, ohne sie zu löschen.
+   karte: true / false = vor dem Start ein Fenster «Mit Karte» / «Ohne Karte» (und ein Etikett auf der Karte).
    test: true = Pipo testet zuerst: im Klassenzimmer sichtbar (Etikett «Test»), im Schülerbereich nur über den direkten Link /schueler/#test-<id>, zählt nicht für «Ø aller».
    Neue Prüfung: eindeutige id. Pipo schickt ein Foto oder Dokument, daraus wird hier eine Prüfung. */
 "use strict";
@@ -340,6 +341,229 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "lueckentext", auftrag: "Dicos Baumhaus: Schreibe die fehlenden Wörter.", bausteine: false,
      tipp: "à + le = au. Die deutschen Wörter in Klammern helfen dir.",
      text: "Dico habite dans un arbre. Au [sous-sol] (Untergeschoss), il y a le robot. Au [premier] (ersten) étage, il y a la cuisine. La salle de bains est [en haut] (oben). La grand-mère est à [droite] (rechts), dans sa [chambre] (Zimmer). Le piano [n']est [pas] (nicht) dans la cuisine." }
+  ]
+ },
+ /* NMG Appenzellerland (5. Klasse), Pipo 4.12., aus den Lösungsblättern AB 1.3–1.12 und den Lernzielen.
+    Die Kinder dürfen ihre Schulkarte Appenzellerland (1:75 000) und ihren Massstreifen brauchen.
+    Teil 1 = mit Karte und Massstreifen, Teil 2 = ohne Karte (wie in den Lernzielen). Bilder = eigene Zeichnungen in pruefung-bilder/ (Windrose, Signaturen, Gemeinde-Skizze, Höhenprofil, Säntis-Skizze). */
+ {
+  id: "pub-nmg-appenzell-t1-1",
+  karte: true,
+  test: true,
+  name: "Appenzellerland Teil 1",
+  fach: "NMG",
+  stufe: "5. Klasse",
+  sterne: 1,
+  sterneVon: 4,
+  thema: "Mit Karte: Himmelsrichtungen, Kartenzeichen, Massstab und Höhenstufen erkennen",
+  tasks: [
+   { typ: "paare", auftrag: "Himmelsrichtungen: Was bedeutet die Abkürzung?",
+     paare: "N = Norden\nO = Osten\nS = Süden\nW = Westen\nNO = Nordosten\nSO = Südosten\nSW = Südwesten\nNW = Nordwesten" },
+   { typ: "auswahl", auftrag: "Schau die Windrose an. Welche Himmelsrichtung zeigt die Nummer?", bild: "windrose.svg", bildtext: "Windrose mit 16 Spitzen, oben N, die anderen Spitzen nummeriert",
+     tipp: "Oben ist Norden. Im Uhrzeigersinn folgen Osten, Süden und Westen.",
+     fragen: "Nummer 4\n* Osten\n- Westen\n- Süden\n\nNummer 8\n* Süden\n- Norden\n- Osten\n\nNummer 12\n* Westen\n- Osten\n- Norden\n\nNummer 2\n* Nordosten\n- Nordwesten\n- Südosten\n\nNummer 10\n* Südwesten\n- Südosten\n- Nordwesten" },
+   { typ: "paare", auftrag: "Kartenzeichen (Signaturen): Was bedeutet das Zeichen?", bild: "signaturen.svg", bildtext: "Zwanzig nummerierte Kartenzeichen wie in der Legende der Schulkarte",
+     tipp: "Schau in der Legende deiner Schulkarte nach.",
+     paare: "Zeichen 1 = Kirche\nZeichen 2 = Autobahn\nZeichen 5 = Höhle\nZeichen 7 = Kapelle\nZeichen 9 = Schlachtfeld\nZeichen 12 = Fussweg\nZeichen 15 = Flugplatz\nZeichen 17 = Hauptstrasse" },
+   { typ: "auswahl", auftrag: "Massstab: Die Schulkarte Appenzellerland hat den Massstab 1 : 75 000.",
+     tipp: "1 : 75 000 heisst: 1 cm auf der Karte sind 75 000 cm in Wirklichkeit. Das sind 750 m.",
+     fragen: "1 cm auf der Karte ist in Wirklichkeit …\n* 750 m\n- 75 m\n- 7,5 km\n\n2 cm auf der Karte sind in Wirklichkeit …\n* 1,5 km\n- 150 m\n- 15 km\n\n4 cm auf der Karte sind in Wirklichkeit …\n* 3 km\n- 4 km\n- 30 km" },
+   { typ: "auswahl", auftrag: "Höhenstufen: Auf welcher Höhe liegt die Grenze?",
+     fragen: "Die Schneegrenze liegt auf …\n* 2400 m\n- 1600 m\n- 600 m\n\nDie Nadelwaldgrenze liegt auf …\n* 1600 m\n- 2400 m\n- 1200 m\n\nDie Laubwaldgrenze liegt auf …\n* 1200 m\n- 600 m\n- 1600 m\n\nDie Acker- und Rebengrenze liegt auf …\n* 600 m\n- 1200 m\n- 2400 m" },
+   { typ: "auswahl", auftrag: "Ergänze mit der Karte, dem Massstreifen und der Windrose: Welcher Ort ist es?",
+     tipp: "Suche zuerst den Ort am Schluss. Lege dort den Massstreifen an und drehe ihn in die Himmelsrichtung.",
+     fragen: "Ortschaft, etwa 5 km SW von Gais\n* Appenzell\n- Trogen\n- Teufen\n\nOrtschaft, etwa 8 km N von Urnäsch\n* Herisau\n- Heiden\n- Appenzell\n\nBerg, etwa 6,5 km SW von der Ebenalp\n* Säntis\n- Kronberg\n- Gäbris\n\nFlugplatz, etwa 5,5 km NW von Walzenhausen\n* Altenrhein\n- Altstätten\n- St. Gallen" },
+   { typ: "richtigfalsch", auftrag: "Richtig oder falsch?",
+     aussagen: "R: Gegenüber von Norden liegt Süden.\nF: Auf einer Karte ist Norden immer unten.\nR: Mit dem Massstreifen misst du Distanzen auf der Karte.\nF: Über der Schneegrenze wachsen Tannen.\nR: Zwischen Norden und Osten liegt Nordosten." }
+  ]
+ },
+ {
+  id: "pub-nmg-appenzell-t1-2",
+  karte: true,
+  test: true,
+  name: "Appenzellerland Teil 1",
+  fach: "NMG",
+  stufe: "5. Klasse",
+  sterne: 2,
+  sterneVon: 4,
+  thema: "Mit Karte: Zwischenrichtungen, Luftlinie, Distanzen messen, Höhenprofil",
+  tasks: [
+   { typ: "lueckentext", auftrag: "Zwischenrichtungen: Setze ein.", bausteine: true, extra: "Nordwesten, OSO",
+     tipp: "Zwischen zwei Richtungen setzt man die Namen zusammen. Norden und Süden kommen zuerst: Nord-ost, Süd-west.",
+     text: "Zwischen Norden und Osten liegt [Nordosten].\n\nZwischen Süden und Westen liegt [Südwesten].\n\nZwischen Süden und Osten liegt [Südosten].\n\nZwischen N und NO liegt [NNO].\n\nZwischen W und NW liegt [WNW].\n\nZwischen S und SW liegt [SSW]." },
+   { typ: "auswahl", auftrag: "Gegenrichtung: Du gehst in diese Richtung und drehst dich ganz um. Wohin schaust du jetzt?",
+     fragen: "Norden\n* Süden\n- Osten\n- Westen\n\nNordosten\n* Südwesten\n- Südosten\n- Nordwesten\n\nWesten\n* Osten\n- Norden\n- Süden\n\nSüdosten\n* Nordwesten\n- Nordosten\n- Südwesten" },
+   { typ: "auswahl", auftrag: "Wie verläuft die Luftlinie? Nimm die Schulkarte und die Windrose.",
+     tipp: "Suche zuerst den ersten Ort, dann den zweiten. In welche Richtung musst du von dort aus gehen?",
+     fragen: "Stein – Säntis\n* von N nach S\n- von S nach N\n- von W nach O\n\nOberegg – Reute\n* von W nach O\n- von O nach W\n- von N nach S\n\nWaldstatt – Schönengrund\n* von NO nach SW\n- von SW nach NO\n- von NW nach SO\n\nRehetobel – Altstätten\n* von NW nach SO\n- von SO nach NW\n- von NO nach SW" },
+   { typ: "eingabe", auftrag: "Rechne mit dem Massstab 1 : 75 000 in Kilometer um. Schreibe nur die Zahl.", klein: true,
+     tipp: "1 cm sind 750 m. 4 cm sind also 3000 m = 3 km. Kommazahlen schreibst du mit Komma, z. B. 1,5.",
+     fragen: "2 cm = 1,5 | 1.5 | 1,5 km | 1.5 km\n4 cm = 3 | 3 km\n8 cm = 6 | 6 km\n12 cm = 9 | 9 km" },
+   { typ: "auswahl", auftrag: "Distanz messen: Miss auf der Schulkarte mit dem Massstreifen. Wie weit ist es ungefähr in Wirklichkeit?",
+     tipp: "Lege den Massstreifen genau von einem Ort zum anderen.",
+     fragen: "Kirche Wolfhalden – Kirche Walzenhausen\n* etwa 4 km\n- etwa 1 km\n- etwa 9 km\n\nKirche Walzenhausen – Kirche Altenrhein\n* etwa 6 km\n- etwa 2 km\n- etwa 11 km\n\nKapelle Meglisalp – Bahnhof Wasserauen\n* etwa 4,5 km\n- etwa 1,5 km\n- etwa 9 km\n\nKirche Heiden – Kirche Trogen\n* etwa 6,5 km\n- etwa 3 km\n- etwa 12 km" },
+   { typ: "lueckentext", auftrag: "Ergänze mit der Karte, dem Massstreifen und der Windrose.", bausteine: true, extra: "Wald, Kronberg",
+     tipp: "Suche zuerst den Ort am Schluss vom Satz. Lege dort den Massstreifen an und drehe ihn in die Himmelsrichtung.",
+     text: "Die Ortschaft [Trogen] liegt etwa 5 km N von Gais.\n\nDie Ortschaft [Bühler] liegt etwa 2,5 km SO von Teufen.\n\nDer Hügel [Hundwiler Höhi] liegt etwa 6,5 km SO von Herisau.\n\nDie Stadt [Altstätten] liegt etwa 5 km S von Oberegg.\n\nDer See [Seealpsee] liegt etwa 7 km S von Appenzell.\n\nDie Höhle [Kristallhöhle] liegt etwa 10 km O von Appenzell." },
+   { typ: "sortieren", auftrag: "Höhenstufen: Lies im Höhenprofil ab. In welcher Stufe liegt der Ort?", bild: "hoehenprofil.svg", bildtext: "Höhenprofil vom Säntis bis zum Alten Rhein mit den Grenzen bei 600, 1200, 1600 und 2400 m",
+     tipp: "Die roten Linien sind die Grenzen. Liegt der Punkt über oder unter der Linie?",
+     gruppen: "unter 600 m, 600 bis 1200 m, 1200 bis 1600 m, über 2400 m",
+     woerter: "Thal = unter 600 m\nAlter Rhein = unter 600 m\nHeiden = 600 bis 1200 m\nSpeicher = 600 bis 1200 m\nUrnäsch = 600 bis 1200 m\nRehetobel = 600 bis 1200 m\nSchwägalp = 1200 bis 1600 m\nSäntis = über 2400 m" }
+  ]
+ },
+ {
+  id: "pub-nmg-appenzell-t1-3",
+  karte: true,
+  test: true,
+  name: "Appenzellerland Teil 1",
+  fach: "NMG",
+  stufe: "5. Klasse",
+  sterne: 3,
+  sterneVon: 4,
+  thema: "Mit Karte: Richtungen schreiben, Massstab rechnen, Ergänze, Höhenprofil ablesen",
+  tasks: [
+   { typ: "eingabe", auftrag: "Windrose: Schreibe die Abkürzung der Himmelsrichtung (z. B. NNO).", bild: "windrose.svg", bildtext: "Windrose mit 16 Spitzen, oben N, die anderen Spitzen nummeriert",
+     tipp: "Zuerst die Hauptrichtungen suchen (N, O, S, W), dann die Zwischenrichtungen. Osten kürzt man mit O ab.",
+     fragen: "Nummer 2 = NO\nNummer 6 = SO\nNummer 14 = NW\nNummer 1 = NNO\nNummer 5 = OSO\nNummer 9 = SSW\nNummer 13 = WNW\nNummer 15 = NNW" },
+   { typ: "eingabe", auftrag: "Schreibe die Gegenrichtung als Abkürzung.",
+     tipp: "Jeder Buchstabe dreht sich um: N wird S, O wird W.",
+     fragen: "NO = SW\nWNW = OSO\nSSO = NNW\nO = W\nSW = NO\nNNO = SSW" },
+   { typ: "eingabe", auftrag: "Wie verläuft die Luftlinie? Nimm die Schulkarte und schreibe die Richtung als Abkürzung.",
+     tipp: "Der erste Ort ist der Anfang. Schau von dort aus zum zweiten Ort.",
+     fragen: "Wald – Bühler: von NO nach … = SW\nHerisau – Urnäsch: von N nach … = S\nTeufen – Bühler: von NW nach … = SO\nWalzenhausen – Altenrhein: von … nach NW = SO\nAppenzell – Gais: von … nach NO = SW" },
+   { typ: "auswahl", auftrag: "Schau die Skizze an: In welcher Himmelsrichtung liegt der zweite Ort?", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
+     tipp: "Stell dich in Gedanken auf den ersten Ort. Oben ist Norden.",
+     fragen: "Von Herisau (2) aus: Wo liegt Urnäsch (1)?\n* im Süden\n- im Norden\n- im Osten\n\nVon Herisau (2) aus: Wo liegt Teufen (8)?\n* im Osten\n- im Westen\n- im Süden\n\nVon Gais (10) aus: Wo liegt Appenzell (I)?\n* im Südwesten\n- im Nordosten\n- im Nordwesten\n\nVon Appenzell (I) aus: Wo liegt Oberegg (VI)?\n* im Nordosten\n- im Südosten\n- im Nordwesten" },
+   { typ: "eingabe", auftrag: "Massstab 1 : 75 000: Rechne um. Schreibe nur die Zahl.", klein: true,
+     tipp: "1 cm = 750 m. Für Kilometer → Zentimeter rechnest du rückwärts: 3 km sind 4 cm.",
+     fragen: "6 cm sind … km = 4,5 | 4.5\n10 cm sind … km = 7,5 | 7.5\n16 cm sind … km = 12\n3 km sind … cm = 4\n9 km sind … cm = 12\n1,5 km sind … cm = 2" },
+   { typ: "eingabe", auftrag: "Ergänze mit der Karte, dem Massstreifen und der Windrose: Welcher Ort ist es?", klein: true,
+     tipp: "Lege den Massstreifen beim zweiten Ort an und drehe ihn in die richtige Himmelsrichtung.",
+     fragen: "Ortschaft, 4 km NW von Hundwil = Herisau\nOrtschaft, 3,5 km N von Wolfhalden = Oberegg\nOrtschaft, 5 km S von Trogen = Gais\nBerg, 5,5 km W vom Hohen Kasten = Ebenalp\nFlugplatz, 4 km N von Wolfhalden = Altenrhein\nHöhle, 5,5 km NO vom Hohen Kasten = Kristallhöhle\nStadt, 9 km NW von Gais = St. Gallen | St.Gallen | Sankt Gallen" },
+   { typ: "eingabe", auftrag: "Höhenprofil: Lies ab, wie hoch der Ort liegt. Schreibe nur die Zahl (Meter).", bild: "hoehenprofil.svg", bildtext: "Höhenprofil vom Säntis bis zum Alten Rhein", klein: true,
+     tipp: "Jede feine Linie sind 100 m. Liegt der Punkt genau zwischen zwei Linien, sind es 50 m mehr.",
+     fragen: "Schwägalp = 1300\nUrnäsch = 850\nThal = 400\nRehetobel = 950\nHeiden = 800" }
+  ]
+ },
+ {
+  id: "pub-nmg-appenzell-t1-4",
+  karte: true,
+  test: true,
+  name: "Appenzellerland Teil 1",
+  fach: "NMG",
+  stufe: "5. Klasse",
+  sterne: 4,
+  sterneVon: 4,
+  thema: "Mit Karte: alle Richtungen, Signaturen, Ergänze, genau messen, Höhenprofil",
+  tasks: [
+   { typ: "eingabe", auftrag: "Windrose: Schreibe die Abkürzung der Himmelsrichtung.", bild: "windrose.svg", bildtext: "Windrose mit 16 Spitzen, oben N, die anderen Spitzen nummeriert",
+     fragen: "Nummer 3 = ONO\nNummer 4 = O\nNummer 7 = SSO\nNummer 8 = S\nNummer 10 = SW\nNummer 11 = WSW\nNummer 12 = W" },
+   { typ: "eingabe", auftrag: "Kartenzeichen: Schreibe, was das Zeichen bedeutet.", bild: "signaturen.svg", bildtext: "Zwanzig nummerierte Kartenzeichen wie in der Legende der Schulkarte", klein: true,
+     fragen: "2 = Autobahn\n3 = Ruine\n4 = Kantonsgrenze\n6 = Schmalspurbahn\n8 = Zählkurve\n10 = Nebenstrasse\n11 = Kloster\n13 = Schloss | Burg | Schloss, Burg\n14 = Klubhütte | Hütte\n16 = Luftseilbahn | Seilbahn | Sesselbahn | Luftseilbahn und Sesselbahn\n18 = Normalspurbahn | Eisenbahn | Bahn\n19 = Fahrweg" },
+   { typ: "eingabe", auftrag: "Ergänze mit der Karte, dem Massstreifen und der Windrose: Welcher Ort ist es?", klein: true,
+     tipp: "Lege den Massstreifen beim zweiten Ort an und drehe ihn in die richtige Himmelsrichtung.",
+     fragen: "Hügel, 6,5 km SO von Herisau = Hundwiler Höhi | Hundwilerhöhi | Hundwiler Höhe\nHöhle, 7,5 km SO von Gais = Kristallhöhle\nFlugplatz, 5,5 km NW von Walzenhausen = Altenrhein\nHügel, 6 km W von Altstätten = Gäbris\nBerg, 5,5 km S von der Hundwiler Höhi = Kronberg\nBahnstation, 3 km NO vom Seealpsee = Wasserauen\nKapelle, 8 km NO von Gais = St. Anton | St.Anton | Sankt Anton" },
+   { typ: "eingabe", auftrag: "Ergänze umgekehrt: In welcher Himmelsrichtung liegt der Ort? Schreibe die Abkürzung.",
+     tipp: "Stell dich auf der Karte auf den zweiten Ort und schau zum ersten.",
+     fragen: "Urnäsch liegt von Herisau aus im … = S\nAppenzell liegt von Gais aus im … = SW\nAltenrhein liegt von Walzenhausen aus im … = NW\nDer Säntis liegt von der Ebenalp aus im … = SW\nTrogen liegt von Bühler aus im … = NO\nOberegg liegt von Wolfhalden aus im … = N\nAltstätten liegt vom Gäbris aus im … = O" },
+   { typ: "auswahl", auftrag: "Distanz messen: Miss mit dem Massstreifen auf der Schulkarte. Wie weit ist es ungefähr?",
+     tipp: "1 cm auf der Karte sind 750 m. Miss genau, die Antworten liegen nahe beieinander.",
+     fragen: "Gäbris – Hundwiler Höhi\n* etwa 11 km\n- etwa 8 km\n- etwa 14 km\n\nKirche Rehetobel – Kirche Gais\n* etwa 7,5 km\n- etwa 5 km\n- etwa 10 km\n\nKronbergbahn: Talstation Jakobsbad – Bergstation Kronberg\n* etwa 3 km\n- etwa 1 km\n- etwa 5 km\n\nKirche Stein – Kirche Hundwil\n* etwa 2 km\n- etwa 4 km\n- etwa 6 km\n\nHerisau – Urnäsch\n* etwa 8 km\n- etwa 5 km\n- etwa 11 km" },
+   { typ: "richtigfalsch", auftrag: "Höhenprofil: Richtig oder falsch?", bild: "hoehenprofil.svg", bildtext: "Höhenprofil vom Säntis bis zum Alten Rhein mit den Grenzen bei 600, 1200, 1600 und 2400 m",
+     aussagen: "R: Die Schwägalp liegt zwischen der Laubwald- und der Nadelwaldgrenze.\nF: Urnäsch liegt unter der Acker- und Rebengrenze.\nR: Nur der Säntis liegt über der Schneegrenze.\nR: Thal liegt unter der Acker- und Rebengrenze.\nF: Heiden liegt über der Laubwaldgrenze.\nF: Die Sitter ist der tiefste Punkt im Profil." }
+  ]
+ },
+ {
+  id: "pub-nmg-appenzell-t2-1",
+  karte: false,
+  test: true,
+  name: "Appenzellerland Teil 2",
+  fach: "NMG",
+  stufe: "5. Klasse",
+  sterne: 1,
+  sterneVon: 4,
+  thema: "Ohne Karte: Ausserrhoden oder Innerrhoden, Säntis-Bild erkennen",
+  tasks: [
+   { typ: "sortieren", auftrag: "Gehört der Ort zu Ausserrhoden oder zu Innerrhoden?",
+     tipp: "Innerrhoden hat 6 Bezirke. Einer davon liegt ganz allein im Osten.",
+     gruppen: "Appenzell Ausserrhoden, Appenzell Innerrhoden",
+     woerter: "Herisau = Appenzell Ausserrhoden\nTrogen = Appenzell Ausserrhoden\nHeiden = Appenzell Ausserrhoden\nUrnäsch = Appenzell Ausserrhoden\nTeufen = Appenzell Ausserrhoden\nWalzenhausen = Appenzell Ausserrhoden\nAppenzell = Appenzell Innerrhoden\nGonten = Appenzell Innerrhoden\nOberegg = Appenzell Innerrhoden\nSchwende = Appenzell Innerrhoden\nRüte = Appenzell Innerrhoden\nSchlatt-Haslen = Appenzell Innerrhoden" },
+   { typ: "auswahl", auftrag: "Wähle die richtige Antwort.",
+     fragen: "Wie viele Gemeinden hat Appenzell Ausserrhoden?\n* 20\n- 6\n- 26\n\nWie viele Bezirke hat Appenzell Innerrhoden?\n* 6\n- 20\n- 3\n\nWelcher Bezirk von Innerrhoden liegt ganz allein im Osten?\n* Oberegg\n- Gonten\n- Schwende\n\nWelches ist die grösste Gemeinde von Ausserrhoden?\n* Herisau\n- Wald\n- Stein" },
+   { typ: "paare", auftrag: "Blick zum Säntis: Was ist das?", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»",
+     tipp: "Der Säntis hat oben eine hohe Antenne. Der See liegt im Tal.",
+     paare: "Nummer 9 = Säntis\nNummer 6 = Seealpsee\nNummer 7 = Wasserauen\nNummer 3 = Altmann\nNummer 10 = Ebenalp\nNummer 4 = Meglisalp" },
+   { typ: "richtigfalsch", auftrag: "Richtig oder falsch?",
+     aussagen: "R: Der Säntis ist der höchste Berg im Alpstein.\nF: Der Seealpsee ist ein Berg.\nR: Ausserrhoden hat 20 Gemeinden.\nF: Innerrhoden hat 20 Bezirke.\nR: Der Hauptort von Innerrhoden heisst Appenzell.\nF: Wasserauen liegt auf dem Gipfel vom Säntis." }
+  ]
+ },
+ {
+  id: "pub-nmg-appenzell-t2-2",
+  karte: false,
+  test: true,
+  name: "Appenzellerland Teil 2",
+  fach: "NMG",
+  stufe: "5. Klasse",
+  sterne: 2,
+  sterneVon: 4,
+  thema: "Ohne Karte: Gemeinden zuordnen, Säntis-Bild und Höhen",
+  tasks: [
+   { typ: "lueckentext", auftrag: "Setze ein.", bausteine: true, extra: "26, Trogen, Ebenalp",
+     text: "Appenzell Ausserrhoden hat [20] Gemeinden.\n\nAppenzell Innerrhoden hat [6] Bezirke.\n\nDie grösste Gemeinde von Ausserrhoden ist [Herisau].\n\nDer Hauptort von Innerrhoden heisst [Appenzell].\n\nDer höchste Berg im Alpstein ist der [Säntis]." },
+   { typ: "paare", auftrag: "Gemeinden: Welcher Ort hat diese Nummer auf der Skizze?", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
+     tipp: "Die Nummern sind gleich wie auf deinem Arbeitsblatt «20 Gemeinden in Ausserrhoden».",
+     paare: "1 = Urnäsch\n2 = Herisau\n8 = Teufen\n10 = Gais\n12 = Trogen\n16 = Heiden\nI = Appenzell\nVI = Oberegg" },
+   { typ: "auswahl", auftrag: "Blick zum Säntis: Was ist die Nummer?", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»",
+     fragen: "Nummer 1\n* Zwinglipass\n- Rotsteinpass\n- Lisengrat\n\nNummer 5\n* Rotsteinpass\n- Zwinglipass\n- Öhrli\n\nNummer 8\n* Lisengrat\n- Marwees\n- Schäfler\n\nNummer 14\n* Stockberg\n- Girenspitz\n- Ebenalp" },
+   { typ: "paare", auftrag: "Säntis und seine Nachbarn: Wie hoch ist das?",
+     tipp: "Der Säntis ist am höchsten, Wasserauen liegt ganz unten im Tal.",
+     paare: "Säntis = 2503 m\nAltmann = 2435 m\nEbenalp = 1640 m\nMeglisalp = 1517 m\nSeealpsee = 1141 m\nWasserauen = 868 m" }
+  ]
+ },
+ {
+  id: "pub-nmg-appenzell-t2-3",
+  karte: false,
+  test: true,
+  name: "Appenzellerland Teil 2",
+  fach: "NMG",
+  stufe: "5. Klasse",
+  sterne: 3,
+  sterneVon: 4,
+  thema: "Ohne Karte: Gemeinden und Säntis-Bild selber schreiben",
+  tasks: [
+   { typ: "eingabe", auftrag: "Gemeinden: Schreibe den Namen zur Nummer auf der Skizze.", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
+     tipp: "Die Nummern sind gleich wie auf deinem Arbeitsblatt «20 Gemeinden in Ausserrhoden».",
+     fragen: "1 = Urnäsch\n2 = Herisau\n6 = Schönengrund\n8 = Teufen\n10 = Gais\n12 = Trogen\n16 = Heiden\n20 = Reute\nI = Appenzell\nVI = Oberegg" },
+   { typ: "eingabe", auftrag: "Gemeinden: Schreibe den Namen zur Nummer auf der Skizze.", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
+     tipp: "Kreise sind Gemeinden von Ausserrhoden, Vierecke sind Bezirke von Innerrhoden.",
+     fragen: "3 = Schwellbrunn\n4 = Hundwil\n5 = Stein\n7 = Waldstatt\n9 = Bühler\n11 = Speicher\n13 = Rehetobel\n19 = Walzenhausen\nIV = Schlatt-Haslen | Schlatt Haslen\nV = Gonten" },
+   { typ: "eingabe", auftrag: "Blick zum Säntis: Schreibe den Namen zur Nummer.", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»", klein: true,
+     fragen: "9 = Säntis\n6 = Seealpsee\n7 = Wasserauen\n3 = Altmann\n2 = Marwees\n11 = Girenspitz\n12 = Öhrli | Oehrli\n13 = Schäfler | Schaefler" },
+   { typ: "richtigfalsch", auftrag: "Säntis und Alpstein: Richtig oder falsch?",
+     aussagen: "R: Der Seealpsee liegt tiefer als die Meglisalp.\nF: Die Ebenalp ist höher als der Säntis.\nR: Wasserauen liegt unten im Tal.\nF: Der Zwinglipass ist ein See.\nR: Das Öhrli ist höher als der Schäfler." }
+  ]
+ },
+ {
+  id: "pub-nmg-appenzell-t2-4",
+  karte: false,
+  test: true,
+  name: "Appenzellerland Teil 2",
+  fach: "NMG",
+  stufe: "5. Klasse",
+  sterne: 4,
+  sterneVon: 4,
+  thema: "Ohne Karte: alle 20 Gemeinden, 6 Bezirke und das ganze Säntis-Bild",
+  tasks: [
+   { typ: "eingabe", auftrag: "Ausserrhoden: Schreibe die Gemeinden 1 bis 10.", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
+     fragen: "1 = Urnäsch\n2 = Herisau\n3 = Schwellbrunn\n4 = Hundwil\n5 = Stein\n6 = Schönengrund\n7 = Waldstatt\n8 = Teufen\n9 = Bühler\n10 = Gais" },
+   { typ: "eingabe", auftrag: "Ausserrhoden: Schreibe die Gemeinden 11 bis 20.", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
+     fragen: "11 = Speicher\n12 = Trogen\n13 = Rehetobel\n14 = Wald\n15 = Grub\n16 = Heiden\n17 = Wolfhalden\n18 = Lutzenberg\n19 = Walzenhausen\n20 = Reute" },
+   { typ: "eingabe", auftrag: "Innerrhoden: Schreibe die 6 Bezirke.", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
+     fragen: "I = Appenzell\nII = Schwende\nIII = Rüte\nIV = Schlatt-Haslen | Schlatt Haslen\nV = Gonten\nVI = Oberegg" },
+   { typ: "eingabe", auftrag: "Blick zum Säntis: Schreibe den Namen zur Nummer.", bild: "saentis.svg", bildtext: "Skizze vom Alpstein mit Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»", klein: true,
+     fragen: "1 = Zwinglipass\n2 = Marwees\n3 = Altmann\n4 = Meglisalp\n5 = Rotsteinpass\n6 = Seealpsee\n7 = Wasserauen\n8 = Lisengrat\n9 = Säntis\n10 = Ebenalp\n11 = Girenspitz\n12 = Öhrli | Oehrli\n13 = Schäfler | Schaefler\n14 = Stockberg" },
+   { typ: "reihenfolge", auftrag: "Ordne vom höchsten zum tiefsten Ort.", nebeneinander: false,
+     teile: "Säntis (2503 m)\nGirenspitz\nAltmann\nÖhrli\nRotsteinpass\nSchäfler\nEbenalp\nSeealpsee\nWasserauen" }
   ]
  }
 ];

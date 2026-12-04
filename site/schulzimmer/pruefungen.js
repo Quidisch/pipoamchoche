@@ -6,6 +6,8 @@
 "use strict";
 (() => {
 const PA = window.PruefAufgaben, T = PA.TYPEN, E = PA.E, md = PA.md;
+/* Bild zur Aufgabe (Feld bild): Dateiname in /schulzimmer/pruefung-bilder/ (eigene Zeichnungen) */
+const bildSrc = b => /^(\/|https?:)/.test(b) ? b : "/schulzimmer/pruefung-bilder/" + b;
 const KEY = "tafel.pruefungen", SKEY = "tafel.pruefStand", FKEY = "tafel.pruefFach";
 const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } } };
@@ -72,7 +74,7 @@ function start(id, onlyIdx, mixed){
   let idx = tasks.map(a => usable(p).indexOf(a));
   if (mixed){ const o = shuf(tasks.map((a, i) => i)); idx = o.map(i => idx[i]); tasks = o.map(i => mixTask(tasks[i])); }
   close(true);
-  P = { p, id, full: !onlyIdx, idx, tasks, i: 0, st: tasks.map(a => T[a.typ].init(a)), done: [], loes: [], res: [], leer: [], tipp: false, end: false };
+  P = { p, id, full: !onlyIdx, idx, tasks, i: 0, st: tasks.map(a => T[a.typ].init(a)), done: [], loes: [], res: [], leer: [], tipp: false, end: false, intro: p.karte === true || p.karte === false };
   ov = document.createElement("div"); ov.className = "pov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", p.name);
   ov.style.setProperty("--fc", colOf(fachOf(p)));
   document.body.append(ov); document.body.classList.add("pov-open"); themeOn();
@@ -89,6 +91,7 @@ function draw(){
     <div class="pprog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${doneN}"><i style="width:${(P.end ? 1 : doneN / n) * 100}%"></i></div>
     <span class="ppos">${P.end ? "Auswertung" : `${P.i + 1} / ${n}`}</span></header>`;
   if (P.end){ ov.innerHTML = head + endView(); return; }
+  if (P.intro){ ov.innerHTML = head + introView(); ov.querySelector('[data-p="introok"]')?.focus(); return; }
   const a = P.tasks[P.i], Ty = T[a.typ], st = P.st[P.i], c = { done: !!P.done[P.i], loes: !!P.loes[P.i] };
   const auftrag = a.auftrag || Ty.auftrag, r = P.res[P.i];
   let fb = "";
@@ -102,12 +105,22 @@ function draw(){
   ov.innerHTML = head + `<div class="pbody"><div class="ptask pt-${a.typ}">
       <div class="pauf"><h2>${md(auftrag)}</h2></div>
       ${a.lesetext ? `<div class="plese">${md(a.lesetext)}</div>` : ""}
+      ${a.bild ? `<figure class="pbild${P.gross ? " pgross" : ""}"><button type="button" data-p="bild" aria-label="${P.gross ? "Bild verkleinern" : "Bild vergrössern"}"><img src="${E(bildSrc(a.bild))}" alt="${E(a.bildtext || "Bild zur Aufgabe")}"></button><figcaption>${P.gross ? "Antippen zum Verkleinern" : "Antippen zum Vergrössern"}</figcaption></figure>` : ""}
       ${a.tipp ? `<button class="ptippb" data-p="tipp" aria-expanded="${P.tipp}">${IC.bulb}Tipp</button>` : ""}
       ${a.tipp && P.tipp ? `<p class="ptipp">${md(a.tipp)}</p>` : ""}
       <div class="pwork">${Ty.view(a, st, c)}</div></div></div>
     <footer class="pfoot${Ty.pad && !c.done ? " ppadf" : ""}">${foot ? `<div class="pfx">${foot}</div>` : ""}${fb}<div class="pacts">${acts}</div></footer>`;
   const b = ov.querySelector(".pbody"); if (b) b.scrollTop = keep;
 }
+/* Pipo 4.12.: Fenster vor dem Start, ob die Schulkarte erlaubt ist (Feld karte: true / false) */
+const KARTE = { ja: ["Mit Karte", "Du darfst deine Schulkarte und deinen Massstreifen brauchen.", "Leg sie jetzt bereit."],
+  nein: ["Ohne Karte", "Bei dieser Übungsprüfung darfst du die Schulkarte nicht brauchen.", "Leg die Karte weg und löse alles aus dem Kopf."] };
+const kartenIcon = ja => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14l15-5 18 6 15-5v40l-15 5-18-6-15 5z" fill="#fbe3cf" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M23 9v40M41 15v40" fill="none" stroke="currentColor" stroke-width="3"/>${ja ? "" : `<path d="M6 58L58 6" stroke="#c8452c" stroke-width="6" stroke-linecap="round"/>`}</svg>`;
+function introView(){ const ja = P.p.karte === true, k = KARTE[ja ? "ja" : "nein"];
+  return `<div class="pbody"><div class="pintro ${ja ? "pkja" : "pknein"}" role="alertdialog" aria-labelledby="pintroT">
+    <div class="pkic">${kartenIcon(ja)}</div><h2 id="pintroT">${k[0]}</h2><p><b>${k[1]}</b></p><p>${k[2]}</p>
+    <button class="pxbtn pgo" data-p="introok">Verstanden, los geht's</button></div></div>`; }
+const kartenTag = p => p.karte === true ? `<span class="pstufe pkarte">Mit Karte</span>` : p.karte === false ? `<span class="pstufe pkarte pohne">Ohne Karte</span>` : "";
 function endView(){
   const tot = P.res.reduce((s, r) => s + (r?.p || 0), 0), max = P.res.reduce((s, r) => s + (r?.max || 0), 0), pct = max ? Math.round(tot / max * 100) : 0, nt = note(tot, max);
   const wrong = P.res.map((r, i) => r && r.p < r.max ? P.idx[i] : null).filter(x => x != null);
@@ -139,17 +152,19 @@ function onEvt(e){
   if (b){ const k = b.dataset.p;
     if (k === "quit"){ if (P.end || quitArm || !P.done.some(Boolean)) close(); else { quitArm = true; draw(); setTimeout(() => { if (quitArm){ quitArm = false; draw(); } }, 3000); } return; }
     if (k === "quitnow"){ close(); return; }
+    if (k === "introok"){ P.intro = false; draw(); return; }
     if (k === "tipp"){ P.tipp = !P.tipp; draw(); return; }
+    if (k === "bild"){ P.gross = !P.gross; draw(); return; }
     if (k === "check"){ finishTask(); return; }
     if (k === "loes"){ P.loes[P.i] = !P.loes[P.i]; draw(); return; }
-    if (k === "prev"){ if (P.i > 0){ P.i--; P.tipp = false;
+    if (k === "prev"){ if (P.i > 0){ P.i--; P.tipp = false; P.gross = false;
       const j = P.i; if (P.done[j] && P.leer[j]){ P.done[j] = false; P.res[j] = undefined; P.loes[j] = false; P.leer[j] = false; P.st[j] = T[P.tasks[j].typ].init(P.tasks[j]); }
       draw(); ov.querySelector(".pbody")?.scrollTo(0, 0); } return; }
-    if (k === "next"){ if (P.i < P.tasks.length - 1){ P.i++; P.tipp = false; draw(); ov.querySelector(".pbody")?.scrollTo(0, 0); } else toEnd(); return; }
+    if (k === "next"){ if (P.i < P.tasks.length - 1){ P.i++; P.tipp = false; P.gross = false; draw(); ov.querySelector(".pbody")?.scrollTo(0, 0); } else toEnd(); return; }
     if (k === "again"){ start(P.id, null, true); return; }
     if (k === "wrong"){ const w = P.res.map((r, i) => r.p < r.max ? P.idx[i] : null).filter(x => x != null); start(P.id, w, true); return; }
   }
-  if (P.end) return;
+  if (P.end || P.intro) return;
   const a = P.tasks[P.i], Ty = T[a.typ], c = { done: !!P.done[P.i], loes: !!P.loes[P.i] };
   if (c.done && e.type !== "click") return;
   /* Zeigerereignisse nur für Typen, die Ziehen brauchen (Wortgitter); alle anderen reagieren auf Klicks */
@@ -162,6 +177,7 @@ function onEvt(e){
 addEventListener("keydown", e => {
   if (!ov || !P) return;
   if (e.key === "Escape"){ e.preventDefault(); ov.querySelector('[data-p="quit"]')?.click(); return; }
+  if (P.intro){ if (e.key === "Enter"){ e.preventDefault(); P.intro = false; draw(); } return; }
   if (P.end) return;
   const a = P.tasks[P.i], Ty = T[a.typ], done = !!P.done[P.i];
   if (!done && Ty.key?.(e, a, P.st[P.i], { done })){ e.preventDefault(); e.stopPropagation(); if (Ty.pad) draw(); return; }
@@ -218,7 +234,7 @@ const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.r
 function card(p){
   const n = usable(p).length, max = maxOf(p), s = stand()[p.id];
   return `<div class="kdeck pcard" data-id="${p.id}" style="--fc:${colOf(fachOf(p))}">
-    <button class="kdhead" data-ps ${n ? "" : "disabled"} aria-label="${E(p.name)} starten"><span class="kdt"><b>${E(p.name)}</b>${p.stufe ? `<span class="pstufe">${E(p.stufe)}</span>` : ""}${p.test ? `<span class="pstufe ptest" title="Noch nicht im Schülerbereich">Test</span>` : ""}${s ? `<span class="kdpct" title="Bestes Ergebnis">${Math.round(s.b[0] / s.b[1] * 100)} %</span>` : ""}</span>
+    <button class="kdhead" data-ps ${n ? "" : "disabled"} aria-label="${E(p.name)} starten"><span class="kdt"><b>${E(p.name)}</b>${p.stufe ? `<span class="pstufe">${E(p.stufe)}</span>` : ""}${kartenTag(p)}${p.test ? `<span class="pstufe ptest" title="Noch nicht im Schülerbereich">Test</span>` : ""}${s ? `<span class="kdpct" title="Bestes Ergebnis">${Math.round(s.b[0] / s.b[1] * 100)} %</span>` : ""}</span>
       ${p.thema ? `<span class="pthema">${E(p.thema)}</span>` : ""}
       ${sterneHTML(p)}
       <small>${nA(n)} · ${pts(max)} Punkte${p.pub ? ` · <span class="kpub">${p.test ? "Noch nicht im Schülerbereich" : "Veröffentlicht"}</span>` : ""}</small>
@@ -330,7 +346,7 @@ function taskEditor(a, i, n){
     </div></details>`;
 }
 
-window.Pruefungen = { render, start };
+window.Pruefungen = { render, start, kartenTag };
 /* Eintrag in der Seitenleiste (falls tafel.js aus einem alten Zwischenspeicher ihn nicht kennt) */
 { const hb = document.querySelector('.hnav[data-sec="pruefungen"]'); if (hb && !hb.textContent.trim()) hb.innerHTML = `${svg("pruefung")}Übungsprüfungen`; }
 document.querySelector('.hnav[data-sec="pruefungen"]')?.addEventListener("click", () => { if (sec !== "pruefungen") editId = null; }, true);
