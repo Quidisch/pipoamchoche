@@ -349,7 +349,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-appenzell-t1-1",
   karte: true,
-  test: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
   stufe: "5. Klasse",
@@ -378,7 +377,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-appenzell-t1-2",
   karte: true,
-  test: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
   stufe: "5. Klasse",
@@ -412,7 +410,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-appenzell-t1-3",
   karte: true,
-  test: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
   stufe: "5. Klasse",
@@ -446,7 +443,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-appenzell-t1-4",
   karte: true,
-  test: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
   stufe: "5. Klasse",
@@ -474,7 +470,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-appenzell-t2-1",
   karte: false,
-  test: true,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
   stufe: "5. Klasse",
@@ -498,7 +493,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-appenzell-t2-2",
   karte: false,
-  test: true,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
   stufe: "5. Klasse",
@@ -518,7 +512,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-appenzell-t2-3",
   karte: false,
-  test: true,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
   stufe: "5. Klasse",
@@ -541,7 +534,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-appenzell-t2-4",
   karte: false,
-  test: true,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
   stufe: "5. Klasse",
