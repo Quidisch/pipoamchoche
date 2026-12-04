@@ -499,6 +499,21 @@ window.PRUEFUNGEN_OEFFENTLICH = [
   ]
  },
  {
+  id: "pub-nmg-appenzell-t1-messen",
+  karte: true,
+  name: "Appenzellerland Teil 1: Messen",
+  fach: "NMG",
+  stufe: "5. Klasse",
+  sterne: 3,
+  sterneVon: 5,
+  thema: "Mit Karte: 20 Mal messen und den Ort finden wie AB 1.5",
+  tasks: [
+   { typ: "eingabe", auftrag: "Ergänze mit der Karte, dem Massstreifen und der Windrose: Welcher Ort ist es?", klein: true,
+     tipp: "Suche zuerst den Ort am Schluss. Lege dort den Massstreifen an und drehe ihn in die Himmelsrichtung. 1 cm auf der Karte sind 750 m.",
+     fragen: "Ortschaft, 8,5 km W von Teufen = Herisau\nBerg, 5,5 km O von der Ebenalp = Hoher Kasten | Hohe Kasten | Kasten\nFlugplatz, 7,5 km N von Oberegg = Altenrhein\nOrtschaft, 2,5 km W von Waldstatt = Schwellbrunn\nSee, 3 km SW von Wasserauen = Seealpsee\nOrtschaft, 10 km SW von Oberegg = Gais\nHöhle, 9,5 km O von Appenzell = Kristallhöhle | Kristallhoehle\nOrtschaft, 4 km SO von Herisau = Hundwil\nStadt, 8,5 km S von Wolfhalden = Altstätten | Altstaetten\nBerg, 9 km S von Gonten = Säntis | Saentis\nOrtschaft, 7,5 km NO von Gonten = Bühler | Buehler\nHügel, 9,5 km N von der Schwägalp = Hundwiler Höhi | Hundwilerhöhi | Hundwiler Höhe\nOrtschaft, 4 km O von Wolfhalden = Walzenhausen\nPasshöhe, 12 km S von Hundwil = Schwägalp | Schwaegalp\nOrtschaft, 7 km N vom Seealpsee = Appenzell\nOrtschaft, 8,5 km W von Gais = Stein\nHügel, 6 km W von Altstätten = Gäbris | Gaebris\nOrtschaft, 5 km SW von Walzenhausen = Oberegg\nOrtschaft, 12 km NO von Urnäsch = Teufen\nOrtschaft, 3,5 km S von Herisau = Waldstatt" }
+  ]
+ },
+ {
   id: "pub-nmg-appenzell-t2-1",
   karte: false,
   name: "Appenzellerland Teil 2",
