@@ -11,8 +11,22 @@ const box = document.getElementById("sadvent");
 if (!box || INHALT.length < 24) return;
 const KEY = "schueler.advent";
 const load = () => { try{ const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? { o: Array.isArray(v.o) ? v.o : [], a: v.a && typeof v.a === "object" ? v.a : {}, i: !!v.i, k: v.k && typeof v.k === "object" ? v.k : {} } : { o: [], a: {} }; }catch(e){ return { o: [], a: {} }; } };
-const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
-let st = load();
+/* Pipo 4.12.: Ein Kind hat den Stand von drei Tagen verloren. Ursache: Die Seite war noch in einem alten Tab
+   (oder im Hintergrund) offen und hatte den alten, leeren Stand im Kopf. Beim nächsten Speichern hat dieser alte
+   Stand den neuen im Speicher überschrieben. Darum jetzt: vor dem Speichern und beim Zurückkommen immer zuerst den
+   gespeicherten Stand lesen und zusammenführen. Ein Stand wird nur grösser, nie kleiner. */
+const mische = (a, b) => ({
+  o: [...new Set([...(a.o || []), ...(b.o || [])].map(Number).filter(n => n >= 1 && n <= 24))].sort((x, y) => x - y),
+  a: Object.fromEntries(Object.entries({ ...(a.a || {}), ...(b.a || {}) }).filter(([d]) => (a.a || {})[d] === "ok" || (b.a || {})[d] === "ok").map(([d]) => [d, "ok"])),
+  i: !!(a.i || b.i),
+  k: { ...(a.k || {}), ...(b.k || {}) }
+});
+const SICHER = KEY + ".sicher"; /* zweite Kopie, falls der Hauptschlüssel einmal kaputt oder leer ist */
+const lies = () => { let s2 = { o: [], a: {} }; try{ const v = JSON.parse(localStorage.getItem(SICHER)); if (v && typeof v === "object") s2 = v; }catch(e){} return mische(load(), s2); };
+const save = () => { st = mische(lies(), st); const j = JSON.stringify(st); try{ localStorage.setItem(KEY, j); }catch(e){} try{ localStorage.setItem(SICHER, j); }catch(e){} };
+let st = lies();
+/* Neu einlesen (anderer Tab, Seite aus dem Hintergrund zurück) und anzeigen, ohne etwas zu verlieren */
+const auffrischen = () => { const vorher = JSON.stringify(st); st = mische(lies(), st); return JSON.stringify(st) !== vorher; };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* Welcher Tag ist offen? 0 = noch keiner (vor Dezember), 1–24 = bis und mit diesem Türchen, 25 = alle (nach Weihnachten). */
@@ -223,6 +237,7 @@ function klick(e){
   if (geh){ const n = geh.dataset.geh; ov.querySelector(".a-pop")?.remove(); ov.querySelector(`.a-tuer[data-tag="${n}"]`)?.click(); return; }
   if (e.target.closest("[data-pop]") || e.target.classList.contains("a-pop")){ ov.querySelector(".a-pop")?.remove(); ov.querySelector(".a-tuer.heute, .a-zu")?.focus({ preventScroll: true }); return; }
   const b = e.target.closest(".a-tuer"); if (!b) return;
+  auffrischen(); /* vor dem Öffnen den neusten Stand lesen (falls in einem anderen Tab gelöst) */
   const d = +b.dataset.tag, h = heute();
   if (d > h.offen){
     const n = d - Math.max(h.heute, 0);
@@ -380,7 +395,11 @@ addEventListener("popstate", () => { if (!ov) return; dlg ? schliesseInhalt() : 
 /* Jede Minute prüfen, ob ein Türchen aufgegangen ist */
 let zuletzt = JSON.stringify(heute());
 setInterval(() => { const j = JSON.stringify(heute()); if (j !== zuletzt){ zuletzt = j; karte(); if (ov && !dlg) zeichne(); } }, 3e4);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ karte(); if (ov && !dlg) zeichne(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ auffrischen(); karte(); if (ov && !dlg) zeichne(); } });
+/* Stand geändert in einem anderen Tab, oder Seite aus dem Zwischenspeicher des Browsers zurückgeholt */
+addEventListener("storage", e => { if ((e.key === KEY || e.key === SICHER || e.key === null) && auffrischen()){ karte(); if (ov && !dlg) zeichne(); } });
+addEventListener("pageshow", e => { if (e.persisted){ auffrischen(); karte(); if (ov && !dlg) zeichne(); } });
+addEventListener("focus", () => { if (auffrischen()){ karte(); if (ov && !dlg) zeichne(); } });
 
 karte();
 window.Advent = { karte, neu: () => { schliesse(); karte(); } };
