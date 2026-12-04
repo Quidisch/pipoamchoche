@@ -701,7 +701,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-mathe-zahlen-1b",
-  test: true,
   name: "Zahlen untersuchen",
   fach: "Mathematik",
   stufe: "5. Klasse",
@@ -721,7 +720,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-mathe-zahlen-1a",
-  test: true,
   name: "Zahlen untersuchen",
   fach: "Mathematik",
   stufe: "5. Klasse",
@@ -741,7 +739,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-mathe-zahlen-2b",
-  test: true,
   name: "Zahlen untersuchen",
   fach: "Mathematik",
   stufe: "5. Klasse",
@@ -761,7 +758,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-mathe-zahlen-2a",
-  test: true,
   name: "Zahlen untersuchen",
   fach: "Mathematik",
   stufe: "5. Klasse",
@@ -781,7 +777,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-mathe-zahlen-3b",
-  test: true,
   name: "Zahlen untersuchen",
   fach: "Mathematik",
   stufe: "5. Klasse",
@@ -801,7 +796,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-mathe-zahlen-3a",
-  test: true,
   name: "Zahlen untersuchen",
   fach: "Mathematik",
   stufe: "5. Klasse",
