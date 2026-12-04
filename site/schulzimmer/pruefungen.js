@@ -195,9 +195,11 @@ const refresh = () => { if (typeof sec !== "undefined" && sec === "pruefungen" &
 function render(m){
   if (editId && !own().some(p => p.id === editId)) editId = null;
   if (editId) return renderEdit(m);
+  /* Pipo 4.12.: «Teil 1» vor «Teil 2» */
+  const teilOf = p => +((/\bTeil\s*(\d+)/i.exec(p.name || "") || [])[1] || 0);
   const list = all(), faecher = [...new Set(list.map(fachOf))].sort((x, y) => fachOrder(x) - fachOrder(y) || x.localeCompare(y, "de"));
   if (fachSel && !faecher.includes(fachSel)) fachSel = "";
-  const groups = faecher.filter(f => !fachSel || f === fachSel).map(f => ({ f, ps: list.filter(p => fachOf(p) === f).map((p, i) => [p, i]).sort((a, b) => starsOf(a[0]) - starsOf(b[0]) || a[1] - b[1]).map(x => x[0]) }));
+  const groups = faecher.filter(f => !fachSel || f === fachSel).map(f => ({ f, ps: list.filter(p => fachOf(p) === f).map((p, i) => [p, i]).sort((a, b) => teilOf(a[0]) - teilOf(b[0]) || starsOf(a[0]) - starsOf(b[0]) || a[1] - b[1]).map(x => x[0]) }));
   m.innerHTML = `<section class="psec">
     <div class="hello"><span class="hi" style="color:var(--peach)">${svg("pruefung")}</span><div style="position:relative;z-index:1;flex:1;min-width:0"><h1>Übungsprüfungen</h1>
       <div class="date">Nach Fächern geordnet${list.length ? ` · ${list.length} ${list.length === 1 ? "Übungsprüfung" : "Übungsprüfungen"}` : ""}</div></div></div>

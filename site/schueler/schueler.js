@@ -39,7 +39,9 @@ const ageOf = x => { const L = (tab === "karten" ? window.KARTEN_OEFFENTLICH : w
 /* Pipo 1.12.: einfache zuerst (★ vor ★★ vor ★★★), ohne Sterne danach; sonst die neusten zuerst */
 const vonOf = x => Math.min(5, Math.max(3, Math.round(+x.sterneVon || 3))); /* sterneVon: 4 = vier Stufen */
 const starsOf = x => { const n = Math.round(+x.sterne || 0); return n >= 1 && n <= vonOf(x) ? n : 9; };
-const newestFirst = (a, b) => starsOf(a) - starsOf(b) || ageOf(b) - ageOf(a);
+/* Pipo 4.12.: Prüfungen mit «Teil 1/2» im Namen: zuerst alle von Teil 1, dann Teil 2 */
+const teilOf = p => +((/\bTeil\s*(\d+)/i.exec(p.name || "") || [])[1] || 0);
+const newestFirst = (a, b) => teilOf(a) - teilOf(b) || starsOf(a) - starsOf(b) || ageOf(b) - ageOf(a);
 /* Pipo 1.12.: pro Fach nur die 3 neusten zeigen, den Rest aufklappen oder suchen */
 const MAX = 3;
 const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'");
