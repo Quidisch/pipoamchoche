@@ -265,3 +265,22 @@ input.pgap:focus{outline:none;box-shadow:inset 0 0 0 3px var(--p-sel)}
 .mnav.p6{grid-template-columns:repeat(6,1fr)!important}
 .mnav.p6 button span{font-size:.64rem;letter-spacing:-.01em}
 .pschnitt{color:var(--muted);font-weight:600!important;font-size:.8rem}
+/* Bild zur Aufgabe (eigene Zeichnungen, Appenzellerland 4.12.) */
+.pbild{margin:0 auto 14px;width:100%;max-width:880px;text-align:center;box-sizing:border-box}
+.pbild button{display:block;width:100%;padding:8px;border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;background:#fffdf8;cursor:zoom-in}
+.pbild img{display:block;width:100%;max-height:62vh;object-fit:contain;margin:0 auto}
+.pbild figcaption{font-size:.8rem;opacity:.6;margin-top:4px}
+.pbild.pgross{max-width:none}
+.pbild.pgross button{cursor:zoom-out}
+.pbild.pgross img{max-height:none}
+/* Startfenster Karte ja/nein (Pipo 4.12.) */
+.pkarte{background:#e2f0d9;color:#2f5f22}
+.pkarte.pohne{background:#f8dcd5;color:#8f2b17}
+.pintro{max-width:460px;margin:6vh auto 0;text-align:center;background:var(--card,#fff);border-radius:22px;padding:26px 24px 22px;border:3px solid #5f8a3a;box-shadow:0 10px 30px rgba(0,0,0,.08);white-space:normal}
+.pintro.pknein{border-color:#c8452c}
+.pintro .pkic{width:84px;height:84px;margin:0 auto 6px;color:var(--ink,#2f2a24)}
+.pintro .pkic svg{width:100%;height:100%}
+.pintro h2{margin:.2em 0 .4em;font-size:1.6rem}
+.pintro.pkja h2{color:#3f6f2a}.pintro.pknein h2{color:#a3361f}
+.pintro p{margin:.4em 0;line-height:1.5;font-size:1.05rem}
+.pintro .pgo{margin-top:16px;width:100%}

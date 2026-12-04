@@ -87,7 +87,7 @@ function blatt(p, items, L){
     ${L ? "" : `<div class="dr-felder"><span class="dr-name">Name</span><span class="dr-pk">Punkte</span><span class="dr-nt">Note</span></div>`}
     ${items.map((x, i) => `<div class="dr-a"><div class="dr-ah"><span class="dr-n">${i + 1}</span><h2>${md(x.a.auftrag || T[x.a.typ].auftrag)}</h2>
       <span class="dr-pt">${L ? "" : "<span></span>"}${L ? "" : "/ "}${pts(x.max)} ${x.max === 1 ? "Punkt" : "Punkte"}</span></div>
-      ${x.a.lesetext ? `<div class="dr-lese">${md(x.a.lesetext)}</div>` : ""}<div class="dr-body">${VIEW[x.a.typ](x.a, x.st, L)}</div></div>`).join("")}
+      ${x.a.lesetext ? `<div class="dr-lese">${md(x.a.lesetext)}</div>` : ""}${x.a.bild ? `<img class="dr-bild" src="${E(/^(\/|https?:)/.test(x.a.bild) ? x.a.bild : "/schulzimmer/pruefung-bilder/" + x.a.bild)}" alt="">` : ""}<div class="dr-body">${VIEW[x.a.typ](x.a, x.st, L)}</div></div>`).join("")}
   </section>`;
 }
 

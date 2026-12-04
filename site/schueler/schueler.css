@@ -109,3 +109,5 @@ button{font:inherit;color:inherit;cursor:pointer}
 .s-mehr{display:block;margin:12px auto 0;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 20px;font-weight:700;min-height:44px}
 .s-mehr:hover{border-color:var(--fc)}
 .s-schnitt{font-size:.82rem;font-weight:600;color:var(--muted)}
+.s-karte{background:#e2f0d9;color:#2f5f22}
+.s-karte.s-ohne{background:#f8dcd5;color:#8f2b17}

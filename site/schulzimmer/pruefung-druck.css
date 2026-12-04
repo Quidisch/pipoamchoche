@@ -130,3 +130,4 @@
 #pdruck .dr-paare li b{flex:none;width:6mm;font-family:"Atkinson Hyperlegible",sans-serif}
 #pdruck .dr-paare li .dr-box{margin-left:auto}
 .pdrw .kbtn{flex:1}
+#pdruck .dr-bild{display:block;max-width:100%;max-height:9.5cm;margin:0 auto 8px}

@@ -95,7 +95,7 @@ function examCard(p){
     ${p.thema ? `<span class="s-thema">${E(p.thema)}</span>` : ""}
     ${sterneHTML(p)}
     ${window.PruefSchnitt?.text(p.id) ? `<span class="s-schnitt">${window.PruefSchnitt.text(p.id)}</span>` : ""}
-    <span class="s-meta">${nA(n)}${stufeOf(p) ? `<span class="s-stufe">${E(stufeOf(p))}</span>` : ""}</span>
+    <span class="s-meta">${nA(n)}${stufeOf(p) ? `<span class="s-stufe">${E(stufeOf(p))}</span>` : ""}${p.karte === true ? `<span class="s-stufe s-karte">Mit Karte</span>` : p.karte === false ? `<span class="s-stufe s-karte s-ohne">Ohne Karte</span>` : ""}</span>
     <span class="s-foot">${best != null ? `<span class="s-best" title="Dein bestes Ergebnis">${IC.star}${best} %</span>` : `<span class="s-neu">Noch nicht gemacht</span>`}
       <span class="s-go">${IC.play}${best != null ? "Nochmals" : "Los"}</span></span></button>`;
 }
