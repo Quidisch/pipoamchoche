@@ -24,8 +24,8 @@ const VIEW = {
   multiplikation: (a, st, L) => karo(st.m, st, L),
   addition: (a, st, L) => karo(st.m, st, L) + (L ? "" : `<p class="dr-hint">In die kleinen Felder kommt der Übertrag.</p>`),
   subtraktion: (a, st, L) => karo(st.m, st, L) + (L ? "" : `<p class="dr-hint">In die kleinen Felder kommt der Übertrag.</p>`),
-  rechnen: (a, st, L) => `<div class="dr-rech" style="--sp:${st.it.length > 5 && st.it.every(x => x.t.length < 22) ? 2 : 1}">${st.it.map((x, i) => { const [l, r] = x.t.split("__");
-    return `<div><span>${E(l)}</span>${line(st.ans["r" + i], L, "22mm")}<span>${E(r || "")}</span></div>`; }).join("")}</div>`,
+  rechnen: (a, st, L) => `<div class="dr-rech" style="--sp:${st.it.length > 5 && st.it.every(x => x.t.length < 22) ? 2 : 1}">${st.it.map((x, i) => { const seg = x.t.split("__");
+    return `<div>${seg.map((s, k) => `<span>${E(s)}</span>${k < seg.length - 1 ? line(st.ans[PA.rid(i, k)], L, "22mm") : ""}`).join("")}</div>`; }).join("")}</div>`,
   zahlenstrahl(a, st, L){
     const v = PA.num(a.von), b = PA.num(a.bis), s = PA.num(a.schritt), f = PA.num(a.fein), W = 640, Lx = 24, R = W - 24, X = x => Lx + (x - v) / (b - v) * (R - Lx);
     let t = ""; const N = Math.round((b - v) / s);

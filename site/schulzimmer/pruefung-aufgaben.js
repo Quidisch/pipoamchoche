@@ -169,10 +169,14 @@ function solveGap(t){
   for (let x = 0; x <= 100000; x++){ const L = calc(l.replace("__", "(" + x + ")")), R = calc(r.replace("__", "(" + x + ")")); if (Math.abs(L - R) < 1e-9) return x; }
   return NaN;
 }
+const rid = (i, k) => k ? "r" + i + "_" + k : "r" + i;
 function rechnenItems(a){
   return lines(a.liste).map(line => {
     let [t, ans] = line.split("|").map(x => x.trim());
     if (!t.includes("__")){ if (!t.includes("=")) t = t + " = __"; else if (/=\s*$/.test(t)) t = t + " __"; else t = t + " __"; }
+    /* mehrere Lücken in einer Zeile (z. B. Zahlenfolge «2, 4, 6, __, __ | 8; 10»): Lösungen mit ; trennen */
+    const n = t.split("__").length - 1;
+    if (n > 1){ const as = String(ans ?? "").split(";").map(x => x.trim().replace(".", ",")).filter(Boolean); return as.length === n ? { t, a: as[0], as } : { t, a: "" }; }
     if (ans == null || ans === ""){ const l = t.split("=")[0]; ans = !l.includes("__") ? calc(l) : solveGap(t); ans = Number.isFinite(ans) ? fmt(ans) : ""; }
     return { t, a: String(ans).replace(".", ",") };
   }).filter(x => x.a !== "");
@@ -251,9 +255,9 @@ rechnen: kfType({ name: "Rechnungen", gruppe: "Mathematik", auftrag: "Rechne.", 
   felder: [{ k: "liste", l: "Rechnungen (eine pro Zeile)", t: "area", ph: "34 + 5\n7 · 8\n3 · __ = 21\n1,5 + 2,25",
     help: "Die Lösung rechne ich selbst aus. «__» markiert die Lücke. Eigene Lösung mit | angeben, z. B. «Hälfte von 18 = __ | 9»." }],
   ok: a => rechnenItems(a).length ? "" : "Mindestens eine Rechnung eingeben.",
-  init: a => { const it = rechnenItems(a); const st = KF.init(it.map((x, i) => ({ id: "r" + i, a: x.a, len: 9 }))); st.it = it; return st; },
-  view: (a, st, c) => `<div class="prech">${st.it.map((x, i) => { const [l, r] = x.t.split("__");
-    return `<div class="pxrow"><span>${E(l)}</span>${KF.cell(st, "r" + i, c, "pfw")}<span>${E(r || "")}</span></div>`; }).join("")}</div>` }),
+  init: a => { const it = rechnenItems(a); const st = KF.init(it.flatMap((x, i) => (x.as || [x.a]).map((v, k) => ({ id: rid(i, k), a: v, len: 9 })))); st.it = it; return st; },
+  view: (a, st, c) => `<div class="prech">${st.it.map((x, i) => { const seg = x.t.split("__");
+    return `<div class="pxrow">${seg.map((s, k) => `<span>${E(s)}</span>${k < seg.length - 1 ? KF.cell(st, rid(i, k), c, "pfw") : ""}`).join("")}</div>`; }).join("")}</div>` }),
 zahlenstrahl: kfType({ name: "Zahlenstrahl", gruppe: "Mathematik", auftrag: "Welche Zahlen zeigen die Pfeile?", padExtra: [","], keys: ",.",
   felder: [{ k: "von", l: "Anfang", t: "num", ph: "0" }, { k: "bis", l: "Ende", t: "num", ph: "100" }, { k: "schritt", l: "Grosse Striche alle", t: "num", ph: "10" },
     { k: "fein", l: "Kleine Striche alle (leer = keine)", t: "num", ph: "1" }, { k: "marken", l: "Gesuchte Zahlen (mit Komma getrennt)", t: "text", ph: "30, 47, 85" },
@@ -400,7 +404,7 @@ auswahl: { name: "Auswahl (Multiple Choice)", gruppe: "Alle Fächer", auftrag: "
     L.forEach(l => { if (/^[*+]\s*/.test(l)) q.o.push({ t: l.replace(/^[*+]\s*/, ""), r: true }); else if (/^-\s*/.test(l)) q.o.push({ t: l.replace(/^-\s*/, ""), r: false }); else q.f += (q.f ? " " : "") + l; });
     return q.o.length >= 2 && q.o.some(o => o.r) ? q : null; }).filter(Boolean),
   ok(a){ return this.Q(a).length ? "" : "Mindestens eine Frage mit zwei Antworten (* richtig, - falsch) eingeben."; },
-  init(a){ const q = this.Q(a); return { q, ord: q.map(x => mix(x.o.map((o, i) => i))), v: q.map(() => []) }; },
+  init(a){ const q = this.Q(a); return { q, ord: q.map(x => a.fest ? x.o.map((o, i) => i) : mix(x.o.map((o, i) => i))), v: q.map(() => []) }; },
   n: (a, st) => st.q.length,
   view(a, st, c){ return st.q.map((q, qi) => { const multi = q.o.filter(o => o.r).length > 1;
     return `<div class="pmc">${q.f ? `<p class="pmq">${md(q.f)}</p>` : ""}${multi ? `<small class="pmh">Mehrere Antworten sind richtig.</small>` : ""}<div class="pmo">${st.ord[qi].map(oi => { const o = q.o[oi], on = st.v[qi].includes(oi);
@@ -448,5 +452,5 @@ paare: { name: "Paare zuordnen", gruppe: "Alle Fächer", auftrag: "Ordne zu, was
 function punkte(a, st){ const T = TYPEN[a.typ]; const p = num(a.punkte); return p > 0 ? p : T.punkte || T.n(a, st); }
 const half = x => Math.round(x * 2) / 2;
 function score(a, st){ const T = TYPEN[a.typ], n = T.n(a, st) || 1, ok = T.check(a, st); return { ok, n, p: half(punkte(a, st) * ok / n), max: punkte(a, st) }; }
-return { TYPEN, E, md, mix, lines, num, fmt, score, punkte, half, same, calc };
+return { TYPEN, E, md, mix, lines, num, fmt, score, punkte, half, same, calc, rid };
 })();
