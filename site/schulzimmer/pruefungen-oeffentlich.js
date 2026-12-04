@@ -598,7 +598,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
    { typ: "eingabe", auftrag: "Ausserrhoden: Schreibe die Gemeinden 11 bis 20.", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
      fragen: "11 = Speicher\n12 = Trogen\n13 = Rehetobel\n14 = Wald\n15 = Grub\n16 = Heiden\n17 = Wolfhalden\n18 = Lutzenberg\n19 = Walzenhausen\n20 = Reute" },
    { typ: "eingabe", auftrag: "Innerrhoden: Schreibe die 6 Bezirke.", bild: "gemeinden.svg", bildtext: "Skizze vom Appenzellerland mit den Gemeinden und Bezirken",
-     fragen: "I = Appenzell\nII = Schwende\nIII = Rüte\nIV = Schlatt-Haslen | Schlatt Haslen\nV = Gonten\nVI = Oberegg" },
+     fragen: "I = Appenzell\nII = Schwende\nIII = Rüte | Reute\nIV = Schlatt-Haslen | Schlatt Haslen\nV = Gonten\nVI = Oberegg" },
    { typ: "eingabe", auftrag: "Blick zum Säntis: Schreibe den Namen zur Nummer.", bild: "alpstein.svg", bildtext: "Blick von Osten auf den Alpstein mit dem Säntis, nummeriert wie auf dem Blatt «Blick zum Säntis»", klein: true,
      fragen: "1 = Zwinglipass\n2 = Marwees\n3 = Altmann\n4 = Meglisalp\n5 = Rotsteinpass\n6 = Seealpsee\n7 = Wasserauen\n8 = Lisengrat\n9 = Säntis\n10 = Ebenalp\n11 = Girenspitz\n12 = Öhrli | Oehrli\n13 = Schäfler | Schaefler\n14 = Stockberg" }
   ]
