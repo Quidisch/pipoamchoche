@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 718 264" font-family="Andika, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<g transform="translate(99.8,158.0)" stroke="#3a2f25" stroke-width="2.2" stroke-linejoin="round">
+<path d="M0.0,-46.0 L39.8,-23.0 L0.0,-0.0 L-39.8,-23.0 Z" fill="#f6e7c8"/>
+<path d="M39.8,23.0 L0.0,46.0 L0.0,-0.0 L39.8,-23.0 Z" fill="#cfae7c"/>
+<path d="M-39.8,23.0 L0.0,46.0 L0.0,-0.0 L-39.8,-23.0 Z" fill="#e2c79a"/>
+</g>
+<text x="99.8" y="246" font-size="26" text-anchor="middle" fill="#3a2f25">1. Figur</text>
+<g transform="translate(279.3,89.0)" stroke="#3a2f25" stroke-width="2.2" stroke-linejoin="round">
+<path d="M39.8,-23.0 L79.7,-0.0 L39.8,23.0 L0.0,-0.0 Z" fill="#f6e7c8"/>
+<path d="M79.7,46.0 L39.8,69.0 L39.8,23.0 L79.7,-0.0 Z" fill="#cfae7c"/>
+<path d="M0.0,46.0 L39.8,69.0 L39.8,23.0 L0.0,-0.0 Z" fill="#e2c79a"/>
+<path d="M-39.8,-23.0 L0.0,-0.0 L-39.8,23.0 L-79.7,-0.0 Z" fill="#f6e7c8"/>
+<path d="M0.0,46.0 L-39.8,69.0 L-39.8,23.0 L0.0,-0.0 Z" fill="#cfae7c"/>
+<path d="M-79.7,46.0 L-39.8,69.0 L-39.8,23.0 L-79.7,-0.0 Z" fill="#e2c79a"/>
+<path d="M0.0,-0.0 L39.8,23.0 L0.0,46.0 L-39.8,23.0 Z" fill="#f6e7c8"/>
+<path d="M39.8,69.0 L0.0,92.0 L0.0,46.0 L39.8,23.0 Z" fill="#cfae7c"/>
+<path d="M-39.8,69.0 L0.0,92.0 L0.0,46.0 L-39.8,23.0 Z" fill="#e2c79a"/>
+<path d="M-39.8,23.0 L0.0,46.0 L-39.8,69.0 L-79.7,46.0 Z" fill="#f6e7c8"/>
+<path d="M0.0,92.0 L-39.8,115.0 L-39.8,69.0 L0.0,46.0 Z" fill="#cfae7c"/>
+<path d="M-79.7,92.0 L-39.8,115.0 L-39.8,69.0 L-79.7,46.0 Z" fill="#e2c79a"/>
+<path d="M39.8,23.0 L79.7,46.0 L39.8,69.0 L0.0,46.0 Z" fill="#f6e7c8"/>
+<path d="M79.7,92.0 L39.8,115.0 L39.8,69.0 L79.7,46.0 Z" fill="#cfae7c"/>
+<path d="M0.0,92.0 L39.8,115.0 L39.8,69.0 L0.0,46.0 Z" fill="#e2c79a"/>
+</g>
+<text x="279.3" y="246" font-size="26" text-anchor="middle" fill="#3a2f25">2. Figur</text>
+<g transform="translate(538.5,20.0)" stroke="#3a2f25" stroke-width="2.2" stroke-linejoin="round">
+<path d="M-79.7,-0.0 L-39.8,23.0 L-79.7,46.0 L-119.5,23.0 Z" fill="#f6e7c8"/>
+<path d="M-39.8,69.0 L-79.7,92.0 L-79.7,46.0 L-39.8,23.0 Z" fill="#cfae7c"/>
+<path d="M-119.5,69.0 L-79.7,92.0 L-79.7,46.0 L-119.5,23.0 Z" fill="#e2c79a"/>
+<path d="M79.7,-0.0 L119.5,23.0 L79.7,46.0 L39.8,23.0 Z" fill="#f6e7c8"/>
+<path d="M119.5,69.0 L79.7,92.0 L79.7,46.0 L119.5,23.0 Z" fill="#cfae7c"/>
+<path d="M39.8,69.0 L79.7,92.0 L79.7,46.0 L39.8,23.0 Z" fill="#e2c79a"/>
+<path d="M-39.8,23.0 L0.0,46.0 L-39.8,69.0 L-79.7,46.0 Z" fill="#f6e7c8"/>
+<path d="M0.0,92.0 L-39.8,115.0 L-39.8,69.0 L0.0,46.0 Z" fill="#cfae7c"/>
+<path d="M-79.7,92.0 L-39.8,115.0 L-39.8,69.0 L-79.7,46.0 Z" fill="#e2c79a"/>
+<path d="M39.8,23.0 L79.7,46.0 L39.8,69.0 L0.0,46.0 Z" fill="#f6e7c8"/>
+<path d="M79.7,92.0 L39.8,115.0 L39.8,69.0 L79.7,46.0 Z" fill="#cfae7c"/>
+<path d="M0.0,92.0 L39.8,115.0 L39.8,69.0 L0.0,46.0 Z" fill="#e2c79a"/>
+<path d="M0.0,46.0 L39.8,69.0 L0.0,92.0 L-39.8,69.0 Z" fill="#f6e7c8"/>
+<path d="M39.8,115.0 L0.0,138.0 L0.0,92.0 L39.8,69.0 Z" fill="#cfae7c"/>
+<path d="M-39.8,115.0 L0.0,138.0 L0.0,92.0 L-39.8,69.0 Z" fill="#e2c79a"/>
+<path d="M-39.8,69.0 L0.0,92.0 L-39.8,115.0 L-79.7,92.0 Z" fill="#f6e7c8"/>
+<path d="M0.0,138.0 L-39.8,161.0 L-39.8,115.0 L0.0,92.0 Z" fill="#cfae7c"/>
+<path d="M-79.7,138.0 L-39.8,161.0 L-39.8,115.0 L-79.7,92.0 Z" fill="#e2c79a"/>
+<path d="M39.8,69.0 L79.7,92.0 L39.8,115.0 L0.0,92.0 Z" fill="#f6e7c8"/>
+<path d="M79.7,138.0 L39.8,161.0 L39.8,115.0 L79.7,92.0 Z" fill="#cfae7c"/>
+<path d="M0.0,138.0 L39.8,161.0 L39.8,115.0 L0.0,92.0 Z" fill="#e2c79a"/>
+<path d="M-79.7,92.0 L-39.8,115.0 L-79.7,138.0 L-119.5,115.0 Z" fill="#f6e7c8"/>
+<path d="M-39.8,161.0 L-79.7,184.0 L-79.7,138.0 L-39.8,115.0 Z" fill="#cfae7c"/>
+<path d="M-119.5,161.0 L-79.7,184.0 L-79.7,138.0 L-119.5,115.0 Z" fill="#e2c79a"/>
+<path d="M79.7,92.0 L119.5,115.0 L79.7,138.0 L39.8,115.0 Z" fill="#f6e7c8"/>
+<path d="M119.5,161.0 L79.7,184.0 L79.7,138.0 L119.5,115.0 Z" fill="#cfae7c"/>
+<path d="M39.8,161.0 L79.7,184.0 L79.7,138.0 L39.8,115.0 Z" fill="#e2c79a"/>
+</g>
+<text x="538.5" y="246" font-size="26" text-anchor="middle" fill="#3a2f25">3. Figur</text>
+</svg>

@@ -64,6 +64,7 @@ const shufLines = t => shuf(String(t || "").split(/\r?\n/).filter(x => x.trim())
 function mixTask(a){
   if (a.typ === "eingabe") return { ...a, fragen: shufLines(a.fragen) };
   if (a.typ === "richtigfalsch") return { ...a, aussagen: shufLines(a.aussagen) };
+  if (a.typ === "rechnen" && !a.fest) return { ...a, liste: shufLines(a.liste) };
   if (a.typ === "auswahl") return { ...a, fragen: shuf(String(a.fragen || "").split(/\n\s*\n/).filter(x => x.trim())).join("\n\n") };
   return a;
 }
