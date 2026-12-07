@@ -67,6 +67,29 @@ function zeit(d = new Date()){
     zeiten: teile.length > 1 ? `${teile.slice(0, -1).join(", ")} und ${teile[teile.length - 1]}` : teile[0] };
 }
 
+/* ---------- Highscore (Pipo 7.12.): «Dein Rekord» (auf dem Gerät) und «Bester von allen» (Firestore) ----------
+   Firestore-Sammlung biberRekord/{s1,s2,s3} = { p: höchste Punktzahl }, ohne Namen, ohne Zeiten, ohne Anmeldung.
+   Geschrieben wird mit «maximum», die Regeln (firestore.rules) erlauben nur höhere Punkte bis 1000. */
+const FS_PROJ = "pipoamchoche", FS_KEY = "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA";
+const FS = `https://firestore.googleapis.com/v1/projects/${FS_PROJ}/databases/(default)/documents`;
+const MAXP = 1000;
+const ALLE = { 1: 0, 2: 0, 3: 0 };
+let alleGeladen = null;
+function alleLaden(){
+  return alleGeladen ||= fetch(`${FS}/biberRekord?pageSize=5&key=${FS_KEY}`).then(r => r.ok ? r.json() : {}).then(j => {
+    (j.documents || []).forEach(d => { const m = /\/s([123])$/.exec(d.name), f = d.fields?.p; if (m && f) ALLE[m[1]] = Math.min(MAXP, +(f.integerValue ?? 0) || 0); });
+    if (ov && !G) start(); document.dispatchEvent(new Event("biber-rekord"));
+  }).catch(() => {});
+}
+function alleMelden(stufe, pkt){
+  pkt = Math.max(0, Math.min(MAXP, Math.round(pkt))); if (pkt <= ALLE[stufe]) return;
+  ALLE[stufe] = pkt;
+  fetch(`${FS}:commit?key=${FS_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ writes: [{ transform: { document: `projects/${FS_PROJ}/databases/(default)/documents/biberRekord/s${stufe}`,
+      fieldTransforms: [{ fieldPath: "p", maximum: { integerValue: String(pkt) } }] } }] }) }).catch(() => {});
+}
+const rekordText = s => `Dein Rekord: <b>${P.best[s] || 0}</b> · Bester von allen: <b>${Math.max(ALLE[s], P.best[s] || 0)}</b>`;
+
 /* ---------- Belohnungen (Äste gesamt) ---------- */
 const KLEIDER = [
   { id: "muetze", n: "Zipfelmütze", ab: 20, slot: "kopf" },
@@ -140,7 +163,7 @@ function open(){
   if (ov) return;
   ov = document.createElement("div"); ov.className = "bb"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Biber-Sprung");
   ov.innerHTML = `
-  <div class="bb-top"><div class="bb-hud"><span class="bb-herz" aria-label="Leben"></span><span class="bb-bach"></span><span class="bb-pkt"></span><span class="bb-turbo" hidden>Turbo ×2</span></div>
+  <div class="bb-top"><div class="bb-hud"><span class="bb-herz" aria-label="Leben"></span><span class="bb-bach"></span><span class="bb-pkt"></span><span class="bb-hs"></span><span class="bb-turbo" hidden>Turbo ×2</span></div>
     <button class="bb-ib" data-ton aria-label="Ton an oder aus"></button><button class="bb-ib" data-zu aria-label="Spiel schliessen">${ICON.zu}</button></div>
   <div class="bb-stage m-morgen">
     <div class="bb-sky"><i class="bb-sun"></i><i class="bb-cloud c1"></i><i class="bb-cloud c2"></i><i class="bb-cloud c3"></i><div class="bb-stars"></div></div>
@@ -154,7 +177,7 @@ function open(){
   </div>
   <form class="bb-bar" autocomplete="off"><div class="bb-word"><span class="bb-pre"></span><input class="bb-in" aria-label="Fehlende Buchstaben" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="6"><span class="bb-suf"></span></div>
     <button class="bb-go" type="submit">Springen!</button></form>`;
-  document.body.append(ov); document.body.classList.add("bb-open");
+  document.body.append(ov); document.body.classList.add("bb-open"); alleGeladen = null; alleLaden();
   hills(); stars(); setTon();
   ov.addEventListener("click", onClick);
   ov.querySelector(".bb-bar").addEventListener("submit", e => { e.preventDefault(); pruefe(); });
@@ -210,7 +233,8 @@ function start(){
     <div class="bb-held${z.offen ? "" : " bb-nachts"}"><div class="bb-bau0">${bauSVG(bs)}</div><div class="bb-biber0 ${z.offen ? "bb-tanz" : "bb-schlaf"}">${biberSVG(traegt())}${z.offen ? "" : `<i class="bb-zzz" aria-hidden="true">Z<b>z</b><b>z</b></i>`}</div></div>
     <h2>Biber-Sprung</h2>
     <p class="bb-regel">Hilf dem Biber über drei Bäche zu seinem Bau. Tippe die fehlenden Buchstaben, dann springt er von selbst. Aber Achtung: Die Stämme treiben ab, und ab dem zweiten Bach lauert der Hecht!</p>
-    <div class="bb-stufen" role="group" aria-label="Stufe">${[1, 2, 3].map(s => `<button data-stufe="${s}" aria-pressed="${P.stufe === s}"><b>${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></b><span>${STUFEN[s].name}</span><small>${STUFEN[s].info}</small>${P.best[s] ? `<em>Rekord ${P.best[s]}</em>` : ""}</button>`).join("")}</div>
+    <div class="bb-stufen" role="group" aria-label="Stufe">${[1, 2, 3].map(s => `<button data-stufe="${s}" aria-pressed="${P.stufe === s}"><b>${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></b><span>${STUFEN[s].name}</span><small>${STUFEN[s].info}</small></button>`).join("")}</div>
+    <p class="bb-rekord">${rekordText(P.stufe)}</p>
     <div class="bb-schatz"><span class="bb-ast">${n}</span><span>Äste gesammelt${nx ? ` · noch ${nx.ab - n} bis: <b>${esc(nx.was)}</b>` : " · alles freigespielt!"}</span></div>
     ${KLEIDER.some(k => n >= k.ab) ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab).map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
     ${z.offen ? `<button class="bb-b1 bb-los" data-los>Los geht's!</button>`
@@ -386,7 +410,8 @@ async function ufer(){
 }
 function ende(sieg){
   G.lauf = false; cancelAnimationFrame(raf); const s = G.stufe, alt = P.best[s] || 0, rekord = G.pkt > alt;
-  const vorher = P.aeste; P.aeste += G.aeste; if (rekord) P.best[s] = G.pkt; save();
+  const altAlle = Math.max(ALLE[s], alt), rekordAlle = G.pkt > altAlle && G.pkt > 0;
+  const vorher = P.aeste; P.aeste += G.aeste; if (rekord) P.best[s] = G.pkt; save(); alleMelden(s, G.pkt);
   const neu = KLEIDER.filter(k => vorher < k.ab && P.aeste >= k.ab), bauNeu = bauStufe(P.aeste) > bauStufe(vorher);
   if (sieg) ton("sieg");
   const zu = !zeit().offen;
@@ -397,7 +422,8 @@ function ende(sieg){
   karte(`<div class="bb-ende">
     <div class="bb-held"><div class="bb-bau0">${bauSVG(bauStufe(P.aeste))}</div><div class="bb-biber0 ${sieg ? "bb-tanz" : "bb-traurig"}">${biberSVG(traegt())}</div></div>
     <h2>${sieg ? "Geschafft! Der Biber ist zu Hause." : "Platsch! Keine Leben mehr."}</h2>
-    <div class="bb-zahlen"><span><b>${G.pkt}</b>Punkte${rekord ? `<em>Neuer Rekord!</em>` : alt ? `<small>Rekord ${alt}</small>` : ""}</span><span><b>${G.richtig}</b>richtig</span><span><b>+${G.aeste}</b>Äste</span></div>
+    <div class="bb-zahlen"><span><b>${G.pkt}</b>Punkte${rekordAlle ? `<em>Bester von allen!</em>` : rekord ? `<em>Neuer Rekord!</em>` : ""}</span><span><b>${G.richtig}</b>richtig</span><span><b>+${G.aeste}</b>Äste</span></div>
+    <p class="bb-rekord">${STUFEN[s].name}: ${rekordText(s)}</p>
     ${neu.length ? `<p class="bb-neu">Neu für deinen Biber: <b>${neu.map(k => esc(k.n)).join(", ")}</b>. Zieh es auf der Startseite an!</p>` : ""}
     ${bauNeu ? `<p class="bb-neu">Dein Biberbau ist grösser geworden!</p>` : ""}
     ${nx ? `<p class="bb-klein">Noch ${nx.ab - P.aeste} Äste bis: ${esc(nx.was)}</p>` : ""}
@@ -414,6 +440,7 @@ function hud(schaden){
   h.innerHTML = [0, 1, 2].map(i => `<i class="${i < L ? "voll" : "leer"}${schaden && i === L ? " bricht" : ""}">${HERZ}</i>`).join("");
   $(".bb-bach").textContent = G ? `Bach ${G.bach + 1}/${BAECHE}` : "";
   $(".bb-pkt").textContent = G ? `${G.pkt} Punkte` : "";
+  const r = $(".bb-hs"); if (r) r.innerHTML = G ? `Rekord ${P.best[G.stufe] || 0} · Alle ${Math.max(ALLE[G.stufe], P.best[G.stufe] || 0)}` : "";
   $(".bb-turbo").hidden = !(G && G.serie >= 3);
 }
 function tipp(kat){ const t = $(".bb-tipp"); if (!t) return; const x = TIPPS[kat]; t.hidden = !x; const st = $(".bb-stage");
@@ -440,7 +467,7 @@ setInterval(() => { if (!ov || !G || RUHIG || document.hidden) return; const w =
 /* Escape: Spiel beenden-Frage oder schliessen */
 addEventListener("keydown", e => { if (!ov || e.key !== "Escape") return; e.preventDefault(); $("[data-zu]").click(); }, true);
 
-const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); return { rekord: Math.max(0, ...Object.values(P.best || {})), aeste: P.aeste }; };
+const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); alleLaden(); return { rekord: Math.max(0, ...Object.values(P.best || {})), alle: Math.max(0, ...Object.values(ALLE), ...Object.values(P.best || {})), aeste: P.aeste }; };
 const bild = () => `<span class="bb-mini"><span class="bb-mbau">${bauSVG(bauStufe(P.aeste))}</span><span class="bb-mbiber">${biberSVG(traegt())}</span></span>`;
 window.BiberSprung = { open, close, offen: () => !!ov, stand, bild, zeit };
 })();

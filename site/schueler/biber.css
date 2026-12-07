@@ -17,6 +17,7 @@ body.bb-open{overflow:hidden}
 .bb-herz i.bricht{animation:bb-bricht .6s}
 @keyframes bb-bricht{30%{transform:scale(1.5) rotate(-12deg)}60%{transform:scale(.7) rotate(10deg)}}
 .bb-bach{color:#c9b79a;font-size:.9rem}
+.bb-hs{color:#c9b79a;font-size:.85rem;white-space:nowrap}
 .bb-pkt{background:#3a3430;border-radius:99px;padding:3px 12px;font-variant-numeric:tabular-nums}
 .bb-turbo{background:linear-gradient(90deg,#f2b632,#e2694a);color:#221e1b;border-radius:99px;padding:3px 12px;animation:bb-puls .8s infinite alternate}
 @keyframes bb-puls{to{transform:scale(1.08);box-shadow:0 0 14px #f2b632}}
@@ -228,3 +229,7 @@ body.bb-open{overflow:hidden}
 @keyframes bb-zzz{0%{opacity:0;transform:translate(0,8px)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-18px)}}
 .bb-zu{background:#efe8df;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;color:#3a332d}
 .bb-zu>b{font-size:1.15rem;color:#221e1b}
+
+/* Highscore (Pipo 7.12.) */
+.bb-rekord{margin:0 0 12px;background:#fff4d6;border-radius:12px;padding:8px 12px;color:#5c4a1c;font-size:1rem}
+.bb-rekord b{color:#221e1b;font-size:1.1em}
