@@ -120,3 +120,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .s-schnitt{font-size:.82rem;font-weight:600;color:var(--muted)}
 .s-karte{background:#e2f0d9;color:#2f5f22}
 .s-karte.s-ohne{background:#f8dcd5;color:#8f2b17}
+
+/* Pipo 7.12.: dritter Reiter «Spiele» */
+.s-tabs.s-drei{grid-template-columns:repeat(3,minmax(0,1fr))}
+.s-tabs.s-drei button{grid-template-columns:auto 1fr auto}
+@media (max-width:820px){.s-tabs.s-drei button{grid-template-columns:1fr;justify-items:center;text-align:center;gap:6px;padding:12px 8px}}
+.s-kurz{display:none}
+@media (max-width:820px){.s-drei .s-lang{display:none}.s-drei .s-kurz{display:inline}}

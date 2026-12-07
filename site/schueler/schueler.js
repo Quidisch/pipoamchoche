@@ -12,6 +12,7 @@ const IC = {
   pruef: ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 10 1.5 1.5L14 8"/><path d="M9 16h6"/>'),
   karten: ic('<rect x="2" y="7" width="15" height="13" rx="2"/><path d="M6 7V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M6 12h7"/><path d="M6 15.5h4"/>'),
   play: ic('<path d="M7 4v16l13-8z"/>'),
+  spiel: ic('<rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r="1"/><circle cx="18" cy="14.5" r="1"/>'),
   star: ic('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>')
 };
 /* Gleiche Fachfarben wie in den Übungsprüfungen */
@@ -51,12 +52,17 @@ const pstand = () => LS.get("tafel.pruefStand", {}) || {};
 
 let tab = LS.get("schueler.tab", "pruefungen"), stufe = LS.get("schueler.stufe", "");
 let testStart = "";
-const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen") tab = h;
-  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); tab = "pruefungen"; testStart = t[1]; } };
+/* Pipo 7.12.: Reiter «Spiele» (Biber-Sprung). Bis zur Freigabe nur über den Testlink #test-biber sichtbar. */
+const SPIELE_FREI = false;
+const spieleDa = () => !!window.BiberSprung && (SPIELE_FREI || testIds.has("biber"));
+const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen" || h === "spiele") tab = h;
+  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); tab = t[1] === "biber" ? "spiele" : "pruefungen"; testStart = t[1]; } };
 fromHash();
 const main = document.getElementById("smain");
 
 function render(){
+  if (tab === "spiele" && !spieleDa()) tab = "pruefungen";
+  if (tab === "spiele"){ renderSpiele(); return; }
   const P = exams(), K = decks();
   const stufen = [...new Set([...P, ...K].map(stufeOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de", { numeric: true }));
   if (stufe && !stufen.includes(stufe)) stufe = "";
@@ -71,10 +77,7 @@ function render(){
   main.innerHTML = `
     ${stufen.length ? `<div class="s-klasse" role="group" aria-label="Meine Klasse"><span>Meine Klasse</span>
       <button data-st="" aria-pressed="${!stufe}">Alle</button>${stufen.map(s => `<button data-st="${E(s)}" aria-pressed="${stufe === s}">${E(s)}</button>`).join("")}</div>` : ""}
-    <div class="s-tabs" role="tablist" aria-label="Was möchtest du üben?">
-      <button role="tab" data-tab="pruefungen" aria-selected="${tab === "pruefungen"}">${IC.pruef}<b>Übungsprüfungen</b><small>${nP}</small></button>
-      <button role="tab" data-tab="karten" aria-selected="${tab === "karten"}">${IC.karten}<b>Karteikarten</b><small>${nK}</small></button>
-    </div>
+    ${tabsHTML(nP, nK)}
     <div class="s-such"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" id="sq" value="${E(q)}" placeholder="${tab === "karten" ? "Stapel suchen, z. B. Unité 2" : "Übungsprüfung suchen, z. B. Division"}" aria-label="Suchen" autocomplete="off" spellcheck="false">
       ${q ? `<button class="s-sx" data-sx aria-label="Suche löschen">×</button>` : ""}</div>
@@ -92,6 +95,27 @@ function render(){
       ${xs.length > MAX && !words.length ? `<button class="s-mehr" data-mehr="${E(f)}" aria-expanded="${auf}">${auf ? "Weniger anzeigen" : `Alle ${xs.length} anzeigen`}</button>` : ""}
       ${vergangene}</section>`; }).join("")}
     ${list.length || tests.length ? "" : `<div class="s-leer"><p>${words.length ? `Nichts gefunden für «${E(q)}».` : `${tab === "karten" ? "Hier gibt es noch keine Karteikarten" : "Hier gibt es noch keine Übungsprüfungen"}${stufe ? ` für die ${E(stufe)}` : ""}.`}</p></div>`}`;
+}
+function tabsHTML(nP, nK){
+  const sp = spieleDa();
+  return `<div class="s-tabs${sp ? " s-drei" : ""}" role="tablist" aria-label="Was möchtest du üben?">
+      <button role="tab" data-tab="pruefungen" aria-selected="${tab === "pruefungen"}">${IC.pruef}<b><span class="s-lang">Übungsprüfungen</span><span class="s-kurz">Übungen</span></b>${nP == null ? "" : `<small>${nP}</small>`}</button>
+      <button role="tab" data-tab="karten" aria-selected="${tab === "karten"}">${IC.karten}<b>Karteikarten</b>${nK == null ? "" : `<small>${nK}</small>`}</button>
+      ${sp ? `<button role="tab" data-tab="spiele" aria-selected="${tab === "spiele"}">${IC.spiel}<b>Spiele</b></button>` : ""}
+    </div>`;
+}
+/* Reiter «Spiele»: eine grosse Karte pro Spiel */
+function renderSpiele(){
+  const B = window.BiberSprung, v = B.stand();
+  main.innerHTML = `${tabsHTML(null, null)}
+    <p class="s-hint">Spiel und übe dabei. Je mehr du richtig schreibst, desto grösser wird dein Biberbau.</p>
+    <section class="s-fach" style="--fc:${colOf("Deutsch")}"><h2><i></i>Deutsch</h2>
+    <div class="s-grid"><button class="s-card s-spiel" data-spiel="biber" aria-label="Biber-Sprung spielen">
+      <span class="s-spielbild">${B.bild()}</span>
+      <span class="s-top"><b>Biber-Sprung</b></span>
+      <span class="s-thema">Rechtschreiben: Hilf dem Biber über drei Bäche. Stufe 1 bis 3.</span>
+      <span class="s-foot">${v.rekord ? `<span class="s-best" title="Dein Rekord">${IC.star}${v.rekord} Punkte</span>` : `<span class="s-neu">${v.aeste ? `${v.aeste} Äste` : "Noch nicht gespielt"}</span>`}
+        <span class="s-go">${IC.play}Spielen</span></span></button></div></section>`;
 }
 const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne" role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
 function examCard(p){
@@ -122,6 +146,7 @@ main.addEventListener("click", e => {
   const mb = e.target.closest("[data-mehr]"); if (mb){ const f = mb.dataset.mehr; open.has(f) ? open.delete(f) : open.add(f); render(); main.querySelector(`[data-mehr="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); return; }
   const st = e.target.closest("[data-st]"); if (st){ stufe = st.dataset.st; LS.set("schueler.stufe", stufe); render(); return; }
   const tb = e.target.closest("[data-tab]"); if (tb){ tab = tb.dataset.tab; LS.set("schueler.tab", tab); history.replaceState(history.state, "", "#" + tab); render(); return; }
+  const sp = e.target.closest("[data-spiel]"); if (sp){ back = sp; window.BiberSprung.open(); return; }
   const ex = e.target.closest("[data-ex]"); if (ex){ const id = ex.dataset.ex; window.Pruefungen.start(id, null, !!pstand()[id]); return; }
   const dk = e.target.closest("[data-dk]"); if (dk){ openDeck(dk.dataset.dk); return; }
 });
@@ -131,12 +156,14 @@ main.addEventListener("input", e => { if (e.target.id !== "sq") return; q = e.ta
 /* Pfeiltasten zwischen den beiden Reitern */
 main.addEventListener("keydown", e => {
   const tb = e.target.closest("[data-tab]"); if (!tb || !/^Arrow(Left|Right)$/.test(e.key)) return;
-  tab = tab === "karten" ? "pruefungen" : "karten"; LS.set("schueler.tab", tab); history.replaceState(history.state, "", "#" + tab); render();
+  const T = spieleDa() ? ["pruefungen", "karten", "spiele"] : ["pruefungen", "karten"], i = T.indexOf(tab);
+  tab = T[(i + (e.key === "ArrowRight" ? 1 : T.length - 1)) % T.length]; LS.set("schueler.tab", tab); history.replaceState(history.state, "", "#" + tab); render();
   main.querySelector(`[data-tab="${tab}"]`)?.focus();
 });
 addEventListener("hashchange", () => { fromHash(); render(); startTest(); });
 /* Direkter Link zu einer Übungsprüfung im Test: gleich öffnen */
-function startTest(){ const id = testStart; testStart = ""; if (!id || !exams().some(p => p.id === id)) return;
+function startTest(){ const id = testStart; testStart = ""; if (id === "biber" && spieleDa()){ window.BiberSprung.open(); return; }
+  if (!id || !exams().some(p => p.id === id)) return;
   window.Pruefungen.start(id, null, !!pstand()[id]); }
 
 /* ---------- Karteikarten üben (Vollbild, wie im Klassenzimmer, aber ohne Bearbeiten) ---------- */
@@ -158,8 +185,9 @@ let wasOpen = false;
 new MutationObserver(() => { const open = document.body.classList.contains("pov-open");
   if (open && !wasOpen) back = document.activeElement;
   if (wasOpen && !open){ render(); refocus(); } wasOpen = open; }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-function refocus(){ const k = back?.dataset?.ex || back?.dataset?.dk; back = null; if (!k) return;
-  main.querySelector(`[data-ex="${CSS.escape(k)}"],[data-dk="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
+document.addEventListener("biber-zu", () => { render(); refocus(); });
+function refocus(){ const k = back?.dataset?.ex || back?.dataset?.dk || back?.dataset?.spiel; back = null; if (!k) return;
+  main.querySelector(`[data-ex="${CSS.escape(k)}"],[data-dk="${CSS.escape(k)}"],[data-spiel="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
 
 /* Pipo 1.12.: aus dem Schülerbereich kommt man nicht zurück auf die übrige Website (ausser über die Adresszeile).
    Die Zurück-Taste des Browsers bleibt hier stehen. */
@@ -169,6 +197,7 @@ lock(); addEventListener("pointerdown", lock, { once: true }); addEventListener(
    offenes Türchen -> Kalender -> Übersicht, Karteikarten-Übung -> Auswahl -> Übersicht, Übungsprüfung -> «Wirklich beenden?». */
 function zurueck(){
   const q = sel => document.querySelector(sel);
+  if (window.BiberSprung?.offen()){ q(".bb [data-zu]")?.click(); return; }
   const b = q("[data-dzu]") || q("[data-zu]") || (ov && (ov.querySelector('[data-k="menu"]') || ov.querySelector('[data-k="close"]'))) || q('[data-p="quit"]');
   if (b){ b.click(); return; }
   if (ov) closeDeck();

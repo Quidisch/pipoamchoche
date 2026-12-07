@@ -1,0 +1,397 @@
+/* Biber-Sprung (Pipo 7.12.): Rechtschreibspiel im Schülerbereich.
+   Der Biber springt über Baumstämme zu seinem Bau. Auf jedem Stamm steht ein Lückenwort; die Kinder tippen die Lücke.
+   Spannung: Stämme treiben ab (Zeit), Hecht ab Bach 2, Goldstamm (Leben/Bonus), Turbo ab 3 richtigen in Folge.
+   Drei Bäche pro Spiel (Morgen, Abend, Nacht). Mit den Ästen (= richtige Wörter) wächst der Biberbau,
+   und es gibt Kleider für den Biber. Alles bleibt auf dem Gerät (localStorage schueler.biber).
+   Wörter: biber-woerter.js. Keine sichtbaren Lösungen: das richtige Wort erscheint erst nach einem Fehler, dann kommt ein neues. */
+"use strict";
+(() => {
+const WL = window.BIBER_WOERTER || {};
+const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+const KEY = "schueler.biber";
+const save = () => LS.set(KEY, P);
+let P = Object.assign({ best: {}, aeste: 0, stufe: 3, ton: true, an: {} }, LS.get(KEY, {}) || {});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Stufen ---------- */
+const STUFEN = {
+  1: { name: "Stufe 1", info: "k/ck und z/tz", zeit: 24, mix: [["s1", 1]] },
+  2: { name: "Stufe 2", info: "dazu i/ie, s/ss und Dehnungs-h", zeit: 17, mix: [["s2", .7], ["s1", .3]] },
+  3: { name: "Stufe 3", info: "dazu doppelte Buchstaben, ä/e und äu/eu", zeit: 13, mix: [["s3", .55], ["s2", .3], ["s1", .15]] }
+};
+const BAECHE = 3, STAEMME = 6;
+const MOODS = [{ k: "morgen", t: "Morgen am Bach" }, { k: "abend", t: "Abendrot" }, { k: "nacht", t: "Nacht am Bach" }];
+function pool(stufe){
+  const out = [];
+  for (const [s, w] of STUFEN[stufe].mix){
+    const all = Object.values(WL[s] || {}).flat(); shuffle(all);
+    out.push(...all.slice(0, Math.round(w * 40)).map(x => ({ x, s })));
+  }
+  return shuffle(out);
+}
+const parse = x => { const [a = "", b = "", c = ""] = x.split("|"); return { pre: a, gap: b, suf: c, wort: a + b + c }; };
+const norm = t => String(t || "").trim().toLowerCase().replace(/\s+/g, "");
+
+/* ---------- Belohnungen (Äste gesamt) ---------- */
+const KLEIDER = [
+  { id: "muetze", n: "Zipfelmütze", ab: 20, slot: "kopf" },
+  { id: "brille", n: "Sonnenbrille", ab: 50, slot: "auge" },
+  { id: "tuch", n: "Halstuch", ab: 100, slot: "hals" },
+  { id: "krone", n: "Krone", ab: 180, slot: "kopf" }
+];
+const BAU = [0, 20, 60, 120, 200]; /* Stufe des Biberbaus */
+const bauStufe = n => BAU.filter(b => n >= b).length - 1;
+const naechstes = n => { const k = KLEIDER.find(k => n < k.ab), b = BAU.find(b => n < b);
+  const z = Math.min(k ? k.ab : Infinity, b ?? Infinity); if (!isFinite(z)) return null;
+  return { ab: z, was: k && k.ab === z ? k.n : "grösserer Biberbau" }; };
+const traegt = () => KLEIDER.filter(k => P.aeste >= k.ab && P.an[k.id]);
+
+/* ---------- Zeichnungen ---------- */
+function biberSVG(kl){
+  const has = id => kl.some(k => k.id === id);
+  return `<svg viewBox="0 0 100 80" class="bb-bsvg" aria-hidden="true">
+  <g class="bb-tail"><ellipse cx="17" cy="60" rx="17" ry="7" fill="#4a2f1a"/><path d="M5 57l22 6M8 63l20-7M12 55l8 11M20 54l3 12" stroke="#6b4423" stroke-width="1.2"/></g>
+  <g class="bb-body"><ellipse cx="46" cy="52" rx="24" ry="19" fill="#8b5a2b"/><ellipse cx="52" cy="57" rx="14" ry="11" fill="#b07a45"/>
+  <ellipse cx="40" cy="70" rx="9" ry="4" fill="#5d3a1f"/><ellipse cx="60" cy="70" rx="8" ry="4" fill="#5d3a1f"/>
+  ${has("tuch") ? `<path d="M56 38q12 6 22-2l2 6q-10 9-24 3z" fill="#c8452c"/><path d="M66 44l-4 12 7-3 3 8 2-15z" fill="#c8452c"/><circle cx="62" cy="42" r="1.2" fill="#fff"/><circle cx="70" cy="43" r="1.2" fill="#fff"/><circle cx="76" cy="40" r="1.2" fill="#fff"/>` : ""}
+  <g class="bb-head"><circle cx="70" cy="30" r="15" fill="#8b5a2b"/><circle cx="62" cy="17" r="4.5" fill="#6b4423"/><circle cx="62" cy="17" r="2" fill="#4a2f1a"/>
+  <ellipse cx="82" cy="34" rx="7" ry="6" fill="#b07a45"/><ellipse cx="87" cy="30" rx="3" ry="2.4" fill="#2b1a10"/>
+  <rect x="80" y="38" width="6" height="7" rx="1" fill="#fffaf0" stroke="#2b1a10" stroke-width="1"/><path d="M83 38v7" stroke="#2b1a10" stroke-width=".8"/>
+  <g class="bb-eye"><circle cx="74" cy="25" r="3.2" fill="#1d120b"/><circle cx="75.2" cy="23.8" r="1.1" fill="#fff"/></g>
+  <path d="M86 35l9-2M86 37l9 2" stroke="#2b1a10" stroke-width=".7"/>
+  ${has("brille") ? `<g><rect x="67" y="20" width="10" height="7" rx="3" fill="#1d1d24"/><rect x="78.5" y="21" width="7" height="6" rx="2.5" fill="#1d1d24"/><path d="M77 23h2M67 23l-7-2" stroke="#1d1d24" stroke-width="1.4"/><path d="M69 22l3-1" stroke="#7fa8d8" stroke-width="1"/></g>` : ""}
+  ${has("krone") ? `<path d="M60 14l2-12 6 7 4-9 4 9 6-7 1 12z" fill="#f2b632" stroke="#a8740a" stroke-width="1"/><circle cx="71" cy="10" r="1.8" fill="#c8452c"/>`
+    : has("muetze") ? `<path d="M57 19q10-14 26-2-6-14-22-10-8 4-4 12z" fill="#c8452c"/><path d="M57 19q12-6 26-2" stroke="#fff" stroke-width="3" fill="none"/><circle cx="60" cy="5" r="4" fill="#fff"/>` : ""}
+  </g><ellipse cx="66" cy="56" rx="5" ry="3.4" fill="#6b4423"/></g></svg>`;
+}
+function bauSVG(st){
+  const sticks = (cx, cy, r, n) => Array.from({ length: n }, (_, i) => { const a = Math.PI * (i + .5) / n, x = cx - Math.cos(a) * r, y = cy - Math.sin(a) * r * .8;
+    return `<path d="M${(x - 10).toFixed(1)} ${(y + 3).toFixed(1)}l20 -6" stroke="#4a2f1a" stroke-width="2.4" stroke-linecap="round"/>`; }).join("");
+  const dome = (cx, r, h) => `<path d="M${cx - r} 100q${r} -${h * 2} ${r * 2} 0z" fill="#6b4423"/>${sticks(cx, 100, r * .85, Math.round(r / 4))}`;
+  let g = "";
+  if (st === 0) g = `<path d="M30 100l40-14M36 98l34-20M46 100l30-8M40 92l36 2" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/>`;
+  if (st >= 1) g = dome(60, 34 + st * 4, 30 + st * 6);
+  if (st >= 2) g += `<path d="M52 100q8-22 16 0z" fill="#2b1a10"/>`;
+  if (st >= 4) g = dome(28, 24, 24) + g + dome(96, 24, 26);
+  if (st >= 3) g += `<path d="M60 ${54 - st * 6}v-26" stroke="#2b1a10" stroke-width="2"/><path class="bb-flag" d="M60 ${28 - st * 6}h18l-5 5 5 5h-18z" fill="#c8452c"/>`;
+  return `<svg viewBox="0 0 130 104" class="bb-bausvg" aria-hidden="true"><ellipse cx="62" cy="100" rx="62" ry="5" fill="rgba(0,0,0,.18)"/>${g}</svg>`;
+}
+const LOG = `<svg viewBox="0 0 130 40" class="bb-logsvg" aria-hidden="true"><rect x="6" y="6" width="118" height="28" rx="14" fill="#8a5a34"/><path d="M14 13h60M30 20h80M20 27h56" stroke="#6b4423" stroke-width="2" stroke-linecap="round"/><ellipse cx="117" cy="20" rx="9" ry="14" fill="#c49a6c"/><ellipse cx="117" cy="20" rx="5" ry="8" fill="none" stroke="#8a5a34" stroke-width="1.5"/><path d="M60 6l4-5 3 5" fill="#5f8a3a"/></svg>`;
+const HECHT = `<i class="bb-flosse"></i><svg viewBox="0 0 150 50" aria-hidden="true" style="transform:scaleX(-1)"><path d="M8 25q30-20 80-14l40 6q12 2 18 8-6 6-18 8l-40 6q-50 6-80-14z" fill="#4c6650"/><path d="M8 25l-8-12v24z" fill="#3c5240"/><path d="M60 10l10-8 6 10M58 40l10 8 6-10" fill="#3c5240"/><circle cx="122" cy="21" r="3" fill="#f2e6a0"/><circle cx="122.6" cy="21" r="1.4" fill="#111"/><path d="M128 29l18-4M130 31l14 1" stroke="#fff" stroke-width="1.4"/><path d="M40 18q10 7 0 14M56 16q10 9 0 18M74 15q10 10 0 20" stroke="#6d8a6f" stroke-width="2" fill="none"/></svg>`;
+const HERZ = `<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.6 11.6A5.6 5.6 0 0 1 12 4a5.6 5.6 0 0 1 9.4 7.6z"/></svg>`;
+const ICON = { ton: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  still: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>',
+  zu: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>' };
+
+/* ---------- Töne (WebAudio, ohne Dateien) ---------- */
+let AC = null;
+function ton(art){
+  if (!P.ton) return;
+  try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
+  const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.connect(g); g.connect(AC.destination);
+  const env = (d, v = .18) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + d); o.start(t); o.stop(t + d + .05); };
+  if (art === "ok"){ o.type = "triangle"; o.frequency.setValueAtTime(520, t); o.frequency.setValueAtTime(780, t + .09); env(.28); }
+  else if (art === "hop"){ o.type = "sine"; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(700, t + .18); env(.22, .12); }
+  else if (art === "gold"){ o.type = "triangle"; [660, 880, 1100, 1320].forEach((f, i) => o.frequency.setValueAtTime(f, t + i * .07)); env(.45); }
+  else if (art === "falsch"){ o.type = "sawtooth"; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(110, t + .3); env(.35, .08); }
+  else if (art === "platsch"){ o.type = "sine"; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(80, t + .25); env(.3, .2); }
+  else if (art === "sieg"){ o.type = "triangle"; [523, 659, 784, 1047].forEach((f, i) => o.frequency.setValueAtTime(f, t + i * .12)); env(.6); }
+}
+
+/* ---------- Overlay ---------- */
+let ov = null, G = null, raf = 0, vvH = null;
+const $ = s => ov && ov.querySelector(s);
+function open(){
+  if (ov) return;
+  ov = document.createElement("div"); ov.className = "bb"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Biber-Sprung");
+  ov.innerHTML = `
+  <div class="bb-top"><div class="bb-hud"><span class="bb-herz" aria-label="Leben"></span><span class="bb-bach"></span><span class="bb-pkt"></span><span class="bb-turbo" hidden>Turbo ×2</span></div>
+    <button class="bb-ib" data-ton aria-label="Ton an oder aus"></button><button class="bb-ib" data-zu aria-label="Spiel schliessen">${ICON.zu}</button></div>
+  <div class="bb-stage m-morgen">
+    <div class="bb-sky"><i class="bb-sun"></i><i class="bb-cloud c1"></i><i class="bb-cloud c2"></i><i class="bb-cloud c3"></i><div class="bb-stars"></div></div>
+    <div class="bb-far"></div><div class="bb-near"></div>
+    <div class="bb-water"><i class="bb-wv w1"></i><i class="bb-wv w2"></i><i class="bb-wv w3"></i></div>
+    <div class="bb-world"></div>
+    <div class="bb-fx"></div>
+    <div class="bb-msg" aria-live="assertive"></div>
+    <div class="bb-card" hidden></div>
+  </div>
+  <form class="bb-bar" autocomplete="off"><div class="bb-word"><span class="bb-pre"></span><input class="bb-in" aria-label="Fehlende Buchstaben" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="6"><span class="bb-suf"></span></div>
+    <button class="bb-go" type="submit">Springen!</button></form>`;
+  document.body.append(ov); document.body.classList.add("bb-open");
+  hills(); stars(); setTon();
+  ov.addEventListener("click", onClick);
+  ov.querySelector(".bb-bar").addEventListener("submit", e => { e.preventDefault(); pruefe(); });
+  ov.querySelector(".bb-in").addEventListener("input", e => { const p = G?.ziel?.el.querySelector(".bb-gap"); if (p) p.textContent = e.target.value; });
+  if (window.visualViewport){ vvH = () => { ov.style.height = visualViewport.height + "px"; ov.style.top = visualViewport.offsetTop + "px"; layout(); }; visualViewport.addEventListener("resize", vvH); visualViewport.addEventListener("scroll", vvH); vvH(); }
+  addEventListener("resize", layout);
+  start();
+}
+function close(){
+  if (!ov) return; cancelAnimationFrame(raf); G = null;
+  if (vvH){ visualViewport.removeEventListener("resize", vvH); visualViewport.removeEventListener("scroll", vvH); vvH = null; }
+  removeEventListener("resize", layout);
+  ov.remove(); ov = null; document.body.classList.remove("bb-open");
+  document.dispatchEvent(new CustomEvent("biber-zu"));
+}
+function setTon(){ const b = $("[data-ton]"); b.innerHTML = P.ton ? ICON.ton : ICON.still; b.setAttribute("aria-pressed", P.ton); }
+function onClick(e){
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.hasAttribute("data-zu")){ if (G && G.lauf && G.leben > 0 && !G.zuFrage){ frageZu(); return; } close(); return; }
+  if (b.hasAttribute("data-ton")){ P.ton = !P.ton; save(); setTon(); return; }
+  if (b.dataset.stufe){ P.stufe = +b.dataset.stufe; save(); start(); return; }
+  if (b.dataset.kleid){ const k = KLEIDER.find(k => k.id === b.dataset.kleid); P.an[k.id] = !P.an[k.id];
+    if (P.an[k.id]) KLEIDER.filter(x => x.slot === k.slot && x.id !== k.id).forEach(x => P.an[x.id] = false); save(); start(); return; }
+  if (b.hasAttribute("data-los")){ spiel(); return; }
+  if (b.hasAttribute("data-menu")){ start(); return; }
+  if (b.hasAttribute("data-weiter")){ G.zuFrage = false; karte(""); G.pause = false; G.t0 += performance.now() - G.pauseAb; fokus(); return; }
+  if (b.hasAttribute("data-ende")){ close(); return; }
+}
+function frageZu(){ G.zuFrage = true; G.pause = true; G.pauseAb = performance.now();
+  karte(`<div class="bb-ende"><h2>Spiel beenden?</h2><p class="bb-klein">Die Äste aus diesem Spiel gehen verloren.</p><div class="bb-btns"><button class="bb-b2" data-ende>Beenden</button><button class="bb-b1" data-weiter>Weiterspielen</button></div></div>`); }
+function karte(html){ const c = $(".bb-card"); c.hidden = !html; c.innerHTML = html; ov.classList.toggle("bb-karte", !!html); }
+const fokus = () => { const i = $(".bb-in"); if (i && !G?.sperre) i.focus({ preventScroll: true }); };
+
+/* ---------- Hintergrund ---------- */
+function hills(){
+  /* Alpstein-Silhouette weit hinten, Hügel davor; beide breit, damit sie mitwandern können */
+  const far = "M0 160 L60 130 90 140 140 90 160 100 190 60 210 70 230 40 250 66 280 58 310 90 360 80 420 120 470 100 540 130 600 110 680 140 760 120 840 150 900 130 980 150 1060 120 1140 140 1200 130 1200 200 0 200z";
+  $(".bb-far").innerHTML = `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="${far}"/><path d="${far}" transform="translate(1200 0)"/></svg>`;
+  const near = "M0 170 Q100 120 200 150 T400 140 T600 155 T800 135 T1000 150 T1200 145 V200 H0z";
+  $(".bb-near").innerHTML = `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="${near}"/><g class="bb-trees">${Array.from({ length: 14 }, (_, i) => { const x = 40 + i * 85 + (i % 3) * 12, y = 150 - (i % 2) * 8;
+    return `<path d="M${x} ${y}l14-44 14 44z"/><rect x="${x + 12}" y="${y}" width="4" height="8"/>`; }).join("")}</g></svg>`;
+}
+function stars(){ $(".bb-stars").innerHTML = Array.from({ length: 40 }, () => `<i style="left:${rnd(0, 100).toFixed(1)}%;top:${rnd(0, 45).toFixed(1)}%;animation-delay:${rnd(0, 3).toFixed(1)}s"></i>`).join(""); }
+
+/* ---------- Startseite ---------- */
+function start(){
+  cancelAnimationFrame(raf); G = null; ov.classList.remove("bb-spielt");
+  $(".bb-stage").className = "bb-stage m-morgen";
+  const n = P.aeste, nx = naechstes(n), bs = bauStufe(n);
+  $(".bb-world").innerHTML = ""; $(".bb-fx").innerHTML = ""; $(".bb-msg").textContent = "";
+  hud();
+  karte(`<div class="bb-start">
+    <div class="bb-held"><div class="bb-bau0">${bauSVG(bs)}</div><div class="bb-biber0 bb-tanz">${biberSVG(traegt())}</div></div>
+    <h2>Biber-Sprung</h2>
+    <p class="bb-regel">Hilf dem Biber über drei Bäche zu seinem Bau. Tippe die fehlenden Buchstaben und drücke <b>Enter</b>. Aber Achtung: Die Stämme treiben ab, und ab dem zweiten Bach lauert der Hecht!</p>
+    <div class="bb-stufen" role="group" aria-label="Stufe">${[1, 2, 3].map(s => `<button data-stufe="${s}" aria-pressed="${P.stufe === s}"><b>${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></b><span>${STUFEN[s].name}</span><small>${STUFEN[s].info}</small>${P.best[s] ? `<em>Rekord ${P.best[s]}</em>` : ""}</button>`).join("")}</div>
+    <div class="bb-schatz"><span class="bb-ast">${n}</span><span>Äste gesammelt${nx ? ` · noch ${nx.ab - n} bis: <b>${esc(nx.was)}</b>` : " · alles freigespielt!"}</span></div>
+    ${KLEIDER.some(k => n >= k.ab) ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab).map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
+    <button class="bb-b1 bb-los" data-los>Los geht's!</button></div>`);
+  setTimeout(() => $(".bb-los")?.focus({ preventScroll: true }), 50);
+}
+
+/* ---------- Spiel ---------- */
+function spiel(){
+  karte(""); ov.classList.add("bb-spielt");
+  G = { stufe: P.stufe, pool: pool(P.stufe), bach: 0, leben: 3, pkt: 0, serie: 0, aeste: 0, richtig: 0, total: 0, fehler: [], lauf: true, sperre: false, pause: false, wieder: [] };
+  bach(0);
+  raf = requestAnimationFrame(tick);
+}
+function naechstesWort(){
+  /* Falsch geschriebene Wörter kommen später nochmals (nicht direkt danach) */
+  const w = G.wieder.find(w => w.ab <= G.total); if (w){ G.wieder.splice(G.wieder.indexOf(w), 1); return parse(w.x); }
+  if (!G.pool.length) G.pool = pool(G.stufe);
+  return parse(G.pool.pop().x);
+}
+function bach(b){
+  G.bach = b; G.pos = -1; G.sperre = false; G.aesteStart = G.aeste;
+  const st = $(".bb-stage"); st.className = "bb-stage m-" + MOODS[b].k;
+  const world = $(".bb-world"); world.innerHTML = "";
+  /* Ufer, Bau, Seerosen, Schilf */
+  world.insertAdjacentHTML("beforeend", `<div class="bb-ufer u0"></div><div class="bb-ufer u1"></div><div class="bb-bau">${bauSVG(bauStufe(P.aeste + G.aeste))}</div>`
+    + Array.from({ length: 10 }, (_, i) => `<i class="bb-deko ${i % 3 ? "bb-rose" : "bb-schilf"}" data-i="${i}"></i>`).join(""));
+  const hecht = b === 0 ? [] : shuffle([1, 2, 3, 4, 5]).slice(0, b);
+  const gold = 1 + Math.floor(Math.random() * 5);
+  G.logs = Array.from({ length: STAEMME }, (_, i) => mkLog(i, hecht.includes(i), i === gold && !hecht.includes(i)));
+  G.biber = document.createElement("div"); G.biber.className = "bb-biber"; G.biber.innerHTML = biberSVG(traegt()); world.append(G.biber);
+  G.hecht = document.createElement("div"); G.hecht.className = "bb-hecht"; G.hecht.innerHTML = HECHT; G.hecht.hidden = true; world.append(G.hecht);
+  hud(); layout(true);
+  banner(`Bach ${b + 1} von ${BAECHE}`, MOODS[b].t);
+  setTimeout(() => G && naechsterStamm(), 1300);
+}
+function mkLog(i, hecht, gold){
+  const w = naechstesWort();
+  const el = document.createElement("div"); el.className = "bb-log" + (gold ? " gold" : "") + (hecht ? " hecht" : "");
+  el.innerHTML = `<div class="bb-bob" style="animation-delay:${(-i * .37).toFixed(2)}s">${LOG}<div class="bb-plq">${esc(w.pre)}<i class="bb-gap"></i>${esc(w.suf)}</div><div class="bb-tm"><i></i></div></div>`;
+  $(".bb-world").append(el);
+  return { i, el, w, hecht, gold, yf: i % 2 ? .74 : .64, done: false };
+}
+/* Geometrie aus der aktuellen Bühnengrösse */
+function geo(){ const s = $(".bb-stage"), W = s.clientWidth, H = s.clientHeight;
+  const sc = Math.max(1, Math.min(1.7, H / 430)), gap = Math.max(130 * sc + 16, Math.min(270, W * .34)); return { W, H, sc, gap, x0: 60, lx: i => 60 + gap * (i + 1), bank: 60 + gap * (STAEMME + .75) }; }
+function bPos(){ const g = geo(); if (G.pos < 0) return [g.x0, g.H * .5]; if (G.pos >= STAEMME) return [g.bank + 40, g.H * .5]; const l = G.logs[G.pos]; return [g.lx(l.i) + (l.dx || 0), g.H * l.yf - 12 * g.sc + (l.drift || 0)]; }
+const logT = (l, g) => `translate(${g.lx(l.i) - 60 + (l.dx || 0)}px,${g.H * l.yf - 20 + (l.drift || 0)}px) scale(${g.sc})`;
+function cam(x){ const g = geo(); return Math.max(0, Math.min(x - g.W * .3, g.bank + 260 - g.W)); }
+function setCam(x, sofort){
+  const c = cam(x), w = $(".bb-world"), f = $(".bb-far svg"), n = $(".bb-near svg");
+  [w, f, n].forEach(e => e && (e.style.transition = sofort || RUHIG ? "none" : ""));
+  w.style.transform = `translateX(${-c}px)`; if (f) f.style.transform = `translateX(${-c * .12}px)`; if (n) n.style.transform = `translateX(${-c * .35}px)`;
+}
+function layout(sofort){
+  if (!ov || !G || !G.logs) return;
+  const g = geo(), bw = Math.min(150, Math.max(84, Math.min(g.W * .22, g.H * .27)));
+  ov.style.setProperty("--bw", bw + "px");
+  $(".bb-ufer.u0").style.cssText = `left:-400px;width:${g.x0 + 440}px`;
+  $(".bb-ufer.u1").style.cssText = `left:${g.bank}px;width:900px`;
+  $(".bb-bau").style.cssText = `left:${g.bank + 90}px`;
+  ov.querySelectorAll(".bb-deko").forEach(d => { const i = +d.dataset.i; d.style.left = (g.x0 + 40 + i * g.gap * .7) + "px"; d.style.top = (g.H * (i % 2 ? .86 : .58)) + "px"; });
+  for (const l of G.logs) if (!l.weg) l.el.style.transform = logT(l, g);
+  const [x, y] = bPos(); if (!G.hopping){ G.biber.style.transform = `translate(${x - bw / 2}px,${y - bw * .7}px)`; }
+  setCam(x, sofort === true);
+}
+function naechsterStamm(){
+  if (!G || !G.lauf) return;
+  const l = G.logs[G.pos + 1];
+  if (!l){ ufer(); return; }
+  G.ziel = l; l.el.classList.add("ziel"); G.sperre = false;
+  const s = STUFEN[G.stufe];
+  G.dauer = s.zeit * 1000 * Math.pow(.88, G.bach) * (l.hecht ? .75 : 1);
+  G.t0 = performance.now();
+  $(".bb-pre").textContent = l.w.pre; $(".bb-suf").textContent = l.w.suf;
+  const inp = $(".bb-in"); inp.value = ""; fokus();
+  if (l.hecht){ G.hecht.hidden = false; G.hecht.classList.remove("spring", "beiss"); meldung("Achtung, der Hecht kommt!", "warn"); ton("falsch"); }
+}
+function tick(now){
+  raf = requestAnimationFrame(tick);
+  if (!G || !G.ziel || G.sperre || G.pause) return;
+  const p = Math.min(1, (now - G.t0) / G.dauer), l = G.ziel, g = geo();
+  const bar = l.el.querySelector(".bb-tm i"); bar.style.transform = `scaleX(${1 - p})`; l.el.classList.toggle("knapp", p > .7);
+  l.drift = p * g.H * .07; l.dx = p * 10; l.el.style.transform = logT(l, g);
+  if (l.hecht){ const hx = g.lx(l.i) - 20 + (1 - p) * g.W * .75, hy = g.H * l.yf + 22 * g.sc; G.hecht.style.transform = `translate(${hx}px,${hy}px) scale(${g.sc})`; }
+  if (p >= 1) fehler(true);
+}
+function pruefe(){
+  if (!G || !G.ziel || G.sperre || G.pause) return;
+  const inp = $(".bb-in"), v = norm(inp.value); if (!v) return;
+  const w = G.ziel.w, ok = norm(w.pre + v + w.suf) === norm(w.wort) || v === norm(w.wort);
+  G.total++;
+  ok ? richtig() : fehler(false);
+}
+async function richtig(){
+  const l = G.ziel, g = geo(); G.sperre = true; G.ziel = null; G.richtig++;
+  l.el.classList.remove("ziel", "knapp"); l.el.classList.add("ok");
+  l.el.querySelector(".bb-gap").textContent = l.w.gap;
+  G.serie++; const turbo = G.serie >= 3, zeit = Math.max(0, 1 - (performance.now() - G.t0) / G.dauer);
+  let plus = (10 + Math.round(zeit * 10)) * (turbo ? 2 : 1); G.aeste += 1;
+  ton("ok");
+  if (l.gold){ ton("gold"); G.aeste += 2; if (G.leben < 3){ G.leben++; meldung("Goldstamm! Ein Leben dazu", "gold"); } else { plus += 30; meldung("Goldstamm! +30 Bonus", "gold"); } funken(l.el, 16, "gold"); }
+  else if (turbo && G.serie === 3) meldung("Turbo-Biber! Punkte ×2", "turbo");
+  else if (l.hecht) meldung("Knapp entwischt!", "ok");
+  G.pkt += plus; plusText(l.el, "+" + plus);
+  const inp = $(".bb-in"); inp.value = "";
+  await wait(250);
+  await hop(G.pos + 1);
+  if (l.hecht && G){ G.hecht.classList.add("spring"); platsch(g.lx(l.i) + 40, g.H * .8); setTimeout(() => G && (G.hecht.hidden = true), 900); }
+  hud();
+  if (G) naechsterStamm();
+}
+function hop(to){
+  return new Promise(res => {
+    const [x0, y0] = bPos(); G.pos = to; const [x1, y1] = bPos(); const bw = parseFloat(getComputedStyle(ov).getPropertyValue("--bw")) || 96;
+    const a = `translate(${x0 - bw / 2}px,${y0 - bw * .7}px)`, b = `translate(${x1 - bw / 2}px,${y1 - bw * .7}px)`, m = `translate(${(x0 + x1) / 2 - bw / 2}px,${Math.min(y0, y1) - bw * .7 - bw * .9}px)`;
+    G.hopping = true; ton("hop"); setCam(x1);
+    const an = G.biber.animate(RUHIG ? [{ transform: b }] : [{ transform: a + " scale(1.1,.85)" }, { transform: m + " rotate(-12deg) scale(.95,1.08)", offset: .5 }, { transform: b + " scale(1.15,.82)", offset: .85 }, { transform: b }],
+      { duration: RUHIG ? 1 : 650, easing: "ease-in-out" });
+    an.onfinish = () => { if (!G) return res(); G.hopping = false; G.biber.style.transform = b; const l = G.logs[to];
+      if (l){ l.el.querySelector(".bb-bob").animate([{ transform: "translateY(0)" }, { transform: "translateY(7px)" }, { transform: "translateY(0)" }], { duration: 400 }); spritzer(x1, y1 + 20, 6); }
+      res(); };
+  });
+}
+async function fehler(zeit){
+  const l = G.ziel, g = geo(); G.sperre = true; G.ziel = null; G.serie = 0; G.leben--;
+  G.fehler.push(l.w.wort); G.wieder.push({ x: l.w.pre + "|" + l.w.gap + "|" + l.w.suf, ab: G.total + 3 });
+  const inp = $(".bb-in"); $(".bb-bar").classList.add("no"); setTimeout(() => $(".bb-bar")?.classList.remove("no"), 450);
+  ton("falsch"); hud(true);
+  if (l.hecht){ G.hecht.classList.add("beiss"); await wait(350); }
+  /* Stamm kippt und treibt weg */
+  l.weg = true; l.el.classList.remove("ziel", "knapp"); l.el.classList.add("weg");
+  { const T = logT(l, g); l.el.animate(RUHIG ? [{ opacity: 0 }] : [{ transform: T }, { transform: T + " rotate(-25deg)", offset: .2 }, { transform: T + " translate(70px,130px) rotate(25deg)", opacity: 0 }], { duration: 1500, easing: "ease-in", fill: "forwards" }); }
+  ton("platsch"); platsch(g.lx(l.i), g.H * l.yf + 10);
+  G.biber.classList.add("nass"); setTimeout(() => G && G.biber.classList.remove("nass"), 900);
+  meldung(`${zeit ? (l.hecht ? "Der Hecht war schneller!" : "Der Stamm ist weggetrieben!") : "Platsch!"} So schreibt man es: <b>${esc(l.w.pre)}<u>${esc(l.w.gap)}</u>${esc(l.w.suf)}</b>`, "falsch", 2600);
+  if (l.hecht) setTimeout(() => G && (G.hecht.hidden = true), 700);
+  await wait(1900);
+  if (!G) return;
+  l.el.remove();
+  if (G.leben <= 0){ ende(false); return; }
+  /* Neuer Stamm schwimmt herbei */
+  const n = mkLog(l.i, false, false); G.logs[l.i] = n; layout();
+  n.el.animate([{ opacity: 0, marginLeft: "280px" }, { opacity: 1, marginLeft: "0" }], { duration: 800, easing: "ease-out" });
+  await wait(700);
+  if (G) naechsterStamm();
+}
+async function ufer(){
+  G.sperre = true; G.aeste += 3;
+  $(".bb-pre").textContent = ""; $(".bb-suf").textContent = ""; $(".bb-in").value = "";
+  await hop(STAEMME); if (!G) return;
+  ton("sieg"); G.biber.classList.add("bb-tanz");
+  const bau = $(".bb-bau"); bau.innerHTML = bauSVG(bauStufe(P.aeste + G.aeste)); bau.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 500 });
+  funken(bau, 12, "ast");
+  banner(`Bach ${G.bach + 1} geschafft!`, `+${G.aeste - G.aesteStart} Äste für den Bau`);
+  await wait(2100); if (!G) return;
+  G.biber.classList.remove("bb-tanz");
+  if (G.bach + 1 >= BAECHE){ ende(true); return; }
+  const st = $(".bb-stage"); st.classList.add("bb-iris"); await wait(650); if (!G) return;
+  bach(G.bach + 1); st.classList.remove("bb-iris"); st.classList.add("bb-iris-auf"); setTimeout(() => st.classList.remove("bb-iris-auf"), 700);
+}
+function ende(sieg){
+  G.lauf = false; cancelAnimationFrame(raf); const s = G.stufe, alt = P.best[s] || 0, rekord = G.pkt > alt;
+  const vorher = P.aeste; P.aeste += G.aeste; if (rekord) P.best[s] = G.pkt; save();
+  const neu = KLEIDER.filter(k => vorher < k.ab && P.aeste >= k.ab), bauNeu = bauStufe(P.aeste) > bauStufe(vorher);
+  if (sieg) ton("sieg");
+  const fehlerListe = [...new Set(G.fehler)];
+  const w = G.fehler.length ? fehlerListe.map(x => { const t = Object.values(WL).flatMap(o => Object.values(o).flat()).find(y => y.replace(/\|/g, "") === x) || x; const [a, b, c] = t.split("|");
+    return `<li>${esc(a)}<u>${esc(b || "")}</u>${esc(c || "")}</li>`; }).join("") : "";
+  const nx = naechstes(P.aeste);
+  karte(`<div class="bb-ende">
+    <div class="bb-held"><div class="bb-bau0">${bauSVG(bauStufe(P.aeste))}</div><div class="bb-biber0 ${sieg ? "bb-tanz" : "bb-traurig"}">${biberSVG(traegt())}</div></div>
+    <h2>${sieg ? "Geschafft! Der Biber ist zu Hause." : "Platsch! Keine Leben mehr."}</h2>
+    <div class="bb-zahlen"><span><b>${G.pkt}</b>Punkte${rekord ? `<em>Neuer Rekord!</em>` : alt ? `<small>Rekord ${alt}</small>` : ""}</span><span><b>${G.richtig}</b>richtig</span><span><b>+${G.aeste}</b>Äste</span></div>
+    ${neu.length ? `<p class="bb-neu">Neu für deinen Biber: <b>${neu.map(k => esc(k.n)).join(", ")}</b>. Zieh es auf der Startseite an!</p>` : ""}
+    ${bauNeu ? `<p class="bb-neu">Dein Biberbau ist grösser geworden!</p>` : ""}
+    ${nx ? `<p class="bb-klein">Noch ${nx.ab - P.aeste} Äste bis: ${esc(nx.was)}</p>` : ""}
+    ${w ? `<div class="bb-fehler"><p>Diese Wörter schreibt man so:</p><ul>${w}</ul></div>` : ""}
+    <div class="bb-btns"><button class="bb-b2" data-menu>Zur Auswahl</button><button class="bb-b1" data-los>Nochmals spielen</button></div></div>`);
+  setTimeout(() => $(".bb-ende [data-los]")?.focus({ preventScroll: true }), 50);
+}
+
+/* ---------- Anzeige und Effekte ---------- */
+function hud(schaden){
+  const h = $(".bb-herz"); if (!h) return;
+  const L = G ? G.leben : 3;
+  h.innerHTML = [0, 1, 2].map(i => `<i class="${i < L ? "voll" : "leer"}${schaden && i === L ? " bricht" : ""}">${HERZ}</i>`).join("");
+  $(".bb-bach").textContent = G ? `Bach ${G.bach + 1}/${BAECHE}` : "";
+  $(".bb-pkt").textContent = G ? `${G.pkt} Punkte` : "";
+  $(".bb-turbo").hidden = !(G && G.serie >= 3);
+}
+function meldung(html, art, ms = 1600){
+  const m = $(".bb-msg"); if (!m) return; m.className = "bb-msg zeigt " + (art || ""); m.innerHTML = html;
+  clearTimeout(meldung.t); meldung.t = setTimeout(() => m && (m.className = "bb-msg"), ms);
+}
+function banner(a, b){ const fx = $(".bb-fx"); const d = document.createElement("div"); d.className = "bb-banner"; d.innerHTML = `<b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ""}`; fx.append(d); setTimeout(() => d.remove(), 2000); }
+function rel(el){ const r = el.getBoundingClientRect(), s = $(".bb-fx").getBoundingClientRect(); return [r.left - s.left + r.width / 2, r.top - s.top + r.height / 3]; }
+function plusText(el, t){ const [x, y] = rel(el), d = document.createElement("div"); d.className = "bb-plus"; d.textContent = t; d.style.left = x + "px"; d.style.top = y + "px"; $(".bb-fx").append(d); setTimeout(() => d.remove(), 1100); }
+function funken(el, n, art){ if (RUHIG) return; const [x, y] = rel(el), fx = $(".bb-fx");
+  for (let i = 0; i < n; i++){ const d = document.createElement("i"); d.className = "bb-funke " + art; const a = Math.PI * 2 * i / n + rnd(-.2, .2), r = rnd(40, 90);
+    d.style.left = x + "px"; d.style.top = y + "px"; d.style.setProperty("--x", Math.cos(a) * r + "px"); d.style.setProperty("--y", Math.sin(a) * r - 20 + "px"); d.style.setProperty("--r", rnd(-180, 180) + "deg"); fx.append(d); setTimeout(() => d.remove(), 1000); } }
+function spritzer(wx, wy, n){ if (RUHIG) return; const w = $(".bb-world");
+  for (let i = 0; i < n; i++){ const d = document.createElement("i"); d.className = "bb-tropfen"; d.style.left = wx + rnd(-20, 20) + "px"; d.style.top = wy + "px";
+    d.style.setProperty("--x", rnd(-40, 40) + "px"); d.style.setProperty("--y", rnd(-60, -20) + "px"); w.append(d); setTimeout(() => d.remove(), 800); } }
+function platsch(wx, wy){ spritzer(wx, wy, 14); const w = $(".bb-world"), r = document.createElement("i"); r.className = "bb-ring"; r.style.left = wx + "px"; r.style.top = wy + "px"; w.append(r); setTimeout(() => r.remove(), 1000); }
+/* Ab und zu springt ein Fischlein (nur Dekoration) */
+setInterval(() => { if (!ov || !G || RUHIG || document.hidden) return; const w = $(".bb-world"), g = geo(), c = cam(bPos()[0]);
+  const d = document.createElement("i"); d.className = "bb-fisch"; d.style.left = c + rnd(.15, .9) * g.W + "px"; d.style.top = g.H * rnd(.7, .9) + "px"; w.append(d); setTimeout(() => d.remove(), 1300); }, 4200);
+
+/* Escape: Spiel beenden-Frage oder schliessen */
+addEventListener("keydown", e => { if (!ov || e.key !== "Escape") return; e.preventDefault(); $("[data-zu]").click(); }, true);
+
+const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); return { rekord: Math.max(0, ...Object.values(P.best || {})), aeste: P.aeste }; };
+const bild = () => `<span class="bb-mini"><span class="bb-mbau">${bauSVG(bauStufe(P.aeste))}</span><span class="bb-mbiber">${biberSVG(traegt())}</span></span>`;
+window.BiberSprung = { open, close, offen: () => !!ov, stand, bild };
+})();
