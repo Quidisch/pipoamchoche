@@ -36,12 +36,12 @@ function pool(stufe){
 }
 const parse = (x, kat) => { const [a = "", b = "", c = ""] = x.split("|"); return { pre: a, gap: b, suf: c, wort: a + b + c, kat }; };
 /* Pipo 7.12.: oben immer ein Tipp zur Regel (nie die Lösung). Beispiele bewusst mit Wörtern, die nicht im Spiel vorkommen. */
-const DOPPEL = "Klatsche die Silben: Hörst du nach einem kurzen Selbstlaut den Laut zweimal (Wel-le), schreibst du ihn doppelt. Nach einem langen Laut nur einmal.";
+const DOPPEL = "Klatsche die Silben: Hörst du nach einem kurzen Selbstlaut den Laut zweimal (Wel\u2011le), schreibst du ihn doppelt.";
 const TIPPS = {
-  "k oder ck": ["k oder ck?", "ck steht nur nach einem kurzen Selbstlaut. Nach l, n, r und nach einem langen Laut steht k."],
-  "z oder tz": ["z oder tz?", "tz steht nur nach einem kurzen Selbstlaut. Nach l, n, r und nach einem langen Laut oder ei, au, eu steht z."],
-  "i oder ie": ["i oder ie?", "Hörst du ein langes i, schreibst du meistens ie. Ein kurzes i schreibst du nur i."],
-  "s oder ss": ["s oder ss?", "Nach einem kurzen Selbstlaut schreibst du ss (Klas-se). Nach einem langen Laut nur s (Ro-se)."],
+  "k oder ck": ["k oder ck?", "ck nur nach einem kurzen Selbstlaut. Nach l, n, r und nach einem langen Laut: k."],
+  "z oder tz": ["z oder tz?", "tz nur nach einem kurzen Selbstlaut. Nach l, n, r, nach einem langen Laut und nach ei, au, eu: z."],
+  "i oder ie": ["i oder ie?", "Langes i: meistens ie. Kurzes i: nur i."],
+  "s oder ss": ["s oder ss?", "Nach einem kurzen Selbstlaut: ss (Klas\u2011se). Nach einem langen Laut: s (Ro\u2011se)."],
   "f oder ff": ["f oder ff?", DOPPEL], "t oder tt": ["t oder tt?", DOPPEL], "l oder ll": ["l oder ll?", DOPPEL],
   "n oder nn": ["n oder nn?", DOPPEL], "p oder pp": ["p oder pp?", DOPPEL], "m oder mm": ["m oder mm?", DOPPEL]
 };
@@ -416,8 +416,9 @@ function hud(schaden){
   $(".bb-pkt").textContent = G ? `${G.pkt} Punkte` : "";
   $(".bb-turbo").hidden = !(G && G.serie >= 3);
 }
-function tipp(kat){ const t = $(".bb-tipp"); if (!t) return; const x = TIPPS[kat]; t.hidden = !x; if (!x) return;
-  t.innerHTML = `<b>Tipp: ${esc(x[0])}</b><span>${esc(x[1])}</span>`; t.animate([{ opacity: 0, transform: "translate(-50%,-8px)" }, { opacity: 1, transform: "translate(-50%,0)" }], { duration: 300 }); }
+function tipp(kat){ const t = $(".bb-tipp"); if (!t) return; const x = TIPPS[kat]; t.hidden = !x; const st = $(".bb-stage");
+  if (!x){ st.style.setProperty("--tiph", "0px"); return; }
+  t.innerHTML = `<b>Tipp: ${esc(x[0])}</b><span>${esc(x[1])}</span>`; st.style.setProperty("--tiph", t.offsetHeight + 10 + "px"); t.animate([{ opacity: 0, transform: "translate(-50%,-8px)" }, { opacity: 1, transform: "translate(-50%,0)" }], { duration: 300 }); }
 function meldung(html, art, ms = 1600){
   const m = $(".bb-msg"); if (!m) return; m.className = "bb-msg zeigt " + (art || ""); m.innerHTML = html;
   clearTimeout(meldung.t); meldung.t = setTimeout(() => m && (m.className = "bb-msg"), ms);
