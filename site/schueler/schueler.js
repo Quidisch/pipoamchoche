@@ -52,15 +52,35 @@ const pstand = () => LS.get("tafel.pruefStand", {}) || {};
 
 let tab = LS.get("schueler.tab", "pruefungen"), stufe = LS.get("schueler.stufe", "");
 let testStart = "";
-/* Pipo 7.12.: Reiter «Spiele» (Biber-Sprung). Bis zur Freigabe nur über den Testlink #test-biber sichtbar. */
+/* Reiter «Spiele» (Biber-Sprung): vorerst aus (SPIELE_FREI); Pipo wollte das Spiel als Karte unter dem Adventskalender. */
 const SPIELE_FREI = false;
-const spieleDa = () => !!window.BiberSprung && (SPIELE_FREI || testIds.has("biber"));
+/* Pipo 7.12.: Biber-Sprung als Karte unter dem Adventskalender, zur Vorbereitung auf die Rechtschreibprüfung
+   am Donnerstag. Verschwindet am Fr 11.12.2026 um 18.00 Uhr (Pipo 7.12., Uhr des Geräts); mit #test-biber bleibt sie für Pipo sichtbar. */
+const BIBER_BIS = new Date(2026, 11, 11, 18, 0);
+const BIBER_FREI = false; /* Pipo will zuerst testen (#test-biber); nach Pipos OK auf true setzen */
+const biberBox = document.getElementById("sbiber");
+function renderBiber(){
+  const B = window.BiberSprung, da = !!B && ((BIBER_FREI && new Date() < BIBER_BIS) || testIds.has("biber"));
+  if (!da){ biberBox.hidden = true; biberBox.innerHTML = ""; if (B?.offen() && !testIds.has("biber")) B.close(); return; }
+  const v = B.stand(), z = B.zeit();
+  biberBox.hidden = false;
+  biberBox.innerHTML = `<button class="s-biberk" data-spiel="biber" aria-label="Biber-Sprung spielen">
+    <span class="s-bk-bild" aria-hidden="true">${B.bild()}</span>
+    <span class="s-bk-text"><b>Biber-Sprung</b><span>Übe für die Rechtschreibprüfung am Donnerstag: Hilf dem Biber über drei Bäche!</span>
+      <small>${z.offen ? (v.rekord ? `Dein Rekord: ${v.rekord} Punkte` : "k/ck, tz/z, ie/i, s/ss und doppelte Mitlaute") : `Der Biber schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
+    <span class="s-bk-go">${z.offen ? "Spielen" : "Anschauen"}</span></button>`;
+}
+biberBox.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.BiberSprung.open(); } });
+setInterval(() => { if (!document.hidden) renderBiber(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) renderBiber(); });
+const spieleDa = () => !!window.BiberSprung && SPIELE_FREI; /* Pipo 7.12.: statt Reiter die Karte unter dem Adventskalender */
 const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen" || h === "spiele") tab = h;
-  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); tab = t[1] === "biber" ? "spiele" : "pruefungen"; testStart = t[1]; } };
+  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (t[1] !== "biber"){ tab = "pruefungen"; testStart = t[1]; } } };
 fromHash();
 const main = document.getElementById("smain");
 
 function render(){
+  renderBiber();
   if (tab === "spiele" && !spieleDa()) tab = "pruefungen";
   if (tab === "spiele"){ renderSpiele(); return; }
   const P = exams(), K = decks();
@@ -106,7 +126,7 @@ function tabsHTML(nP, nK){
 }
 /* Reiter «Spiele»: eine grosse Karte pro Spiel */
 function renderSpiele(){
-  const B = window.BiberSprung, v = B.stand();
+  const B = window.BiberSprung, v = B.stand(), z = B.zeit();
   main.innerHTML = `${tabsHTML(null, null)}
     <p class="s-hint">Spiel und übe dabei. Je mehr du richtig schreibst, desto grösser wird dein Biberbau.</p>
     <section class="s-fach" style="--fc:${colOf("Deutsch")}"><h2><i></i>Deutsch</h2>
@@ -114,8 +134,9 @@ function renderSpiele(){
       <span class="s-spielbild">${B.bild()}</span>
       <span class="s-top"><b>Biber-Sprung</b></span>
       <span class="s-thema">Rechtschreiben: Hilf dem Biber über drei Bäche. Stufe 1 bis 3.</span>
+      ${z.offen ? "" : `<span class="s-schnitt">Der Biber schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.</span>`}
       <span class="s-foot">${v.rekord ? `<span class="s-best" title="Dein Rekord">${IC.star}${v.rekord} Punkte</span>` : `<span class="s-neu">${v.aeste ? `${v.aeste} Äste` : "Noch nicht gespielt"}</span>`}
-        <span class="s-go">${IC.play}Spielen</span></span></button></div></section>`;
+        <span class="s-go">${IC.play}${z.offen ? "Spielen" : "Anschauen"}</span></span></button></div></section>`;
 }
 const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne" role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
 function examCard(p){
@@ -162,8 +183,7 @@ main.addEventListener("keydown", e => {
 });
 addEventListener("hashchange", () => { fromHash(); render(); startTest(); });
 /* Direkter Link zu einer Übungsprüfung im Test: gleich öffnen */
-function startTest(){ const id = testStart; testStart = ""; if (id === "biber" && spieleDa()){ window.BiberSprung.open(); return; }
-  if (!id || !exams().some(p => p.id === id)) return;
+function startTest(){ const id = testStart; testStart = "";   if (!id || !exams().some(p => p.id === id)) return;
   window.Pruefungen.start(id, null, !!pstand()[id]); }
 
 /* ---------- Karteikarten üben (Vollbild, wie im Klassenzimmer, aber ohne Bearbeiten) ---------- */
