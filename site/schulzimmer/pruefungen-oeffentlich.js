@@ -385,7 +385,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
   sterneVon: 4,
   thema: "Quel plan? Texte zu Grundrissen, Wörter schreiben, ne … pas mit Hilfe",
   tasks: [
-   { typ: "auswahl", auftrag: "Quel plan? Lies die Texte. Welcher Grundriss passt?", bild: "quel-plan-1.svg",
+   { typ: "auswahl", auftrag: "Quel plan? Lies die Texte. Welcher Grundriss passt?", bild: "quel-plan-1.svg?v=2",
      bildtext: "Sechs nummerierte Grundrisse mit Möbeln, je ein Stockwerk",
      tipp: "Schau die Möbel an: Herd = la cuisine, Tisch mit Stühlen = la salle à manger, Sofa = le salon, Bett = la chambre, Badewanne = la salle de bains, nur ein WC = les toilettes, Waschmaschine = la buanderie. Zähle auch die Räume.",
      lesetext: "**Texte A**\nJe m'appelle Léa. Ma maison a deux étages. Au rez-de-chaussée, il y a la cuisine et le salon. Au premier étage, il y a deux chambres et la salle de bains.\n\n**Texte B**\nMoi, c'est Noah. Au rez-de-chaussée de ma maison, il y a la cuisine, la salle à manger et les toilettes. Au premier étage, il y a ma chambre, la salle de bains et le séjour.\n\n**Texte C**\nJe suis Mia. Au rez-de-chaussée, il y a la buanderie, la salle à manger et le salon. Au premier étage, il y a deux chambres et un WC.",
@@ -415,7 +415,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
   sterneVon: 4,
   thema: "Selber schreiben: Quel plan?, Lage, Verneinung, Fragewörter und ein Lesetext",
   tasks: [
-   { typ: "eingabe", auftrag: "Quel plan? Lies die Texte. Schreibe die Nummer des passenden Grundrisses.", bild: "quel-plan-2.svg", klein: true,
+   { typ: "eingabe", auftrag: "Quel plan? Lies die Texte. Schreibe die Nummer des passenden Grundrisses.", bild: "quel-plan-2.svg?v=2", klein: true,
      bildtext: "Acht nummerierte Grundrisse mit Möbeln, je ein Stockwerk oder eine Wohnung",
      tipp: "Zwei Pläne passen zu keinem Text. Achte auf die Anzahl Räume und auf Badewanne oder nur WC. Arbeite nach dem Ausschlussverfahren.",
      lesetext: "**Texte A**\nSalut, je suis Marco. J'habite dans un appartement au deuxième étage. Dans l'appartement, il y a la cuisine, le salon, ma chambre et la salle de bains. Les toilettes sont dans la salle de bains.\n\n**Texte B**\nMoi, c'est Sofia. Ma maison a deux étages et un sous-sol. Au sous-sol, il y a la buanderie. Au rez-de-chaussée, il y a la salle à manger, la cuisine et les toilettes. Au premier étage, il y a la salle de bains, ma chambre et la chambre de mon frère.\n\n**Texte C**\nJe m'appelle Lina. J'habite avec mes parents et mes deux sœurs. Au rez-de-chaussée, il y a le salon, la cuisine et la salle de bains. En haut, au premier étage, il y a trois chambres: ma chambre, la chambre de mes sœurs et la chambre de mes parents.",
