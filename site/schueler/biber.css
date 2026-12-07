@@ -233,3 +233,28 @@ body.bb-open{overflow:hidden}
 /* Highscore (Pipo 7.12.) */
 .bb-rekord{margin:0 0 12px;background:#fff4d6;border-radius:12px;padding:8px 12px;color:#5c4a1c;font-size:1rem}
 .bb-rekord b{color:#221e1b;font-size:1.1em}
+
+/* ---------- Passwortsperre (Pipo 7.12.: einmal pro Gerät, Passwort per Klapp an die Eltern) ---------- */
+.bb-pw{position:absolute;inset:0;z-index:9;overflow:auto;display:grid;place-items:center;padding:16px;background:rgba(20,18,16,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:bb-pwein .25s ease-out;-webkit-overflow-scrolling:touch}
+.bb-pw.bb-pwweg{opacity:0;transition:opacity .25s}
+.bb-pwk{background:#fffdf9;border-radius:24px;padding:16px 20px 14px;box-shadow:0 20px 50px rgba(0,0,0,.45);width:min(440px,100%);text-align:center;animation:bb-pwpop .4s cubic-bezier(.3,1.5,.6,1)}
+.bb-pwbild{position:relative;height:104px;display:flex;justify-content:center;align-items:flex-end;background:linear-gradient(#cfe9f7,#eaf6fb 70%,#9cc77a 70%);border-radius:16px;overflow:hidden;margin-bottom:6px}
+.bb-pwbiber{width:92px;margin:0 44px 8px 0}
+.bb-schloss{position:absolute;left:calc(50% + 14px);bottom:16px;width:44px;transform-origin:50% 0;animation:bb-pwwackel 2.4s ease-in-out infinite}
+.bb-schloss svg{display:block;width:100%;height:auto;overflow:visible}
+.bb-bugel{transform-origin:34px 27px;transition:transform .5s cubic-bezier(.3,1.6,.6,1)}
+.bb-auf .bb-bugel{transform:translateY(-6px) rotate(32deg)}
+.bb-auf .bb-schloss{animation:none}
+.bb-auf .bb-pwbiber .bb-bsvg{animation:bb-tanzen .4s ease-in-out infinite alternate}
+.bb-pwk h2{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.6rem;margin:4px 0}
+.bb-pwtext{margin:0 0 12px;font-size:1.12rem;color:#3a332d;line-height:1.35}
+.bb-pwin{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:1.4rem;text-align:center;padding:10px 12px;border:3px solid #e5ddd2;border-radius:14px;background:#fff;color:#221e1b;-webkit-user-select:text;user-select:text}
+.bb-pwin:focus{outline:none;border-color:#c8452c}
+.bb-pwin::placeholder{color:#b3aaa0}
+.bb-pwf{min-height:1.35em;margin:6px 0 0;color:#c8452c;font-weight:700}
+.bb-auf .bb-pwf{color:#2f7a3d}
+.bb-pwk .bb-btns{margin-top:6px}.bb-pwk .bb-btns .bb-b1{min-width:9em}
+@keyframes bb-pwein{from{opacity:0}}
+@keyframes bb-pwpop{from{opacity:0;transform:scale(.85)}}
+@keyframes bb-pwwackel{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-12deg)}84%{transform:rotate(10deg)}92%{transform:rotate(-5deg)}}
+@media (prefers-reduced-motion: reduce){.bb-pw,.bb-pwk,.bb-schloss{animation:none}}

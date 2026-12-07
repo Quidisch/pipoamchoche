@@ -156,6 +156,52 @@ function ton(art){
   else if (art === "sieg"){ o.type = "triangle"; [523, 659, 784, 1047].forEach((f, i) => o.frequency.setValueAtTime(f, t + i * .12)); env(.6); }
 }
 
+/* ---------- Passwortsperre (Pipo 7.12.) ----------
+   Einmal pro Gerät: Die Eltern haben das Passwort per Klapp bekommen. Im Code steht nur die SHA-256-Prüfsumme
+   des Passworts (gross/klein egal, Leerzeichen am Rand egal). Richtig eingegeben bleibt das Spiel auf diesem Gerät offen.
+   Ändert Pipo das Passwort, muss man es überall neu eingeben (gespeichert wird die Prüfsumme). */
+const PW_HASH = "303183b7184214314bef74a53082f39692250b710a9c08822f62212432c1850f";
+const PW_KEY = "schueler.biber.frei";
+const gesperrt = () => LS.get(PW_KEY, "") !== PW_HASH;
+async function pwHash(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t.normalize("NFC").trim().toLowerCase()));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+const SCHLOSS = `<svg viewBox="0 0 48 56"><path class="bb-bugel" d="M14 27V17a10 10 0 0 1 20 0v10" fill="none" stroke="#8d8781" stroke-width="6" stroke-linecap="round"/>
+  <rect x="5" y="25" width="38" height="28" rx="7" fill="#f2b632" stroke="#6b4423" stroke-width="3"/><circle cx="24" cy="36" r="4.5" fill="#6b4423"/><path d="M24 38v7" stroke="#6b4423" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+function sperre(){
+  const st = $(".bb-stage"); if (!st || st.querySelector(".bb-pw")) return;
+  st.insertAdjacentHTML("beforeend", `<div class="bb-pw" role="dialog" aria-modal="true" aria-labelledby="bbpwT"><form class="bb-pwk" autocomplete="off">
+    <div class="bb-pwbild"><div class="bb-pwbiber">${biberSVG(traegt())}</div><span class="bb-schloss" aria-hidden="true">${SCHLOSS}</span></div>
+    <h2 id="bbpwT">Passwort, bitte!</h2>
+    <p class="bb-pwtext">Frag deine Eltern nach dem Passwort. Sie haben es per <b>Klapp</b> bekommen.</p>
+    <input class="bb-pwin" aria-label="Passwort" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40" placeholder="Passwort">
+    <p class="bb-pwf" aria-live="polite"></p>
+    <div class="bb-btns"><button class="bb-b2" type="button" data-ende>Zurück</button><button class="bb-b1" type="submit">Öffnen</button></div>
+    <p class="bb-klein">Du musst es nur einmal eingeben.</p></form></div>`);
+  const pw = st.querySelector(".bb-pw"), f = pw.querySelector(".bb-pwk"), i = f.querySelector(".bb-pwin"), m = f.querySelector(".bb-pwf");
+  i.addEventListener("input", () => { m.textContent = ""; });
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (f.classList.contains("bb-auf")) return;
+    if (!i.value.trim()){ m.textContent = "Tippe zuerst das Passwort ein."; i.focus({ preventScroll: true }); return; }
+    let h = ""; try{ h = await pwHash(i.value); }catch(err){}
+    if (!ov || !pw.isConnected) return;
+    if (h && h === PW_HASH){
+      LS.set(PW_KEY, h); ton("sieg"); i.blur();
+      f.classList.add("bb-auf"); m.textContent = "Richtig! Viel Spass!";
+      await wait(RUHIG ? 300 : 1300); if (!ov) return;
+      pw.classList.add("bb-pwweg"); await wait(RUHIG ? 0 : 250);
+      pw.remove(); $(".bb-los")?.focus({ preventScroll: true });
+    } else {
+      ton("platsch"); m.textContent = "Das stimmt leider nicht. Frag deine Eltern.";
+      if (!RUHIG) f.animate([{ transform: "translateX(0)" }, { transform: "translateX(-10px)" }, { transform: "translateX(10px)" }, { transform: "translateX(0)" }], { duration: 350 });
+      i.select();
+    }
+  });
+  i.focus({ preventScroll: true });
+}
+
 /* ---------- Overlay ---------- */
 let ov = null, G = null, raf = 0, vvH = null;
 const $ = s => ov && ov.querySelector(s);
@@ -185,6 +231,7 @@ function open(){
   if (window.visualViewport){ vvH = () => { ov.style.height = visualViewport.height + "px"; ov.style.top = visualViewport.offsetTop + "px"; layout(); }; visualViewport.addEventListener("resize", vvH); visualViewport.addEventListener("scroll", vvH); vvH(); }
   addEventListener("resize", layout);
   start();
+  if (gesperrt()) sperre();
 }
 function close(){
   if (!ov) return; cancelAnimationFrame(raf); G = null;
@@ -201,7 +248,7 @@ function onClick(e){
   if (b.dataset.stufe){ P.stufe = +b.dataset.stufe; save(); start(); return; }
   if (b.dataset.kleid){ const k = KLEIDER.find(k => k.id === b.dataset.kleid); P.an[k.id] = !P.an[k.id];
     if (P.an[k.id]) KLEIDER.filter(x => x.slot === k.slot && x.id !== k.id).forEach(x => P.an[x.id] = false); save(); start(); return; }
-  if (b.hasAttribute("data-los")){ if (!zeit().offen){ start(); return; } spiel(); return; }
+  if (b.hasAttribute("data-los")){ if (gesperrt()){ sperre(); return; } if (!zeit().offen){ start(); return; } spiel(); return; }
   if (b.hasAttribute("data-menu")){ start(); return; }
   if (b.hasAttribute("data-weiter")){ G.zuFrage = false; karte(""); G.pause = false; G.t0 += performance.now() - G.pauseAb; fokus(); return; }
   if (b.hasAttribute("data-ende")){ close(); return; }
@@ -239,7 +286,7 @@ function start(){
     ${KLEIDER.some(k => n >= k.ab) ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab).map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
     ${z.offen ? `<button class="bb-b1 bb-los" data-los>Los geht's!</button>`
       : `<div class="bb-zu"><b>Der Biber schläft gerade.</b><span>Spielen kannst du heute ${esc(z.zeiten)}.</span>${z.naechst ? `<span>Nächstes Mal: heute um <b>${esc(z.naechst)} Uhr</b></span>` : ""}</div>`}</div>`);
-  setTimeout(() => $(".bb-los")?.focus({ preventScroll: true }), 50);
+  setTimeout(() => { if (ov && !$(".bb-pw")) $(".bb-los")?.focus({ preventScroll: true }); }, 50);
 }
 
 /* ---------- Spiel ---------- */
