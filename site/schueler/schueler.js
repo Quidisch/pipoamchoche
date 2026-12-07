@@ -62,6 +62,7 @@ const biberBox = document.getElementById("sbiber");
 function renderBiber(){
   const B = window.BiberSprung, da = !!B && ((BIBER_FREI && new Date() < BIBER_BIS) || testIds.has("biber"));
   if (!da){ biberBox.hidden = true; biberBox.innerHTML = ""; if (B?.offen() && !testIds.has("biber")) B.close(); return; }
+  if (B.ende) B.ende(new Date() < BIBER_BIS ? BIBER_BIS : null); /* letzter Tag: Spielzeiten nur bis BIBER_BIS */
   const v = B.stand(), z = B.zeit();
   biberBox.hidden = false;
   biberBox.innerHTML = `<button class="s-biberk" data-spiel="biber" aria-label="Biber-Sprung spielen">

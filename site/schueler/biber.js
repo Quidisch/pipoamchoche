@@ -56,15 +56,37 @@ const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]]; /* I
 const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
 const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
+/* Pipo 7.12.: Beim Öffnen steht, wie lange es noch offen ist und wann man morgen spielen kann.
+   ENDE (von schueler.js, BIBER_BIS): danach gibt es das Spiel nicht mehr, also auch keine Zeiten mehr. */
+let ENDE = null;
+const tag0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+function fenster(d){ /* Zeitfenster eines Tages in Minuten: [[von, bis], …] */
+  let l;
+  if (ferien(d)) l = [[0, 24 * 60]];
+  else { const ab = AB[d.getDay()];
+    l = [...FENSTER, [ab[0] * 60 + ab[1], 24 * 60]].sort((a, b) => a[0] - b[0]).reduce((l, f) => {
+      const z = l[l.length - 1]; if (z && f[0] <= z[1]) z[1] = Math.max(z[1], f[1]); else l.push([...f]); return l; }, []); }
+  if (ENDE){ const e = Math.round((ENDE - tag0(d)) / 60000); l = l.filter(f => f[0] < e).map(f => [f[0], Math.min(f[1], e)]); }
+  return l;
+}
+const bisText = m => m >= 24 * 60 ? "Mitternacht" : hm(m) + " Uhr";
+function zeitenText(l){
+  const t = l.map(f => f[0] === 0 && f[1] >= 24 * 60 ? "den ganzen Tag" : f[1] >= 24 * 60 ? `von ${hm(f[0])} Uhr bis Mitternacht` : `von ${hm(f[0])} bis ${hm(f[1])} Uhr`);
+  return t.length > 1 ? `${t.slice(0, -1).join(", ")} und ${t[t.length - 1]}` : (t[0] || "");
+}
+const dauer = m => { const h = Math.floor(m / 60), r = m % 60;
+  return [h ? `${h} ${h === 1 ? "Stunde" : "Stunden"}` : "", r ? `${r} ${r === 1 ? "Minute" : "Minuten"}` : ""].filter(Boolean).join(" und ") || "1 Minute"; };
 function zeit(d = new Date()){
-  if (ferien(d)) return { offen: true, naechst: "", zeiten: "den ganzen Tag" };
-  const min = d.getHours() * 60 + d.getMinutes(), ab = AB[d.getDay()], abm = ab[0] * 60 + ab[1];
-  const liste = [...FENSTER, [abm, 24 * 60]].sort((a, b) => a[0] - b[0]).reduce((l, f) => {
-    const z = l[l.length - 1]; if (z && f[0] <= z[1]) z[1] = Math.max(z[1], f[1]); else l.push([...f]); return l; }, []);
-  const n = liste.find(f => f[0] > min);
-  const teile = liste.map(f => f[1] >= 24 * 60 ? `von ${hm(f[0])} Uhr bis Mitternacht` : `von ${hm(f[0])} bis ${hm(f[1])} Uhr`);
-  return { offen: liste.some(f => min >= f[0] && min < f[1]), naechst: n ? hm(n[0]) : "",
-    zeiten: teile.length > 1 ? `${teile.slice(0, -1).join(", ")} und ${teile[teile.length - 1]}` : teile[0] };
+  const min = d.getHours() * 60 + d.getMinutes(), l = fenster(d);
+  const jetzt = l.find(f => min >= f[0] && min < f[1]), n = l.find(f => f[0] > min);
+  const lm = fenster(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1));
+  return { offen: !!jetzt, bis: jetzt ? bisText(jetzt[1]) : "", rest: jetzt ? jetzt[1] - min : 0, naechst: n ? hm(n[0]) : "",
+    zeiten: zeitenText(l), morgen: zeitenText(lm), letzter: !!ENDE && !lm.length, vorbei: !l.length || !!(ENDE && d >= ENDE) };
+}
+/* Zeile auf der Startseite: noch wie lange offen + morgen */
+function uhrHTML(z){
+  const morgen = z.morgen ? `<span>Morgen: ${esc(z.morgen)}</span>` : z.letzter ? `<span>Heute ist der letzte Tag. Danach ist das Spiel vorbei.</span>` : "";
+  return `<b>Noch ${esc(dauer(z.rest))} offen</b><span>Heute bis ${esc(z.bis)}</span>${morgen}`;
 }
 
 /* ---------- Highscore (Pipo 7.12.): «Dein Rekord» (auf dem Gerät) und «Bester von allen» (Firestore) ----------
@@ -284,10 +306,18 @@ function start(){
     <p class="bb-rekord">${rekordText(P.stufe)}</p>
     <div class="bb-schatz"><span class="bb-ast">${n}</span><span>Äste gesammelt${nx ? ` · noch ${nx.ab - n} bis: <b>${esc(nx.was)}</b>` : " · alles freigespielt!"}</span></div>
     ${KLEIDER.some(k => n >= k.ab) ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab).map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
-    ${z.offen ? `<button class="bb-b1 bb-los" data-los>Los geht's!</button>`
-      : `<div class="bb-zu"><b>Der Biber schläft gerade.</b><span>Spielen kannst du heute ${esc(z.zeiten)}.</span>${z.naechst ? `<span>Nächstes Mal: heute um <b>${esc(z.naechst)} Uhr</b></span>` : ""}</div>`}</div>`);
+    ${z.offen ? `<div class="bb-uhr" aria-live="polite">${uhrHTML(z)}</div><button class="bb-b1 bb-los" data-los>Los geht's!</button>`
+      : z.vorbei ? `<div class="bb-zu"><b>Das Spiel ist vorbei.</b><span>Viel Glück bei der Prüfung!</span></div>`
+      : `<div class="bb-zu"><b>Der Biber schläft gerade.</b>${z.naechst ? `<span>Nächstes Mal: heute um <b>${esc(z.naechst)} Uhr</b></span>` : ""}<span>Heute: ${esc(z.zeiten)}</span>${z.morgen ? `<span>Morgen: ${esc(z.morgen)}</span>` : ""}</div>`}</div>`);
   setTimeout(() => { if (ov && !$(".bb-pw")) $(".bb-los")?.focus({ preventScroll: true }); }, 50);
+  /* Die Uhr läuft mit, solange die Startseite offen ist; geht das Fenster zu oder auf, wird die Startseite neu gezeichnet */
+  clearInterval(uhrT); uhrT = setInterval(() => {
+    if (!ov || G || !$(".bb-start")){ clearInterval(uhrT); return; }
+    const y = zeit(); if (y.offen !== z.offen){ start(); return; }
+    const u = $(".bb-uhr"); if (u) u.innerHTML = uhrHTML(y);
+  }, 15000);
 }
+let uhrT = 0;
 
 /* ---------- Spiel ---------- */
 function spiel(){
@@ -516,5 +546,5 @@ addEventListener("keydown", e => { if (!ov || e.key !== "Escape") return; e.prev
 
 const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); alleLaden(); return { rekord: Math.max(0, ...Object.values(P.best || {})), alle: Math.max(0, ...Object.values(ALLE), ...Object.values(P.best || {})), aeste: P.aeste }; };
 const bild = () => `<span class="bb-mini"><span class="bb-mbau">${bauSVG(bauStufe(P.aeste))}</span><span class="bb-mbiber">${biberSVG(traegt())}</span></span>`;
-window.BiberSprung = { open, close, offen: () => !!ov, stand, bild, zeit };
+window.BiberSprung = { open, close, offen: () => !!ov, stand, bild, zeit, ende: d => { ENDE = d || null; } };
 })();

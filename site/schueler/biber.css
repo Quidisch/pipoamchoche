@@ -258,3 +258,8 @@ body.bb-open{overflow:hidden}
 @keyframes bb-pwpop{from{opacity:0;transform:scale(.85)}}
 @keyframes bb-pwwackel{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-12deg)}84%{transform:rotate(10deg)}92%{transform:rotate(-5deg)}}
 @media (prefers-reduced-motion: reduce){.bb-pw,.bb-pwk,.bb-schloss{animation:none}}
+
+/* Spielzeit auf der Startseite (Pipo 7.12.: wie lange noch offen, Zeiten morgen) */
+.bb-uhr{display:flex;flex-direction:column;gap:2px;background:#e6f3ea;border-radius:14px;padding:10px 14px;margin:0 0 10px;color:#2f4a36;font-size:.98rem}
+.bb-uhr b{font-size:1.15rem;color:#1f5a2c}
+.bb-zu span+span{font-size:.95rem}
