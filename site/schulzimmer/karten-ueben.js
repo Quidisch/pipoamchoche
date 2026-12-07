@@ -156,7 +156,7 @@ function render(el, s, ctx = {}){
   /* Hangman: bei Französisch immer die französische Seite raten, sonst die Antwortseite */
   const fr = /^fran/i.test(deck.fach || "");
   const hmWord = c => hmText(fr ? c.f : A(c)), hmHint = c => fr ? c.b : Q(c), hmHintLabel = () => fr ? "Auf Deutsch" : "Tipp";
-  const hmNew = q => ({ q, i: 0, g: [], err: 0, st: null, ok: 0, no: [], ...(s.hmT ? { pts: Array(s.hmT).fill(0), turn: 0, first: 0 } : {}) });
+  const hmNew = q => ({ q, i: 0, g: [], err: 0, st: null, ok: 0, no: [], ...(s.hmT ? { pts: Array(s.hmT).fill(0), terr: Array(s.hmT).fill(0), turn: 0, first: 0 } : {}) });
   const save = () => ctx.save?.();
   const redraw = () => render(el, s, ctx);
   const head = mid => `<div class="khead">${s.mode ? `<button class="kicon" data-k="menu" title="Andere Übung" aria-label="Zurück zur Auswahl">${I.back}</button>` : ""}
@@ -244,7 +244,7 @@ function render(el, s, ctx = {}){
   else if (s.mode === "hangman" && m.setup){
     html = head("Hangman") + `<div class="kstart"><div class="kopt"><span>Wer spielt?</span><div class="kseg kwrap">${[[0, "Allein"], [2, "2 Teams"], [3, "3 Teams"], [4, "4 Teams"]].map(([n, l]) => `<button data-k="hteams" data-v="${n}" aria-pressed="${m.n === n}">${l}</button>`).join("")}</div></div>
       ${m.n ? `<div class="khmteams khmprev">${HM_TEAMS.slice(0, m.n).map(([t, col]) => `<span style="--tc:${col}"><i></i>Team ${t}</span>`).join("")}</div>
-        <p class="kmini">Die Teams raten abwechselnd. Richtiger Buchstabe: 1 Punkt pro Buchstabe im Wort, und das Team darf nochmals. Falscher Buchstabe: Das nächste Team ist dran. Wer das Wort fertig macht, bekommt ${HM_BONUS} Punkte dazu.</p>` : ""}
+        <p class="kmini">Die Teams raten abwechselnd. Richtiger Buchstabe: 1 Punkt pro Buchstabe im Wort, und das Team darf nochmals. Falscher Buchstabe: Das Team bekommt einen Strich an seinem eigenen Bild, und das nächste Team ist dran. Ist ein Bild fertig, ist das Team für dieses Wort raus. Wer das Wort fertig macht, bekommt ${HM_BONUS} Punkte dazu.</p>` : ""}
       <button class="kgo" data-k="hgo">${I.play}Los geht's</button></div>`;
   }
   else if (s.mode === "hangman"){
@@ -259,9 +259,12 @@ function render(el, s, ctx = {}){
         ? `<span class="khml${m.g.includes(hmBase(ch)) ? " got" : done ? " miss" : ""}">${m.g.includes(hmBase(ch)) || done ? E(ch) : ""}</span>`
         : `<span class="khmp">${E(ch)}</span>`).join("")}</span>`).join("");
       html = head(`Wort ${m.i + 1} / ${m.q.length}`) + progress(m.i / m.q.length) + `<div class="khm">
-        ${m.pts ? `<div class="khmteams" role="status">${m.pts.map((p, i) => `<span style="--tc:${HM_TEAMS[i][1]}" class="${i === m.turn && !done ? "dran" : ""}"><i></i>Team ${HM_TEAMS[i][0]}<b>${p}</b>${i === m.turn && !done ? "<small>ist dran</small>" : ""}</span>`).join("")}</div>` : ""}
-        <div class="khmtop">${hmPic(m.err, mx, m.st)}<div class="khmhint"><small>${E(hmHintLabel())}</small>${m.err >= HM_TIPP || done ? `<b class="${size(hmHint(c))}">${face(hmText(hmHint(c)))}</b>` : `<b class="khmzu">Kommt nach ${HM_TIPP} Fehlern</b>`}
-          <span class="khmlives">${done ? "" : `Noch <b>${mx - m.err}</b> Fehler erlaubt`}</span></div></div>
+        ${m.pts ? `<div class="khmtk n${m.pts.length}" role="status">${m.pts.map((p, i) => { const te = (m.terr || [])[i] || 0, out = te >= mx, dran = i === m.turn && !done;
+            return `<div style="--tc:${HM_TEAMS[i][1]}" class="${dran ? "dran" : ""}${out ? " raus" : ""}">${hmPic(te, mx, out ? "lost" : m.st === "won" && i === m.turn ? "won" : "")}
+              <span class="khmtn"><i></i><span class="khmtl">Team </span>${HM_TEAMS[i][0]}<b>${p}</b></span>
+              <small>${dran ? "ist dran" : out ? "raus" : done ? "" : `noch ${mx - te}`}</small></div>`; }).join("")}</div>` : ""}
+        <div class="khmtop${m.pts ? " khmnopic" : ""}">${m.pts ? "" : hmPic(m.err, mx, m.st)}<div class="khmhint"><small>${E(hmHintLabel())}</small>${m.err >= HM_TIPP || done ? `<b class="${size(hmHint(c))}">${face(hmText(hmHint(c)))}</b>` : `<b class="khmzu">Kommt nach ${HM_TIPP} Fehlern</b>`}
+          <span class="khmlives">${done || m.pts ? "" : `Noch <b>${mx - m.err}</b> Fehler erlaubt`}</span></div></div>
         <div class="khmword" aria-label="Gesuchtes Wort">${words}</div>
         ${done ? `<div class="kfb ${m.st === "won" ? "good" : "bad"}"><b>${m.st === "won" ? (m.pts ? `Team ${HM_TEAMS[m.turn][0]} hat das Wort fertig gemacht: +${HM_BONUS} Punkte!` : m.err ? "Erraten!" : "Erraten, ohne Fehler!") : "Leider nicht erraten."}</b>
             ${m.st === "lost" ? `<span>Das Wort: <b>${E(w)}</b></span>` : ""}
@@ -348,12 +351,13 @@ function render(el, s, ctx = {}){
     else if (k === "hteams") m.n = +v;
     else if (k === "hgo"){ s.hmT = m.n; s.m = hmNew(pool().slice(0, HM_RUNDE)); }
     else if (k === "hl"){ if (m.st || m.g.includes(v)) return; const id = m.q[m.i], w = hmWord(byId[id]), ls = [...w].filter(hmIsL).map(hmBase);
-      m.g.push(v); const hits = ls.filter(L => L === v).length; if (!hits) m.err++;
+      m.g.push(v); const hits = ls.filter(L => L === v).length; if (!hits){ m.err++; if (m.pts) m.terr[m.turn]++; }
       if (m.pts){ if (hits) m.pts[m.turn] += hits; }
       if (ls.every(L => m.g.includes(L))){ m.st = "won"; m.ok++; if (m.pts) m.pts[m.turn] += HM_BONUS; D.mark(s.deck, id, true); }
-      else if (m.err >= hmMax(w)){ m.st = "lost"; m.no.push(id); D.mark(s.deck, id, false); }
-      if (m.pts && !hits && !m.st) m.turn = (m.turn + 1) % m.pts.length; }
-    else if (k === "hnext"){ m.i++; m.g = []; m.err = 0; m.st = null; if (m.pts){ m.first = (m.first + 1) % m.pts.length; m.turn = m.first; } }
+      else if (m.pts ? m.terr.every(e => e >= hmMax(w)) : m.err >= hmMax(w)){ m.st = "lost"; m.no.push(id); D.mark(s.deck, id, false); }
+      /* Falsch: das nächste Team, das noch nicht raus ist (jedes Team hat sein eigenes Bild, Pipo 7.12.) */
+      if (m.pts && !hits && !m.st){ const n = m.pts.length; for (let j = 1; j <= n; j++){ const t = (m.turn + j) % n; if (m.terr[t] < hmMax(w)){ m.turn = t; break; } } } }
+    else if (k === "hnext"){ m.i++; m.g = []; m.err = 0; m.st = null; if (m.pts){ m.first = (m.first + 1) % m.pts.length; m.turn = m.first; m.terr = m.pts.map(() => 0); } }
     else if (k === "tn") m.n = +v;
     else if (k === "tt"){ m.types = m.types.includes(v) ? m.types.filter(x => x !== v) : m.types.concat(v); if (!m.types.length) m.types = [v]; }
     else if (k === "tgo"){
