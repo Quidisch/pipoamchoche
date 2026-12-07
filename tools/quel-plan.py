@@ -2,6 +2,7 @@
 import sys
 INK = "#231f20"; WALL = "#3a3633"
 P = 230  # Planbreite innen
+LH = 40  # Platz für das Stockwerk unter dem Plan
 def f(v): return f"{v:.1f}"
 
 def stove(x, y, s):  # Herd mit 4 Platten + Spüle daneben (Küchenzeile)
@@ -114,8 +115,8 @@ LAY = {
 }
 CORNER = {2: (.66,.45,.34,.55), 3: (.66,.55,.34,.45), 4: (.7,.5,.3,.5), 1: (.66,.4,.34,.6)}
 
-def plan(ox, oy, num, rooms, appart=False):
-    o = [f'<rect x="{ox}" y="{oy}" width="{P+40}" height="{P+40}" rx="14" fill="#fff" stroke="#2f2a24" stroke-width="1.6"/>']
+def plan(ox, oy, num, rooms, appart=False, label=""):
+    o = [f'<rect x="{ox}" y="{oy}" width="{P+40}" height="{P+40+LH}" rx="14" fill="#fff" stroke="#2f2a24" stroke-width="1.6"/>']
     x0, y0 = ox+20, oy+20
     lay = LAY[len(rooms)]
     for (rx, ry, rw, rh), typ in zip(lay, rooms):
@@ -134,36 +135,38 @@ def plan(ox, oy, num, rooms, appart=False):
     # Aussenmauer dick
     o.append(f'<rect x="{x0}" y="{y0}" width="{P}" height="{P}" fill="none" stroke="{WALL}" stroke-width="7"/>')
     o.append(f'<circle cx="{ox+4}" cy="{oy+4}" r="17" fill="#fbe3cf" stroke="#2f2a24" stroke-width="2"/><text x="{ox+4}" y="{oy+11}" text-anchor="middle" font-size="20" font-weight="800" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">{num}</text>')
+    # Stockwerk unter dem Plan (Pipo 7.12.)
+    o.append(f'<text x="{ox+20+P/2}" y="{oy+P+40+LH/2+4}" text-anchor="middle" font-size="19" font-weight="700" fill="#2f2a24" font-family="Nunito, Arial, sans-serif">{label}</text>')
     return o
 
 def sheet(plans, cols, path, appart=()):
     rows = (len(plans)+cols-1)//cols
     gap = 34; cw = P+40
-    Wt = 24 + cols*cw + (cols-1)*gap + 10; Ht = 24 + rows*cw + (rows-1)*gap + 10
+    Wt = 24 + cols*cw + (cols-1)*gap + 10; Ht = 24 + rows*(cw+LH) + (rows-1)*gap + 10
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {Wt} {Ht}">', f'<rect width="{Wt}" height="{Ht}" fill="#fff"/>']
-    for i, rooms in enumerate(plans):
+    for i, (label, rooms) in enumerate(plans):
         r, c = divmod(i, cols)
-        o += plan(24 + c*(cw+gap), 24 + r*(cw+gap), i+1, rooms, (i+1) in appart)
+        o += plan(24 + c*(cw+gap), 24 + r*(cw+LH+gap), i+1, rooms, (i+1) in appart, label)
     o.append("</svg>")
     open(path, "w").write("\n".join(o))
 
 # Aufgabe 1 (★★): 6 Pläne
 sheet([
- ["cuisine", "manger", "wc"],        # 1 = B rez
- ["chambre", "chambre", "bain"],     # 2 = A 1er
- ["chambre", "chambre", "wc"],       # 3 = C 1er
- ["cuisine", "salon"],               # 4 = A rez
- ["buanderie", "manger", "salon"],   # 5 = C rez
- ["chambre", "salon", "bain"],       # 6 = B 1er
+ ("Au rez-de-chaussée", ["cuisine", "manger", "wc"]),        # 1 = B rez
+ ("Au premier étage", ["chambre", "chambre", "bain"]),     # 2 = A 1er
+ ("Au premier étage", ["chambre", "chambre", "wc"]),       # 3 = C 1er
+ ("Au rez-de-chaussée", ["cuisine", "salon"]),               # 4 = A rez
+ ("Au rez-de-chaussée", ["buanderie", "manger", "salon"]),   # 5 = C rez
+ ("Au premier étage", ["chambre", "salon", "bain"]),       # 6 = B 1er
 ], 3, sys.argv[1] + "/quel-plan-1.svg")
 # Aufgabe 2 (★★★): 8 Pläne, 2 passen zu keinem Text
 sheet([
- ["bain", "chambre", "chambre"],          # 1 = B 1er
- ["cuisine", "manger", "salon"],          # 2 = –
- ["cuisine", "salon", "chambre", "bain"], # 3 = A (Wohnung)
- ["chambre", "chambre", "chambre"],       # 4 = C 1er
- ["buanderie"],                           # 5 = B sous-sol
- ["salon", "cuisine", "bain"],            # 6 = C rez
- ["cuisine", "salon", "chambre", "wc"],   # 7 = – (Wohnung)
- ["manger", "cuisine", "wc"],             # 8 = B rez
+ ("Au premier étage", ["bain", "chambre", "chambre"]),          # 1 = B 1er
+ ("Au rez-de-chaussée", ["cuisine", "manger", "salon"]),          # 2 = –
+ ("Appartement", ["cuisine", "salon", "chambre", "bain"]), # 3 = A (Wohnung)
+ ("Au premier étage", ["chambre", "chambre", "chambre"]),       # 4 = C 1er
+ ("Au sous-sol", ["buanderie"]),                           # 5 = B sous-sol
+ ("Au rez-de-chaussée", ["salon", "cuisine", "bain"]),            # 6 = C rez
+ ("Appartement", ["cuisine", "salon", "chambre", "wc"]),   # 7 = – (Wohnung)
+ ("Au rez-de-chaussée", ["manger", "cuisine", "wc"]),             # 8 = B rez
 ], 3, sys.argv[1] + "/quel-plan-2.svg", appart=(3, 7))
