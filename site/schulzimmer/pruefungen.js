@@ -74,6 +74,8 @@ function start(id, onlyIdx, mixed){
   if (!tasks.length) return;
   let idx = tasks.map(a => usable(p).indexOf(a));
   if (mixed){ const o = shuf(tasks.map((a, i) => i)); idx = o.map(i => idx[i]); tasks = o.map(i => mixTask(tasks[i])); }
+  /* Pipo 7.12.: in Französisch zählt Gross-/Kleinschreibung nie (alle Eingaben, auch Lücken) */
+  if (/^fran/i.test(String(p.fach || "").trim())) tasks = tasks.map(a => Object.assign({}, a, { klein: true }));
   close(true);
   P = { p, id, full: !onlyIdx, idx, tasks, i: 0, st: tasks.map(a => T[a.typ].init(a)), done: [], loes: [], res: [], leer: [], tipp: false, end: false, intro: p.karte === true || p.karte === false };
   ov = document.createElement("div"); ov.className = "pov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", p.name);
