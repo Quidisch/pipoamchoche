@@ -355,18 +355,12 @@ sortieren: { name: "Sortieren (z. B. Wortarten)", gruppe: "Sprache", auftrag: "O
       const ok = c.done ? st.w[i].g === g : null; return chip(st.w[i].w + (c.done && !ok && c.loes ? " → " + st.w[i].g : ""), `data-it="${i}"${c.done ? " disabled" : ""}`, (c.done ? (ok ? "ok" : "bad") : "") + (!c.done && st.sel === i ? " psel" : "")); }).join("")}</div></div>`).join("")}</div>
       ${c.done && st.at.some(x => x < 0) ? `<p class="phint">Nicht zugeordnet: ${st.it.filter(i => st.at[i] < 0).map(i => E(st.w[i].w) + (c.loes ? " → " + E(st.w[i].g) : "")).join(", ")}</p>` : ""}`; },
   foot(a, st, c){ if (c.done) return ""; const rest = st.it.filter(i => st.at[i] < 0);
-    return rest.length ? `<div class="pbank">${rest.map(i => chip(st.w[i].w, `data-it="${i}"`, st.sel === i ? "psel" : "")).join("")}</div><p class="phint pbh">Wort antippen, dann die Gruppe${a.bild ? " (unter dem Bild)" : ""}.</p>` : ""; },
+    return rest.length ? `<div class="pbank">${rest.map(i => chip(st.w[i].w, `data-it="${i}"`, st.sel === i ? "psel" : "")).join("")}</div><p class="phint pbh">Wort antippen, dann die Gruppe${a.bild ? " (unter dem Bild, nach unten scrollen)" : ""}.</p>` : ""; },
   /* Wort antippen, dann Gruppe; ist ein Wort gewählt, zählt ein Tipp irgendwo in eine Gruppe als Ziel */
   on(e, a, st){ const it = e.target.closest("[data-it]"), b = e.target.closest("[data-bin]");
     if (b && st.sel != null && (!it || +it.dataset.it !== st.sel)){ st.at[st.sel] = +b.dataset.bin; st.sel = null; return true; }
     if (it){ const i = +it.dataset.it; st.sel = st.sel === i ? null : i; return true; }
     return false; },
-  /* Wort gewählt: Gruppen in Sicht holen, sonst liegen sie bei einem Bild unter der Wortleiste versteckt */
-  nach(body, st){ if (st.sel == null || !body) return;
-    const go = () => { const g = body.querySelector(".psort"); if (!g) return; const bb = body.getBoundingClientRect(), gb = g.getBoundingClientRect();
-      if (gb.bottom > bb.bottom) body.scrollTop += gb.bottom - bb.bottom + 16; };
-    /* das Bild wird bei jedem Zeichnen neu gesetzt: erst messen, wenn es Platz hat */
-    Promise.all([...body.querySelectorAll("img")].map(i => i.complete && i.naturalHeight ? 0 : i.decode().catch(() => 0))).then(() => requestAnimationFrame(go)); },
   check(a, st){ const G = this.G(a); st.r = st.w.map((x, i) => st.at[i] >= 0 && G[st.at[i]] === x.g); return st.r.filter(Boolean).length; } },
 
 reihenfolge: { name: "Reihenfolge (z. B. Satz bauen)", gruppe: "Sprache", auftrag: "Bring die Teile in die richtige Reihenfolge.",
