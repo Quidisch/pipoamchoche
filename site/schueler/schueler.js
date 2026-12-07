@@ -57,7 +57,7 @@ const SPIELE_FREI = false;
 /* Pipo 7.12.: Biber-Sprung als Karte unter dem Adventskalender, zur Vorbereitung auf die Rechtschreibprüfung
    am Donnerstag. Verschwindet am Fr 11.12.2026 um 18.00 Uhr (Pipo 7.12., Uhr des Geräts); mit #test-biber bleibt sie für Pipo sichtbar. */
 const BIBER_BIS = new Date(2026, 11, 11, 18, 0);
-const BIBER_FREI = false; /* Pipo will zuerst testen (#test-biber); nach Pipos OK auf true setzen */
+const BIBER_FREI = true; /* Pipo 7.12. 18.17: «Live stellen» → für alle Kinder sichtbar bis BIBER_BIS */
 const biberBox = document.getElementById("sbiber");
 function renderBiber(){
   const B = window.BiberSprung, da = !!B && ((BIBER_FREI && new Date() < BIBER_BIS) || testIds.has("biber"));
