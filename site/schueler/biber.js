@@ -45,7 +45,6 @@ const TIPPS = {
   "f oder ff": ["f oder ff?", DOPPEL], "t oder tt": ["t oder tt?", DOPPEL], "l oder ll": ["l oder ll?", DOPPEL],
   "n oder nn": ["n oder nn?", DOPPEL], "p oder pp": ["p oder pp?", DOPPEL], "m oder mm": ["m oder mm?", DOPPEL]
 };
-const katOf = x => { for (const o of Object.values(WL)) for (const [k, xs] of Object.entries(o)) if (xs.includes(x)) return k; return ""; };
 const norm = t => String(t || "").trim().toLowerCase().replace(/\s+/g, "");
 
 /* ---------- Spielzeiten (Pipo 7.12.: während der Schulzeit gesperrt, gleiche Zeitfenster wie der Adventskalender) ----------
@@ -328,7 +327,7 @@ function spiel(){
 }
 function naechstesWort(){
   /* Falsch geschriebene Wörter kommen später nochmals (nicht direkt danach) */
-  const w = G.wieder.find(w => w.ab <= G.total); if (w){ G.wieder.splice(G.wieder.indexOf(w), 1); return parse(w.x, katOf(w.x)); }
+  const w = G.wieder.find(w => w.ab <= G.total); if (w){ G.wieder.splice(G.wieder.indexOf(w), 1); return { ...w.w }; }
   if (!G.pool.length) G.pool = pool(G.stufe);
   const n = G.pool.pop(); return parse(n.x, n.kat);
 }
@@ -450,7 +449,7 @@ function hop(to){
 }
 async function fehler(zeit){
   const l = G.ziel, g = geo(); G.sperre = true; G.ziel = null; G.serie = 0; G.leben--;
-  G.fehler.push(l.w.wort); G.wieder.push({ x: l.w.pre + "|" + l.w.gap + "|" + l.w.suf, ab: G.total + 3 });
+  G.fehler.push(l.w.wort); G.wieder.push({ w: l.w, ab: G.total + 3 }); /* mit Thema, damit der Tipp auch beim zweiten Mal erscheint (Pipo 7.12.) */
   const inp = $(".bb-in"); $(".bb-bar").classList.add("no"); setTimeout(() => $(".bb-bar")?.classList.remove("no"), 450);
   ton("falsch"); hud(true);
   if (l.hecht){ G.hecht.classList.add("beiss"); await wait(350); }
