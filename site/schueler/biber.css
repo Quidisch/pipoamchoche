@@ -3,7 +3,7 @@ body.bb-open{overflow:hidden}
 .bb{position:fixed;left:0;right:0;top:0;height:100%;z-index:170000;display:flex;flex-direction:column;background:#2b2724;color:#221e1b;
   font-family:"Atkinson Hyperlegible",system-ui,sans-serif;--bw:96px;-webkit-user-select:none;user-select:none;overscroll-behavior:contain;white-space:normal}
 .bb *{box-sizing:border-box}
-.bb button{font:inherit;cursor:pointer;color:inherit}
+:where(.bb) button{font:inherit;cursor:pointer;color:inherit}
 .bb svg{display:block}
 
 /* ---------- Kopfleiste ---------- */
@@ -73,11 +73,13 @@ body.bb-open{overflow:hidden}
 .bb-logsvg{width:120px;height:auto}
 .bb-plq{position:absolute;left:50%;bottom:82%;transform:translateX(-50%);background:#fffdf6;color:#221e1b;border-radius:10px;padding:3px 9px;
   font-family:"Andika","Atkinson Hyperlegible",sans-serif;font-weight:700;font-size:16px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.25);border:2px solid #e5ddd2;transition:transform .2s}
-.bb-gap{display:inline-block;min-width:24px;height:1.1em;vertical-align:-2px;border-bottom:3px solid #c8452c;background:rgba(200,69,44,.08);border-radius:3px 3px 0 0;text-align:center;color:#c8452c;font-style:normal;margin:0 1px}
+/* Pipo 7.12.: Buchstaben in der Lücke stehen auf derselben Schreiblinie wie das übrige Wort */
+.bb-gap{display:inline-block;min-width:24px;vertical-align:baseline;line-height:inherit;padding:0 2px;border-bottom:3px solid #c8452c;background:rgba(200,69,44,.08);border-radius:3px 3px 0 0;text-align:center;color:#c8452c;font-style:normal;margin:0 1px}
+.bb-gap:empty::before{content:"\200b"}
 .bb-log:not(.ziel):not(.ok) .bb-plq{opacity:.85;transform:translateX(-50%) scale(.88)}
 .bb-log.ziel .bb-plq{border-color:#f2b632;box-shadow:0 0 0 3px #f2b632,0 6px 16px rgba(0,0,0,.3);transform:translateX(-50%) scale(1.1)}
 .bb-log.ok .bb-plq{border-color:#3f8f4e;background:#e8f5e6}
-.bb-log.ok .bb-gap{color:#2f7a3d;border-color:#3f8f4e;background:none}
+.bb-log.ok .bb-gap{display:inline;min-width:0;padding:0;margin:0;border:0;background:none;color:#2f7a3d;text-decoration:underline 2px #3f8f4e;text-underline-offset:3px}
 .bb-log.ok .bb-plq{animation:bb-ok .5s}
 @keyframes bb-ok{40%{transform:translateX(-50%) scale(1.3)}}
 .bb-tm{position:absolute;left:14px;right:14px;top:100%;margin-top:3px;height:6px;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden;opacity:0}
@@ -132,8 +134,12 @@ body.bb-open{overflow:hidden}
 .bb-fisch::after{content:"";position:absolute;right:-7px;top:1px;border:4px solid transparent;border-left:8px solid #f0a04b}
 @keyframes bb-fisch{0%{transform:translate(0,0) rotate(-40deg);opacity:0}15%{opacity:1}50%{transform:translate(30px,-50px) rotate(0)}100%{transform:translate(60px,0) rotate(50deg);opacity:0}}
 .m-nacht .bb-fisch{display:none}
-.bb-msg{position:absolute;left:50%;top:12px;transform:translate(-50%,-30px);opacity:0;z-index:7;max-width:min(92%,520px);text-align:center;background:#fffdf9;border-radius:14px;padding:8px 16px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.3);transition:.25s;pointer-events:none}
+.bb-msg{position:absolute;left:50%;top:96px;transform:translate(-50%,-30px);opacity:0;z-index:7;max-width:min(92%,520px);text-align:center;background:#fffdf9;border-radius:14px;padding:8px 16px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.3);transition:.25s;pointer-events:none}
 .bb-msg.zeigt{opacity:1;transform:translate(-50%,0)}
+.bb-tipp{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;width:max-content;max-width:min(94%,560px);background:rgba(255,253,249,.94);border-left:5px solid #f2b632;border-radius:12px;padding:6px 14px;box-shadow:0 6px 16px rgba(0,0,0,.2);font-size:.92rem;line-height:1.3;pointer-events:none}
+.bb-tipp b{display:block;color:#a8740a}
+.bb-tipp span{display:block;color:#3a332d}
+.bb-karte .bb-tipp{display:none}
 .bb-msg.falsch{background:#fde3dc}.bb-msg.falsch u{color:#c8452c;text-decoration-thickness:3px}
 .bb-msg.warn{background:#2b2724;color:#ffd166;animation:bb-warn .4s 3}
 @keyframes bb-warn{50%{transform:translate(-50%,0) scale(1.08)}}
@@ -154,6 +160,10 @@ body.bb-open{overflow:hidden}
 .bb-in:focus{background:#fde3dc}
 .bb-go{border:0;border-radius:14px;background:#c8452c;color:#fff;font-weight:800;font-size:1.1rem;padding:0 18px;min-height:56px;flex:none}
 .bb-go:active{transform:scale(.96)}
+.bb-go{position:relative;overflow:hidden}
+.bb-go::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;background:#f2b632;transform:scaleX(0);transform-origin:0 50%}
+.bb-go.auto::after{animation:bb-auto var(--auto,1.1s) linear forwards}
+@keyframes bb-auto{to{transform:scaleX(1)}}
 .bb-bar.no .bb-word{animation:bb-wackel .4s;background:#fde3dc}
 @keyframes bb-wackel{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 
@@ -205,3 +215,15 @@ body.bb-open{overflow:hidden}
 .bb-mbau{width:120px;margin-bottom:10px}.bb-mbiber{width:92px;margin-bottom:12px}
 .bb-mini svg{display:block;width:100%;height:auto}
 .s-spiel:hover .bb-mbiber .bb-bsvg{animation:bb-tanzen .5s ease-in-out infinite alternate}
+
+/* Spielzeiten: ausserhalb schläft der Biber (Pipo 7.12.) */
+.bb-held.bb-nachts{background:linear-gradient(#1c2b4f,#3a4f80 70%,#2f5a3c 70%)}
+.bb-biber0{position:relative}
+.bb-schlaf .bb-eye{animation:none;transform:scaleY(.12)}
+.bb-schlaf .bb-bsvg{transform:rotate(6deg) translateY(4px)}
+.bb-schlaf .bb-body{animation-duration:3s}
+.bb-zzz{position:absolute;right:-4px;top:-8px;font-style:normal;font-weight:800;color:#fffdf9;font-size:1.3rem;animation:bb-zzz 2.4s ease-in-out infinite}
+.bb-zzz b{font-size:.8em;margin-left:2px;vertical-align:6px}
+@keyframes bb-zzz{0%{opacity:0;transform:translate(0,8px)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-18px)}}
+.bb-zu{background:#efe8df;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;color:#3a332d}
+.bb-zu>b{font-size:1.15rem;color:#221e1b}

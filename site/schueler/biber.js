@@ -19,23 +19,53 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.fl
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- Stufen ---------- */
-const STUFEN = {
+const STUFEN = { /* Pipo 7.12.: nur Themen aus dem Heft (Rechtschreiben Repetition 1-3) */
   1: { name: "Stufe 1", info: "k/ck und z/tz", zeit: 24, mix: [["s1", 1]] },
-  2: { name: "Stufe 2", info: "dazu i/ie, s/ss und Dehnungs-h", zeit: 17, mix: [["s2", .7], ["s1", .3]] },
-  3: { name: "Stufe 3", info: "dazu doppelte Buchstaben, ä/e und äu/eu", zeit: 13, mix: [["s3", .55], ["s2", .3], ["s1", .15]] }
+  2: { name: "Stufe 2", info: "dazu i/ie und s/ss", zeit: 17, mix: [["s2", .65], ["s1", .35]] },
+  3: { name: "Stufe 3", info: "dazu doppelte Mitlaute (ff, tt, ll, nn, pp, mm)", zeit: 13, mix: [["s3", .5], ["s2", .3], ["s1", .2]] }
 };
 const BAECHE = 3, STAEMME = 6;
 const MOODS = [{ k: "morgen", t: "Morgen am Bach" }, { k: "abend", t: "Abendrot" }, { k: "nacht", t: "Nacht am Bach" }];
 function pool(stufe){
   const out = [];
   for (const [s, w] of STUFEN[stufe].mix){
-    const all = Object.values(WL[s] || {}).flat(); shuffle(all);
-    out.push(...all.slice(0, Math.round(w * 40)).map(x => ({ x, s })));
+    const all = Object.entries(WL[s] || {}).flatMap(([kat, xs]) => xs.map(x => ({ x, kat }))); shuffle(all);
+    out.push(...all.slice(0, Math.round(w * 40)));
   }
   return shuffle(out);
 }
-const parse = x => { const [a = "", b = "", c = ""] = x.split("|"); return { pre: a, gap: b, suf: c, wort: a + b + c }; };
+const parse = (x, kat) => { const [a = "", b = "", c = ""] = x.split("|"); return { pre: a, gap: b, suf: c, wort: a + b + c, kat }; };
+/* Pipo 7.12.: oben immer ein Tipp zur Regel (nie die Lösung). Beispiele bewusst mit Wörtern, die nicht im Spiel vorkommen. */
+const DOPPEL = "Klatsche die Silben: Hörst du nach einem kurzen Selbstlaut den Laut zweimal (Wel-le), schreibst du ihn doppelt. Nach einem langen Laut nur einmal.";
+const TIPPS = {
+  "k oder ck": ["k oder ck?", "ck steht nur nach einem kurzen Selbstlaut. Nach l, n, r und nach einem langen Laut steht k."],
+  "z oder tz": ["z oder tz?", "tz steht nur nach einem kurzen Selbstlaut. Nach l, n, r und nach einem langen Laut oder ei, au, eu steht z."],
+  "i oder ie": ["i oder ie?", "Hörst du ein langes i, schreibst du meistens ie. Ein kurzes i schreibst du nur i."],
+  "s oder ss": ["s oder ss?", "Nach einem kurzen Selbstlaut schreibst du ss (Klas-se). Nach einem langen Laut nur s (Ro-se)."],
+  "f oder ff": ["f oder ff?", DOPPEL], "t oder tt": ["t oder tt?", DOPPEL], "l oder ll": ["l oder ll?", DOPPEL],
+  "n oder nn": ["n oder nn?", DOPPEL], "p oder pp": ["p oder pp?", DOPPEL], "m oder mm": ["m oder mm?", DOPPEL]
+};
+const katOf = x => { for (const o of Object.values(WL)) for (const [k, xs] of Object.entries(o)) if (xs.includes(x)) return k; return ""; };
 const norm = t => String(t || "").trim().toLowerCase().replace(/\s+/g, "");
+
+/* ---------- Spielzeiten (Pipo 7.12.: während der Schulzeit gesperrt, gleiche Zeitfenster wie der Adventskalender) ----------
+   Spielen geht morgens 6.00–8.00, über Mittag 11.45–13.30 und ab Schulschluss bis Mitternacht
+   (Mo/Fr ab 15.15, Di/Do ab 16.00, Mi ab 12.00, Sa/So ab 7.00). In den Weihnachtsferien (20.12.–5.1.) den ganzen Tag.
+   Ein angefangenes Spiel darf zu Ende gespielt werden; geprüft wird beim Öffnen und bei «Los». Zeit = Uhr des Geräts. */
+const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]]; /* Index = getDay(), 0 = Sonntag */
+const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
+const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
+const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
+function zeit(d = new Date()){
+  if (ferien(d)) return { offen: true, naechst: "", zeiten: "den ganzen Tag" };
+  const min = d.getHours() * 60 + d.getMinutes(), ab = AB[d.getDay()], abm = ab[0] * 60 + ab[1];
+  const liste = [...FENSTER, [abm, 24 * 60]].sort((a, b) => a[0] - b[0]).reduce((l, f) => {
+    const z = l[l.length - 1]; if (z && f[0] <= z[1]) z[1] = Math.max(z[1], f[1]); else l.push([...f]); return l; }, []);
+  const n = liste.find(f => f[0] > min);
+  const teile = liste.map(f => f[1] >= 24 * 60 ? `von ${hm(f[0])} Uhr bis Mitternacht` : `von ${hm(f[0])} bis ${hm(f[1])} Uhr`);
+  return { offen: liste.some(f => min >= f[0] && min < f[1]), naechst: n ? hm(n[0]) : "",
+    zeiten: teile.length > 1 ? `${teile.slice(0, -1).join(", ")} und ${teile[teile.length - 1]}` : teile[0] };
+}
 
 /* ---------- Belohnungen (Äste gesamt) ---------- */
 const KLEIDER = [
@@ -118,6 +148,7 @@ function open(){
     <div class="bb-water"><i class="bb-wv w1"></i><i class="bb-wv w2"></i><i class="bb-wv w3"></i></div>
     <div class="bb-world"></div>
     <div class="bb-fx"></div>
+    <div class="bb-tipp" aria-live="polite" hidden></div>
     <div class="bb-msg" aria-live="assertive"></div>
     <div class="bb-card" hidden></div>
   </div>
@@ -127,7 +158,7 @@ function open(){
   hills(); stars(); setTon();
   ov.addEventListener("click", onClick);
   ov.querySelector(".bb-bar").addEventListener("submit", e => { e.preventDefault(); pruefe(); });
-  ov.querySelector(".bb-in").addEventListener("input", e => { const p = G?.ziel?.el.querySelector(".bb-gap"); if (p) p.textContent = e.target.value; });
+  ov.querySelector(".bb-in").addEventListener("input", e => { const p = G?.ziel?.el.querySelector(".bb-gap"); if (p) p.textContent = e.target.value; auto(e.target.value); });
   if (window.visualViewport){ vvH = () => { ov.style.height = visualViewport.height + "px"; ov.style.top = visualViewport.offsetTop + "px"; layout(); }; visualViewport.addEventListener("resize", vvH); visualViewport.addEventListener("scroll", vvH); vvH(); }
   addEventListener("resize", layout);
   start();
@@ -147,7 +178,7 @@ function onClick(e){
   if (b.dataset.stufe){ P.stufe = +b.dataset.stufe; save(); start(); return; }
   if (b.dataset.kleid){ const k = KLEIDER.find(k => k.id === b.dataset.kleid); P.an[k.id] = !P.an[k.id];
     if (P.an[k.id]) KLEIDER.filter(x => x.slot === k.slot && x.id !== k.id).forEach(x => P.an[x.id] = false); save(); start(); return; }
-  if (b.hasAttribute("data-los")){ spiel(); return; }
+  if (b.hasAttribute("data-los")){ if (!zeit().offen){ start(); return; } spiel(); return; }
   if (b.hasAttribute("data-menu")){ start(); return; }
   if (b.hasAttribute("data-weiter")){ G.zuFrage = false; karte(""); G.pause = false; G.t0 += performance.now() - G.pauseAb; fokus(); return; }
   if (b.hasAttribute("data-ende")){ close(); return; }
@@ -170,19 +201,20 @@ function stars(){ $(".bb-stars").innerHTML = Array.from({ length: 40 }, () => `<
 
 /* ---------- Startseite ---------- */
 function start(){
-  cancelAnimationFrame(raf); G = null; ov.classList.remove("bb-spielt");
+  cancelAnimationFrame(raf); G = null; ov.classList.remove("bb-spielt"); tipp("");
   $(".bb-stage").className = "bb-stage m-morgen";
-  const n = P.aeste, nx = naechstes(n), bs = bauStufe(n);
+  const n = P.aeste, nx = naechstes(n), bs = bauStufe(n), z = zeit();
   $(".bb-world").innerHTML = ""; $(".bb-fx").innerHTML = ""; $(".bb-msg").textContent = "";
   hud();
   karte(`<div class="bb-start">
-    <div class="bb-held"><div class="bb-bau0">${bauSVG(bs)}</div><div class="bb-biber0 bb-tanz">${biberSVG(traegt())}</div></div>
+    <div class="bb-held${z.offen ? "" : " bb-nachts"}"><div class="bb-bau0">${bauSVG(bs)}</div><div class="bb-biber0 ${z.offen ? "bb-tanz" : "bb-schlaf"}">${biberSVG(traegt())}${z.offen ? "" : `<i class="bb-zzz" aria-hidden="true">Z<b>z</b><b>z</b></i>`}</div></div>
     <h2>Biber-Sprung</h2>
-    <p class="bb-regel">Hilf dem Biber über drei Bäche zu seinem Bau. Tippe die fehlenden Buchstaben und drücke <b>Enter</b>. Aber Achtung: Die Stämme treiben ab, und ab dem zweiten Bach lauert der Hecht!</p>
+    <p class="bb-regel">Hilf dem Biber über drei Bäche zu seinem Bau. Tippe die fehlenden Buchstaben, dann springt er von selbst. Aber Achtung: Die Stämme treiben ab, und ab dem zweiten Bach lauert der Hecht!</p>
     <div class="bb-stufen" role="group" aria-label="Stufe">${[1, 2, 3].map(s => `<button data-stufe="${s}" aria-pressed="${P.stufe === s}"><b>${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></b><span>${STUFEN[s].name}</span><small>${STUFEN[s].info}</small>${P.best[s] ? `<em>Rekord ${P.best[s]}</em>` : ""}</button>`).join("")}</div>
     <div class="bb-schatz"><span class="bb-ast">${n}</span><span>Äste gesammelt${nx ? ` · noch ${nx.ab - n} bis: <b>${esc(nx.was)}</b>` : " · alles freigespielt!"}</span></div>
     ${KLEIDER.some(k => n >= k.ab) ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab).map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
-    <button class="bb-b1 bb-los" data-los>Los geht's!</button></div>`);
+    ${z.offen ? `<button class="bb-b1 bb-los" data-los>Los geht's!</button>`
+      : `<div class="bb-zu"><b>Der Biber schläft gerade.</b><span>Spielen kannst du heute ${esc(z.zeiten)}.</span>${z.naechst ? `<span>Nächstes Mal: heute um <b>${esc(z.naechst)} Uhr</b></span>` : ""}</div>`}</div>`);
   setTimeout(() => $(".bb-los")?.focus({ preventScroll: true }), 50);
 }
 
@@ -195,9 +227,9 @@ function spiel(){
 }
 function naechstesWort(){
   /* Falsch geschriebene Wörter kommen später nochmals (nicht direkt danach) */
-  const w = G.wieder.find(w => w.ab <= G.total); if (w){ G.wieder.splice(G.wieder.indexOf(w), 1); return parse(w.x); }
+  const w = G.wieder.find(w => w.ab <= G.total); if (w){ G.wieder.splice(G.wieder.indexOf(w), 1); return parse(w.x, katOf(w.x)); }
   if (!G.pool.length) G.pool = pool(G.stufe);
-  return parse(G.pool.pop().x);
+  const n = G.pool.pop(); return parse(n.x, n.kat);
 }
 function bach(b){
   G.bach = b; G.pos = -1; G.sperre = false; G.aesteStart = G.aeste;
@@ -255,6 +287,7 @@ function naechsterStamm(){
   G.t0 = performance.now();
   $(".bb-pre").textContent = l.w.pre; $(".bb-suf").textContent = l.w.suf;
   const inp = $(".bb-in"); inp.value = ""; fokus();
+  tipp(l.w.kat);
   if (l.hecht){ G.hecht.hidden = false; G.hecht.classList.remove("spring", "beiss"); meldung("Achtung, der Hecht kommt!", "warn"); ton("falsch"); }
 }
 function tick(now){
@@ -266,7 +299,18 @@ function tick(now){
   if (l.hecht){ const hx = g.lx(l.i) - 20 + (1 - p) * g.W * .75, hy = g.H * l.yf + 22 * g.sc; G.hecht.style.transform = `translate(${hx}px,${hy}px) scale(${g.sc})`; }
   if (p >= 1) fehler(true);
 }
+/* Pipo 7.12.: Die Kinder spielen am iPad, darum ohne Enter: Kurz nach dem letzten Tippen springt der Biber von selbst.
+   Bewusst mit kurzer Pause statt sofort beim richtigen Wort, sonst verrät das Warten, dass noch ein Buchstabe fehlt (s/ss). */
+const AUTO_MS = 1100;
+let autoT = 0;
+function auto(v){
+  clearTimeout(autoT); const go = $(".bb-go"); go.classList.remove("auto");
+  if (!String(v).trim() || !G || !G.ziel || G.sperre) return;
+  void go.offsetWidth; go.style.setProperty("--auto", AUTO_MS + "ms"); go.classList.add("auto");
+  autoT = setTimeout(() => { go.classList.remove("auto"); pruefe(); }, AUTO_MS);
+}
 function pruefe(){
+  clearTimeout(autoT); $(".bb-go")?.classList.remove("auto");
   if (!G || !G.ziel || G.sperre || G.pause) return;
   const inp = $(".bb-in"), v = norm(inp.value); if (!v) return;
   const w = G.ziel.w, ok = norm(w.pre + v + w.suf) === norm(w.wort) || v === norm(w.wort);
@@ -328,7 +372,7 @@ async function fehler(zeit){
 }
 async function ufer(){
   G.sperre = true; G.aeste += 3;
-  $(".bb-pre").textContent = ""; $(".bb-suf").textContent = ""; $(".bb-in").value = "";
+  $(".bb-pre").textContent = ""; $(".bb-suf").textContent = ""; $(".bb-in").value = ""; tipp("");
   await hop(STAEMME); if (!G) return;
   ton("sieg"); G.biber.classList.add("bb-tanz");
   const bau = $(".bb-bau"); bau.innerHTML = bauSVG(bauStufe(P.aeste + G.aeste)); bau.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 500 });
@@ -345,6 +389,7 @@ function ende(sieg){
   const vorher = P.aeste; P.aeste += G.aeste; if (rekord) P.best[s] = G.pkt; save();
   const neu = KLEIDER.filter(k => vorher < k.ab && P.aeste >= k.ab), bauNeu = bauStufe(P.aeste) > bauStufe(vorher);
   if (sieg) ton("sieg");
+  const zu = !zeit().offen;
   const fehlerListe = [...new Set(G.fehler)];
   const w = G.fehler.length ? fehlerListe.map(x => { const t = Object.values(WL).flatMap(o => Object.values(o).flat()).find(y => y.replace(/\|/g, "") === x) || x; const [a, b, c] = t.split("|");
     return `<li>${esc(a)}<u>${esc(b || "")}</u>${esc(c || "")}</li>`; }).join("") : "";
@@ -357,8 +402,9 @@ function ende(sieg){
     ${bauNeu ? `<p class="bb-neu">Dein Biberbau ist grösser geworden!</p>` : ""}
     ${nx ? `<p class="bb-klein">Noch ${nx.ab - P.aeste} Äste bis: ${esc(nx.was)}</p>` : ""}
     ${w ? `<div class="bb-fehler"><p>Diese Wörter schreibt man so:</p><ul>${w}</ul></div>` : ""}
-    <div class="bb-btns"><button class="bb-b2" data-menu>Zur Auswahl</button><button class="bb-b1" data-los>Nochmals spielen</button></div></div>`);
-  setTimeout(() => $(".bb-ende [data-los]")?.focus({ preventScroll: true }), 50);
+    ${zu ? `<p class="bb-neu">Jetzt schläft der Biber. Später kannst du wieder spielen.</p>` : ""}
+    <div class="bb-btns"><button class="bb-b2" data-menu>Zur Auswahl</button>${zu ? "" : `<button class="bb-b1" data-los>Nochmals spielen</button>`}</div></div>`);
+  setTimeout(() => $(".bb-ende [data-los], .bb-ende [data-menu]")?.focus({ preventScroll: true }), 50);
 }
 
 /* ---------- Anzeige und Effekte ---------- */
@@ -370,6 +416,8 @@ function hud(schaden){
   $(".bb-pkt").textContent = G ? `${G.pkt} Punkte` : "";
   $(".bb-turbo").hidden = !(G && G.serie >= 3);
 }
+function tipp(kat){ const t = $(".bb-tipp"); if (!t) return; const x = TIPPS[kat]; t.hidden = !x; if (!x) return;
+  t.innerHTML = `<b>Tipp: ${esc(x[0])}</b><span>${esc(x[1])}</span>`; t.animate([{ opacity: 0, transform: "translate(-50%,-8px)" }, { opacity: 1, transform: "translate(-50%,0)" }], { duration: 300 }); }
 function meldung(html, art, ms = 1600){
   const m = $(".bb-msg"); if (!m) return; m.className = "bb-msg zeigt " + (art || ""); m.innerHTML = html;
   clearTimeout(meldung.t); meldung.t = setTimeout(() => m && (m.className = "bb-msg"), ms);
@@ -393,5 +441,5 @@ addEventListener("keydown", e => { if (!ov || e.key !== "Escape") return; e.prev
 
 const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); return { rekord: Math.max(0, ...Object.values(P.best || {})), aeste: P.aeste }; };
 const bild = () => `<span class="bb-mini"><span class="bb-mbau">${bauSVG(bauStufe(P.aeste))}</span><span class="bb-mbiber">${biberSVG(traegt())}</span></span>`;
-window.BiberSprung = { open, close, offen: () => !!ov, stand, bild };
+window.BiberSprung = { open, close, offen: () => !!ov, stand, bild, zeit };
 })();
