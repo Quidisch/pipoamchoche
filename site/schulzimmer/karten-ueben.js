@@ -109,7 +109,8 @@ const MODES = [
    Geraten wird immer das Wort in der Fremdsprache (Französisch: die französische Seite), das deutsche Wort ist der Tipp.
    Gross/klein zählt nie, Akzente gehören zum Grundbuchstaben (E deckt é è ê ë auf), Klammer-Hinweise wie «(m)» fallen weg,
    bei mehreren Antworten («les maths, les mathématiques») nur die erste. */
-const HM_MAX = 10, HM_RUNDE = 10;
+/* Das deutsche Wort erscheint erst nach 3 Fehlern (Pipo 7.12.) */
+const HM_MAX = 10, HM_RUNDE = 10, HM_TIPP = 3;
 const HM_ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const hmBase = ch => { const c = String(ch).toUpperCase(); if (c === "Œ") return "O"; if (c === "Æ") return "A"; return c.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
 const hmIsL = ch => /\p{L}/u.test(ch);
@@ -240,7 +241,7 @@ function render(el, s, ctx = {}){
         ? `<span class="khml${m.g.includes(hmBase(ch)) ? " got" : done ? " miss" : ""}">${m.g.includes(hmBase(ch)) || done ? E(ch) : ""}</span>`
         : `<span class="khmp">${E(ch)}</span>`).join("")}</span>`).join("");
       html = head(`Wort ${m.i + 1} / ${m.q.length}`) + progress(m.i / m.q.length) + `<div class="khm">
-        <div class="khmtop">${hmPic(m.err, m.st)}<div class="khmhint"><small>${E(hmHintLabel())}</small><b class="${size(hmHint(c))}">${face(hmText(hmHint(c)))}</b>
+        <div class="khmtop">${hmPic(m.err, m.st)}<div class="khmhint"><small>${E(hmHintLabel())}</small>${m.err >= HM_TIPP || done ? `<b class="${size(hmHint(c))}">${face(hmText(hmHint(c)))}</b>` : `<b class="khmzu">Kommt nach ${HM_TIPP} Fehlern</b>`}
           <span class="khmlives">${done ? "" : `Noch <b>${HM_MAX - m.err}</b> ${HM_MAX - m.err === 1 ? "Fehler" : "Fehler"} erlaubt`}</span></div></div>
         <div class="khmword" aria-label="Gesuchtes Wort">${words}</div>
         ${done ? `<div class="kfb ${m.st === "won" ? "good" : "bad"}"><b>${m.st === "won" ? (m.err ? "Erraten!" : "Erraten, ohne Fehler!") : "Leider nicht erraten."}</b>

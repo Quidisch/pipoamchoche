@@ -194,6 +194,7 @@ body.kov-open{overflow:hidden}
 .khmhint{display:grid;gap:6px;min-width:0}
 .khmhint small{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .khmhint>b{font-family:var(--display,system-ui);font-size:clamp(1.3rem,4.5cqmin,2.2rem);line-height:1.15;overflow-wrap:anywhere}
+.khmhint>b.khmzu{font-family:inherit;font-size:1rem;font-weight:700;color:var(--muted)}
 .khmlives{font-size:.9rem;font-weight:700;color:var(--muted)}
 .khmlives b{color:var(--terra,#c8452c)}
 .khmword{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;padding:6px 0}
