@@ -1,4 +1,4 @@
-/* Karteikarten: Daten und Lernmodi (Karten, Lernen, Schreiben, Test, Zuordnen).
+/* Karteikarten: Daten und Lernmodi (Karten, Lernen, Schreiben, Test, Zuordnen, Hangman).
    Dieselbe Ansicht läuft im Vollbild (Übersicht) und im Fenster auf der Tafel.
    Daten: localStorage «tafel.karten» = [{ id, name, fach, cards:[{ id, f, b, l }] }]
    l = Lernstand der Karte: 0 neu, 1 noch lernen, 2 fast, 3 sicher. Keine Zeitstempel (Pipo). */
@@ -94,6 +94,7 @@ const I = {
   schreiben: svg('<path d="M12 20h9"/><path d="M16.4 3.6a2 2 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
   test: svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 10 1.5 1.5L14 8"/><path d="M9 16h6"/>'),
   zuordnen: svg('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/><path d="m14.5 11.5 2.5 2.5 2.5-2.5"/>'),
+  hangman: svg('<path d="M4 21h9"/><path d="M7 21V3h9v3"/><circle cx="16" cy="9" r="2.5"/><path d="M16 11.5V16"/><path d="m13.5 14 2.5-1.5 2.5 1.5"/><path d="m14 20 2-4 2 4"/>'),
   play: svg('<path d="M7 4v16l13-8z"/>'), again: svg('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>')
 };
 const MODES = [
@@ -101,8 +102,25 @@ const MODES = [
   ["lernen", "Lernen", "Auswählen, dann eintippen, bis alles sitzt"],
   ["schreiben", "Schreiben", "Die Antwort eintippen"],
   ["test", "Test", "Gemischte Fragen mit Auswertung"],
-  ["zuordnen", "Zuordnen", "Paare so schnell wie möglich finden"]
+  ["zuordnen", "Zuordnen", "Paare so schnell wie möglich finden"],
+  ["hangman", "Hangman", "Buchstaben raten, bevor das Bild fertig ist"]
 ];
+/* ---------- Hangman (Pipo 7.12.) ----------
+   Geraten wird immer das Wort in der Fremdsprache (Französisch: die französische Seite), das deutsche Wort ist der Tipp.
+   Gross/klein zählt nie, Akzente gehören zum Grundbuchstaben (E deckt é è ê ë auf), Klammer-Hinweise wie «(m)» fallen weg,
+   bei mehreren Antworten («les maths, les mathématiques») nur die erste. */
+const HM_MAX = 10, HM_RUNDE = 10;
+const HM_ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const hmBase = ch => { const c = String(ch).toUpperCase(); if (c === "Œ") return "O"; if (c === "Æ") return "A"; return c.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
+const hmIsL = ch => /\p{L}/u.test(ch);
+const hmText = t => { const x = String(t || "").replace(/\([^)]*\)/g, " ").split(/[,;/]| oder /)[0].replace(/\s+/g, " ").trim(); return x || String(t || "").trim(); };
+/* Das Bild in zehn Strichen, im Fineliner-Stil */
+const HM_STR = [
+  '<path d="M8 122c14-2 34-3 58-1"/>', '<path d="M30 121c0-36 1-72 1-108"/>', '<path d="M29 14c19-1 38-2 56-1"/><path d="M31 34 50 14"/>',
+  '<path d="M84 13v15"/>', '<circle cx="84" cy="38" r="10"/>', '<path d="M84 48c0 11 1 21 0 32"/>',
+  '<path d="M84 56 70 71"/>', '<path d="m84 56 14 15"/>', '<path d="M84 80 73 101"/>', '<path d="m84 80 11 21"/>'
+];
+const hmPic = (n, st) => `<svg class="khmpic${st ? " " + st : ""}" viewBox="0 0 120 130" role="img" aria-label="${n} von ${HM_MAX} Fehlern">${HM_STR.map((d, i) => `<g class="${i < n ? "on" : "off"}">${d}</g>`).join("")}</svg>`;
 /* Schrift so gross wie möglich, aber nie über die Karte hinaus (Pipo: «Text geht drüber»): verkleinern, bis alles passt */
 function fit(root){
   root.querySelectorAll(".kface .ktxt, .kqt").forEach(t => {
@@ -127,6 +145,9 @@ function render(el, s, ctx = {}){
   if (!deck){ ctx.onPick ? ctx.onPick() : ctx.onClose?.(); return; }
   const cards = D.usable(deck), byId = Object.fromEntries(cards.map(c => [c.id, c]));
   const Q = c => s.dir === "b" ? c.b : c.f, A = c => s.dir === "b" ? c.f : c.b;
+  /* Hangman: bei Französisch immer die französische Seite raten, sonst die Antwortseite */
+  const fr = /^fran/i.test(deck.fach || "");
+  const hmWord = c => hmText(fr ? c.f : A(c)), hmHint = c => fr ? c.b : Q(c), hmHintLabel = () => fr ? "Auf Deutsch" : "Tipp";
   const save = () => ctx.save?.();
   const redraw = () => render(el, s, ctx);
   const head = mid => `<div class="khead">${s.mode ? `<button class="kicon" data-k="menu" title="Andere Übung" aria-label="Zurück zur Auswahl">${I.back}</button>` : ""}
@@ -151,7 +172,7 @@ function render(el, s, ctx = {}){
     const st = D.stand(cards), open = cards.filter(c => lvl(c) < 3).length;
     html = head(nK(cards.length)) + `<div class="kmenu">
       <div class="kstand"><div class="kpct"><b>${st.pct} %</b><span>Lernstand</span></div>${standBar(st, true)}</div>
-      <div class="kmodes">${MODES.map(([k, l, t]) => `<button class="kmode" data-k="mode" data-v="${k}" ${k === "zuordnen" && cards.length < 2 ? "disabled" : ""}>${I[k]}<b>${l}</b><small>${t}</small></button>`).join("")}</div>
+      <div class="kmodes">${MODES.map(([k, l, t]) => `<button class="kmode${k === "hangman" ? " khmmode" : ""}" data-k="mode" data-v="${k}" ${k === "zuordnen" && cards.length < 2 ? "disabled" : ""}>${I[k]}<b>${l}</b><small>${t}</small></button>`).join("")}</div>
       <div class="kopts">
         <div class="kopt"><span>Frage</span><div class="kseg"><button data-k="dir" data-v="f" aria-pressed="${s.dir !== "b"}">Vorderseite</button><button data-k="dir" data-v="b" aria-pressed="${s.dir === "b"}">Rückseite</button></div></div>
         <div class="kopt"><span>Karten</span><div class="kseg"><button data-k="only" data-v="all" aria-pressed="${s.only !== "open"}">Alle (${cards.length})</button><button data-k="only" data-v="open" aria-pressed="${s.only === "open"}" ${open ? "" : "disabled"}>Noch nicht sicher (${open})</button></div></div>
@@ -211,15 +232,34 @@ function render(el, s, ctx = {}){
         tick(); const iv = setInterval(tick, 100); ctx.cleanup = () => clearInterval(iv); };
     }
   }
+  else if (s.mode === "hangman"){
+    while (m.i < m.q.length && !byId[m.q[m.i]]) m.q.splice(m.i, 1);
+    if (m.i >= m.q.length) html = endView(m.ok, m.no.length, m.no.length ? "Die nicht erratenen Wörter kommen beim nächsten Üben zuerst." : "Alle Wörter erraten. Super!");
+    else { const c = byId[m.q[m.i]], w = hmWord(c), done = m.st === "won" || m.st === "lost";
+      const words = w.split(" ").map(x => `<span class="khmw">${[...x].map(ch => hmIsL(ch)
+        ? `<span class="khml${m.g.includes(hmBase(ch)) ? " got" : done ? " miss" : ""}">${m.g.includes(hmBase(ch)) || done ? E(ch) : ""}</span>`
+        : `<span class="khmp">${E(ch)}</span>`).join("")}</span>`).join("");
+      html = head(`Wort ${m.i + 1} / ${m.q.length}`) + progress(m.i / m.q.length) + `<div class="khm">
+        <div class="khmtop">${hmPic(m.err, m.st)}<div class="khmhint"><small>${E(hmHintLabel())}</small><b class="${size(hmHint(c))}">${face(hmText(hmHint(c)))}</b>
+          <span class="khmlives">${done ? "" : `Noch <b>${HM_MAX - m.err}</b> ${HM_MAX - m.err === 1 ? "Fehler" : "Fehler"} erlaubt`}</span></div></div>
+        <div class="khmword" aria-label="Gesuchtes Wort">${words}</div>
+        ${done ? `<div class="kfb ${m.st === "won" ? "good" : "bad"}"><b>${m.st === "won" ? (m.err ? "Erraten!" : "Erraten, ohne Fehler!") : "Leider nicht erraten."}</b>
+            ${m.st === "lost" ? `<span>Das Wort: <b>${E(w)}</b></span>` : ""}
+            <div class="kendb"><button class="kgo" data-k="hnext" autofocus>Weiter</button></div></div>`
+          : `<div class="khmkeys">${HM_ABC.map(L => { const used = m.g.includes(L), hit = used && [...w].some(ch => hmIsL(ch) && hmBase(ch) === L);
+              return `<button data-k="hl" data-v="${L}" class="${used ? (hit ? "hit" : "no") : ""}" ${used ? "disabled" : ""} aria-label="${L}">${L}</button>`; }).join("")}</div>
+            <p class="kmini khmnote">é, è, ê zählen als E, ç als C. Gross- und Kleinschreibung ist egal.</p>`}
+      </div>`; }
+  }
   el.innerHTML = html;
   fitOn(el);
   after?.();
 
   function progress(f){ return `<div class="kprogbar"><i style="width:${Math.round(f * 100)}%"></i></div>`; }
   function endView(ok, no, msg){
-    return head("Fertig") + `<div class="kstart kend"><div class="kres"><span class="kr kryes"><b>${ok}</b>${s.mode === "lernen" ? "Karten sicher" : "auf Anhieb gewusst"}</span>${s.mode === "lernen" ? "" : `<span class="kr krno"><b>${no}</b>nochmals geübt</span>`}</div>
+    return head("Fertig") + `<div class="kstart kend"><div class="kres"><span class="kr kryes"><b>${ok}</b>${s.mode === "lernen" ? "Karten sicher" : s.mode === "hangman" ? "erraten" : "auf Anhieb gewusst"}</span>${s.mode === "lernen" ? "" : `<span class="kr krno"><b>${no}</b>${s.mode === "hangman" ? "nicht erraten" : "nochmals geübt"}</span>`}</div>
       ${msg ? `<p>${msg}</p>` : ""}${standBar(D.stand(D.usable(D.get(s.deck))), true)}
-      <div class="kendb">${no ? `<button class="kgo" data-k="redo">${I.again}Falsche nochmals</button>` : ""}<button class="kbtn" data-k="restart">Nochmals von vorne</button><button class="kbtn" data-k="menu">Andere Übung</button></div></div>`;
+      <div class="kendb">${no ? `<button class="kgo" data-k="redo">${I.again}${s.mode === "hangman" ? "Diese Wörter nochmals" : "Falsche nochmals"}</button>` : ""}<button class="${no ? "kbtn" : "kgo"}" data-k="restart">${s.mode === "hangman" ? "Neue Wörter" : "Nochmals von vorne"}</button><button class="kbtn" data-k="menu">Andere Übung</button></div></div>`;
   }
   function question(c, cur, fb){
     const qa = `<div class="kq"><small>${s.dir === "b" ? "Rückseite" : "Vorderseite"}</small><div class="kqt ${size(Q(c))}">${face(Q(c))}</div></div>`;
@@ -266,6 +306,7 @@ function render(el, s, ctx = {}){
       s.mode = mode;
       if (mode === "karten" || mode === "schreiben") s.m = { q: ids, i: 0, flip: false, ok: 0, no: [], fb: null };
       else if (mode === "lernen"){ const st = {}; ids.forEach(id => { st[id] = lvl(byId[id]) >= 2 ? 1 : 0; }); s.m = { q: ids, st, total: ids.length, cur: null, fb: null }; }
+      else if (mode === "hangman") s.m = { q: k === "redo" ? ids : ids.slice(0, HM_RUNDE), i: 0, g: [], err: 0, st: null, ok: 0, no: [] };
       else if (mode === "test") s.m = { n: Math.min(20, cards.length), types: ["mc", "tf", "w"], qs: null, done: false };
       else if (mode === "zuordnen"){ const pick = mix(ids.slice()).slice(0, 6), tiles = [];
         pick.forEach(id => { tiles.push({ id, t: Q(byId[id]) }, { id, t: A(byId[id]) }); });
@@ -284,6 +325,11 @@ function render(el, s, ctx = {}){
         const later = m.q.indexOf(id, m.i + 1); if (later > m.i){ m.q.splice(later, 1); if (m.rep?.[id]) m.rep[id]--; } }
       m.fb = null; if (s.mode === "lernen") m.cur = null; else m.i++; }
     else if (k === "next"){ m.fb = null; if (s.mode === "lernen") m.cur = null; else m.i++; }
+    else if (k === "hl"){ if (m.st || m.g.includes(v)) return; const id = m.q[m.i], w = hmWord(byId[id]), ls = [...w].filter(hmIsL).map(hmBase);
+      m.g.push(v); if (!ls.includes(v)) m.err++;
+      if (ls.every(L => m.g.includes(L))){ m.st = "won"; m.ok++; D.mark(s.deck, id, true); }
+      else if (m.err >= HM_MAX){ m.st = "lost"; m.no.push(id); D.mark(s.deck, id, false); } }
+    else if (k === "hnext"){ m.i++; m.g = []; m.err = 0; m.st = null; }
     else if (k === "tn") m.n = +v;
     else if (k === "tt"){ m.types = m.types.includes(v) ? m.types.filter(x => x !== v) : m.types.concat(v); if (!m.types.length) m.types = [v]; }
     else if (k === "tgo"){
@@ -327,11 +373,13 @@ const $q = (sel, r) => r.querySelector(sel);
 function keys(el, e){
   const t = e.target; const typing = t.closest?.("input,textarea,select");
   const btn = k => el.querySelector(`[data-k="${k}"]:not([disabled])`);
-  if (!typing && (e.key === " " || e.key === "Enter")){ const f = btn("next") || btn("flip"); if (f){ e.preventDefault(); f.click(); return true; } }
+  if (!typing && (e.key === " " || e.key === "Enter")){ const f = btn("next") || btn("hnext") || btn("flip"); if (f){ e.preventDefault(); f.click(); return true; } }
   if (typing && e.key === "Enter" && btn("next")){ e.preventDefault(); btn("next").click(); return true; }
   if (typing) return false;
   if (e.key === "ArrowRight" && btn("yes")){ e.preventDefault(); btn("yes").click(); return true; }
   if (e.key === "ArrowLeft" && btn("no")){ e.preventDefault(); btn("no").click(); return true; }
+  /* Hangman: Buchstaben auch mit der Tastatur (é tippt E) */
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && hmIsL(e.key)){ const b = el.querySelector(`[data-k="hl"][data-v="${hmBase(e.key)}"]:not([disabled])`); if (b){ e.preventDefault(); b.click(); return true; } }
   if (/^[1-4]$/.test(e.key)){ const b = el.querySelector(`[data-k="mc"][data-v="${+e.key - 1}"]:not([disabled])`); if (b){ e.preventDefault(); b.click(); return true; } }
   return false;
 }
