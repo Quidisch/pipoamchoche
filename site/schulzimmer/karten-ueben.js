@@ -113,6 +113,9 @@ const MODES = [
 /* Erlaubte Fehler je nach Wort (Pipo 7.12.): halb so viele wie verschiedene Buchstaben, plus 4, mindestens 6, höchstens 10.
    «le salon» (6 Buchstaben) 7 Fehler, «la cuisine» (7) 8, «le rez-de-chaussée» (11) 10. Das Bild hat immer zehn Striche. */
 const HM_MAX = 10, HM_MIN = 6, HM_RUNDE = 10, HM_TIPP = 3;
+/* Team-Modus (Pipo 7.12.): 2–4 Teams raten abwechselnd. Richtiger Buchstabe = 1 Punkt pro Vorkommen und das Team darf
+   weiterraten, falscher Buchstabe = das nächste Team ist dran. Wer das Wort fertig macht, bekommt 3 Punkte dazu. */
+const HM_TEAMS = [["Rot", "#d2443a"], ["Blau", "#2f6fd1"], ["Grün", "#2f9e5b"], ["Gelb", "#d99a0b"]], HM_BONUS = 3;
 const HM_ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const hmBase = ch => { const c = String(ch).toUpperCase(); if (c === "Œ") return "O"; if (c === "Æ") return "A"; return c.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
 const hmIsL = ch => /\p{L}/u.test(ch);
@@ -153,6 +156,7 @@ function render(el, s, ctx = {}){
   /* Hangman: bei Französisch immer die französische Seite raten, sonst die Antwortseite */
   const fr = /^fran/i.test(deck.fach || "");
   const hmWord = c => hmText(fr ? c.f : A(c)), hmHint = c => fr ? c.b : Q(c), hmHintLabel = () => fr ? "Auf Deutsch" : "Tipp";
+  const hmNew = q => ({ q, i: 0, g: [], err: 0, st: null, ok: 0, no: [], ...(s.hmT ? { pts: Array(s.hmT).fill(0), turn: 0, first: 0 } : {}) });
   const save = () => ctx.save?.();
   const redraw = () => render(el, s, ctx);
   const head = mid => `<div class="khead">${s.mode ? `<button class="kicon" data-k="menu" title="Andere Übung" aria-label="Zurück zur Auswahl">${I.back}</button>` : ""}
@@ -237,18 +241,29 @@ function render(el, s, ctx = {}){
         tick(); const iv = setInterval(tick, 100); ctx.cleanup = () => clearInterval(iv); };
     }
   }
+  else if (s.mode === "hangman" && m.setup){
+    html = head("Hangman") + `<div class="kstart"><div class="kopt"><span>Wer spielt?</span><div class="kseg kwrap">${[[0, "Allein"], [2, "2 Teams"], [3, "3 Teams"], [4, "4 Teams"]].map(([n, l]) => `<button data-k="hteams" data-v="${n}" aria-pressed="${m.n === n}">${l}</button>`).join("")}</div></div>
+      ${m.n ? `<div class="khmteams khmprev">${HM_TEAMS.slice(0, m.n).map(([t, col]) => `<span style="--tc:${col}"><i></i>Team ${t}</span>`).join("")}</div>
+        <p class="kmini">Die Teams raten abwechselnd. Richtiger Buchstabe: 1 Punkt pro Buchstabe im Wort, und das Team darf nochmals. Falscher Buchstabe: Das nächste Team ist dran. Wer das Wort fertig macht, bekommt ${HM_BONUS} Punkte dazu.</p>` : ""}
+      <button class="kgo" data-k="hgo">${I.play}Los geht's</button></div>`;
+  }
   else if (s.mode === "hangman"){
     while (m.i < m.q.length && !byId[m.q[m.i]]) m.q.splice(m.i, 1);
-    if (m.i >= m.q.length) html = endView(m.ok, m.no.length, m.no.length ? "Die nicht erratenen Wörter kommen beim nächsten Üben zuerst." : "Alle Wörter erraten. Super!");
+    if (m.i >= m.q.length && m.pts){ const best = Math.max(...m.pts), win = m.pts.map((p, i) => p === best ? i : -1).filter(i => i >= 0);
+      html = head("Fertig") + `<div class="kstart kend"><p class="khmsieg">${win.length > 1 ? "Unentschieden!" : `Team ${HM_TEAMS[win[0]][0]} gewinnt!`}</p>
+        <div class="khmrang">${m.pts.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]).map(([p, i], r) => `<div style="--tc:${HM_TEAMS[i][1]}" class="${p === best ? "top" : ""}"><span>${r + 1}.</span><i></i><b>Team ${HM_TEAMS[i][0]}</b><em>${p} ${p === 1 ? "Punkt" : "Punkte"}</em></div>`).join("")}</div>
+        <div class="kendb"><button class="kgo" data-k="restart">${I.again}Neue Wörter</button><button class="kbtn" data-k="menu">Andere Übung</button></div></div>`; }
+    else if (m.i >= m.q.length) html = endView(m.ok, m.no.length, m.no.length ? "Die nicht erratenen Wörter kommen beim nächsten Üben zuerst." : "Alle Wörter erraten. Super!");
     else { const c = byId[m.q[m.i]], w = hmWord(c), mx = hmMax(w), done = m.st === "won" || m.st === "lost";
       const words = w.split(" ").map(x => `<span class="khmw">${[...x].map(ch => hmIsL(ch)
         ? `<span class="khml${m.g.includes(hmBase(ch)) ? " got" : done ? " miss" : ""}">${m.g.includes(hmBase(ch)) || done ? E(ch) : ""}</span>`
         : `<span class="khmp">${E(ch)}</span>`).join("")}</span>`).join("");
       html = head(`Wort ${m.i + 1} / ${m.q.length}`) + progress(m.i / m.q.length) + `<div class="khm">
+        ${m.pts ? `<div class="khmteams" role="status">${m.pts.map((p, i) => `<span style="--tc:${HM_TEAMS[i][1]}" class="${i === m.turn && !done ? "dran" : ""}"><i></i>Team ${HM_TEAMS[i][0]}<b>${p}</b>${i === m.turn && !done ? "<small>ist dran</small>" : ""}</span>`).join("")}</div>` : ""}
         <div class="khmtop">${hmPic(m.err, mx, m.st)}<div class="khmhint"><small>${E(hmHintLabel())}</small>${m.err >= HM_TIPP || done ? `<b class="${size(hmHint(c))}">${face(hmText(hmHint(c)))}</b>` : `<b class="khmzu">Kommt nach ${HM_TIPP} Fehlern</b>`}
           <span class="khmlives">${done ? "" : `Noch <b>${mx - m.err}</b> Fehler erlaubt`}</span></div></div>
         <div class="khmword" aria-label="Gesuchtes Wort">${words}</div>
-        ${done ? `<div class="kfb ${m.st === "won" ? "good" : "bad"}"><b>${m.st === "won" ? (m.err ? "Erraten!" : "Erraten, ohne Fehler!") : "Leider nicht erraten."}</b>
+        ${done ? `<div class="kfb ${m.st === "won" ? "good" : "bad"}"><b>${m.st === "won" ? (m.pts ? `Team ${HM_TEAMS[m.turn][0]} hat das Wort fertig gemacht: +${HM_BONUS} Punkte!` : m.err ? "Erraten!" : "Erraten, ohne Fehler!") : "Leider nicht erraten."}</b>
             ${m.st === "lost" ? `<span>Das Wort: <b>${E(w)}</b></span>` : ""}
             <div class="kendb"><button class="kgo" data-k="hnext" autofocus>Weiter</button></div></div>`
           : `<div class="khmkeys">${HM_ABC.map(L => { const used = m.g.includes(L), hit = used && [...w].some(ch => hmIsL(ch) && hmBase(ch) === L);
@@ -311,7 +326,7 @@ function render(el, s, ctx = {}){
       s.mode = mode;
       if (mode === "karten" || mode === "schreiben") s.m = { q: ids, i: 0, flip: false, ok: 0, no: [], fb: null };
       else if (mode === "lernen"){ const st = {}; ids.forEach(id => { st[id] = lvl(byId[id]) >= 2 ? 1 : 0; }); s.m = { q: ids, st, total: ids.length, cur: null, fb: null }; }
-      else if (mode === "hangman") s.m = { q: k === "redo" ? ids : ids.slice(0, HM_RUNDE), i: 0, g: [], err: 0, st: null, ok: 0, no: [] };
+      else if (mode === "hangman") s.m = k === "mode" ? { setup: true, n: s.hmT || 0 } : hmNew(k === "redo" ? ids : ids.slice(0, HM_RUNDE));
       else if (mode === "test") s.m = { n: Math.min(20, cards.length), types: ["mc", "tf", "w"], qs: null, done: false };
       else if (mode === "zuordnen"){ const pick = mix(ids.slice()).slice(0, 6), tiles = [];
         pick.forEach(id => { tiles.push({ id, t: Q(byId[id]) }, { id, t: A(byId[id]) }); });
@@ -330,11 +345,15 @@ function render(el, s, ctx = {}){
         const later = m.q.indexOf(id, m.i + 1); if (later > m.i){ m.q.splice(later, 1); if (m.rep?.[id]) m.rep[id]--; } }
       m.fb = null; if (s.mode === "lernen") m.cur = null; else m.i++; }
     else if (k === "next"){ m.fb = null; if (s.mode === "lernen") m.cur = null; else m.i++; }
+    else if (k === "hteams") m.n = +v;
+    else if (k === "hgo"){ s.hmT = m.n; s.m = hmNew(pool().slice(0, HM_RUNDE)); }
     else if (k === "hl"){ if (m.st || m.g.includes(v)) return; const id = m.q[m.i], w = hmWord(byId[id]), ls = [...w].filter(hmIsL).map(hmBase);
-      m.g.push(v); if (!ls.includes(v)) m.err++;
-      if (ls.every(L => m.g.includes(L))){ m.st = "won"; m.ok++; D.mark(s.deck, id, true); }
-      else if (m.err >= hmMax(w)){ m.st = "lost"; m.no.push(id); D.mark(s.deck, id, false); } }
-    else if (k === "hnext"){ m.i++; m.g = []; m.err = 0; m.st = null; }
+      m.g.push(v); const hits = ls.filter(L => L === v).length; if (!hits) m.err++;
+      if (m.pts){ if (hits) m.pts[m.turn] += hits; }
+      if (ls.every(L => m.g.includes(L))){ m.st = "won"; m.ok++; if (m.pts) m.pts[m.turn] += HM_BONUS; D.mark(s.deck, id, true); }
+      else if (m.err >= hmMax(w)){ m.st = "lost"; m.no.push(id); D.mark(s.deck, id, false); }
+      if (m.pts && !hits && !m.st) m.turn = (m.turn + 1) % m.pts.length; }
+    else if (k === "hnext"){ m.i++; m.g = []; m.err = 0; m.st = null; if (m.pts){ m.first = (m.first + 1) % m.pts.length; m.turn = m.first; } }
     else if (k === "tn") m.n = +v;
     else if (k === "tt"){ m.types = m.types.includes(v) ? m.types.filter(x => x !== v) : m.types.concat(v); if (!m.types.length) m.types = [v]; }
     else if (k === "tgo"){
