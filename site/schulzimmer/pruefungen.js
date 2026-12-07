@@ -87,6 +87,8 @@ function close(quiet){ if (!ov) return; ov.remove(); ov = null; themeOff(); P = 
 function draw(){
   if (!ov) return;
   const keep = ov.querySelector(".pbody")?.scrollTop || 0;
+  /* Pipo 7.12.: nie selber nach oben springen. Das schon geladene Bild wiederverwenden, sonst ist es kurz 0 hoch und die Scrollposition geht verloren */
+  const oldImg = ov.querySelector(".pbild img");
   const n = P.tasks.length, doneN = P.done.filter(Boolean).length;
   const head = `<header class="phead"><button class="picon" data-p="quit" aria-label="Übungsprüfung beenden" title="Beenden (Esc)">${quitArm ? "<span class=\"pquit\">Wirklich beenden?</span>" : IC.x}</button>
     <div class="pprog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${doneN}"><i style="width:${(P.end ? 1 : doneN / n) * 100}%"></i></div>
@@ -111,6 +113,7 @@ function draw(){
       ${a.tipp && P.tipp ? `<p class="ptipp">${md(a.tipp)}</p>` : ""}
       <div class="pwork">${Ty.view(a, st, c)}</div></div></div>
     <footer class="pfoot${Ty.pad && !c.done ? " ppadf" : ""}">${foot ? `<div class="pfx">${foot}</div>` : ""}${fb}<div class="pacts">${acts}</div></footer>`;
+  const ni = ov.querySelector(".pbild img"); if (ni && oldImg && oldImg.complete && oldImg.naturalHeight && oldImg.getAttribute("src") === ni.getAttribute("src")) ni.replaceWith(oldImg);
   const b = ov.querySelector(".pbody"); if (b) b.scrollTop = keep;
 }
 /* Pipo 4.12.: Fenster vor dem Start, ob die Schulkarte erlaubt ist (Feld karte: true / false) */
@@ -173,7 +176,7 @@ function onEvt(e){
   if (!e.type.startsWith("pointer") && Ty.pointer && e.type !== "input") return;
   if (e.type === "pointerdown" && e.target.closest?.("[data-rc]")) e.preventDefault();
   const r = Ty.on?.(e, a, P.st[P.i], c);
-  if (r){ draw(); Ty.nach?.(ov.querySelector(".pbody"), P.st[P.i]); }
+  if (r) draw(); /* Pipo 7.12.: kein automatisches Scrollen mehr, die Kinder scrollen selbst */
 }
 addEventListener("keydown", e => {
   if (!ov || !P) return;
