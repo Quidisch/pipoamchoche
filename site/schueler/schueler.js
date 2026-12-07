@@ -55,7 +55,7 @@ let testStart = "";
 /* Reiter «Spiele» (Biber-Sprung): vorerst aus (SPIELE_FREI); Pipo wollte das Spiel als Karte unter dem Adventskalender. */
 const SPIELE_FREI = false;
 /* Pipo 7.12.: Biber-Sprung als Karte unter dem Adventskalender, zur Vorbereitung auf die Rechtschreibprüfung
-   am Donnerstag. Verschwindet am Fr 11.12.2026 um 18.00 Uhr (Pipo 7.12., Uhr des Geräts); mit #test-biber bleibt sie für Pipo sichtbar. */
+   am Freitag (Pipo 7.12. 18.20, vorher Donnerstag). Verschwindet am Fr 11.12.2026 um 18.00 Uhr (Pipo 7.12., Uhr des Geräts); mit #test-biber bleibt sie für Pipo sichtbar. */
 const BIBER_BIS = new Date(2026, 11, 11, 18, 0);
 const BIBER_FREI = true; /* Pipo 7.12. 18.17: «Live stellen» → für alle Kinder sichtbar bis BIBER_BIS */
 const biberBox = document.getElementById("sbiber");
@@ -66,7 +66,7 @@ function renderBiber(){
   biberBox.hidden = false;
   biberBox.innerHTML = `<button class="s-biberk" data-spiel="biber" aria-label="Biber-Sprung spielen">
     <span class="s-bk-bild" aria-hidden="true">${B.bild()}</span>
-    <span class="s-bk-text"><b>Biber-Sprung</b><span>Übe für die Rechtschreibprüfung am Donnerstag: Hilf dem Biber über drei Bäche!</span>
+    <span class="s-bk-text"><b>Biber-Sprung</b><span>Übe für die Rechtschreibprüfung am Freitag: Hilf dem Biber über drei Bäche!</span>
       <small>${z.offen ? (v.rekord || v.alle ? `Dein Rekord: ${v.rekord} · Bester von allen: ${v.alle} Punkte` : "k/ck, tz/z, ie/i, s/ss und doppelte Mitlaute") : `Der Biber schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
     <span class="s-bk-go">${z.offen ? "Spielen" : "Anschauen"}</span></button>`;
 }
