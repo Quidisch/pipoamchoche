@@ -67,7 +67,7 @@ function renderBiber(){
   biberBox.innerHTML = `<button class="s-biberk" data-spiel="biber" aria-label="Biber-Sprung spielen">
     <span class="s-bk-bild" aria-hidden="true">${B.bild()}</span>
     <span class="s-bk-text"><b>Biber-Sprung</b><span>Übe für die Rechtschreibprüfung am Donnerstag: Hilf dem Biber über drei Bäche!</span>
-      <small>${z.offen ? (v.rekord ? `Dein Rekord: ${v.rekord} Punkte` : "k/ck, tz/z, ie/i, s/ss und doppelte Mitlaute") : `Der Biber schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
+      <small>${z.offen ? (v.rekord || v.alle ? `Dein Rekord: ${v.rekord} · Bester von allen: ${v.alle} Punkte` : "k/ck, tz/z, ie/i, s/ss und doppelte Mitlaute") : `Der Biber schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
     <span class="s-bk-go">${z.offen ? "Spielen" : "Anschauen"}</span></button>`;
 }
 biberBox.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.BiberSprung.open(); } });
@@ -206,6 +206,7 @@ new MutationObserver(() => { const open = document.body.classList.contains("pov-
   if (open && !wasOpen) back = document.activeElement;
   if (wasOpen && !open){ render(); refocus(); } wasOpen = open; }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 document.addEventListener("biber-zu", () => { render(); refocus(); });
+document.addEventListener("biber-rekord", () => renderBiber());
 function refocus(){ const k = back?.dataset?.ex || back?.dataset?.dk || back?.dataset?.spiel; back = null; if (!k) return;
   main.querySelector(`[data-ex="${CSS.escape(k)}"],[data-dk="${CSS.escape(k)}"],[data-spiel="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
 

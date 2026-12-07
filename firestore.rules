@@ -119,6 +119,18 @@ service cloud.firestore {
                      || (request.resource.data.get('g', 0) == resource.data.get('g', 0) + 1 && request.resource.data.get('o', 0) == resource.data.get('o', 0)));
     }
 
+    // Biber-Sprung im Schülerbereich (Pipo 7.12.): «Bester von allen» pro Stufe s1…s3, nur { p: Punkte }.
+    // Ohne Anmeldung, keine Namen, keine Zeiten. Punkte dürfen nur steigen und höchstens 1000 sein.
+    function biberGueltig(d) {
+      return d.keys().hasOnly(['p']) && d.keys().hasAll(['p']) && d.p is int && d.p >= 0 && d.p <= 1000;
+    }
+    match /biberRekord/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 5;
+      allow create: if id.matches('^s[123]$') && biberGueltig(request.resource.data);
+      allow update: if biberGueltig(request.resource.data) && request.resource.data.p >= resource.data.p;
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
