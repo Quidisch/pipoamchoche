@@ -349,6 +349,118 @@ window.PRUEFUNGEN_OEFFENTLICH = [
      text: "Dico habite dans un arbre. Au [sous-sol] (Untergeschoss), il y a le robot. Au [premier] (ersten) étage, il y a la cuisine. La salle de bains est [en haut] (oben). La grand-mère est à [droite] (rechts), dans sa [chambre] (Zimmer). Le piano [n']est [pas] (nicht) dans la cuisine." }
   ]
  },
+ /* Pipo 7.12.: mehr Übungsprüfungen zu Dis donc! Unité 2 (6. Klasse), wieder in vier Stufen, neue eigene Sätze und Texte.
+    Dazu zwei Aufgaben wie 1B «Quel plan?» (Texte zu Grundrissen zuordnen) mit eigenen Grundriss-Zeichnungen
+    pruefung-bilder/quel-plan-1.svg (★★) und quel-plan-2.svg (★★★, zwei Pläne passen zu keinem Text). Erzeugt mit tools/quel-plan.py. */
+ {
+  id: "pub-franz-disdonc6-u2b-1",
+  name: "Dis donc! Unité 2 (Übung 2)",
+  fach: "Französisch",
+  stufe: "6. Klasse",
+  sterne: 1,
+  sterneVon: 4,
+  thema: "Wörter erkennen: Möbel, Räume, wo etwas ist, Fragewörter",
+  tasks: [
+   { typ: "paare", auftrag: "Dans la maison: Was gehört zusammen?",
+     paare: "la lampe = die Lampe\nle piano = das Klavier\nl'étagère = das Gestell\nl'affiche = das Plakat\nla plante = die Pflanze\nla porte = die Türe\nle tapis = der Teppich\nle fauteuil = der Sessel" },
+   { typ: "auswahl", auftrag: "Où est le ballon? Was heisst der Satz?",
+     fragen: "Le ballon est sous la chaise.\n* Der Ball ist unter dem Stuhl.\n- Der Ball ist auf dem Stuhl.\n- Der Ball ist hinter dem Stuhl.\n\nLe ballon est sur l'armoire.\n* Der Ball ist auf dem Schrank.\n- Der Ball ist im Schrank.\n- Der Ball ist vor dem Schrank.\n\nLe ballon est derrière le lit.\n* Der Ball ist hinter dem Bett.\n- Der Ball ist unter dem Bett.\n- Der Ball ist neben dem Bett.\n\nLe ballon est à droite de la porte.\n* Der Ball ist rechts von der Türe.\n- Der Ball ist links von der Türe.\n- Der Ball ist vor der Türe.\n\nLe ballon est au milieu de la chambre.\n* Der Ball ist in der Mitte vom Zimmer.\n- Der Ball ist hinter dem Zimmer.\n- Der Ball ist unter dem Zimmer.\n\nLe ballon est entre la table et le piano.\n* Der Ball ist zwischen dem Tisch und dem Klavier.\n- Der Ball ist auf dem Tisch.\n- Der Ball ist links vom Klavier." },
+   { typ: "lueckentext", auftrag: "Was macht man in diesem Raum? Setze den Raum ein.", bausteine: true,
+     tipp: "Die deutschen Wörter in Klammern helfen dir.",
+     text: "On dort dans la [chambre]. (schlafen)\n\nOn cuisine dans la [cuisine]. (kochen)\n\nOn mange dans la [salle à manger]. (essen)\n\nOn lave le linge dans la [buanderie]. (Wäsche waschen)\n\nOn regarde la télé dans le [salon]. (fernsehen)\n\nOn prend un bain dans la [salle de bains]. (baden)" },
+   { typ: "paare", auftrag: "Les mots interrogatifs: Was gehört zusammen?",
+     paare: "qui? = wer?\noù? = wo?\ncombien? = wie viele?\ncomment? = wie?\nqu'est-ce que? = was?\nquelle? = welche?" },
+   { typ: "auswahl", auftrag: "Les étages: Welches Stockwerk ist gemeint?",
+     fragen: "J'habite au 3ème étage.\n* troisième\n- deuxième\n- premier\n\nLa chambre est au 1er étage.\n* premier\n- deuxième\n- quatrième\n\nTom habite au 2ème étage.\n* deuxième\n- troisième\n- premier\n\nLe bureau est au 4ème étage.\n* quatrième\n- cinquième\n- troisième" },
+   { typ: "richtigfalsch", auftrag: "Richtig oder falsch?",
+     aussagen: "R: «Je n'habite pas à Paris.» heisst: Ich wohne nicht in Paris.\nF: «Le chat n'est pas sous la table.» heisst: Die Katze ist unter dem Tisch.\nR: «en haut» heisst «oben».\nF: «en bas» heisst «oben».\nR: Die Waschküche (la buanderie) ist oft im Untergeschoss.\nR: «le séjour» ist ein anderes Wort für «le salon».\nF: «la salle de bains» ist das Esszimmer." }
+  ]
+ },
+ {
+  id: "pub-franz-disdonc6-u2b-2",
+  name: "Dis donc! Unité 2 (Übung 2)",
+  fach: "Französisch",
+  stufe: "6. Klasse",
+  sterne: 2,
+  sterneVon: 4,
+  thema: "Quel plan? Texte zu Grundrissen, Wörter schreiben, ne … pas mit Hilfe",
+  tasks: [
+   { typ: "auswahl", auftrag: "Quel plan? Lies die Texte. Welcher Grundriss passt?", bild: "quel-plan-1.svg",
+     bildtext: "Sechs nummerierte Grundrisse mit Möbeln, je ein Stockwerk",
+     tipp: "Schau die Möbel an: Herd = la cuisine, Tisch mit Stühlen = la salle à manger, Sofa = le salon, Bett = la chambre, Badewanne = la salle de bains, nur ein WC = les toilettes, Waschmaschine = la buanderie. Zähle auch die Räume.",
+     lesetext: "**Texte A**\nJe m'appelle Léa. Ma maison a deux étages. Au rez-de-chaussée, il y a la cuisine et le salon. Au premier étage, il y a deux chambres et la salle de bains.\n\n**Texte B**\nMoi, c'est Noah. Au rez-de-chaussée de ma maison, il y a la cuisine, la salle à manger et les toilettes. Au premier étage, il y a ma chambre, la salle de bains et le séjour.\n\n**Texte C**\nJe suis Mia. Au rez-de-chaussée, il y a la buanderie, la salle à manger et le salon. Au premier étage, il y a deux chambres et un WC.",
+     fragen: "Texte A: au rez-de-chaussée\n* Plan 4\n- Plan 1\n- Plan 5\n\nTexte A: au premier étage\n* Plan 2\n- Plan 3\n- Plan 6\n\nTexte B: au rez-de-chaussée\n* Plan 1\n- Plan 4\n- Plan 5\n\nTexte B: au premier étage\n* Plan 6\n- Plan 2\n- Plan 3\n\nTexte C: au rez-de-chaussée\n* Plan 5\n- Plan 1\n- Plan 4\n\nTexte C: au premier étage\n* Plan 3\n- Plan 2\n- Plan 6" },
+   { typ: "eingabe", auftrag: "Schreibe das Wort auf Französisch, mit dem Artikel le, la oder l'.",
+     tipp: "Vor einem Vokal steht l': l'étagère.",
+     fragen: "die Lampe = la lampe\ndas Klavier = le piano\ndas Gestell = l'étagère\nder Sessel = le fauteuil\ndie Kommode = la commode\nder Tisch = la table\ndie Küche = la cuisine\ndas Schlafzimmer = la chambre" },
+   { typ: "lueckentext", auftrag: "du, de la oder de l'? Setze ein.", bausteine: true,
+     tipp: "de + le = du. de + la bleibt de la. Vor einem Vokal: de l'.",
+     text: "Le chat est à droite [du] lit.\n\nLa plante est à gauche [de la] porte.\n\nLe piano est au milieu [du] salon.\n\nLa lampe est à droite [de l']armoire.\n\nLe tapis est au milieu [de la] chambre.\n\nLa chaise est à gauche [de l']étagère." },
+   { typ: "lueckentext", auftrag: "Nein! Setze ne, n' und pas ein.", bausteine: true,
+     tipp: "ne steht vor dem Verb, pas danach. Vor einem Vokal wird ne zu n'.",
+     text: "Le chat [n']est [pas] sous le lit.\n\nNous [n']habitons [pas] au premier étage.\n\nMon frère [ne] range [pas] sa chambre.\n\nLa lampe [n']est [pas] sur la table.\n\nTu [ne] dessines [pas] ta maison." },
+   { typ: "lueckentext", auftrag: "ou oder u? Schreibe die fehlenden Buchstaben.", bausteine: false,
+     tipp: "«ou» klingt wie das deutsche u. Das französische «u» klingt wie ü. Das deutsche Wort hilft dir.",
+     text: "n[ou]s (wir) · v[ou]s (ihr) · t[u] (du) · le j[ou]r (der Tag) · la r[u]e (die Strasse) · le l[ou]p (der Wolf) · la j[u]pe (der Jupe) · la d[ou]che (die Dusche)" },
+   { typ: "auswahl", auftrag: "Welche Antwort passt zur Frage?",
+     fragen: "Où est ta chambre?\n* Au premier étage.\n- Trois.\n- Ma sœur.\n\nQui habite avec toi?\n* Mon père et ma sœur.\n- Au rez-de-chaussée.\n- Quatre pièces.\n\nCombien de pièces a ton appartement?\n* Cinq.\n- Au deuxième étage.\n- Il s'appelle Max.\n\nComment s'appelle ton chat?\n* Il s'appelle Félix.\n- Sous le lit.\n- Deux.\n\nQuelle chambre est au milieu?\n* La chambre de Mia.\n- Je range ma chambre.\n- Oui, merci." }
+  ]
+ },
+ {
+  id: "pub-franz-disdonc6-u2b-3",
+  name: "Dis donc! Unité 2 (Übung 2)",
+  fach: "Französisch",
+  stufe: "6. Klasse",
+  sterne: 3,
+  sterneVon: 4,
+  thema: "Selber schreiben: Quel plan?, Lage, Verneinung, Fragewörter und ein Lesetext",
+  tasks: [
+   { typ: "eingabe", auftrag: "Quel plan? Lies die Texte. Schreibe die Nummer des passenden Grundrisses.", bild: "quel-plan-2.svg", klein: true,
+     bildtext: "Acht nummerierte Grundrisse mit Möbeln, je ein Stockwerk oder eine Wohnung",
+     tipp: "Zwei Pläne passen zu keinem Text. Achte auf die Anzahl Räume und auf Badewanne oder nur WC. Arbeite nach dem Ausschlussverfahren.",
+     lesetext: "**Texte A**\nSalut, je suis Marco. J'habite dans un appartement au deuxième étage. Dans l'appartement, il y a la cuisine, le salon, ma chambre et la salle de bains. Les toilettes sont dans la salle de bains.\n\n**Texte B**\nMoi, c'est Sofia. Ma maison a deux étages et un sous-sol. Au sous-sol, il y a la buanderie. Au rez-de-chaussée, il y a la salle à manger, la cuisine et les toilettes. Au premier étage, il y a la salle de bains, ma chambre et la chambre de mon frère.\n\n**Texte C**\nJe m'appelle Lina. J'habite avec mes parents et mes deux sœurs. Au rez-de-chaussée, il y a le salon, la cuisine et la salle de bains. En haut, au premier étage, il y a trois chambres: ma chambre, la chambre de mes sœurs et la chambre de mes parents.",
+     fragen: "Texte A: l'appartement de Marco → Plan = 3\nTexte B: au sous-sol → Plan = 5\nTexte B: au rez-de-chaussée → Plan = 8\nTexte B: au premier étage → Plan = 1\nTexte C: au rez-de-chaussée → Plan = 6\nTexte C: au premier étage → Plan = 4" },
+   { typ: "eingabe", auftrag: "Wo ist das? Schreibe auf Französisch.",
+     tipp: "de + le = du, de + la = de la, vor einem Vokal de l'.",
+     fragen: "auf dem Tisch = sur la table\nvor dem Fenster = devant la fenêtre\nzwischen dem Bett und dem Schrank = entre le lit et l'armoire\nlinks vom Sessel = à gauche du fauteuil\nrechts von der Türe = à droite de la porte\nin der Mitte vom Wohnzimmer = au milieu du salon | au milieu du séjour" },
+   { typ: "eingabe", auftrag: "Verneine den Satz mit ne … pas oder n' … pas.",
+     tipp: "ne steht vor dem Verb, pas danach. Vor einem Vokal: n'.",
+     fragen: "Nous habitons au rez-de-chaussée. = Nous n'habitons pas au rez-de-chaussée\nLe lit est sous la fenêtre. = Le lit n'est pas sous la fenêtre\nMon frère regarde la télé. = Mon frère ne regarde pas la télé\nTu ouvres la porte. = Tu n'ouvres pas la porte\nElle range l'armoire. = Elle ne range pas l'armoire\nJ'aime le grenier. = Je n'aime pas le grenier" },
+   { typ: "lueckentext", auftrag: "Schreibe das passende Fragewort. Die Antwort hilft dir.", bausteine: false,
+     tipp: "Am Satzanfang schreibst du gross. Bei «wo» brauchst du einen Akzent: Où.",
+     text: "[Où] est le chat? – Il est sous le lit.\n\n[Qui] habite au deuxième étage? – La famille Rossi.\n\n[Combien] de pièces a ton appartement? – Quatre.\n\n[Comment] s'appelle ta sœur? – Elle s'appelle Mia.\n\n[Quelle] pièce est en haut? – Le grenier.\n\n[Qu'est-ce que] tu fais au salon? – Je regarde la télé." },
+   { typ: "richtigfalsch", auftrag: "Lies den Text. Richtig oder falsch?",
+     lesetext: "**Chez Marco**\nJe m'appelle Marco. J'habite dans une grande maison avec mes parents et mes deux frères. Au rez-de-chaussée, il y a la cuisine et le salon. Ma chambre est au premier étage, entre la salle de bains et la chambre de mes frères. Dans ma chambre, il y a un lit, une table et une étagère avec beaucoup de livres. Je n'aime pas ranger ma chambre! Mon chien Max dort devant la porte.",
+     aussagen: "R: Marco habite dans une maison.\nF: Marco a une sœur.\nR: La cuisine est au rez-de-chaussée.\nF: La chambre de Marco est au deuxième étage.\nR: La chambre de Marco est entre la salle de bains et la chambre de ses frères.\nF: Marco aime ranger sa chambre.\nR: Le chien dort devant la porte." }
+  ]
+ },
+ {
+  id: "pub-franz-disdonc6-u2b-4",
+  name: "Dis donc! Unité 2 (Übung 2)",
+  fach: "Französisch",
+  stufe: "6. Klasse",
+  sterne: 4,
+  sterneVon: 4,
+  thema: "Profi: Logical, Sätze übersetzen, mit Non antworten, Lesetext mit Fragen",
+  tasks: [
+   { typ: "auswahl", auftrag: "Qui habite où? Lies die Informationen und löse das Logical.",
+     tipp: "Beginne mit den sicheren Informationen (1 und 3). Dann findest du den Rest nach und nach heraus.",
+     lesetext: "Anna, Luca und Sara wohnen im gleichen Haus: au rez-de-chaussée, au premier étage und au deuxième étage. Jedes Kind hat ein Tier: un chien, un chat oder un poisson.\n1. Luca habite au rez-de-chaussée.\n2. Le chien n'habite pas en haut.\n3. Sara n'habite pas au premier étage.\n4. Le poisson habite au deuxième étage.\n5. Luca n'a pas de chien.",
+     fragen: "Qui habite au premier étage?\n* Anna\n- Luca\n- Sara\n\nQui habite en haut, au deuxième étage?\n* Sara\n- Anna\n- Luca\n\nQuel animal a Luca?\n* un chat\n- un chien\n- un poisson\n\nQuel animal a Anna?\n* un chien\n- un chat\n- un poisson\n\nOù habite le poisson?\n* au deuxième étage\n- au premier étage\n- au rez-de-chaussée" },
+   { typ: "eingabe", auftrag: "Schreibe den Satz auf Französisch.",
+     tipp: "à + le = au. de + le = du. Vor einem Vokal: n'.",
+     fragen: "Mein Zimmer ist im ersten Stock. = Ma chambre est au premier étage\nDie Lampe ist auf dem Tisch. = La lampe est sur la table\nDer Hund ist nicht im Wohnzimmer. = Le chien n'est pas dans le salon | Le chien n'est pas au salon | Le chien n'est pas dans le séjour\nWie heisst dein Bruder? = Comment s'appelle ton frère\nDas Badezimmer ist zwischen der Küche und dem Wohnzimmer. = La salle de bains est entre la cuisine et le salon | La salle de bains est entre la cuisine et le séjour\nWir wohnen im Erdgeschoss. = Nous habitons au rez-de-chaussée | On habite au rez-de-chaussée\nDas Klavier ist rechts vom Fenster. = Le piano est à droite de la fenêtre" },
+   { typ: "eingabe", auftrag: "Antworte mit «Non, je …» und verneine.",
+     tipp: "Aus «tu» wird «je», aus «ta/tes» wird «ma/mes»: Tu ranges ta chambre? → Non, je ne range pas ma chambre.",
+     fragen: "Tu habites au premier étage? = Non, je n'habite pas au premier étage | Je n'habite pas au premier étage\nTu ranges ta chambre? = Non, je ne range pas ma chambre | Je ne range pas ma chambre\nTu aimes le grenier? = Non, je n'aime pas le grenier | Je n'aime pas le grenier\nTu regardes la télé au salon? = Non, je ne regarde pas la télé au salon | Je ne regarde pas la télé au salon\nTu dessines ta maison? = Non, je ne dessine pas ma maison | Je ne dessine pas ma maison" },
+   { typ: "eingabe", auftrag: "Lies den Text und beantworte die Fragen kurz.", klein: true,
+     lesetext: "**L'appartement de Nina**\nSalut! Je suis Nina. J'habite à Genève avec mon père et ma sœur Zoé. Notre appartement est au quatrième étage. Il a cinq pièces: la cuisine, le salon, la salle de bains, la chambre de mon père et notre chambre. Zoé et moi, nous dormons dans la même chambre. Mon lit est à gauche de la fenêtre, le lit de Zoé est à droite. Entre les deux lits, il y a un tapis rouge. Le piano est dans le salon, devant l'étagère. Mon hamster Pico habite dans une cage sur la commode.",
+     fragen: "Où habite Nina? = à Genève | Genève\nL'appartement est à quel étage? = au quatrième étage | quatrième | au 4ème étage | 4ème | 4\nCombien de pièces a l'appartement? = cinq | 5\nComment s'appelle la sœur de Nina? = Zoé | Zoe\nLe lit de Zoé est à gauche ou à droite de la fenêtre? = à droite | à droite de la fenêtre\nQu'est-ce qu'il y a entre les deux lits? = un tapis rouge | un tapis | le tapis | tapis | tapis rouge\nOù est la cage de Pico? = sur la commode" },
+   { typ: "lueckentext", auftrag: "Ma chambre: Schreibe die fehlenden Wörter.", bausteine: false,
+     tipp: "Die deutschen Wörter in Klammern helfen dir. Achte auf die Akzente.",
+     text: "Ma chambre est au [deuxième] (zweiten) étage. Le [lit] (Bett) est à gauche de la [fenêtre] (Fenster). L'armoire est [derrière] (hinter) la porte. Le tapis est [au milieu] (in der Mitte) de la chambre. Mon chat dort [sous] (unter) le lit. Il [n']aime [pas] (nicht) l'armoire." }
+  ]
+ },
  /* NMG Appenzellerland (5. Klasse), Pipo 4.12., aus den Lösungsblättern AB 1.3–1.12 und den Lernzielen.
     Die Kinder dürfen ihre Schulkarte Appenzellerland (1:75 000) und ihren Massstreifen brauchen.
     Teil 1 = mit Karte und Massstreifen, Teil 2 = ohne Karte (wie in den Lernzielen). Bilder = eigene Zeichnungen in pruefung-bilder/ (Windrose, Signaturen, Gemeinde-Skizze, Höhenprofil, Säntis-Skizze). */
