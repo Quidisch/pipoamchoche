@@ -1037,10 +1037,19 @@ $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-fa
 $("#tiles").addEventListener("click", e => { const b = e.target.closest("[data-tile]"); if(!b) return;
   setTag(state.tag === b.dataset.tile ? null : b.dataset.tile);
   $("#alle").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); });
-$("#random").addEventListener("click", () => {
-  const cur = (location.hash.match(/^#rezept\/(.+)$/) || [])[1];
-  const pool = RECIPES.length > 1 ? RECIPES.filter(r => r.id !== cur) : RECIPES;
-  location.hash = "rezept/" + pool[Math.floor(Math.random() * pool.length)].id; });
+/* «Wer kocht?» statt Zufallsrezept (Pipo 2026-12-08): Auswahl der Personen, zeigt deren Rezepte */
+function renderWer(){
+  $("#wer-liste").innerHTML = AUTHORS.map(a => `<button type="button" data-wer="${esc(a)}" aria-pressed="${state.von === a}">${esc(a)} <small>${RECIPES.filter(r => r.von === a).length}</small></button>`).join("");
+}
+$("#wer").addEventListener("click", () => {
+  const offen = $("#wer-liste").hidden;
+  if (offen) renderWer();
+  $("#wer-liste").hidden = !offen; $("#wer").setAttribute("aria-expanded", offen); });
+$("#wer-liste").addEventListener("click", e => { const b = e.target.closest("[data-wer]"); if(!b) return;
+  state.von = state.von === b.dataset.wer ? null : b.dataset.wer; state.tag = null; state.fav = false;
+  $("#wer-liste").hidden = true; $("#wer").setAttribute("aria-expanded", false);
+  renderTags(); renderTiles(); renderGrid();
+  if (state.von) $("#alle").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); });
 $("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
 $("#view-recipe").addEventListener("click", e => {
   const m = location.hash.match(/^#rezept\/(.+)$/); if (!m) return;
