@@ -32,10 +32,14 @@ jobs:
       - run: node tools/rezeptseiten.js
       # Luftraum (DABS) für den Gleitschirm-Bereich (tools/flugdaten.sh, Fehler stoppen nichts)
       - run: bash tools/flugdaten.sh
-      # Lawinenbulletin und SLF-Schneestationen für den Ski-Bereich (tools/skidaten.sh, Fehler stoppen nichts)
-      - run: bash tools/skidaten.sh
-      # Hütten und Biwaks für den Biwak-Bereich (OpenStreetMap, höchstens wöchentlich neu, tools/huetten.sh)
-      - run: bash tools/huetten.sh
+      # Ski- und Biwak-Bereich deaktiviert (Pipo 2026-12-08): Code bleibt im Repo, wird aber nicht veröffentlicht.
+      # /ski/ und /biwak/ leiten auf die Startseite. Wieder einschalten: diesen Schritt entfernen und
+      # «bash tools/skidaten.sh» + «bash tools/huetten.sh» wieder hier einfügen.
+      - run: |
+          for d in ski biwak; do
+            rm -rf "site/$d" && mkdir -p "site/$d"
+            printf '<!DOCTYPE html>\n<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/"><title>Pipo am choche</title></head><body><a href="/">Zur Startseite</a></body></html>\n' > "site/$d/index.html"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
