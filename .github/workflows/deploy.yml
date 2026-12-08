@@ -40,7 +40,7 @@ jobs:
             rm -rf "site/$d" && mkdir -p "site/$d"
             printf '<!DOCTYPE html>\n<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/"><title>Pipo am choche</title></head><body><a href="/">Zur Startseite</a></body></html>\n' > "site/$d/index.html"
           done
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ./site
       # Erster Versuch; GitHub findet das Artefakt manchmal erst nach ein paar Sekunden.
