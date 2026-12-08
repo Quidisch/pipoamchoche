@@ -18,6 +18,59 @@ const P = (per, label, mehrzahl) => ({ per, label, mehrzahl });
 const KLEIN = { klein: true };
 /* [Muster (Kleinbuchstaben, ohne Umlaute), Produktname, Gang, Masseinheit, Packung, Gramm pro EL] */
 const PRODUKTE = [
+  /* Hüttenrezepte (Konkordiahütte): zuerst die genaueren Muster */
+  [/kartoffelstock/, "Kartoffelstock-Pulver", 6, null, KLEIN],
+  [/(burebrot|campagnard|huttenbrot|kartoffelbrot|multikorn|roggenbrot|zahringer)-mehl/, null, 4, "g", P(1000, "1 kg"), 10],
+  [/grahammehl/, "Grahammehl", 4, "g", P(1000, "1 kg"), 10],
+  [/sauerteigpulver|levit/, "Sauerteigpulver", 4, null, KLEIN],
+  [/apfelmus/, "Apfelmus", 5, "g", P(700, "Glas (700 g)", "Gläser (700 g)")],
+  [/konfiture|gelee/, null, 5, "g", P(500, "Glas (500 g)", "Gläser (500 g)")],
+  [/vanillezucker/, "Vanillezucker", 4, null, KLEIN],
+  [/vanilleschote/, "Vanilleschote", 4, null, KLEIN],
+  [/rahmhalter/, "Rahmhalter", 4, null, KLEIN],
+  [/maizena/, "Maizena", 4, null, KLEIN],
+  [/gelatine/, "Gelatine", 4, null, KLEIN],
+  [/creme-pulver|flanpulver/, null, 4, null, KLEIN],
+  [/kakaopulver/, "Kakaopulver", 4, null, KLEIN],
+  [/milchschokolade/, "Milchschokolade", 4, "g", P(100, "Tafel (100 g)", "Tafeln (100 g)")],
+  [/schokoladenglasur/, "Schokoladen-Kuchenglasur", 4, "g", P(125, "125 g")],
+  [/gemahlene haselnusse/, "Gemahlene Haselnüsse", 4, "g", P(200, "200 g")],
+  [/gemahlene mandeln/, "Gemahlene Mandeln", 4, "g", P(200, "200 g")],
+  [/^haselnusse$/, "Haselnüsse, ganz", 4, "g", P(200, "200 g")],
+  [/mandelsplitter/, "Mandelsplitter", 4, "g", P(100, "100 g")],
+  [/kastanienpuree/, "Kastanienpüree", 3, "g", P(250, "250 g")],
+  [/blatterteig/, "Blätterteig, ausgewallt", 3, "g", P(320, "Rolle (320 g)", "Rollen (320 g)")],
+  [/vollrahm|schlagrahm/, "Vollrahm", 3, "ml", P(250, "2,5 dl")],
+  [/\beiweiss/, "Eier", 3, "st", P(6, "6er-Pack")],
+  [/reibkase/, "Reibkäse", 3, "g", P(120, "120 g")],
+  [/^(wurziger )?kase$/, "Würziger Käse (z. B. Appenzeller)", 3, "g", P(200, "200 g")],
+  [/rosti/, "Rösti (Beutel)", 3, "g", P(500, "Beutel (500 g)", "Beutel (500 g)")],
+  [/kirsch/, "Kirsch", 8, null, KLEIN],
+  [/weisswein/, "Weisswein", 8, "ml", P(750, "Flasche (75 cl)", "Flaschen (75 cl)")],
+  [/espresso|^kaffee$/, "Kaffee", 5, null, KLEIN],
+  [/aceto|balsamico/, "Aceto balsamico", 6, null, KLEIN],
+  [/himbeeren/, "Himbeeren (tiefgekühlt)", 9, "g", P(500, "500 g")],
+  [/beeren/, "Beeren", 0, "g", P(250, "Schale (250 g)", "Schalen (250 g)")],
+  [/fruchtcocktail/, "Fruchtcocktail (Dose)", 6, "st", null],
+  [/^fruchte/, "Früchte nach Saison", 0, "g", null],
+  [/birne/, "Birnen", 0, "st", null],
+  [/banane/, "Bananen", 0, "st", null],
+  [/zucchetti/, "Zucchetti", 0, "g", null],
+  [/aubergine/, "Auberginen", 0, "g", null],
+  [/randen/, "Randen", 0, "g", null],
+  [/rotkraut/, "Rotkraut", 0, "g", null],
+  [/^gemuse$/, "Gemüse (Wirz, Mangold, Rüebli, Stangensellerie)", 0, "g", null],
+  [/silberzwiebel/, "Silberzwiebeln", 6, null, KLEIN],
+  [/safran/, "Safran", 7, null, KLEIN],
+  [/nelke/, "Nelkenpulver", 7, null, KLEIN],
+  [/gelberbsen/, "Gelberbsen", 6, "g", P(500, "500 g")],
+  [/rote linsen/, "Rote Linsen", 6, "g", P(500, "500 g")],
+  [/quinoa/, "Quinoa", 6, "g", P(500, "500 g")],
+  [/pizzoccheri/, "Pizzoccheri", 6, "g", P(500, "500 g")],
+  [/pelati/, "Pelati (Dose)", 6, "g", P(400, "Dose (400 g)", "Dosen (400 g)")],
+  [/sultaninen/, "Sultaninen", 5, null, KLEIN],
+  [/brotscheiben|hartes brot|brotwurfeli/, "Brot", 1, null, P(500, "Brot (500 g)", "Brote (500 g)")],
+  [/semmeli/, "Semmeli", 1, "st", null],
   [/knoblauch/, "Knoblauch", 0, "st", P(10, "Knolle", "Knollen")],
   [/fruhlingszwiebel/, "Frühlingszwiebeln", 0, "st", P(6, "Bund", "Bund")],
   [/schalotte/, "Schalotten", 0, "st", null],
@@ -134,7 +187,7 @@ function grundmenge(q, u, gramPerEL){
   if (f[0] === "el") return gramPerEL ? { dim:"g", q:q * f[1] * gramPerEL } : { dim:"el", q:q * f[1] };
   return { dim:f[0], q:q * f[1] };
 }
-const VORSATZ = /^(etwas|ca\.)\s+|^[\d½¼¾–-]+\s+(messerspitzen?|prisen?|handvoll|zweige)\s+|^zweige\s+/i;
+const VORSATZ = /^(etwas|ca\.|einige|wenig)\s+|^[\d½¼¾–-]+\s+(messerspitzen?|prisen?|handvoll|zweige)\s+|^zweige\s+/i;
 const gross = s => s.replace(/^\w/u, c => c.toUpperCase());
 /* Teile ohne Nomen («fein gehackt», «in Stücken») zählen nicht als eigenes Produkt. */
 const teile = name => name.replace(/\([^)]*\)/g, "").replace(/\s*·.*$/, "").split(/,|\bund\b/)
