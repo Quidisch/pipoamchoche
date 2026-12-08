@@ -479,15 +479,6 @@ function seasonText(r){
   const ms = [...r.season].sort((a, b) => a - b), short = m => MONATE[m - 1].slice(0, 3);
   return "Saison: " + (ms.length > 2 ? short(ms[0]) + "–" + short(ms[ms.length - 1]) : ms.map(short).join(", "));
 }
-function renderSeason(){
-  const m = new Date().getMonth() + 1;
-  const now = RECIPES.filter(r => inSeason(r, m)), year = RECIPES.filter(allYear);
-  const list = [...now, ...year].slice(0, 4);
-  $("#h-saison").textContent = "Saisonal im " + MONATE[m - 1];
-  $("#saison-block").hidden = !list.length;
-  $("#saison").innerHTML = list.map(r => { const c = cat(r.tags[0]);
-    return `<a class="mini" href="#rezept/${r.id}"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small>${esc(r.tags[0])}<span class="tag">· ${inSeason(r, m) ? "Jetzt in Saison" : "Ganzes Jahr"}</span></small></span></a>`; }).join("");
-}
 function renderTiles(){
   $("#tiles").innerHTML = TILE_CATS.map(t => { const c = cat(t), n = RECIPES.filter(r => r.tags.includes(t)).length;
     return `<button class="tile" type="button" data-tile="${esc(t)}" aria-pressed="${state.tag === t}" style="--tint:${c.tint}">${ic(c.icon)}<b>${esc(t)}</b><small>${anzahl(n)}</small></button>`; }).join("");
@@ -1076,4 +1067,4 @@ $("#view-recipe").addEventListener("click", e => {
   $("#view-recipe").querySelector(sel)?.focus({preventScroll:true});
 });
 addEventListener("hashchange", route);
-renderShopCount(); renderSeason(); renderTiles(); renderTags(); renderGrid(); route();
+renderShopCount(); renderTiles(); renderTags(); renderGrid(); route();
