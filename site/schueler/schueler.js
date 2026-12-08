@@ -76,7 +76,7 @@ setInterval(() => { if (!document.hidden) renderBiber(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) renderBiber(); });
 /* Pipo 8.12.: NMG-Spiel «Gemeinde-Jagd» (Appenzeller Gemeinden, Jagd + Puzzle) als Karte unter dem Biber-Sprung.
    Erst sichtbar, wenn Pipo es freigibt (GEMEINDEN_FREI); bis dahin nur mit #test-gemeinden. */
-const GEMEINDEN_FREI = false;
+const GEMEINDEN_FREI = true; /* Pipo 8.12. 16.23: «live stellen» → für alle Kinder sichtbar */
 const gemBox = document.getElementById("sgemeinden");
 function renderGemeinden(){
   const J = window.GemeindeJagd, test = testIds.has("gemeinden"), da = !!J && (GEMEINDEN_FREI || test);
