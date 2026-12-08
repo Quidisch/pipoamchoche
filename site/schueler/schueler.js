@@ -74,14 +74,33 @@ function renderBiber(){
 biberBox.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.BiberSprung.open(); } });
 setInterval(() => { if (!document.hidden) renderBiber(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) renderBiber(); });
+/* Pipo 8.12.: NMG-Spiel «Gemeinde-Jagd» (Appenzeller Gemeinden, Jagd + Puzzle) als Karte unter dem Biber-Sprung.
+   Erst sichtbar, wenn Pipo es freigibt (GEMEINDEN_FREI); bis dahin nur mit #test-gemeinden. */
+const GEMEINDEN_FREI = false;
+const gemBox = document.getElementById("sgemeinden");
+function renderGemeinden(){
+  const J = window.GemeindeJagd, test = testIds.has("gemeinden"), da = !!J && (GEMEINDEN_FREI || test);
+  if (!gemBox) return;
+  if (!da){ gemBox.hidden = true; gemBox.innerHTML = ""; return; }
+  J.test(test);
+  const v = J.stand(), z = J.zeit(), offen = z.offen || test;
+  gemBox.hidden = false;
+  gemBox.innerHTML = `<button class="s-biberk s-gemk" data-spiel="gemeinden" aria-label="Gemeinde-Jagd spielen">
+    <span class="s-bk-bild" aria-hidden="true">${J.bild()}</span>
+    <span class="s-bk-text"><b>Gemeinde-Jagd</b><span>NMG: Hilf Bläss, alle Gemeinden im Appenzellerland zu finden!</span>
+      <small>${offen ? (v.sterne ? `Deine Sterne: ${v.sterne} von ${v.von}` : "Jagd und Puzzle mit allen 20 Gemeinden und 6 Bezirken") : `Bläss schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
+    <span class="s-bk-go">${offen ? "Spielen" : "Anschauen"}</span></button>`;
+}
+gemBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.GemeindeJagd.open(); } });
+setInterval(() => { if (!document.hidden) renderGemeinden(); }, 60000);
 const spieleDa = () => !!window.BiberSprung && SPIELE_FREI; /* Pipo 7.12.: statt Reiter die Karte unter dem Adventskalender */
 const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen" || h === "spiele") tab = h;
-  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (t[1] !== "biber"){ tab = "pruefungen"; testStart = t[1]; } } };
+  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (t[1] !== "biber" && t[1] !== "gemeinden"){ tab = "pruefungen"; testStart = t[1]; } } };
 fromHash();
 const main = document.getElementById("smain");
 
 function render(){
-  renderBiber();
+  renderBiber(); renderGemeinden();
   if (tab === "spiele" && !spieleDa()) tab = "pruefungen";
   if (tab === "spiele"){ renderSpiele(); return; }
   const P = exams(), K = decks();
@@ -207,6 +226,7 @@ new MutationObserver(() => { const open = document.body.classList.contains("pov-
   if (open && !wasOpen) back = document.activeElement;
   if (wasOpen && !open){ render(); refocus(); } wasOpen = open; }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 document.addEventListener("biber-zu", () => { render(); refocus(); });
+document.addEventListener("gemeinden-zu", () => render());
 document.addEventListener("biber-rekord", () => renderBiber());
 function refocus(){ const k = back?.dataset?.ex || back?.dataset?.dk || back?.dataset?.spiel; back = null; if (!k) return;
   main.querySelector(`[data-ex="${CSS.escape(k)}"],[data-dk="${CSS.escape(k)}"],[data-spiel="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
@@ -220,6 +240,7 @@ lock(); addEventListener("pointerdown", lock, { once: true }); addEventListener(
 function zurueck(){
   const q = sel => document.querySelector(sel);
   if (window.BiberSprung?.offen()){ q(".bb [data-zu]")?.click(); return; }
+  if (window.GemeindeJagd?.offen()){ const m = q(".gj [data-menu]"); if (m && !m.hidden) m.click(); else window.GemeindeJagd.close(); return; }
   const b = q("[data-dzu]") || q("[data-zu]") || (ov && (ov.querySelector('[data-k="menu"]') || ov.querySelector('[data-k="close"]'))) || q('[data-p="quit"]');
   if (b){ b.click(); return; }
   if (ov) closeDeck();
