@@ -1,7 +1,7 @@
 /* Gemeinde-Jagd (Pipo 8.12.): NMG-Spiel im Schülerbereich, damit sich die Kinder die Appenzeller Gemeinden merken.
    Zwei Spiele in einem (Pipo wählte «Beides in einem Spiel»):
-   - Geissen-Jagd (Pipo 8.12.: «noch kein Reiz, ich sehe ja die Grenzen»): Die Karte zeigt nur den Umriss, die Gemeindegrenzen
-     erscheinen erst, wenn eine Gemeinde gefunden ist. Eine Geiss versteckt sich in einer Gemeinde, das Kind tippt, wo sie ist,
+   - Geissen-Jagd (Pipo 8.12.): Eine Geiss versteckt sich in einer Gemeinde (Karte mit Gemeindegrenzen, ohne Nummern;
+     nur beim Puzzle gibt es keine Grenzen). Das Kind tippt, wo sie ist,
      Bläss (Appenzeller Sennenhund) rennt hin. Zeit wird knapper, 3 Herzen, Goldgeiss (Bonus + Herz).
    - Nummern-Profi: Namen zur Nummer schreiben (wie die Prüfung).
    - Puzzle: Die Gemeinden sind Puzzleteile und kommen an den richtigen Platz (ziehen oder antippen + Platz antippen).
@@ -179,18 +179,18 @@ function karte(){
     <g class="gj-namen" aria-hidden="true"></g>
     <g class="gj-ziel" aria-hidden="true"></g>
     <g class="gj-geissen" aria-hidden="true"></g>
-    <g class="gj-blaess" transform="translate(630 515)">${blaessSVG()}</g>
+    <g class="gj-blaess" transform="translate(640 520) scale(.72 .72)">${blaessSVG()}</g>
     <g class="gj-blase" aria-hidden="true" hidden><rect rx="9"/><path class="gj-zipfel"/><text></text></g>`;
   m.addEventListener("click", kartenKlick);
   m.addEventListener("pointerdown", panStart);
   sicht = [...K.vb]; sichtSetzen();
-  hund.x = 630; hund.y = 515; hund.dir = 1;
+  hund.x = HEIM[0]; hund.y = HEIM[1]; hund.dir = 1; hundStellen();
 }
 const ortEl = id => $(`.gj-o[data-id="${id}"]`);
 function zustand(id, cls, an = true){ ortEl(id)?.classList.toggle(cls, an); }
 function nummern(an){ $(".gj-map").classList.toggle("ohne-nr", !an); }
 /* Ohne Grenzen: nur der Umriss ist sichtbar, gefundene Gemeinden zeigen ihre Grenze (nach vorne geholt) */
-function grenzen(an, einfarbig = false){ const m = $(".gj-map"); m.classList.toggle("grenzenlos", !an); m.classList.toggle("einfarbig", !!einfarbig); }
+function grenzen(an, einfarbig = false){ /* einfarbig: Ausserrhoden und Innerrhoden gleiche Farbe (Level 3) */ const m = $(".gj-map"); m.classList.toggle("grenzenlos", !an); m.classList.toggle("einfarbig", !!einfarbig); }
 function aufdecken(id){ const e = ortEl(id); if (!e) return; e.classList.add("gefunden"); e.parentNode.append(e); }
 /* Sprechblase mit dem Namen über einer Gemeinde */
 let blaseT = 0;
@@ -255,25 +255,31 @@ function panEnde(e){
 
 /* ---------- Bläss springt ---------- */
 const hund = { x: 630, y: 515, dir: 1, raf: 0 };
-function hundStellen(){ const g = $(".gj-blaess"); if (g) g.setAttribute("transform", `translate(${hund.x.toFixed(1)} ${hund.y.toFixed(1)}) scale(${hund.dir} 1)`); }
+function hundStellen(){ const g = $(".gj-blaess"); if (g) g.setAttribute("transform", `translate(${hund.x.toFixed(1)} ${hund.y.toFixed(1)}) scale(${(hund.dir * .72).toFixed(2)} .72)`); }
+/* Pipo 8.12.: Bläss versperrt die Sicht. Er ist kleiner und rennt nach jedem Sprung gleich zurück in seine Ecke. */
+const HEIM = [640, 520];
+let heimT = 0;
 function springe(x, y, dauer = 520, hochMax = 120){
+  clearTimeout(heimT);
+  const zuHause = Math.hypot(x - HEIM[0], y - HEIM[1]) < 5;
   return new Promise(res => {
     cancelAnimationFrame(hund.raf);
     const x0 = hund.x, y0 = hund.y, g = $(".gj-blaess"); if (!g){ res(); return; }
     hund.dir = x < x0 - 2 ? -1 : x > x0 + 2 ? 1 : hund.dir;
-    if (RUHIG){ hund.x = x; hund.y = y; hundStellen(); res(); return; }
+    if (RUHIG){ hund.x = x; hund.y = y; hundStellen(); res(); if (!zuHause) heimT = setTimeout(() => { if (ov) springe(HEIM[0], HEIM[1]); }, 750); return; }
     const hoch = Math.min(hochMax, 40 + Math.hypot(x - x0, y - y0) * .35), t0 = performance.now();
     g.classList.add(hochMax < 60 ? "rennt" : "springt"); ton("hop");
     const f = now => {
       if (!ov){ res(); return; }
       const k = Math.min(1, (now - t0) / dauer), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       hund.x = x0 + (x - x0) * e; hund.y = y0 + (y - y0) * e - Math.sin(Math.PI * k) * hoch; hundStellen();
-      if (k < 1) hund.raf = requestAnimationFrame(f); else { g.classList.remove("springt", "rennt"); g.classList.add("landet"); setTimeout(() => g.classList.remove("landet"), 300); res(); }
+      if (k < 1) hund.raf = requestAnimationFrame(f); else { g.classList.remove("springt", "rennt"); g.classList.add("landet"); setTimeout(() => g.classList.remove("landet"), 300); res();
+        if (!zuHause) heimT = setTimeout(() => { if (ov) springe(HEIM[0], HEIM[1], 450, 30); }, 750); }
     };
     hund.raf = requestAnimationFrame(f);
   });
 }
-const heim = () => springe(630, 515, 600);
+const heim = () => springe(HEIM[0], HEIM[1], 600);
 function hundMacht(cls, ms = 700){ const g = $(".gj-blaess"); if (!g) return; g.classList.remove(cls); g.getBBox(); g.classList.add(cls); setTimeout(() => g.classList.remove(cls), ms); }
 
 /* ---------- Effekte ---------- */
@@ -301,7 +307,7 @@ function menu(){
       <span class="gj-st" aria-label="${st} von 3 Sternen">${[1, 2, 3].map(i => `<i class="${i <= st ? "an" : ""}">${STERN}</i>`).join("")}${b ? `<small>${s.typ === "puzzle" ? `Bestzeit ${zeitText(b)}` : `Rekord ${b}`}</small>` : ""}</span></button>`; };
   const m = $(".gj-menu"); m.hidden = false;
   m.innerHTML = `<div class="gj-mk">
-    <div class="gj-mkopf"><span class="gj-mhund2">${HUND_KLEIN}</span><span class="gj-mgeiss">${GEISS_KLEIN}</span><div><h2>Geissen-Alarm im Appenzellerland!</h2><p>Die Geissen sind ausgebüxt und verstecken sich in den Gemeinden. Hilf Bläss, sie zu fangen, bevor sie davonrennen! Die Grenzen siehst du erst, wenn du eine Gemeinde gefunden hast.</p></div></div>
+    <div class="gj-mkopf"><span class="gj-mhund2">${HUND_KLEIN}</span><span class="gj-mgeiss">${GEISS_KLEIN}</span><div><h2>Geissen-Alarm im Appenzellerland!</h2><p>Die Geissen sind ausgebüxt und verstecken sich in den Gemeinden. Hilf Bläss, sie zu fangen, bevor sie davonrennen! Beim Puzzle gibt es keine Grenzen: Da musst du ganz genau wissen, wo jede Gemeinde liegt.</p></div></div>
     ${zu ? `<p class="gj-schlaf">Bläss schläft gerade${z.naechst ? `. Wieder wach ab ${esc(z.naechst)} Uhr` : ". Morgen geht es weiter"}.</p>` : ""}
     <h3>Geissen-Jagd</h3><div class="gj-wl">${["g1", "g2", "g3"].map(karteS).join("")}</div>
     <h3>Puzzle ohne Grenzen</h3><div class="gj-wl">${["p1", "p2", "p3"].map(karteS).join("")}</div>
@@ -376,7 +382,7 @@ function kartenKlick(e){
 /* ---------- Geissen-Jagd ---------- */
 function geissStart(){
   const s = G.s;
-  nummern(false); grenzen(false, s.einfarbig);
+  nummern(false); grenzen(true, s.einfarbig); /* Pipo 8.12.: bei der Geissen-Jagd mit Gemeindegrenzen, nur beim Puzzle ohne */
   ORTE.forEach(o => { if (s.nur && o.k !== s.nur) zustand(o.id, "fix"); });
   G.liste = shuffle(ORTE.filter(o => !s.nur || o.k === s.nur).map(o => o.id)); G.n = G.liste.length;
   G.leben = 3; G.gefangen = 0; G.gold = 0;

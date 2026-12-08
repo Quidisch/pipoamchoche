@@ -71,6 +71,7 @@ body.gj-open>:not(.gj){visibility:hidden}
 .grenzenlos .gj-o.fix:not(.gefunden) path{fill:#ddd5ca;stroke:#ddd5ca}
 .grenzenlos .gj-o.tipp path{stroke:#c8452c!important}
 .grenzenlos{cursor:crosshair}
+.einfarbig:not(.grenzenlos) .gj-o:not(.gefunden):not(.tipp) path{fill:#f3eadb}
 .gj-pfote circle:first-child{fill:rgba(255,255,255,.55);stroke:#c8452c;stroke-width:2.5;animation:gj-pfote .6s ease-out}
 .gj-pfote circle:last-child{fill:#c8452c}
 @keyframes gj-pfote{from{r:22;opacity:0}}
