@@ -73,7 +73,7 @@ html[data-look="dark"]{--p-sel:#6aa5e8}
 body.pov-open{overflow:hidden}
 /* iPad/iPhone Safari: hinter der durchsichtigen Browserleiste darf nichts von der Seite darunter durchscheinen */
 html:has(body.pov-open),body.pov-open{background:#f6f2ec!important;background-image:none!important}
-body.pov-open>:not(.pov){visibility:hidden}
+body.pov-open>:not(.pov):not(.pzoom){visibility:hidden}
 @media (prefers-color-scheme: dark){html:not([data-look="light"]):has(body.pov-open),html:not([data-look="light"]) body.pov-open{background:#2b2d30!important}}
 html[data-look="dark"]:has(body.pov-open),html[data-look="dark"] body.pov-open{background:#2b2d30!important}
 .pov{position:fixed;inset:0;z-index:150100;white-space:normal;display:flex;flex-direction:column;background:var(--card);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;--fc:#2f6fb0}
@@ -284,3 +284,12 @@ input.pgap:focus{outline:none;box-shadow:inset 0 0 0 3px var(--p-sel)}
 .pintro.pkja h2{color:#3f6f2a}.pintro.pknein h2{color:#a3361f}
 .pintro p{margin:.4em 0;line-height:1.5;font-size:1.05rem}
 .pintro .pgo{margin-top:16px;width:100%}
+
+/* Bild-Lupe (zoomBild) */
+.pzoom{position:fixed;inset:0;z-index:150200;background:#fffdf8;display:flex;flex-direction:column;white-space:normal;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.pzbar{display:flex;justify-content:flex-end;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink,#2f2a24) 12%,transparent)}
+.pzbar button{width:48px;height:48px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink,#2f2a24) 20%,transparent);background:#fff;color:var(--ink,#2f2a24);font-size:1.5rem;font-weight:700;line-height:1;cursor:pointer}
+.pzbar button[data-z="zu"]{background:var(--ink,#2f2a24);color:#fff}
+.pzarea{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.pzarea img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;pointer-events:none;-webkit-user-drag:none}
+.pzhint{margin:0;padding:8px 12px max(10px,env(safe-area-inset-bottom));text-align:center;font-size:.85rem;opacity:.6}

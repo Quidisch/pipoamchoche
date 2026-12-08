@@ -110,7 +110,7 @@ function draw(){
   ov.innerHTML = head + `<div class="pbody"><div class="ptask pt-${a.typ}">
       <div class="pauf"><h2>${md(auftrag)}</h2></div>
       ${a.lesetext ? `<div class="plese">${md(a.lesetext)}</div>` : ""}
-      ${a.bild ? `<figure class="pbild${P.gross ? " pgross" : ""}"><button type="button" data-p="bild" aria-label="${P.gross ? "Bild verkleinern" : "Bild vergrössern"}"><img src="${E(bildSrc(a.bild))}" alt="${E(a.bildtext || "Bild zur Aufgabe")}"></button><figcaption>${P.gross ? "Antippen zum Verkleinern" : "Antippen zum Vergrössern"}</figcaption></figure>` : ""}
+      ${a.bild ? `<figure class="pbild${P.gross ? " pgross" : ""}"><button type="button" data-p="bild" aria-label="${P.gross ? "Bild verkleinern" : "Bild vergrössern"}"><img src="${E(bildSrc(a.bild))}" alt="${E(a.bildtext || "Bild zur Aufgabe")}"></button><figcaption>Antippen zum Vergrössern</figcaption></figure>` : ""}
       ${a.tipp ? `<button class="ptippb" data-p="tipp" aria-expanded="${P.tipp}">${IC.bulb}Tipp</button>` : ""}
       ${a.tipp && P.tipp ? `<p class="ptipp">${md(a.tipp)}</p>` : ""}
       <div class="pwork">${Ty.view(a, st, c)}</div></div></div>
@@ -152,6 +152,45 @@ function toEnd(){
     if (P.p.pub && !P.p.test && max) window.PruefSchnitt?.eintragen(P.id, tot / max * 100); }
   draw(); ov.querySelector(".pbody")?.scrollTo(0, 0);
 }
+/* Bild-Lupe (Pipo 8.12.: «vergrössern geht nicht» auf dem Handy): Vollbild, Zoomen mit +/−, Doppeltipp, zwei Fingern
+   oder Mausrad, Verschieben mit dem Finger. Schliessen mit ✕ oder Zurück-Taste (Escape). */
+function zoomBild(img){
+  if (!img) return;
+  const z = document.createElement("div"); z.className = "pzoom"; z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Bild vergrössert");
+  z.innerHTML = `<div class="pzbar"><button type="button" data-z="minus" aria-label="Verkleinern">−</button><button type="button" data-z="plus" aria-label="Vergrössern">+</button><button type="button" data-z="zu" aria-label="Schliessen">✕</button></div><div class="pzarea"><img alt=""></div><p class="pzhint">Mit zwei Fingern zoomen, mit einem Finger verschieben</p>`;
+  const im = z.querySelector("img"), area = z.querySelector(".pzarea");
+  im.src = img.currentSrc || img.src; im.alt = img.alt;
+  document.body.appendChild(z);
+  let s = 1, x = 0, y = 0; const pts = new Map(); let pinch = null, lastTap = 0;
+  const fit = () => { const r = area.getBoundingClientRect(); return { w: r.width, h: r.height }; };
+  /* Breite statt scale(): so zeichnet auch iOS die SVG-Karte beim Zoomen scharf neu */
+  let w0 = 0, h0 = 0;
+  const base = () => { const { w, h } = fit(), nw = im.naturalWidth || 4, nh = im.naturalHeight || 3, k = Math.min(w / nw, h / nh); w0 = nw * k; h0 = nh * k; };
+  const clamp = () => { const { w, h } = fit(), bw = w0 * s, bh = h0 * s;
+    const mx = Math.max(0, (bw - w) / 2), my = Math.max(0, (bh - h) / 2); x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y)); };
+  const show = () => { if (!w0) base(); clamp(); im.style.width = w0 * s + "px"; im.style.height = h0 * s + "px"; im.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px)`; };
+  const zoomAt = (ns, cx, cy) => { ns = Math.min(6, Math.max(1, ns)); const r = area.getBoundingClientRect();
+    const px = cx - (r.left + r.width / 2), py = cy - (r.top + r.height / 2); x = px - (px - x) * ns / s; y = py - (py - y) * ns / s; s = ns; show(); };
+  const mid = () => { const r = area.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const zu = () => { z.remove(); document.removeEventListener("keydown", key, true); };
+  const key = e => { if (e.key === "Escape"){ e.stopPropagation(); e.preventDefault(); zu(); } };
+  document.addEventListener("keydown", key, true);
+  z.addEventListener("click", e => { const b = e.target.closest("[data-z]"); if (!b) return; const k = b.dataset.z;
+    if (k === "zu") zu(); else zoomAt(s * (k === "plus" ? 1.6 : 1 / 1.6), ...mid()); });
+  area.addEventListener("wheel", e => { e.preventDefault(); zoomAt(s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+  area.addEventListener("pointerdown", e => { area.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s }; }
+    else if (pts.size === 1){ const t = Date.now(); if (t - lastTap < 300){ zoomAt(s > 1.5 ? 1 : 2.5, e.clientX, e.clientY); lastTap = 0; } else lastTap = t; } });
+  area.addEventListener("pointermove", e => { const o = pts.get(e.pointerId); if (!o) return; const n = { x: e.clientX, y: e.clientY }; pts.set(e.pointerId, n);
+    if (pts.size === 2 && pinch){ const [a, b] = [...pts.values()]; zoomAt(pinch.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); }
+    else if (pts.size === 1){ x += n.x - o.x; y += n.y - o.y; show(); } });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+  area.addEventListener("pointerup", up); area.addEventListener("pointercancel", up);
+  im.addEventListener("load", () => { base(); show(); }); if (im.complete && im.naturalWidth){ base(); show(); }
+  window.addEventListener("resize", () => { if (z.isConnected){ base(); show(); } });
+  z.querySelector('[data-z="zu"]').focus();
+}
+
 function onEvt(e){
   if (!P) return;
   const b = e.type === "click" ? e.target.closest("[data-p]") : null;
@@ -160,7 +199,7 @@ function onEvt(e){
     if (k === "quitnow"){ close(); return; }
     if (k === "introok"){ P.intro = false; draw(); return; }
     if (k === "tipp"){ P.tipp = !P.tipp; draw(); return; }
-    if (k === "bild"){ P.gross = !P.gross; draw(); return; }
+    if (k === "bild"){ zoomBild(b.querySelector("img")); return; }
     if (k === "check"){ finishTask(); return; }
     if (k === "loes"){ P.loes[P.i] = !P.loes[P.i]; draw(); return; }
     if (k === "prev"){ if (P.i > 0){ P.i--; P.tipp = false; P.gross = false;

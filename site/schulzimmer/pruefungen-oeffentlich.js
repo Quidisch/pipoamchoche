@@ -933,7 +933,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
     Karten = eigene Zeichnungen aus swisstopo-Daten (pruefung-bilder/schweiz-*.svg), eigene Nummern. */
  {
   id: "pub-nmg-schweiz-t1-1",
-  test: true,
   name: "Die Schweiz Teil 1 (prüfungsrelevant)",
   fach: "NMG",
   stufe: "6. Klasse",
@@ -971,7 +970,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-schweiz-t1-2",
-  test: true,
   name: "Die Schweiz Teil 1 (prüfungsrelevant)",
   fach: "NMG",
   stufe: "6. Klasse",
@@ -1011,7 +1009,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-schweiz-t1-3",
-  test: true,
   name: "Die Schweiz Teil 1 (prüfungsrelevant)",
   fach: "NMG",
   stufe: "6. Klasse",
@@ -1052,7 +1049,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-schweiz-t1-4",
-  test: true,
   name: "Die Schweiz Teil 1 (prüfungsrelevant)",
   fach: "NMG",
   stufe: "6. Klasse",
@@ -1091,7 +1087,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-schweiz-t1-5",
-  test: true,
   name: "Die Schweiz Teil 1 (prüfungsrelevant)",
   fach: "NMG",
   stufe: "6. Klasse",
@@ -1131,7 +1126,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-schweiz-t2-1",
-  test: true,
   name: "Die Schweiz Teil 2",
   fach: "NMG",
   stufe: "6. Klasse",
@@ -1167,7 +1161,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-schweiz-t2-2",
-  test: true,
   name: "Die Schweiz Teil 2",
   fach: "NMG",
   stufe: "6. Klasse",
@@ -1204,7 +1197,6 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-schweiz-t2-3",
-  test: true,
   name: "Die Schweiz Teil 2",
   fach: "NMG",
   stufe: "6. Klasse",
