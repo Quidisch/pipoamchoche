@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+<path fill="#a8743e" opacity="0.55" d="M62 126c-8-34 4-56 58-58 56 0 70 22 60 56-10 20-108 22-118 2z"/>
+<g fill="none" stroke="#3b2a1e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M62 122c-4-52 124-58 116 -2c4 18-24 26-58 26s-58-6-58-24z" stroke-width="1.7"/>
+<path d="M90 90l60 16" stroke-width="1.3"/>
+<path d="M92 108l56-18" stroke-width="1.3"/>
+<circle cx="116" cy="98" r="0.8" stroke-width="0.9"/>
+<circle cx="154" cy="96" r="0.8" stroke-width="0.9"/>
+<circle cx="121" cy="99" r="0.8" stroke-width="0.9"/>
+<circle cx="95" cy="97" r="0.8" stroke-width="0.9"/>
+<circle cx="130" cy="103" r="0.8" stroke-width="0.9"/>
+<circle cx="88" cy="93" r="0.8" stroke-width="0.9"/>
+<circle cx="87" cy="104" r="0.8" stroke-width="0.9"/>
+<circle cx="135" cy="87" r="0.8" stroke-width="0.9"/>
+<circle cx="159" cy="107" r="0.8" stroke-width="0.9"/>
+<circle cx="132" cy="100" r="0.8" stroke-width="0.9"/>
+<circle cx="93" cy="86" r="0.8" stroke-width="0.9"/>
+<circle cx="122" cy="87" r="0.8" stroke-width="0.9"/>
+<circle cx="95" cy="91" r="0.8" stroke-width="0.9"/>
+<circle cx="82" cy="96" r="0.8" stroke-width="0.9"/>
+<circle cx="115" cy="105" r="0.8" stroke-width="0.9"/>
+<circle cx="122" cy="100" r="0.8" stroke-width="0.9"/>
+<path d="M186 140c5.4 -12.6 10.8 -27.0 19.8 -39.6" stroke-width="1.3"/>
+<path d="M193.2 125.6c-5.4 -1.8 -7.2 -7.2 -5.4 -10.8c3.6 1.8 5.4 5.4 5.4 10.8z" stroke-width="1.1"/>
+<path d="M193.2 125.6c5.4 0 9.0 -3.6 9.0 -9.0c-5.4 0 -8.1 3.6 -9.0 9.0z" stroke-width="1.1"/>
+<path d="M196.8 118.4c-5.4 -1.8 -7.2 -7.2 -5.4 -10.8c3.6 1.8 5.4 5.4 5.4 10.8z" stroke-width="1.1"/>
+<path d="M196.8 118.4c5.4 0 9.0 -3.6 9.0 -9.0c-5.4 0 -8.1 3.6 -9.0 9.0z" stroke-width="1.1"/>
+<path d="M200.4 111.2c-5.4 -1.8 -7.2 -7.2 -5.4 -10.8c3.6 1.8 5.4 5.4 5.4 10.8z" stroke-width="1.1"/>
+<path d="M200.4 111.2c5.4 0 9.0 -3.6 9.0 -9.0c-5.4 0 -8.1 3.6 -9.0 9.0z" stroke-width="1.1"/>
+<path d="M204.0 104.0c-5.4 -1.8 -7.2 -7.2 -5.4 -10.8c3.6 1.8 5.4 5.4 5.4 10.8z" stroke-width="1.1"/>
+<path d="M204.0 104.0c5.4 0 9.0 -3.6 9.0 -9.0c-5.4 0 -8.1 3.6 -9.0 9.0z" stroke-width="1.1"/>
+<path d="M24 148c56 3 136 3 192 0" stroke-width="1.2"/>
+</g></svg>
