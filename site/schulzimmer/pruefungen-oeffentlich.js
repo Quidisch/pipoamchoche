@@ -934,7 +934,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-schweiz-t1-1",
   test: true,
-  name: "Die Schweiz Teil 1",
+  name: "Die Schweiz Teil 1 (prüfungsrelevant)",
   fach: "NMG",
   stufe: "6. Klasse",
   sterne: 1,
@@ -972,7 +972,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-schweiz-t1-2",
   test: true,
-  name: "Die Schweiz Teil 1",
+  name: "Die Schweiz Teil 1 (prüfungsrelevant)",
   fach: "NMG",
   stufe: "6. Klasse",
   sterne: 2,
@@ -1012,7 +1012,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-schweiz-t1-3",
   test: true,
-  name: "Die Schweiz Teil 1",
+  name: "Die Schweiz Teil 1 (prüfungsrelevant)",
   fach: "NMG",
   stufe: "6. Klasse",
   sterne: 3,
@@ -1053,7 +1053,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-schweiz-t1-4",
   test: true,
-  name: "Die Schweiz Teil 1",
+  name: "Die Schweiz Teil 1 (prüfungsrelevant)",
   fach: "NMG",
   stufe: "6. Klasse",
   sterne: 4,
@@ -1092,7 +1092,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  {
   id: "pub-nmg-schweiz-t1-5",
   test: true,
-  name: "Die Schweiz Teil 1",
+  name: "Die Schweiz Teil 1 (prüfungsrelevant)",
   fach: "NMG",
   stufe: "6. Klasse",
   sterne: 5,
