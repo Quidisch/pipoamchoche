@@ -145,3 +145,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   .s-bk-bild{width:100px}.s-bk-bild .bb-mini{height:70px}.s-bk-bild .bb-mbau{width:52px}.s-bk-bild .bb-mbiber{width:44px}
   .s-bk-go{grid-column:1/-1;text-align:center}
 }
+
+/* Gemeinde-Jagd (Pipo 8.12.) */
+#sgemeinden{margin:-6px auto 18px}
+.s-gemk{background:linear-gradient(120deg,#5b3a7a 0%,#8a5aa8 45%,#5f8a3a 100%)}
+.s-gemk .s-bk-bild .gj-mini{height:86px}
+.s-gemk:hover .gj-mhund svg{animation:gj-freu .5s ease-in-out infinite}
+@media (max-width:560px){.s-gemk .s-bk-bild .gj-mini{height:70px}.s-gemk .gj-mhund{width:40px}}

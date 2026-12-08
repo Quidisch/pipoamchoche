@@ -1,0 +1,210 @@
+/* Gemeinde-Jagd (Pipo 8.12.): NMG-Spiel im Schülerbereich. Eigene Klassen mit Präfix .gj- */
+body.gj-open{overflow:hidden}
+html:has(body.gj-open),body.gj-open{background:#2b2724!important;background-image:none!important}
+body.gj-open>:not(.gj){visibility:hidden}
+.gj{position:fixed;left:0;right:0;top:0;height:100%;z-index:170000;display:flex;flex-direction:column;background:#2b2724;color:#221e1b;
+  font-family:"Atkinson Hyperlegible",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:contain;white-space:normal;touch-action:manipulation}
+.gj::after{content:"";position:absolute;left:0;right:0;top:100%;height:200vh;background:#2b2724;pointer-events:none}
+.gj *{box-sizing:border-box}
+:where(.gj) button{font:inherit;cursor:pointer;color:inherit}
+.gj svg{display:block}
+
+/* ---------- Kopfleiste ---------- */
+.gj-top{display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));color:#f3ede4;min-height:60px}
+.gj-hud{flex:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;min-width:0}
+.gj-titel{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.25rem;font-weight:800}
+.gj-fort{position:relative;flex:0 1 220px;min-width:110px;height:26px;border-radius:99px;background:#3a3430;overflow:hidden;display:grid;place-items:center}
+.gj-fort i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#5f8a3a,#9ccf6e);border-radius:99px;transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.gj-fort b{position:relative;font-size:.85rem;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.gj-pkt{background:#3a3430;border-radius:99px;padding:3px 12px;font-variant-numeric:tabular-nums}
+.gj-serie{background:linear-gradient(90deg,#f2b632,#e2694a);color:#221e1b;border-radius:99px;padding:3px 12px;animation:gj-puls .8s infinite alternate}
+@keyframes gj-puls{to{transform:scale(1.08);box-shadow:0 0 14px #f2b632}}
+.gj-ib{width:44px;height:44px;border:0;border-radius:50%;background:#3a3430;display:grid;place-items:center;flex:none}
+.gj-ib svg{width:22px;height:22px;fill:none;stroke:#f3ede4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gj-ib[data-ton] svg path:first-child{fill:#f3ede4}
+.gj :focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+
+/* ---------- Bühne ---------- */
+.gj-stage{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;background:linear-gradient(#bfe3f6,#e9f4e4 60%,#cfe5b4);border-radius:22px 22px 0 0}
+.gj-himmel{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gj-wolke{position:absolute;width:120px;height:36px;border-radius:99px;background:rgba(255,255,255,.75);filter:blur(1px)}
+.gj-wolke::before{content:"";position:absolute;left:24px;top:-20px;width:54px;height:46px;border-radius:50%;background:inherit}
+.gj-wolke.w1{top:8%;left:-140px;animation:gj-wolke 60s linear infinite}
+.gj-wolke.w2{top:24%;left:-140px;transform:scale(.7);animation:gj-wolke 85s linear -30s infinite}
+@keyframes gj-wolke{to{left:110%}}
+.gj-kartebox{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:10px}
+.gj-map{width:100%;height:100%;max-height:100%;overflow:visible;touch-action:manipulation}
+.gj-map.gezoomt{overflow:hidden;touch-action:none;cursor:grab}
+.gj-zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.gj-zb{width:44px;height:44px;border:0;border-radius:12px;background:rgba(43,39,36,.85);color:#fff!important;font-size:1.5rem!important;font-weight:800;line-height:1;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.gj-zb:disabled{opacity:.35;cursor:default}
+.gj:not(.spielt) .gj-zoom{display:none}
+
+/* Gemeinden */
+.gj-o path{stroke:#7a604a;stroke-width:1.3;stroke-linejoin:round;transition:fill .35s,stroke .3s}
+.gj-o.AR path{fill:#f6e4c8}.gj-o.AI path{fill:#e7dcf0}
+.gj-map .gj-o{cursor:pointer;transform-box:fill-box;transform-origin:center}
+@media (hover:hover){.spielt:not(.puzzle) .gj-map .gj-o:not(.gefunden):hover path{fill:#fff6dc;stroke:#c8452c;stroke-width:2}}
+.gj-o.gefunden.AR path{fill:#9ccf6e}.gj-o.gefunden.AI path{fill:#b996d9}
+.gj-o.gefunden path{stroke:#4d6b33}
+.gj-o.zeigt path{fill:#f2b632!important;stroke:#c8452c;stroke-width:2.5;animation:gj-zeigt .9s ease-in-out infinite alternate}
+@keyframes gj-zeigt{to{fill:#ffd66b}}
+.gj-o.tipp path{animation:gj-tipp .55s ease-in-out infinite alternate}
+@keyframes gj-tipp{from{fill:#fff3b0;stroke:#f2b632;stroke-width:2}to{fill:#ffd66b;stroke:#c8452c;stroke-width:3.5}}
+.gj-o.wackelt{animation:gj-wackel .5s}
+.gj-o.wackelt path{fill:#f2a08a!important;stroke:#c8452c}
+@keyframes gj-wackel{20%{transform:translateX(-4px) rotate(-2deg)}40%{transform:translateX(4px) rotate(2deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.gj-o.leer path{fill:rgba(255,253,249,.75);stroke:#a8957f;stroke-dasharray:4 3}
+.gj-o.fix path{fill:#d9d2c8;stroke:#a8a096}
+.gj-o.rastet{animation:gj-rast .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gj-rast{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.gj-o.welle path{fill:#fff3b0!important}
+.gj-o.welle{animation:gj-hupf .6s}
+@keyframes gj-hupf{40%{transform:translateY(-6px) scale(1.06)}}
+
+/* Nummern wie auf der Skizze der Übungsprüfung */
+.gj-n{pointer-events:none}
+.gj-n circle,.gj-n rect{fill:#fff;stroke:#8a3d14;stroke-width:2}
+.gj-n text{font:800 12px "Atkinson Hyperlegible",Arial,sans-serif;fill:#8a3d14;text-anchor:middle}
+.gj-n.AI rect{stroke:#5b3a7a}.gj-n.AI text{fill:#5b3a7a;font:800 14px Georgia,serif}
+.ohne-nr .gj-n{display:none}
+.gj-dt{font:700 15px "Atkinson Hyperlegible",Arial,sans-serif;fill:#5b524a}
+.gj-deko{pointer-events:none}
+
+/* Sprechblase */
+.gj-blase[hidden]{display:none}
+.gj-blase{pointer-events:none;animation:gj-blase .3s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center bottom}
+.gj-blase rect,.gj-blase path{fill:#2b2724}
+.gj-blase text{font:800 16px "Atkinson Hyperlegible",Arial,sans-serif;fill:#fff;text-anchor:middle}
+.gj-blase.gut rect,.gj-blase.gut path{fill:#4d7a2c}
+.gj-blase.falsch rect,.gj-blase.falsch path{fill:#c8452c}
+@keyframes gj-blase{from{transform:scale(.3);opacity:0}}
+
+/* Bläss */
+.gj-blaess{pointer-events:none}
+.gj-hund{transform-box:fill-box;transform-origin:center bottom}
+.gj-schwanz{transform-box:fill-box;transform-origin:right bottom;animation:gj-wedel .4s ease-in-out infinite alternate}
+@keyframes gj-wedel{to{transform:rotate(-18deg)}}
+.gj-auge{animation:gj-blinzel 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gj-blinzel{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.springt .gj-hund{transform:rotate(-12deg) scale(1.05)}
+.springt .gj-b1,.springt .gj-b3{transform:rotate(30deg)}.springt .gj-b2,.springt .gj-b4{transform:rotate(-30deg)}
+.gj-beine path{transform-box:fill-box;transform-origin:top center}
+.landet .gj-hund{animation:gj-lande .3s}
+@keyframes gj-lande{40%{transform:scale(1.15,.8)}}
+.freut .gj-hund{animation:gj-freu .35s 2 ease-in-out}
+@keyframes gj-freu{50%{transform:translateY(-10px) rotate(6deg)}}
+.freut .gj-schwanz{animation-duration:.12s}
+.schuettelt .gj-kopf{animation:gj-schuettel .5s;transform-box:fill-box;transform-origin:left bottom}
+@keyframes gj-schuettel{25%{transform:rotate(-10deg)}50%{transform:rotate(8deg)}75%{transform:rotate(-6deg)}}
+.bellt .gj-kopf{animation:gj-bell .25s 2;transform-box:fill-box;transform-origin:left bottom}
+@keyframes gj-bell{50%{transform:rotate(-12deg)}}
+.tanzt .gj-hund{animation:gj-tanz .4s 6 ease-in-out alternate}
+@keyframes gj-tanz{from{transform:rotate(-10deg) translateY(0)}to{transform:rotate(10deg) translateY(-12px)}}
+.gj-ohr{transform-box:fill-box;transform-origin:top right}
+.springt .gj-ohr{transform:rotate(-30deg)}
+
+/* Effekte */
+.gj-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gj-funke{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;background:#f2b632;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:gj-funke .9s ease-out forwards}
+.gj-funke.f1{background:#e2694a}.gj-funke.f2{background:#9ccf6e;border-radius:50%;clip-path:none;width:9px;height:9px}
+@keyframes gj-funke{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.3);opacity:0}}
+.gj-plus{position:absolute;transform:translate(-50%,-50%);font:900 1.5rem "Bricolage Grotesque",system-ui,sans-serif;color:#fff;-webkit-text-stroke:1.5px #4d7a2c;paint-order:stroke;animation:gj-plus 1.1s ease-out forwards}
+@keyframes gj-plus{to{transform:translate(-50%,-180%);opacity:0}}
+.gj-msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:92%;background:#2b2724;color:#fff;font-weight:800;border-radius:99px;padding:8px 18px;text-align:center;pointer-events:none;opacity:0;animation:gj-msg 2.4s ease forwards}
+.gj-msg:empty{display:none}
+.gj-msg.gut{background:#4d7a2c}.gj-msg.falsch{background:#c8452c}
+@keyframes gj-msg{0%{opacity:0;transform:translate(-50%,-10px) scale(.9)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+
+/* ---------- Aufgabenleiste unten ---------- */
+.gj-bar{background:#2b2724;color:#f3ede4;padding:10px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.gj-bar:empty{min-height:0;padding:0 0 env(safe-area-inset-bottom)}
+.gj-frage{margin:0;text-align:center;font-size:1.15rem;font-weight:700}
+.gj-frage b{display:inline-block;background:#f2b632;color:#221e1b;border-radius:12px;padding:2px 12px;margin-left:4px;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.45rem;animation:gj-pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes gj-pop{from{transform:scale(.4)}}
+.gj-zeit{display:block;height:10px;border-radius:99px;background:#3a3430;overflow:hidden;max-width:520px;width:100%;margin:0 auto}
+.gj-zeit i{display:block;height:100%;width:100%;background:#9ccf6e;border-radius:99px;transition:width .1s linear,background .3s}
+.gj-zeit i.knapp{background:#e2694a}
+.gj-nf{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.gj-nf label{font-size:1.15rem;font-weight:700}
+.gj-zahl{display:inline-grid;place-items:center;min-width:38px;height:38px;border-radius:50%;background:#fff;color:#8a3d14;border:3px solid #8a3d14;font-size:1.2rem;margin-left:4px}
+.gj-nz{display:flex;gap:8px}
+.gj-in{font:inherit;font-size:1.2rem;padding:10px 14px;border-radius:14px;border:3px solid #6e675f;background:#fffdf9;color:#221e1b;width:min(260px,52vw)}
+.gj-in:focus{outline:none;border-color:#f2b632}
+.gj-in.falsch{border-color:#c8452c;animation:gj-wackel .4s}
+.gj-in.gut{border-color:#5f8a3a;background:#e3f3d4}
+.gj-go,.gj-go2{border:0;border-radius:14px;padding:12px 20px;font-weight:800;background:#f2b632;color:#221e1b;font-size:1.05rem}
+.gj-go2{background:#3a3430;color:#f3ede4}
+.gj-go:active,.gj-go2:active{transform:scale(.97)}
+
+/* ---------- Puzzle-Ablage ---------- */
+.gj-ablage{position:relative;z-index:2;width:250px;flex:none;overflow-y:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px;background:rgba(43,39,36,.1);overscroll-behavior:contain}
+.gj-teil{border:2px solid transparent;border-radius:14px;background:rgba(255,253,249,.92);padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:pan-y;box-shadow:0 2px 6px rgba(43,39,36,.15);transition:transform .15s,opacity .2s}
+.gj-teil svg{width:72px;height:56px}
+.gj-teil b{font-size:.82rem;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.gj-teil:hover{transform:translateY(-2px)}
+.gj-teil.gewaehlt{border-color:#f2b632;box-shadow:0 0 0 3px #f2b632;transform:scale(1.04)}
+.gj-teil.weg{opacity:.25}
+.gj-teil .gj-o path{stroke-dasharray:none}
+.gj-ziehen{position:fixed;left:0;top:0;z-index:170010;pointer-events:none;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35));will-change:transform}
+.gj-ziehen .gj-o path{stroke:#c8452c;stroke-width:2}
+.gj-ziehen .gj-o.AR path{fill:#ffd88a}.gj-ziehen .gj-o.AI path{fill:#d6b8ee}
+
+/* ---------- Menü und Schluss ---------- */
+.gj-menu{position:absolute;inset:0;z-index:5;overflow-y:auto;padding:16px;display:flex;justify-content:center;align-items:flex-start;background:rgba(43,39,36,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.gj-mk{width:min(760px,100%);background:#fffdf9;border-radius:24px;padding:20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);animation:gj-rein .4s cubic-bezier(.3,1.4,.5,1);margin:auto 0}
+@keyframes gj-rein{from{transform:translateY(30px) scale(.96);opacity:0}}
+.gj-mkopf{display:flex;align-items:center;gap:14px}
+.gj-mhund2{width:96px;flex:none;animation:gj-freu 1.4s ease-in-out infinite}
+.gj-mk h2{margin:0;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.6rem;line-height:1.15}
+.gj-mk p{margin:4px 0 0;color:#5b544d}
+.gj-mk h3{margin:18px 0 8px;font-size:1rem;color:#6e675f}
+.gj-wl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gj-wahl{border:0;border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;background:#f6e4c8;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08);transition:transform .15s}
+.gj-wahl.puzzle{background:#e7dcf0}.gj-wahl.name{background:#f9d9c8}
+.gj-wahl:hover:not(:disabled){transform:translateY(-3px)}
+.gj-wahl:disabled,.gj-entdecken:disabled{opacity:.5;cursor:default}
+.gj-wahl b{font-size:1.02rem}
+.gj-wahl>span:not(.gj-st){font-size:.88rem;color:#5b544d}
+.gj-st{display:flex;align-items:center;gap:2px;margin-top:auto;padding-top:4px}
+.gj-st i{width:20px;height:20px}
+.gj-st svg,.gj-gross-st svg{width:100%;height:100%;fill:#d8cfc4}
+.gj-st i.an svg,.gj-gross-st i.an svg{fill:#f2b632;stroke:#a8740a;stroke-width:1}
+.gj-st small{margin-left:6px;color:#6e675f;font-size:.78rem}
+.gj-entdecken{margin-top:16px;width:100%;border:2px dashed #a8957f;background:transparent;border-radius:16px;padding:12px;font-weight:700;color:#5b544d}
+.gj-schlaf{background:#2b2724;color:#fff3c4!important;border-radius:14px;padding:10px 14px;margin-top:14px!important;font-weight:700}
+.gj-ende{text-align:center;max-width:460px}
+.gj-gross-st{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.gj-gross-st i{width:64px;height:64px;animation:gj-stern .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d)}
+.gj-gross-st i:nth-child(2){width:80px;height:80px;margin-top:-12px}
+@keyframes gj-stern{from{transform:scale(0) rotate(-90deg)}}
+.gj-erg{font-size:1.2rem}
+.gj-neu{color:#c8452c!important;font-weight:900;font-size:1.25rem;animation:gj-neu .6s infinite alternate}
+@keyframes gj-neu{to{transform:scale(1.1)}}
+.gj-ueben{background:#fdf0dc;border-radius:12px;padding:8px 12px;margin-top:10px!important}
+.gj-knoepfe{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+
+/* Kleines Bild auf der Karte im Schülerbereich */
+.gj-mini{position:relative;display:block;height:86px;background:linear-gradient(#bfe3f6,#e9f4e4);padding:6px 30px 6px 6px}
+.gj-mini svg{width:100%;height:100%}
+.gj-mo path{stroke:#7a604a;stroke-width:2}
+.gj-mo.AR path{fill:#9ccf6e}.gj-mo.AI path{fill:#b996d9}
+.gj-mhund{position:absolute;right:2px;bottom:2px;width:58px}
+
+/* ---------- Handy ---------- */
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .gj-stage{flex-direction:column}
+  .puzzle .gj-ablage{width:auto;height:112px;display:flex;overflow-x:auto;overflow-y:hidden;padding:8px;gap:8px}
+  .gj-teil{flex:none;width:106px;touch-action:pan-x}
+  .gj-teil b{font-size:.78rem}
+  .gj-teil svg{width:66px;height:50px}
+  .gj-wl{grid-template-columns:1fr}
+  .gj-kartebox{padding:4px}
+  .gj-mhund2{width:70px}
+}
+@media (max-width:480px){
+  .gj-frage{font-size:1rem}.gj-frage b{font-size:1.25rem}
+  .gj-hud{gap:6px}.gj-fort{min-width:90px}
+  .gj-mk{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){.gj *{animation:none!important;transition:none!important}}
