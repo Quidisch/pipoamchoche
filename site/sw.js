@@ -3,7 +3,7 @@
      ohne Netz aus dem Zwischenspeicher.
    - Alles von anderen Adressen (Firebase, Google, Übersetzung) wird nicht angefasst und nie gespeichert.
    Bei Änderungen an dieser Datei VERSION erhöhen: dann wird der alte Zwischenspeicher gelöscht. */
-const VERSION = "v44";
+const VERSION = "v45";
 const CACHE = "pipo-" + VERSION;
 const GRUNDSEITEN = [
   "/",
