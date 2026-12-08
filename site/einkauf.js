@@ -18,7 +18,7 @@ const P = (per, label, mehrzahl) => ({ per, label, mehrzahl });
 const KLEIN = { klein: true };
 /* [Muster (Kleinbuchstaben, ohne Umlaute), Produktname, Gang, Masseinheit, Packung, Gramm pro EL] */
 const PRODUKTE = [
-  /* Hüttenrezepte (Konkordiahütte): zuerst die genaueren Muster */
+  /* Hüttenrezepte: zuerst die genaueren Muster */
   [/kartoffelstock/, "Kartoffelstock-Pulver", 6, null, KLEIN],
   [/(burebrot|campagnard|huttenbrot|kartoffelbrot|multikorn|roggenbrot|zahringer)-mehl/, null, 4, "g", P(1000, "1 kg"), 10],
   [/grahammehl/, "Grahammehl", 4, "g", P(1000, "1 kg"), 10],
