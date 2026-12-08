@@ -1,7 +1,9 @@
 /* Gemeinde-Jagd (Pipo 8.12.): NMG-Spiel im Schülerbereich, damit sich die Kinder die Appenzeller Gemeinden merken.
    Zwei Spiele in einem (Pipo wählte «Beides in einem Spiel»):
-   - Jagd: Ein Name erscheint, das Kind tippt die Gemeinde auf der Karte an. Bläss (Appenzeller Sennenhund) springt hin.
-     Stufe 1 mit Nummern, Stufe 2 ohne Nummern gegen die Zeit, Stufe 3 «Nummern-Profi»: Namen zur Nummer schreiben (wie die Prüfung).
+   - Geissen-Jagd (Pipo 8.12.: «noch kein Reiz, ich sehe ja die Grenzen»): Die Karte zeigt nur den Umriss, die Gemeindegrenzen
+     erscheinen erst, wenn eine Gemeinde gefunden ist. Eine Geiss versteckt sich in einer Gemeinde, das Kind tippt, wo sie ist,
+     Bläss (Appenzeller Sennenhund) rennt hin. Zeit wird knapper, 3 Herzen, Goldgeiss (Bonus + Herz).
+   - Nummern-Profi: Namen zur Nummer schreiben (wie die Prüfung).
    - Puzzle: Die Gemeinden sind Puzzleteile und kommen an den richtigen Platz (ziehen oder antippen + Platz antippen).
    - Entdecken: frei antippen, Name und Nummer erscheinen.
    Karte und Nummern = Skizze der Übungsprüfungen Appenzellerland (gemeinden-karte.js). Alles bleibt auf dem Gerät (localStorage schueler.gemeinden). */
@@ -26,12 +28,13 @@ const art = o => o.k === "AR" ? "Gemeinde" : "Bezirk";
 
 /* ---------- Spiele und Stufen ---------- */
 const SPIELE = {
-  j1: { typ: "jagd", name: "Jagd 1", titel: "Mit Nummern", info: "Alle 20 Gemeinden und 6 Bezirke. Die Nummern helfen dir.", nummern: true },
-  j2: { typ: "jagd", name: "Jagd 2", titel: "Ohne Nummern", info: "Ohne Nummern und gegen die Zeit: Je schneller, desto mehr Punkte.", nummern: false, zeit: 9 },
-  j3: { typ: "name", name: "Jagd 3", titel: "Nummern-Profi", info: "Bläss zeigt eine Nummer. Schreib den Namen, wie in der Prüfung.", nummern: true },
-  p1: { typ: "puzzle", name: "Puzzle 1", titel: "Ausserrhoden", info: "Lege die 20 Gemeinden an den richtigen Platz.", nur: "AR" },
-  p2: { typ: "puzzle", name: "Puzzle 2", titel: "Innerrhoden", info: "Lege die 6 Bezirke an den richtigen Platz.", nur: "AI" },
-  p3: { typ: "puzzle", name: "Puzzle 3", titel: "Ganzes Appenzellerland", info: "Alle 26 Teile, ohne Nummern auf der Karte.", nur: "" }
+  g1: { typ: "geiss", name: "Level 1", titel: "Ausserrhoden", info: "20 Geissen verstecken sich in den Gemeinden von Ausserrhoden.", nur: "AR", zeit: 12 },
+  g2: { typ: "geiss", name: "Level 2", titel: "Innerrhoden", info: "6 Geissen in den Bezirken. Aber sie sind schnell!", nur: "AI", zeit: 8 },
+  g3: { typ: "geiss", name: "Level 3", titel: "Ganzes Appenzellerland", info: "26 Geissen, keine Farben als Hilfe und immer weniger Zeit.", nur: "", zeit: 10, einfarbig: true },
+  j3: { typ: "name", name: "Profi", titel: "Nummern-Profi", info: "Bläss zeigt eine Nummer. Schreib den Namen, wie in der Prüfung.", nummern: true },
+  p1: { typ: "puzzle", name: "Puzzle 1", titel: "Ausserrhoden", info: "Ohne Grenzen: Wo gehört jedes Teil hin?", nur: "AR" },
+  p2: { typ: "puzzle", name: "Puzzle 2", titel: "Innerrhoden", info: "Ohne Grenzen: Lege die 6 Bezirke an ihren Platz.", nur: "AI" },
+  p3: { typ: "puzzle", name: "Puzzle 3", titel: "Ganzes Appenzellerland", info: "Alle 26 Teile auf der leeren Karte.", nur: "" }
 };
 const sterneVon = f => f === 0 ? 3 : f <= 4 ? 2 : 1;
 
@@ -83,6 +86,21 @@ const ICON = { ton: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><pa
   zu: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   menu: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>' };
 const STERN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`;
+/* Appenzeller Geiss (eigene Zeichnung), Fussmitte im Ursprung, schaut nach rechts */
+function geissSVG(gold){
+  const f = gold ? "#f2c94c" : "#fbfaf6", s = gold ? "#a8740a" : "#8d8781";
+  return `<g class="gj-geissbild">
+  <path d="M-15 -14q-6-2-7 3" stroke="${s}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path class="gj-gb1" d="M-11 -8v8M-5 -8v8M6 -8v8M11 -8v8" stroke="${s}" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-14" rx="16" ry="9" fill="${f}" stroke="${s}" stroke-width="1.4"/>
+  <g class="gj-gkopf"><path d="M11 -18l6-10q5-3 9 2l3 9q0 4-5 4h-6z" fill="${f}" stroke="${s}" stroke-width="1.4"/>
+  <path d="M17 -28q-2-8 4-11M20 -28q1-7 7-8" stroke="#6b5a48" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M15 -25l-8 3 7 2z" fill="${f}" stroke="${s}" stroke-width="1.2"/>
+  <circle cx="22" cy="-23" r="1.6" fill="#2b2724"/><path d="M25 -13q-1 6-4 7q0-5 1-7" fill="${s}"/></g>
+  ${gold ? `<path d="M-4 -32l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#fff6c8" class="gj-glanz"/>` : ""}</g>`;
+}
+const GEISS_KLEIN = `<svg viewBox="-24 -40 56 44" aria-hidden="true">${geissSVG(false)}</svg>`;
+const HERZ = `<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.6 11.6A5.6 5.6 0 0 1 12 4a5.6 5.6 0 0 1 9.4 7.6z"/></svg>`;
 const VB = K.vb.join(" ");
 const pathsOf = o => o.d.map(d => `<path d="${d}"/>`).join("");
 /* Kleines Kartenbild für die Karte im Schülerbereich */
@@ -102,6 +120,8 @@ function ton(t0){
   else if (t0 === "falsch"){ o.type = "sawtooth"; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(120, t + .3); env(.32, .07); }
   else if (t0 === "klick"){ o.type = "square"; o.frequency.setValueAtTime(1200, t); env(.06, .05); }
   else if (t0 === "wuff"){ o.type = "sawtooth"; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(140, t + .12); env(.16, .09); }
+  else if (t0 === "maeh"){ o.type = "sawtooth"; o.frequency.setValueAtTime(520, t); const lf = AC.createOscillator(), lg = AC.createGain(); lf.frequency.value = 22; lg.gain.value = 40; lf.connect(lg); lg.connect(o.frequency); lf.start(t); lf.stop(t + .5); o.frequency.linearRampToValueAtTime(440, t + .45); env(.45, .07); }
+  else if (t0 === "gold"){ o.type = "triangle"; [880, 1175, 1397, 1760].forEach((f, i) => o.frequency.setValueAtTime(f, t + i * .07)); env(.45); }
   else if (t0 === "sieg"){ o.type = "triangle"; [523, 659, 784, 1047, 1319].forEach((f, i) => o.frequency.setValueAtTime(f, t + i * .12)); env(.75); }
 }
 
@@ -145,6 +165,8 @@ function karte(){
   const m = $(".gj-map");
   m.innerHTML = `
     <defs><filter id="gjSchatten" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#3a2a1a" flood-opacity=".35"/></filter></defs>
+    <g class="gj-rand" aria-hidden="true">${ORTE.map(o => pathsOf(o)).join("")}</g>
+    <g class="gj-fuell" aria-hidden="true">${ORTE.map(o => pathsOf(o)).join("")}</g>
     <g class="gj-land" filter="url(#gjSchatten)">${ORTE.map(o => `<g class="gj-o ${o.k}" data-id="${o.id}">${pathsOf(o)}</g>`).join("")}</g>
     <g class="gj-deko" aria-hidden="true">
       <path d="${K.saentis}" fill="#5b524a"/><text x="287" y="535" class="gj-dt">Säntis</text>
@@ -155,6 +177,8 @@ function karte(){
       ? `<g class="gj-n" data-n="${o.id}"><circle cx="${o.lx}" cy="${o.ly}" r="11.5"/><text x="${o.lx}" y="${o.ly + 4.2}">${o.nr}</text></g>`
       : `<g class="gj-n AI" data-n="${o.id}"><rect x="${o.lx - (o.nr.length * 4.5 + 6)}" y="${o.ly - 12}" width="${o.nr.length * 9 + 12}" height="24" rx="5"/><text x="${o.lx}" y="${o.ly + 5}">${o.nr}</text></g>`).join("")}</g>
     <g class="gj-namen" aria-hidden="true"></g>
+    <g class="gj-ziel" aria-hidden="true"></g>
+    <g class="gj-geissen" aria-hidden="true"></g>
     <g class="gj-blaess" transform="translate(630 515)">${blaessSVG()}</g>
     <g class="gj-blase" aria-hidden="true" hidden><rect rx="9"/><path class="gj-zipfel"/><text></text></g>`;
   m.addEventListener("click", kartenKlick);
@@ -165,6 +189,9 @@ function karte(){
 const ortEl = id => $(`.gj-o[data-id="${id}"]`);
 function zustand(id, cls, an = true){ ortEl(id)?.classList.toggle(cls, an); }
 function nummern(an){ $(".gj-map").classList.toggle("ohne-nr", !an); }
+/* Ohne Grenzen: nur der Umriss ist sichtbar, gefundene Gemeinden zeigen ihre Grenze (nach vorne geholt) */
+function grenzen(an, einfarbig = false){ const m = $(".gj-map"); m.classList.toggle("grenzenlos", !an); m.classList.toggle("einfarbig", !!einfarbig); }
+function aufdecken(id){ const e = ortEl(id); if (!e) return; e.classList.add("gefunden"); e.parentNode.append(e); }
 /* Sprechblase mit dem Namen über einer Gemeinde */
 let blaseT = 0;
 function blase(o, text, art = ""){
@@ -229,19 +256,19 @@ function panEnde(e){
 /* ---------- Bläss springt ---------- */
 const hund = { x: 630, y: 515, dir: 1, raf: 0 };
 function hundStellen(){ const g = $(".gj-blaess"); if (g) g.setAttribute("transform", `translate(${hund.x.toFixed(1)} ${hund.y.toFixed(1)}) scale(${hund.dir} 1)`); }
-function springe(x, y, dauer = 520){
+function springe(x, y, dauer = 520, hochMax = 120){
   return new Promise(res => {
     cancelAnimationFrame(hund.raf);
     const x0 = hund.x, y0 = hund.y, g = $(".gj-blaess"); if (!g){ res(); return; }
     hund.dir = x < x0 - 2 ? -1 : x > x0 + 2 ? 1 : hund.dir;
     if (RUHIG){ hund.x = x; hund.y = y; hundStellen(); res(); return; }
-    const hoch = Math.min(120, 40 + Math.hypot(x - x0, y - y0) * .35), t0 = performance.now();
-    g.classList.add("springt"); ton("hop");
+    const hoch = Math.min(hochMax, 40 + Math.hypot(x - x0, y - y0) * .35), t0 = performance.now();
+    g.classList.add(hochMax < 60 ? "rennt" : "springt"); ton("hop");
     const f = now => {
       if (!ov){ res(); return; }
       const k = Math.min(1, (now - t0) / dauer), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       hund.x = x0 + (x - x0) * e; hund.y = y0 + (y - y0) * e - Math.sin(Math.PI * k) * hoch; hundStellen();
-      if (k < 1) hund.raf = requestAnimationFrame(f); else { g.classList.remove("springt"); g.classList.add("landet"); setTimeout(() => g.classList.remove("landet"), 300); res(); }
+      if (k < 1) hund.raf = requestAnimationFrame(f); else { g.classList.remove("springt", "rennt"); g.classList.add("landet"); setTimeout(() => g.classList.remove("landet"), 300); res(); }
     };
     hund.raf = requestAnimationFrame(f);
   });
@@ -267,18 +294,18 @@ function menu(){
   $("[data-menu]").hidden = true; $(".gj-hud").innerHTML = `<b class="gj-titel">Gemeinde-Jagd</b>`;
   $(".gj-ablage").hidden = true; $(".gj-bar").innerHTML = "";
   ORTE.forEach(o => { const e = ortEl(o.id); e.setAttribute("class", "gj-o " + o.k); });
-  $(".gj-namen").innerHTML = ""; nummern(true); sicht = [...K.vb]; sichtSetzen();
+  $(".gj-namen").innerHTML = ""; $(".gj-geissen").innerHTML = ""; $(".gj-ziel").innerHTML = ""; nummern(false); grenzen(false); sicht = [...K.vb]; sichtSetzen();
   const z = zeit(), zu = !z.offen && !TEST;
   const karteS = id => { const s = SPIELE[id], st = P.sterne[id] || 0, b = P.best[id];
     return `<button class="gj-wahl ${s.typ}" data-spiel="${id}" ${zu ? "disabled" : ""}><b>${esc(s.name)}: ${esc(s.titel)}</b><span>${esc(s.info)}</span>
-      <span class="gj-st" aria-label="${st} von 3 Sternen">${[1, 2, 3].map(i => `<i class="${i <= st ? "an" : ""}">${STERN}</i>`).join("")}${b ? `<small>${s.typ === "puzzle" ? `Bestzeit ${zeitText(b)}` : `Rekord ${b} Punkte`}</small>` : ""}</span></button>`; };
+      <span class="gj-st" aria-label="${st} von 3 Sternen">${[1, 2, 3].map(i => `<i class="${i <= st ? "an" : ""}">${STERN}</i>`).join("")}${b ? `<small>${s.typ === "puzzle" ? `Bestzeit ${zeitText(b)}` : `Rekord ${b}`}</small>` : ""}</span></button>`; };
   const m = $(".gj-menu"); m.hidden = false;
   m.innerHTML = `<div class="gj-mk">
-    <div class="gj-mkopf"><span class="gj-mhund2">${HUND_KLEIN}</span><div><h2>Gemeinde-Jagd</h2><p>Hilf Bläss, alle Gemeinden und Bezirke im Appenzellerland zu finden!</p></div></div>
+    <div class="gj-mkopf"><span class="gj-mhund2">${HUND_KLEIN}</span><span class="gj-mgeiss">${GEISS_KLEIN}</span><div><h2>Geissen-Alarm im Appenzellerland!</h2><p>Die Geissen sind ausgebüxt und verstecken sich in den Gemeinden. Hilf Bläss, sie zu fangen, bevor sie davonrennen! Die Grenzen siehst du erst, wenn du eine Gemeinde gefunden hast.</p></div></div>
     ${zu ? `<p class="gj-schlaf">Bläss schläft gerade${z.naechst ? `. Wieder wach ab ${esc(z.naechst)} Uhr` : ". Morgen geht es weiter"}.</p>` : ""}
-    <h3>Jagd: Finde die Gemeinde auf der Karte</h3><div class="gj-wl">${["j1", "j2", "j3"].map(karteS).join("")}</div>
-    <h3>Puzzle: Lege die Teile an ihren Platz</h3><div class="gj-wl">${["p1", "p2", "p3"].map(karteS).join("")}</div>
-    <button class="gj-entdecken" data-spiel="ent" ${zu ? "disabled" : ""}>Zuerst entdecken: Tippe die Karte an und lerne die Namen</button>
+    <h3>Geissen-Jagd</h3><div class="gj-wl">${["g1", "g2", "g3"].map(karteS).join("")}</div>
+    <h3>Puzzle ohne Grenzen</h3><div class="gj-wl">${["p1", "p2", "p3"].map(karteS).join("")}</div>
+    <h3>Für die Prüfung</h3><div class="gj-wl gj-wl2">${karteS("j3")}<button class="gj-wahl gj-ent" data-spiel="ent" ${zu ? "disabled" : ""}><b>Entdecken</b><span>Mit allen Grenzen und Nummern: Tippe an und lerne die Namen.</span></button></div>
   </div>`;
   m.scrollTop = 0;
   heim();
@@ -299,20 +326,22 @@ function onClick(e){
 /* ---------- Spiel starten ---------- */
 function starte(id){
   stopTimer(); $(".gj-msg").textContent = ""; $(".gj-blase")?.setAttribute("hidden", ""); $(".gj-menu").hidden = true; $("[data-menu]").hidden = false; ov.classList.add("spielt");
-  ORTE.forEach(o => ortEl(o.id).setAttribute("class", "gj-o " + o.k)); $(".gj-namen").innerHTML = "";
-  if (id === "ent"){ G = { id, typ: "ent" }; nummern(true); $(".gj-hud").innerHTML = `<b class="gj-titel">Entdecken</b>`;
+  ORTE.forEach(o => ortEl(o.id).setAttribute("class", "gj-o " + o.k)); $(".gj-namen").innerHTML = ""; $(".gj-geissen").innerHTML = ""; $(".gj-ziel").innerHTML = "";
+  if (id === "ent"){ G = { id, typ: "ent" }; nummern(true); grenzen(true); $(".gj-hud").innerHTML = `<b class="gj-titel">Entdecken</b>`;
     $(".gj-bar").innerHTML = `<p class="gj-frage">Tippe eine Gemeinde an. Bläss zeigt dir den Namen.</p>`; ov.classList.remove("puzzle"); $(".gj-ablage").hidden = true; return; }
   const s = SPIELE[id];
   G = { id, typ: s.typ, s, fehler: 0, pkt: 0, serie: 0, start: Date.now(), fertig: new Set(), falsch: {} };
   if (s.typ === "puzzle"){ puzzleStart(); return; }
   ov.classList.remove("puzzle"); $(".gj-ablage").hidden = true;
-  nummern(s.nummern);
+  if (s.typ === "geiss"){ geissStart(); return; }
+  nummern(s.nummern); grenzen(true);
   G.liste = shuffle(ORTE.map(o => o.id)); G.n = G.liste.length;
   naechste();
 }
 function hud(){
   if (!G) return; const s = G.s, n = G.fertig.size, total = G.n;
   $(".gj-hud").innerHTML = `<span class="gj-fort" aria-label="${n} von ${total}"><i style="width:${(n / total * 100).toFixed(1)}%"></i><b>${n} / ${total}</b></span>
+    ${s.typ === "geiss" ? `<span class="gj-stall" aria-label="${G.gefangen} Geissen gefangen">${GEISS_KLEIN}<b>${G.gefangen}</b></span><span class="gj-herz" aria-label="${G.leben} Herzen">${[0, 1, 2].map(i => `<i class="${i < G.leben ? "" : "leer"}">${HERZ}</i>`).join("")}</span>` : ""}
     ${s.typ === "puzzle" ? `<span class="gj-pkt gj-uhr">${zeitText(Math.floor((Date.now() - G.start) / 1000))}</span>` : `<span class="gj-pkt">${G.pkt} Punkte</span>`}
     ${G.serie >= 3 ? `<span class="gj-serie">${G.serie}er-Serie!</span>` : ""}`;
 }
@@ -335,53 +364,130 @@ function naechste(){
     setTimeout(() => { const i = $(".gj-in"); if (i && matchMedia("(pointer:fine)").matches) i.focus(); }, 50);
     return;
   }
-  $(".gj-bar").innerHTML = `<p class="gj-frage">Wo ist ${o.k === "AR" ? "die Gemeinde" : "der Bezirk"} <b>${esc(o.n)}</b>?</p>${G.s.zeit ? `<span class="gj-zeit"><i></i></span>` : ""}`;
-  const f = $(".gj-frage b"); f.style.animation = "none"; f.offsetWidth; f.style.animation = "";
-  if (G.s.zeit){ const bar = $(".gj-zeit i"), d = G.s.zeit * 1000;
-    timer = setInterval(() => { if (!G || G.gesperrt) return; const r = 1 - (Date.now() - G.t0) / d; if (bar) bar.style.width = Math.max(0, r * 100) + "%";
-      if (r <= .3) bar?.classList.add("knapp"); if (r <= 0){ stopTimer(); zuSpaet(); } }, 100); }
 }
 function kartenKlick(e){
-  if (panBewegt > 8) return; /* verschoben, nicht angetippt */
-  const g = e.target.closest(".gj-o"); if (!g || !G) return;
+  if (panBewegt > 8 || !G) return; /* verschoben, nicht angetippt */
+  if (G.typ === "geiss"){ geissTipp(e); return; }
+  const g = e.target.closest(".gj-o"); if (!g) return;
   const o = BYID[g.dataset.id];
   if (G.typ === "ent"){ ton("klick"); zustand(o.id, "gefunden"); blase(o, `${o.nr} ${o.n}`); springe(o.lx - 20, o.ly + 8); return; }
   if (G.typ === "puzzle"){ if (G.wahl) ablegen(G.wahl, o.id); return; }
-  if (G.typ !== "jagd" || G.gesperrt) return;
-  if (o.id === G.ziel) treffer(o); else daneben(o);
 }
-async function treffer(o){
-  const g = G; G.gesperrt = true; stopTimer();
-  const fehlerfrei = !G.versuche;
-  G.serie = fehlerfrei ? G.serie + 1 : 0;
-  let p = fehlerfrei ? 10 : G.versuche === 1 ? 5 : 2;
-  if (G.s.zeit && fehlerfrei) p += Math.max(0, Math.round(G.s.zeit - (Date.now() - G.t0) / 1000));
-  if (G.serie >= 3) p += 5;
-  G.pkt += p; G.fertig.add(o.id); G.liste.shift();
-  zustand(o.id, "zeigt", false); zustand(o.id, "gefunden"); ton("ok");
-  blase(o, o.n, "gut"); funken(o); plus(o, "+" + p);
-  if (G.serie >= 3 && G.serie % 3 === 0) meldung(`${G.serie} richtig hintereinander!`, "gut");
+/* ---------- Geissen-Jagd ---------- */
+function geissStart(){
+  const s = G.s;
+  nummern(false); grenzen(false, s.einfarbig);
+  ORTE.forEach(o => { if (s.nur && o.k !== s.nur) zustand(o.id, "fix"); });
+  G.liste = shuffle(ORTE.filter(o => !s.nur || o.k === s.nur).map(o => o.id)); G.n = G.liste.length;
+  G.leben = 3; G.gefangen = 0; G.gold = 0;
+  $(".gj-bar").innerHTML = "";
+  hud(); meldung("Achtung, fertig, los!", "gut");
+  setTimeout(() => { if (G?.typ === "geiss") naechsteGeiss(); }, RUHIG ? 300 : 1100);
+}
+/* Zeit pro Geiss: wird mit jeder gefangenen Geiss knapper (Pipo: spannender) */
+const geissZeit = () => Math.max(G.s.nur === "AI" ? 4.5 : 4, G.s.zeit - G.gefangen * (G.s.nur === "AI" ? .5 : .3));
+function naechsteGeiss(){
+  stopTimer(); if (!G || G.typ !== "geiss") return;
+  if (!G.liste.length){ ende(); return; }
+  G.ziel = G.liste[0]; G.gesperrt = false; G.t0 = Date.now();
+  G.istGold = G.gefangen >= 3 && !G.goldGehabt?.[G.ziel] && Math.random() < .14;
+  G.dauer = geissZeit() * 1000;
+  const o = BYID[G.ziel];
+  $(".gj-bar").innerHTML = `<p class="gj-frage gj-gfrage"><span class="gj-gicon${G.istGold ? " gold" : ""}"><svg viewBox="-24 -40 56 44" aria-hidden="true">${geissSVG(G.istGold)}</svg></span>
+    ${G.istGold ? "Die <em>Goldgeiss</em>" : "Eine Geiss"} versteckt sich in <b>${esc(o.n)}</b></p><span class="gj-zeit"><i></i></span>`;
+  const f = $(".gj-frage b"); f.style.animation = "none"; f.offsetWidth; f.style.animation = "";
+  ton(G.istGold ? "gold" : "maeh"); hud();
+  const bar = $(".gj-zeit i");
+  timer = setInterval(() => { if (!G || G.gesperrt) return; const r = 1 - (Date.now() - G.t0) / G.dauer;
+    if (bar){ bar.style.width = Math.max(0, r * 100) + "%"; bar.classList.toggle("knapp", r <= .3); }
+    if (r <= 0){ stopTimer(); entwischt(null, "Zu langsam!"); } }, 80);
+}
+/* Trifft der Punkt die Gemeinde? Mit etwas Spielraum am Rand (kleine Gemeinden wie Lutzenberg) */
+const ptsOf = o => o._p ||= o.d.map(d => [...d.matchAll(/([\d.]+) ([\d.]+)/g)].map(m => [+m[1], +m[2]]));
+function drin(o, x, y){
+  return ptsOf(o).some(P => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++){ const [xi, yi] = P[i], [xj, yj] = P[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; });
+}
+function abstand(o, x, y){
+  let m = Infinity;
+  for (const P of ptsOf(o)) for (let i = 0, j = P.length - 1; i < P.length; j = i++){
+    const [ax, ay] = P[j], [bx, by] = P[i], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)); m = Math.min(m, Math.hypot(x - ax - t * dx, y - ay - t * dy)); }
+  return drin(o, x, y) ? 0 : m;
+}
+const ortBei = (x, y) => ORTE.find(o => drin(o, x, y));
+async function geissTipp(e){
+  if (G.gesperrt) return;
+  const p = svgPunkt(e.clientX, e.clientY), o = BYID[G.ziel], g = G;
+  const d = abstand(o, p.x, p.y);
+  G.gesperrt = true; stopTimer();
+  markiere(p.x, p.y);
+  await springe(p.x - 20, p.y + 6, 380, 45); if (G !== g) return;
+  if (d <= 9) gefangen(o);
+  else { const da = ortBei(p.x, p.y); entwischt(da, da ? (da.id === o.id ? "" : `Das ist ${da.n}!`) : "Da ist kein Dorf!", d < 45); }
+}
+function markiere(x, y){ const z = $(".gj-ziel"); z.innerHTML = `<g class="gj-pfote" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="10"/><circle r="3.5"/></g>`; }
+function geissEl(o, gold){
+  const w = $(".gj-geissen"), el = document.createElementNS(NS, "g");
+  el.setAttribute("class", "gj-geiss" + (gold ? " gold" : "")); el.setAttribute("transform", `translate(${o.lx + 14} ${o.ly + 8})`);
+  el.innerHTML = `<g class="gj-gpop">${geissSVG(gold)}</g>`; w.append(el); return el;
+}
+async function gefangen(o){
+  const g = G, rest = Math.max(0, 1 - (Date.now() - G.t0) / G.dauer), gold = G.istGold;
+  G.serie++; G.gefangen++; G.fertig.add(o.id); G.liste.shift();
+  let p = 10 + Math.round(rest * 10); if (G.serie >= 3) p += 5; if (gold){ p *= 3; G.gold++; if (G.leben < 3) G.leben++; }
+  G.pkt += p;
+  aufdecken(o.id); zustand(o.id, "rastet"); setTimeout(() => zustand(o.id, "rastet", false), 700);
+  const el = geissEl(o, gold);
+  ton("ok"); setTimeout(() => ton("maeh"), 180); funken(o, gold ? 20 : 12); plus(o, "+" + p); blase(o, gold ? `Goldgeiss in ${o.n}!` : `Erwischt in ${o.n}!`, "gut");
+  hundMacht("freut"); if (G.serie >= 3 && G.serie % 3 === 0) meldung(`${G.serie} Geissen hintereinander!`, "gut");
+  if (gold) meldung(G.leben === 3 ? "Goldgeiss! Dreifache Punkte und ein Herz!" : "Goldgeiss! Dreifache Punkte!", "gold");
   hud();
-  await springe(o.lx - 20, o.ly + 8); hundMacht("freut");
-  await wait(RUHIG ? 400 : 550);
-  if (G === g) naechste();
+  await wait(RUHIG ? 300 : 750); if (G !== g) return;
+  zumStall(el); $(".gj-ziel").innerHTML = "";
+  await wait(RUHIG ? 100 : 350); if (G !== g) return;
+  naechsteGeiss();
 }
-function daneben(o){
-  G.versuche++; G.fehler++; G.serie = 0; ton("falsch");
-  G.falsch[G.ziel] = true;
-  const e = ortEl(o.id); e.classList.remove("wackelt"); e.getBBox(); e.classList.add("wackelt"); setTimeout(() => e.classList.remove("wackelt"), 600);
-  blase(o, `Das ist ${o.n}`, "falsch"); hundMacht("schuettelt");
-  if (G.versuche >= 2) zustand(G.ziel, "tipp"); /* nach dem zweiten Fehler blinkt der richtige Ort */
-  hud();
+/* Gefangene Geiss fliegt in den Zähler oben (Stall) */
+function zumStall(el){
+  const z = $(".gj-stall"); if (!z || RUHIG){ el.remove(); return; }
+  const r = el.getBoundingClientRect(), t = z.getBoundingClientRect(), f = document.createElement("div");
+  f.className = "gj-flieg"; f.innerHTML = GEISS_KLEIN; f.style.left = r.left + "px"; f.style.top = r.top + "px"; f.style.width = r.width + "px";
+  f.style.setProperty("--x", t.left - r.left + "px"); f.style.setProperty("--y", t.top - r.top + "px");
+  ov.append(f); el.remove(); setTimeout(() => { f.remove(); z.classList.remove("hupf"); z.offsetWidth; z.classList.add("hupf"); }, 650);
 }
-async function zuSpaet(){
-  if (!G) return; G.gesperrt = true; G.fehler++; G.serie = 0; G.falsch[G.ziel] = true;
-  const g = G, o = BYID[G.ziel]; ton("falsch"); meldung("Zu spät!", "falsch");
-  zustand(o.id, "tipp"); blase(o, `Hier ist ${o.n}`, "falsch"); await springe(o.lx - 20, o.ly + 8);
-  await wait(1500); if (G !== g) return; zustand(o.id, "tipp", false);
-  G.liste.push(G.liste.shift()); /* kommt später nochmals */
-  naechste();
+async function entwischt(da, text, knapp){
+  const g = G, o = BYID[G.ziel]; G.gesperrt = true; stopTimer();
+  G.leben--; G.serie = 0; G.fehler++; G.falsch[o.id] = true;
+  ton("falsch"); hundMacht("schuettelt"); hud();
+  const hz = $$(".gj-herz i")[G.leben]; hz?.classList.add("bricht");
+  if (da && text) blase(da, text, "falsch");
+  if (text) meldung(knapp ? "Knapp daneben!" : text === "Zu langsam!" ? text : "Daneben!", "falsch");
+  await wait(da ? 1100 : 500); if (G !== g) return;
+  /* Die Geiss zeigt sich kurz und rennt davon; die Gemeinde bleibt verdeckt und kommt später nochmals */
+  zustand(o.id, "tipp"); blase(o, `Mäh! Hier war ich: ${o.n}`, "falsch"); ton("maeh");
+  const el = geissEl(o, G.istGold);
+  await wait(RUHIG ? 600 : 1300); if (G !== g) return;
+  zustand(o.id, "tipp", false);
+  await wegrennen(el, o); if (G !== g) return;
+  $(".gj-ziel").innerHTML = "";
+  if (G.leben <= 0){ ende(true); return; }
+  G.liste.push(G.liste.shift());
+  naechsteGeiss();
 }
+function wegrennen(el, o){
+  return new Promise(res => {
+    if (RUHIG){ el.remove(); res(); return; }
+    const x0 = o.lx + 14, y0 = o.ly + 8, x1 = o.lx > 360 ? K.vb[0] + K.vb[2] + 40 : K.vb[0] - 40, t0 = performance.now(), dir = x1 > x0 ? 1 : -1;
+    el.classList.add("rennt");
+    const f = now => { if (!ov || !el.isConnected){ res(); return; }
+      const k = Math.min(1, (now - t0) / 900), x = x0 + (x1 - x0) * k * k, y = y0 - Math.abs(Math.sin(k * 14)) * 8;
+      el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${dir} 1)`);
+      if (k < 1) requestAnimationFrame(f); else { el.remove(); res(); } };
+    requestAnimationFrame(f);
+  });
+}
+
 /* Nummern-Profi: Namen eintippen */
 async function namePruefen(){
   if (!G || G.gesperrt) return;
@@ -412,7 +518,7 @@ function nahe(a, b){ /* höchstens ein Buchstabe anders */
 /* ---------- Puzzle ---------- */
 function puzzleStart(){
   const nur = G.s.nur;
-  ov.classList.add("puzzle"); nummern(false);
+  ov.classList.add("puzzle"); nummern(false); grenzen(false);
   G.teile = shuffle(ORTE.filter(o => !nur || o.k === nur).map(o => o.id)); G.n = G.teile.length;
   ORTE.forEach(o => { if (nur && o.k !== nur) zustand(o.id, "fix"); else zustand(o.id, "leer"); });
   $(".gj-bar").innerHTML = `<p class="gj-frage">Zieh ein Teil auf die Karte. Oder: Teil antippen, dann den Platz antippen.</p>`;
@@ -487,7 +593,7 @@ async function ablegen(id, zielId){
   const o = BYID[id];
   if (zielId === id){
     G.fertig.add(id); G.wahl = null; G.serie++;
-    zustand(id, "leer", false); zustand(id, "gefunden"); zustand(id, "rastet"); setTimeout(() => zustand(id, "rastet", false), 700);
+    zustand(id, "leer", false); aufdecken(id); zustand(id, "rastet"); setTimeout(() => zustand(id, "rastet", false), 700);
     ton("ok"); funken(o, 10); blase(o, o.n, "gut"); ablage(); hud();
     springe(o.lx - 20, o.ly + 8).then(() => hundMacht("freut"));
     if (G.fertig.size === G.n){ const g = G; G.ende = true; await wait(900); if (G === g) ende(); }
@@ -496,36 +602,36 @@ async function ablegen(id, zielId){
   G.fehler++; G.serie = 0; G.falsch[id] = (G.falsch[id] || 0) + 1; ton("falsch"); hundMacht("schuettelt");
   const t = zielId && BYID[zielId];
   if (t && !G.fertig.has(zielId) && !ortEl(zielId).classList.contains("fix")){
-    const e = ortEl(zielId); e.classList.remove("wackelt"); e.getBBox(); e.classList.add("wackelt"); setTimeout(() => e.classList.remove("wackelt"), 600);
-    meldung(`Dort liegt nicht ${o.n}.`, "falsch");
+    meldung(`Dort liegt nicht ${o.n}.`, "falsch"); /* ohne Grenzen: den falschen Platz nicht aufleuchten lassen, sonst verrät er seine Form */
   } else meldung(`Da passt ${o.n} nicht hin.`, "falsch");
   if (G.falsch[id] >= 2){ zustand(id, "tipp"); setTimeout(() => zustand(id, "tipp", false), 2600); } /* Hilfe nach zwei Fehlern */
   hud();
 }
 
 /* ---------- Ende ---------- */
-async function ende(){
+async function ende(verloren){
   stopTimer(); if (!G) return;
-  const g = G, id = g.id, st = sterneVon(g.fehler), puzzle = g.typ === "puzzle";
+  const g = G, id = g.id, puzzle = g.typ === "puzzle", geiss = g.typ === "geiss";
+  const st = verloren ? 0 : geiss ? Math.max(1, g.leben) : sterneVon(g.fehler);
   const sek = Math.max(1, Math.round((Date.now() - g.start) / 1000));
   let neu = false;
   if (puzzle){ if (!P.best[id] || sek < P.best[id]){ P.best[id] = sek; neu = true; } }
   else if (!P.best[id] || g.pkt > P.best[id]){ P.best[id] = g.pkt; neu = true; }
   P.sterne[id] = Math.max(P.sterne[id] || 0, st); save();
-  ton("sieg"); hud();
+  ton(verloren ? "falsch" : "sieg"); hud();
   /* Siegesrunde: alle Gemeinden leuchten nacheinander auf */
-  if (!RUHIG){ const ids = [...ORTE].sort((a, b) => a.lx - b.lx).map(o => o.id);
+  if (!RUHIG && !verloren){ const ids = [...ORTE].sort((a, b) => a.lx - b.lx).map(o => o.id);
     ids.forEach((x, i) => setTimeout(() => { if (G === g){ zustand(x, "welle"); setTimeout(() => G === g && zustand(x, "welle", false), 600); } }, i * 45)); }
-  await springe(560, 470, 700); if (G !== g) return; hundMacht("tanzt", 2400);
+  await springe(560, 470, 700); if (G !== g) return; hundMacht(verloren ? "schuettelt" : "tanzt", 2400);
   $(".gj-bar").innerHTML = "";
   const m = $(".gj-menu"); m.hidden = false;
   m.innerHTML = `<div class="gj-mk gj-ende">
-    <div class="gj-gross-st">${[1, 2, 3].map(i => `<i class="${i <= st ? "an" : ""}" style="--d:${i * .25}s">${STERN}</i>`).join("")}</div>
-    <h2>${st === 3 ? "Perfekt! Ohne einen Fehler!" : st === 2 ? "Super gemacht!" : "Geschafft!"}</h2>
-    <p class="gj-erg">${puzzle ? `Zeit: <b>${zeitText(sek)}</b>` : `<b>${g.pkt}</b> Punkte`} · ${g.fehler === 0 ? "keine Fehler" : g.fehler === 1 ? "1 Fehler" : `${g.fehler} Fehler`}</p>
+    ${verloren ? `<div class="gj-weg">${GEISS_KLEIN}${GEISS_KLEIN}${GEISS_KLEIN}</div>` : ""}<div class="gj-gross-st">${[1, 2, 3].map(i => `<i class="${i <= st ? "an" : ""}" style="--d:${i * .25}s">${STERN}</i>`).join("")}</div>
+    <h2>${verloren ? "Oh nein, die Geissen sind davon!" : geiss ? (st === 3 ? "Alle Geissen gefangen, ohne ein Herz zu verlieren!" : "Alle Geissen gefangen!") : st === 3 ? "Perfekt! Ohne einen Fehler!" : st === 2 ? "Super gemacht!" : "Geschafft!"}</h2>
+    <p class="gj-erg">${puzzle ? `Zeit: <b>${zeitText(sek)}</b> · ${g.fehler === 0 ? "keine Fehler" : g.fehler === 1 ? "1 Fehler" : `${g.fehler} Fehler`}` : geiss ? `<b>${g.pkt}</b> Punkte · ${g.gefangen} von ${g.n} Geissen${g.gold ? ` · ${g.gold} Goldgeiss${g.gold > 1 ? "en" : ""}` : ""}` : `<b>${g.pkt}</b> Punkte · ${g.fehler === 0 ? "keine Fehler" : g.fehler === 1 ? "1 Fehler" : `${g.fehler} Fehler`}`}</p>
     ${neu ? `<p class="gj-neu">Neuer Rekord!</p>` : `<p class="gj-alt">${puzzle ? `Deine Bestzeit: ${zeitText(P.best[id])}` : `Dein Rekord: ${P.best[id]} Punkte`}</p>`}
     ${Object.keys(g.falsch).length ? `<p class="gj-ueben">Übe nochmals: ${Object.keys(g.falsch).map(x => `<b>${esc(BYID[x].n)}</b>`).join(", ")}</p>` : ""}
-    <div class="gj-knoepfe"><button class="gj-go" data-nochmal>Nochmals spielen</button><button class="gj-go2" data-menu>Anderes Spiel</button></div>
+    <div class="gj-knoepfe"><button class="gj-go" data-nochmal>${verloren ? "Nochmals versuchen" : "Nochmals spielen"}</button><button class="gj-go2" data-menu>Anderes Spiel</button></div>
   </div>`;
 }
 
