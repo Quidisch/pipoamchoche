@@ -125,6 +125,7 @@ const PRODUKTE = [
   [/hefe/, "Frische Hefe", 3, "g", P(42, "Würfel (42 g)", "Würfel (42 g)")],
   [/zopfmehl/, "Zopfmehl", 4, "g", P(1000, "1 kg"), 10],
   [/knopflimehl/, "Knöpflimehl", 4, "g", P(1000, "1 kg"), 10],
+  [/griess/, "Hartweizengriess", 4, "g", P(500, "500 g")],
   [/paniermehl/, "Paniermehl", 4, "g", P(200, "200 g")],
   [/ruchmehl/, "Ruchmehl", 4, "g", P(1000, "1 kg"), 10],
   [/weissmehl|weizenmehl|^mehl/, "Weissmehl", 4, "g", P(1000, "1 kg"), 10],
