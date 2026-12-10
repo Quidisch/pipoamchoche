@@ -140,7 +140,10 @@ const KLEIDER = [
   { id: "schoggi", n: "Heisse Schoggi Melange", ab: 1100, slot: "hand" }, /* Pipo 10.12.: heisse Schokolade (Tasse mit Rahm) in der Hand */
   { id: "socke", n: "Socke am Schwanz", ab: 1200, slot: "schwanz" }, /* Pipo 10.12.: Socke über dem Schwanz */
   { id: "fancap", n: "FCSG-Fancap", ab: 1300, slot: "kopf" }, /* Pipo 10.12.: grün-weiss, ohne Vereinswappen */
-  { id: "trikot", n: "FCSG-Trikot", ab: 1500, slot: "koerper" } /* Pipo 10.12.: grün-weiss, ohne Vereinswappen */
+  { id: "trikot", n: "FCSG-Trikot", ab: 1500, slot: "koerper" }, /* Pipo 10.12.: grün-weiss, ohne Vereinswappen */
+  { id: "spange", n: "Zahnspange", ab: 1600, slot: "zaehne" }, /* Pipo 10.12. */
+  { id: "fahne", n: "FCSG-Fahne", ab: 1800, slot: "hand" }, /* Pipo 10.12.: grün-weiss, ohne Vereinswappen */
+  { id: "affe", n: "Kleiner Affe", ab: 2000, slot: "schulter" } /* Pipo 10.12.: sitzt auf der Schulter */
 ];
 const BAU = [0, 20, 60, 120, 200]; /* Stufe des Biberbaus */
 const bauStufe = n => BAU.filter(b => n >= b).length - 1;
@@ -164,9 +167,11 @@ function biberSVG(kl){
     <text x="44" y="55" font-family="Arial,sans-serif" font-weight="900" font-size="8" fill="#fff" text-anchor="middle" stroke="#0a5e29" stroke-width=".5">FCSG</text>
     <path d="M58 47q8-3 14 4l-3 8q-6 1-10-3z" fill="#0d8a3a" stroke="#0a5e29" stroke-width=".8"/><path d="M60 56q5 2 9 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>` : ""}
   ${has("tuch") ? `<path d="M56 38q12 6 22-2l2 6q-10 9-24 3z" fill="#c8452c"/><path d="M66 44l-4 12 7-3 3 8 2-15z" fill="#c8452c"/><circle cx="62" cy="42" r="1.2" fill="#fff"/><circle cx="70" cy="43" r="1.2" fill="#fff"/><circle cx="76" cy="40" r="1.2" fill="#fff"/>` : ""}
+  ${has("fahne") ? `<g class="bb-fahne"><path d="M66 60L58 2" stroke="#6b6f78" stroke-width="2" stroke-linecap="round"/><circle cx="57.9" cy="1.6" r="1.8" fill="#f2b632"/><path d="M58.4 4q-12-4-22 1q-6 3-12 1l1 19q6 2 12-1q10-5 21.6-1z" fill="#0d8a3a"/><path d="M56.5 6.5q-11-3.4-20 .8q-5.4 2.6-10.2 1.2l.8 14.4q5 1 10-1.4q9.4-4.6 19.6-1.2z" fill="none" stroke="#fff" stroke-width=".9"/><text x="41.5" y="13.4" font-family="Arial,sans-serif" font-weight="900" font-size="6" fill="#fff" text-anchor="middle" transform="rotate(-6 41.5 12)">FCSG</text><text x="41.8" y="19.4" font-family="Arial,sans-serif" font-weight="800" font-size="4" fill="#fff" text-anchor="middle" transform="rotate(-6 41.8 18)">1879</text></g>` : ""}
+  ${has("affe") ? `<g class="bb-affe"><path d="M38 34q-12 2-12-8q0-6 5-6" stroke="#6b4423" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="46" cy="28" rx="7" ry="8" fill="#7a4a24"/><ellipse cx="47" cy="30" rx="4" ry="5" fill="#c9965e"/><path d="M41 33q-2 5 2 6M51 33q3 4 6 2" stroke="#7a4a24" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="40" cy="15" r="3" fill="#7a4a24"/><circle cx="40" cy="15" r="1.6" fill="#e0b080"/><circle cx="53" cy="15" r="3" fill="#7a4a24"/><circle cx="53" cy="15" r="1.6" fill="#e0b080"/><circle cx="46.5" cy="17" r="7" fill="#7a4a24"/><ellipse cx="47" cy="19" rx="5" ry="4.4" fill="#e0b080"/><circle cx="45" cy="17.2" r="1.1" fill="#1d120b"/><circle cx="49" cy="17.2" r="1.1" fill="#1d120b"/><path d="M45 21q2 1.5 4 0" stroke="#5a3218" stroke-width=".8" fill="none" stroke-linecap="round"/></g>` : ""}
   <g class="bb-head"><circle cx="70" cy="30" r="15" fill="#8b5a2b"/><circle cx="62" cy="17" r="4.5" fill="#6b4423"/><circle cx="62" cy="17" r="2" fill="#4a2f1a"/>
   <ellipse cx="82" cy="34" rx="7" ry="6" fill="#b07a45"/><ellipse cx="87" cy="30" rx="3" ry="2.4" fill="#2b1a10"/>
-  <rect x="80" y="38" width="6" height="7" rx="1" fill="#fffaf0" stroke="#2b1a10" stroke-width="1"/><path d="M83 38v7" stroke="#2b1a10" stroke-width=".8"/>
+  <rect x="80" y="38" width="6" height="7" rx="1" fill="#fffaf0" stroke="#2b1a10" stroke-width="1"/><path d="M83 38v7" stroke="#2b1a10" stroke-width=".8"/>${has("spange") ? `<g><path d="M79.5 41.6h7" stroke="#b8c2cc" stroke-width="1.3"/><rect x="80.6" y="40.4" width="1.8" height="2.4" rx=".4" fill="#e6ecf2" stroke="#8a96a3" stroke-width=".4"/><rect x="83.6" y="40.4" width="1.8" height="2.4" rx=".4" fill="#e6ecf2" stroke="#8a96a3" stroke-width=".4"/><circle cx="82.9" cy="41.6" r=".5" fill="#4fa3e0"/></g>` : ""}
   <g class="bb-eye"><circle cx="74" cy="25" r="3.2" fill="#1d120b"/><circle cx="75.2" cy="23.8" r="1.1" fill="#fff"/></g>
   <path d="M86 35l9-2M86 37l9 2" stroke="#2b1a10" stroke-width=".7"/>
   ${has("brille") ? `<g><rect x="67" y="20" width="10" height="7" rx="3" fill="#1d1d24"/><rect x="78.5" y="21" width="7" height="6" rx="2.5" fill="#1d1d24"/><path d="M77 23h2M67 23l-7-2" stroke="#1d1d24" stroke-width="1.4"/><path d="M69 22l3-1" stroke="#7fa8d8" stroke-width="1"/></g>` : ""}
