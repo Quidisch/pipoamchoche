@@ -181,7 +181,7 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-bau0{width:130px;margin-bottom:8px}.bb-biber0{width:100px;margin-bottom:10px}
 .bb-start h2,.bb-ende h2{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.7rem;margin:4px 0 6px;line-height:1.1}
 .bb-regel{margin:0 0 12px;color:#5d554d;font-size:.98rem}
-.bb-stufen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px} /* Pipo 10.12.: 5 Stufen */
+.bb-stufen{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px} /* Pipo 10.12.: 5 Stufen */
 .bb-stufen b{font-size:.78rem;white-space:nowrap}
 .bb-stufen button{border:2px solid #e5ddd2;background:#fff;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
 .bb-stufen b{color:#e0a100;letter-spacing:.06em}.bb-stufen b i{font-style:normal;color:#c8beb2}
@@ -350,3 +350,5 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-alp .bb-near,.bb-alp .bb-far{display:none}
 .bb-alp .bb-stage,.bb-alp .bb-stage.m-abend,.bb-alp .bb-stage.m-nacht{--sky1:#7cc2ee;--sky2:#eaf6ff;--land:#6fa64a;--land2:#4f8435;--w1:#4fa3c9;--w2:#2f7fa6}
 .bb-alp .bb-wdeko{top:14%;height:37%}
+.bb-stufen .bb-meister{border-color:#2b2724;background:#2b2724;color:#fff}.bb-stufen .bb-meister small{color:#e5ddd2}.bb-stufen .bb-meister[aria-pressed="true"]{background:#7a2a1a;box-shadow:0 0 0 2px #c8452c}
+@media (max-width:560px){.bb-stufen{grid-template-columns:repeat(3,minmax(0,1fr))}}
