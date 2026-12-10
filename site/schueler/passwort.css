@@ -1,0 +1,20 @@
+/* Passwort-Pop-up für Gemeinde-Jagd und Alpstein-Blick (wie Biber-Sprung) */
+.sp-pw{position:absolute;inset:0;z-index:50;overflow:auto;display:grid;place-items:center;padding:16px;background:rgba(20,18,16,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:sp-ein .25s ease-out}
+.sp-k{background:#fffdf9;border-radius:24px;padding:16px 20px 14px;box-shadow:0 20px 50px rgba(0,0,0,.45);width:min(440px,100%);text-align:center;color:#221e1b;font-family:"Atkinson Hyperlegible",Arial,sans-serif;animation:sp-pop .4s cubic-bezier(.3,1.5,.6,1)}
+.sp-bild{position:relative;height:96px;display:flex;justify-content:center;align-items:flex-end;gap:10px;background:linear-gradient(#cfe9f7,#eaf6fb 70%,#9cc77a 70%);border-radius:16px;overflow:hidden;margin-bottom:6px;padding-bottom:10px}
+.sp-tier{display:block;width:84px}.sp-tier svg{width:100%;height:auto;display:block}
+.sp-schloss{width:42px;transform-origin:50% 0;animation:sp-wackel 2.4s ease-in-out infinite}.sp-schloss svg{display:block;width:100%}
+.sp-auf .sp-schloss{animation:none;transform:rotate(-14deg)}
+.sp-k h2{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.6rem;margin:4px 0}
+.sp-text{margin:0 0 12px;font-size:1.08rem;color:#3a332d;line-height:1.35}
+.sp-in{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:1.4rem;text-align:center;padding:10px 12px;border:3px solid #e5ddd2;border-radius:14px;background:#fff;color:#221e1b;-webkit-user-select:text;user-select:text}
+.sp-in:focus{outline:none;border-color:#c8452c}
+.sp-f{min-height:1.35em;margin:6px 0 0;color:#c8452c;font-weight:700}.sp-auf .sp-f{color:#2f7a3d}
+.sp-btns{display:flex;gap:10px;justify-content:center;margin-top:6px}
+.sp-b1,.sp-b2{font:inherit;font-weight:800;font-size:1.05rem;border:0;border-radius:99px;padding:11px 22px;cursor:pointer}
+.sp-b1{background:#c8452c;color:#fff;min-width:9em}.sp-b2{background:#ece6de;color:#221e1b}
+.sp-klein{margin:8px 0 0;font-size:.92rem;color:#6b625a}
+@keyframes sp-ein{from{opacity:0}}
+@keyframes sp-pop{from{opacity:0;transform:scale(.85)}}
+@keyframes sp-wackel{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-12deg)}84%{transform:rotate(10deg)}92%{transform:rotate(-5deg)}}
+@media (prefers-reduced-motion: reduce){.sp-pw,.sp-k,.sp-schloss{animation:none}}
