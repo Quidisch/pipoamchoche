@@ -100,6 +100,12 @@ body.ab-open>:not(.ab){visibility:hidden}
 .ab-map.nebelig .ab-nebel{display:block}
 .ab-nebel rect{fill:#eef2f4;opacity:.74}
 .ab-nebel ellipse{fill:#fff;opacity:.8}
+/* Level 4 Sturm (Pipo 10.12.): dichterer Nebel, der im Wind treibt */
+.ab-map.stuermisch .ab-nebel rect{opacity:.84}
+.ab-map.stuermisch .ab-nebel ellipse{animation:ab-sturm 2.6s ease-in-out infinite alternate}
+.ab-map.stuermisch .ab-nebel .ab-n2{animation-duration:3.4s;animation-direction:alternate-reverse}
+@keyframes ab-sturm{to{translate:70px 12px}}
+@media (prefers-reduced-motion:reduce){.ab-map.stuermisch .ab-nebel ellipse{animation:none}}
 .ab-n1{animation:ab-n 14s ease-in-out infinite alternate}
 .ab-n2{animation:ab-n 18s ease-in-out -6s infinite alternate-reverse}
 .ab-n3{animation:ab-n 11s ease-in-out -3s infinite alternate}
