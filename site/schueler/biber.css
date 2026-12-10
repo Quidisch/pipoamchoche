@@ -309,3 +309,10 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-ufolicht{animation:bb-ufol .9s ease-in-out infinite alternate}
 @keyframes bb-ufol{to{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.bb-rakete,.bb-schnuppe,.bb-ufolicht,.bb-all>i{animation:none}}
+
+/* Welt wählen (Pipo 10.12.) */
+.bb-wtitel{margin:0 0 4px;font-weight:800;font-size:.9rem;color:#6e675f;text-align:center}
+.bb-welten{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.bb-welten button{border:2px solid #e5ddd2;background:#fff;border-radius:14px;padding:6px 12px;font-weight:800;min-height:42px}
+.bb-welten [aria-pressed="true"]{background:#2f6fb0;border-color:#2f6fb0;color:#fff}
+.bb-welten button:disabled{opacity:.6;cursor:default}.bb-welten small{font-weight:600;font-size:.72rem}

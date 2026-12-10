@@ -322,6 +322,7 @@ function onClick(e){
   if (b.hasAttribute("data-zu")){ if (G && G.lauf && G.leben > 0 && !G.zuFrage){ frageZu(); return; } close(); return; }
   if (b.hasAttribute("data-ton")){ P.ton = !P.ton; save(); setTon(); return; }
   if (b.dataset.stufe){ P.stufe = +b.dataset.stufe; save(); start(); return; }
+  if (b.dataset.welt !== undefined){ KLEIDER.filter(k => k.slot === "welt").forEach(k => P.an[k.id] = k.id === b.dataset.welt); save(); start(); return; }
   if (b.dataset.kleid){ const k = KLEIDER.find(k => k.id === b.dataset.kleid); P.an[k.id] = !P.an[k.id];
     if (P.an[k.id]) KLEIDER.filter(x => x.slot === k.slot && x.id !== k.id).forEach(x => P.an[x.id] = false); save(); start(); return; }
   if (b.hasAttribute("data-los")){ if (gesperrt()){ sperre(); return; } if (!zeit().offen){ start(); return; } spiel(); return; }
@@ -395,7 +396,13 @@ function start(){
     <p class="bb-rekord">${rekordText(P.stufe)}</p>
     <div class="bb-schatz"><span class="bb-ast">${n}</span><span>Äste gesammelt${nx ? ` · noch ${nx.ab - n} bis: <b>${esc(nx.was)}</b>` : " · alles freigespielt!"}</span></div>
     <p class="bb-klein">Je schneller du tippst, desto mehr Äste: bis ${aesteMax(P.stufe)} pro Spiel.${STUFEN[P.stufe].mal ? ` Auf ${STUFEN[P.stufe].name} gibt es ${STUFEN[P.stufe].mal}-mal so viele Äste!` : ""}</p>
-    ${KLEIDER.some(k => n >= k.ab) ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab).map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
+    ${(() => { /* Pipo 10.12.: die Kinder wählen die Welt selbst (Bach, Skiwelt, Weltraum); gesperrte zeigen, ab wie vielen Ästen */
+      const wl = KLEIDER.filter(k => k.slot === "welt"); if (!wl.length) return "";
+      const jetzt = weltArt();
+      return `<p class="bb-wtitel">Welt wählen</p><div class="bb-welten" role="group" aria-label="Welt wählen"><button data-welt="" aria-pressed="${!jetzt}">🏞️ Biberbach</button>${wl.map(k => n >= k.ab
+        ? `<button data-welt="${k.id}" aria-pressed="${jetzt === k.id}">${k.id === "skiwelt" ? "⛷️" : "🪐"} ${esc(k.n)}</button>`
+        : `<button disabled>🔒 ${esc(k.n)} <small>ab ${k.ab} Ästen</small></button>`).join("")}</div>`; })()}
+    ${KLEIDER.some(k => n >= k.ab && k.slot !== "welt") ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab && k.slot !== "welt").map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
     ${z.offen ? `<div class="bb-uhr" aria-live="polite">${uhrHTML(z)}</div><button class="bb-b1 bb-los" data-los>Los geht's!</button>`
       : z.vorbei ? `<div class="bb-zu"><b>Das Spiel ist vorbei.</b><span>Viel Glück bei der Prüfung!</span></div>`
       : `<div class="bb-zu"><b>Der Biber schläft gerade.</b>${z.naechst ? `<span>Nächstes Mal: heute um <b>${esc(z.naechst)} Uhr</b></span>` : ""}<span>Heute: ${esc(z.zeiten)}</span>${z.morgen ? `<span>Morgen: ${esc(z.morgen)}</span>` : ""}</div>`}</div>`);
