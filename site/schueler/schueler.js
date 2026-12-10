@@ -88,7 +88,7 @@ function renderGemeinden(){
   gemBox.innerHTML = `<button class="s-biberk s-gemk" data-spiel="gemeinden" aria-label="Gemeinde-Jagd spielen">
     <span class="s-bk-bild" aria-hidden="true">${J.bild()}</span>
     <span class="s-bk-text"><b>Gemeinde-Jagd</b><span>NMG: Die Geissen sind ausgebüxt! Hilf Bläss, sie in den Appenzeller Gemeinden zu fangen.</span>
-      <small>${offen ? (v.sterne ? `Deine Sterne: ${v.sterne} von ${v.von}` : "Geissen-Jagd und Puzzle mit allen 20 Gemeinden und 6 Bezirken") : `Bläss schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
+      <small>${offen ? (v.sterne ? `Deine Sterne: ${v.sterne} von ${v.von}` : "Geissen-Jagd und Puzzle mit allen 20 Gemeinden und 5 Bezirken") : `Bläss schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
     <span class="s-bk-go">${offen ? "Spielen" : "Anschauen"}</span></button>`;
 }
 gemBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.GemeindeJagd.open(); } });

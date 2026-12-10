@@ -29,12 +29,12 @@ const art = o => o.k === "AR" ? "Gemeinde" : "Bezirk";
 /* ---------- Spiele und Stufen ---------- */
 const SPIELE = {
   g1: { typ: "geiss", name: "Level 1", titel: "Ausserrhoden", info: "20 Geissen verstecken sich in den Gemeinden von Ausserrhoden.", nur: "AR", zeit: 12 },
-  g2: { typ: "geiss", name: "Level 2", titel: "Innerrhoden", info: "6 Geissen in den Bezirken. Aber sie sind schnell!", nur: "AI", zeit: 8 },
-  g3: { typ: "geiss", name: "Level 3", titel: "Ganzes Appenzellerland", info: "26 Geissen, keine Farben als Hilfe und immer weniger Zeit.", nur: "", zeit: 10, einfarbig: true },
+  g2: { typ: "geiss", name: "Level 2", titel: "Innerrhoden", info: "5 Geissen in den Bezirken. Aber sie sind schnell!", nur: "AI", zeit: 8 },
+  g3: { typ: "geiss", name: "Level 3", titel: "Ganzes Appenzellerland", info: "25 Geissen, keine Farben als Hilfe und immer weniger Zeit.", nur: "", zeit: 10, einfarbig: true },
   j3: { typ: "name", name: "Profi", titel: "Nummern-Profi", info: "Bläss zeigt eine Nummer. Schreib den Namen, wie in der Prüfung.", nummern: true },
   p1: { typ: "puzzle", name: "Puzzle 1", titel: "Ausserrhoden", info: "Ohne Grenzen: Wo gehört jedes Teil hin?", nur: "AR" },
-  p2: { typ: "puzzle", name: "Puzzle 2", titel: "Innerrhoden", info: "Ohne Grenzen: Lege die 6 Bezirke an ihren Platz.", nur: "AI" },
-  p3: { typ: "puzzle", name: "Puzzle 3", titel: "Ganzes Appenzellerland", info: "Alle 26 Teile auf der leeren Karte.", nur: "" }
+  p2: { typ: "puzzle", name: "Puzzle 2", titel: "Innerrhoden", info: "Ohne Grenzen: Lege die 5 Bezirke an ihren Platz.", nur: "AI" },
+  p3: { typ: "puzzle", name: "Puzzle 3", titel: "Ganzes Appenzellerland", info: "Alle 25 Teile auf der leeren Karte.", nur: "" }
 };
 const sterneVon = f => f === 0 ? 3 : f <= 4 ? 2 : 1;
 
