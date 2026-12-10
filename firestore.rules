@@ -154,6 +154,28 @@ service cloud.firestore {
                     && (gemPuzzle(id) ? request.resource.data.b <= resource.data.b : request.resource.data.b >= resource.data.b);
     }
 
+    // Alpstein-Blick (Pipo 10.12.): «Bester von allen» + Durchschnitt pro Spiel, ohne Namen und Zeiten.
+    // f1–f3 = Punkte (höher = besser), w + p = Sekunden (tiefer = besser). n = Anzahl Spiele, s = Summe, b = Bestwert.
+    function alpZeit(id) { return id.matches('^(w|p)$'); }
+    function alpMax(id) { return alpZeit(id) ? 3600 : 8000; }
+    function alpGueltig(id, d) {
+      return d.keys().hasOnly(['n', 's', 'b']) && d.keys().hasAll(['n', 's', 'b'])
+          && d.n is int && d.s is int && d.b is int && d.n >= 1
+          && d.b >= (alpZeit(id) ? 5 : 0) && d.b <= alpMax(id)
+          && d.s >= 0 && d.s <= d.n * alpMax(id);
+    }
+    match /alpsteinRekord/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 10;
+      allow create: if id.matches('^(f[123]|w|p)$') && alpGueltig(id, request.resource.data)
+                    && request.resource.data.n == 1 && request.resource.data.s == request.resource.data.b;
+      allow update: if alpGueltig(id, request.resource.data)
+                    && request.resource.data.n == resource.data.n + 1
+                    && request.resource.data.s >= resource.data.s
+                    && request.resource.data.s <= resource.data.s + alpMax(id)
+                    && (alpZeit(id) ? request.resource.data.b <= resource.data.b : request.resource.data.b >= resource.data.b);
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
