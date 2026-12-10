@@ -268,3 +268,8 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-uhr{display:flex;flex-direction:column;gap:2px;background:#e6f3ea;border-radius:14px;padding:10px 14px;margin:0 0 10px;color:#2f4a36;font-size:.98rem}
 .bb-uhr b{font-size:1.15rem;color:#1f5a2c}
 .bb-zu span+span{font-size:.95rem}
+
+/* Leuchtschwert (Pipo 10.12.): Klinge flackert leicht */
+.bb-schwert>path:nth-child(-n+3){animation:bb-leucht 1.4s ease-in-out infinite alternate}
+@keyframes bb-leucht{to{opacity:.75}}
+@media (prefers-reduced-motion:reduce){.bb-schwert>path{animation:none}}
