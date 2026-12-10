@@ -329,3 +329,19 @@ body.bb-open>:not(.bb){visibility:hidden}
 @keyframes bb-f1fahne{to{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.bb-ampel,.bb-f1fahne{animation:none}}
 .bb-kats{margin-bottom:10px}.bb-kat p{margin:4px 0 3px;font-weight:800;font-size:.8rem;color:#6e675f;text-align:center}.bb-kat .bb-kleider{margin-bottom:4px}
+
+/* Surfstrand + FCSG-Stadion (Pipo 10.12.) */
+.bb-wdeko{position:absolute;left:0;right:0;top:20%;height:31%;overflow:hidden;pointer-events:none}
+.bb-wdeko svg{width:100%;height:100%}
+.bb-surf .bb-near,.bb-surf .bb-far,.bb-stadion .bb-near,.bb-stadion .bb-far{display:none}
+.bb-surf .bb-stage,.bb-surf .bb-stage.m-abend,.bb-surf .bb-stage.m-nacht{--sky1:#5ec8f2;--sky2:#fff3d6;--w1:#22b8cf;--w2:#0f8fa8;--wv:#e0fbff;--land:#f4dca3;--land2:#dcbf7e}
+.bb-stadion .bb-stage,.bb-stadion .bb-stage.m-abend,.bb-stadion .bb-stage.m-nacht{--land:#3f9b3a;--land2:#2f7d2c}
+.bb-stadion .bb-ufer::before{top:-3px;height:6px;background:#fff;border-radius:2px}
+.bb-welle{animation:bb-welle 1.6s ease-in-out infinite alternate}
+@keyframes bb-welle{to{transform:translateX(14px)}}
+.bb-surfer{animation:bb-surfer 6s ease-in-out infinite alternate}
+@keyframes bb-surfer{to{transform:translate(-120px,8px)}}
+.bb-schal{animation:bb-schal .8s ease-in-out infinite alternate}
+@keyframes bb-schal{to{transform:translateY(-6px)}}
+.bb-flut{animation:bb-funkel 2.4s infinite alternate}
+@media (prefers-reduced-motion:reduce){.bb-welle,.bb-surfer,.bb-schal,.bb-flut{animation:none}}
