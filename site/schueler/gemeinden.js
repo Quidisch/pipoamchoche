@@ -356,7 +356,10 @@ function onClick(e){
   if (b.hasAttribute("data-zu")){ close(); return; }
   if (b.hasAttribute("data-ton")){ P.ton = !P.ton; save(); setTon(); return; }
   if (b.hasAttribute("data-menu")){ menu(); return; }
-  if (b.dataset.spiel){ const z = zeit(); if (!z.offen && !TEST){ menu(); return; } starte(b.dataset.spiel); return; }
+  if (b.dataset.spiel){ const z = zeit(); if (!z.offen && !TEST){ menu(); return; }
+    const id = b.dataset.spiel; /* Pipo 10.12.: gleiches Passwort wie Biber-Sprung, einmal pro Gerät */
+    if (window.SpielPasswort?.gesperrt()){ SpielPasswort.fragen(ov, () => ov && starte(id), HUND_KLEIN); return; }
+    starte(id); return; }
   if (b.hasAttribute("data-nochmal")){ starte(G.id); return; }
   if (b.dataset.teil){ teilWaehlen(b.dataset.teil); return; }
   if (b.dataset.zoom){ zoom(+b.dataset.zoom > 0 ? 1 / 1.7 : 1.7); return; }
