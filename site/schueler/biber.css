@@ -293,3 +293,26 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-skiwelt svg{width:100%;height:100%}
 .bb-schnee{display:none}}
 @media (max-width:560px){.bb-stufen{gap:4px}.bb-stufen button{padding:6px 2px}.bb-stufen b{font-size:.5rem;letter-spacing:0}.bb-stufen span{font-size:.82rem;white-space:nowrap}} /* 5 Stufen aufs Handy */
+
+/* Weltraumwelt (Pipo 10.12.): dunkler Himmel, Planeten, Mondlandschaft, violetter Sternenfluss */
+.bb-weltraum .bb-stage,.bb-weltraum .bb-stage.m-abend,.bb-weltraum .bb-stage.m-nacht{--sky1:#07041d;--sky2:#2a1752;--far:#4a4466;--near:#5e5a78;--tree:#2c2448;--w1:#3b2a7a;--w2:#211650;--wv:#c3b5ff;--land:#9a97ad;--land2:#77748c}
+.bb-weltraum .bb-sun,.bb-weltraum .bb-cloud{display:none}
+.bb-weltraum .bb-stars{opacity:1}
+.bb-all{position:absolute;inset:0;pointer-events:none}
+.bb-all>i{position:absolute;width:var(--g);height:var(--g);border-radius:50%;background:#fff;animation:bb-funkel 2.4s infinite alternate}
+.bb-planeten{position:absolute;left:0;top:0;width:100%;height:70%}
+.bb-rakete{animation:bb-rakete 16s linear infinite}
+@keyframes bb-rakete{from{transform:translate(-60px,220px) rotate(-12deg)}to{transform:translate(860px,40px) rotate(-12deg)}}
+.bb-schnuppe{opacity:0;animation:bb-schnuppe 7s ease-in infinite}
+@keyframes bb-schnuppe{0%,80%{opacity:0;transform:translate(200px,20px)}84%{opacity:1}100%{opacity:0;transform:translate(420px,90px)}}
+.bb-weltraum .bb-fisch{display:none}
+.bb-ufolicht{animation:bb-ufol .9s ease-in-out infinite alternate}
+@keyframes bb-ufol{to{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.bb-rakete,.bb-schnuppe,.bb-ufolicht,.bb-all>i{animation:none}}
+
+/* Welt wählen (Pipo 10.12.) */
+.bb-wtitel{margin:0 0 4px;font-weight:800;font-size:.9rem;color:#6e675f;text-align:center}
+.bb-welten{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+.bb-welten button{border:2px solid #e5ddd2;background:#fff;border-radius:14px;padding:6px 12px;font-weight:800;min-height:42px}
+.bb-welten [aria-pressed="true"]{background:#2f6fb0;border-color:#2f6fb0;color:#fff}
+.bb-welten button:disabled{opacity:.6;cursor:default}.bb-welten small{font-weight:600;font-size:.72rem}

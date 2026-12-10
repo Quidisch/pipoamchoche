@@ -143,7 +143,10 @@ const KLEIDER = [
   { id: "trikot", n: "FCSG-Trikot", ab: 1500, slot: "koerper" }, /* Pipo 10.12.: grün-weiss, ohne Vereinswappen */
   { id: "spange", n: "Zahnspange", ab: 1600, slot: "zaehne" }, /* Pipo 10.12. */
   { id: "fahne", n: "FCSG-Fahne", ab: 1800, slot: "hand" }, /* Pipo 10.12.: grün-weiss, ohne Vereinswappen */
-  { id: "affe", n: "Kleiner Affe", ab: 2000, slot: "schulter" } /* Pipo 10.12.: sitzt auf der Schulter */
+  { id: "affe", n: "Kleiner Affe", ab: 2000, slot: "schulter" }, /* Pipo 10.12.: sitzt auf der Schulter */
+  { id: "weltraum", n: "Weltraumwelt", ab: 1500, slot: "welt" }, /* Pipo 10.12.: Welt im Weltall mit Planeten, Sternen und Rakete */
+  { id: "ufo", n: "UFO", ab: 1800, slot: "fuss" }, /* Pipo 10.12.: der Biber sitzt im UFO */
+  { id: "auto", n: "Sportwagen", ab: 2500, slot: "fuss" } /* Pipo 10.12.: «Auto Lamborghini» – eigene Zeichnung, ohne Marke/Logo */
 ];
 const BAU = [0, 20, 60, 120, 200]; /* Stufe des Biberbaus */
 const bauStufe = n => BAU.filter(b => n >= b).length - 1;
@@ -153,9 +156,14 @@ const naechstes = n => { const k = KLEIDER.find(k => n < k.ab), b = BAU.find(b =
 const traegt = () => KLEIDER.filter(k => P.aeste >= k.ab && P.an[k.id]);
 
 /* ---------- Zeichnungen ---------- */
+/* Pipo 10.12.: UFO, der Biber sitzt klein unter der Glaskuppel */
+const UFO = `<g class="bb-ufo"><path d="M14 56q0-54 36-54q36 0 36 54z" fill="#bfe8ff" opacity=".3" stroke="#e6f7ff" stroke-width="1.4"/><path d="M24 30q6-16 22-19" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>
+  <ellipse cx="50" cy="61" rx="49" ry="12" fill="#9aa6b2" stroke="#56616c" stroke-width="1.2"/><ellipse cx="50" cy="56.5" rx="38" ry="5.5" fill="#c9d3dc"/><path d="M5 63q45 12 90 0" stroke="#6b7782" stroke-width="1.2" fill="none"/>
+  ${[12, 28, 50, 72, 88].map((x, i) => `<circle class="bb-ufolicht" cx="${x}" cy="${i % 4 ? 66 : 64}" r="2.6" fill="${["#ff5a5a", "#ffd34d", "#6dff9a", "#5ac8ff", "#ff8af0"][i]}" style="animation-delay:${i * .18}s"/>`).join("")}
+  <path d="M38 72l-6 7M62 72l6 7" stroke="#56616c" stroke-width="2" stroke-linecap="round"/><path d="M40 73h20l8 7H32z" fill="#fff59c" opacity=".3"/></g>`;
 function biberSVG(kl){
   const has = id => kl.some(k => k.id === id);
-  return `<svg viewBox="0 0 100 80" class="bb-bsvg" aria-hidden="true">
+  return `<svg viewBox="0 0 100 80" class="bb-bsvg" aria-hidden="true">${has("ufo") ? `<g transform="translate(23 6) scale(.56)">` : ""}
   <g class="bb-tail"><ellipse cx="17" cy="60" rx="17" ry="7" fill="#4a2f1a"/><path d="M5 57l22 6M8 63l20-7M12 55l8 11M20 54l3 12" stroke="#6b4423" stroke-width="1.2"/>${has("socke") ? `<g><path d="M33 55q-14-3-26-1q-8 2-7 7q1 5 9 5q12 1 24-2z" fill="#f2f2f2" stroke="#9a9a9a" stroke-width="1"/><path d="M28 54.5v12M22 54v12.5M16 54v12.5" stroke="#c8452c" stroke-width="2.4"/><path d="M5 55q-5 4 0 10" fill="none" stroke="#9a9a9a" stroke-width="1"/><ellipse cx="4.5" cy="60" rx="3.6" ry="5" fill="#c8452c" opacity=".85"/></g>` : ""}</g>
   <g class="bb-body"><ellipse cx="46" cy="52" rx="24" ry="19" fill="#8b5a2b"/><ellipse cx="52" cy="57" rx="14" ry="11" fill="#b07a45"/>
   <ellipse cx="40" cy="70" rx="9" ry="4" fill="#5d3a1f"/><ellipse cx="60" cy="70" rx="8" ry="4" fill="#5d3a1f"/>
@@ -186,7 +194,8 @@ function biberSVG(kl){
     <path d="M60.5 46q8 2 16 0" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M72.5 52.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="#fff"/><ellipse cx="68.5" cy="46" rx="8.5" ry="2.2" fill="#6b3a1c"/>
     <path d="M61 45q1-5 4-4q1-4 4-3q3-2 4 2q4-1 4 4q-8 2-16 1z" fill="#fffaf0" stroke="#e8ddc8" stroke-width=".6"/><circle cx="69" cy="39.6" r="1.4" fill="#c8452c"/></g>` : ""}<ellipse cx="66" cy="56" rx="5" ry="3.4" fill="#6b4423"/>
   ${has("board") ? `<g><path d="M22 72q-6 0-6 3t6 4h62q8 0 8-4t-8-3z" fill="#2f6fb0" stroke="#1d4a7a" stroke-width="1.2"/><path d="M30 75.5h46" stroke="#f2b632" stroke-width="2.4"/><path d="M36 73.5l6 4M64 73.5l6 4" stroke="#fff" stroke-width="1.4"/></g>` : ""}
-  ${has("ski") ? `<g><path d="M18 72h66q8 0 11-7l2 1q-2 10-13 10h-66q-2-2 0-4z" fill="#c8452c" stroke="#7a2a1a" stroke-width="1"/><path d="M26 74h50" stroke="#fff" stroke-width="1.2" stroke-dasharray="6 4"/></g>` : ""}</g></svg>`;
+  ${has("auto") ? `<g class="bb-auto" transform="translate(0 13) scale(.86)"><path d="M2 57l14-3v4l-12 2z" fill="#1d1d24"/><path d="M8 58v4" stroke="#1d1d24" stroke-width="2"/><path d="M4 66L8 58L40 53L62 44Q70 41 80 42L100 50L113 55Q117 57 116 61L115 68H4Z" fill="#f5c400" stroke="#7a5e00" stroke-width="1.1" stroke-linejoin="round"/><path d="M10 61L104 54" stroke="#c99f00" stroke-width="1.3"/><path d="M22 57L58 51" stroke="#fff6c8" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><path d="M45 52L63 45Q70 42.4 79 43.4L91 48.6Q68 52.4 45 52z" fill="#26323d"/><path d="M66 46l8-1.6" stroke="#8fb4cc" stroke-width="1.2" stroke-linecap="round"/><path d="M56 59L73 56.6L71 62.6L58 63z" fill="#1d1d24"/><path d="M59 60.4l11-1.6M59 62l10-1.2" stroke="#55555f" stroke-width=".6"/><path d="M104 52.6L114 56L113.4 58.2L103 55.4z" fill="#fffbe0" stroke="#7a5e00" stroke-width=".5"/><path d="M4 59.6L10 58.6V62L4.4 63z" fill="#e2412b"/><path d="M12 66H108L106 70.6H14z" fill="#222228"/><circle cx="26" cy="68" r="9.2" fill="#1d1d24"/><circle cx="26" cy="68" r="7.4" fill="#2b2b33"/><circle cx="26" cy="68" r="4.6" fill="#c9d1d9"/><path d="M26 68l0 -4.4" stroke="#7d8892" stroke-width="1.2"/><path d="M26 68l4.2 -1.4" stroke="#7d8892" stroke-width="1.2"/><path d="M26 68l2.6 3.6" stroke="#7d8892" stroke-width="1.2"/><path d="M26 68l-2.6 3.6" stroke="#7d8892" stroke-width="1.2"/><path d="M26 68l-4.2 -1.4" stroke="#7d8892" stroke-width="1.2"/><circle cx="26" cy="68" r="1.3" fill="#f2c200"/><circle cx="94" cy="68" r="9.2" fill="#1d1d24"/><circle cx="94" cy="68" r="7.4" fill="#2b2b33"/><circle cx="94" cy="68" r="4.6" fill="#c9d1d9"/><path d="M94 68l0 -4.4" stroke="#7d8892" stroke-width="1.2"/><path d="M94 68l4.2 -1.4" stroke="#7d8892" stroke-width="1.2"/><path d="M94 68l2.6 3.6" stroke="#7d8892" stroke-width="1.2"/><path d="M94 68l-2.6 3.6" stroke="#7d8892" stroke-width="1.2"/><path d="M94 68l-4.2 -1.4" stroke="#7d8892" stroke-width="1.2"/><circle cx="94" cy="68" r="1.3" fill="#f2c200"/></g>` : ""}
+  ${has("ski") ? `<g><path d="M18 72h66q8 0 11-7l2 1q-2 10-13 10h-66q-2-2 0-4z" fill="#c8452c" stroke="#7a2a1a" stroke-width="1"/><path d="M26 74h50" stroke="#fff" stroke-width="1.2" stroke-dasharray="6 4"/></g>` : ""}</g>${has("ufo") ? `</g>${UFO}` : ""}</svg>`;
 }
 function bauSVG(st){
   const sticks = (cx, cy, r, n) => Array.from({ length: n }, (_, i) => { const a = Math.PI * (i + .5) / n, x = cx - Math.cos(a) * r, y = cy - Math.sin(a) * r * .8;
@@ -313,6 +322,7 @@ function onClick(e){
   if (b.hasAttribute("data-zu")){ if (G && G.lauf && G.leben > 0 && !G.zuFrage){ frageZu(); return; } close(); return; }
   if (b.hasAttribute("data-ton")){ P.ton = !P.ton; save(); setTon(); return; }
   if (b.dataset.stufe){ P.stufe = +b.dataset.stufe; save(); start(); return; }
+  if (b.dataset.welt !== undefined){ KLEIDER.filter(k => k.slot === "welt").forEach(k => P.an[k.id] = k.id === b.dataset.welt); save(); start(); return; }
   if (b.dataset.kleid){ const k = KLEIDER.find(k => k.id === b.dataset.kleid); P.an[k.id] = !P.an[k.id];
     if (P.an[k.id]) KLEIDER.filter(x => x.slot === k.slot && x.id !== k.id).forEach(x => P.an[x.id] = false); save(); start(); return; }
   if (b.hasAttribute("data-los")){ if (gesperrt()){ sperre(); return; } if (!zeit().offen){ start(); return; } spiel(); return; }
@@ -347,10 +357,24 @@ function hills(){
     return `<path d="M${x} ${y}l14-44 14 44z"/><rect x="${x + 12}" y="${y}" width="4" height="8"/>${`<path class="bb-schneehut" d="M${x + 6} ${y - 26}l8-18 8 18q-8-4-16 0zM${x + 3} ${y - 10}q11-6 22 0" />`}`; }).join("")}</g></svg>`;
   welt();
 }
-function welt(){ /* Skiwelt an/aus (Kleiderknopf «Skiwelt») */
-  const an = skiwelt(); ov.classList.toggle("bb-winter", an);
-  ov.querySelectorAll(".bb-skiwelt, .bb-schnee").forEach(e => e.remove());
-  if (!an) return;
+const weltArt = () => (traegt().find(k => k.slot === "welt") || {}).id || "";
+function welt(){ /* Skiwelt / Weltraumwelt an/aus (Kleiderknopf) */
+  const art = weltArt(); ov.dataset.welt = art;
+  ov.classList.toggle("bb-winter", art === "skiwelt"); ov.classList.toggle("bb-weltraum", art === "weltraum");
+  ov.querySelectorAll(".bb-skiwelt, .bb-schnee, .bb-all").forEach(e => e.remove());
+  if (art === "weltraum"){ /* Pipo 10.12.: Planeten, Mond, Rakete, Sternschnuppen */
+    $(".bb-sky").insertAdjacentHTML("beforeend", `<div class="bb-all" aria-hidden="true">${Array.from({ length: 70 }, () => `<i style="left:${rnd(0, 100).toFixed(1)}%;top:${rnd(0, 70).toFixed(1)}%;--g:${rnd(1.5, 3.5).toFixed(1)}px;animation-delay:${rnd(0, 3).toFixed(1)}s"></i>`).join("")}
+      <svg class="bb-planeten" viewBox="0 0 800 300" preserveAspectRatio="xMidYMin slice">
+        <g transform="translate(640 70)"><circle r="34" fill="#e8a65a"/><path d="M-34 -4q34 8 68 0M-32 10q32 8 64 0M-30 -16q30 6 60 0" stroke="#c97b3a" stroke-width="4" fill="none" opacity=".6"/><ellipse rx="62" ry="12" fill="none" stroke="#f3d29a" stroke-width="5" transform="rotate(-14)"/></g>
+        <g transform="translate(150 60)"><circle r="22" fill="#e9e6f2"/><circle cx="-7" cy="-5" r="5" fill="#c9c4da"/><circle cx="8" cy="6" r="4" fill="#c9c4da"/><circle cx="5" cy="-10" r="2.6" fill="#c9c4da"/></g>
+        <g transform="translate(420 40)"><circle r="12" fill="#3f8fd6"/><path d="M-8 -4q4-6 10-2t6 6q-4 4-8 0t-8-4z" fill="#5fbf6a"/></g>
+        <g transform="translate(300 120)"><circle r="7" fill="#d9534f"/></g>
+        <g class="bb-rakete"><path d="M0 0q14-6 30 0q-16 6-30 0z" fill="#f2f2f5"/><path d="M30 0l8 0-8-3z" fill="#e2412b"/><circle cx="18" cy="0" r="2.6" fill="#5ac8ff"/><path d="M4 -2l-6-5v5zM4 2l-6 5v-5z" fill="#e2412b"/><path d="M-1 0q-12-3-18 0q6 3 18 0z" fill="#ffb347"/></g>
+        <path class="bb-schnuppe" d="M0 0l60 18" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </svg></div>`);
+    return;
+  }
+  if (art !== "skiwelt") return;
   $(".bb-near").insertAdjacentHTML("beforebegin", `<div class="bb-skiwelt"><svg viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice">${[0, 400].map(SKI_DEKO).join("")}</svg></div>`);
   $(".bb-sky").insertAdjacentHTML("beforeend", `<div class="bb-schnee" aria-hidden="true">${Array.from({ length: 60 }, () => `<i style="left:${rnd(0, 100).toFixed(1)}%;animation-duration:${rnd(6, 14).toFixed(1)}s;animation-delay:-${rnd(0, 14).toFixed(1)}s;--g:${rnd(2, 6).toFixed(1)}px"></i>`).join("")}</div>`);
 }
@@ -359,7 +383,7 @@ function stars(){ $(".bb-stars").innerHTML = Array.from({ length: 40 }, () => `<
 
 /* ---------- Startseite ---------- */
 function start(){
-  cancelAnimationFrame(raf); G = null; ov.classList.remove("bb-spielt"); tipp(""); if (ov.classList.contains("bb-winter") !== skiwelt()) welt();
+  cancelAnimationFrame(raf); G = null; ov.classList.remove("bb-spielt"); tipp(""); if ((ov.dataset.welt || "") !== weltArt()) welt();
   $(".bb-stage").className = "bb-stage m-morgen";
   const n = P.aeste, nx = naechstes(n), bs = bauStufe(n), z = zeit();
   $(".bb-world").innerHTML = ""; $(".bb-fx").innerHTML = ""; $(".bb-msg").textContent = "";
@@ -372,7 +396,13 @@ function start(){
     <p class="bb-rekord">${rekordText(P.stufe)}</p>
     <div class="bb-schatz"><span class="bb-ast">${n}</span><span>Äste gesammelt${nx ? ` · noch ${nx.ab - n} bis: <b>${esc(nx.was)}</b>` : " · alles freigespielt!"}</span></div>
     <p class="bb-klein">Je schneller du tippst, desto mehr Äste: bis ${aesteMax(P.stufe)} pro Spiel.${STUFEN[P.stufe].mal ? ` Auf ${STUFEN[P.stufe].name} gibt es ${STUFEN[P.stufe].mal}-mal so viele Äste!` : ""}</p>
-    ${KLEIDER.some(k => n >= k.ab) ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab).map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
+    ${(() => { /* Pipo 10.12.: die Kinder wählen die Welt selbst (Bach, Skiwelt, Weltraum); gesperrte zeigen, ab wie vielen Ästen */
+      const wl = KLEIDER.filter(k => k.slot === "welt"); if (!wl.length) return "";
+      const jetzt = weltArt();
+      return `<p class="bb-wtitel">Welt wählen</p><div class="bb-welten" role="group" aria-label="Welt wählen"><button data-welt="" aria-pressed="${!jetzt}">🏞️ Biberbach</button>${wl.map(k => n >= k.ab
+        ? `<button data-welt="${k.id}" aria-pressed="${jetzt === k.id}">${k.id === "skiwelt" ? "⛷️" : "🪐"} ${esc(k.n)}</button>`
+        : `<button disabled>🔒 ${esc(k.n)} <small>ab ${k.ab} Ästen</small></button>`).join("")}</div>`; })()}
+    ${KLEIDER.some(k => n >= k.ab && k.slot !== "welt") ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab && k.slot !== "welt").map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
     ${z.offen ? `<div class="bb-uhr" aria-live="polite">${uhrHTML(z)}</div><button class="bb-b1 bb-los" data-los>Los geht's!</button>`
       : z.vorbei ? `<div class="bb-zu"><b>Das Spiel ist vorbei.</b><span>Viel Glück bei der Prüfung!</span></div>`
       : `<div class="bb-zu"><b>Der Biber schläft gerade.</b>${z.naechst ? `<span>Nächstes Mal: heute um <b>${esc(z.naechst)} Uhr</b></span>` : ""}<span>Heute: ${esc(z.zeiten)}</span>${z.morgen ? `<span>Morgen: ${esc(z.morgen)}</span>` : ""}</div>`}</div>`);
