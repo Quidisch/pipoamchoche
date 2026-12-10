@@ -181,7 +181,8 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-bau0{width:130px;margin-bottom:8px}.bb-biber0{width:100px;margin-bottom:10px}
 .bb-start h2,.bb-ende h2{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.7rem;margin:4px 0 6px;line-height:1.1}
 .bb-regel{margin:0 0 12px;color:#5d554d;font-size:.98rem}
-.bb-stufen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.bb-stufen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px} /* Pipo 10.12.: 5 Stufen */
+.bb-stufen b{font-size:.78rem;white-space:nowrap}
 .bb-stufen button{border:2px solid #e5ddd2;background:#fff;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
 .bb-stufen b{color:#e0a100;letter-spacing:.06em}.bb-stufen b i{font-style:normal;color:#c8beb2}
 .bb-stufen span{font-weight:700}.bb-stufen small{color:#6e675f;font-size:.75rem;line-height:1.2}
@@ -291,3 +292,4 @@ body.bb-open>:not(.bb){visibility:hidden}
 @media (prefers-reduced-motion:reduce){.bb-skiwelt{position:absolute;left:0;right:0;top:22%;height:31%;overflow:hidden;pointer-events:none}
 .bb-skiwelt svg{width:100%;height:100%}
 .bb-schnee{display:none}}
+@media (max-width:560px){.bb-stufen{gap:4px}.bb-stufen button{padding:6px 2px}.bb-stufen b{font-size:.5rem;letter-spacing:0}.bb-stufen span{font-size:.82rem;white-space:nowrap}} /* 5 Stufen aufs Handy */

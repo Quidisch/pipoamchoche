@@ -127,7 +127,7 @@ service cloud.firestore {
     match /biberRekord/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 5;
-      allow create: if id.matches('^s[123]$') && biberGueltig(request.resource.data);
+      allow create: if id.matches('^s[1-5]$') && biberGueltig(request.resource.data);
       allow update: if biberGueltig(request.resource.data) && request.resource.data.p >= resource.data.p;
     }
 

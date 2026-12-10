@@ -22,7 +22,10 @@ const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STUFEN = { /* Pipo 7.12.: nur Themen aus dem Heft (Rechtschreiben Repetition 1-3) */
   1: { name: "Stufe 1", info: "k/ck und z/tz", zeit: 24, mix: [["s1", 1]] },
   2: { name: "Stufe 2", info: "dazu i/ie und s/ss", zeit: 17, mix: [["s2", .65], ["s1", .35]] },
-  3: { name: "Stufe 3", info: "dazu doppelte Mitlaute (ff, tt, ll, nn, pp, mm)", zeit: 13, mix: [["s3", .5], ["s2", .3], ["s1", .2]] }
+  3: { name: "Stufe 3", info: "dazu doppelte Mitlaute (ff, tt, ll, nn, pp, mm)", zeit: 13, mix: [["s3", .5], ["s2", .3], ["s1", .2]] },
+  /* Pipo 10.12.: zwei Stufen mehr – gleiche Heft-Themen, aber schneller und mit mehr Hechten */
+  4: { name: "Stufe 4", info: "schneller, Hecht schon im 1. Bach, doppelte Äste", zeit: 10, hecht: 1, mal: 2, max: 72, mix: [["s3", .4], ["s2", .35], ["s1", .25]] },
+  5: { name: "Stufe 5", info: "Profi: sehr schnell, viele Hechte, dreifache Äste", zeit: 8, hecht: 2, mal: 3, max: 96, mix: [["s3", .4], ["s2", .35], ["s1", .25]] }
 };
 const BAECHE = 3, STAEMME = 6;
 const MOODS = [{ k: "morgen", t: "Morgen am Bach" }, { k: "abend", t: "Abendrot" }, { k: "nacht", t: "Nacht am Bach" }];
@@ -96,16 +99,16 @@ function uhrHTML(z){
 }
 
 /* ---------- Highscore (Pipo 7.12.): «Dein Rekord» (auf dem Gerät) und «Bester von allen» (Firestore) ----------
-   Firestore-Sammlung biberRekord/{s1,s2,s3} = { p: höchste Punktzahl }, ohne Namen, ohne Zeiten, ohne Anmeldung.
+   Firestore-Sammlung biberRekord/{s1…s5} = { p: höchste Punktzahl }, ohne Namen, ohne Zeiten, ohne Anmeldung.
    Geschrieben wird mit «maximum», die Regeln (firestore.rules) erlauben nur höhere Punkte bis 1000. */
 const FS_PROJ = "pipoamchoche", FS_KEY = "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA";
 const FS = `https://firestore.googleapis.com/v1/projects/${FS_PROJ}/databases/(default)/documents`;
 const MAXP = 1000;
-const ALLE = { 1: 0, 2: 0, 3: 0 };
+const ALLE = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 let alleGeladen = null;
 function alleLaden(){
   return alleGeladen ||= fetch(`${FS}/biberRekord?pageSize=5&key=${FS_KEY}`).then(r => r.ok ? r.json() : {}).then(j => {
-    (j.documents || []).forEach(d => { const m = /\/s([123])$/.exec(d.name), f = d.fields?.p; if (m && f) ALLE[m[1]] = Math.min(MAXP, +(f.integerValue ?? 0) || 0); });
+    (j.documents || []).forEach(d => { const m = /\/s([1-5])$/.exec(d.name), f = d.fields?.p; if (m && f) ALLE[m[1]] = Math.min(MAXP, +(f.integerValue ?? 0) || 0); });
     if (ov && !G) start(); document.dispatchEvent(new Event("biber-rekord"));
   }).catch(() => {});
 }
@@ -360,10 +363,10 @@ function start(){
     <div class="bb-held${z.offen ? "" : " bb-nachts"}"><div class="bb-bau0">${bauSVG(bs)}</div><div class="bb-biber0 ${z.offen ? "bb-tanz" : "bb-schlaf"}">${biberSVG(traegt())}${z.offen ? "" : `<i class="bb-zzz" aria-hidden="true">Z<b>z</b><b>z</b></i>`}</div></div>
     <h2>Biber-Sprung</h2>
     <p class="bb-regel">Hilf dem Biber über drei Bäche zu seinem Bau. Tippe die fehlenden Buchstaben, dann springt er von selbst. Aber Achtung: Die Stämme treiben ab, und ab dem zweiten Bach lauert der Hecht!</p>
-    <div class="bb-stufen" role="group" aria-label="Stufe">${[1, 2, 3].map(s => `<button data-stufe="${s}" aria-pressed="${P.stufe === s}"><b>${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></b><span>${STUFEN[s].name}</span><small>${STUFEN[s].info}</small></button>`).join("")}</div>
+    <div class="bb-stufen" role="group" aria-label="Stufe">${[1, 2, 3, 4, 5].map(s => `<button data-stufe="${s}" aria-pressed="${P.stufe === s}"><b>${"★".repeat(s)}<i>${"★".repeat(5 - s)}</i></b><span>${STUFEN[s].name}</span><small>${STUFEN[s].info}</small></button>`).join("")}</div>
     <p class="bb-rekord">${rekordText(P.stufe)}</p>
     <div class="bb-schatz"><span class="bb-ast">${n}</span><span>Äste gesammelt${nx ? ` · noch ${nx.ab - n} bis: <b>${esc(nx.was)}</b>` : " · alles freigespielt!"}</span></div>
-    <p class="bb-klein">Je schneller du tippst, desto mehr Äste: bis 48 pro Spiel.</p>
+    <p class="bb-klein">Je schneller du tippst, desto mehr Äste: bis ${aesteMax(P.stufe)} pro Spiel.${STUFEN[P.stufe].mal ? ` Auf ${STUFEN[P.stufe].name} gibt es ${STUFEN[P.stufe].mal}-mal so viele Äste!` : ""}</p>
     ${KLEIDER.some(k => n >= k.ab) ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab).map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
     ${z.offen ? `<div class="bb-uhr" aria-live="polite">${uhrHTML(z)}</div><button class="bb-b1 bb-los" data-los>Los geht's!</button>`
       : z.vorbei ? `<div class="bb-zu"><b>Das Spiel ist vorbei.</b><span>Viel Glück bei der Prüfung!</span></div>`
@@ -398,7 +401,7 @@ function bach(b){
   /* Ufer, Bau, Seerosen, Schilf */
   world.insertAdjacentHTML("beforeend", `<div class="bb-ufer u0"></div><div class="bb-ufer u1"></div><div class="bb-bau">${bauSVG(bauStufe(P.aeste + G.aeste))}</div>`
     + Array.from({ length: 10 }, (_, i) => `<i class="bb-deko ${i % 3 ? "bb-rose" : "bb-schilf"}" data-i="${i}"></i>`).join(""));
-  const hecht = b === 0 ? [] : shuffle([1, 2, 3, 4, 5]).slice(0, b);
+  const hecht = shuffle([1, 2, 3, 4, 5]).slice(0, Math.min(5, b + (STUFEN[G.stufe].hecht || 0)));
   const gold = 1 + Math.floor(Math.random() * 5);
   G.logs = Array.from({ length: STAEMME }, (_, i) => mkLog(i, hecht.includes(i), i === gold && !hecht.includes(i)));
   G.biber = document.createElement("div"); G.biber.className = "bb-biber"; G.biber.innerHTML = biberSVG(traegt()); world.append(G.biber);
@@ -478,7 +481,9 @@ function pruefe(){
   ok ? richtig() : fehler(false);
 }
 const AESTE_MAX = 48;
-const ast = n => { G.aeste = Math.min(AESTE_MAX, G.aeste + n); };
+/* Pipo 10.12.: Stufe 4 und 5 schwieriger, dafür mehr Äste (mal) und höhere Grenze (max) */
+const aesteMax = st => STUFEN[st].max || AESTE_MAX;
+const ast = n => { G.aeste = Math.min(aesteMax(G.stufe), G.aeste + n * (STUFEN[G.stufe].mal || 1)); };
 async function richtig(){
   const l = G.ziel, g = geo(); G.sperre = true; G.ziel = null; G.richtig++;
   l.el.classList.remove("ziel", "knapp"); l.el.classList.add("ok");
@@ -492,7 +497,7 @@ async function richtig(){
   else if (turbo && G.serie === 3) meldung("Turbo-Biber! Punkte ×2", "turbo");
   else if (l.hecht) meldung("Knapp entwischt!", "ok");
   G.pkt += plus; plusText(l.el, "+" + plus);
-  if (schnell && G.aeste < AESTE_MAX) setTimeout(() => G && plusText(l.el, "Schnell! +2 Äste"), 350);
+  if (schnell && G.aeste < aesteMax(G.stufe)) setTimeout(() => G && plusText(l.el, `Schnell! +${2 * (STUFEN[G.stufe].mal || 1)} Äste`), 350);
   const inp = $(".bb-in"); inp.value = "";
   await wait(250);
   await hop(G.pos + 1);
