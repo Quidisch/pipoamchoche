@@ -70,6 +70,7 @@ function mixTask(a){
 }
 function start(id, onlyIdx, mixed){
   const p = get(id); if (!p) return;
+  if (!onlyIdx && window.FusionHinweis?.betrifft(p)) window.FusionHinweis.zeige(); /* Pipo 10.12.: Hinweis Schwende-Rüte (nur Schülerbereich) */
   let tasks = usable(p).filter((a, i) => !onlyIdx || onlyIdx.includes(i));
   if (!tasks.length) return;
   let idx = tasks.map(a => usable(p).indexOf(a));

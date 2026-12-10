@@ -183,6 +183,7 @@ function open(){
   ov.addEventListener("submit", e => { e.preventDefault(); if (G?.typ === "name") namePruefen(); });
   if (window.visualViewport){ vvH = () => { ov.style.height = visualViewport.height + "px"; ov.style.top = visualViewport.offsetTop + "px"; }; visualViewport.addEventListener("resize", vvH); visualViewport.addEventListener("scroll", vvH); vvH(); }
   setTon(); karte(); menu(); alleLaden(true);
+  window.FusionHinweis?.zeige(); /* Pipo 10.12.: Hinweis Schwende-Rüte */
 }
 function close(){
   if (!ov) return; G = null; stopTimer();
