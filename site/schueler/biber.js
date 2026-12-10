@@ -26,12 +26,15 @@ const STUFEN = { /* Pipo 7.12.: nur Themen aus dem Heft (Rechtschreiben Repetiti
 };
 const BAECHE = 3, STAEMME = 6;
 const MOODS = [{ k: "morgen", t: "Morgen am Bach" }, { k: "abend", t: "Abendrot" }, { k: "nacht", t: "Nacht am Bach" }];
+const ZULETZT = "schueler.biber.zuletzt";
 function pool(stufe){
-  const out = [];
+  const out = [], zuletzt = LS.get(ZULETZT, []) || [];
   for (const [s, w] of STUFEN[stufe].mix){
     const all = Object.entries(WL[s] || {}).flatMap(([kat, xs]) => xs.map(x => ({ x, kat }))); shuffle(all);
+    all.sort((a, b) => zuletzt.includes(a.x) - zuletzt.includes(b.x)); /* Pipo 10.12.: nicht immer die gleichen Wörter, zuerst die noch nicht gespielten */
     out.push(...all.slice(0, Math.round(w * 40)));
   }
+  LS.set(ZULETZT, zuletzt.filter(x => !out.some(o => o.x === x)).concat(out.map(o => o.x)).slice(-200));
   return shuffle(out);
 }
 const parse = (x, kat) => { const [a = "", b = "", c = ""] = x.split("|"); return { pre: a, gap: b, suf: c, wort: a + b + c, kat }; };

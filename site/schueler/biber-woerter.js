@@ -11,24 +11,32 @@
 "use strict";
 window.BIBER_WOERTER = {
   s1: {
-    "k oder ck": ["Bä|ck|er", "Zu|ck|er", "Ja|ck|e", "Brü|ck|e", "Glo|ck|e", "Schne|ck|e", "So|ck|e", "Sto|ck", "Ro|ck", "le|ck|er", "we|ck|en",
+    "k oder ck": ["Ru|ck|sack", "We|ck|er", "He|ck|e", "Lü|ck|e", "Mü|ck|e", "Rü|ck|en", "A|ck|er", "Da|ck|el", "Fle|ck", "Sa|ck", "Bli|ck", "Glü|ck", "Stü|ck", "Ze|ck|e", "E|ck|e", "Lo|ck|e", "Schmu|ck", "Na|ck|en",
+      "On|k|el", "An|k|er", "Schran|k", "Fun|k|e", "Wol|k|e", "Wer|k", "Par|k", "Bir|k|e", "Schin|k|en", "Quar|k", "den|k|en", "trin|k|en", "Ke|k|s", "E|k|el",
+      "Bä|ck|er", "Zu|ck|er", "Ja|ck|e", "Brü|ck|e", "Glo|ck|e", "Schne|ck|e", "So|ck|e", "Sto|ck", "Ro|ck", "le|ck|er", "we|ck|en",
       "Ra|k|ete", "Ban|k", "Schau|k|el", "Win|k|el", "Mar|k|t", "Bal|k|on", "Gur|k|e", "Pau|k|e", "De|ck|e", "Spe|ck", "Hen|k|el"],
-    "z oder tz": ["Ka|tz|e", "Hi|tz|e", "Pla|tz", "Spi|tz|e", "Mü|tz|e", "Bli|tz", "Sa|tz", "Schmu|tz", "Wi|tz", "Ta|tz|e", "Ne|tz", "Spa|tz",
+    "z oder tz": ["Pfü|tz|e", "Scha|tz", "Si|tz", "Klo|tz", "Matra|tz|e", "Spri|tz|e", "Fe|tz|en", "Kra|tz|er", "si|tz|en", "schwi|tz|en", "pu|tz|en",
+      "Schwan|z", "Kran|z", "Glan|z", "Fil|z", "Wur|z|el", "Schmer|z", "Bre|z|el", "Kau|z", "Schnau|z|e", "Hei|z|ung", "Kapu|z|e", "Gren|z|e", "Min|z|e", "Mün|z|e", "Ar|z|t",
+      "Ka|tz|e", "Hi|tz|e", "Pla|tz", "Spi|tz|e", "Mü|tz|e", "Bli|tz", "Sa|tz", "Schmu|tz", "Wi|tz", "Ta|tz|e", "Ne|tz", "Spa|tz",
       "Pil|z", "Sal|z", "Hol|z", "Kreu|z", "Wei|z|en", "Pel|z", "Mär|z", "schwar|z", "tan|z|en", "Pflan|z|e", "Ker|z|e"]
   },
   s2: {
-    "i oder ie": ["W|ie|se", "Sp|ie|gel", "Z|ie|ge", "Br|ie|f", "R|ie|se", "Fl|ie|ge", "T|ie|r", "sp|ie|len", "Kn|ie", "Pap|ie|r", "Zw|ie|bel", "S|ie|b", "D|ie|b",
+    "i oder ie": ["K|ie|fer", "L|ie|be", "K|ie|sel", "St|ie|fel", "Z|ie|gel", "W|ie|sel", "S|ie|ger", "Kr|ie|g", "Fr|ie|den", "fl|ie|gen", "sch|ie|ben", "fr|ie|ren", "Sp|ie|l", "v|ie|r", "n|ie|mand", "N|ie|re",
+      "T|i|sch", "M|i|lch", "B|i|ld", "L|i|cht", "H|i|mmel", "B|i|rne", "H|i|rsch", "R|i|nd", "D|i|stel", "F|i|chte", "Sch|i|ld", "K|i|nder",
+      "W|ie|se", "Sp|ie|gel", "Z|ie|ge", "Br|ie|f", "R|ie|se", "Fl|ie|ge", "T|ie|r", "sp|ie|len", "Kn|ie", "Pap|ie|r", "Zw|ie|bel", "S|ie|b", "D|ie|b",
       "Sch|ie|ne", "W|ie|ge", "Z|ie|l", "s|ie|ben",
       "W|i|nd", "K|i|nd", "K|i|rche", "S|i|lber", "R|i|ng", "St|i|ft", "T|i|nte", "K|i|ste", "F|i|nger", "Sch|i|rm", "W|i|nter", "G|i|ft"],
-    "s oder ss": ["Wa|ss|er", "Ta|ss|e", "Schlü|ss|el", "Fa|ss", "Ku|ss", "Me|ss|er", "Flu|ss", "Schlo|ss", "Nu|ss", "Ki|ss|en", "Ka|ss|e",
+    "s oder ss": ["Ke|ss|el", "Rü|ss|el", "Schü|ss|el", "Se|ss|el", "Ri|ss", "Schlu|ss", "Nä|ss|e", "wi|ss|en", "Ha|ss", "Ra|ss|el",
+      "E|s|el", "Lau|s", "Ei|s", "Be|s|en", "Va|s|e", "Gemü|s|e", "Pau|s|e", "Mäu|s|e", "Häu|s|er", "Krei|s", "Amei|s|e",
+      "Wa|ss|er", "Ta|ss|e", "Schlü|ss|el", "Fa|ss", "Ku|ss", "Me|ss|er", "Flu|ss", "Schlo|ss", "Nu|ss", "Ki|ss|en", "Ka|ss|e",
       "Gla|s", "Gra|s", "Hau|s", "Mau|s", "Ho|s|e", "Kä|s|e", "le|s|en", "Blu|s|e", "Do|s|e", "Glä|s|er"]
   },
   s3: {
-    "f oder ff": ["A|ff|e", "Schi|ff", "Ka|ff|ee", "Lö|ff|el", "Wa|ff|el", "Gira|ff|e", "Ko|ff|er", "Pfe|ff|er", "Ta|f|el", "O|f|en", "Ha|f|er", "Kä|f|er", "Stu|f|e"],
-    "t oder tt": ["Bu|tt|er", "Mi|tt|ag", "Fu|tt|er", "Ke|tt|e", "Gi|tt|er", "We|tt|er", "Schli|tt|en", "Ze|tt|el", "Bre|tt", "Flö|t|e", "Bo|t|e", "Kno|t|en", "Mo|t|or"],
-    "l oder ll": ["Ba|ll", "Ke|ll|er", "Wo|ll|e", "Bri|ll|e", "Fe|ll", "Ro|ll|er", "Te|ll|er", "Sa|l|at", "Schu|l|e", "Ta|l", "Ma|l|er"],
-    "n oder nn": ["Ta|nn|e", "So|nn|e", "Ka|nn|e", "Spi|nn|e", "Pfa|nn|e", "Ki|nn", "Kro|n|e", "Ho|n|ig", "Mo|n|d", "Ba|n|ane"],
-    "p oder pp": ["Su|pp|e", "Pu|pp|e", "Gru|pp|e", "Tre|pp|e", "Kla|pp|e", "Ma|pp|e", "Lu|p|e", "Tul|p|e"],
-    "m oder mm": ["Ha|mm|er", "Zi|mm|er", "Schwa|mm", "Tro|mm|el", "Hu|mm|el", "Fla|mm|e", "Blu|m|e", "Na|m|e", "Sa|m|en"]
+    "f oder ff": ["Karto|ff|el", "Sto|ff", "Gri|ff", "Wa|ff|e", "Ho|ff|nung", "Ha|f|en", "Schla|f", "Hu|f|e", "Stra|f|e", "U|f|er", "A|ff|e", "Schi|ff", "Ka|ff|ee", "Lö|ff|el", "Wa|ff|el", "Gira|ff|e", "Ko|ff|er", "Pfe|ff|er", "Ta|f|el", "O|f|en", "Ha|f|er", "Kä|f|er", "Stu|f|e"],
+    "t oder tt": ["Be|tt", "Mu|tt|er", "Bla|tt", "Sa|tt|el", "Scha|tt|en", "Mi|tt|woch", "Krö|t|e", "Tü|t|e", "Blü|t|e", "No|t|e", "Spa|t|en", "Ka|t|er", "Va|t|er", "Bu|tt|er", "Mi|tt|ag", "Fu|tt|er", "Ke|tt|e", "Gi|tt|er", "We|tt|er", "Schli|tt|en", "Ze|tt|el", "Bre|tt", "Flö|t|e", "Bo|t|e", "Kno|t|en", "Mo|t|or"],
+    "l oder ll": ["Sta|ll", "Kna|ll", "Ha|ll|e", "Que|ll|e", "Ro|ll|e", "Kra|ll|e", "Eu|l|e", "Säu|l|e", "Pi|l|ot", "Keu|l|e", "Ba|ll", "Ke|ll|er", "Wo|ll|e", "Bri|ll|e", "Fe|ll", "Ro|ll|er", "Te|ll|er", "Sa|l|at", "Schu|l|e", "Ta|l", "Ma|l|er"],
+    "n oder nn": ["Wa|nn|e", "Ante|nn|e", "Bru|nn|en", "He|nn|e", "Ka|n|u", "Pla|n|et", "Zitro|n|e", "Melo|n|e", "Ta|nn|e", "So|nn|e", "Ka|nn|e", "Spi|nn|e", "Pfa|nn|e", "Ki|nn", "Kro|n|e", "Ho|n|ig", "Mo|n|d", "Ba|n|ane"],
+    "p oder pp": ["La|pp|en", "Ra|pp|en", "Te|pp|ich", "Schu|pp|en", "Wa|pp|en", "Pa|pp|e", "Rau|p|e", "Hu|p|e", "Su|pp|e", "Pu|pp|e", "Gru|pp|e", "Tre|pp|e", "Kla|pp|e", "Ma|pp|e", "Lu|p|e", "Tul|p|e"],
+    "m oder mm": ["Kla|mm|er", "Nu|mm|er", "So|mm|er", "Sti|mm|e", "La|mm", "Schi|mm|el", "To|m|ate", "Krü|m|el", "Bau|m", "Pu|m|a", "Ha|mm|er", "Zi|mm|er", "Schwa|mm", "Tro|mm|el", "Hu|mm|el", "Fla|mm|e", "Blu|m|e", "Na|m|e", "Sa|m|en"]
   }
 };
