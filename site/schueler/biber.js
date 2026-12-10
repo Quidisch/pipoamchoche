@@ -25,7 +25,8 @@ const STUFEN = { /* Pipo 7.12.: nur Themen aus dem Heft (Rechtschreiben Repetiti
   3: { name: "Stufe 3", info: "dazu doppelte Mitlaute (ff, tt, ll, nn, pp, mm)", zeit: 13, mix: [["s3", .5], ["s2", .3], ["s1", .2]] },
   /* Pipo 10.12.: zwei Stufen mehr – gleiche Heft-Themen, aber schneller und mit mehr Hechten */
   4: { name: "Stufe 4", info: "schneller, Hecht schon im 1. Bach, doppelte Äste", zeit: 10, hecht: 1, mal: 2, max: 100, schnell: .3, mix: [["s3", .4], ["s2", .35], ["s1", .25]] },
-  5: { name: "Stufe 5", info: "Profi: sehr schnell, viele Hechte, dreifache Äste", zeit: 8, hecht: 2, mal: 3, max: 150, schnell: .3, mix: [["s3", .4], ["s2", .35], ["s1", .25]] }
+  5: { name: "Stufe 5", info: "Profi: sehr schnell, viele Hechte, dreifache Äste", zeit: 8, hecht: 2, mal: 3, max: 150, schnell: .3, mix: [["s3", .4], ["s2", .35], ["s1", .25]] },
+  6: { name: "Stufe 6", info: "Meister: extrem schnell, nur 2 Leben, überall Hechte, vierfache Äste", zeit: 6, hecht: 3, mal: 4, max: 200, schnell: .25, leben: 2, mix: [["s3", .5], ["s2", .35], ["s1", .15]] } /* Pipo 10.12.: «Level 6 aber sehr schwer» */
 };
 const BAECHE = 3, STAEMME = 6;
 const MOODS = [{ k: "morgen", t: "Morgen am Bach" }, { k: "abend", t: "Abendrot" }, { k: "nacht", t: "Nacht am Bach" }];
@@ -104,11 +105,12 @@ function uhrHTML(z){
 const FS_PROJ = "pipoamchoche", FS_KEY = "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA";
 const FS = `https://firestore.googleapis.com/v1/projects/${FS_PROJ}/databases/(default)/documents`;
 const MAXP = 1000;
-const ALLE = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+const ALLE = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
 let alleGeladen = null;
 function alleLaden(){
-  return alleGeladen ||= fetch(`${FS}/biberRekord?pageSize=5&key=${FS_KEY}`).then(r => r.ok ? r.json() : {}).then(j => {
-    (j.documents || []).forEach(d => { const m = /\/s([1-5])$/.exec(d.name), f = d.fields?.p; if (m && f) ALLE[m[1]] = Math.min(MAXP, +(f.integerValue ?? 0) || 0); });
+  /* Stufe 6 einzeln holen (Liste bleibt bei 5, sonst bräuchte es neue Regeln für alle Stufen) */
+  return alleGeladen ||= Promise.all([fetch(`${FS}/biberRekord?pageSize=5&key=${FS_KEY}`).then(r => r.ok ? r.json() : {}), fetch(`${FS}/biberRekord/s6?key=${FS_KEY}`).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([j, d6]) => {
+    (j.documents || []).concat(d6 && d6.name ? [d6] : []).forEach(d => { const m = /\/s([1-6])$/.exec(d.name), f = d.fields?.p; if (m && f) ALLE[m[1]] = Math.min(MAXP, +(f.integerValue ?? 0) || 0); });
     if (ov && !G) start(); document.dispatchEvent(new Event("biber-rekord"));
   }).catch(() => {});
 }
@@ -525,7 +527,7 @@ function start(){
     <div class="bb-held${z.offen ? "" : " bb-nachts"}"><div class="bb-bau0">${bauSVG(bs)}</div><div class="bb-biber0 ${z.offen ? "bb-tanz" : "bb-schlaf"}">${biberSVG(traegt())}${z.offen ? "" : `<i class="bb-zzz" aria-hidden="true">Z<b>z</b><b>z</b></i>`}</div></div>
     <h2>Biber-Sprung</h2>
     <p class="bb-regel">Hilf dem Biber über drei Bäche zu seinem Bau. Tippe die fehlenden Buchstaben, dann springt er von selbst. Aber Achtung: Die Stämme treiben ab, und ab dem zweiten Bach lauert der Hecht!</p>
-    <div class="bb-stufen" role="group" aria-label="Stufe">${[1, 2, 3, 4, 5].map(s => `<button data-stufe="${s}" aria-pressed="${P.stufe === s}"><b>${"★".repeat(s)}<i>${"★".repeat(5 - s)}</i></b><span>${STUFEN[s].name}</span><small>${STUFEN[s].info}</small></button>`).join("")}</div>
+    <div class="bb-stufen" role="group" aria-label="Stufe">${[1, 2, 3, 4, 5, 6].map(s => `<button data-stufe="${s}" aria-pressed="${P.stufe === s}"${s === 6 ? ' class="bb-meister"' : ""}><b>${s === 6 ? "🔥★★★★★" : "★".repeat(s)}<i>${"★".repeat(Math.max(0, 5 - s))}</i></b><span>${STUFEN[s].name}</span><small>${STUFEN[s].info}</small></button>`).join("")}</div>
     <p class="bb-rekord">${rekordText(P.stufe)}</p>
     <div class="bb-schatz"><span class="bb-ast">${n}</span><span>Äste gesammelt${nx ? ` · noch ${nx.ab - n} bis: <b>${esc(nx.was)}</b>` : " · alles freigespielt!"}</span></div>
     <p class="bb-klein">Je schneller du tippst, desto mehr Äste: bis ${aesteMax(P.stufe)} pro Spiel.${STUFEN[P.stufe].mal ? ` Auf ${STUFEN[P.stufe].name} gibt es ${STUFEN[P.stufe].mal}-mal so viele Äste!` : ""}</p>
@@ -554,7 +556,7 @@ let uhrT = 0;
 /* ---------- Spiel ---------- */
 function spiel(){
   karte(""); ov.classList.add("bb-spielt");
-  G = { stufe: P.stufe, pool: pool(P.stufe), bach: 0, leben: 3, pkt: 0, serie: 0, aeste: 0, richtig: 0, total: 0, fehler: [], lauf: true, sperre: false, pause: false, wieder: [] };
+  G = { stufe: P.stufe, pool: pool(P.stufe), bach: 0, leben: STUFEN[P.stufe].leben || 3, pkt: 0, serie: 0, aeste: 0, richtig: 0, total: 0, fehler: [], lauf: true, sperre: false, pause: false, wieder: [] };
   bach(0);
   raf = requestAnimationFrame(tick);
 }
@@ -663,7 +665,7 @@ async function richtig(){
   /* Pipo 10.12.: je schneller, desto mehr Äste (schnell = mehr als die halbe Zeit übrig), pro Spiel höchstens AESTE_MAX */
   const schnell = zeit >= (STUFEN[G.stufe].schnell || .5); ast(schnell ? 2 : 1); /* Pipo 10.12.: Stufe 4/5 hatten im 3. Bach (kurze Zeit) fast keine Äste mehr → dort reicht ein Drittel der Zeit, und das Maximum ist höher */
   ton("ok");
-  if (l.gold){ ton("gold"); ast(2); if (G.leben < 3){ G.leben++; meldung("Goldstamm! Ein Leben dazu", "gold"); } else { plus += 30; meldung("Goldstamm! +30 Bonus", "gold"); } funken(l.el, 16, "gold"); }
+  if (l.gold){ ton("gold"); ast(2); if (G.leben < (STUFEN[G.stufe].leben || 3)){ G.leben++; meldung("Goldstamm! Ein Leben dazu", "gold"); } else { plus += 30; meldung("Goldstamm! +30 Bonus", "gold"); } funken(l.el, 16, "gold"); }
   else if (turbo && G.serie === 3) meldung("Turbo-Biber! Punkte ×2", "turbo");
   else if (l.hecht) meldung("Knapp entwischt!", "ok");
   G.pkt += plus; plusText(l.el, "+" + plus);
@@ -753,7 +755,7 @@ function ende(sieg){
 function hud(schaden){
   const h = $(".bb-herz"); if (!h) return;
   const L = G ? G.leben : 3;
-  h.innerHTML = [0, 1, 2].map(i => `<i class="${i < L ? "voll" : "leer"}${schaden && i === L ? " bricht" : ""}">${HERZ}</i>`).join("");
+  h.innerHTML = Array.from({ length: G ? STUFEN[G.stufe].leben || 3 : 3 }, (_, i) => i).map(i => `<i class="${i < L ? "voll" : "leer"}${schaden && i === L ? " bricht" : ""}">${HERZ}</i>`).join("");
   $(".bb-bach").textContent = G ? `Bach ${G.bach + 1}/${BAECHE}` : "";
   $(".bb-pkt").textContent = G ? `${G.pkt} Punkte` : "";
   const r = $(".bb-hs"); if (r) r.innerHTML = G ? `Rekord ${P.best[G.stufe] || 0} · Alle ${Math.max(ALLE[G.stufe], P.best[G.stufe] || 0)}` : "";
