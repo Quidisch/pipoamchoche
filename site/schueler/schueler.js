@@ -95,7 +95,7 @@ gemBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ 
 setInterval(() => { if (!document.hidden){ renderGemeinden(); renderSpielKnopf(); } }, 60000);
 /* Pipo 10.12.: NMG-Spiel «Alpstein-Blick» (Blick zum Säntis, Steinbock Sepp) als Karte unter der Gemeinde-Jagd.
    Pipo will es zuerst sehen: erst sichtbar mit ALPSTEIN_FREI; bis dahin nur mit #test-alpstein. */
-const ALPSTEIN_FREI = false;
+const ALPSTEIN_FREI = true; /* Pipo 10.12. 9.46: «gut hochladen» → für alle Kinder sichtbar */
 const alpBox = document.getElementById("salpstein");
 function renderAlpstein(){
   const A = window.AlpsteinBlick, test = testIds.has("alpstein"), da = !!A && (ALPSTEIN_FREI || test);

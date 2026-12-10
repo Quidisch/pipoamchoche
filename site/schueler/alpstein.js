@@ -67,6 +67,35 @@ function zeit(d = new Date()){
   return { offen: !!jetzt, bis: jetzt ? (jetzt[1] >= 24 * 60 ? "Mitternacht" : hm(jetzt[1]) + " Uhr") : "", naechst: n ? hm(n[0]) : "" };
 }
 let TEST = false;
+/* ---------- Alle Kinder (Pipo 10.12. «mit Highscore»): «Bester von allen» und Durchschnitt pro Spiel ----------
+   Firestore alpsteinRekord/{f1,f2,f3,w,p} = { n: Anzahl Spiele, s: Summe, b: Bestwert }, ohne Namen und Zeiten.
+   Fernrohr: Punkte (höher = besser, zählt auch verloren). Wegweiser + Profi: Sekunden (tiefer = besser, nur fertig). Regeln: firestore.rules (alpsteinRekord). */
+const FS_PROJ = "pipoamchoche", FS_KEY = "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA";
+const FS = `https://firestore.googleapis.com/v1/projects/${FS_PROJ}/databases/(default)/documents`;
+const ALLE = {};
+let alleGeladen = null;
+const istZeit = id => id === "w" || id === "p";
+function alleLaden(neu){
+  if (neu) alleGeladen = null;
+  return alleGeladen ||= fetch(`${FS}/alpsteinRekord?pageSize=10&key=${FS_KEY}`).then(r => r.ok ? r.json() : {}).then(j => {
+    (j.documents || []).forEach(d => { const id = d.name.split("/").pop(), f = d.fields || {}, z = k => +(f[k]?.integerValue ?? 0) || 0;
+      if (SPIELE[id] && z("n") > 0) ALLE[id] = { n: z("n"), s: z("s"), b: z("b") }; });
+    if (ov && !G && !$(".ab-menu").hidden) menu();
+  }).catch(() => {});
+}
+function alleMelden(id, wert){
+  const z = istZeit(id), max = z ? 3600 : 8000; wert = Math.max(z ? 5 : 0, Math.min(max, Math.round(wert)));
+  const a = ALLE[id] || { n: 0, s: 0, b: wert }; ALLE[id] = { n: a.n + 1, s: a.s + wert, b: z ? Math.min(a.b, wert) : Math.max(a.b, wert) };
+  fetch(`${FS}:commit?key=${FS_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ writes: [{ transform: { document: `projects/${FS_PROJ}/databases/(default)/documents/alpsteinRekord/${id}`,
+      fieldTransforms: [{ fieldPath: "n", increment: { integerValue: "1" } }, { fieldPath: "s", increment: { integerValue: String(wert) } },
+        { fieldPath: "b", [z ? "minimum" : "maximum"]: { integerValue: String(wert) } }] } }] }) }).catch(() => {});
+}
+function alleText(id){
+  const a = ALLE[id]; if (!a || !a.n) return "";
+  const schnitt = Math.round(a.s / a.n);
+  return istZeit(id) ? `Beste Zeit von allen: ${zeitText(a.b)} · Durchschnitt: ${zeitText(schnitt)}` : `Bester von allen: ${a.b} · Durchschnitt: ${schnitt} Punkte`;
+}
 
 /* ---------- Zeichnungen ---------- */
 /* Steinbock Sepp (eigene Zeichnung), Fussmitte im Ursprung, schaut nach rechts */
@@ -140,7 +169,7 @@ function open(){
   ov.addEventListener("click", onClick);
   ov.addEventListener("submit", e => { e.preventDefault(); if (G?.typ === "name") namePruefen(); });
   if (window.visualViewport){ vvH = () => { ov.style.height = visualViewport.height + "px"; ov.style.top = visualViewport.offsetTop + "px"; }; visualViewport.addEventListener("resize", vvH); visualViewport.addEventListener("scroll", vvH); vvH(); }
-  setTon(); szene(); menu();
+  setTon(); szene(); menu(); alleLaden(true);
 }
 function close(){
   if (!ov) return; G = null; stopTimer();
@@ -281,7 +310,7 @@ function menu(){
   $(".ab-bar").innerHTML = "";
   const z = zeit(), offen = z.offen || TEST;
   const k = (id, s) => `<button class="ab-wahl" data-start="${id}" ${offen ? "" : "disabled"}><b>${s.name}</b><strong>${s.titel}</strong><span>${s.info}</span>
-    ${sterneHtml(P.sterne[id] || 0)}${P.best[id] ? `<small>${s.typ === "schild" ? `Rekord: ${zeitText(P.best[id])}` : s.typ === "such" ? `Rekord: ${P.best[id]} Punkte` : ""}</small>` : ""}</button>`;
+    ${sterneHtml(P.sterne[id] || 0)}${P.best[id] ? `<small>${istZeit(id) ? `Deine Bestzeit: ${zeitText(P.best[id])}` : `Dein Rekord: ${P.best[id]} Punkte`}</small>` : ""}${alleText(id) ? `<small class="ab-alle">${esc(alleText(id))}</small>` : ""}</button>`;
   const m = $(".ab-menu"); m.hidden = false;
   m.innerHTML = `<div class="ab-karte">
     <div class="ab-kopf"><span class="ab-ksepp">${SEPP_KLEIN}</span><div><h2>Alpstein-Blick</h2>
@@ -297,7 +326,7 @@ function menu(){
     <p class="ab-tipp">${matchMedia("(hover:hover)").matches ? "Tipp: Mit der Maus über das Bild fahren, dann siehst du alles gross im Fernrohr." : "Tipp: Finger aufs Bild drücken und halten, dann siehst du alles gross im Fernrohr. Loslassen = deine Antwort."}</p>
   </div>`;
 }
-const zeitText = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const zeitText = s => { s = Math.round(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
 function onClick(e){
   const b = e.target.closest("button"); if (!b) return;
@@ -326,7 +355,7 @@ function start(id){
   } else if (S.typ === "schild"){
     modus("schild mitpunkten"); G.offen = shuffle(ORTE.map(o => o.n)); G.wahl = 0; hud(); schildLeiste(); startUhr();
   } else {
-    modus("nummern profi"); hud(); naechsteNummer();
+    modus("nummern profi"); hud(); naechsteNummer(); startUhr();
   }
 }
 function hud(){
@@ -335,7 +364,7 @@ function hud(){
   $(".ab-hud").innerHTML = `<span class="ab-titel">${esc(G.titel)}</span>
     <span class="ab-fort" aria-label="${fertig} von 14"><i style="width:${prozent}%"></i><b>${fertig} / 14</b></span>
     ${G.typ === "such" ? `<span class="ab-herzen">${[1, 2, 3].map(i => `<i class="${i <= G.herzen ? "an" : ""}">${HERZ}</i>`).join("")}</span><span class="ab-pkt">${G.punkte}</span>${G.serie >= 3 ? `<span class="ab-serie">${G.serie}er-Serie</span>` : ""}` : ""}
-    ${G.typ === "schild" ? `<span class="ab-pkt ab-uhr">0:00</span>` : ""}
+    ${G.typ !== "such" ? `<span class="ab-pkt ab-uhr">${zeitText((performance.now() - G.start) / 1000)}</span>` : ""}
     ${G.typ !== "such" && G.fehler ? `<span class="ab-pkt">Fehler: ${G.fehler}</span>` : ""}`;
 }
 function meldung(text, art = ""){
@@ -484,7 +513,8 @@ function ende(geschafft){
   let rekord = false;
   if (st > (P.sterne[g.id] || 0)) P.sterne[g.id] = st;
   if (geschafft && g.typ === "such" && g.punkte > (P.best[g.id] || 0)){ P.best[g.id] = g.punkte; rekord = true; }
-  if (geschafft && g.typ === "schild" && (!P.best[g.id] || sek < P.best[g.id])){ P.best[g.id] = Math.round(sek); rekord = true; }
+  if (geschafft && istZeit(g.id) && (!P.best[g.id] || sek < P.best[g.id])){ P.best[g.id] = Math.round(sek); rekord = true; }
+  if (g.typ === "such") alleMelden(g.id, g.punkte); else if (geschafft) alleMelden(g.id, sek);
   save();
   ton(geschafft ? "sieg" : "falsch"); if (geschafft) setTimeout(() => ton("meck"), 900);
   if (geschafft) seppHuepf(565, 59);
@@ -494,10 +524,11 @@ function ende(geschafft){
     <span class="ab-ksepp gross">${SEPP_KLEIN}</span>
     <h2>${geschafft ? (st === 3 ? "Perfekt! Du kennst den Alpstein!" : "Geschafft!") : "Keine Herzen mehr"}</h2>
     ${geschafft ? sterneHtml(st, "ab-st gross") : `<p>Sepp wartet auf dich. Schau zuerst noch einmal bei «Entdecken».</p>`}
-    <p class="ab-erg">${g.typ === "such" ? `${g.punkte} Punkte` : g.typ === "schild" ? `Zeit: ${zeitText(sek)}` : ""}${g.fehler ? `${g.typ === "name" ? "" : " · "}${g.fehler} Fehler` : g.typ === "name" ? "Keine Fehler!" : ""}${rekord ? ` <span class="ab-rekord">Neuer Rekord!</span>` : ""}</p>
+    <p class="ab-erg">${g.typ === "such" ? `${g.punkte} Punkte` : `Zeit: ${zeitText(sek)}`}${g.fehler ? ` · ${g.fehler} Fehler` : g.typ === "name" ? " · Keine Fehler!" : ""}${rekord ? ` <span class="ab-rekord">Neuer Rekord!</span>` : ""}</p>
     <div class="ab-knoepfe"><button class="ab-knopf" data-nochmal="${g.id}">Nochmals</button>
       ${geschafft && nachste ? `<button class="ab-knopf gelb" data-start="${nachste}">Weiter: ${esc(SPIELE[nachste].name)}</button>` : ""}
-      <button class="ab-knopf hell" data-menu>Andere Spiele</button></div></div>`;
+      <button class="ab-knopf hell" data-menu>Andere Spiele</button></div>
+    ${alleText(g.id) ? `<p class="ab-alle2">${esc(alleText(g.id))}</p>` : ""}</div>`;
   $(".ab-bar").innerHTML = "";
   G = Object.assign(g, { fertig: true });
 }
