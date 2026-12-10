@@ -126,7 +126,8 @@ const KLEIDER = [
   { id: "ski", n: "Ski", ab: 150, slot: "fuss" },
   { id: "krone", n: "Krone", ab: 180, slot: "kopf" },
   { id: "stock", n: "Skistöcke", ab: 210, slot: "hand" },
-  { id: "pfeife", n: "Pfeife", ab: 250, slot: "mund" }
+  { id: "pfeife", n: "Pfeife", ab: 250, slot: "mund" },
+  { id: "schwert", n: "Leuchtschwert", ab: 500, slot: "hand" } /* Pipo 10.12.: Laserschwert ab 500 Ästen (eigene Zeichnung) */
 ];
 const BAU = [0, 20, 60, 120, 200]; /* Stufe des Biberbaus */
 const bauStufe = n => BAU.filter(b => n >= b).length - 1;
@@ -154,7 +155,7 @@ function biberSVG(kl){
   ${has("skihelm") ? `<g><path d="M55 25q0-21 17-21q16 0 17 18q-8-4-18-4q-9 0-16 7z" fill="#2f6fb0" stroke="#1d4a7a" stroke-width="1.2"/><path d="M62 9q10-5 20 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="58" cy="25" r="2.2" fill="#1d4a7a"/></g>` : ""}
   ${has("krone") ? `<path d="M60 14l2-12 6 7 4-9 4 9 6-7 1 12z" fill="#f2b632" stroke="#a8740a" stroke-width="1"/><circle cx="71" cy="10" r="1.8" fill="#c8452c"/>`
     : has("muetze") ? `<path d="M57 19q10-14 26-2-6-14-22-10-8 4-4 12z" fill="#c8452c"/><path d="M57 19q12-6 26-2" stroke="#fff" stroke-width="3" fill="none"/><circle cx="60" cy="5" r="4" fill="#fff"/>` : ""}
-  </g>${has("stock") ? `<g><path d="M60 38l14 39" stroke="#6b6f78" stroke-width="2" stroke-linecap="round"/><path d="M58 33l3 7" stroke="#c8452c" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="73" cy="74" rx="4.5" ry="1.6" fill="none" stroke="#2b2b33" stroke-width="1.3"/></g>` : ""}<ellipse cx="66" cy="56" rx="5" ry="3.4" fill="#6b4423"/>
+  </g>${has("stock") ? `<g><path d="M60 38l14 39" stroke="#6b6f78" stroke-width="2" stroke-linecap="round"/><path d="M58 33l3 7" stroke="#c8452c" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="73" cy="74" rx="4.5" ry="1.6" fill="none" stroke="#2b2b33" stroke-width="1.3"/></g>` : ""}${has("schwert") ? `<g class="bb-schwert"><path d="M68 54L112 30" stroke="#4fc3ff" stroke-width="7" stroke-linecap="round" opacity=".35"/><path d="M68 54L112 30" stroke="#7fd8ff" stroke-width="4" stroke-linecap="round"/><path d="M68 54L112 30" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M61 67l7-13" stroke="#9aa0a8" stroke-width="4.4" stroke-linecap="round"/><path d="M62 65l1.6-3M64.4 60.6l1.6-3" stroke="#2b2b33" stroke-width="4.6"/><path d="M66.5 52.5l4 2.2" stroke="#2b2b33" stroke-width="2.4" stroke-linecap="round"/></g>` : ""}<ellipse cx="66" cy="56" rx="5" ry="3.4" fill="#6b4423"/>
   ${has("ski") ? `<g><path d="M18 72h66q8 0 11-7l2 1q-2 10-13 10h-66q-2-2 0-4z" fill="#c8452c" stroke="#7a2a1a" stroke-width="1"/><path d="M26 74h50" stroke="#fff" stroke-width="1.2" stroke-dasharray="6 4"/></g>` : ""}</g></svg>`;
 }
 function bauSVG(st){
