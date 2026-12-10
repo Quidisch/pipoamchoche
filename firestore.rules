@@ -131,6 +131,29 @@ service cloud.firestore {
       allow update: if biberGueltig(request.resource.data) && request.resource.data.p >= resource.data.p;
     }
 
+    // Gemeinde-Jagd im Schülerbereich (Pipo 10.12.): pro Spiel g1…g3, j3, p1…p3 nur { n: Anzahl Spiele, s: Summe, b: Bestwert }.
+    // Ohne Anmeldung, keine Namen, keine Zeiten. Jedes Spiel zählt genau einmal dazu.
+    // Jagd (g, j): Punkte 0 bis 3000, Bestwert darf nur steigen. Puzzle (p): Sekunden 5 bis 3600, Bestzeit darf nur sinken.
+    function gemPuzzle(id) { return id.matches('^p[123]$'); }
+    function gemMax(id) { return gemPuzzle(id) ? 3600 : 3000; }
+    function gemGueltig(id, d) {
+      return d.keys().hasOnly(['n', 's', 'b']) && d.keys().hasAll(['n', 's', 'b'])
+          && d.n is int && d.s is int && d.b is int && d.n >= 1
+          && d.b >= (gemPuzzle(id) ? 5 : 0) && d.b <= gemMax(id)
+          && d.s >= 0 && d.s <= d.n * gemMax(id);
+    }
+    match /gemeindeRekord/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 10;
+      allow create: if id.matches('^(g[123]|j3|p[123])$') && gemGueltig(id, request.resource.data)
+                    && request.resource.data.n == 1 && request.resource.data.s == request.resource.data.b;
+      allow update: if gemGueltig(id, request.resource.data)
+                    && request.resource.data.n == resource.data.n + 1
+                    && request.resource.data.s >= resource.data.s
+                    && request.resource.data.s <= resource.data.s + gemMax(id)
+                    && (gemPuzzle(id) ? request.resource.data.b <= resource.data.b : request.resource.data.b >= resource.data.b);
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
