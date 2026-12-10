@@ -327,6 +327,7 @@ function meldung(t, art = ""){ const m = $(".gj-msg"); m.className = "gj-msg " +
 
 /* ---------- Menü ---------- */
 function menu(){
+  ziehAufraeumen();
   G = null; stopTimer(); $(".gj-msg").textContent = ""; $(".gj-blase")?.setAttribute("hidden", "");
   ov.classList.remove("spielt", "puzzle");
   $("[data-menu]").hidden = true; $(".gj-hud").innerHTML = `<b class="gj-titel">Gemeinde-Jagd</b>`;
@@ -409,7 +410,11 @@ function kartenKlick(e){
   const g = e.target.closest(".gj-o"); if (!g) return;
   const o = BYID[g.dataset.id];
   if (G.typ === "ent"){ ton("klick"); zustand(o.id, "gefunden"); blase(o, `${o.nr} ${o.n}`); springe(o.lx - 20, o.ly + 8); return; }
-  if (G.typ === "puzzle"){ if (G.wahl) ablegen(G.wahl, o.id); return; }
+  if (G.typ === "puzzle"){
+    /* Pipo 10.12.: ein gesetztes Teil mit Doppeltippen wieder herausnehmen */
+    const jetzt = Date.now(), doppelt = letzterTipp.id === o.id && jetzt - letzterTipp.t < 450; letzterTipp = { id: o.id, t: jetzt };
+    if (doppelt && G.fertig.has(o.id)){ loesen(o.id); letzterTipp = {}; return; }
+    if (G.wahl && !G.fertig.has(o.id)) ablegen(G.wahl, o.id); return; }
 }
 /* ---------- Geissen-Jagd ---------- */
 function geissStart(){
@@ -555,11 +560,12 @@ function nahe(a, b){ /* höchstens ein Buchstabe anders */
 
 /* ---------- Puzzle ---------- */
 function puzzleStart(){
+  ziehAufraeumen();
   const nur = G.s.nur;
   ov.classList.add("puzzle"); nummern(false); grenzen(false);
   G.teile = shuffle(ORTE.filter(o => !nur || o.k === nur).map(o => o.id)); G.n = G.teile.length;
   ORTE.forEach(o => { if (nur && o.k !== nur) zustand(o.id, "fix"); else zustand(o.id, "leer"); });
-  $(".gj-bar").innerHTML = `<p class="gj-frage">Zieh ein Teil auf die Karte. Oder: Teil antippen, dann den Platz antippen.</p>`;
+  $(".gj-bar").innerHTML = `<p class="gj-frage">Zieh ein Teil auf die Karte oder tippe Teil und Platz an. Falsch gesetzt? Doppelt tippen nimmt es wieder heraus.</p>`;
   ablage(); hud();
   timer = setInterval(() => { if (G?.typ === "puzzle" && !G.ende) hud(); }, 1000);
 }
@@ -569,6 +575,12 @@ function teilSVG(o){
   const w = x1 - x0, h = y1 - y0, m = 4;
   o.box = [x0, y0, w, h];
   return `<svg viewBox="${x0 - m} ${y0 - m} ${w + 2 * m} ${h + 2 * m}" aria-hidden="true"><g class="gj-o ${o.k}">${pathsOf(o)}</g></svg>`;
+}
+let letzterTipp = {};
+function loesen(id){
+  if (!G || G.typ !== "puzzle" || !G.fertig.has(id)) return;
+  G.fertig.delete(id); const e = ortEl(id); e.classList.remove("gefunden", "rastet"); e.classList.add("leer");
+  ton("klick"); meldung(`${BYID[id].n} ist wieder in der Ablage.`); ablage(); hud();
 }
 function ablage(){
   const a = $(".gj-ablage"); a.hidden = false;
@@ -584,8 +596,15 @@ function teilWaehlen(id){
 }
 /* Ziehen: ein Kartenteil in Kartengrösse folgt dem Finger */
 let zieh = null;
+/* Ein Teil, das beim Ziehen liegen blieb (zweiter Finger, abgebrochene Geste), wird weggeräumt (Pipo 10.12.: «eins hängengeblieben») */
+function ziehAufraeumen(){
+  $$(".gj-ziehen").forEach(el => el.remove()); $$(".gj-teil.weg").forEach(b => b.classList.remove("weg"));
+  if (zieh){ ziehWeg(); zieh = null; }
+}
 function ziehStart(e){
   if (!G || G.typ !== "puzzle" || e.button > 0) return;
+  if (zieh && zieh.pid !== e.pointerId && zieh.bewegt) return; /* nur ein Teil aufs Mal */
+  ziehAufraeumen();
   const id = e.currentTarget.dataset.teil, o = BYID[id], m = $(".gj-map"), ctm = m.getScreenCTM(); if (!ctm) return;
   zieh = { id, o, sx: e.clientX, sy: e.clientY, bewegt: false, el: null, ctm, quelle: e.currentTarget, pid: e.pointerId };
   addEventListener("pointermove", ziehMove, { passive: false }); addEventListener("pointerup", ziehEnde); addEventListener("pointercancel", ziehEnde);
@@ -613,6 +632,7 @@ function ziehMove(e){
 }
 function ziehWeg(){ removeEventListener("pointermove", ziehMove); removeEventListener("pointerup", ziehEnde); removeEventListener("pointercancel", ziehEnde); }
 function ziehEnde(e){
+  if (zieh && e.pointerId !== zieh.pid) return;
   ziehWeg(); const z = zieh; if (!z) return;
   setTimeout(() => { zieh = null; }, 0);
   if (!z.bewegt) return;
