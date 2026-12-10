@@ -230,6 +230,8 @@ body.gj-open>:not(.gj){visibility:hidden}
 .gj-st svg,.gj-gross-st svg{width:100%;height:100%;fill:#d8cfc4}
 .gj-st i.an svg,.gj-gross-st i.an svg{fill:#f2b632;stroke:#a8740a;stroke-width:1}
 .gj-st small{margin-left:6px;color:#6e675f;font-size:.78rem}
+.gj-alle{display:block;font-size:.8rem;font-weight:700;color:#8a3d14;background:rgba(255,255,255,.6);border-radius:8px;padding:3px 8px;margin-top:4px}
+.gj-alle2{font-weight:700;color:#8a3d14!important}
 .gj-entdecken{margin-top:16px;width:100%;border:2px dashed #a8957f;background:transparent;border-radius:16px;padding:12px;font-weight:700;color:#5b544d}
 .gj-schlaf{background:#2b2724;color:#fff3c4!important;border-radius:14px;padding:10px 14px;margin-top:14px!important;font-weight:700}
 .gj-ende{text-align:center;max-width:460px}

@@ -58,6 +58,36 @@ function zeit(d = new Date()){
   const jetzt = l.find(f => min >= f[0] && min < f[1]), n = l.find(f => f[0] > min);
   return { offen: !!jetzt, bis: jetzt ? (jetzt[1] >= 24 * 60 ? "Mitternacht" : hm(jetzt[1]) + " Uhr") : "", naechst: n ? hm(n[0]) : "" };
 }
+/* ---------- Alle Kinder (Pipo 10.12.): «Bester von allen» und Durchschnitt pro Spiel ----------
+   Firestore gemeindeRekord/{g1,g2,g3,j3,p1,p2,p3} = { n: Anzahl Spiele, s: Summe, b: Bestwert }, ohne Namen und Zeiten.
+   Jagd: Punkte (höher = besser). Puzzle: Sekunden (tiefer = besser). Regeln in firestore.rules (gemeindeRekord). */
+const FS_PROJ = "pipoamchoche", FS_KEY = "AIzaSyAjKgqvkNQ1zk3K98kkLHEQqJJ8e2niwMA";
+const FS = `https://firestore.googleapis.com/v1/projects/${FS_PROJ}/databases/(default)/documents`;
+const ALLE = {};
+let alleGeladen = null;
+const istPuzzle = id => /^p/.test(id);
+function alleLaden(neu){
+  if (neu) alleGeladen = null;
+  return alleGeladen ||= fetch(`${FS}/gemeindeRekord?pageSize=10&key=${FS_KEY}`).then(r => r.ok ? r.json() : {}).then(j => {
+    (j.documents || []).forEach(d => { const id = d.name.split("/").pop(), f = d.fields || {}, z = k => +(f[k]?.integerValue ?? 0) || 0;
+      if (SPIELE[id] && z("n") > 0) ALLE[id] = { n: z("n"), s: z("s"), b: z("b") }; });
+    if (ov && !G && !$(".gj-menu").hidden && !$(".gj-ende")) menu();
+  }).catch(() => {});
+}
+function alleMelden(id, wert){
+  const max = istPuzzle(id) ? 3600 : 3000; wert = Math.max(istPuzzle(id) ? 5 : 0, Math.min(max, Math.round(wert)));
+  const a = ALLE[id] || { n: 0, s: 0, b: wert }; ALLE[id] = { n: a.n + 1, s: a.s + wert, b: istPuzzle(id) ? Math.min(a.b, wert) : Math.max(a.b, wert) };
+  fetch(`${FS}:commit?key=${FS_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ writes: [{ transform: { document: `projects/${FS_PROJ}/databases/(default)/documents/gemeindeRekord/${id}`,
+      fieldTransforms: [{ fieldPath: "n", increment: { integerValue: "1" } }, { fieldPath: "s", increment: { integerValue: String(wert) } },
+        { fieldPath: "b", [istPuzzle(id) ? "minimum" : "maximum"]: { integerValue: String(wert) } }] } }] }) }).catch(() => {});
+}
+/* Zeile «Bester von allen · Durchschnitt»; leer, solange noch niemand gespielt hat oder die Regeln fehlen */
+function alleText(id){
+  const a = ALLE[id]; if (!a || !a.n) return "";
+  const p = istPuzzle(id), schnitt = Math.round(a.s / a.n);
+  return p ? `Beste Zeit von allen: ${zeitText(a.b)} · Durchschnitt: ${zeitText(schnitt)}` : `Bester von allen: ${a.b} · Durchschnitt: ${schnitt} Punkte`;
+}
 let TEST = false; /* #test-gemeinden: Pipo darf immer spielen */
 
 /* ---------- Zeichnungen ---------- */
@@ -152,7 +182,7 @@ function open(){
   ov.addEventListener("click", onClick);
   ov.addEventListener("submit", e => { e.preventDefault(); if (G?.typ === "name") namePruefen(); });
   if (window.visualViewport){ vvH = () => { ov.style.height = visualViewport.height + "px"; ov.style.top = visualViewport.offsetTop + "px"; }; visualViewport.addEventListener("resize", vvH); visualViewport.addEventListener("scroll", vvH); vvH(); }
-  setTon(); karte(); menu();
+  setTon(); karte(); menu(); alleLaden(true);
 }
 function close(){
   if (!ov) return; G = null; stopTimer();
@@ -306,7 +336,7 @@ function menu(){
   const z = zeit(), zu = !z.offen && !TEST;
   const karteS = id => { const s = SPIELE[id], st = P.sterne[id] || 0, b = P.best[id];
     return `<button class="gj-wahl ${s.typ}" data-spiel="${id}" ${zu ? "disabled" : ""}><b>${esc(s.name)}: ${esc(s.titel)}</b><span>${esc(s.info)}</span>
-      <span class="gj-st" aria-label="${st} von 3 Sternen">${[1, 2, 3].map(i => `<i class="${i <= st ? "an" : ""}">${STERN}</i>`).join("")}${b ? `<small>${s.typ === "puzzle" ? `Bestzeit ${zeitText(b)}` : `Rekord ${b}`}</small>` : ""}</span></button>`; };
+      <span class="gj-st" aria-label="${st} von 3 Sternen">${[1, 2, 3].map(i => `<i class="${i <= st ? "an" : ""}">${STERN}</i>`).join("")}${b ? `<small>${s.typ === "puzzle" ? `Deine Bestzeit ${zeitText(b)}` : `Dein Rekord ${b}`}</small>` : ""}</span>${alleText(id) ? `<span class="gj-alle">${esc(alleText(id))}</span>` : ""}</button>`; };
   const m = $(".gj-menu"); m.hidden = false;
   m.innerHTML = `<div class="gj-mk">
     <div class="gj-mkopf"><span class="gj-mhund2">${HUND_KLEIN}</span><span class="gj-mgeiss">${GEISS_KLEIN}</span><div><h2>Geissen-Alarm im Appenzellerland!</h2><p>Die Geissen sind ausgebüxt und verstecken sich in den Gemeinden. Hilf Bläss, sie zu fangen, bevor sie davonrennen! Beim Puzzle gibt es keine Grenzen: Da musst du ganz genau wissen, wo jede Gemeinde liegt.</p></div></div>
@@ -626,6 +656,7 @@ async function ende(verloren){
   if (puzzle){ if (!P.best[id] || sek < P.best[id]){ P.best[id] = sek; neu = true; } }
   else if (!P.best[id] || g.pkt > P.best[id]){ P.best[id] = g.pkt; neu = true; }
   P.sterne[id] = Math.max(P.sterne[id] || 0, st); save();
+  if (!puzzle || !verloren) alleMelden(id, puzzle ? sek : g.pkt); /* Puzzle zählt nur fertig, die Jagd auch verloren (Punkte) */
   ton(verloren ? "falsch" : "sieg"); hud();
   /* Siegesrunde: alle Gemeinden leuchten nacheinander auf */
   if (!RUHIG && !verloren){ const ids = [...ORTE].sort((a, b) => a.lx - b.lx).map(o => o.id);
@@ -638,6 +669,7 @@ async function ende(verloren){
     <h2>${verloren ? "Oh nein, die Geissen sind davon!" : geiss ? (st === 3 ? "Alle Geissen gefangen, ohne ein Herz zu verlieren!" : "Alle Geissen gefangen!") : st === 3 ? "Perfekt! Ohne einen Fehler!" : st === 2 ? "Super gemacht!" : "Geschafft!"}</h2>
     <p class="gj-erg">${puzzle ? `Zeit: <b>${zeitText(sek)}</b> · ${g.fehler === 0 ? "keine Fehler" : g.fehler === 1 ? "1 Fehler" : `${g.fehler} Fehler`}` : geiss ? `<b>${g.pkt}</b> Punkte · ${g.gefangen} von ${g.n} Geissen${g.gold ? ` · ${g.gold} Goldgeiss${g.gold > 1 ? "en" : ""}` : ""}` : `<b>${g.pkt}</b> Punkte · ${g.fehler === 0 ? "keine Fehler" : g.fehler === 1 ? "1 Fehler" : `${g.fehler} Fehler`}`}</p>
     ${neu ? `<p class="gj-neu">Neuer Rekord!</p>` : `<p class="gj-alt">${puzzle ? `Deine Bestzeit: ${zeitText(P.best[id])}` : `Dein Rekord: ${P.best[id]} Punkte`}</p>`}
+    ${alleText(id) ? `<p class="gj-alle2">${esc(alleText(id))}</p>` : ""}
     ${Object.keys(g.falsch).length ? `<p class="gj-ueben">Übe nochmals: ${Object.keys(g.falsch).map(x => `<b>${esc(BYID[x].n)}</b>`).join(", ")}</p>` : ""}
     <div class="gj-knoepfe"><button class="gj-go" data-nochmal>${verloren ? "Nochmals versuchen" : "Nochmals spielen"}</button><button class="gj-go2" data-menu>Anderes Spiel</button></div>
   </div>`;
