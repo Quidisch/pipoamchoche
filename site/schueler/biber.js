@@ -116,11 +116,17 @@ function alleMelden(stufe, pkt){
 const rekordText = s => `Dein Rekord: <b>${P.best[s] || 0}</b> · Bester von allen: <b>${Math.max(ALLE[s], P.best[s] || 0)}</b>`;
 
 /* ---------- Belohnungen (Äste gesamt) ---------- */
+/* Pipo 10.12.: dazu Skibrille, Skihelm, Ski, Skistöcke und Pfeife (Appenzeller «Lindauerli»). Nach «ab» sortiert lassen (naechstes). */
 const KLEIDER = [
   { id: "muetze", n: "Zipfelmütze", ab: 20, slot: "kopf" },
   { id: "brille", n: "Sonnenbrille", ab: 50, slot: "auge" },
+  { id: "skibrille", n: "Skibrille", ab: 70, slot: "auge" },
   { id: "tuch", n: "Halstuch", ab: 100, slot: "hals" },
-  { id: "krone", n: "Krone", ab: 180, slot: "kopf" }
+  { id: "skihelm", n: "Skihelm", ab: 130, slot: "kopf" },
+  { id: "ski", n: "Ski", ab: 150, slot: "fuss" },
+  { id: "krone", n: "Krone", ab: 180, slot: "kopf" },
+  { id: "stock", n: "Skistöcke", ab: 210, slot: "hand" },
+  { id: "pfeife", n: "Pfeife", ab: 250, slot: "mund" }
 ];
 const BAU = [0, 20, 60, 120, 200]; /* Stufe des Biberbaus */
 const bauStufe = n => BAU.filter(b => n >= b).length - 1;
@@ -143,9 +149,13 @@ function biberSVG(kl){
   <g class="bb-eye"><circle cx="74" cy="25" r="3.2" fill="#1d120b"/><circle cx="75.2" cy="23.8" r="1.1" fill="#fff"/></g>
   <path d="M86 35l9-2M86 37l9 2" stroke="#2b1a10" stroke-width=".7"/>
   ${has("brille") ? `<g><rect x="67" y="20" width="10" height="7" rx="3" fill="#1d1d24"/><rect x="78.5" y="21" width="7" height="6" rx="2.5" fill="#1d1d24"/><path d="M77 23h2M67 23l-7-2" stroke="#1d1d24" stroke-width="1.4"/><path d="M69 22l3-1" stroke="#7fa8d8" stroke-width="1"/></g>` : ""}
+  ${has("skibrille") ? `<g><path d="M56 24q14-6 31-5" stroke="#2b2b33" stroke-width="3.4" fill="none"/><rect x="67" y="18" width="19" height="10" rx="4.5" fill="#f28c38" stroke="#fff" stroke-width="1.6"/><path d="M70 21q4-2 8-1" stroke="#ffe2a8" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>` : ""}
+  ${has("pfeife") ? `<g><path d="M84 42q3 9-3 14" stroke="#4a2f1a" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="75" y="53" width="8" height="10" rx="2.5" fill="#6b4423" stroke="#3a2412" stroke-width="1"/><path d="M74.5 53.5h9" stroke="#b9b9b9" stroke-width="2.2" stroke-linecap="round"/></g>` : ""}
+  ${has("skihelm") ? `<g><path d="M55 25q0-21 17-21q16 0 17 18q-8-4-18-4q-9 0-16 7z" fill="#2f6fb0" stroke="#1d4a7a" stroke-width="1.2"/><path d="M62 9q10-5 20 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="58" cy="25" r="2.2" fill="#1d4a7a"/></g>` : ""}
   ${has("krone") ? `<path d="M60 14l2-12 6 7 4-9 4 9 6-7 1 12z" fill="#f2b632" stroke="#a8740a" stroke-width="1"/><circle cx="71" cy="10" r="1.8" fill="#c8452c"/>`
     : has("muetze") ? `<path d="M57 19q10-14 26-2-6-14-22-10-8 4-4 12z" fill="#c8452c"/><path d="M57 19q12-6 26-2" stroke="#fff" stroke-width="3" fill="none"/><circle cx="60" cy="5" r="4" fill="#fff"/>` : ""}
-  </g><ellipse cx="66" cy="56" rx="5" ry="3.4" fill="#6b4423"/></g></svg>`;
+  </g>${has("stock") ? `<g><path d="M60 38l14 39" stroke="#6b6f78" stroke-width="2" stroke-linecap="round"/><path d="M58 33l3 7" stroke="#c8452c" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="73" cy="74" rx="4.5" ry="1.6" fill="none" stroke="#2b2b33" stroke-width="1.3"/></g>` : ""}<ellipse cx="66" cy="56" rx="5" ry="3.4" fill="#6b4423"/>
+  ${has("ski") ? `<g><path d="M18 72h66q8 0 11-7l2 1q-2 10-13 10h-66q-2-2 0-4z" fill="#c8452c" stroke="#7a2a1a" stroke-width="1"/><path d="M26 74h50" stroke="#fff" stroke-width="1.2" stroke-dasharray="6 4"/></g>` : ""}</g></svg>`;
 }
 function bauSVG(st){
   const sticks = (cx, cy, r, n) => Array.from({ length: n }, (_, i) => { const a = Math.PI * (i + .5) / n, x = cx - Math.cos(a) * r, y = cy - Math.sin(a) * r * .8;
