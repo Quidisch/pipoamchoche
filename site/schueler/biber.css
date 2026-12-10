@@ -345,3 +345,8 @@ body.bb-open>:not(.bb){visibility:hidden}
 @keyframes bb-schal{to{transform:translateY(-6px)}}
 .bb-flut{animation:bb-funkel 2.4s infinite alternate}
 @media (prefers-reduced-motion:reduce){.bb-welle,.bb-surfer,.bb-schal,.bb-flut{animation:none}}
+
+/* Alpstein-Welt (Pipo 10.12.) */
+.bb-alp .bb-near,.bb-alp .bb-far{display:none}
+.bb-alp .bb-stage,.bb-alp .bb-stage.m-abend,.bb-alp .bb-stage.m-nacht{--sky1:#7cc2ee;--sky2:#eaf6ff;--land:#6fa64a;--land2:#4f8435;--w1:#4fa3c9;--w2:#2f7fa6}
+.bb-alp .bb-wdeko{top:14%;height:37%}
