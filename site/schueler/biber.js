@@ -547,6 +547,20 @@ setInterval(() => { if (!ov || !G || RUHIG || document.hidden) return; const w =
 
 /* Escape: Spiel beenden-Frage oder schliessen */
 addEventListener("keydown", e => { if (!ov || e.key !== "Escape") return; e.preventDefault(); $("[data-zu]").click(); }, true);
+/* Pipo 10.12.: iPad mit angeschlossener Tastatur – Safari gibt die Tasten nicht immer an das Feld weiter
+   (Fokus ohne Antippen). Darum nimmt das Spiel Buchstaben, Löschen und Enter immer selber an (auch wenn das Feld keinen Fokus hat). */
+addEventListener("keydown", e => {
+  if (!ov || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+  const pw = $(".bb-pwin"), i = pw || (G && G.lauf && !G.pause ? $(".bb-in") : null);
+  if (!i || e.isComposing || (!pw && G.sperre)) return;
+  const k = e.key;
+  if (k === "Backspace"){ i.value = i.value.slice(0, -1); }
+  else if (k === "Enter"){ e.preventDefault(); i.form?.requestSubmit ? i.form.requestSubmit() : i.form?.dispatchEvent(new Event("submit", { cancelable: true })); return; }
+  else if (k.length === 1 && /[\p{L}\s]/u.test(k)){ if (i.maxLength > 0 && i.value.length >= i.maxLength) { e.preventDefault(); return; } i.value += k; }
+  else return;
+  e.preventDefault(); i.dispatchEvent(new Event("input", { bubbles: true }));
+  try{ i.focus({ preventScroll: true }); }catch(x){}
+});
 
 const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); alleLaden(); return { rekord: Math.max(0, ...Object.values(P.best || {})), alle: Math.max(0, ...Object.values(ALLE), ...Object.values(P.best || {})), aeste: P.aeste }; };
 const bild = () => `<span class="bb-mini"><span class="bb-mbau">${bauSVG(bauStufe(P.aeste))}</span><span class="bb-mbiber">${biberSVG(traegt())}</span></span>`;
