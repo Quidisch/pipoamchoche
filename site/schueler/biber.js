@@ -349,6 +349,7 @@ function start(){
     <div class="bb-stufen" role="group" aria-label="Stufe">${[1, 2, 3].map(s => `<button data-stufe="${s}" aria-pressed="${P.stufe === s}"><b>${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></b><span>${STUFEN[s].name}</span><small>${STUFEN[s].info}</small></button>`).join("")}</div>
     <p class="bb-rekord">${rekordText(P.stufe)}</p>
     <div class="bb-schatz"><span class="bb-ast">${n}</span><span>Äste gesammelt${nx ? ` · noch ${nx.ab - n} bis: <b>${esc(nx.was)}</b>` : " · alles freigespielt!"}</span></div>
+    <p class="bb-klein">Je schneller du tippst, desto mehr Äste: bis 48 pro Spiel.</p>
     ${KLEIDER.some(k => n >= k.ab) ? `<div class="bb-kleider" role="group" aria-label="Biber anziehen">${KLEIDER.filter(k => n >= k.ab).map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div>` : ""}
     ${z.offen ? `<div class="bb-uhr" aria-live="polite">${uhrHTML(z)}</div><button class="bb-b1 bb-los" data-los>Los geht's!</button>`
       : z.vorbei ? `<div class="bb-zu"><b>Das Spiel ist vorbei.</b><span>Viel Glück bei der Prüfung!</span></div>`
@@ -462,17 +463,22 @@ function pruefe(){
   G.total++;
   ok ? richtig() : fehler(false);
 }
+const AESTE_MAX = 48;
+const ast = n => { G.aeste = Math.min(AESTE_MAX, G.aeste + n); };
 async function richtig(){
   const l = G.ziel, g = geo(); G.sperre = true; G.ziel = null; G.richtig++;
   l.el.classList.remove("ziel", "knapp"); l.el.classList.add("ok");
   l.el.querySelector(".bb-gap").textContent = l.w.gap;
   G.serie++; const turbo = G.serie >= 3, zeit = Math.max(0, 1 - (performance.now() - G.t0) / G.dauer);
-  let plus = (10 + Math.round(zeit * 10)) * (turbo ? 2 : 1); G.aeste += 1;
+  let plus = (10 + Math.round(zeit * 10)) * (turbo ? 2 : 1);
+  /* Pipo 10.12.: je schneller, desto mehr Äste (schnell = mehr als die halbe Zeit übrig), pro Spiel höchstens AESTE_MAX */
+  const schnell = zeit >= .5; ast(schnell ? 2 : 1);
   ton("ok");
-  if (l.gold){ ton("gold"); G.aeste += 2; if (G.leben < 3){ G.leben++; meldung("Goldstamm! Ein Leben dazu", "gold"); } else { plus += 30; meldung("Goldstamm! +30 Bonus", "gold"); } funken(l.el, 16, "gold"); }
+  if (l.gold){ ton("gold"); ast(2); if (G.leben < 3){ G.leben++; meldung("Goldstamm! Ein Leben dazu", "gold"); } else { plus += 30; meldung("Goldstamm! +30 Bonus", "gold"); } funken(l.el, 16, "gold"); }
   else if (turbo && G.serie === 3) meldung("Turbo-Biber! Punkte ×2", "turbo");
   else if (l.hecht) meldung("Knapp entwischt!", "ok");
   G.pkt += plus; plusText(l.el, "+" + plus);
+  if (schnell && G.aeste < AESTE_MAX) setTimeout(() => G && plusText(l.el, "Schnell! +2 Äste"), 350);
   const inp = $(".bb-in"); inp.value = "";
   await wait(250);
   await hop(G.pos + 1);
@@ -516,7 +522,7 @@ async function fehler(zeit){
   if (G) naechsterStamm();
 }
 async function ufer(){
-  G.sperre = true; G.aeste += 3;
+  G.sperre = true; ast(3);
   $(".bb-pre").textContent = ""; $(".bb-suf").textContent = ""; $(".bb-in").value = ""; tipp("");
   await hop(STAEMME); if (!G) return;
   ton("sieg"); G.biber.classList.add("bb-tanz");
