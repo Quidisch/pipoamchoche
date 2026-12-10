@@ -273,3 +273,21 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-schwert>path:nth-child(-n+3){animation:bb-leucht 1.4s ease-in-out infinite alternate}
 @keyframes bb-leucht{to{opacity:.75}}
 @media (prefers-reduced-motion:reduce){.bb-schwert>path{animation:none}}
+
+/* ---------- Skiwelt (Pipo 10.12.): Winter, Pisten, Skilift, Schnee ---------- */
+.bb-winter .bb-stage{--sky1:#b9dbf3;--sky2:#f3f8fc;--far:#eef4f9;--near:#dde8f1;--tree:#2f5a45;--w1:#5ba7d4;--w2:#3a80b0;--wv:#e8f6ff;--land:#f4f8fb;--land2:#cfdeea}
+.bb-winter .bb-stage.m-abend{--sky1:#f2a07a;--sky2:#ffe4c8;--far:#f1dfe6;--near:#f8eef0;--tree:#3b4a3c;--w1:#4a7aa8;--w2:#355e88;--wv:#ffdcc8;--land:#f8f0f1;--land2:#dfcdd5}
+.bb-winter .bb-stage.m-nacht{--sky1:#0d1a36;--sky2:#2d4170;--far:#6b7fa6;--near:#8a9bbb;--tree:#1b2d2a;--w1:#1c3557;--w2:#12243d;--wv:#9bb8de;--land:#91a2c0;--land2:#6d7d9c}
+.bb-winter .bb-far path{stroke:#9db2c6;stroke-width:2;vector-effect:non-scaling-stroke}
+.bb-schneehut{display:none}.bb-winter .bb-schneehut{display:inline;fill:#fff}
+.bb-winter .bb-near>svg>path:first-child{stroke:#b5c7d6;stroke-width:2;vector-effect:non-scaling-stroke}
+.bb-winter .bb-near{top:30%;height:24%}
+.bb-skiwelt{position:absolute;left:0;right:0;top:22%;height:31%;overflow:hidden;pointer-events:none}
+.bb-skiwelt svg{width:100%;height:100%}
+.bb-schnee{position:absolute;inset:0;pointer-events:none;z-index:3}
+.bb-schnee i{position:absolute;top:-10px;width:var(--g);height:var(--g);border-radius:50%;background:#fff;opacity:.9;animation:bb-flocke linear infinite}
+@keyframes bb-flocke{to{transform:translate(30px,110vh)}}
+.bb-winter .bb-fisch{display:none}
+@media (prefers-reduced-motion:reduce){.bb-skiwelt{position:absolute;left:0;right:0;top:22%;height:31%;overflow:hidden;pointer-events:none}
+.bb-skiwelt svg{width:100%;height:100%}
+.bb-schnee{display:none}}

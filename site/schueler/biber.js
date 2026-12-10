@@ -127,7 +127,10 @@ const KLEIDER = [
   { id: "krone", n: "Krone", ab: 180, slot: "kopf" },
   { id: "stock", n: "Skistöcke", ab: 210, slot: "hand" },
   { id: "pfeife", n: "Pfeife", ab: 250, slot: "mund" },
-  { id: "schwert", n: "Leuchtschwert", ab: 500, slot: "hand" } /* Pipo 10.12.: Laserschwert ab 500 Ästen (eigene Zeichnung) */
+  { id: "pulli", n: "Pullover", ab: 320, slot: "koerper" }, /* Pipo 10.12. */
+  { id: "schwert", n: "Leuchtschwert", ab: 500, slot: "hand" }, /* Pipo 10.12.: Laserschwert ab 500 Ästen (eigene Zeichnung) */
+  { id: "skiwelt", n: "Skiwelt", ab: 750, slot: "welt" }, /* Pipo 10.12.: ganze Welt im Winter mit Pisten und Skilift */
+  { id: "board", n: "Snowboard", ab: 1000, slot: "fuss" } /* Pipo 10.12. */
 ];
 const BAU = [0, 20, 60, 120, 200]; /* Stufe des Biberbaus */
 const bauStufe = n => BAU.filter(b => n >= b).length - 1;
@@ -143,6 +146,7 @@ function biberSVG(kl){
   <g class="bb-tail"><ellipse cx="17" cy="60" rx="17" ry="7" fill="#4a2f1a"/><path d="M5 57l22 6M8 63l20-7M12 55l8 11M20 54l3 12" stroke="#6b4423" stroke-width="1.2"/></g>
   <g class="bb-body"><ellipse cx="46" cy="52" rx="24" ry="19" fill="#8b5a2b"/><ellipse cx="52" cy="57" rx="14" ry="11" fill="#b07a45"/>
   <ellipse cx="40" cy="70" rx="9" ry="4" fill="#5d3a1f"/><ellipse cx="60" cy="70" rx="8" ry="4" fill="#5d3a1f"/>
+  ${has("pulli") ? `<g><path d="M24 50q2-18 24-19q18 0 24 10l-3 20q-6 9-23 9q-17 0-22-9z" fill="#c8452c"/><path d="M26 47q22-9 45-3" stroke="#fff" stroke-width="3.2" fill="none" stroke-dasharray="3 3"/><path d="M25 54q23-6 45 0" stroke="#7a2a1a" stroke-width="1.4" fill="none"/>${[32, 40, 48, 56, 64].map(x => `<path d="M${x} 50l2.5 3 2.5-3" stroke="#fff" stroke-width="1.3" fill="none"/>`).join("")}<path d="M26 62q20 6 42 0" stroke="#fff" stroke-width="2.4" fill="none"/><ellipse cx="66" cy="56" rx="6.5" ry="5" fill="#c8452c"/><path d="M61 59q5 2 10-1" stroke="#fff" stroke-width="1.6" fill="none"/></g>` : ""}
   ${has("tuch") ? `<path d="M56 38q12 6 22-2l2 6q-10 9-24 3z" fill="#c8452c"/><path d="M66 44l-4 12 7-3 3 8 2-15z" fill="#c8452c"/><circle cx="62" cy="42" r="1.2" fill="#fff"/><circle cx="70" cy="43" r="1.2" fill="#fff"/><circle cx="76" cy="40" r="1.2" fill="#fff"/>` : ""}
   <g class="bb-head"><circle cx="70" cy="30" r="15" fill="#8b5a2b"/><circle cx="62" cy="17" r="4.5" fill="#6b4423"/><circle cx="62" cy="17" r="2" fill="#4a2f1a"/>
   <ellipse cx="82" cy="34" rx="7" ry="6" fill="#b07a45"/><ellipse cx="87" cy="30" rx="3" ry="2.4" fill="#2b1a10"/>
@@ -156,6 +160,7 @@ function biberSVG(kl){
   ${has("krone") ? `<path d="M60 14l2-12 6 7 4-9 4 9 6-7 1 12z" fill="#f2b632" stroke="#a8740a" stroke-width="1"/><circle cx="71" cy="10" r="1.8" fill="#c8452c"/>`
     : has("muetze") ? `<path d="M57 19q10-14 26-2-6-14-22-10-8 4-4 12z" fill="#c8452c"/><path d="M57 19q12-6 26-2" stroke="#fff" stroke-width="3" fill="none"/><circle cx="60" cy="5" r="4" fill="#fff"/>` : ""}
   </g>${has("stock") ? `<g><path d="M60 38l14 39" stroke="#6b6f78" stroke-width="2" stroke-linecap="round"/><path d="M58 33l3 7" stroke="#c8452c" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="73" cy="74" rx="4.5" ry="1.6" fill="none" stroke="#2b2b33" stroke-width="1.3"/></g>` : ""}${has("schwert") ? `<g class="bb-schwert"><path d="M68 54L112 30" stroke="#4fc3ff" stroke-width="7" stroke-linecap="round" opacity=".35"/><path d="M68 54L112 30" stroke="#7fd8ff" stroke-width="4" stroke-linecap="round"/><path d="M68 54L112 30" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M61 67l7-13" stroke="#9aa0a8" stroke-width="4.4" stroke-linecap="round"/><path d="M62 65l1.6-3M64.4 60.6l1.6-3" stroke="#2b2b33" stroke-width="4.6"/><path d="M66.5 52.5l4 2.2" stroke="#2b2b33" stroke-width="2.4" stroke-linecap="round"/></g>` : ""}<ellipse cx="66" cy="56" rx="5" ry="3.4" fill="#6b4423"/>
+  ${has("board") ? `<g><path d="M22 72q-6 0-6 3t6 4h62q8 0 8-4t-8-3z" fill="#2f6fb0" stroke="#1d4a7a" stroke-width="1.2"/><path d="M30 75.5h46" stroke="#f2b632" stroke-width="2.4"/><path d="M36 73.5l6 4M64 73.5l6 4" stroke="#fff" stroke-width="1.4"/></g>` : ""}
   ${has("ski") ? `<g><path d="M18 72h66q8 0 11-7l2 1q-2 10-13 10h-66q-2-2 0-4z" fill="#c8452c" stroke="#7a2a1a" stroke-width="1"/><path d="M26 74h50" stroke="#fff" stroke-width="1.2" stroke-dasharray="6 4"/></g>` : ""}</g></svg>`;
 }
 function bauSVG(st){
@@ -296,19 +301,40 @@ function karte(html){ const c = $(".bb-card"); c.hidden = !html; c.innerHTML = h
 const fokus = () => { const i = $(".bb-in"); if (i && !G?.sperre) i.focus({ preventScroll: true }); };
 
 /* ---------- Hintergrund ---------- */
+/* Pipo 10.12.: «Skiwelt» – gleiches Spiel, aber Winter mit Pisten, Skilift und Skifahrern im Hintergrund */
+const skiwelt = () => traegt().some(k => k.id === "skiwelt");
+const SKI_DEKO = o => { /* ein Abschnitt von 400 Einheiten (so breit ist der sichtbare Teil), o = Versatz */
+  const lift = `M${o + 210} 172L${o + 390} 30`, stuetzen = [260, 320, 380].map(x => { const y = 172 - (x - 210) * 142 / 180; return `<path d="M${o + x} ${y}v${180 - y}" stroke="#55606e" stroke-width="4"/><path d="M${o + x - 7} ${y}h14" stroke="#55606e" stroke-width="3"/>`; }).join("");
+  const sessel = d => `<g><path d="M0 0v12" stroke="#3a3f48" stroke-width="1.6"/><path d="M-6 12h12v5h-12z" fill="#c8452c"/><animateMotion dur="14s" begin="${d}s" repeatCount="indefinite" path="${lift}"/></g>`;
+  const fahrer = (pfad, farbe, dur, d) => `<g><path d="M-8 3l16-1" stroke="#2b2b33" stroke-width="2"/><path d="M-2 2l-2-8 4-8 4 8z" fill="${farbe}"/><circle cx="0" cy="-16" r="3.4" fill="${farbe}"/><animateMotion dur="${dur}s" begin="${d}s" repeatCount="indefinite" rotate="auto" path="${pfad}"/></g>`;
+  const fahne = (x, y, f) => `<path d="M${o + x} ${y}v-14" stroke="#55606e" stroke-width="1.6"/><path d="M${o + x} ${y - 14}h8l-3 3.5 3 3.5h-8z" fill="${f}"/>`;
+  const piste = `M${o + 20} 112Q${o + 100} 116 ${o + 190} 160`;
+  return `<g class="bb-ski" aria-hidden="true"><path d="${piste}" stroke="#ffffff" stroke-width="14" fill="none" stroke-linecap="round" opacity=".9"/>${fahne(70, 122, "#c8452c")}${fahne(125, 134, "#2f6fb0")}${fahne(165, 152, "#c8452c")}
+    <path d="${lift}" stroke="#3a3f48" stroke-width="1.8" fill="none"/>${stuetzen}${[0, 3.5, 7, 10.5].map(d => sessel(-d)).join("")}
+    ${fahrer(piste, "#f2b632", 6, -(o % 7))}${fahrer(piste, "#2f6fb0", 8, -((o / 100) % 8) - 3)}</g>`;
+};
 function hills(){
   /* Alpstein-Silhouette weit hinten, Hügel davor; beide breit, damit sie mitwandern können */
   const far = "M0 160 L60 130 90 140 140 90 160 100 190 60 210 70 230 40 250 66 280 58 310 90 360 80 420 120 470 100 540 130 600 110 680 140 760 120 840 150 900 130 980 150 1060 120 1140 140 1200 130 1200 200 0 200z";
   $(".bb-far").innerHTML = `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="${far}"/><path d="${far}" transform="translate(1200 0)"/></svg>`;
   const near = "M0 170 Q100 120 200 150 T400 140 T600 155 T800 135 T1000 150 T1200 145 V200 H0z";
   $(".bb-near").innerHTML = `<svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="${near}"/><g class="bb-trees">${Array.from({ length: 14 }, (_, i) => { const x = 40 + i * 85 + (i % 3) * 12, y = 150 - (i % 2) * 8;
-    return `<path d="M${x} ${y}l14-44 14 44z"/><rect x="${x + 12}" y="${y}" width="4" height="8"/>`; }).join("")}</g></svg>`;
+    return `<path d="M${x} ${y}l14-44 14 44z"/><rect x="${x + 12}" y="${y}" width="4" height="8"/>${`<path class="bb-schneehut" d="M${x + 6} ${y - 26}l8-18 8 18q-8-4-16 0zM${x + 3} ${y - 10}q11-6 22 0" />`}`; }).join("")}</g></svg>`;
+  welt();
 }
+function welt(){ /* Skiwelt an/aus (Kleiderknopf «Skiwelt») */
+  const an = skiwelt(); ov.classList.toggle("bb-winter", an);
+  ov.querySelectorAll(".bb-skiwelt, .bb-schnee").forEach(e => e.remove());
+  if (!an) return;
+  $(".bb-near").insertAdjacentHTML("beforebegin", `<div class="bb-skiwelt"><svg viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice">${[0, 400].map(SKI_DEKO).join("")}</svg></div>`);
+  $(".bb-sky").insertAdjacentHTML("beforeend", `<div class="bb-schnee" aria-hidden="true">${Array.from({ length: 60 }, () => `<i style="left:${rnd(0, 100).toFixed(1)}%;animation-duration:${rnd(6, 14).toFixed(1)}s;animation-delay:-${rnd(0, 14).toFixed(1)}s;--g:${rnd(2, 6).toFixed(1)}px"></i>`).join("")}</div>`);
+}
+
 function stars(){ $(".bb-stars").innerHTML = Array.from({ length: 40 }, () => `<i style="left:${rnd(0, 100).toFixed(1)}%;top:${rnd(0, 45).toFixed(1)}%;animation-delay:${rnd(0, 3).toFixed(1)}s"></i>`).join(""); }
 
 /* ---------- Startseite ---------- */
 function start(){
-  cancelAnimationFrame(raf); G = null; ov.classList.remove("bb-spielt"); tipp("");
+  cancelAnimationFrame(raf); G = null; ov.classList.remove("bb-spielt"); tipp(""); if (ov.classList.contains("bb-winter") !== skiwelt()) welt();
   $(".bb-stage").className = "bb-stage m-morgen";
   const n = P.aeste, nx = naechstes(n), bs = bauStufe(n), z = zeit();
   $(".bb-world").innerHTML = ""; $(".bb-fx").innerHTML = ""; $(".bb-msg").textContent = "";
