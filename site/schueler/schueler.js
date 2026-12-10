@@ -56,13 +56,13 @@ let testStart = "";
 const SPIELE_FREI = false;
 /* Pipo 7.12.: Biber-Sprung als Karte unter dem Adventskalender, zur Vorbereitung auf die Rechtschreibprüfung
    am Freitag (Pipo 7.12. 18.20, vorher Donnerstag). Verschwindet am Fr 11.12.2026 um 18.00 Uhr (Pipo 7.12., Uhr des Geräts); mit #test-biber bleibt sie für Pipo sichtbar. */
-const BIBER_BIS = new Date(2026, 11, 11, 18, 0);
+const BIBER_BIS = new Date(2100, 0, 1); /* Pipo 10.12.: «morgen nicht ausschalten, soll online bleiben» (vorher 11.12.2026 18.00) */
 const BIBER_FREI = true; /* Pipo 7.12. 18.17: «Live stellen» → für alle Kinder sichtbar bis BIBER_BIS */
 const biberBox = document.getElementById("sbiber");
 function renderBiber(){
   const B = window.BiberSprung, da = !!B && ((BIBER_FREI && new Date() < BIBER_BIS) || testIds.has("biber"));
   if (!da){ biberBox.hidden = true; biberBox.innerHTML = ""; if (B?.offen() && !testIds.has("biber")) B.close(); return; }
-  if (B.ende) B.ende(new Date() < BIBER_BIS ? BIBER_BIS : null); /* letzter Tag: Spielzeiten nur bis BIBER_BIS */
+  if (B.ende) B.ende(null); /* letzter Tag: Spielzeiten nur bis BIBER_BIS */
   const v = B.stand(), z = B.zeit();
   biberBox.hidden = false;
   biberBox.innerHTML = `<button class="s-biberk" data-spiel="biber" aria-label="Biber-Sprung spielen">
