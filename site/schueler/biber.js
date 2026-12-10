@@ -53,6 +53,10 @@ const norm = t => String(t || "").trim().toLowerCase().replace(/\s+/g, "");
    Ein angefangenes Spiel darf zu Ende gespielt werden; geprüft wird beim Öffnen und bei «Los». Zeit = Uhr des Geräts. */
 const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]]; /* Index = getDay(), 0 = Sonntag */
 const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
+/* Ausnahmen pro Tag (Jahr-Monat-Tag, Minuten). Pipo 10.12.2026: alle Spiele heute 10.10–11.40 offen, Biber dann auch ohne Passwort */
+const EXTRA = { "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] };
+const tagKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+const inExtra = (d = new Date()) => { const m = d.getHours() * 60 + d.getMinutes(); return (EXTRA[tagKey(d)] || []).some(f => m >= f[0] && m < f[1]); };
 const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 /* Pipo 7.12.: Beim Öffnen steht, wie lange es noch offen ist und wann man morgen spielen kann.
@@ -63,7 +67,7 @@ function fenster(d){ /* Zeitfenster eines Tages in Minuten: [[von, bis], …] */
   let l;
   if (ferien(d)) l = [[0, 24 * 60]];
   else { const ab = AB[d.getDay()];
-    l = [...FENSTER, [ab[0] * 60 + ab[1], 24 * 60]].sort((a, b) => a[0] - b[0]).reduce((l, f) => {
+    l = [...FENSTER, ...(EXTRA[tagKey(d)] || []), [ab[0] * 60 + ab[1], 24 * 60]].sort((a, b) => a[0] - b[0]).reduce((l, f) => {
       const z = l[l.length - 1]; if (z && f[0] <= z[1]) z[1] = Math.max(z[1], f[1]); else l.push([...f]); return l; }, []); }
   if (ENDE){ const e = Math.round((ENDE - tag0(d)) / 60000); l = l.filter(f => f[0] < e).map(f => [f[0], Math.min(f[1], e)]); }
   return l;
@@ -183,7 +187,8 @@ function ton(art){
    Ändert Pipo das Passwort, muss man es überall neu eingeben (gespeichert wird die Prüfsumme). */
 const PW_HASH = "303183b7184214314bef74a53082f39692250b710a9c08822f62212432c1850f";
 const PW_KEY = "schueler.biber.frei";
-const gesperrt = () => LS.get(PW_KEY, "") !== PW_HASH;
+/* Pipo 10.12.: im Extra-Fenster (EXTRA) ohne Passwort; danach wieder mit Passwort, ausser das Gerät hat es schon einmal eingegeben */
+const gesperrt = () => !inExtra() && LS.get(PW_KEY, "") !== PW_HASH;
 async function pwHash(t){
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t.normalize("NFC").trim().toLowerCase()));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");

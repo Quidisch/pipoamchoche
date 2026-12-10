@@ -56,10 +56,13 @@ const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]];
 const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
 const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
+/* Ausnahmen pro Tag (Jahr-Monat-Tag, Minuten): Pipo 10.12.2026 alle Spiele 10.10–11.40 offen */
+const EXTRA = { "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] };
 function fenster(d){
   if (ferien(d)) return [[0, 24 * 60]];
-  const ab = AB[d.getDay()];
-  return [...FENSTER, [ab[0] * 60 + ab[1], 24 * 60]].sort((a, b) => a[0] - b[0]);
+  const ab = AB[d.getDay()], k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  return [...FENSTER, ...(EXTRA[k] || []), [ab[0] * 60 + ab[1], 24 * 60]].sort((a, b) => a[0] - b[0]).reduce((l, f) => {
+    const z = l[l.length - 1]; if (z && f[0] <= z[1]) z[1] = Math.max(z[1], f[1]); else l.push([...f]); return l; }, []);
 }
 function zeit(d = new Date()){
   const min = d.getHours() * 60 + d.getMinutes(), l = fenster(d);
