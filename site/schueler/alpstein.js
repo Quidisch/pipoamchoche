@@ -46,6 +46,8 @@ const SPIELE = {
   f1: { typ: "such", name: "Level 1", titel: "Fernrohr", info: "Finde die Orte. Die Punkte helfen dir.", hilfe: true, zeit: 15 },
   f2: { typ: "such", name: "Level 2", titel: "Ohne Punkte", info: "Jetzt ohne Punkte. Zeig genau, wo der Ort ist.", zeit: 12, gold: true },
   f3: { typ: "such", name: "Level 3", titel: "Nebel im Alpstein", info: "Dichter Nebel! Nur durchs Fernrohr siehst du klar.", zeit: 11, gold: true, nebel: true },
+  /* Pipo 10.12.: eine Stufe schwieriger: Nebel + Sturm (Fernrohr wackelt), 8 s, nur 2 Herzen */
+  f4: { typ: "such", name: "Level 4", titel: "Sturm auf dem Säntis", info: "Nebel und Sturm! Das Fernrohr wackelt im Wind, und du hast nur 2 Herzen.", zeit: 8, gold: true, nebel: true, sturm: true, herzen: 2, maxH: 2 },
   w: { typ: "schild", name: "Wegweiser", titel: "Schilder stecken", info: "Stecke alle 14 Schilder an den richtigen Ort." },
   p: { typ: "name", name: "Profi", titel: "Nummern-Profi", info: "Sepp zeigt eine Nummer. Schreib den Namen, wie in der Prüfung." }
 };
@@ -264,10 +266,27 @@ function zeigeOrt(n, ms = 1600){ const e = ptEl(n); if (!e) return; e.classList.
 
 /* ---------- Zeigen mit Fernrohr: Maus = Lupe folgt, Klick = Antwort. Finger = gedrückt halten zeigt die Lupe über dem Finger, Loslassen = Antwort. ---------- */
 let zg = null;
+/* Sturm (Level 4): das Fernrohr wackelt im Wind. Gezeigt wird, was im Fadenkreuz ist (Punkt + Wind). */
+let wind = { x: 0, y: 0 }, letzt = null, sturmT = 0;
+function sturmLos(){
+  cancelAnimationFrame(sturmT); wind = { x: 0, y: 0 };
+  if (!G || !G.sturm) return;
+  const t0 = performance.now(), f = now => {
+    if (!G || !G.sturm) { wind = { x: 0, y: 0 }; return; }
+    const t = (now - t0) / 1000, k = RUHIG ? .4 : 1;
+    wind = { x: k * (16 * Math.sin(t * 2.3) + 9 * Math.sin(t * 5.1 + 1)), y: k * (10 * Math.sin(t * 1.7 + 2) + 6 * Math.sin(t * 4.3)) };
+    if (letzt) lupe(letzt.p, letzt.finger, true);
+    sturmT = requestAnimationFrame(f);
+  };
+  sturmT = requestAnimationFrame(f);
+}
+const imWind = p => G && G.sturm ? new DOMPoint(p.x + wind.x, p.y + wind.y) : p;
 function svgPunkt(e){ return new DOMPoint(e.clientX, e.clientY).matrixTransform($(".ab-map").getScreenCTM().inverse()); }
-function lupe(p, finger){
+function lupe(p0, finger, vomWind){
   const l = $(".ab-lupe"); if (!l) return;
-  if (!p || !G || (G.typ !== "such" && G.typ !== "schild") || G.pause){ l.classList.remove("an"); return; }
+  if (!vomWind) letzt = p0 ? { p: p0, finger } : null;
+  if (!p0 || !G || (G.typ !== "such" && G.typ !== "schild") || G.pause){ l.classList.remove("an"); return; }
+  const p = imWind(p0);
   const z = 1.8, r = 110;
   let lx = p.x, ly = p.y;
   if (finger){ ly = p.y - 160; if (ly < 20 + r * .5) ly = p.y + 160; }
@@ -283,7 +302,7 @@ function zeigerStart(e){
   if (zg.finger){ try{ $(".ab-map").setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); }
   lupe(p, zg.finger);
 }
-function zeigerBewegt(e){
+function zeigerBewegt(e){ /* Maus ohne Klick: Lupe folgt */
   if (!G || (G.typ !== "such" && G.typ !== "schild")) return;
   const p = svgPunkt(e);
   if (zg && zg.id === e.pointerId){ zg.p = p; lupe(p, zg.finger); }
@@ -295,7 +314,7 @@ function zeigerEnde(e){
   if (finger) lupe(null);
   if (!G || G.pause) return;
   if (p.y < 20 || p.y > 780 || p.x < 0 || p.x > 900) return;
-  if (G.typ === "such") suchAntwort(p); else if (G.typ === "schild") schildOrt(p);
+  if (G.typ === "such") suchAntwort(imWind(p)); else if (G.typ === "schild") schildOrt(p);
 }
 function naechster(p, nur){
   let best = null, bd = 1e9;
@@ -322,7 +341,7 @@ function menu(){
     <button class="ab-wahl ab-entdecken" data-start="e"><b>Zum Anfangen</b><strong>Entdecken</strong><span>Tippe auf die Nummern und lerne die 14 Orte kennen.</span>
       <small>${P.gesehen.length ? `${Math.min(14, P.gesehen.length)} von 14 entdeckt` : ""}</small></button>
     <h3>Fernrohr-Suche</h3>
-    <div class="ab-reihe">${["f1", "f2", "f3"].map(id => k(id, SPIELE[id])).join("")}</div>
+    <div class="ab-reihe">${["f1", "f2", "f3", "f4"].map(id => k(id, SPIELE[id])).join("")}</div>
     <h3>Ohne Fernrohr</h3>
     <div class="ab-reihe">${["w", "p"].map(id => k(id, SPIELE[id])).join("")}</div>
     <p class="ab-quer">Tipp: Dreh das Handy quer, dann ist das Bild grösser.</p>
@@ -350,9 +369,9 @@ function start(id){
   if (id === "e"){ G = { typ: "entdecken", id, n: 0 }; modus("nummern entdecken"); $(".ab-hud").innerHTML = `<span class="ab-titel">Entdecken</span><span class="ab-pkt"><b class="ab-gz">${Math.min(14, P.gesehen.length)}</b> / 14</span>`;
     $(".ab-bar").innerHTML = `<p class="ab-hinweis">Tippe auf eine Nummer oder einen Punkt im Bild.</p>`; return; }
   const S = SPIELE[id];
-  G = Object.assign({ id, liste: shuffle(ORTE.map(o => o.n)), i: 0, fehler: 0, punkte: 0, herzen: 3, serie: 0, zeitNow: S.zeit || 0, nochmal: [], ok: 0, start: performance.now() }, S);
+  G = Object.assign({ id, liste: shuffle(ORTE.map(o => o.n)), i: 0, fehler: 0, punkte: 0, herzen: 3, maxH: 3, serie: 0, zeitNow: S.zeit || 0, nochmal: [], ok: 0, start: performance.now() }, S);
   if (S.typ === "such"){
-    modus("such" + (S.hilfe ? " mitpunkten" : "") + (S.nebel ? " nebelig" : ""));
+    modus("such" + (S.hilfe ? " mitpunkten" : "") + (S.nebel ? " nebelig" : "") + (S.sturm ? " stuermisch" : "")); sturmLos();
     if (S.gold) G.gold = G.liste[2 + Math.floor(Math.random() * 9)];
     hud(); naechsteSuche();
   } else if (S.typ === "schild"){
@@ -366,7 +385,7 @@ function hud(){
   const fertig = G.typ === "schild" ? 14 - G.offen.length : G.ok, prozent = Math.round(fertig / 14 * 100);
   $(".ab-hud").innerHTML = `<span class="ab-titel">${esc(G.titel)}</span>
     <span class="ab-fort" aria-label="${fertig} von 14"><i style="width:${prozent}%"></i><b>${fertig} / 14</b></span>
-    ${G.typ === "such" ? `<span class="ab-herzen">${[1, 2, 3].map(i => `<i class="${i <= G.herzen ? "an" : ""}">${HERZ}</i>`).join("")}</span><span class="ab-pkt">${G.punkte}</span>${G.serie >= 3 ? `<span class="ab-serie">${G.serie}er-Serie</span>` : ""}` : ""}
+    ${G.typ === "such" ? `<span class="ab-herzen">${[1, 2, 3].slice(0, G.maxH).map(i => `<i class="${i <= G.herzen ? "an" : ""}">${HERZ}</i>`).join("")}</span><span class="ab-pkt">${G.punkte}</span>${G.serie >= 3 ? `<span class="ab-serie">${G.serie}er-Serie</span>` : ""}` : ""}
     ${G.typ !== "such" ? `<span class="ab-pkt ab-uhr">${zeitText((performance.now() - G.start) / 1000)}</span>` : ""}
     ${G.typ !== "such" && G.fehler ? `<span class="ab-pkt">Fehler: ${G.fehler}</span>` : ""}`;
 }
@@ -416,8 +435,8 @@ async function suchAntwort(p){
   if (o.n === ziel.n && d <= 75){
     G.pause = true; stopTimer();
     const gold = G.gold === o.n, plus = Math.round((100 + (G.rest || 0) * 100 + (G.serie >= 2 ? 50 : 0)) * (gold ? 2 : 1));
-    G.punkte += plus; G.serie++; G.i++; G.ok++; G.zeitNow = Math.max(6, G.zeitNow - .35);
-    if (gold && G.herzen < 3) G.herzen++;
+    G.punkte += plus; G.serie++; G.i++; G.ok++; G.zeitNow = Math.max(G.sturm ? 5 : 6, G.zeitNow - .35);
+    if (gold && G.herzen < G.maxH) G.herzen++;
     ptEl(o.n)?.classList.add("gefunden"); schild(o, gold ? "gold" : "");
     ton(gold ? "gold" : "ok"); funken(o.x, o.y, gold);
     meldung(`${gold ? "Gold! " : ""}+${plus}`, "gut"); hud();

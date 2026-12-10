@@ -167,7 +167,7 @@ service cloud.firestore {
     match /alpsteinRekord/{id} {
       allow get: if true;
       allow list: if request.query.limit <= 10;
-      allow create: if id.matches('^(f[123]|w|p)$') && alpGueltig(id, request.resource.data)
+      allow create: if id.matches('^(f[1234]|w|p)$') && alpGueltig(id, request.resource.data)
                     && request.resource.data.n == 1 && request.resource.data.s == request.resource.data.b;
       allow update: if alpGueltig(id, request.resource.data)
                     && request.resource.data.n == resource.data.n + 1
