@@ -148,6 +148,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* Gemeinde-Jagd (Pipo 8.12.) */
 #sgemeinden{margin:0}
+#salpstein{margin:12px 0 0}
 .s-gemk{background:linear-gradient(120deg,#5b3a7a 0%,#8a5aa8 45%,#5f8a3a 100%)}
 .s-gemk .s-bk-bild .gj-mini{height:86px}
 .s-gemk:hover .gj-mhund svg{animation:gj-freu .5s ease-in-out infinite}

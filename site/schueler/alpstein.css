@@ -1,0 +1,217 @@
+/* Alpstein-Blick (Pipo 10.12.): NMG-Spiel im Schülerbereich. Eigene Klassen mit Präfix .ab- */
+body.ab-open{overflow:hidden}
+html:has(body.ab-open),body.ab-open{background:#26323a!important;background-image:none!important}
+body.ab-open>:not(.ab){visibility:hidden}
+.ab{position:fixed;left:0;right:0;top:0;height:100%;z-index:170000;display:flex;flex-direction:column;background:#26323a;color:#221e1b;
+  font-family:"Atkinson Hyperlegible",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:contain;white-space:normal;touch-action:manipulation}
+.ab::after{content:"";position:absolute;left:0;right:0;top:100%;height:200vh;background:#26323a;pointer-events:none}
+.ab *{box-sizing:border-box}
+.ab [hidden]{display:none!important}
+:where(.ab) button{font:inherit;cursor:pointer;color:inherit}
+.ab svg{display:block}
+.ab :focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+
+/* Kopfleiste */
+.ab-top{display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));color:#eef3f5;min-height:60px}
+.ab-hud{flex:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;min-width:0}
+.ab-titel{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.25rem;font-weight:800}
+.ab-fort{position:relative;flex:0 1 200px;min-width:96px;height:26px;border-radius:99px;background:#35444e;overflow:hidden;display:grid;place-items:center}
+.ab-fort i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3f8fb8,#8fd0ec);border-radius:99px;transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.ab-fort b{position:relative;font-size:.85rem;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ab-pkt{background:#35444e;border-radius:99px;padding:3px 12px;font-variant-numeric:tabular-nums}
+.ab-serie{background:linear-gradient(90deg,#f2b632,#e2694a);color:#221e1b;border-radius:99px;padding:3px 12px;animation:ab-puls .8s infinite alternate}
+@keyframes ab-puls{to{transform:scale(1.08);box-shadow:0 0 14px #f2b632}}
+.ab-herzen{display:flex;gap:3px}.ab-herzen i{width:24px;height:22px}
+.ab-herzen svg{width:100%;height:100%;fill:#4a5862;transition:fill .3s}
+.ab-herzen i.an svg{fill:#e2412b}
+.ab-ib{width:44px;height:44px;border:0;border-radius:50%;background:#35444e;display:grid;place-items:center;flex:none}
+.ab-ib svg{width:22px;height:22px;fill:none;stroke:#eef3f5;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ab-ib[data-ton] svg path:first-child{fill:#eef3f5}
+
+/* Bühne mit dem Bild */
+.ab-stage{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(#cfe6f2,#e8efe6);border-radius:22px 22px 0 0;padding:8px}
+.ab-map{width:100%;height:100%;overflow:visible;touch-action:manipulation}
+.ab.spielt .ab-map.such,.ab.spielt .ab-map.schild{touch-action:none;cursor:crosshair}
+.ab-band{fill:#eef5f9}
+.ab-map:not(.nummern) .ab-band,.ab-map:not(.nummern) .ab-nummern,.ab-map:not(.nummern) .ab-linien{display:none}
+
+/* Nummern und Linien wie auf dem Blatt */
+.ab-li path{stroke:#2f2a24;stroke-width:1.4;fill:none}
+.ab-li circle{fill:#2f2a24;stroke:#fff;stroke-width:1.2}
+.ab-nr{cursor:pointer}
+.ab-nr circle{fill:#fff;stroke:#2f2a24;stroke-width:2;transition:fill .25s}
+.ab-nr text{font:800 15px Nunito,"Atkinson Hyperlegible",Arial,sans-serif;fill:#2f2a24;text-anchor:middle;pointer-events:none}
+.ab-nr.ok circle{fill:#c9eab0}
+.ab-nr.jetzt circle{fill:#f2b632;stroke:#c8452c;stroke-width:3;animation:ab-nrpuls .8s ease-in-out infinite alternate}
+.ab-nr.jetzt{transform-box:fill-box;transform-origin:center}
+@keyframes ab-nrpuls{to{fill:#ffd66b}}
+.ab-li.jetzt path{stroke:#c8452c;stroke-width:3.2}
+.ab-li.jetzt circle{fill:#c8452c;r:6}
+@media (hover:hover){.ab-map.entdecken .ab-nr:hover circle{fill:#fff3b0}}
+
+/* Punkte im Bild */
+.ab-pt{display:none}
+.ab-map.entdecken .ab-pt,.ab-map.mitpunkten .ab-pt{display:block}
+.ab-map.entdecken .ab-pt .ab-ring{fill:transparent;stroke:none;cursor:pointer}
+.ab-map.entdecken .ab-pt .ab-kern{display:none}
+.ab-map.mitpunkten .ab-pt .ab-ring{fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:2.5;animation:ab-ring 1.6s ease-in-out infinite}
+.ab-map.mitpunkten .ab-pt .ab-kern{fill:#e2694a;stroke:#fff;stroke-width:2}
+.ab-pt{transform-box:fill-box}
+@keyframes ab-ring{50%{stroke-width:5;fill:rgba(255,255,255,.55)}}
+.ab-map .ab-pt.gefunden .ab-ring{animation:none;fill:rgba(156,207,110,.5);stroke:#4d8a2c}
+.ab-map .ab-pt.gefunden .ab-kern{fill:#4d8a2c}
+.ab-map .ab-pt.zeigt{display:block}
+.ab-map .ab-pt.zeigt .ab-ring{display:block;fill:rgba(242,182,50,.45);stroke:#c8452c;stroke-width:4;animation:ab-zeigt .45s ease-in-out infinite alternate}
+.ab-map .ab-pt.zeigt .ab-kern{display:block;fill:#c8452c}
+@keyframes ab-zeigt{to{r:24px}}
+.ab-pt.wackelt{animation:ab-wackel .5s}
+.ab-pt.wackelt .ab-kern{fill:#c8452c}
+@keyframes ab-wackel{20%{translate:-5px 0}40%{translate:5px 0}60%{translate:-3px 0}80%{translate:2px 0}}
+
+/* Namensschilder (gefunden) wie Wanderwegweiser */
+.ab-sch path{stroke:#5b4a2c;stroke-width:1.6}
+.ab-sch rect{fill:#f7d046;stroke:#5b4a2c;stroke-width:1.5;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.ab-sch text{font:800 14px "Atkinson Hyperlegible",Arial,sans-serif;fill:#2b2724;text-anchor:middle}
+.ab-sch.gold rect{fill:#fff6c8;stroke:#a8740a;stroke-width:2.5}
+.ab-sch.neu{animation:ab-sch .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ab-sch{from{opacity:0;translate:0 -14px}}
+
+/* Steinbock Sepp */
+.ab-sepphalter{pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.ab-skopf{animation:ab-nick 3s ease-in-out infinite;transform-origin:14px -20px;transform-box:view-box}
+@keyframes ab-nick{0%,80%,100%{rotate:0deg}88%{rotate:-8deg}}
+.ab-sepphalter.springt .ab-sbeine{scale:1 .8;transform-origin:0 -9px;transform-box:view-box}
+
+/* Deko: Wolken, Gleitschirm, Antennenlicht */
+.ab-wolken ellipse{fill:#fff;opacity:.75}
+.ab-w1{animation:ab-wolke1 70s linear infinite}
+.ab-w2{animation:ab-wolke2 95s linear -40s infinite}
+@keyframes ab-wolke1{from{translate:-120px 46px}to{translate:1020px 40px}}
+@keyframes ab-wolke2{from{translate:-120px 150px}to{translate:1020px 120px}}
+.ab-gleiter{animation:ab-gleit 40s linear infinite}
+.ab-gl{animation:ab-schaukel 3s ease-in-out infinite alternate}
+@keyframes ab-gleit{0%{translate:960px 140px}100%{translate:-80px 210px}}
+@keyframes ab-schaukel{from{rotate:-4deg}to{rotate:4deg}}
+.ab-antenne{animation:ab-blink 1.6s steps(1) infinite}
+@keyframes ab-blink{50%{opacity:.15}}
+
+/* Nebel (Level 3) */
+.ab-nebel{display:none;pointer-events:none}
+.ab-map.nebelig .ab-nebel{display:block}
+.ab-nebel rect{fill:#eef2f4;opacity:.74}
+.ab-nebel ellipse{fill:#fff;opacity:.8}
+.ab-n1{animation:ab-n 14s ease-in-out infinite alternate}
+.ab-n2{animation:ab-n 18s ease-in-out -6s infinite alternate-reverse}
+.ab-n3{animation:ab-n 11s ease-in-out -3s infinite alternate}
+@keyframes ab-n{to{translate:220px 40px}}
+
+/* Fernrohr (Lupe) */
+.ab-lupe{display:none;pointer-events:none}
+.ab-lupe.an{display:block}
+.ab-lrand{fill:none;stroke:#2b2724;stroke-width:9;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.ab-lkreuz{stroke:#c8452c;stroke-width:3;stroke-linecap:round}
+
+/* Funken */
+.ab-funken circle{fill:#9ccf6e;animation:ab-funk .8s ease-out forwards;transform:rotate(var(--w))}
+.ab-funken.gold circle{fill:#f2c94c}
+@keyframes ab-funk{to{transform:rotate(var(--w)) translateY(-44px) scale(.2);opacity:0}}
+.ab-funken .ab-welle{fill:none;stroke:#fff;stroke-width:4;animation:ab-welle .7s ease-out forwards;transform:none}
+@keyframes ab-welle{to{r:44px;opacity:0;stroke-width:1}}
+
+/* Meldung */
+.ab-msg{position:absolute;left:50%;top:14px;translate:-50% 0;z-index:4;pointer-events:none;font-weight:800;font-size:1.2rem;padding:8px 18px;border-radius:99px;background:#2b2724;color:#fff;opacity:0}
+.ab-msg:not(:empty){animation:ab-msg 1.7s ease forwards}
+.ab-msg.gut{background:#4d8a2c}.ab-msg.schlecht{background:#c8452c}
+@keyframes ab-msg{0%{opacity:0;translate:-50% -10px}12%,75%{opacity:1;translate:-50% 0}100%{opacity:0}}
+
+/* Leiste unten */
+.ab-bar{background:#26323a;color:#eef3f5;padding:10px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.ab-bar:empty{min-height:0;padding:0 0 env(safe-area-inset-bottom)}
+.ab-hinweis{margin:0;text-align:center}
+.ab-frage{display:flex;align-items:center;gap:12px;justify-content:center}
+.ab-fsepp{display:block;width:52px;flex:none}
+.ab-ftext{display:flex;flex-direction:column;line-height:1.15}
+.ab-ftext span{font-size:.95rem;color:#c5d3da}
+.ab-ftext b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.7rem;font-weight:800;color:#fff}
+.ab-ftext small{color:#9fc4d6;font-weight:700}
+.ab-frage.gold b{color:#f7d046}
+.ab-fedel{width:42px;height:42px;animation:ab-dreh 4s linear infinite}
+@keyframes ab-dreh{to{rotate:360deg}}
+.ab-zeit{height:10px;border-radius:99px;background:#35444e;overflow:hidden;max-width:520px;width:100%;margin:0 auto}
+.ab-zeit i{display:block;height:100%;background:#8fd0ec;border-radius:99px}
+.ab-zeit i.knapp{background:#e2694a}
+.ab-info{display:flex;gap:12px;align-items:center;max-width:760px;margin:0 auto;width:100%}
+.ab-info p{margin:2px 0 0;color:#d6e2e8;font-size:.95rem}
+.ab-info b{font-size:1.3rem}
+.ab-inr{flex:none;width:44px;height:44px;border-radius:50%;background:#f2b632;color:#2b2724;display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+.ab-art{display:inline-block;background:#35444e;border-radius:99px;padding:1px 10px;font-size:.82rem;font-weight:700;color:#bfe0ef;margin-left:4px}
+.ab-knopf{border:0;border-radius:99px;padding:11px 20px;background:#3f8fb8;color:#fff!important;font-weight:800;white-space:nowrap}
+.ab-knopf.gelb{background:#f2b632;color:#2b2724!important}
+.ab-knopf.hell{background:#e7eef2;color:#26323a!important}
+.ab-info .ab-knopf{margin-left:auto}
+.ab-tafeln{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ab-tafel{border:2px solid #5b4a2c;background:#f7d046;color:#2b2724!important;border-radius:6px;padding:6px 12px 6px 10px;font-weight:800;font-size:.95rem;touch-action:none;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);padding-right:18px}
+.ab-tafel.an{background:#fff;box-shadow:0 0 0 3px #f2b632;outline:3px solid #3f8fb8}
+.ab-tafel.weg{opacity:.3}
+.ab-geist{position:fixed;z-index:9;pointer-events:none;translate:-50% -130%;box-shadow:0 8px 16px rgba(0,0,0,.35)}
+.ab-form{display:flex;flex-direction:column;gap:8px;align-items:center}
+.ab-form label{font-size:1.1rem}
+.ab-zeile{display:flex;gap:8px;width:100%;max-width:440px}
+.ab-zeile input{flex:1;min-width:0;font:inherit;font-size:1.15rem;padding:10px 14px;border-radius:12px;border:2px solid #3f8fb8;background:#fff;color:#221e1b;-webkit-user-select:text;user-select:text}
+.ab-loesung{margin:0;text-align:center;color:#ffd0c4}
+
+/* Menü */
+.ab-menu{position:absolute;inset:0;z-index:5;overflow-y:auto;padding:16px;display:flex;justify-content:center;align-items:flex-start;background:rgba(38,50,58,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.ab-karte{background:#fffdf9;border-radius:22px;padding:18px;max-width:760px;width:100%;box-shadow:0 16px 40px -12px rgba(0,0,0,.45);margin:auto 0}
+.ab-kopf{display:flex;gap:14px;align-items:center}
+.ab-ksepp{display:block;width:84px;flex:none}
+.ab-ksepp.gross{width:120px;margin:0 auto}
+.ab-karte h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.6rem;margin:0 0 4px}
+.ab-karte h3{font-size:1rem;margin:16px 0 8px;color:#3a4a54}
+.ab-karte p{margin:0}
+.ab-schlaf{background:#fff3d6;border-radius:12px;padding:10px 12px;margin-top:12px!important}
+.ab-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.ab-wahl{display:flex;flex-direction:column;gap:3px;text-align:left;border:2px solid #d5e2e9;background:#f4f9fb;border-radius:16px;padding:12px 14px;transition:transform .15s,border-color .15s}
+.ab-wahl:hover:not(:disabled){transform:translateY(-2px);border-color:#3f8fb8}
+.ab-wahl:disabled{opacity:.5;cursor:default}
+.ab-wahl b{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#3f8fb8}
+.ab-wahl strong{font-size:1.15rem}
+.ab-wahl>span:not(.ab-st){font-size:.88rem;color:#55636b}
+.ab-wahl small{color:#6e675f;font-size:.8rem}
+.ab-entdecken{margin-top:14px;width:100%;background:#fff8e2;border-color:#f2d98a}
+.ab-st{display:flex;gap:2px;margin-top:auto;padding-top:4px}
+.ab-st i{width:20px;height:20px}
+.ab-st svg{width:100%;height:100%;fill:#d8cfc4}
+.ab-st i.an svg{fill:#f2b632;stroke:#a8740a;stroke-width:1}
+.ab-st.gross{justify-content:center;margin:8px 0}.ab-st.gross i{width:48px;height:48px}
+.ab-quer{display:none;margin-top:14px!important;font-weight:700;color:#3f8fb8}
+@media (orientation:portrait) and (max-width:700px){.ab-quer{display:block}}
+.ab-tipp{margin-top:14px!important;font-size:.88rem;color:#55636b}
+.ab-ende{text-align:center;max-width:460px}
+.ab-erg{font-size:1.15rem;font-weight:700;margin:6px 0 14px!important}
+.ab-rekord{background:#f2b632;border-radius:99px;padding:2px 10px;margin-left:4px}
+.ab-knoepfe{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+
+/* Kleines Bild für die Karte im Schülerbereich */
+.ab-mini{display:block;height:86px;background:#cfe6f2}
+.ab-mini svg{width:100%;height:100%}
+.s-bk-bild .ab-mini{height:86px}
+
+@media (max-width:640px){
+  .ab-titel{font-size:1.05rem}.ab-hud{gap:6px}.ab-fort{min-width:80px}
+  .ab-stage{padding:4px}
+  .ab-ftext b{font-size:1.35rem}.ab-fsepp{width:42px}
+  .ab-tafel{font-size:.85rem;padding:5px 16px 5px 8px}
+  .ab-info{flex-wrap:wrap}.ab-info .ab-knopf{margin-left:auto}
+}
+/* Handy quer: wenig Höhe, Bild möglichst gross */
+@media (max-height:500px){
+  .ab-top{min-height:0;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+  .ab-ib{width:36px;height:36px}.ab-titel{font-size:1rem}.ab-fort{height:22px}
+  .ab-stage{padding:2px;border-radius:12px 12px 0 0}
+  .ab-bar{min-height:0;padding-top:4px;padding-bottom:max(6px,env(safe-area-inset-bottom));gap:4px}
+  .ab-fsepp{display:none}.ab-ftext{flex-direction:row;align-items:baseline;gap:8px}.ab-ftext b{font-size:1.2rem}
+  .ab-zeit{height:6px}.ab-info p{font-size:.85rem}.ab-tafel{font-size:.8rem;padding:3px 14px 3px 6px}
+}
+@media (prefers-reduced-motion:reduce){.ab *{animation:none!important;transition:none!important}}

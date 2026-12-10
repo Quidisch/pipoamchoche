@@ -93,27 +93,46 @@ function renderGemeinden(){
 }
 gemBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.GemeindeJagd.open(); } });
 setInterval(() => { if (!document.hidden){ renderGemeinden(); renderSpielKnopf(); } }, 60000);
+/* Pipo 10.12.: NMG-Spiel «Alpstein-Blick» (Blick zum Säntis, Steinbock Sepp) als Karte unter der Gemeinde-Jagd.
+   Pipo will es zuerst sehen: erst sichtbar mit ALPSTEIN_FREI; bis dahin nur mit #test-alpstein. */
+const ALPSTEIN_FREI = false;
+const alpBox = document.getElementById("salpstein");
+function renderAlpstein(){
+  const A = window.AlpsteinBlick, test = testIds.has("alpstein"), da = !!A && (ALPSTEIN_FREI || test);
+  if (!alpBox) return;
+  if (!da){ alpBox.hidden = true; alpBox.innerHTML = ""; return; }
+  A.test(test);
+  const v = A.stand(), z = A.zeit(), offen = z.offen || test;
+  alpBox.hidden = false;
+  alpBox.innerHTML = `<button class="s-biberk s-alpk" data-spiel="alpstein" aria-label="Alpstein-Blick spielen">
+    <span class="s-bk-bild" aria-hidden="true">${A.bild()}</span>
+    <span class="s-bk-text"><b>Alpstein-Blick</b><span>NMG: Steinbock Sepp zeigt dir den Alpstein. Finde Säntis, Seealpsee und Co. mit dem Fernrohr!</span>
+      <small>${offen ? (v.sterne ? `Deine Sterne: ${v.sterne} von ${v.von}` : "Fernrohr-Suche, Wegweiser und Nummern-Profi mit allen 14 Orten") : `Sepp schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
+    <span class="s-bk-go">${offen ? "Spielen" : "Anschauen"}</span></button>`;
+}
+alpBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.AlpsteinBlick.open(); } });
+setInterval(() => { if (!document.hidden) renderAlpstein(); }, 60000);
 /* Pipo 8.12.: Spiele nicht gross oben, sondern hinter einem Knopf «Spiele 5. Klasse» (aufklappbar).
    Bei «Meine Klasse: 6. Klasse» ist der Knopf weg (beide Spiele sind Stoff der 5. Klasse). Offen/zu merkt sich das Gerät. */
 const spielBox = document.getElementById("sspiele"), spielKnopf = document.getElementById("sspieleknopf"), spielInhalt = document.getElementById("sspielebox");
 let spieleAuf = LS.get("schueler.spieleAuf", false);
 function renderSpielKnopf(){
   if (!spielBox) return;
-  const n = [biberBox, gemBox].filter(b => b && !b.hidden).length;
+  const n = [biberBox, gemBox, alpBox].filter(b => b && !b.hidden).length;
   spielBox.hidden = !n || stufe === "6. Klasse";
   spielInhalt.hidden = !spieleAuf;
   spielKnopf.setAttribute("aria-expanded", spieleAuf);
-  spielKnopf.innerHTML = `<span class="s-sk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span><span class="s-sk-text"><b>Spiele 5. Klasse</b><small>${n === 1 ? "1 Spiel" : `${n} Spiele`}: ${[!biberBox.hidden && "Biber-Sprung", !gemBox.hidden && "Gemeinde-Jagd"].filter(Boolean).join(" und ")}</small></span><span class="s-sk-pfeil" aria-hidden="true"></span>`;
+  spielKnopf.innerHTML = `<span class="s-sk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span><span class="s-sk-text"><b>Spiele 5. Klasse</b><small>${n === 1 ? "1 Spiel" : `${n} Spiele`}: ${[!biberBox.hidden && "Biber-Sprung", !gemBox.hidden && "Gemeinde-Jagd", alpBox && !alpBox.hidden && "Alpstein-Blick"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " und $1")}</small></span><span class="s-sk-pfeil" aria-hidden="true"></span>`;
 }
 spielKnopf?.addEventListener("click", () => { spieleAuf = !spieleAuf; LS.set("schueler.spieleAuf", spieleAuf); renderSpielKnopf(); });
 const spieleDa = () => !!window.BiberSprung && SPIELE_FREI; /* Pipo 7.12.: statt Reiter die Karte unter dem Adventskalender */
 const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen" || h === "spiele") tab = h;
-  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (t[1] !== "biber" && t[1] !== "gemeinden"){ tab = "pruefungen"; testStart = t[1]; } } };
+  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (t[1] !== "biber" && t[1] !== "gemeinden" && t[1] !== "alpstein"){ tab = "pruefungen"; testStart = t[1]; } } };
 fromHash();
 const main = document.getElementById("smain");
 
 function render(){
-  renderBiber(); renderGemeinden(); renderSpielKnopf();
+  renderBiber(); renderGemeinden(); renderAlpstein(); renderSpielKnopf();
   if (tab === "spiele" && !spieleDa()) tab = "pruefungen";
   if (tab === "spiele"){ renderSpiele(); return; }
   const P = exams(), K = decks();
@@ -240,6 +259,7 @@ new MutationObserver(() => { const open = document.body.classList.contains("pov-
   if (wasOpen && !open){ render(); refocus(); } wasOpen = open; }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 document.addEventListener("biber-zu", () => { render(); refocus(); });
 document.addEventListener("gemeinden-zu", () => render());
+document.addEventListener("alpstein-zu", () => render());
 document.addEventListener("biber-rekord", () => renderBiber());
 function refocus(){ const k = back?.dataset?.ex || back?.dataset?.dk || back?.dataset?.spiel; back = null; if (!k) return;
   main.querySelector(`[data-ex="${CSS.escape(k)}"],[data-dk="${CSS.escape(k)}"],[data-spiel="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
@@ -253,6 +273,7 @@ lock(); addEventListener("pointerdown", lock, { once: true }); addEventListener(
 function zurueck(){
   const q = sel => document.querySelector(sel);
   if (window.BiberSprung?.offen()){ q(".bb [data-zu]")?.click(); return; }
+  if (window.AlpsteinBlick?.offen()){ const m = q(".ab [data-menu]"); if (m && !m.hidden) m.click(); else window.AlpsteinBlick.close(); return; }
   if (window.GemeindeJagd?.offen()){ const m = q(".gj [data-menu]"); if (m && !m.hidden) m.click(); else window.GemeindeJagd.close(); return; }
   const b = q("[data-dzu]") || q("[data-zu]") || (ov && (ov.querySelector('[data-k="menu"]') || ov.querySelector('[data-k="close"]'))) || q('[data-p="quit"]');
   if (b){ b.click(); return; }
