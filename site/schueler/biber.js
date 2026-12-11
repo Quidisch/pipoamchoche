@@ -25,23 +25,27 @@ const STUFEN = { /* Pipo 7.12.: nur Themen aus dem Heft (Rechtschreiben Repetiti
   3: { name: "Stufe 3", info: "dazu doppelte Mitlaute (ff, tt, ll, nn, pp, mm)", zeit: 13, mix: [["s3", .5], ["s2", .3], ["s1", .2]] },
   /* Pipo 10.12.: zwei Stufen mehr – gleiche Heft-Themen, aber schneller und mit mehr Hechten */
   4: { name: "Stufe 4", info: "schneller, Hecht schon im 1. Bach, doppelte Äste", zeit: 10, hecht: 1, mal: 2, max: 100, schnell: .3, mix: [["s3", .4], ["s2", .35], ["s1", .25]] },
-  5: { name: "Stufe 5", info: "Profi: sehr schnell, viele Hechte, dreifache Äste", zeit: 8, hecht: 2, mal: 3, max: 150, schnell: .3, mix: [["s3", .4], ["s2", .35], ["s1", .25]] },
-  6: { name: "Stufe 6", info: "Meister: extrem schnell, nur 2 Leben, überall Hechte, vierfache Äste", zeit: 6, hecht: 3, mal: 4, max: 200, schnell: .25, leben: 2, mix: [["s3", .5], ["s2", .35], ["s1", .15]] } /* Pipo 10.12.: «Level 6 aber sehr schwer» */
+  5: { name: "Stufe 5", info: "Profi: sehr schnell, viele Hechte, Gross/Klein, dreifache Äste", zeit: 8, hecht: 2, mal: 3, max: 150, schnell: .3, fw: .25, mix: [["s3", .35], ["s2", .25], ["s1", .15], ["s4", .25]] },
+  6: { name: "Stufe 6", info: "Meister: extrem schnell, nur 2 Leben, überall Hechte, Gross/Klein, vierfache Äste", zeit: 6, hecht: 3, mal: 4, max: 200, schnell: .25, fw: .35, leben: 2, mix: [["s3", .35], ["s2", .25], ["s1", .1], ["s4", .3]] } /* Pipo 10.12.: «Level 6 aber sehr schwer» */
 };
 const BAECHE = 3, STAEMME = 6;
 const MOODS = [{ k: "morgen", t: "Morgen am Bach" }, { k: "abend", t: "Abendrot" }, { k: "nacht", t: "Nacht am Bach" }];
 const ZULETZT = "schueler.biber.zuletzt";
+const FALSCH = "schueler.biber.falsch"; /* Pipo 11.12.: { "Vorne|Lücke|Hinten": Anzahl } – falsch +1, richtig −1 */
+const merkeFalsch = (x, d) => { if (!x) return; const f = LS.get(FALSCH, {}) || {}; const v = Math.max(0, Math.min(5, (f[x] || 0) + d)); if (v) f[x] = v; else delete f[x]; LS.set(FALSCH, f); };
 function pool(stufe){
-  const out = [], zuletzt = LS.get(ZULETZT, []) || [];
+  const out = [], zuletzt = LS.get(ZULETZT, []) || [], falsch = LS.get(FALSCH, {}) || {};
   for (const [s, w] of STUFEN[stufe].mix){
     const all = Object.entries(WL[s] || {}).flatMap(([kat, xs]) => xs.map(x => ({ x, kat }))); shuffle(all);
     all.sort((a, b) => zuletzt.includes(a.x) - zuletzt.includes(b.x)); /* Pipo 10.12.: nicht immer die gleichen Wörter, zuerst die noch nicht gespielten */
-    out.push(...all.slice(0, Math.round(w * 40)));
+    /* Pipo 11.12.: «häufig falsche öfter» – bis ein Drittel der Plätze für Wörter, die dieses Kind falsch geschrieben hat (mehr Fehler = eher) */
+    const n = Math.round(w * 40), oft = all.filter(o => falsch[o.x] > 0).sort((a, b) => falsch[b.x] - falsch[a.x] || Math.random() - .5).slice(0, Math.ceil(n / 3));
+    out.push(...oft, ...all.filter(o => !oft.includes(o)).slice(0, n - oft.length));
   }
   LS.set(ZULETZT, zuletzt.filter(x => !out.some(o => o.x === x)).concat(out.map(o => o.x)).slice(-200));
   return shuffle(out);
 }
-const parse = (x, kat) => { const [a = "", b = "", c = ""] = x.split("|"); return { pre: a, gap: b, suf: c, wort: a + b + c, kat }; };
+const parse = (x, kat) => { const [a = "", b = "", c = ""] = x.split("|"); return { pre: a, gap: b, suf: c, wort: a + b + c, kat, x }; };
 /* Pipo 7.12.: oben immer ein Tipp zur Regel (nie die Lösung). Beispiele bewusst mit Wörtern, die nicht im Spiel vorkommen. */
 const DOPPEL = "Klatsche die Silben: Hörst du nach einem kurzen Selbstlaut den Laut zweimal (Wel\u2011le), schreibst du ihn doppelt.";
 const TIPPS = {
@@ -50,7 +54,8 @@ const TIPPS = {
   "i oder ie": ["i oder ie?", "Langes i: meistens ie. Kurzes i: nur i."],
   "s oder ss": ["s oder ss?", "Nach einem kurzen Selbstlaut: ss (Klas\u2011se). Nach einem langen Laut: s (Ro\u2011se)."],
   "f oder ff": ["f oder ff?", DOPPEL], "t oder tt": ["t oder tt?", DOPPEL], "l oder ll": ["l oder ll?", DOPPEL],
-  "n oder nn": ["n oder nn?", DOPPEL], "p oder pp": ["p oder pp?", DOPPEL], "m oder mm": ["m oder mm?", DOPPEL]
+  "n oder nn": ["n oder nn?", DOPPEL], "p oder pp": ["p oder pp?", DOPPEL], "m oder mm": ["m oder mm?", DOPPEL],
+  "gross oder klein": ["Gross oder klein?", "Nomen schreibt man gross (der, die, das passt davor). Auch ein Verb mit das oder beim davor wird gross, und jeder Satz beginnt gross. Verben und Adjektive sonst klein. Achte auf die Umschalttaste!"]
 };
 const norm = t => String(t || "").trim().toLowerCase().replace(/\s+/g, "");
 
@@ -152,6 +157,7 @@ const KLEIDER = [
   { id: "fahne", n: "FCSG-Fahne", ab: 1800, slot: "hand" }, /* Pipo 10.12.: grün-weiss, ohne Vereinswappen */
   { id: "weltraum", n: "Weltraumwelt", ab: 2050, slot: "welt" }, /* Pipo 10.12.: Welt im Weltall mit Planeten, Sternen und Rakete */
   { id: "ufo", n: "UFO", ab: 2100, slot: "fuss" }, /* Pipo 10.12.: der Biber sitzt im UFO */
+  { id: "floete", n: "Querflöte", ab: 2300, slot: "mund" }, /* Pipo 11.12. */
   { id: "auto", n: "Sportwagen", ab: 2500, slot: "fuss" } /* Pipo 10.12.: «Auto Lamborghini» – eigene Zeichnung, ohne Marke/Logo */,
   /* Pipo 10.12.: «ab 3000 Merch für F1, Formel-1-Hintergrund und 5 verschiedene Autos» – eigene Zeichnungen, keine Teams/Logos */
   { id: "nuss", n: "Haselnuss", ab: 2550, slot: "hand" }, /* Pipo 10.12.: «Haselnuss wie in Ice Age» (Pipo schrieb 25050 → 2550 angenommen), eigene Zeichnung */
@@ -189,6 +195,7 @@ const KLEIDER = [
   { id: "stirnband", n: "Stirnband", ab: 6800, slot: "stirn" },
   { id: "schweissband", n: "Schweissband", ab: 6900, slot: "arm" },
   { id: "turnschuhe", n: "Turnschuhe", ab: 7000, slot: "schuhe" },
+  { id: "tennisbrille", n: "Tennisbrille", ab: 7100, slot: "auge" }, /* Pipo 11.12. */
   { id: "tennisshirt", n: "Tennisshirt", ab: 7200, slot: "koerper" },
   { id: "tschale", n: "Siegerschale", ab: 7500, slot: "hand" },
   { id: "f1gold", n: "Goldener Rennwagen", ab: 6000, slot: "fuss" }
@@ -274,10 +281,12 @@ function tierSVG(kl){
   <rect x="80" y="38" width="6" height="7" rx="1" fill="#fffaf0" stroke="#2b1a10" stroke-width="1"/><path d="M83 38v7" stroke="#2b1a10" stroke-width=".8"/>${has("spange") ? `<g><path d="M79.5 41.6h7" stroke="#b8c2cc" stroke-width="1.3"/><rect x="80.6" y="40.4" width="1.8" height="2.4" rx=".4" fill="#e6ecf2" stroke="#8a96a3" stroke-width=".4"/><rect x="83.6" y="40.4" width="1.8" height="2.4" rx=".4" fill="#e6ecf2" stroke="#8a96a3" stroke-width=".4"/><circle cx="82.9" cy="41.6" r=".5" fill="#4fa3e0"/></g>` : ""}
   <g class="bb-eye"><circle cx="74" cy="25" r="3.2" fill="#1d120b"/><circle cx="75.2" cy="23.8" r="1.1" fill="#fff"/></g>
   <path d="M86 35l9-2M86 37l9 2" stroke="#2b1a10" stroke-width=".7"/>
+  ${has("tennisbrille") ? `<g><path d="M60 22l6-1.6" stroke="#fbfbf8" stroke-width="2" stroke-linecap="round"/><path d="M65 20.4q10-3.6 22-.6l-.6 3.4q-3 4.6-8.6 3.6q-3.4-.6-5-2.8q-2 3.4-5.6 2.6q-2.6-.8-2.2-6.2z" fill="#1f6fd1" stroke="#fbfbf8" stroke-width="1.2" stroke-linejoin="round"/><path d="M67.6 22.2q3-1.4 6-1.2M78.4 21.6q3-.6 5.4.2" stroke="#9fd2ff" stroke-width=".9" fill="none" stroke-linecap="round"/></g>` : ""}
   ${has("rennbrille") ? `<g><path d="M56 25q14-7 32-5" stroke="#3a2a1e" stroke-width="3.6" fill="none"/><path d="M56 25q14-7 32-5" stroke="#d71f26" stroke-width="1" fill="none"/><circle cx="72.5" cy="23" r="5.6" fill="#f2a516" fill-opacity=".75" stroke="#c9ced6" stroke-width="1.8"/><circle cx="83.6" cy="23.6" r="4.4" fill="#f2a516" fill-opacity=".75" stroke="#c9ced6" stroke-width="1.8"/><path d="M78 23q.8-1.2 1.4 0" stroke="#c9ced6" stroke-width="1.6" fill="none"/><path d="M69.6 21q1.4-2 3.6-2.2M81.4 21.4q1-1.4 2.6-1.6" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round"/></g>` : ""}
   ${has("rundbrille") ? `<g><circle cx="72" cy="23.6" r="5" fill="#cfe8ff" fill-opacity=".3" stroke="#2b1a10" stroke-width="1.4"/><circle cx="82.6" cy="24.2" r="3.8" fill="#cfe8ff" fill-opacity=".3" stroke="#2b1a10" stroke-width="1.4"/><path d="M77 23.4q1-1 1.8 0M67 23l-7-2" stroke="#2b1a10" stroke-width="1.3" fill="none"/><path d="M69.4 21.4q1.4-1.4 3.2-1.4" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round"/></g>` : ""}
   ${has("brille") ? `<g><rect x="67" y="20" width="10" height="7" rx="3" fill="#1d1d24"/><rect x="78.5" y="21" width="7" height="6" rx="2.5" fill="#1d1d24"/><path d="M77 23h2M67 23l-7-2" stroke="#1d1d24" stroke-width="1.4"/><path d="M69 22l3-1" stroke="#7fa8d8" stroke-width="1"/></g>` : ""}
   ${has("skibrille") ? `<g><path d="M56 24q14-6 31-5" stroke="#2b2b33" stroke-width="3.4" fill="none"/><rect x="67" y="18" width="19" height="10" rx="4.5" fill="#f28c38" stroke="#fff" stroke-width="1.6"/><path d="M70 21q4-2 8-1" stroke="#ffe2a8" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>` : ""}
+  ${has("floete") ? `<g transform="rotate(-8 80 41)"><rect x="58" y="39" width="42" height="3.6" rx="1.6" fill="#d9dee5" stroke="#7d8892" stroke-width=".8"/><path d="M60 39.8h38" stroke="#fff" stroke-width=".8" opacity=".8"/>${[66, 70, 74, 88, 92, 96].map(x => `<circle cx="${x}" cy="40.8" r="1" fill="#9aa3ad" stroke="#5c6370" stroke-width=".4"/>`).join("")}<ellipse cx="81.6" cy="40.4" rx="1.4" ry=".9" fill="#3a3f48"/><circle cx="63" cy="42.6" r="2.4" fill="#6b4423"/></g>` : ""}
   ${has("pfeife") ? `<g><path d="M84 42q3 9-3 14" stroke="#4a2f1a" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="75" y="53" width="8" height="10" rx="2.5" fill="#6b4423" stroke="#3a2412" stroke-width="1"/><path d="M74.5 53.5h9" stroke="#b9b9b9" stroke-width="2.2" stroke-linecap="round"/></g>` : ""}
   ${has("skihelm") ? `<g><path d="M55 25q0-21 17-21q16 0 17 18q-8-4-18-4q-9 0-16 7z" fill="#2f6fb0" stroke="#1d4a7a" stroke-width="1.2"/><path d="M62 9q10-5 20 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="58" cy="25" r="2.2" fill="#1d4a7a"/></g>` : ""}
   ${has("fancap") ? `<g><path d="M55 21q0-18 16-18q15 0 17 15q-9-3-18-2q-9 1-15 5z" fill="#0f8a3c" stroke="#0a5e29" stroke-width="1.2"/><path d="M86 16q9-1 12 4q-6 1-13 1z" fill="#0a5e29"/><path d="M60 9q6-4 13-4" stroke="#fff" stroke-width="1.4" fill="none"/><circle cx="71" cy="3.5" r="1.8" fill="#fff"/><text x="71" y="15" font-family="Arial,sans-serif" font-weight="900" font-size="6.2" fill="#fff" text-anchor="middle">FCSG</text></g>` : ""}
@@ -587,7 +596,11 @@ function naechstesWort(){
   /* Falsch geschriebene Wörter kommen später nochmals (nicht direkt danach) */
   const w = G.wieder.find(w => w.ab <= G.total); if (w){ G.wieder.splice(G.wieder.indexOf(w), 1); return { ...w.w }; }
   if (!G.pool.length) G.pool = pool(G.stufe);
-  const n = G.pool.pop(); return parse(n.x, n.kat);
+  const n = G.pool.pop(), u = parse(n.x, n.kat);
+  /* Pipo 11.12.: Fehlerwörter – das Wort steht falsch geschrieben da (andere Füllung derselben Regel), das Kind tippt es richtig. Mehr Zeit dafür. */
+  const fw = STUFEN[G.stufe].fw, paar = u.kat.split(" oder ");
+  if (fw && u.kat !== "gross oder klein" && paar.length === 2 && paar.includes(u.gap) && Math.random() < fw) return { ...u, fw: true, falsch: u.pre + paar.find(o => o !== u.gap) + u.suf };
+  return u;
 }
 function bach(b){
   G.bach = b; G.pos = -1; G.sperre = false; G.aesteStart = G.aeste;
@@ -608,7 +621,7 @@ function bach(b){
 function mkLog(i, hecht, gold){
   const w = naechstesWort();
   const el = document.createElement("div"); el.className = "bb-log" + (gold ? " gold" : "") + (hecht ? " hecht" : "");
-  el.innerHTML = `<div class="bb-bob" style="animation-delay:${(-i * .37).toFixed(2)}s">${LOG}<div class="bb-plq">${esc(w.pre)}<i class="bb-gap"></i>${esc(w.suf)}</div><div class="bb-tm"><i></i></div></div>`;
+  el.innerHTML = `<div class="bb-bob" style="animation-delay:${(-i * .37).toFixed(2)}s">${LOG}<div class="bb-plq">${w.fw ? `<s class="bb-fw">${esc(w.falsch)}</s><i class="bb-gap" hidden></i>` : `${esc(w.pre)}<i class="bb-gap"></i>${esc(w.suf)}`}</div><div class="bb-tm"><i></i></div></div>`;
   $(".bb-world").append(el);
   return { i, el, w, hecht, gold, yf: i % 2 ? .74 : .64, done: false };
 }
@@ -641,10 +654,11 @@ function naechsterStamm(){
   if (!l){ ufer(); return; }
   G.ziel = l; l.el.classList.add("ziel"); G.sperre = false;
   const s = STUFEN[G.stufe];
-  G.dauer = s.zeit * 1000 * Math.pow(.88, G.bach) * (l.hecht ? .75 : 1);
+  G.dauer = s.zeit * 1000 * Math.pow(.88, G.bach) * (l.hecht ? .75 : 1) * (l.w.fw ? 2.6 : 1); /* Fehlerwort: ganzes Wort tippen, darum mehr Zeit (Pipo 11.12.) */
   G.t0 = performance.now();
-  $(".bb-pre").textContent = l.w.pre; $(".bb-suf").textContent = l.w.suf;
-  const inp = $(".bb-in"); inp.value = ""; fokus();
+  $(".bb-pre").textContent = l.w.fw ? "" : l.w.pre; $(".bb-suf").textContent = l.w.fw ? "" : l.w.suf;
+  const inp = $(".bb-in"); inp.value = ""; inp.maxLength = l.w.fw ? 30 : 6; inp.placeholder = l.w.fw ? "Wort richtig schreiben" : ""; $(".bb-bar").classList.toggle("bb-fwbar", !!l.w.fw); fokus();
+  if (l.w.fw && !l.hecht) meldung("Fehlerwort! Schreib es richtig.", "warn");
   tipp(l.w.kat);
   if (l.hecht){ G.hecht.hidden = false; G.hecht.classList.remove("spring", "beiss"); meldung("Achtung, der Hecht kommt!", "warn"); ton("falsch"); }
 }
@@ -664,14 +678,17 @@ let autoT = 0;
 function auto(v){
   clearTimeout(autoT); const go = $(".bb-go"); go.classList.remove("auto");
   if (!String(v).trim() || !G || !G.ziel || G.sperre) return;
-  void go.offsetWidth; go.style.setProperty("--auto", AUTO_MS + "ms"); go.classList.add("auto");
-  autoT = setTimeout(() => { go.classList.remove("auto"); pruefe(); }, AUTO_MS);
+  const ms = G.ziel.w.fw ? 2600 : AUTO_MS; /* Fehlerwort: längere Pause, weil das ganze Wort getippt wird */
+  void go.offsetWidth; go.style.setProperty("--auto", ms + "ms"); go.classList.add("auto");
+  autoT = setTimeout(() => { go.classList.remove("auto"); pruefe(); }, ms);
 }
 function pruefe(){
   clearTimeout(autoT); $(".bb-go")?.classList.remove("auto");
   if (!G || !G.ziel || G.sperre || G.pause) return;
   const inp = $(".bb-in"), v = norm(inp.value); if (!v) return;
-  const w = G.ziel.w, ok = norm(w.pre + v + w.suf) === norm(w.wort) || v === norm(w.wort);
+  const w = G.ziel.w, ok = w.fw ? v === norm(w.wort) : w.kat === "gross oder klein" /* Pipo 11.12.: hier zählt Gross/Klein */
+    ? inp.value.trim() === w.gap || inp.value.trim().replace(/\s+/g, "") === w.wort.replace(/\s+/g, "")
+    : norm(w.pre + v + w.suf) === norm(w.wort) || v === norm(w.wort);
   G.total++;
   ok ? richtig() : fehler(false);
 }
@@ -680,9 +697,9 @@ const AESTE_MAX = 48;
 const aesteMax = st => STUFEN[st].max || AESTE_MAX;
 const ast = n => { G.aeste = Math.min(aesteMax(G.stufe), G.aeste + n * (STUFEN[G.stufe].mal || 1)); };
 async function richtig(){
-  const l = G.ziel, g = geo(); G.sperre = true; G.ziel = null; G.richtig++;
+  const l = G.ziel, g = geo(); G.sperre = true; G.ziel = null; G.richtig++; merkeFalsch(l.w.x, -1);
   l.el.classList.remove("ziel", "knapp"); l.el.classList.add("ok");
-  l.el.querySelector(".bb-gap").textContent = l.w.gap;
+  l.el.querySelector(".bb-gap").textContent = l.w.gap; const fwEl = l.el.querySelector(".bb-fw"); if (fwEl){ fwEl.outerHTML = `<b class="bb-fwok">${esc(l.w.wort)}</b>`; }
   G.serie++; const turbo = G.serie >= 3, zeit = Math.max(0, 1 - (performance.now() - G.t0) / G.dauer);
   let plus = (10 + Math.round(zeit * 10)) * (turbo ? 2 : 1);
   /* Pipo 10.12.: je schneller, desto mehr Äste (schnell = mehr als die halbe Zeit übrig), pro Spiel höchstens AESTE_MAX */
@@ -714,7 +731,7 @@ function hop(to){
 }
 async function fehler(zeit){
   const l = G.ziel, g = geo(); G.sperre = true; G.ziel = null; G.serie = 0; G.leben--;
-  G.fehler.push(l.w.wort); G.wieder.push({ w: l.w, ab: G.total + 3 }); /* mit Thema, damit der Tipp auch beim zweiten Mal erscheint (Pipo 7.12.) */
+  merkeFalsch(l.w.x, 1); G.fehler.push(l.w.wort); G.wieder.push({ w: l.w, ab: G.total + 3 }); /* mit Thema, damit der Tipp auch beim zweiten Mal erscheint (Pipo 7.12.) */
   const inp = $(".bb-in"); $(".bb-bar").classList.add("no"); setTimeout(() => $(".bb-bar")?.classList.remove("no"), 450);
   ton("falsch"); hud(true);
   if (l.hecht){ G.hecht.classList.add("beiss"); await wait(350); }
