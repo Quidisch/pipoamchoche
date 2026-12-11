@@ -54,7 +54,7 @@ const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() 
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 /* Ausnahmen pro Tag: { "JJJJ-M-T": [[vonMin, bisMin]] } */
 const EXTRA = {};
-/* Pipo 11.12.: ab dem 18. Dezember 2026 ist das Spiel immer offen (keine Schulzeit-Sperre mehr) */
+/* Pipo 11.12.: ab dem 18. Dezember 2026 ist das Spiel immer offen (keine Schulzeit-Sperre und kein Passwort mehr) */
 const IMMER_AB = new Date(2026, 11, 18);
 function fenster(d){
   if (ferien(d) || d >= IMMER_AB) return [[0, 24 * 60]];
@@ -368,7 +368,7 @@ function onClick(e){
   if (b.hasAttribute("data-menu")){ menu(); return; }
   if (b.dataset.spiel){ const z = zeit(); if (!z.offen && !TEST){ menu(); return; }
     const id = b.dataset.spiel; /* Pipo 11.12.: eigenes Passwort «Schweiz», einmal pro Gerät */
-    if (window.SpielPasswort?.gesperrt(PW)){ SpielPasswort.fragen(ov, () => ov && starte(id), `<svg viewBox="-75 -124 150 130" aria-hidden="true">${muriSVG()}</svg>`, PW); return; }
+    if (new Date() < IMMER_AB && window.SpielPasswort?.gesperrt(PW)){ /* Pipo 11.12.: ab 18.12. auch ohne Passwort */ SpielPasswort.fragen(ov, () => ov && starte(id), `<svg viewBox="-75 -124 150 130" aria-hidden="true">${muriSVG()}</svg>`, PW); return; }
     starte(id); return; }
   if (b.hasAttribute("data-nochmal")){ starte(G.id); return; }
   if (b.dataset.teil){ teilWaehlen(b.dataset.teil); return; }
