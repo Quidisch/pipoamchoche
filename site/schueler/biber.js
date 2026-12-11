@@ -61,7 +61,7 @@ const norm = t => String(t || "").trim().toLowerCase().replace(/\s+/g, "");
 const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]]; /* Index = getDay(), 0 = Sonntag */
 const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
 /* Ausnahmen pro Tag (Jahr-Monat-Tag, Minuten). Pipo 10.12.2026: alle Spiele heute 10.10–11.40 offen, Biber dann auch ohne Passwort */
-const EXTRA = { "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40], [11 * 60 + 45, 14 * 60 + 50]] }; /* + Pipo 10.12. 13.48: bis 14.50 offen, ohne Passwort */
+const EXTRA = { "2026-12-11": [[11 * 60 + 45, 15 * 60 + 15]], /* Pipo 11.12. 13.51: alle Spiele bis 15.15 */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40], [11 * 60 + 45, 14 * 60 + 50]] }; /* + Pipo 10.12. 13.48: bis 14.50 offen, ohne Passwort */
 const tagKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const inExtra = (d = new Date()) => { const m = d.getHours() * 60 + d.getMinutes(); return (EXTRA[tagKey(d)] || []).some(f => m >= f[0] && m < f[1]); };
 const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
