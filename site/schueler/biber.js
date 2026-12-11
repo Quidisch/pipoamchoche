@@ -188,7 +188,9 @@ const KLEIDER = [
   { id: "feldstecher", n: "Feldstecher", ab: 5500, slot: "hals" },
   { id: "karohemd", n: "Karohemd", ab: 5600, slot: "koerper" },
   { id: "pokal", n: "Siegerpokal", ab: 5600, slot: "hand" },
-  { id: "tennis", n: "Tenniswelt", ab: 6500, slot: "welt" }, /* Pipo 11.12.: «noch eine Tenniswelt» */
+  { id: "tennis", n: "Tennis Sandplatz", ab: 6500, slot: "welt" },
+  { id: "tennishart", n: "Tennis Hartplatz", ab: 7300, slot: "welt" }, /* Pipo 11.12.: «Hartplatz und Rasenplatz bei Tennis» */
+  { id: "tennisrasen", n: "Tennis Rasenplatz", ab: 7600, slot: "welt" }, /* Pipo 11.12.: «noch eine Tenniswelt» */
   /* Pipo 11.12.: Tennissachen zur Tenniswelt */
   { id: "schlaeger", n: "Tennisschläger", ab: 6600, slot: "hand" },
   { id: "tball", n: "Tennisball", ab: 6700, slot: "ball" },
@@ -474,7 +476,7 @@ function hills(){
 const weltArt = () => (traegt().find(k => k.slot === "welt") || {}).id || "";
 function welt(){ /* Skiwelt / Weltraumwelt an/aus (Kleiderknopf) */
   const art = weltArt(); ov.dataset.welt = art;
-  ov.classList.toggle("bb-winter", art === "skiwelt"); ov.classList.toggle("bb-weltraum", art === "weltraum"); ov.classList.toggle("bb-f1", art === "f1welt"); ov.classList.toggle("bb-surf", art === "surfwelt"); ov.classList.toggle("bb-stadion", art === "stadion"); ov.classList.toggle("bb-alp", art === "alpwelt"); ov.classList.toggle("bb-tennis", art === "tennis");
+  ov.classList.toggle("bb-winter", art === "skiwelt"); ov.classList.toggle("bb-weltraum", art === "weltraum"); ov.classList.toggle("bb-f1", art === "f1welt"); ov.classList.toggle("bb-surf", art === "surfwelt"); ov.classList.toggle("bb-stadion", art === "stadion"); ov.classList.toggle("bb-alp", art === "alpwelt"); ov.classList.toggle("bb-tennis", art.startsWith("tennis")); ov.classList.toggle("bb-thart", art === "tennishart"); ov.classList.toggle("bb-trasen", art === "tennisrasen");
   ov.querySelectorAll(".bb-skiwelt, .bb-schnee, .bb-all, .bb-f1deko, .bb-wdeko").forEach(e => e.remove());
   if (art === "weltraum"){ /* Pipo 10.12.: Planeten, Mond, Rakete, Sternschnuppen */
     $(".bb-sky").insertAdjacentHTML("beforeend", `<div class="bb-all" aria-hidden="true">${Array.from({ length: 70 }, () => `<i style="left:${rnd(0, 100).toFixed(1)}%;top:${rnd(0, 70).toFixed(1)}%;--g:${rnd(1.5, 3.5).toFixed(1)}px;animation-delay:${rnd(0, 3).toFixed(1)}s"></i>`).join("")}
@@ -489,10 +491,10 @@ function welt(){ /* Skiwelt / Weltraumwelt an/aus (Kleiderknopf) */
     return;
   }
   const deko = svg => $(".bb-near").insertAdjacentHTML("beforebegin", `<div class="bb-wdeko"><svg viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice">${svg}</svg></div>`);
-  if (art === "tennis"){ /* Pipo 11.12.: Tenniswelt – Sandplatz, Netz, Schiedsrichterstuhl, Tribüne, fliegende Bälle */
+  if (art.startsWith("tennis")){ const platz = { tennis: "#c8643c", tennishart: "#2f6fb0", tennisrasen: "#4f9a3c" }[art], rand = { tennis: "#c8643c", tennishart: "#3f8a4a", tennisrasen: "#3f8a2c" }[art]; /* Pipo 11.12.: Tenniswelt – Sandplatz, Netz, Schiedsrichterstuhl, Tribüne, fliegende Bälle */
     let fans = ""; for (let y = 34; y <= 92; y += 10) for (let x = 6; x <= 794; x += 9) fans += `<circle cx="${x + rnd(-1.5, 1.5)}" cy="${y}" r="3.3" fill="${["#f2c200", "#fff", "#1f6fd1", "#d71f26", "#5fbf6a", "#ff8a00"][Math.floor(rnd(0, 6))]}"/>`;
     deko(`<path d="M0 24h800v80H0z" fill="#2f5a45"/>${fans}<path d="M0 100h800v8H0z" fill="#1d3a2c"/>
-      <path d="M0 108h800v92H0z" fill="#c8643c"/><path d="M60 196L140 112H660L740 196" stroke="#fff" stroke-width="3" fill="none"/><path d="M110 150H690M400 112V196" stroke="#fff" stroke-width="2.4"/>
+      <path d="M0 108h800v92H0z" fill="${rand}"/><path d="M60 196L140 112H660L740 196z" fill="${platz}"/>${art === "tennisrasen" ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${140 + i * 65} 112h33l${8 + i * 2} 84h-33z" fill="#fff" opacity=".07"/>`).join("") : ""}<path d="M60 196L140 112H660L740 196" stroke="#fff" stroke-width="3" fill="none"/><path d="M110 150H690M400 112V196" stroke="#fff" stroke-width="2.4"/>
       <g><path d="M90 150V118M710 150V118" stroke="#3a3f48" stroke-width="5"/><path d="M90 120H710V150H90z" fill="#fff" fill-opacity=".25"/>${Array.from({ length: 62 }, (_, i) => `<path d="M${100 + i * 10} 120v30" stroke="#2b2724" stroke-width=".8" opacity=".6"/>`).join("")}${[124, 131, 138, 145].map(y => `<path d="M90 ${y}H710" stroke="#2b2724" stroke-width=".8" opacity=".6"/>`).join("")}<path d="M90 120H710" stroke="#fff" stroke-width="4"/></g>
       <g><path d="M752 196V122M776 196V122M752 140h24M752 164h24" stroke="#5c6370" stroke-width="4"/><path d="M744 112h40v12h-40z" fill="#2f5a45"/><circle cx="764" cy="100" r="7" fill="#6b4423"/><path d="M758 108h12v6h-12z" fill="#1f6fd1"/></g>
       <g><rect x="20" y="4" width="120" height="28" rx="4" fill="#1d1d24"/><text x="80" y="24" font-family="Arial,sans-serif" font-weight="900" font-size="15" fill="#f2c200" text-anchor="middle">15 : 40</text></g>
@@ -567,7 +569,7 @@ function start(){
       const wl = KLEIDER.filter(k => k.slot === "welt"); if (!wl.length) return "";
       const jetzt = weltArt();
       return `<p class="bb-wtitel">Tier wählen</p><div class="bb-welten" role="group" aria-label="Tier wählen"><button data-tier="" aria-pressed="${!istOtter() && !istSepp()}">🦫 Biber</button>${n >= OTTER_AB ? `<button data-tier="otter" aria-pressed="${istOtter()}">🦦 Otter</button>` : `<button disabled>🔒 Otter <small>ab ${OTTER_AB} Ästen</small></button>`}${n >= SEPP_AB ? `<button data-tier="sepp" aria-pressed="${istSepp()}">🐐 Sepp</button>` : `<button disabled>🔒 Sepp <small>ab ${SEPP_AB} Ästen</small></button>`}</div><p class="bb-wtitel">Welt wählen</p><div class="bb-welten" role="group" aria-label="Welt wählen"><button data-welt="" aria-pressed="${!jetzt}">🏞️ Biberbach</button>${wl.map(k => n >= k.ab
-        ? `<button data-welt="${k.id}" aria-pressed="${jetzt === k.id}">${{ skiwelt: "⛷️", weltraum: "🪐", f1welt: "🏁", stadion: "⚽", surfwelt: "🏄", alpwelt: "⛰️", tennis: "🎾" }[k.id] || "🌍"} ${esc(k.n)}</button>`
+        ? `<button data-welt="${k.id}" aria-pressed="${jetzt === k.id}">${{ skiwelt: "⛷️", weltraum: "🪐", f1welt: "🏁", stadion: "⚽", surfwelt: "🏄", alpwelt: "⛰️", tennis: "🎾", tennishart: "🎾", tennisrasen: "🎾" }[k.id] || "🌍"} ${esc(k.n)}</button>`
         : `<button disabled>🔒 ${esc(k.n)} <small>ab ${k.ab} Ästen</small></button>`).join("")}</div>`; })()}
     ${(() => { /* Pipo 10.12.: Kleider in Kategorien */
       const da = KLEIDER.filter(k => n >= k.ab && k.slot !== "welt"); if (!da.length) return "";

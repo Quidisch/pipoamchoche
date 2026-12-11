@@ -366,3 +366,4 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-fw{text-decoration:underline wavy #d71f26;text-decoration-thickness:2px;text-underline-offset:3px;color:#7a2a1a}
 .bb-fwok{color:#2f7a3d}
 .bb-fwbar .bb-in{width:min(13em,62vw);text-align:left;padding-left:8px}
+.bb-thart .bb-stage,.bb-thart .bb-stage.m-abend,.bb-thart .bb-stage.m-nacht{--land:#3f8a4a;--land2:#2f6d3a}.bb-trasen .bb-stage,.bb-trasen .bb-stage.m-abend,.bb-trasen .bb-stage.m-nacht{--land:#4f9a3c;--land2:#3a7a2c}
