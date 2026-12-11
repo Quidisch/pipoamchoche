@@ -19,12 +19,12 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.fl
 const RUHIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- Stufen ---------- */
-const STUFEN = { /* Pipo 7.12.: nur Themen aus dem Heft (Rechtschreiben Repetition 1-3) */
-  1: { name: "Stufe 1", info: "k/ck und z/tz", zeit: 24, mix: [["s1", 1]] },
-  2: { name: "Stufe 2", info: "dazu i/ie und s/ss", zeit: 17, mix: [["s2", .65], ["s1", .35]] },
-  3: { name: "Stufe 3", info: "dazu doppelte Mitlaute (ff, tt, ll, nn, pp, mm)", zeit: 13, mix: [["s3", .5], ["s2", .3], ["s1", .2]] },
+const STUFEN = { /* Pipo 7.12.: nur Themen aus dem Heft (Rechtschreiben Repetition 1-3). Pipo 11.12.: Gross/Klein (s4) in allen Stufen */
+  1: { name: "Stufe 1", info: "k/ck, z/tz und Gross/Klein", zeit: 24, mix: [["s1", .8], ["s4", .2]] },
+  2: { name: "Stufe 2", info: "dazu i/ie und s/ss", zeit: 17, mix: [["s2", .5], ["s1", .3], ["s4", .2]] },
+  3: { name: "Stufe 3", info: "dazu doppelte Mitlaute (ff, tt, ll, nn, pp, mm)", zeit: 13, mix: [["s3", .4], ["s2", .25], ["s1", .15], ["s4", .2]] },
   /* Pipo 10.12.: zwei Stufen mehr – gleiche Heft-Themen, aber schneller und mit mehr Hechten */
-  4: { name: "Stufe 4", info: "schneller, Hecht schon im 1. Bach, doppelte Äste", zeit: 10, hecht: 1, mal: 2, max: 100, schnell: .3, mix: [["s3", .4], ["s2", .35], ["s1", .25]] },
+  4: { name: "Stufe 4", info: "schneller, Hecht schon im 1. Bach, Gross/Klein, doppelte Äste", zeit: 10, hecht: 1, mal: 2, max: 100, schnell: .3, mix: [["s3", .35], ["s2", .25], ["s1", .2], ["s4", .2]] },
   5: { name: "Stufe 5", info: "Profi: sehr schnell, viele Hechte, Gross/Klein, dreifache Äste", zeit: 8, hecht: 2, mal: 3, max: 150, schnell: .3, fw: .25, mix: [["s3", .35], ["s2", .25], ["s1", .15], ["s4", .25]] },
   6: { name: "Stufe 6", info: "Meister: extrem schnell, nur 2 Leben, überall Hechte, Gross/Klein, vierfache Äste", zeit: 6, hecht: 3, mal: 4, max: 200, schnell: .25, fw: .35, leben: 2, mix: [["s3", .35], ["s2", .25], ["s1", .1], ["s4", .3]] } /* Pipo 10.12.: «Level 6 aber sehr schwer» */
 };
