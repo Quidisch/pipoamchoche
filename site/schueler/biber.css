@@ -367,3 +367,10 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-fwok{color:#2f7a3d}
 .bb-fwbar .bb-in{width:min(13em,62vw);text-align:left;padding-left:8px}
 .bb-thart .bb-stage,.bb-thart .bb-stage.m-abend,.bb-thart .bb-stage.m-nacht{--land:#3f8a4a;--land2:#2f6d3a}.bb-trasen .bb-stage,.bb-trasen .bb-stage.m-abend,.bb-trasen .bb-stage.m-nacht{--land:#4f9a3c;--land2:#3a7a2c}
+/* Hallenbad (Pipo 11.12.) */
+.bb-bad .bb-near,.bb-bad .bb-far,.bb-bad .bb-sun,.bb-bad .bb-cloud{display:none}
+.bb-bad .bb-stage,.bb-bad .bb-stage.m-abend,.bb-bad .bb-stage.m-nacht{--sky1:#cfe8f2;--sky2:#eef8fb;--land:#e6eef2;--land2:#c3d3db;--w1:#3fc1d9;--w2:#1f9cbf;--wv:#e0fbff}
+.bb-bad .bb-ufer::before{background:repeating-linear-gradient(90deg,#c3d3db 0 2px,transparent 2px 14px);height:100%;top:0;border-radius:28px 28px 0 0;opacity:.6}
+.bb-bad .bb-wdeko{top:0;height:51%}
+.bb-bad .bb-fisch{display:none}
+.bb-bad .bb-deko{display:none}
