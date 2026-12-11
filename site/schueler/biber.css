@@ -374,3 +374,21 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-bad .bb-wdeko{top:0;height:51%}
 .bb-bad .bb-fisch{display:none}
 .bb-bad .bb-deko{display:none}
+/* Unterwasser (Pipo 11.12.) */
+.bb-meer .bb-near,.bb-meer .bb-far,.bb-meer .bb-sun,.bb-meer .bb-cloud{display:none}
+.bb-meer .bb-stage,.bb-meer .bb-stage.m-abend,.bb-meer .bb-stage.m-nacht{--sky1:#0b4f7a;--sky2:#1f9cbf;--land:#e8d39a;--land2:#cdb576;--w1:#1572a0;--w2:#0b4f7a;--wv:#bff3ff}
+.bb-meer .bb-wdeko{top:0;height:51%}
+.bb-meer .bb-deko{display:none}
+.bb-ufisch{animation:bb-ufisch 12s linear infinite}
+@keyframes bb-ufisch{from{transform:translateX(-40px)}to{transform:translateX(840px)}}
+.bb-blase{animation:bb-blase 5s linear infinite;opacity:0}
+@keyframes bb-blase{0%{transform:translate(var(--x),200px);opacity:0}10%{opacity:.9}100%{transform:translate(calc(var(--x) + 10px),0);opacity:0}}
+.bb-tang{animation:bb-tang 3s ease-in-out infinite alternate}
+@keyframes bb-tang{from{transform:skewX(-6deg)}to{transform:skewX(6deg)}}
+.bb-strahl{animation:bb-strahl 4s ease-in-out infinite alternate}
+@keyframes bb-strahl{from{opacity:.05}to{opacity:.18}}
+.bb-ublase{animation:bb-ublase 1.8s linear infinite;opacity:0}
+@keyframes bb-ublase{0%{transform:translate(0,0);opacity:.9}100%{transform:translate(-8px,-22px);opacity:0}}
+.bb-propeller{transform-origin:2px 60px;animation:bb-prop .3s linear infinite alternate}
+@keyframes bb-prop{from{transform:scaleY(1)}to{transform:scaleY(.2)}}
+@media (prefers-reduced-motion:reduce){.bb-ufisch,.bb-blase,.bb-tang,.bb-strahl,.bb-ublase,.bb-propeller{animation:none}.bb-blase,.bb-ublase{opacity:0}}
