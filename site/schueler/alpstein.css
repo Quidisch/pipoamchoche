@@ -223,3 +223,8 @@ body.ab-open>:not(.ab){visibility:hidden}
   .ab-zeit{height:6px}.ab-info p{font-size:.85rem}.ab-tafel{font-size:.8rem;padding:3px 14px 3px 6px}
 }
 @media (prefers-reduced-motion:reduce){.ab *{animation:none!important;transition:none!important}}
+/* Level 5 Gewitter in der Nacht (Pipo 11.12.): dunkle Nacht, Blitze erhellen kurz das Bild */
+.ab-map.nacht .ab-nebel rect{fill:#0b1530;opacity:.94;animation:ab-blitz 5.5s infinite}
+.ab-map.nacht .ab-nebel ellipse{fill:#1b2748;opacity:.7}
+@keyframes ab-blitz{0%,61%,64%,67%,100%{opacity:.94}62%,65.5%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.ab-map.nacht .ab-nebel rect{animation:none}}
