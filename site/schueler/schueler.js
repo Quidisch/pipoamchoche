@@ -127,7 +127,7 @@ function renderSpielKnopf(){
 spielKnopf?.addEventListener("click", () => { spieleAuf = !spieleAuf; LS.set("schueler.spieleAuf", spieleAuf); renderSpielKnopf(); });
 /* Pipo 11.12.: NMG-Spiel «Schweiz-Reise» (Kantone, Hauptorte, Flüsse, Seen, Berge) für die 6. Klasse, eigener Knopf «Spiele 6. Klasse».
    Pipo will es zuerst testen: erst sichtbar mit SCHWEIZ_FREI; bis dahin nur mit #test-schweiz. */
-const SCHWEIZ_FREI = false;
+const SCHWEIZ_FREI = true; /* Pipo 11.12. 9.12: «live stellen» → für alle Kinder sichtbar */
 const chBox = document.getElementById("sschweiz");
 function renderSchweiz(){
   const S = window.SchweizReise, test = testIds.has("schweiz"), da = !!S && (SCHWEIZ_FREI || test);
