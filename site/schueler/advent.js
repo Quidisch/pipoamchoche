@@ -39,6 +39,9 @@ const uhr = ([h, mi]) => `${h}.${String(mi).padStart(2, "0")}`;
    öffnen. Schon geöffnete Türchen kann man jederzeit anschauen. In der Vorschau (window.ADVENT_ALLE) gilt das nicht. */
 /* Feste Zeitfenster: morgens 6.00–8.00 und über Mittag 11.45–13.30 Uhr (Pipo 2.12.), dazu ab Öffnungszeit bis Mitternacht. */
 const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
+/* Tages-Ausnahmen {"JJJJ-M-T": [[vonMin, bisMin]]}: zusätzliche Zeitfenster. Pipo 11.12.2026 14.44: «heute jetzt schon öffnen». */
+const EXTRA = { "2026-12-11": [[14 * 60, 24 * 60]] };
+const extraHeute = d => EXTRA[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || [];
 /* Pipo 2.12.: Ab dem 20. Dezember (Ferien) gibt es keine Zeitsperren mehr: Türchen gehen um Mitternacht auf, bedienen jederzeit. */
 const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
 const hm = m => uhr([Math.floor(m / 60), m % 60]);
@@ -46,7 +49,7 @@ function zeitfenster(d){
   if (ferien(d)) return { fenster: true, naechst: "", zeiten: "den ganzen Tag" };
   const min = d.getHours() * 60 + d.getMinutes(), ab = AB[d.getDay()], abm = ab[0] * 60 + ab[1];
   /* Fenster des Tages sortieren und überlappende zusammenlegen */
-  const liste = [...FENSTER, [abm, 24 * 60]].sort((a, b) => a[0] - b[0]).reduce((l, f) => {
+  const liste = [...FENSTER, ...extraHeute(d), [abm, 24 * 60]].sort((a, b) => a[0] - b[0]).reduce((l, f) => {
     const z = l[l.length - 1]; if (z && f[0] <= z[1]) z[1] = Math.max(z[1], f[1]); else l.push([...f]); return l; }, []);
   const fenster = !!window.ADVENT_ALLE || liste.some(f => min >= f[0] && min < f[1]);
   const n = liste.find(f => f[0] > min);
