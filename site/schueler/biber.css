@@ -352,3 +352,13 @@ body.bb-open>:not(.bb){visibility:hidden}
 .bb-alp .bb-wdeko{top:14%;height:37%}
 .bb-stufen .bb-meister{border-color:#2b2724;background:#2b2724;color:#fff}.bb-stufen .bb-meister small{color:#e5ddd2}.bb-stufen .bb-meister[aria-pressed="true"]{background:#7a2a1a;box-shadow:0 0 0 2px #c8452c}
 @media (max-width:560px){.bb-stufen{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Tenniswelt (Pipo 11.12.) */
+.bb-tennis .bb-near,.bb-tennis .bb-far{display:none}
+.bb-tennis .bb-stage,.bb-tennis .bb-stage.m-abend,.bb-tennis .bb-stage.m-nacht{--land:#c8643c;--land2:#a9502e}
+.bb-tennis .bb-ufer::before{top:-3px;height:6px;background:#fff;border-radius:2px}
+.bb-tennis .bb-wdeko{top:16%;height:35%}
+.bb-tball{animation:bb-tball 3.9s ease-in-out infinite;opacity:0}
+@keyframes bb-tball{0%{transform:translate(160px,170px);opacity:1}50%{transform:translate(400px,80px);opacity:1}100%{transform:translate(640px,170px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.bb-tball{animation:none}}
+.bb-hopp{animation:bb-hopp .7s ease-in infinite alternate}@keyframes bb-hopp{from{transform:translateY(-10px)}to{transform:translateY(0)}}@media (prefers-reduced-motion:reduce){.bb-hopp{animation:none}}
