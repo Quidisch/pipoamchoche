@@ -6,7 +6,7 @@
 (function(){
   const PW_HASH = "303183b7184214314bef74a53082f39692250b710a9c08822f62212432c1850f";
   const PW_KEY = "schueler.biber.frei";
-  const OHNE = { "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] }; /* Pipo 10.12.: heute 10.10–11.40 ohne Passwort */
+  const OHNE = { "2026-12-11": [[0, 15 * 60 + 10]], /* Pipo 11.12. 14.22: «im Moment kein Passwort anfordern», ab 15.10 wieder (ausser Gerät hat es schon) */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] }; /* Pipo 10.12.: heute 10.10–11.40 ohne Passwort */
   /* Pipo 11.12.: andere Spiele können ein eigenes Passwort haben: opt = { hash, key, text } (Schweiz-Reise: «Schweiz») */
   const get = (key = PW_KEY) => { try{ return JSON.parse(localStorage.getItem(key) || '""'); }catch(e){ return ""; } };
   const ohne = (d = new Date()) => { const m = d.getHours() * 60 + d.getMinutes(); return (OHNE[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || []).some(f => m >= f[0] && m < f[1]); };
@@ -65,5 +65,5 @@
     else return;
     i.dispatchEvent(new Event("input")); i.focus({ preventScroll: true });
   }, true);
-  window.SpielPasswort = { gesperrt, fragen };
+  window.SpielPasswort = { gesperrt, fragen, ohne };
 })();
