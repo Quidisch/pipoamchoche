@@ -154,6 +154,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .s-gemk:hover .gj-mhund svg{animation:gj-freu .5s ease-in-out infinite}
 @media (max-width:560px){.s-gemk .s-bk-bild .gj-mini{height:70px}.s-gemk .gj-mhund{width:40px}}
 
+/* Schweiz-Reise (Pipo 11.12.), Knopf «Spiele 6. Klasse» */
+#sspiele6{margin:0 auto 18px}
+#sspiele6 .s-spielek{background:linear-gradient(120deg,#b02620 0%,#d8312a 45%,#2c6a96 100%)}
+#sspiele6box{margin-top:12px}
+.s-chk{background:linear-gradient(120deg,#2c6a96 0%,#3d86c6 45%,#d8312a 100%)}
+.s-chk .s-bk-bild .sr-mini{height:86px}
+@media (max-width:560px){.s-chk .s-bk-bild .sr-mini{height:70px}.s-chk .sr-mmuri{width:36px}}
+
 /* Knopf «Spiele 5. Klasse» (Pipo 8.12.) */
 #sspiele{margin:0 auto 18px}
 .s-spielek{width:100%;display:flex;align-items:center;gap:14px;border:0;border-radius:22px;padding:14px 18px;text-align:left;color:#fff;

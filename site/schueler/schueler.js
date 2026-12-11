@@ -125,14 +125,44 @@ function renderSpielKnopf(){
   spielKnopf.innerHTML = `<span class="s-sk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span><span class="s-sk-text"><b>Spiele 5. Klasse</b><small>${n === 1 ? "1 Spiel" : `${n} Spiele`}: ${[!biberBox.hidden && "Biber-Sprung", !gemBox.hidden && "Gemeinde-Jagd", alpBox && !alpBox.hidden && "Alpstein-Blick"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " und $1")}</small></span><span class="s-sk-pfeil" aria-hidden="true"></span>`;
 }
 spielKnopf?.addEventListener("click", () => { spieleAuf = !spieleAuf; LS.set("schueler.spieleAuf", spieleAuf); renderSpielKnopf(); });
+/* Pipo 11.12.: NMG-Spiel «Schweiz-Reise» (Kantone, Hauptorte, Flüsse, Seen, Berge) für die 6. Klasse, eigener Knopf «Spiele 6. Klasse».
+   Pipo will es zuerst testen: erst sichtbar mit SCHWEIZ_FREI; bis dahin nur mit #test-schweiz. */
+const SCHWEIZ_FREI = false;
+const chBox = document.getElementById("sschweiz");
+function renderSchweiz(){
+  const S = window.SchweizReise, test = testIds.has("schweiz"), da = !!S && (SCHWEIZ_FREI || test);
+  if (!chBox) return;
+  if (!da){ chBox.hidden = true; chBox.innerHTML = ""; return; }
+  S.test(test);
+  const v = S.stand(), z = S.zeit(), offen = z.offen || test;
+  chBox.hidden = false;
+  chBox.innerHTML = `<button class="s-biberk s-chk" data-spiel="schweiz" aria-label="Schweiz-Reise spielen">
+    <span class="s-bk-bild" aria-hidden="true">${S.bild()}</span>
+    <span class="s-bk-text"><b>Schweiz-Reise</b><span>NMG: Murmeltier Muri fliegt im Ballon durch die Schweiz. Zeig ihm Kantone, Hauptorte, Flüsse, Seen und Berge!</span>
+      <small>${offen ? (v.sterne ? `Deine Sterne: ${v.sterne} von ${v.von}` : "Ballonreise, Kantone-Puzzle und Nummern-Profi wie in der Prüfung") : `Muri hält gerade Winterschlaf${z.naechst ? `, wieder wach ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
+    <span class="s-bk-go">${offen ? "Spielen" : "Anschauen"}</span></button>`;
+}
+chBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.SchweizReise.open(); } });
+setInterval(() => { if (!document.hidden){ renderSchweiz(); renderSpielKnopf6(); } }, 60000);
+const spiel6Box = document.getElementById("sspiele6"), spiel6Knopf = document.getElementById("sspiele6knopf"), spiel6Inhalt = document.getElementById("sspiele6box");
+let spiele6Auf = LS.get("schueler.spiele6Auf", false);
+function renderSpielKnopf6(){
+  if (!spiel6Box) return;
+  const n = [chBox].filter(b => b && !b.hidden).length;
+  spiel6Box.hidden = !n || stufe === "5. Klasse";
+  spiel6Inhalt.hidden = !spiele6Auf;
+  spiel6Knopf.setAttribute("aria-expanded", spiele6Auf);
+  spiel6Knopf.innerHTML = spielKnopf.innerHTML.replace(/<span class="s-sk-text">[\s\S]*?<\/small><\/span>/, `<span class="s-sk-text"><b>Spiele 6. Klasse</b><small>1 Spiel: Schweiz-Reise</small></span>`);
+}
+spiel6Knopf?.addEventListener("click", () => { spiele6Auf = !spiele6Auf; LS.set("schueler.spiele6Auf", spiele6Auf); renderSpielKnopf6(); });
 const spieleDa = () => !!window.BiberSprung && SPIELE_FREI; /* Pipo 7.12.: statt Reiter die Karte unter dem Adventskalender */
 const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen" || h === "spiele") tab = h;
-  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (t[1] !== "biber" && t[1] !== "gemeinden" && t[1] !== "alpstein"){ tab = "pruefungen"; testStart = t[1]; } } };
+  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (!["biber", "gemeinden", "alpstein", "schweiz"].includes(t[1])){ tab = "pruefungen"; testStart = t[1]; } } };
 fromHash();
 const main = document.getElementById("smain");
 
 function render(){
-  renderBiber(); renderGemeinden(); renderAlpstein(); renderSpielKnopf();
+  renderBiber(); renderGemeinden(); renderAlpstein(); renderSpielKnopf(); renderSchweiz(); renderSpielKnopf6();
   if (tab === "spiele" && !spieleDa()) tab = "pruefungen";
   if (tab === "spiele"){ renderSpiele(); return; }
   const P = exams(), K = decks();
@@ -260,6 +290,7 @@ new MutationObserver(() => { const open = document.body.classList.contains("pov-
 document.addEventListener("biber-zu", () => { render(); refocus(); });
 document.addEventListener("gemeinden-zu", () => render());
 document.addEventListener("alpstein-zu", () => render());
+document.addEventListener("schweiz-zu", () => render());
 document.addEventListener("biber-rekord", () => renderBiber());
 function refocus(){ const k = back?.dataset?.ex || back?.dataset?.dk || back?.dataset?.spiel; back = null; if (!k) return;
   main.querySelector(`[data-ex="${CSS.escape(k)}"],[data-dk="${CSS.escape(k)}"],[data-spiel="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); }
@@ -274,6 +305,7 @@ function zurueck(){
   const q = sel => document.querySelector(sel);
   if (window.BiberSprung?.offen()){ q(".bb [data-zu]")?.click(); return; }
   if (window.AlpsteinBlick?.offen()){ const m = q(".ab [data-menu]"); if (m && !m.hidden) m.click(); else window.AlpsteinBlick.close(); return; }
+  if (window.SchweizReise?.offen()){ const m = q(".sr [data-menu]"); if (m && !m.hidden) m.click(); else window.SchweizReise.close(); return; }
   if (window.GemeindeJagd?.offen()){ const m = q(".gj [data-menu]"); if (m && !m.hidden) m.click(); else window.GemeindeJagd.close(); return; }
   const b = q("[data-dzu]") || q("[data-zu]") || (ov && (ov.querySelector('[data-k="menu"]') || ov.querySelector('[data-k="close"]'))) || q('[data-p="quit"]');
   if (b){ b.click(); return; }
