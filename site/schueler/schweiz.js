@@ -54,8 +54,10 @@ const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 const EXTRA = {};
 /* Pipo 11.12.: ab dem 18. Dezember 2026 ist das Spiel immer offen (keine Schulzeit-Sperre und kein Passwort mehr) */
 const IMMER_AB = new Date(2026, 11, 18);
+/* Pipo 11.12. 9.28: «bei diesem Spiel keine Zeitbeschränkung» → immer offen (das Passwort bleibt bis zum 18.12.) */
+const KEINE_SPERRE = true;
 function fenster(d){
-  if (ferien(d) || d >= IMMER_AB) return [[0, 24 * 60]];
+  if (KEINE_SPERRE || ferien(d) || d >= IMMER_AB) return [[0, 24 * 60]];
   const ab = AB[d.getDay()], k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   return [...FENSTER, ...(EXTRA[k] || []), [ab[0] * 60 + ab[1], 24 * 60]].sort((a, b) => a[0] - b[0]).reduce((l, f) => {
     const z = l[l.length - 1]; if (z && f[0] <= z[1]) z[1] = Math.max(z[1], f[1]); else l.push([...f]); return l; }, []);
