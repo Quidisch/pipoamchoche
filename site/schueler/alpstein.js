@@ -59,7 +59,7 @@ const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
 const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 /* Ausnahmen pro Tag (Jahr-Monat-Tag, Minuten): Pipo 10.12.2026 alle Spiele 10.10–11.40 offen */
-const EXTRA = { "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] };
+const EXTRA = { "2026-12-11": [[11 * 60 + 45, 15 * 60 + 15]], /* Pipo 11.12. 13.51: alle Spiele bis 15.15 */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] };
 function fenster(d){
   if (ferien(d)) return [[0, 24 * 60]];
   const ab = AB[d.getDay()], k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
