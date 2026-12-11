@@ -259,8 +259,8 @@ body.sr-open>:not(.sr){visibility:hidden}
 .sr-ficon svg{width:100%;height:100%}
 .sr-ficon.gold svg{fill:#f2c94c;stroke:#a8740a;stroke-width:1;filter:drop-shadow(0 0 6px #f2b632)}
 .sr-ffrage em{font-style:normal;color:#f2c94c}
-.sr-wl.sr-wl5{grid-template-columns:repeat(5,1fr)}
+.sr-wl.sr-wl4{grid-template-columns:repeat(4,1fr)}
 .sr-wl5 .sr-wahl{padding:10px}
 .sr-wahl.flug{background:#f6e4c8}.sr-wahl.puzzle{background:#e7dcf0}.sr-wahl.name{background:#d7e9f0}
 .sr-wahl.sr-ent{margin-top:14px;width:100%;background:#e4efd9}
-@media (max-width:760px),(max-aspect-ratio:1/1){.sr-wl.sr-wl5{grid-template-columns:1fr 1fr}}
+@media (max-width:760px),(max-aspect-ratio:1/1){.sr-wl.sr-wl4{grid-template-columns:1fr}}

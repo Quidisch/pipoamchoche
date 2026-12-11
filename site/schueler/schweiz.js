@@ -1,6 +1,6 @@
 /* Schweiz-Reise (Pipo 11.12.): NMG-Spiel für die 6. Klasse im Schülerbereich, passend zu den Übungsprüfungen «Die Schweiz Teil 1».
    Murmeltier Muri fliegt im Heissluftballon durch die Schweiz. Das Kind tippt auf der Karte, wohin er fliegen soll.
-   - Ballonreise Level 1–5: Kantone, Hauptorte, Flüsse und Seen, Berge, Grosse Reise (alles gemischt). Zeit wird knapper, 3 Herzen, Goldstern.
+   - Ballonreise Level 1–4: Kantone, Hauptorte, Hauptort zum Kanton, Grosse Reise (gemischt). Pipo 11.12.: nur Kantone + Hauptorte. Zeit wird knapper, 3 Herzen, Goldstern.
    - Puzzle: die 26 Kantone auf die leere Karte legen (ohne Grenzen).
    - Nummern-Profi: Namen zur Nummer schreiben, gleiche Nummern wie auf den Prüfungsbildern.
    - Entdecken: frei antippen, Name und Nummer erscheinen.
@@ -11,6 +11,7 @@ const K = window.SCHWEIZ_KARTE; if (!K) return;
 const TYPEN = { k: K.kantone, h: K.orte, f: K.fluesse, s: K.seen, b: K.berge };
 Object.entries(TYPEN).forEach(([t, l]) => l.forEach(o => { o.t = t; }));
 const ALLE_O = Object.values(TYPEN).flat(), BYID = Object.fromEntries(ALLE_O.map(o => [o.id, o]));
+const KT = Object.fromEntries(K.kantone.map(k => [k.id, k])), HO = Object.fromEntries(K.orte.map(h => [h.k, h]));
 const ART = { k: "Kanton", h: "Hauptort", f: "Fluss", s: "See", b: "Berg" };
 const ZUM = { k: "zum Kanton", h: "zum Hauptort", f: "zum Fluss", s: "zum See", b: "zum Berg" };
 const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -33,15 +34,12 @@ const namen = o => [o.n, ...(o.alt || [])];
 const SPIELE = {
   r1: { typ: "flug", name: "Level 1", titel: "Kantone", info: "Fliege mit Muri zu allen 26 Kantonen.", t: ["k"], zeit: 12 },
   r2: { typ: "flug", name: "Level 2", titel: "Hauptorte", info: "26 rote Punkte. Welcher ist der richtige Hauptort?", t: ["h"], zeit: 11 },
-  r3: { typ: "flug", name: "Level 3", titel: "Flüsse und Seen", info: "15 Flüsse und 16 Seen. Tippe aufs Wasser!", t: ["f", "s"], zeit: 11 },
-  r4: { typ: "flug", name: "Level 4", titel: "Berge", info: "20 Berge, vom Napf bis zur Dufourspitze.", t: ["b"], zeit: 11 },
-  r5: { typ: "flug", name: "Level 5", titel: "Grosse Reise", info: "30 Ziele gemischt: Kantone, Orte, Wasser und Berge. Immer schneller!", t: ["k", "h", "f", "s", "b"], zeit: 10, anzahl: 30 },
+  /* Pipo 11.12.: die Kinder müssen nur Kantone und Hauptorte wissen → Flüsse, Seen, Berge raus, dafür «Hauptort zum Kanton» */
+  r3: { typ: "flug", name: "Level 3", titel: "Hauptort zum Kanton", info: "Muri nennt einen Kanton. Flieg zu seinem Hauptort!", t: ["h"], zeit: 11, paar: 1 },
+  r5: { typ: "flug", name: "Level 4", titel: "Grosse Reise", info: "30 Ziele gemischt: Kantone, Hauptorte und Paare. Immer schneller!", t: ["k", "h"], zeit: 10, anzahl: 30, paar: .4 },
   p1: { typ: "puzzle", name: "Puzzle", titel: "26 Kantone", info: "Ohne Grenzen: Lege jeden Kanton an seinen Platz." },
-  nk: { typ: "name", name: "Profi", titel: "Kantone", t: "k" },
-  nh: { typ: "name", name: "Profi", titel: "Hauptorte", t: "h" },
-  nf: { typ: "name", name: "Profi", titel: "Flüsse", t: "f" },
-  ns: { typ: "name", name: "Profi", titel: "Seen", t: "s" },
-  nb: { typ: "name", name: "Profi", titel: "Berge", t: "b" }
+  nk: { typ: "name", name: "Profi", titel: "Kantone", info: "Schreib den Namen zur Nummer.", t: "k" },
+  nh: { typ: "name", name: "Profi", titel: "Hauptorte", info: "Schreib den Namen zur Nummer.", t: "h" }
 };
 const sterneVon = f => f === 0 ? 3 : f <= 4 ? 2 : 1;
 
@@ -343,18 +341,18 @@ function menu(){
   ov.classList.remove("spielt", "puzzle");
   $("[data-menu]").hidden = true; $(".sr-hud").innerHTML = `<b class="sr-titel">Schweiz-Reise</b>`;
   $(".sr-ablage").hidden = true; $(".sr-bar").innerHTML = "";
-  ebenen("alle"); sicht = [...K.vb]; sichtSetzen();
+  ebenen("h"); sicht = [...K.vb]; sichtSetzen();
   const z = zeit(), zu = !z.offen && !TEST;
   const karteS = id => { const s = SPIELE[id], st = P.sterne[id] || 0, b = P.best[id];
     return `<button class="sr-wahl ${s.typ}" data-spiel="${id}" ${zu ? "disabled" : ""}><b>${esc(s.name)}: ${esc(s.titel)}</b>${s.info ? `<span>${esc(s.info)}</span>` : ""}
       <span class="sr-st" aria-label="${st} von 3 Sternen">${[1, 2, 3].map(i => `<i class="${i <= st ? "an" : ""}">${STERN}</i>`).join("")}${b ? `<small>${s.typ === "puzzle" ? `Bestzeit ${zeitText(b)}` : `Rekord ${b}`}</small>` : ""}</span>${alleText(id) ? `<span class="sr-alle">${esc(alleText(id))}</span>` : ""}</button>`; };
   const m = $(".sr-menu"); m.hidden = false;
   m.innerHTML = `<div class="sr-mk">
-    <div class="sr-mkopf"><span class="sr-mmuri2">${MURI_KLEIN}</span><div><h2>Muris Ballonreise durch die Schweiz</h2><p>Murmeltier Muri will mit dem Heissluftballon die ganze Schweiz sehen. Zeig ihm auf der Karte, wohin er fliegen muss! Für jedes richtige Ziel gibt es einen Stempel in den Reisepass.</p></div></div>
+    <div class="sr-mkopf"><span class="sr-mmuri2">${MURI_KLEIN}</span><div><h2>Muris Ballonreise durch die Schweiz</h2><p>Murmeltier Muri will mit dem Heissluftballon die ganze Schweiz sehen. Zeig ihm auf der Karte, wo die Kantone und ihre Hauptorte liegen! Für jedes richtige Ziel gibt es einen Stempel in den Reisepass.</p></div></div>
     ${zu ? `<p class="sr-schlaf">Muri hält gerade Winterschlaf${z.naechst ? `. Wieder wach ab ${esc(z.naechst)} Uhr` : ". Morgen geht es weiter"}.</p>` : ""}
-    <h3>Ballonreise</h3><div class="sr-wl">${["r1", "r2", "r3", "r4", "r5"].map(karteS).join("")}${karteS("p1")}</div>
-    <h3>Nummern-Profi: Schreib den Namen zur Nummer, wie in der Prüfung</h3><div class="sr-wl sr-wl5">${["nk", "nh", "nf", "ns", "nb"].map(karteS).join("")}</div>
-    <button class="sr-wahl sr-ent" data-spiel="ent" ${zu ? "disabled" : ""}><b>Entdecken</b><span>Tippe auf Kantone, Orte, Flüsse, Seen und Berge und lerne die Namen und Nummern.</span></button>
+    <h3>Ballonreise</h3><div class="sr-wl sr-wl4">${["r1", "r2", "r3", "r5"].map(karteS).join("")}</div>
+    <h3>Puzzle und Nummern-Profi (Namen zur Nummer schreiben, wie in der Prüfung)</h3><div class="sr-wl">${["p1", "nk", "nh"].map(karteS).join("")}</div>
+    <button class="sr-wahl sr-ent" data-spiel="ent" ${zu ? "disabled" : ""}><b>Entdecken</b><span>Tippe auf Kantone und Hauptorte und lerne die Namen und Nummern.</span></button>
   </div>`;
   m.scrollTop = 0;
   heim();
@@ -379,7 +377,7 @@ function onClick(e){
 function starte(id){
   stopTimer(); ziehAufraeumen(); aufraeumen(); $(".sr-menu").hidden = true; $("[data-menu]").hidden = false; ov.classList.add("spielt");
   ov.classList.remove("puzzle"); $(".sr-ablage").hidden = true;
-  if (id === "ent"){ G = { id, typ: "ent" }; ebenen("alle"); $(".sr-hud").innerHTML = `<b class="sr-titel">Entdecken</b>`;
+  if (id === "ent"){ G = { id, typ: "ent" }; ebenen("h"); $(".sr-hud").innerHTML = `<b class="sr-titel">Entdecken</b>`;
     $(".sr-bar").innerHTML = `<p class="sr-frage">Tippe etwas auf der Karte an. Muri sagt dir, wie es heisst.</p>`; return; }
   const s = SPIELE[id];
   G = { id, typ: s.typ, s, fehler: 0, pkt: 0, serie: 0, start: Date.now(), fertig: new Set(), falsch: {} };
@@ -426,14 +424,14 @@ function naechster(typen, x, y){
 /* ---------- Ballonreise ---------- */
 function flugStart(){
   const s = G.s;
-  ebenen(s.t.length > 2 ? "alle" : s.t.includes("h") ? "h" : s.t.includes("b") ? "b" : s.t.includes("f") ? "f" : "k");
+  ebenen(s.t.includes("h") ? "h" : "k");
   let l = shuffle(s.t.flatMap(t => TYPEN[t].map(o => o.id)));
   if (s.anzahl){ /* Grosse Reise: aus jeder Art etwas, gemischt */
     const je = Object.fromEntries(s.t.map(t => [t, shuffle(TYPEN[t].map(o => o.id))])); l = [];
     for (let i = 0; l.length < s.anzahl; i++) for (const t of s.t) if (l.length < s.anzahl && je[t][i]) l.push(je[t][i]);
     l = shuffle(l);
   }
-  G.liste = l; G.n = l.length; G.leben = 3; G.gold = 0; G.goldGehabt = {};
+  G.liste = l; G.n = l.length; G.paar = new Set(l.filter(id => BYID[id].t === "h" && Math.random() < (s.paar || 0))); G.leben = 3; G.gold = 0; G.goldGehabt = {};
   $(".sr-bar").innerHTML = "";
   hud(); meldung("Ballon startklar? Los geht's!", "gut");
   setTimeout(() => { if (G?.typ === "flug") naechstesZiel(); }, RUHIG ? 300 : 1100);
@@ -447,7 +445,7 @@ function naechstesZiel(){
   G.dauer = flugZeit() * 1000;
   const o = BYID[G.ziel];
   $(".sr-bar").innerHTML = `<p class="sr-frage sr-ffrage"><span class="sr-ficon${G.istGold ? " gold" : ""}">${G.istGold ? STERN : MURI_KLEIN}</span>
-    ${G.istGold ? "<em>Goldstern!</em> Flieg" : "Flieg"} ${ZUM[o.t]} <b>${esc(o.n)}</b></p><span class="sr-zeit"><i></i></span>`;
+    ${G.istGold ? "<em>Goldstern!</em> Flieg" : "Flieg"} ${G.paar.has(o.id) ? `zum Hauptort vom Kanton <b>${esc(KT[o.k].n)}</b>` : `${ZUM[o.t]} <b>${esc(o.n)}</b>`}</p><span class="sr-zeit"><i></i></span>`;
   const f = $(".sr-frage b"); f.style.animation = "none"; f.offsetWidth; f.style.animation = "";
   ton(G.istGold ? "gold" : "pfiff"); hud();
   const bar = $(".sr-zeit i");
@@ -472,7 +470,7 @@ async function angekommen(o){
   let p = 10 + Math.round(rest * 10); if (G.serie >= 3) p += 5; if (gold){ p *= 3; G.gold++; if (G.leben < 3) G.leben++; }
   G.pkt += p;
   aufdecken(o.id); zustand(o.id, "rastet"); setTimeout(() => zustand(o.id, "rastet", false), 700);
-  ton("ok"); setTimeout(() => ton("stempel"), 200); funken(o, gold ? 20 : 12); plus(o, "+" + p); blase(o, gold ? `Goldstern: ${o.n}!` : `${ART[o.t]} ${o.n}`, "gut");
+  ton("ok"); setTimeout(() => ton("stempel"), 200); funken(o, gold ? 20 : 12); plus(o, "+" + p); blase(o, gold ? `Goldstern: ${o.n}!` : G.paar.has(o.id) ? `${o.n}, Hauptort von ${KT[o.k].n}` : `${ART[o.t]} ${o.n}`, "gut");
   muriMacht("winkt", 900); if (G.serie >= 3 && G.serie % 3 === 0) meldung(`${G.serie} Ziele hintereinander!`, "gut");
   if (gold) meldung(G.leben === 3 ? "Goldstern! Dreifache Punkte und ein Herz!" : "Goldstern! Dreifache Punkte!", "gold");
   hud(); const pass = $(".sr-pass"); pass?.classList.remove("hupf"); pass?.getBoundingClientRect(); pass?.classList.add("hupf");
@@ -503,8 +501,9 @@ function kartenKlick(e){
   if (G.typ === "flug"){ flugTipp(e); return; }
   const p = svgPunkt(e.clientX, e.clientY);
   if (G.typ === "ent"){
-    const t = naechster(["h", "b"], p.x, p.y) || naechster(["f"], p.x, p.y) || naechster(["s"], p.x, p.y) || naechster(["k"], p.x, p.y);
-    if (!t) return; const o = t.o; ton("klick"); zustand(o.id, "gefunden"); blase(o, `${ART[o.t]} ${o.nr}: ${o.n}`); fliege(o.lx, o.ly + 2, 500); return; }
+    const t = naechster(["h"], p.x, p.y) || naechster(["k"], p.x, p.y);
+    if (!t) return; const o = t.o; ton("klick"); zustand(o.id, "gefunden");
+    blase(o, o.t === "h" ? `Hauptort ${o.nr}: ${o.n} (${KT[o.k].n})` : `Kanton ${o.nr}: ${o.n}, Hauptort ${HO[o.id].n}`); fliege(o.lx, o.ly + 2, 500); return; }
   if (G.typ === "puzzle"){
     const k = K.kantone.find(o => drin(o, p.x, p.y)); if (!k) return;
     const jetzt = Date.now(), doppelt = letzterTipp.id === k.id && jetzt - letzterTipp.t < 450; letzterTipp = { id: k.id, t: jetzt };
@@ -672,6 +671,6 @@ async function ende(verloren){
 }
 
 addEventListener("keydown", e => { if (!ov || e.key !== "Escape") return; e.preventDefault(); close(); }, true);
-const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); return { sterne: Object.values(P.sterne || {}).reduce((a, b) => a + b, 0), von: Object.keys(SPIELE).length * 3 }; };
+const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); return { sterne: Object.keys(SPIELE).reduce((a, id) => a + (P.sterne?.[id] || 0), 0), von: Object.keys(SPIELE).length * 3 }; };
 window.SchweizReise = { open, close, offen: () => !!ov, stand, bild, zeit, test: v => { TEST = !!v; } };
 })();

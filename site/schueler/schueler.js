@@ -125,7 +125,7 @@ function renderSpielKnopf(){
   spielKnopf.innerHTML = `<span class="s-sk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span><span class="s-sk-text"><b>Spiele 5. Klasse</b><small>${n === 1 ? "1 Spiel" : `${n} Spiele`}: ${[!biberBox.hidden && "Biber-Sprung", !gemBox.hidden && "Gemeinde-Jagd", alpBox && !alpBox.hidden && "Alpstein-Blick"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " und $1")}</small></span><span class="s-sk-pfeil" aria-hidden="true"></span>`;
 }
 spielKnopf?.addEventListener("click", () => { spieleAuf = !spieleAuf; LS.set("schueler.spieleAuf", spieleAuf); renderSpielKnopf(); });
-/* Pipo 11.12.: NMG-Spiel «Schweiz-Reise» (Kantone, Hauptorte, Flüsse, Seen, Berge) für die 6. Klasse, eigener Knopf «Spiele 6. Klasse».
+/* Pipo 11.12.: NMG-Spiel «Schweiz-Reise» (Kantone und Hauptorte) für die 6. Klasse, eigener Knopf «Spiele 6. Klasse».
    Pipo will es zuerst testen: erst sichtbar mit SCHWEIZ_FREI; bis dahin nur mit #test-schweiz. */
 const SCHWEIZ_FREI = true; /* Pipo 11.12. 9.12: «live stellen» → für alle Kinder sichtbar */
 const chBox = document.getElementById("sschweiz");
@@ -138,7 +138,7 @@ function renderSchweiz(){
   chBox.hidden = false;
   chBox.innerHTML = `<button class="s-biberk s-chk" data-spiel="schweiz" aria-label="Schweiz-Reise spielen">
     <span class="s-bk-bild" aria-hidden="true">${S.bild()}</span>
-    <span class="s-bk-text"><b>Schweiz-Reise</b><span>NMG: Murmeltier Muri fliegt im Ballon durch die Schweiz. Zeig ihm Kantone, Hauptorte, Flüsse, Seen und Berge!</span>
+    <span class="s-bk-text"><b>Schweiz-Reise</b><span>NMG: Murmeltier Muri fliegt im Ballon durch die Schweiz. Zeig ihm alle Kantone und Hauptorte!</span>
       <small>${offen ? (v.sterne ? `Deine Sterne: ${v.sterne} von ${v.von}` : "Ballonreise, Kantone-Puzzle und Nummern-Profi wie in der Prüfung") : `Muri hält gerade Winterschlaf${z.naechst ? `, wieder wach ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
     <span class="s-bk-go">${offen ? "Spielen" : "Anschauen"}</span></button>`;
 }
