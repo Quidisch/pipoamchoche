@@ -351,7 +351,7 @@ function ton(art){
 const PW_HASH = "303183b7184214314bef74a53082f39692250b710a9c08822f62212432c1850f";
 const PW_KEY = "schueler.biber.frei";
 /* Pipo 10.12.: im Extra-Fenster (EXTRA) ohne Passwort; danach wieder mit Passwort, ausser das Gerät hat es schon einmal eingegeben */
-const gesperrt = () => !inExtra() && LS.get(PW_KEY, "") !== PW_HASH;
+const gesperrt = () => !inExtra() && !window.SpielPasswort?.ohne?.() && LS.get(PW_KEY, "") !== PW_HASH; /* OHNE-Tage aus passwort.js gelten auch hier */
 async function pwHash(t){
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t.normalize("NFC").trim().toLowerCase()));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
