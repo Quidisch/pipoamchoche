@@ -281,7 +281,21 @@ const seppSVG = s => s /* Pipo 10.12.: Steinbock Sepp aus dem Alpstein-Spiel als
   .replace('<rect x="80" y="38" width="6" height="7" rx="1" fill="#fffaf0" stroke="#2b1a10" stroke-width="1"/><path d="M83 38v7" stroke="#2b1a10" stroke-width=".8"/>', "")
   .replace(/<g class="bb-eye">.*?<\/g>/, "").replace('<path d="M86 35l9-2M86 37l9 2" stroke="#2b1a10" stroke-width=".7"/>', "")
   .replace(/<ellipse cx="66" cy="56" rx="5" ry="3.4" fill="#6b4423"\/>/, "");
-const biberSVG = kl => { const s = tierSVG(kl); return istSepp() ? seppSVG(s) : istOtter() ? s
+/* Pipo 11.12.: Schneeleopard ab 3000 Ästen als Tier */
+const LEO_AB = 3000;
+const istLeo = () => P.tier === "leo" && P.aeste >= LEO_AB;
+const rosette = (x, y, r = 2.2) => `<g transform="translate(${x} ${y})"><path d="M${-r} 0a${r} ${r} 0 1 1 ${r} ${r}" stroke="#4a4a50" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle r="${r * .35}" fill="#4a4a50" opacity=".8"/></g>`;
+const leoSVG = s => s
+  .replace(/<g class="bb-tail">.*?<\/g>(?=\s*<g class="bb-body">)/s, '<g class="bb-tail"><path d="M30 58q-24 6-26-12q-1-12 10-13" stroke="#d6d1c4" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M30 58q-24 6-26-12q-1-12 10-13" stroke="#4a4a50" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-dasharray="2.4 6"/></g>')
+  .replace('<ellipse cx="52" cy="57" rx="14" ry="11" fill="#b07a45"/>', `<ellipse cx="52" cy="57" rx="14" ry="11" fill="#b07a45"/>${[[30, 44], [38, 38], [47, 36], [34, 53], [26, 56], [42, 46], [58, 40], [64, 47]].map(([x, y]) => rosette(x, y)).join("")}`)
+  .replace('<circle cx="70" cy="30" r="15" fill="#8b5a2b"/>', `<circle cx="70" cy="30" r="15" fill="#8b5a2b"/>${[[63, 24, 1.4], [66, 18.6, 1.2], [60, 31, 1.5], [70, 16.4, 1]].map(([x, y, r]) => rosette(x, y, r)).join("")}`)
+  .replace('<circle cx="62" cy="17" r="4.5" fill="#6b4423"/><circle cx="62" cy="17" r="2" fill="#4a2f1a"/>', '<circle cx="61" cy="18" r="4.4" fill="#d6d1c4" stroke="#4a4a50" stroke-width=".9"/><circle cx="61" cy="18" r="2.2" fill="#e8c8c0"/>')
+  .replace(/<rect x="80" y="38" width="6" height="7" rx="1" fill="#fffaf0" stroke="#2b1a10" stroke-width="1"\/><path d="M83 38v7" stroke="#2b1a10" stroke-width=".8"\/>/, '<path d="M83.6 34.4v3M80 39q1.8 1.8 3.6-1.6q1.8 3.4 3.6 1.6" stroke="#4a4a50" stroke-width="1" fill="none" stroke-linecap="round"/>')
+  .replace('<ellipse cx="87" cy="30" rx="3" ry="2.4" fill="#2b1a10"/>', '<path d="M84.4 30.4h4.6l-2.3 3z" fill="#c98a8a" stroke="#4a4a50" stroke-width=".6"/>')
+  .replace('<circle cx="74" cy="25" r="3.2" fill="#1d120b"/>', '<circle cx="74" cy="25" r="3.2" fill="#9fc7b0"/><ellipse cx="74" cy="25" rx="1.1" ry="2.6" fill="#1d120b"/>')
+  .replace(/#8b5a2b/g, "#d6d1c4").replace(/#b07a45/g, "#f4f1ea").replace(/#5d3a1f/g, "#b9b2a4").replace(/#6b4423/g, "#8a857a")
+  .replace('<path d="M86 35l9-2M86 37l9 2"', '<path d="M86 34l10-3M86 36l11 0M86 38l10 3"');
+const biberSVG = kl => { const s = tierSVG(kl); return istLeo() ? leoSVG(s) : istSepp() ? seppSVG(s) : istOtter() ? s
   .replace(/<ellipse cx="17" cy="60" rx="17" ry="7" fill="#4a2f1a"\/><path d="M5 57l22 6M8 63l20-7M12 55l8 11M20 54l3 12" stroke="#6b4423" stroke-width="1.2"\/>/, '<path d="M32 54q-14-1-30 11q-2 2 1 2q16-2 31-6z" fill="#5a3d28"/><path d="M28 56q-10 1-20 7" stroke="#7a5638" stroke-width="1.2" fill="none" stroke-linecap="round"/>')
   .replace(/<rect x="80" y="38" width="6" height="7" rx="1" fill="#fffaf0" stroke="#2b1a10" stroke-width="1"\/><path d="M83 38v7" stroke="#2b1a10" stroke-width=".8"\/>/, '<path d="M80.4 39.4q2.6 2.4 5.2 0" stroke="#2b1a10" stroke-width="1.1" fill="none" stroke-linecap="round"/>')
   .replace('<circle cx="62" cy="17" r="4.5" fill="#6b4423"/><circle cx="62" cy="17" r="2" fill="#4a2f1a"/>', '<circle cx="61" cy="19" r="3.2" fill="#5a3d28"/><circle cx="61" cy="19" r="1.4" fill="#3a2618"/>')
@@ -632,7 +646,7 @@ function start(){
     ${(() => { /* Pipo 10.12.: die Kinder wählen die Welt selbst (Bach, Skiwelt, Weltraum); gesperrte zeigen, ab wie vielen Ästen */
       const wl = KLEIDER.filter(k => k.slot === "welt"); if (!wl.length) return "";
       const jetzt = weltArt();
-      return `<p class="bb-wtitel">Tier wählen</p><div class="bb-welten" role="group" aria-label="Tier wählen"><button data-tier="" aria-pressed="${!istOtter() && !istSepp()}">🦫 Biber</button>${n >= OTTER_AB ? `<button data-tier="otter" aria-pressed="${istOtter()}">🦦 Otter</button>` : `<button disabled>🔒 Otter <small>ab ${OTTER_AB} Ästen</small></button>`}${n >= SEPP_AB ? `<button data-tier="sepp" aria-pressed="${istSepp()}">🐐 Sepp</button>` : `<button disabled>🔒 Sepp <small>ab ${SEPP_AB} Ästen</small></button>`}</div><p class="bb-wtitel">Welt wählen</p><div class="bb-welten" role="group" aria-label="Welt wählen"><button data-welt="" aria-pressed="${!jetzt}">🏞️ Biberbach</button>${wl.map(k => n >= k.ab
+      return `<p class="bb-wtitel">Tier wählen</p><div class="bb-welten" role="group" aria-label="Tier wählen"><button data-tier="" aria-pressed="${!istOtter() && !istSepp() && !istLeo()}">🦫 Biber</button>${n >= LEO_AB ? `<button data-tier="leo" aria-pressed="${istLeo()}">🐆 Schneeleopard</button>` : `<button disabled>🔒 Schneeleopard <small>ab ${LEO_AB} Ästen</small></button>`}${n >= OTTER_AB ? `<button data-tier="otter" aria-pressed="${istOtter()}">🦦 Otter</button>` : `<button disabled>🔒 Otter <small>ab ${OTTER_AB} Ästen</small></button>`}${n >= SEPP_AB ? `<button data-tier="sepp" aria-pressed="${istSepp()}">🐐 Sepp</button>` : `<button disabled>🔒 Sepp <small>ab ${SEPP_AB} Ästen</small></button>`}</div><p class="bb-wtitel">Welt wählen</p><div class="bb-welten" role="group" aria-label="Welt wählen"><button data-welt="" aria-pressed="${!jetzt}">🏞️ Biberbach</button>${wl.map(k => n >= k.ab
         ? `<button data-welt="${k.id}" aria-pressed="${jetzt === k.id}">${{ skiwelt: "⛷️", weltraum: "🪐", f1welt: "🏁", stadion: "⚽", surfwelt: "🏄", alpwelt: "⛰️", tennis: "🎾", tennishart: "🎾", tennisrasen: "🎾", hallenbad: "🏊", meer: "🐠" }[k.id] || "🌍"} ${esc(k.n)}</button>`
         : `<button disabled>🔒 ${esc(k.n)} <small>ab ${k.ab} Ästen</small></button>`).join("")}</div>`; })()}
     ${(() => { /* Pipo 10.12.: Kleider in Kategorien */
