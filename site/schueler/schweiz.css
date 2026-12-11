@@ -1,0 +1,266 @@
+/* Schweiz-Reise (Pipo 11.12.): NMG-Spiel 6. Klasse im Schülerbereich. Grundgerüst wie Gemeinde-Jagd, eigene Klassen mit Präfix .sr- */
+body.sr-open{overflow:hidden}
+html:has(body.sr-open),body.sr-open{background:#2b2724!important;background-image:none!important}
+body.sr-open>:not(.sr){visibility:hidden}
+.sr{position:fixed;left:0;right:0;top:0;height:100%;z-index:170000;display:flex;flex-direction:column;background:#2b2724;color:#221e1b;
+  font-family:"Atkinson Hyperlegible",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:contain;white-space:normal;touch-action:manipulation}
+.sr::after{content:"";position:absolute;left:0;right:0;top:100%;height:200vh;background:#2b2724;pointer-events:none}
+.sr *{box-sizing:border-box}
+:where(.sr) button{font:inherit;cursor:pointer;color:inherit}
+.sr svg{display:block}
+
+/* ---------- Kopfleiste ---------- */
+.sr-top{display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));padding-top:max(8px,env(safe-area-inset-top));color:#f3ede4;min-height:60px}
+.sr-hud{flex:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;min-width:0}
+.sr-titel{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.25rem;font-weight:800}
+.sr-fort{position:relative;flex:0 1 220px;min-width:110px;height:26px;border-radius:99px;background:#3a3430;overflow:hidden;display:grid;place-items:center}
+.sr-fort i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#5f8a3a,#9ccf6e);border-radius:99px;transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.sr-fort b{position:relative;font-size:.85rem;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.sr-pkt{background:#3a3430;border-radius:99px;padding:3px 12px;font-variant-numeric:tabular-nums}
+.sr-serie{background:linear-gradient(90deg,#f2b632,#e2694a);color:#221e1b;border-radius:99px;padding:3px 12px;animation:sr-puls .8s infinite alternate}
+@keyframes sr-puls{to{transform:scale(1.08);box-shadow:0 0 14px #f2b632}}
+.sr-ib{width:44px;height:44px;border:0;border-radius:50%;background:#3a3430;display:grid;place-items:center;flex:none}
+.sr-ib svg{width:22px;height:22px;fill:none;stroke:#f3ede4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr-ib[data-ton] svg path:first-child{fill:#f3ede4}
+.sr :focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+
+/* ---------- Bühne ---------- */
+.sr-stage{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;background:linear-gradient(#bfe3f6,#e9f4e4 60%,#cfe5b4);border-radius:22px 22px 0 0}
+.sr-himmel{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sr-wolke{position:absolute;width:120px;height:36px;border-radius:99px;background:rgba(255,255,255,.75);filter:blur(1px)}
+.sr-wolke::before{content:"";position:absolute;left:24px;top:-20px;width:54px;height:46px;border-radius:50%;background:inherit}
+.sr-wolke.w1{top:8%;left:-140px;animation:sr-wolke 60s linear infinite}
+.sr-wolke.w2{top:24%;left:-140px;transform:scale(.7);animation:sr-wolke 85s linear -30s infinite}
+@keyframes sr-wolke{to{left:110%}}
+.sr-kartebox{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:10px}
+.sr-map{width:100%;height:100%;max-height:100%;overflow:visible;touch-action:manipulation}
+.sr-map.gezoomt{overflow:hidden;touch-action:none;cursor:grab}
+.sr-zoom{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+/* Pipo 10.12.: oben rechts lagen die Zoom-Knöpfe über Lutzenberg und Walzenhausen, darum oben links (dort ist nur Himmel) */
+.sr-zb{width:44px;height:44px;border:0;border-radius:12px;background:rgba(43,39,36,.85);color:#fff!important;font-size:1.5rem!important;font-weight:800;line-height:1;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.sr-zb:disabled{opacity:.35;cursor:default}
+.sr:not(.spielt) .sr-zoom{display:none}
+
+/* Gemeinden */
+/* Kantone (Farbe aus --f), Seen, Flüsse, Hauptorte, Berge */
+.sr-o.k path{fill:var(--f);stroke:#8a6d55;stroke-width:.9;stroke-linejoin:round;transition:fill .35s,stroke .3s}
+.sr-map .sr-o{transform-box:fill-box;transform-origin:center}
+.sr-o.k.gefunden path{fill:#9ccf6e;stroke:#4d6b33}
+.sr-o.k.zeigt path{fill:#f2b632!important;stroke:#c8452c;stroke-width:2;animation:sr-zeigt .9s ease-in-out infinite alternate}
+@keyframes sr-zeigt{to{fill:#ffd66b}}
+.sr-o.k.tipp path{animation:sr-tipp .55s ease-in-out infinite alternate}
+@keyframes sr-tipp{from{fill:#fff3b0;stroke:#f2b632;stroke-width:2}to{fill:#ffd66b;stroke:#c8452c;stroke-width:3}}
+.sr-o.k.leer path{fill:rgba(255,253,249,.75);stroke:#a8957f;stroke-dasharray:4 3}
+.sr-o.rastet{animation:sr-rast .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sr-rast{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.sr-o.k.welle path{fill:#fff3b0!important}
+.sr-o.welle{animation:sr-hupf .6s}
+@keyframes sr-hupf{40%{transform:translateY(-6px) scale(1.06)}}
+.sr-rand path{fill:none;stroke:#5b4634;stroke-width:6;stroke-linejoin:round}
+.sr-umriss{pointer-events:none}.sr-umriss path{fill:none;stroke:#2f2a24;stroke-width:1.8;stroke-linejoin:round}
+/* Puzzle ohne Grenzen: alles einfarbig, gelegte Kantone mit Grenze */
+.grenzenlos .sr-o.k.leer path{fill:#f3eadb;stroke:#f3eadb;stroke-dasharray:none}
+.grenzenlos .sr-o.k.tipp path{stroke:#c8452c!important}
+.sr-seed,.sr-seen,.sr-fl,.sr-orte,.sr-berge{pointer-events:none}
+.sr-seed path{fill:#cfe4f3;stroke:#5b97c4;stroke-width:.4}
+.sr-o.s path{fill:#a9d3ee;stroke:#5b97c4;stroke-width:.7;transition:fill .3s}
+.sr-o.f polyline{fill:none;stroke:#3d86c6;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s,stroke-width .3s}
+.zeig-f .sr-o.f polyline,.zeig-alle .sr-o.f polyline{stroke-width:2.2}
+.zeig-k .sr-o.f polyline,.zeig-h .sr-o.f polyline{stroke-width:.9;opacity:.7}
+.sr-o.h circle{fill:#c0392b;stroke:#fff;stroke-width:1.2;transition:r .2s}
+.sr-o.b path{fill:#6b5a4a;stroke:#fff;stroke-width:.9;stroke-linejoin:round}
+.sr-orte,.sr-berge{display:none}
+.zeig-h .sr-orte,.zeig-alle .sr-orte,.zeig-b .sr-berge,.zeig-alle .sr-berge{display:inline}
+.zeig-h .sr-o.h circle{r:5}
+.sr-o.s.gefunden path{fill:#4aa3e0;stroke:#1f5f99;stroke-width:1.4}
+.sr-o.f.gefunden polyline{stroke:#1f5f99;stroke-width:3.2}
+.sr-o.h.gefunden circle{fill:#5f8a3a}
+.sr-o.b.gefunden path{fill:#5f8a3a}
+.sr-o.s.zeigt path,.sr-o.s.tipp path{fill:#f2b632;stroke:#c8452c;stroke-width:1.6;animation:sr-blink .55s ease-in-out infinite alternate}
+.sr-o.f.zeigt polyline,.sr-o.f.tipp polyline{stroke:#f2b632;stroke-width:4.5;animation:sr-blinkf .55s ease-in-out infinite alternate}
+.sr-o.h.zeigt circle,.sr-o.h.tipp circle{fill:#f2b632;stroke:#c8452c;stroke-width:2;r:7;animation:sr-blink .55s ease-in-out infinite alternate}
+.sr-o.b.zeigt path,.sr-o.b.tipp path{fill:#f2b632;stroke:#c8452c;stroke-width:1.6;animation:sr-blink .55s ease-in-out infinite alternate}
+.sr-o.h.zeigt,.sr-o.h.tipp,.sr-o.b.zeigt,.sr-o.b.tipp{transform:scale(1.6)}
+@keyframes sr-blink{to{fill:#ffd66b}}
+@keyframes sr-blinkf{to{stroke:#c8452c}}
+.sr-mark circle{fill:rgba(255,255,255,.55);stroke:#c8452c;stroke-width:2;animation:sr-mark .5s ease-out}
+.sr-mark path{stroke:#c8452c;stroke-width:2}
+@keyframes sr-mark{from{r:20;opacity:0}}
+
+/* Geissen */
+@keyframes sr-hupf2{40%{transform:scale(1.3)}}
+.sr-herz{display:flex;gap:3px}
+.sr-herz i{width:24px;height:22px;display:block}
+.sr-herz svg{width:100%;height:100%;fill:#e2694a;stroke:#fff;stroke-width:1.4}
+.sr-herz i.leer svg{fill:transparent;stroke:#8a7f74}
+.sr-herz i.bricht{animation:sr-bricht .6s}
+@keyframes sr-bricht{30%{transform:scale(1.6) rotate(-12deg)}60%{transform:scale(.7) rotate(10deg)}}
+.sr-flieg{position:fixed;z-index:170005;pointer-events:none;animation:sr-flieg .65s cubic-bezier(.5,-.3,.7,1) forwards}
+.sr-flieg svg{width:100%;height:auto}
+@keyframes sr-flieg{to{transform:translate(var(--x),var(--y)) scale(.45) rotate(360deg);opacity:.6}}
+.sr-gfrage{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.sr-msg.gold{background:linear-gradient(90deg,#f2b632,#e2694a);color:#221e1b}
+.sr-wl.sr-wl2{grid-template-columns:repeat(2,1fr)}
+.sr-wahl.sr-ent{background:#e4efd9}
+
+/* Nummern wie auf der Skizze der Übungsprüfung */
+.sr-nr{pointer-events:none}
+.sr-nr line{stroke:#2f2a24;stroke-width:1.2}
+.sr-n circle{fill:#fff;stroke:#2f2a24;stroke-width:1.8}
+.sr-n text{font:800 13px "Atkinson Hyperlegible",Arial,sans-serif;fill:#2f2a24;text-anchor:middle}
+.sr-n.f circle,.sr-n.s circle{stroke:#3d86c6}.sr-n.f text,.sr-n.s text{fill:#1f5f99}
+
+/* Sprechblase */
+.sr-blase[hidden]{display:none}
+.sr-blase{pointer-events:none;animation:sr-blase .3s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center bottom}
+.sr-blase rect,.sr-blase path{fill:#2b2724}
+.sr-blase text{font:800 16px "Atkinson Hyperlegible",Arial,sans-serif;fill:#fff;text-anchor:middle}
+.sr-blase.gut rect,.sr-blase.gut path{fill:#4d7a2c}
+.sr-blase.falsch rect,.sr-blase.falsch path{fill:#c8452c}
+@keyframes sr-blase{from{transform:scale(.3);opacity:0}}
+
+/* Bläss */
+
+/* Effekte */
+.sr-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sr-funke{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;background:#f2b632;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:sr-funke .9s ease-out forwards}
+.sr-funke.f1{background:#e2694a}.sr-funke.f2{background:#9ccf6e;border-radius:50%;clip-path:none;width:9px;height:9px}
+@keyframes sr-funke{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.3);opacity:0}}
+.sr-plus{position:absolute;transform:translate(-50%,-50%);font:900 1.5rem "Bricolage Grotesque",system-ui,sans-serif;color:#fff;-webkit-text-stroke:1.5px #4d7a2c;paint-order:stroke;animation:sr-plus 1.1s ease-out forwards}
+@keyframes sr-plus{to{transform:translate(-50%,-180%);opacity:0}}
+.sr-msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:92%;background:#2b2724;color:#fff;font-weight:800;border-radius:99px;padding:8px 18px;text-align:center;pointer-events:none;opacity:0;animation:sr-msg 2.4s ease forwards}
+.sr-msg:empty{display:none}
+.sr-msg.gut{background:#4d7a2c}.sr-msg.falsch{background:#c8452c}
+@keyframes sr-msg{0%{opacity:0;transform:translate(-50%,-10px) scale(.9)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+
+/* ---------- Aufgabenleiste unten ---------- */
+.sr-bar{background:#2b2724;color:#f3ede4;padding:10px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));min-height:72px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.sr-bar:empty{min-height:0;padding:0 0 env(safe-area-inset-bottom)}
+.sr-frage{margin:0;text-align:center;font-size:1.15rem;font-weight:700}
+.sr-frage b{display:inline-block;background:#f2b632;color:#221e1b;border-radius:12px;padding:2px 12px;margin-left:4px;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.45rem;animation:sr-pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sr-pop{from{transform:scale(.4)}}
+.sr-zeit{display:block;height:10px;border-radius:99px;background:#3a3430;overflow:hidden;max-width:520px;width:100%;margin:0 auto}
+.sr-zeit i{display:block;height:100%;width:100%;background:#9ccf6e;border-radius:99px;transition:width .1s linear,background .3s}
+.sr-zeit i.knapp{background:#e2694a}
+.sr-nf{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.sr-nf label{font-size:1.15rem;font-weight:700}
+.sr-zahl{display:inline-grid;place-items:center;min-width:38px;height:38px;border-radius:50%;background:#fff;color:#8a3d14;border:3px solid #8a3d14;font-size:1.2rem;margin-left:4px}
+.sr-nz{display:flex;gap:8px}
+.sr-in{font:inherit;font-size:1.2rem;padding:10px 14px;border-radius:14px;border:3px solid #6e675f;background:#fffdf9;color:#221e1b;width:min(260px,52vw)}
+.sr-in:focus{outline:none;border-color:#f2b632}
+.sr-in.falsch{border-color:#c8452c;animation:sr-wackel .4s}
+.sr-in.gut{border-color:#5f8a3a;background:#e3f3d4}
+.sr-go,.sr-go2{border:0;border-radius:14px;padding:12px 20px;font-weight:800;background:#f2b632;color:#221e1b;font-size:1.05rem}
+.sr-go2{background:#3a3430;color:#f3ede4}
+.sr-go:active,.sr-go2:active{transform:scale(.97)}
+
+/* ---------- Puzzle-Ablage ---------- */
+.sr-ablage{position:relative;z-index:2;width:250px;flex:none;overflow-y:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px;background:rgba(43,39,36,.1);overscroll-behavior:contain}
+.sr-teil{border:2px solid transparent;border-radius:14px;background:rgba(255,253,249,.92);padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;touch-action:pan-y;box-shadow:0 2px 6px rgba(43,39,36,.15);transition:transform .15s,opacity .2s}
+.sr-teil svg{width:72px;height:56px}
+.sr-teil b{font-size:.82rem;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.sr-teil:hover{transform:translateY(-2px)}
+.sr-teil.gewaehlt{border-color:#f2b632;box-shadow:0 0 0 3px #f2b632;transform:scale(1.04)}
+.sr-teil.weg{opacity:.25}
+.sr-teil .sr-o.k path{stroke-dasharray:none;stroke:#6b5440;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.sr-ziehen .sr-o.k path{stroke:#c8452c;stroke-width:1.5;fill:#ffd88a}
+
+/* ---------- Menü und Schluss ---------- */
+.sr-menu{position:absolute;inset:0;z-index:5;overflow-y:auto;padding:16px;display:flex;justify-content:center;align-items:flex-start;background:rgba(43,39,36,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sr-mk{width:min(760px,100%);background:#fffdf9;border-radius:24px;padding:20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);animation:sr-rein .4s cubic-bezier(.3,1.4,.5,1);margin:auto 0}
+@keyframes sr-rein{from{transform:translateY(30px) scale(.96);opacity:0}}
+.sr-mkopf{display:flex;align-items:center;gap:14px}
+.sr-mk h2{margin:0;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.6rem;line-height:1.15}
+.sr-mk p{margin:4px 0 0;color:#5b544d}
+.sr-mk h3{margin:18px 0 8px;font-size:1rem;color:#6e675f}
+.sr-wl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sr-wahl{border:0;border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;background:#f6e4c8;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08);transition:transform .15s}
+.sr-wahl.geiss{background:#f6e4c8}.sr-wahl.puzzle{background:#e7dcf0}.sr-wahl.name{background:#f9d9c8}
+.sr-wahl:hover:not(:disabled){transform:translateY(-3px)}
+.sr-wahl:disabled,.sr-entdecken:disabled{opacity:.5;cursor:default}
+.sr-wahl b{font-size:1.02rem}
+.sr-wahl>span:not(.sr-st){font-size:.88rem;color:#5b544d}
+.sr-st{display:flex;align-items:center;gap:2px;margin-top:auto;padding-top:4px}
+.sr-st i{width:20px;height:20px}
+.sr-st svg,.sr-gross-st svg{width:100%;height:100%;fill:#d8cfc4}
+.sr-st i.an svg,.sr-gross-st i.an svg{fill:#f2b632;stroke:#a8740a;stroke-width:1}
+.sr-st small{margin-left:6px;color:#6e675f;font-size:.78rem}
+.sr-alle{display:block;font-size:.8rem;font-weight:700;color:#8a3d14;background:rgba(255,255,255,.6);border-radius:8px;padding:3px 8px;margin-top:4px}
+.sr-alle2{font-weight:700;color:#8a3d14!important}
+.sr-entdecken{margin-top:16px;width:100%;border:2px dashed #a8957f;background:transparent;border-radius:16px;padding:12px;font-weight:700;color:#5b544d}
+.sr-schlaf{background:#2b2724;color:#fff3c4!important;border-radius:14px;padding:10px 14px;margin-top:14px!important;font-weight:700}
+.sr-ende{text-align:center;max-width:460px}
+.sr-gross-st{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.sr-gross-st i{width:64px;height:64px;animation:sr-stern .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d)}
+.sr-gross-st i:nth-child(2){width:80px;height:80px;margin-top:-12px}
+@keyframes sr-stern{from{transform:scale(0) rotate(-90deg)}}
+.sr-erg{font-size:1.2rem}
+.sr-neu{color:#c8452c!important;font-weight:900;font-size:1.25rem;animation:sr-neu .6s infinite alternate}
+@keyframes sr-neu{to{transform:scale(1.1)}}
+.sr-ueben{background:#fdf0dc;border-radius:12px;padding:8px 12px;margin-top:10px!important}
+.sr-knoepfe{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+
+/* Kleines Bild auf der Karte im Schülerbereich */
+.sr-mini{position:relative;display:block;height:86px;background:linear-gradient(#bfe3f6,#e9f4e4);padding:6px 30px 6px 6px}
+.sr-mini svg{width:100%;height:100%}
+.sr-mini svg path{stroke:#8a6d55;stroke-width:1}
+.sr-mini .sr-ms{fill:#a9d3ee;stroke:#5b97c4}
+.sr-mini .sr-ml{fill:none;stroke:#2f2a24;stroke-width:2}
+.sr-mmuri{position:absolute;right:4px;bottom:2px;width:52px;animation:sr-schweb 3s ease-in-out infinite alternate}
+
+/* ---------- Handy ---------- */
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .sr-stage{flex-direction:column}
+  .puzzle .sr-ablage{width:auto;height:112px;display:flex;overflow-x:auto;overflow-y:hidden;padding:8px;gap:8px}
+  .sr-teil{flex:none;width:106px;touch-action:pan-x}
+  .sr-teil b{font-size:.78rem}
+  .sr-teil svg{width:66px;height:50px}
+  .sr-wl,.sr-wl.sr-wl2{grid-template-columns:1fr}
+  .sr-kartebox{padding:4px}
+  .sr-mmuri2{width:70px}
+  .sr-mkopf{flex-wrap:wrap}.sr-mkopf>div{flex-basis:100%}
+  .sr-mk h2{font-size:1.35rem}
+}
+@media (max-width:480px){
+  .sr-frage{font-size:1rem}.sr-frage b{font-size:1.25rem}
+  .sr-hud{gap:6px}.sr-fort{min-width:90px}
+  .sr-mk{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){.sr *{animation:none!important;transition:none!important}}
+
+
+/* ---------- Muri im Ballon ---------- */
+.sr-pilot{pointer-events:none}
+.sr-muri{animation:sr-schweb 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+@keyframes sr-schweb{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.sr-arm{transform-box:fill-box;transform-origin:left bottom}
+.winkt .sr-arm,.jubelt .sr-arm{animation:sr-wink .22s ease-in-out infinite alternate}
+@keyframes sr-wink{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+.winkt .sr-tier{animation:sr-hopp .3s 2 ease-in-out}
+@keyframes sr-hopp{50%{transform:translateY(-5px)}}
+.jubelt .sr-muri{animation:sr-jubel .45s infinite alternate ease-in-out}
+@keyframes sr-jubel{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-10px)}}
+.wackelt .sr-muri{animation:sr-wackel .5s}
+@keyframes sr-wackel{20%{transform:translateX(-4px) rotate(-6deg)}40%{transform:translateX(4px) rotate(6deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.sr-auge{animation:sr-blinzel 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes sr-blinzel{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.sr-wolke.w3{top:44%;left:-140px;transform:scale(.55);animation:sr-wolke 70s linear -50s infinite}
+.sr-dt{font:700 15px "Atkinson Hyperlegible",Arial,sans-serif;fill:#5b524a}
+.sr-deko{pointer-events:none}
+
+/* Reisepass-Stempel und Frage */
+.sr-pass{display:inline-flex;align-items:center;gap:5px;background:#3a3430;border-radius:99px;padding:3px 12px 3px 5px}
+.sr-pass svg{width:24px;height:24px}
+.sr-pass b{font-variant-numeric:tabular-nums;font-size:1.05rem}
+.sr-pass.hupf{animation:sr-hupf2 .4s cubic-bezier(.3,1.7,.5,1)}
+@keyframes sr-hupf2{40%{transform:scale(1.3) rotate(-8deg)}}
+.sr-ffrage{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.sr-ficon{width:34px;height:42px;display:inline-block;animation:sr-schweb 1s ease-in-out infinite alternate}
+.sr-ficon svg{width:100%;height:100%}
+.sr-ficon.gold svg{fill:#f2c94c;stroke:#a8740a;stroke-width:1;filter:drop-shadow(0 0 6px #f2b632)}
+.sr-ffrage em{font-style:normal;color:#f2c94c}
+.sr-wl.sr-wl5{grid-template-columns:repeat(5,1fr)}
+.sr-wl5 .sr-wahl{padding:10px}
+.sr-wahl.flug{background:#f6e4c8}.sr-wahl.puzzle{background:#e7dcf0}.sr-wahl.name{background:#d7e9f0}
+.sr-wahl.sr-ent{margin-top:14px;width:100%;background:#e4efd9}
+@media (max-width:760px),(max-aspect-ratio:1/1){.sr-wl.sr-wl5{grid-template-columns:1fr 1fr}}

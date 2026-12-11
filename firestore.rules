@@ -176,6 +176,28 @@ service cloud.firestore {
                     && (alpZeit(id) ? request.resource.data.b <= resource.data.b : request.resource.data.b >= resource.data.b);
     }
 
+    // Schweiz-Reise (Pipo 11.12.): «Bester von allen» + Durchschnitt pro Spiel, ohne Namen und Zeiten.
+    // r1–r5 und nk/nh/nf/ns/nb = Punkte (höher = besser), p1 = Sekunden (tiefer = besser).
+    function chZeit(id) { return id == 'p1'; }
+    function chMax(id) { return chZeit(id) ? 3600 : 8000; }
+    function chGueltig(id, d) {
+      return d.keys().hasOnly(['n', 's', 'b']) && d.keys().hasAll(['n', 's', 'b'])
+          && d.n is int && d.s is int && d.b is int && d.n >= 1
+          && d.b >= (chZeit(id) ? 5 : 0) && d.b <= chMax(id)
+          && d.s >= 0 && d.s <= d.n * chMax(id);
+    }
+    match /schweizRekord/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 20;
+      allow create: if id.matches('^(r[1-5]|p1|n[khfsb])$') && chGueltig(id, request.resource.data)
+                    && request.resource.data.n == 1 && request.resource.data.s == request.resource.data.b;
+      allow update: if chGueltig(id, request.resource.data)
+                    && request.resource.data.n == resource.data.n + 1
+                    && request.resource.data.s >= resource.data.s
+                    && request.resource.data.s <= resource.data.s + chMax(id)
+                    && (chZeit(id) ? request.resource.data.b <= resource.data.b : request.resource.data.b >= resource.data.b);
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
