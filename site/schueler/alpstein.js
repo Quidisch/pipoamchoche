@@ -61,7 +61,9 @@ const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
 const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 /* Ausnahmen pro Tag (Jahr-Monat-Tag, Minuten): Pipo 10.12.2026 alle Spiele 10.10–11.40 offen */
-const EXTRA = { "2026-12-11": [[11 * 60 + 45, 15 * 60 + 15]], /* Pipo 11.12. 13.51: alle Spiele bis 15.15 */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] };
+const EXTRA = { "2026-12-14": [[0, 24 * 60]], /* Pipo 14.12. 10.37: nur NMG-Spiele 5. Klasse heute den ganzen Tag offen */ "2026-12-11": [[11 * 60 + 45, 15 * 60 + 15]], /* Pipo 11.12. 13.51: alle Spiele bis 15.15 */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] };
+const FREI_TAGE = ["2026-12-14"]; /* Pipo 14.12.: nur die NMG-Spiele 5. Klasse heute offen, ohne Passwort */
+const heuteFrei = (d = new Date()) => FREI_TAGE.includes(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`);
 function fenster(d){
   if (ferien(d)) return [[0, 24 * 60]];
   const ab = AB[d.getDay()], k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -359,7 +361,7 @@ function onClick(e){
   if (b.hasAttribute("data-ton")){ P.ton = !P.ton; save(); setTon(); return; }
   if (b.dataset.start){ ton("klick"); const id = b.dataset.start;
     /* Pipo 10.12.: gleiches Passwort wie Biber-Sprung, einmal pro Gerät */
-    if (window.SpielPasswort?.gesperrt()){ SpielPasswort.fragen(ov, () => ov && start(id), SEPP_KLEIN); return; }
+    if (!heuteFrei() && window.SpielPasswort?.gesperrt()){ SpielPasswort.fragen(ov, () => ov && start(id), SEPP_KLEIN); return; }
     start(id); return; }
   if (b.dataset.nochmal){ start(b.dataset.nochmal); return; }
   if (b.dataset.sch){ schildWahl(+b.dataset.sch); return; }
