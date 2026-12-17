@@ -461,6 +461,17 @@ service cloud.firestore {
       allow create, update: if krRangOk(uid);
     }
 
+    // Kartenspiel «Fünf Reiche»: eingelöste Gutscheincodes (Pipo 17.12.2026). Dokument-ID = Prüfwert des Codes.
+    // Nur anlegen (einmal), nie ändern oder löschen: so gilt jeder Code genau einmal.
+    match /kartencodes/{h} {
+      allow get: if true;
+      allow create: if request.auth != null
+                    && h.matches('^[0-9a-f]{64}$')
+                    && request.resource.data.keys().hasOnly(["u", "t"])
+                    && request.resource.data.u == request.auth.uid
+                    && request.resource.data.t == request.time;
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
