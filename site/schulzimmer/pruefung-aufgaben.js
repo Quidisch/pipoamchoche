@@ -173,8 +173,38 @@ function solveGap(t){
   return NaN;
 }
 const rid = (i, k) => k ? "r" + i + "_" + k : "r" + i;
+/* Zufallszahlen für «Rechnen» (Pipo 17.12., Rechentraining): Feld zufall: "plus" | "minus" | "mal" | "geteilt" | "luecke",
+   stufe: 1–3, anzahl. Bei jedem Start neue Zahlen. Divisionen ohne Rest, Ergebnisse nie negativ. Fällt sonst auf liste zurück. */
+const ZUFALL = (() => {
+  const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
+  const z = n => { const s = String(n); return n >= 10000 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, "'") : s; };
+  const plusAB = s => pick(s === 1 ? [() => [r(12, 89), r(11, 89)], () => [r(101, 899), r(1, 9) * 10], () => [r(101, 699), r(1, 3) * 100]]
+    : s === 2 ? [() => [r(11, 89) * 10, r(11, 89) * 10], () => [r(101, 899), r(11, 99)], () => [r(11, 89) * 100, r(11, 89) * 100]]
+    : [() => [r(101, 899), r(101, 899)], () => [r(101, 899) * 1000, r(11, 99) * 1000], () => [r(1001, 8999), r(11, 99) * 10]])();
+  const malAB = s => { const [x, y] = pick(s === 1 ? [() => [r(2, 9), r(2, 10)], () => [r(2, 5), r(11, 25)], () => [r(2, 9), r(2, 9) * 10]]
+    : s === 2 ? [() => [r(3, 9), r(13, 99)], () => [r(2, 9) * 10, r(2, 9) * 10], () => [r(2, 9), r(11, 50) * 10]]
+    : [() => [r(3, 9), r(101, 499)], () => [pick([11, 12, 15, 25]), r(11, 19)], () => [r(11, 30), r(2, 9) * 10], () => [pick([25, 50]), r(4, 40) * 2]])();
+    return Math.random() < .5 ? [x, y] : [y, x]; };
+  const divDQ = s => pick(s === 1 ? [() => [r(2, 9), r(2, 10)], () => [r(2, 5), r(11, 25)], () => [r(2, 9), r(2, 9) * 10]]
+    : s === 2 ? [() => [r(3, 9), r(12, 49)], () => [r(2, 9) * 10, r(2, 9) * 10], () => [r(3, 9), r(2, 9) * 100]]
+    : [() => [r(4, 9), r(51, 150)], () => [pick([12, 15, 25, 50]), r(4, 40)], () => [r(11, 19), r(2, 9) * 10]])();
+  const ART = {
+    plus: s => { const [x, y] = plusAB(s); return `${z(x)} + ${z(y)} = __ | ${x + y}`; },
+    minus: s => { if (s >= 2 && Math.random() < .25){ const g = s === 3 ? pick([1000, 10000]) : 1000, n = r(1, g / 10 - 1) * (s === 2 ? 10 : pick([1, 10])); return `${z(g)} − ${z(n)} = __ | ${g - n}`; }
+      let x, y; do { [x, y] = plusAB(s); } while (x === y); return `${z(x + y)} − ${z(y)} = __ | ${x}`; },
+    mal: s => { const [x, y] = malAB(s); return `${z(x)} · ${z(y)} = __ | ${x * y}`; },
+    geteilt: s => { const [d, q] = divDQ(s); return `${z(d * q)} : ${z(d)} = __ | ${q}`; },
+    luecke: s => { const k = r(0, 3);
+      if (k === 0){ const [x, y] = plusAB(s); return `${z(x)} + __ = ${z(x + y)} | ${y}`; }
+      if (k === 1){ let x, y; do { [x, y] = plusAB(s); } while (x === y); return `${z(x + y)} − __ = ${z(x)} | ${y}`; }
+      if (k === 2){ const [x, y] = malAB(s); return `__ · ${z(y)} = ${z(x * y)} | ${x}`; }
+      const [d, q] = divDQ(s); return `${z(d * q)} : __ = ${z(q)} | ${d}`; } };
+  return a => { const f = ART[a.zufall]; if (!f) return null; const s = Math.min(3, Math.max(1, Math.round(+a.stufe || 1))), n = Math.min(20, Math.max(1, Math.round(+a.anzahl || 8)));
+    const seen = new Set(); for (let t = 0; seen.size < n && t < 500; t++) seen.add(f(s)); return [...seen].join("\n"); };
+})();
 function rechnenItems(a){
-  return lines(a.liste).map(line => {
+  const zl = a.zufall ? ZUFALL(a) : null;
+  return lines(zl || a.liste).map(line => {
     let [t, ans] = line.split("|").map(x => x.trim());
     if (!t.includes("__")){ if (!t.includes("=")) t = t + " = __"; else if (/=\s*$/.test(t)) t = t + " __"; else t = t + " __"; }
     /* mehrere Lücken in einer Zeile (z. B. Zahlenfolge «2, 4, 6, __, __ | 8; 10»): Lösungen mit ; trennen */
