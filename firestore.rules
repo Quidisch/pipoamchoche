@@ -522,6 +522,22 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Kartenspiel-Tauschbörse (Pipo 17.12.2026): verschenkte Karte mit eigenem Code, genau einmal einlösbar.
+    match /kartengeschenk/{code} {
+      allow get: if true;
+      allow create: if request.auth != null && code.matches('^[A-HJ-NP-Z2-9]{8}$')
+                    && request.resource.data.keys().hasOnly(["k", "a", "u", "e", "t"])
+                    && request.resource.data.u == request.auth.uid && request.resource.data.e == ""
+                    && request.resource.data.k is string && request.resource.data.k.size() <= 40
+                    && request.resource.data.a is bool && request.resource.data.t == request.time;
+      // einlösen: nur jemand anderes, nur einmal
+      allow update: if request.auth != null && resource.data.e == "" && resource.data.u != request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["e", "te"])
+                    && request.resource.data.e == request.auth.uid && request.resource.data.te == request.time;
+      // zurücknehmen: nur wer verschenkt hat, solange niemand eingelöst hat
+      allow delete: if request.auth != null && resource.data.u == request.auth.uid && resource.data.e == "";
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;

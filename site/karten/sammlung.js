@@ -126,3 +126,67 @@ export function einzelKaufen(id, istAlpha){
   if (!zahlen(einzelPreis(id, istAlpha))) return false;
   dazu([id], istAlpha); return true;
 }
+
+/* ---------- Tauschbörse (Pipo 17.12.: «Karten verschenken mit einem Code, für jede Karte ein individueller Code, ohne Ingame-Währung») ----------
+   Verschenken: eine Karte verlässt die Sammlung, dafür entsteht kartengeschenk/{Code} in Firestore.
+   Einlösen: Wer den Code eintippt, trägt sich als Empfänger ein (geht nur einmal) und bekommt die Karte.
+   Zurücknehmen: Solange niemand eingelöst hat, kann man das Geschenk löschen und bekommt die Karte zurück. */
+const ZEICHEN = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const geschenkCode = () => { const z = new Uint32Array(8); crypto.getRandomValues(z); return [...z].map(x => ZEICHEN[x % ZEICHEN.length]).join(""); };
+export const codeZeigen = c => c.slice(0, 4) + "-" + c.slice(4);
+function weg(id, istAlpha){
+  const s = istAlpha ? alpha() : sammlung();
+  if (!(s[id] > 0)) return false;
+  s[id]--; if (!s[id]) delete s[id];
+  set(istAlpha ? "alpha" : "sammlung", s); return true;
+}
+export const meineGeschenke = () => get("tausch", []);
+const netz = () => import("../schach/netz.js?v=2").then(N => N.verbinden());
+export async function verschenken(id, istAlpha){
+  const k = KARTEN[id]; if (!k || k.grund || k.stein) return { fehler: "Diese Karte kann man nicht verschenken." };
+  if (!((istAlpha ? alpha() : sammlung())[id] > 0)) return { fehler: "Du hast diese Karte nicht." };
+  try{
+    const { F, db, uid } = await netz();
+    for (let i = 0; i < 5; i++){
+      const code = geschenkCode();
+      try{ await F.setDoc(F.doc(db, "kartengeschenk", code), { k: id, a: !!istAlpha, u: uid, e: "", t: F.serverTimestamp() }); }
+      catch(e){ if (e.code === "permission-denied" && i < 4) continue; throw e; }
+      weg(id, istAlpha);
+      const l = meineGeschenke(); l.unshift({ c: code, k: id, a: !!istAlpha }); set("tausch", l.slice(0, 60));
+      return { code };
+    }
+  }catch(e){ console.warn(e); return { fehler: "Keine Verbindung. Versuch es nochmals, wenn du Internet hast." }; }
+}
+export async function geschenkStatus(code){
+  const { F, db } = await netz();
+  const s = await F.getDoc(F.doc(db, "kartengeschenk", code));
+  return s.exists() ? (s.get("e") ? "eingeloest" : "offen") : "weg";
+}
+export async function zuruecknehmen(code){
+  const l = meineGeschenke(), g = l.find(x => x.c === code); if (!g) return { fehler: "Diesen Code kenne ich nicht." };
+  try{
+    const { F, db } = await netz();
+    if (await geschenkStatus(code) !== "offen") return { fehler: "Dieser Code wurde schon eingelöst." };
+    await F.deleteDoc(F.doc(db, "kartengeschenk", code));
+  }catch(e){ console.warn(e); return { fehler: e && e.code === "permission-denied" ? "Dieser Code wurde schon eingelöst." : "Keine Verbindung." }; }
+  dazu([g.k], g.a); set("tausch", l.filter(x => x.c !== code));
+  return { id: g.k, alpha: g.a };
+}
+export function geschenkVergessen(code){ set("tausch", meineGeschenke().filter(x => x.c !== code)); }
+export async function geschenkEinloesen(eingabe){
+  const code = String(eingabe || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) return { fehler: "Ein Karten-Code hat 8 Zeichen, zum Beispiel K7QM-2PXA." };
+  try{
+    const { F, db, uid } = await netz();
+    const ref = F.doc(db, "kartengeschenk", code);
+    const s = await F.getDoc(ref);
+    if (!s.exists()) return { fehler: "Diesen Code gibt es nicht (oder er wurde zurückgenommen)." };
+    const d = s.data();
+    if (d.u === uid) return { fehler: "Das ist dein eigener Code. Gib ihn jemand anderem!" };
+    if (d.e) return { fehler: "Dieser Code wurde schon eingelöst." };
+    if (!KARTEN[d.k]) return { fehler: "Diese Karte kenne ich nicht." };
+    await F.updateDoc(ref, { e: uid, te: F.serverTimestamp() });
+    dazu([d.k], !!d.a);
+    return { id: d.k, alpha: !!d.a };
+  }catch(e){ console.warn(e); return { fehler: e && e.code === "permission-denied" ? "Dieser Code wurde schon eingelöst." : "Keine Verbindung. Versuch es nochmals, wenn du Internet hast." }; }
+}
