@@ -1008,6 +1008,7 @@
     for (const o of objekte){ o.d(); if (o.rauch) for (const r of o.rauch) if (Math.random() < dt / 260) teilchen.push({ x: r[0] + Math.random() * 2, y: r[1], vx: .004 + Math.random() * .006, vy: -.012, t: 1800, f: "rauch" }); }
     if (angelSpiel) angelTakt();
     if (window.KlassenHofMehr) KlassenHofMehr.takt(g, t, dt, cam, cv.width, cv.height);
+    if (window.KlassenHofFeste){ KlassenHofFeste.takt(); KlassenHofFeste.zeichnen(g, t); }
     if (window.KlassenHofLern) KlassenHofLern.zeichnen(g, t);
     /* Teilchen: Rauch, Funken */
     teilchen = teilchen.filter(p => (p.t -= dt) > 0);
@@ -1120,7 +1121,7 @@
   function gk(){ const M = window.KlassenHofMehr;
     if (gaertnerAktiv()) return [{ t: "Gärtnerin arbeitet", sub: `noch ${Math.ceil((S.gaertner.bis - jetzt()) / 60000)} Min (angestellt von ${S.gaertner.von})`, nein: "", go: () => {} }];
     return [{ t: "Gärtnerin anstellen", sub: "für Sterne: sie giesst, erntet und sät", go: () => menu("Gärtnerin Lotti anstellen", `<p>Lotti kümmert sich um alle Felder: Sie giesst, erntet und sät neu. Die Ernte kommt ins Lager des Dorfes.</p>`,
-      [[3, 30, "30 Minuten"], [8, 120, "2 Stunden"], [20, 480, "8 Stunden"]].map(([st, min, txt]) => ({ t: `${txt} für ${st} ★`, sub: "aus deinen Sternen", go: async () => { if (!M || !(await M._ausgeben(st))){ hinweis("Du hast zu wenig Sterne."); return; }
+      [[5, 30, "30 Minuten"], [15, 120, "2 Stunden"], [30, 480, "8 Stunden"]].map(([st, min, txt]) => ({ t: `${txt} für ${st} ★`, sub: "aus deinen Sternen", go: async () => { if (!M || !(await M._ausgeben(st))){ hinweis("Du hast zu wenig Sterne."); return; }
         S.gaertner = { bis: Math.max(jetzt(), (S.gaertner && S.gaertner.bis) || 0) + min * 60000, von: S.ich }; S.rang[S.ich] = (S.rang[S.ich] || 0) + st; log(S.ich, `hat die Gärtnerin für ${txt} angestellt`); gaertnerDa(); speichern(); zu(); hinweis(`Gärtnerin Lotti arbeitet jetzt ${txt} für das Dorf.`, true); } }))) }]; }
   function gaertnerFeld(){
     const frei = FELDER.filter(f => lv() >= f.ab && !(f.land && S.land < f.land)), k = f => f.x + "," + f.y;
@@ -1156,7 +1157,7 @@
     const n = hindernis(p), art = hindArt(p, n - 1), was = ["einen Baum fällen", "einen Felsen wegräumen", "einen Busch ausgraben"][art], ware = art === 1 ? "stein" : "holz";
     menu("Bauland freimachen", `<p>Hier stehen noch <b>${n}</b> ${n === 1 ? "Hindernis" : "Hindernisse"}: Bäume, Felsen und Büsche. Erst wenn der Platz frei ist, kann die Klasse hier bauen.</p><p class="kh-klein">Was ihr wegräumt, kommt ins Lager.</p>`,
       [{ t: was[0].toUpperCase() + was.slice(1), sub: `1 Aufgabe = +${art === 2 ? 1 : 2} ${art === 1 ? "Stein" : "Holz"}`, go: () => arbeit((p.x + p.w / 2) * T, (p.y + p.h) * T + 4, () => { S.hind[p.id] = Math.max(0, hindernis(p) - 1); gib(ware, art === 2 ? 1 : 2); S.rang[S.ich] = (S.rang[S.ich] || 0) + 1; if (!S.hind[p.id]){ log(S.ich, "hat einen Bauplatz freigemacht"); hinweis("Der Bauplatz ist frei! Jetzt kann die Klasse hier etwas bauen.", true); } }, 4, () => S.hind[p.id] ? hindernisMenu(p) : bauKatalog(p)) },
-       { t: "Mit Sternen freimachen", sub: "2 ★: Der Bautrupp räumt alles weg", go: async () => { const M = window.KlassenHofMehr; if (!M || !(await M._ausgeben(2))){ hinweis("Zu wenig Sterne."); return; } const k = hindernis(p); S.hind[p.id] = 0; S.lager.holz = (S.lager.holz || 0) + k; S.rang[S.ich] = (S.rang[S.ich] || 0) + 2; log(S.ich, "hat mit Sternen einen Bauplatz freigemacht"); for (let i = 0; i < 4; i++) funken((p.x + Math.random() * p.w) * T, (p.y + Math.random() * p.h) * T, "#c8955a"); speichern(); oben(); bauKatalog(p); } }]);
+       { t: "Mit Sternen freimachen", sub: "5 ★: Der Bautrupp räumt alles weg", go: async () => { const M = window.KlassenHofMehr; if (!M || !(await M._ausgeben(5))){ hinweis("Zu wenig Sterne."); return; } const k = hindernis(p); S.hind[p.id] = 0; S.lager.holz = (S.lager.holz || 0) + k; S.rang[S.ich] = (S.rang[S.ich] || 0) + 2; log(S.ich, "hat mit Sternen einen Bauplatz freigemacht"); for (let i = 0; i < 4; i++) funken((p.x + Math.random() * p.w) * T, (p.y + Math.random() * p.h) * T, "#c8955a"); speichern(); oben(); bauKatalog(p); } }]);
   }
   function versetzen(p){
     const b = S.bau[p.id], def = gebDef(b.id);
@@ -1229,7 +1230,8 @@
   /* Rathaus: hier hängt alles, was die ganze Klasse betrifft (weitere Knöpfe kommen aus hof-mehr) */
   function rathausKnoepfe(){
     const k = [{ t: "Fischbuch", sub: `${Object.keys(S.fischbuch || {}).length} von ${D().FISCHE.filter(f => f.form !== "stiefel").length} Fischen gefangen`, go: fischbuch }];
-    return (window.KlassenHofMehr && window.KlassenHofMehr.rathaus) ? window.KlassenHofMehr.rathaus(k) : k;
+    const alle = (window.KlassenHofMehr && window.KlassenHofMehr.rathaus) ? window.KlassenHofMehr.rathaus(k) : k;
+    return window.KlassenHofFeste ? [...KlassenHofFeste.knoepfe(), ...alle] : alle;
   }
 
   /* ---------- Land kaufen (der Reihe nach) ---------- */

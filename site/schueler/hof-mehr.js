@@ -139,13 +139,13 @@
 
   /* ---------- Sternenladen (Pipo 17.12.: «ich kann noch nichts mit den Sternen der Übungsprüfungen anstellen») ---------- */
   const LADEN = [
-    { id: "duenger", t: "Zauberdünger", n: 6, sub: "Alle Felder sind sofort reif", tun: S => { for (const f of Object.values(S.felder)) if (f.c) f.t0 = 0; } },
-    { id: "putz", t: "Putztrupp", n: 8, sub: "Alle Gebäude glänzen wieder (100 %)", tun: S => { for (const b of Object.values(S.bau)) if (b.fertig){ b.glanz = 100; b.t = jetzt(); } } },
-    { id: "futter", t: "Futterpaket für den Tierpark", n: 6, sub: "Alle Tiere +30 Glück", tun: S => { const { tierGlueck } = I(); for (const t of S.tiere || []){ t.glueck = Math.min(100, tierGlueck(t) + 30); t.t = jetzt(); } } },
+    { id: "duenger", t: "Zauberdünger", n: 5, sub: "Alle Felder sind sofort reif", tun: S => { for (const f of Object.values(S.felder)) if (f.c) f.t0 = 0; } },
+    { id: "putz", t: "Putztrupp", n: 15, sub: "Alle Gebäude glänzen wieder (100 %)", tun: S => { for (const b of Object.values(S.bau)) if (b.fertig){ b.glanz = 100; b.t = jetzt(); } } },
+    { id: "futter", t: "Futterpaket für den Tierpark", n: 5, sub: "Alle Tiere +30 Glück", tun: S => { const { tierGlueck } = I(); for (const t of S.tiere || []){ t.glueck = Math.min(100, tierGlueck(t) + 30); t.t = jetzt(); } } },
     { id: "lieferung", t: "Lieferung Holz und Stein", n: 5, sub: "+25 Holz, +25 Stein", tun: S => { S.lager.holz = (S.lager.holz || 0) + 25; S.lager.stein = (S.lager.stein || 0) + 25; } },
-    { id: "sternbrunnen", t: "Sternenbrunnen", n: 25, sub: "Goldene Deko, nur für Sterne", deko: 1 },
-    { id: "goldstatue", t: "Goldener Esel Fridolin", n: 40, sub: "Goldene Deko, nur für Sterne", deko: 1 },
-    { id: "sternbogen", t: "Sternenbogen", n: 60, sub: "Goldene Deko, nur für Sterne", deko: 1 }
+    { id: "sternbrunnen", t: "Sternenbrunnen", n: 30, sub: "Goldene Deko, nur für Sterne", deko: 1 },
+    { id: "goldstatue", t: "Goldener Esel Fridolin", n: 60, sub: "Goldene Deko, nur für Sterne", deko: 1 },
+    { id: "sternbogen", t: "Sternenbogen", n: 120, sub: "Goldene Deko, nur für Sterne", deko: 1 }
   ];
   async function sternenladen(){
     const { menu, S, speichern, oben, dekoBild } = I(); const g = await guthaben();
@@ -298,24 +298,24 @@
      Antippen + Übung = kleine Menge. Mit eigenen Sternen: automatisch viel. */
   const ORTE = {
     wald: { titel: "Im Wald", ware: "holz", tun: "Holz hacken", stueck: [[30, 52], [70, 40], [112, 56], [150, 38], [190, 54], [226, 42], [52, 92], [96, 100], [140, 88], [184, 98], [222, 90]], pro: 3, wieder: 120000,
-      sterne: [{ n: 3, menge: 30, t: "Förster Urs hackt für dich" }, { n: 8, menge: 100, t: "Der ganze Holzfäller-Trupp kommt" }] },
+      sterne: [{ n: 5, menge: 30, t: "Förster Urs hackt für dich" }, { n: 15, menge: 100, t: "Der ganze Holzfäller-Trupp kommt" }] },
     stein: { titel: "Im Steinbruch", ware: "stein", tun: "Steine klopfen", stueck: [[34, 60], [80, 48], [124, 62], [168, 50], [212, 64], [56, 100], [104, 104], [150, 98], [198, 106]], pro: 3, wieder: 150000,
-      sterne: [{ n: 3, menge: 30, t: "Schmied Ruedi klopft für dich" }, { n: 8, menge: 100, t: "Der Steinbruch-Trupp kommt" }] },
+      sterne: [{ n: 5, menge: 30, t: "Schmied Ruedi klopft für dich" }, { n: 15, menge: 100, t: "Der Steinbruch-Trupp kommt" }] },
     /* Pipo 17.12. «alles umsetzen»: 8 besondere Orte (Bergwerk … Vogelbeobachtung) */
     bergwerk: { titel: "Im Bergwerk", ware: "erz", tun: "Erz abbauen", stueck: [[34, 70], [82, 60], [128, 72], [176, 58], [220, 70], [58, 108], [106, 112], [154, 106], [204, 110]], pro: 2, wieder: 180000, helfer: 5,
-      stil: { boden: ["#3a3238", "#2a2228", "#4a4248"], teil: "#c8a878" }, sterne: [{ n: 4, menge: 25, t: "Die Bergleute kommen" }, { n: 10, menge: 80, t: "Der ganze Bergwerk-Trupp" }] },
+      stil: { boden: ["#3a3238", "#2a2228", "#4a4248"], teil: "#c8a878" }, sterne: [{ n: 5, menge: 25, t: "Die Bergleute kommen" }, { n: 15, menge: 80, t: "Der ganze Bergwerk-Trupp" }] },
     bienen: { titel: "Auf der Bienenwiese", ware: "honig", tun: "Honig ernten", stueck: [[40, 66], [90, 58], [140, 68], [190, 60], [64, 104], [116, 108], [168, 102], [216, 106]], pro: 2, wieder: 180000, helfer: 2,
-      stil: { boden: ["#5aa843", "#4e9a3a", "#68b84c"], teil: "#f0c030" }, sterne: [{ n: 3, menge: 20, t: "Imker Urs hilft" }, { n: 8, menge: 70, t: "Der Imker-Trupp kommt" }] },
+      stil: { boden: ["#5aa843", "#4e9a3a", "#68b84c"], teil: "#f0c030" }, sterne: [{ n: 5, menge: 20, t: "Imker Urs hilft" }, { n: 15, menge: 70, t: "Der Imker-Trupp kommt" }] },
     obst: { titel: "Im Obstgarten", ware: "apfel", tun: "Obst schütteln", stueck: [[36, 60], [86, 52], [136, 62], [186, 54], [230, 64], [60, 100], [112, 104], [164, 98], [214, 104]], pro: 3, wieder: 150000, helfer: 0, hoehe: 30,
-      stil: { boden: ["#62b04a", "#56a843", "#78c45a"], teil: "#d83a2e" }, sterne: [{ n: 3, menge: 30, t: "Die Bäckerin hilft beim Pflücken" }, { n: 8, menge: 100, t: "Die ganze Pflück-Gruppe" }] },
+      stil: { boden: ["#62b04a", "#56a843", "#78c45a"], teil: "#d83a2e" }, sterne: [{ n: 5, menge: 30, t: "Die Bäckerin hilft beim Pflücken" }, { n: 15, menge: 100, t: "Die ganze Pflück-Gruppe" }] },
     pilze: { titel: "Im Pilzwald", ware: "pilze", tun: "Pilze sammeln", stueck: [[30, 70], [72, 62], [118, 74], [160, 60], [206, 72], [236, 58], [50, 108], [98, 112], [146, 104], [194, 110]], pro: 2, wieder: 160000, helfer: 2,
-      stil: { boden: ["#3a6a2a", "#2e5a22", "#4a7a34"], teil: "#e0c8a0" }, sterne: [{ n: 3, menge: 20, t: "Förster Urs sammelt mit" }, { n: 8, menge: 70, t: "Die Pilz-Gruppe kommt" }] },
+      stil: { boden: ["#3a6a2a", "#2e5a22", "#4a7a34"], teil: "#e0c8a0" }, sterne: [{ n: 5, menge: 20, t: "Förster Urs sammelt mit" }, { n: 15, menge: 70, t: "Die Pilz-Gruppe kommt" }] },
     schilf: { titel: "Im Schilfried", ware: "schilf", tun: "Schilf schneiden", stueck: [[32, 64], [72, 58], [112, 66], [152, 56], [192, 64], [232, 58], [52, 104], [100, 108], [148, 102], [196, 108]], pro: 3, wieder: 140000, helfer: 6,
-      stil: { boden: ["#6a9a5a", "#5a8a4a", "#3f8fd0"], teil: "#c8b070" }, sterne: [{ n: 3, menge: 30, t: "Fischer helfen" }, { n: 8, menge: 100, t: "Der Schilf-Trupp kommt" }] },
+      stil: { boden: ["#6a9a5a", "#5a8a4a", "#3f8fd0"], teil: "#c8b070" }, sterne: [{ n: 5, menge: 30, t: "Fischer helfen" }, { n: 15, menge: 100, t: "Der Schilf-Trupp kommt" }] },
     lehm: { titel: "In der Lehmgrube", ware: "lehm", tun: "Lehm stechen", stueck: [[36, 68], [84, 60], [132, 70], [180, 60], [226, 68], [60, 106], [110, 110], [160, 104], [210, 108]], pro: 3, wieder: 150000, helfer: 5,
-      stil: { boden: ["#a8704a", "#8a5a3a", "#c88a5a"], teil: "#8a5a3a" }, sterne: [{ n: 3, menge: 30, t: "Schmied Ruedi gräbt mit" }, { n: 8, menge: 100, t: "Der Gruben-Trupp kommt" }] },
+      stil: { boden: ["#a8704a", "#8a5a3a", "#c88a5a"], teil: "#8a5a3a" }, sterne: [{ n: 5, menge: 30, t: "Schmied Ruedi gräbt mit" }, { n: 15, menge: 100, t: "Der Gruben-Trupp kommt" }] },
     voegel: { titel: "Vogelbeobachtung am See", ware: "federn", tun: "Vögel beobachten", stueck: [[40, 50], [92, 44], [146, 52], [198, 42], [64, 92], [118, 96], [172, 90], [222, 98]], pro: 1, wieder: 200000, helfer: 2,
-      stil: { boden: ["#5aa843", "#4e9a3a", "#3f8fd0"], teil: "#f8f8f8" }, sterne: [{ n: 3, menge: 10, t: "Förster Urs zeigt dir Vögel" }, { n: 8, menge: 35, t: "Eine Vogel-Exkursion" }] }
+      stil: { boden: ["#5aa843", "#4e9a3a", "#3f8fd0"], teil: "#f8f8f8" }, sterne: [{ n: 5, menge: 10, t: "Förster Urs zeigt dir Vögel" }, { n: 15, menge: 35, t: "Eine Vogel-Exkursion" }] }
   };
   /* Sammelbücher (wie das Fischbuch) */
   const PILZE = [["steinpilz", "Steinpilz", 1], ["eierschwamm", "Eierschwamm", 1], ["champignon", "Wiesen-Champignon", 1], ["morchel", "Morchel", 2], ["parasol", "Parasol", 2], ["fliegenpilz", "Fliegenpilz (giftig!)", 2], ["trompete", "Totentrompete", 3], ["schopftintling", "Schopftintling", 3], ["birkenpilz", "Birkenpilz", 2], ["trueffel", "Trüffel", 4]];

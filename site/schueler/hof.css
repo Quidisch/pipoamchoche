@@ -254,3 +254,43 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-lernfuss small{color:#6a4a2a}
 .kh-lern.fertig{background:#e8f8d0}
 @media (max-width:700px){.kh-lern{top:auto;bottom:70px;left:8px}}
+/* Dorffest, Zeitung, Tierpark-Bewertung, Abzeichen (hof-feste.js) */
+.kh-fest{border:2px solid #c8a878;border-radius:10px;padding:10px 12px;background:#fff8ea;margin-bottom:8px}
+.kh-fest.gefeiert{background:#f2fbe8;border-color:#7ab85a}
+.kh-festkopf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kh-festkopf b{font-size:1.05rem}
+.kh-wimpel{display:inline-flex;gap:3px}.kh-wimpel i{display:block;width:10px;height:12px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.kh-wimpel.klein i{width:7px;height:9px}
+.kh-festzeile{display:grid;grid-template-columns:22px minmax(80px,9em) 1fr auto;align-items:center;gap:8px;margin:6px 0}
+.kh-festzeile:not(:has(img)){grid-template-columns:minmax(120px,12em) 1fr auto}
+.kh-festzeile img{width:20px;height:20px;image-rendering:pixelated}
+.kh-festbalken{height:10px;border-radius:6px;background:#e8dcc4;overflow:hidden}.kh-festbalken i{display:block;height:100%;background:#7ab85a;border-radius:6px}
+.kh-festzeile small{color:#6a5a48;white-space:nowrap}
+.kh-festh{margin:10px 0 6px;font-size:.95rem}
+.kh-festliste{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kh-festliste div{display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:8px;background:#f4ecdc}
+.kh-festliste small{color:#6a5a48}
+.kh-gut{color:#2f6a1e}
+.kh-bkopf{display:flex;align-items:center;gap:10px}
+.kh-bsterne{display:inline-flex;gap:2px}
+.kh-bsterne i{width:22px;height:22px;background:#d8ccb4;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.kh-bsterne i.voll{background:#f0b830}.kh-bsterne i.halb{background:linear-gradient(90deg,#f0b830 50%,#d8ccb4 50%)}
+.kh-bstimme{margin:8px 0;padding:8px 12px;border-left:4px solid #c8a878;background:#fbf4e6;font-style:italic}
+.kh-zeitung{background:#fbf7ee;border:1px solid #d8ccb4;border-radius:6px;padding:12px 14px;font-family:Georgia,"Times New Roman",serif;color:#2b1d14}
+.kh-zkopf{text-align:center;border-bottom:3px double #2b1d14;padding-bottom:6px;margin-bottom:8px}
+.kh-zkopf b{display:block;font-size:1.7rem;letter-spacing:.04em}.kh-zkopf small{font-family:system-ui,sans-serif;color:#6a5a48}
+.kh-zspalten{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kh-zspalten section+section{border-left:1px solid #d8ccb4;padding-left:16px}
+.kh-zspalten h4{margin:8px 0 2px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;font-family:system-ui,sans-serif;color:#8a5a32}
+.kh-zspalten p,.kh-zspalten ol{margin:0 0 6px;line-height:1.4}
+.kh-zgross{font-size:1.15rem;font-weight:700}
+.kh-zloes summary{cursor:pointer;font-family:system-ui,sans-serif;font-size:.85rem;color:#3f6ab0}
+.kh-zfuss{margin-top:8px;padding-top:6px;border-top:1px solid #d8ccb4;font-size:.8rem;color:#6a5a48}
+.kh-abzliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.kh-abz{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:8px 6px;border-radius:10px;background:#f1ece2;opacity:.55;filter:grayscale(1)}
+.kh-abz.hat{opacity:1;filter:none;background:#fff4d8;box-shadow:inset 0 0 0 2px #e0b040}
+.kh-abzrund{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#e8dcc4;border:3px solid #a07848}
+.kh-abz.hat .kh-abzrund{background:#f8d860;border-color:#b07a20}
+.kh-abzrund img{width:26px;height:26px;image-rendering:pixelated}
+.kh-abz small{color:#6a5a48;font-size:.75rem;line-height:1.2}.kh-abz .kh-abzvon{color:#8a5a32}
+@media (max-width:640px){.kh-zspalten{grid-template-columns:1fr}.kh-zspalten section+section{border-left:0;padding-left:0}.kh-festliste{grid-template-columns:1fr}}
