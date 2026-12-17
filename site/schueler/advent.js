@@ -62,10 +62,11 @@ const uhr = ([h, mi]) => `${h}.${String(mi).padStart(2, "0")}`;
 /* Feste Zeitfenster: morgens 6.00–8.00 und über Mittag 11.45–13.30 Uhr (Pipo 2.12.), dazu ab Öffnungszeit bis Mitternacht. */
 const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
 /* Tages-Ausnahmen {"JJJJ-M-T": [[vonMin, bisMin]]}: zusätzliche Zeitfenster. Pipo 11.12.2026 14.44: «heute jetzt schon öffnen». */
-const EXTRA = { "2026-12-11": [[14 * 60, 24 * 60]], "2026-12-17": [[11 * 60 + 15, 11 * 60 + 45]] }; /* Pipo 17.12.: heute schon ab 11.15 (zum Testen) */
+const EXTRA = { "2026-12-18": [[15 * 60, 24 * 60]], /* Pipo 18.12.: Ferien ab 15.00 */ "2026-12-11": [[14 * 60, 24 * 60]], "2026-12-17": [[11 * 60 + 15, 11 * 60 + 45]] }; /* Pipo 17.12.: heute schon ab 11.15 (zum Testen) */
 const extraHeute = d => EXTRA[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || [];
 /* Pipo 2.12.: Ab dem 20. Dezember (Ferien) gibt es keine Zeitsperren mehr: Türchen gehen um Mitternacht auf, bedienen jederzeit. */
-const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
+/* Pipo 18.12.: Ferien schon ab Fr 18.12. 15.00 (siehe EXTRA) bis und mit 2.1. */
+const ferien = d => (d.getMonth() === 11 && d.getDate() >= 19) || (d.getMonth() === 0 && d.getDate() <= 2);
 const hm = m => uhr([Math.floor(m / 60), m % 60]);
 function zeitfenster(d){
   if (ferien(d)) return { fenster: true, naechst: "", zeiten: "den ganzen Tag" };
