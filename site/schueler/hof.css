@@ -137,3 +137,88 @@ body.kh-offen>:not(.kh){visibility:hidden}
 @media (max-width:700px){.kh-tkopf>img{width:72px;height:72px}}
 .kh [hidden]{display:none!important}
 .kh-glanz b{white-space:nowrap}
+
+/* ---------- 17.12. abends: Angeln, Figur, Rathaus, Orte, Läden ---------- */
+.kh-spieler{display:flex;align-items:center;gap:6px;border:0;background:#5e3a22;color:#f8f0dc;padding:4px 10px 4px 4px;font-weight:800;font-size:13px;box-shadow:0 0 0 2px #2b1d14,inset 0 -3px 0 #3e2618}
+.kh-spieler img{width:28px;height:34px;image-rendering:pixelated;background:#7a5a3a}
+.kh-fach{box-shadow:none;gap:6px;flex-wrap:wrap}
+.kh-chip{display:inline-flex;align-items:center;gap:5px;border:0;background:#5e3a22;color:#f8f0dc;padding:5px 9px;font-size:12px;font-weight:800;box-shadow:0 0 0 2px #2b1d14}
+.kh-chip.on{background:#2e5a2a}
+.kh-punkt{width:8px;height:8px;background:#6fe05a;box-shadow:0 0 0 1px #163a12}
+.kh-wic{width:12px;height:12px;display:inline-block}
+.kh-wic.sonne{background:#f8d040;box-shadow:0 0 0 2px #f0a020}
+.kh-wic.wolken{background:#e8e8f0;box-shadow:0 0 0 2px #a8a8b8}
+.kh-wic.regen{background:linear-gradient(#c8c8d8 50%,#5fb0e8 50%)}
+.kh-wic.sturm{background:linear-gradient(#6a6a80 55%,#f8d040 55%)}
+.kh-angeln{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;background:#3e2618;color:#f8f0dc;padding:10px 14px;box-shadow:0 0 0 3px #2b1d14,inset 0 -3px 0 #5e3a22;font-weight:800}
+.kh-angeln .kh-at{min-width:190px}
+.kh-ziehen{border:0;background:#84848e;color:#fff;font-size:18px;font-weight:900;padding:10px 18px;box-shadow:0 0 0 2px #2b1d14,inset -3px -3px 0 #5a5a64}
+.kh-angeln.biss .kh-ziehen{background:#d83a2e;animation:kh-puls .25s steps(2) infinite}
+.kh-angeln.biss .kh-at{color:#f0c040}
+.kh-angeln .kh-link{color:#e0c08a}
+@keyframes kh-puls{50%{transform:scale(1.12)}}
+.kh-fischbild{image-rendering:pixelated;image-rendering:crisp-edges;height:auto;display:block;margin:0 auto}
+.kh-fischbild.schatten{filter:brightness(0) opacity(.35)}
+.kh-fang{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:6px 0}
+.kh-fang b{font-size:20px}
+.kh-neu{color:#c83a2a;font-weight:900}
+.kh-fische{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;padding-bottom:12px}
+.kh-fb{display:flex;flex-direction:column;align-items:center;gap:3px;background:#f8f0dc;padding:8px 4px;text-align:center;box-shadow:0 0 0 2px #2b1d14;min-height:84px;justify-content:flex-end}
+.kh-fb.nein{background:#e0d4b8}
+.kh-fb small{font-size:11px;color:#5e3a22}
+.kh-kost.gross{margin:6px 0 4px;font-size:15px}
+.kh-figur{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.kh-vorschau{width:84px;height:102px;image-rendering:pixelated;background:#6fbe4a;box-shadow:0 0 0 2px #2b1d14}
+.kh-farb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:5px;font-size:12px;font-weight:800}
+.kh-farb span{width:66px}
+.kh-farb button{width:22px;height:22px;border:0;box-shadow:0 0 0 2px #2b1d14}
+.kh-farb button.txt{width:auto;height:auto;padding:3px 7px;background:#f8f0dc;font-size:12px;font-weight:800}
+.kh-farb button.an{box-shadow:0 0 0 2px #2b1d14,0 0 0 4px #f0c040}
+.kh-farb button.txt.an{background:#f0c040}
+.kh-npc{width:48px!important;height:58px!important;image-rendering:pixelated;background:#e0d4b8;box-shadow:0 0 0 2px #2b1d14}
+.kh-bestells{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.kh-bestell{display:flex;gap:10px;align-items:center;background:#f8f0dc;padding:6px 8px;box-shadow:0 0 0 2px #2b1d14}
+.kh-bestell .kh-npc{width:36px!important;height:44px!important}
+.kh-helfer{margin:4px 0 8px;padding-left:22px;font-size:13px}
+.kh-liste{margin:0 0 8px;padding-left:18px}
+.kh-sterne{font-size:16px}
+.kh-laden{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding-bottom:12px}
+.kh-laden img{width:48px;height:72px;image-rendering:pixelated}
+.kh-ladenbild{width:40px;height:40px;display:block;margin:6px auto;box-shadow:0 0 0 2px #2b1d14}
+.kh-ladenbild.duenger{background:linear-gradient(#8ccc5a 50%,#a8743f 50%)}
+.kh-ladenbild.putz{background:linear-gradient(90deg,#5fb0e8 40%,#f8f0dc 40%)}
+.kh-ladenbild.futter{background:linear-gradient(#e8b830 50%,#e88a30 50%)}
+.kh-ladenbild.lieferung{background:linear-gradient(90deg,#a8743f 50%,#9a9aa4 50%)}
+.kh-preis{background:#f0c040;padding:2px 8px;font-weight:900;box-shadow:0 0 0 2px #2b1d14;margin-top:4px}
+.kh-serie{color:#2e6a2a;font-weight:900;margin:2px 0 6px}
+.kh-serie.klein{font-weight:700;font-size:13px}
+.kh-ort{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:#1e3a1a}
+.kh-ortkopf{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#3e2618;color:#f8f0dc;font-size:16px}
+.kh-ortkopf b{flex:1}
+.kh-ortlager{display:flex;align-items:center;gap:5px;font-weight:900}
+.kh-ortlager img{width:22px;height:22px;image-rendering:pixelated}
+.kh-ortbild{flex:1;position:relative;display:grid;place-items:center;overflow:hidden;min-height:0}
+.kh-ortbild canvas{width:min(100%,calc((100vh - 220px) * 1.777));height:auto;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation;box-shadow:0 0 0 4px #2b1d14}
+.kh-orthinweis{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(43,29,20,.82);color:#f8f0dc;padding:5px 10px;font-size:13px;font-weight:700;max-width:90%;text-align:center}
+.kh-ortsterne{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:10px;background:#3e2618}
+.kh-ortsterne .kh-knopf{background:#f0c040;box-shadow:0 0 0 2px #2b1d14,inset -3px -3px 0 #d8a020,inset 3px 3px 0 #f8e080;color:#3e2618}
+.kh-ortguthaben{color:#f0c040;font-weight:900}
+@media (max-width:700px){.kh-chip{padding:4px 6px;font-size:11px}.kh-spieler span{display:none}.kh-angeln{left:8px;right:8px;transform:none;flex-wrap:wrap}.kh-ortsterne .kh-knopf{flex:1 1 140px}}
+.kh-lagerbuch{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;font-size:13px}
+.kh-lagerbuch>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#f8f0dc;padding:4px 8px;box-shadow:0 0 0 1px #c8a878}
+.kh-lbd{margin-left:auto;display:flex;gap:6px}
+.kh-lbd i{font-style:normal;font-weight:900;display:flex;align-items:center;gap:2px}
+.kh-lbd i img{width:14px;height:14px;image-rendering:pixelated}
+.kh-lbd .plus{color:#2e7a2a}.kh-lbd .minus{color:#c83a2a}
+.kh-kats{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.kh-kats button{border:0;background:#e0c08a;color:#3e2618;padding:6px 12px;font-weight:900;font-size:13px;box-shadow:0 0 0 2px #2b1d14}
+.kh-kats button.an{background:#f0c040}
+.kh-kats small{opacity:.7}
+.kh-lv{cursor:pointer}.kh-lv:hover .kh-lvz{background:#f8d860}
+/* Sterne-Tor fürs nächste Level (Pipo 17.12.) */
+.kh-bar.gold i,.kh-lv .kh-bar.gold i{background:#e8b828;box-shadow:inset 0 3px 0 #f8e070}
+.kh-sterntor{margin:8px 0;padding:8px 10px;background:#fff4cc;box-shadow:0 0 0 2px #2b1d14}
+.kh-sterntor p{margin:4px 0}
+.kh-lvst{color:#8a5a00;font-size:.85em}
+.kh-wort.kh-satz{font-size:1.25em;line-height:1.5}
+.kh-wahl button{text-transform:none}

@@ -12,7 +12,8 @@
     kohl: { name: "Kohl", f: "#7ab89a" }, lavendel: { name: "Lavendel", f: "#9a6ac8" }, heidelbeere: { name: "Heidelbeeren", f: "#4a5ab0" },
     raps: { name: "Raps", f: "#f0e040" }, kraeuter: { name: "Kräuter", f: "#5aa04a" }, melone: { name: "Melonen", f: "#4a9a3a" },
     eier: { name: "Eier", f: "#f8f0dc" }, milch: { name: "Milch", f: "#ffffff" }, wolle: { name: "Wolle", f: "#e8e0d0" }, honig: { name: "Honig", f: "#f0a820" },
-    mehl: { name: "Mehl", f: "#f0ead8" }, brot: { name: "Brot", f: "#c8853a" }, kaese: { name: "Käse", f: "#f8d050" }, bretter: { name: "Bretter", f: "#c8955a" }
+    mehl: { name: "Mehl", f: "#f0ead8" }, brot: { name: "Brot", f: "#c8853a" }, kaese: { name: "Käse", f: "#f8d050" }, bretter: { name: "Bretter", f: "#c8955a" },
+    fisch: { name: "Fische", f: "#6a9ac0" }
   };
   /* Pflanzen: lv = ab Dorf-Level, min = Minuten pro Wachstumsstufe (3 Stufen), ertrag pro Feld */
   const PFLANZEN = [
@@ -54,7 +55,7 @@
     G("sternwarte", "Sternwarte", 30, 2, 3, { stein: 80, bretter: 50, lavendel: 10 }, { form: "sternwarte" }, "Nachts leuchten Sterne"),
     G("seilbahn", "Seilbahn", 34, 2, 2, { bretter: 90, stein: 90 }, { wand: "stein", dach: "rot", seil: 1 }, "Fährt zur Alp hinauf"),
     G("alphuette", "Alphütte", 36, 2, 2, { holz: 120, kaese: 20 }, { wand: "dunkel", dach: "grau", kamin: 1 }, "Alpkäse"),
-    G("rathaus", "Dorfhaus", 40, 4, 3, { stein: 150, bretter: 120, brot: 30 }, { wand: "creme", dach: "rot", uhr: 1, fahne: 1 }, "Das Dorf wird zur Stadt"),
+    G("dorfhaus", "Dorfhaus", 40, 4, 3, { stein: 150, bretter: 120, brot: 30 }, { wand: "creme", dach: "rot", uhr: 1, fahne: 1 }, "Das Dorf wird zur Stadt"),
     G("schloss", "Burg Sonnenbühl", 45, 4, 4, { stein: 300, bretter: 200, honig: 40 }, { form: "burg" }, "Das grösste Ziel der Klasse")
   ];
   /* Deko: kleine Sachen, 1×1 Feld */
@@ -73,11 +74,54 @@
   ];
   /* 60 Dorf-Levels. Jede gelöste Aufgabe gibt Punkte (Erfahrung) fürs ganze Dorf. */
   const LEVEL = 60;
-  const xpFuer = lv => Math.round(30 * Math.pow(lv - 1, 1.55));   /* Punkte, die man für Level lv braucht */
+  const xpFuer = lv => Math.round(150 * Math.pow(lv - 1, 1.8));   /* Punkte für Level lv. Pipo 17.12.: «die Levels gehen sehr schnell» → etwa 5× langsamer */
   const levelAus = xp => { let l = 1; while (l < LEVEL && xp >= xpFuer(l + 1)) l++; return l; };
   /* Land: das Dorf wird grösser (Pipo: sehr viel zum Bauen) */
-  const ERWEITERUNG = [{ lv: 5, name: "Zoo-Wiese am Bach" }, { lv: 10, name: "Obstgarten" }, { lv: 15, name: "Hügel" }, { lv: 22, name: "Seeufer" }, { lv: 30, name: "Alp" }, { lv: 40, name: "Burgberg" }];
-  window.HofDaten = { SACHEN, PFLANZEN, GEBAEUDE, DEKO, LEVEL, xpFuer, levelAus, ERWEITERUNG };
+  /* Landstücke (Pipo 17.12.: «viel mehr Bauplätze»): der Reihe nach kaufen */
+  const ERWEITERUNG = [
+    { lv: 6, name: "Tierpark-Wiese am Bach", kosten: { holz: 40, stein: 20 } },
+    { lv: 10, name: "Obstgarten", kosten: { holz: 80, stein: 40, bretter: 10 } },
+    { lv: 14, name: "Hügel", kosten: { holz: 120, stein: 80, bretter: 20 } },
+    { lv: 18, name: "Seeufer", kosten: { holz: 160, stein: 120, bretter: 30, brot: 10 } },
+    { lv: 22, name: "Alp", kosten: { holz: 220, stein: 160, bretter: 40, kaese: 10 } },
+    { lv: 26, name: "Burgberg", kosten: { holz: 300, stein: 240, bretter: 60, honig: 20 } },
+    /* Pipo 17.12.: «gegen rechts und unten mehr Land» */
+    { lv: 30, name: "Ackerland Sonnenhang", kosten: { holz: 360, stein: 280, bretter: 70, brot: 20 } },
+    { lv: 35, name: "Bienenwiese", kosten: { holz: 420, stein: 320, bretter: 80, honig: 25 } },
+    { lv: 40, name: "Birkenwald", kosten: { holz: 480, stein: 360, bretter: 90, kaese: 25 } },
+    { lv: 45, name: "Schilfried", kosten: { holz: 540, stein: 400, bretter: 100, fisch: 30 } },
+    { lv: 50, name: "Felsental", kosten: { holz: 600, stein: 460, bretter: 110, brot: 40 } },
+    { lv: 55, name: "Sonnenbühl-Höhe", kosten: { holz: 700, stein: 520, bretter: 130, honig: 40 } }
+  ];
+  /* Fische (Pipo 17.12.: «ich will auch angeln können»). ort: bach, see oder beide. selten 1 (oft) bis 4 (ganz selten).
+     cm = [klein, gross]. f: B Körper, L Bauch, D Rücken/Flossen, P Muster */
+  const FI = (id, name, ort, selten, lv, cm, f, muster, form) => ({ id, name, ort, selten, lv, cm, f, muster, form });
+  const FISCHE = [
+    FI("elritze", "Elritze", "bach", 1, 1, [5, 10], { B: "#8a9a6a", L: "#e8d0a0", D: "#4a5a3a", P: "#2a3a2a" }, "streifen", "klein"),
+    FI("groppe", "Groppe", "bach", 1, 1, [8, 15], { B: "#8a7a5a", L: "#d8c8a0", D: "#5a4a32", P: "#4a3a22" }, "flecken", "dick"),
+    FI("alet", "Alet", "beide", 1, 2, [20, 45], { B: "#a8b0a8", L: "#f0f0e8", D: "#5a6a6a", P: "#c86a3a" }),
+    FI("bachforelle", "Bachforelle", "bach", 2, 1, [20, 45], { B: "#a88a4a", L: "#f0e0b0", D: "#6a5a2a", P: "#d83a2e" }, "punkte"),
+    FI("aesche", "Äsche", "bach", 2, 4, [25, 45], { B: "#9aa0a8", L: "#e8e8e8", D: "#5a6070", P: "#3a4050" }, "punkte", "segel"),
+    FI("barbe", "Barbe", "bach", 2, 6, [30, 60], { B: "#b0a070", L: "#f0e8c8", D: "#6a5a3a" }, null, "lang"),
+    FI("regenbogen", "Regenbogenforelle", "beide", 2, 8, [25, 55], { B: "#a8b8a0", L: "#f0f0e0", D: "#5a6a5a", P: "#e07a9a" }, "band"),
+    FI("aal", "Aal", "beide", 3, 12, [50, 100], { B: "#5a5a3a", L: "#c8c090", D: "#3a3a22" }, null, "aal"),
+    FI("goldforelle", "Goldforelle", "bach", 4, 20, [30, 55], { B: "#f0c040", L: "#f8e8a0", D: "#c8901a", P: "#f8f0c0" }, "punkte"),
+    FI("egli", "Egli", "see", 1, 1, [15, 35], { B: "#9ab05a", L: "#f0e8c0", D: "#4a6a2a", P: "#2a3a1a" }, "streifen"),
+    FI("rotauge", "Rotauge", "see", 1, 1, [15, 30], { B: "#b8c0c8", L: "#f4f4f4", D: "#6a7080" }),
+    FI("brachsmen", "Brachsmen", "see", 1, 3, [30, 60], { B: "#b0a890", L: "#e8e0d0", D: "#6a6450" }, null, "hoch"),
+    FI("felchen", "Felchen", "see", 2, 1, [30, 50], { B: "#c8d0d8", L: "#f8f8f8", D: "#6a7a8a" }),
+    FI("schleie", "Schleie", "see", 2, 5, [25, 50], { B: "#6a8a3a", L: "#c8b060", D: "#3a5a22" }, null, "dick"),
+    FI("karpfen", "Karpfen", "see", 2, 7, [40, 80], { B: "#a88a3a", L: "#e8d090", D: "#6a5420", P: "#c8a050" }, "schuppen", "hoch"),
+    FI("saibling", "Seesaibling", "see", 3, 10, [25, 45], { B: "#7a8a6a", L: "#e8703a", D: "#4a5a3a", P: "#f8e0c0" }, "punkte"),
+    FI("zander", "Zander", "see", 3, 14, [40, 80], { B: "#a0a890", L: "#e8e8e0", D: "#5a6050", P: "#4a5040" }, "streifen", "lang"),
+    FI("hecht", "Hecht", "see", 3, 16, [50, 110], { B: "#7a9a4a", L: "#e8e0b0", D: "#4a6a2a", P: "#c8d890" }, "flecken", "lang"),
+    FI("seeforelle", "Seeforelle", "see", 3, 18, [40, 90], { B: "#a8b0b8", L: "#f0f0f0", D: "#5a6a7a", P: "#2a2a3a" }, "punkte"),
+    FI("wels", "Wels", "see", 4, 25, [80, 200], { B: "#5a5048", L: "#c8b8a0", D: "#3a322a", P: "#7a6a5a" }, "flecken", "wels"),
+    FI("stiefel", "Alter Stiefel", "beide", 1, 1, [0, 0], {}, null, "stiefel")
+  ];
+  /* Rathaus der 5. Klasse (Pipo 17.12.: «in der Mitte ist das Rathaus der 5. Klasse»): steht schon, kann ausgebaut werden */
+  GEBAEUDE.push({ ...G("rathaus", "Rathaus der 5. Klasse", 1, 4, 4, { holz: 40, stein: 40, bretter: 6 }, { form: "rathaus" }, "Hier trifft sich die Klasse: Bestelltafel, Wochenziel und Sternenladen"), fest: true });
+  window.HofDaten = { SACHEN, PFLANZEN, GEBAEUDE, DEKO, LEVEL, xpFuer, levelAus, ERWEITERUNG, FISCHE };
 })();
 /* Pipo 17.12. 22.41: 100 Tiere, «ein bisschen Richtung Zoo», besonders Schneeleopard und Lemuren.
    Jedes Tier lebt in einem Gehege (geh). v = Pixel-Vorlage in hof.js, f = Farben (B Körper, L hell, D dunkel/Beine, N Nase/Schnabel, H Hörner, T Schwanz, P Muster),
@@ -164,10 +208,10 @@
     T("chamaeleon", "Chamäleon", "dschungel", "reptil", 14, "salat", { B: "#5ab84a", L: "#a8e070", D: "#2e6a2a", N: "#5ab84a", P: "#f0d040" }, "streifen"),
     T("panther", "Schwarzer Panther", "dschungel", "katze", 22, "eier", { B: "#2a2a32", L: "#3a3a44", D: "#1a1a22", N: "#4a4a54" }),
     /* Polarwelt */
-    T("eisbaer", "Eisbär", "polar", "baer", 18, "eier", { B: "#f4f4ee", L: "#ffffff", D: "#c8c8c0", N: "#2a2a2a" }),
-    T("pinguin", "Pinguin", "polar", "pinguin", 18, "eier", { B: "#2a2a32", L: "#f8f8f8", D: "#2a2a32", N: "#f0a020" }),
-    T("kaiserpinguin", "Kaiserpinguin", "polar", "pinguin", 21, "eier", { B: "#2a3040", L: "#fff8e0", D: "#2a3040", N: "#f0b030" }),
-    T("robbe", "Robbe", "polar", "flosse", 19, "eier", { B: "#8a8a8a", L: "#c8c8c8", D: "#4a4a4a", N: "#2a2a2a", P: "#5a5a5a" }, "flecken"),
+    T("eisbaer", "Eisbär", "polar", "baer", 18, "fisch", { B: "#f4f4ee", L: "#ffffff", D: "#c8c8c0", N: "#2a2a2a" }),
+    T("pinguin", "Pinguin", "polar", "pinguin", 18, "fisch", { B: "#2a2a32", L: "#f8f8f8", D: "#2a2a32", N: "#f0a020" }),
+    T("kaiserpinguin", "Kaiserpinguin", "polar", "pinguin", 21, "fisch", { B: "#2a3040", L: "#fff8e0", D: "#2a3040", N: "#f0b030" }),
+    T("robbe", "Robbe", "polar", "flosse", 19, "fisch", { B: "#8a8a8a", L: "#c8c8c8", D: "#4a4a4a", N: "#2a2a2a", P: "#5a5a5a" }, "flecken"),
     T("seeloewe", "Seelöwe", "polar", "flosse", 20, "eier", { B: "#6a4a32", L: "#8a6a4a", D: "#3a2a1a", N: "#2a1a12" }),
     T("walross", "Walross", "polar", "flosse", 23, "eier", { B: "#9a6a4a", L: "#c8986a", D: "#5a3a22", N: "#f8f0dc" }),
     T("polarfuchs", "Polarfuchs", "polar", "klein", 18, "eier", { B: "#f8f8f4", L: "#ffffff", D: "#c8c8c0", N: "#2a2a2a", T: "#f8f8f4" }),
@@ -183,7 +227,7 @@
     T("rochen", "Rochen", "aquarium", "flosse", 27, "eier", { B: "#8a9aa8", L: "#c8d4dc", D: "#4a5a68", N: "#8a9aa8", P: "#4a5a68" }, "flecken"),
     T("hai", "Hai", "aquarium", "flosse", 30, "eier", { B: "#6a7a8a", L: "#e8ecf0", D: "#3a4a5a", N: "#6a7a8a" }),
     T("meeresschildkroete", "Meeresschildkröte", "aquarium", "schild", 28, "salat", { B: "#6a9a5a", L: "#a8c888", D: "#3a5a2a", N: "#6a9a5a", P: "#8a6a3a" }),
-    T("otter", "Otter", "aquarium", "klein", 20, "eier", { B: "#7a5a3a", L: "#c8a878", D: "#3a2a1a", N: "#2a1a12", T: "#7a5a3a" }),
+    T("otter", "Otter", "aquarium", "klein", 20, "fisch", { B: "#7a5a3a", L: "#c8a878", D: "#3a2a1a", N: "#2a1a12", T: "#7a5a3a" }),
     T("schildkroete", "Schildkröte", "terrarium", "schild", 24, "salat", { B: "#8a9a5a", L: "#b8c888", D: "#4a5a2a", N: "#8a9a5a", P: "#a8803a" }),
     T("krokodil", "Krokodil", "terrarium", "reptil", 30, "eier", { B: "#4a7a3a", L: "#a8b870", D: "#2a4a22", N: "#4a7a3a", P: "#2a4a22" }, "flecken"),
     T("leguan", "Leguan", "terrarium", "reptil", 25, "salat", { B: "#6ab05a", L: "#c8e0a0", D: "#3a6a2a", N: "#6ab05a", P: "#3a6a2a" }, "streifen"),
@@ -193,13 +237,27 @@
   ];
   /* Gehege (im Bau-Katalog). platz = so viele Tiere passen hinein (pro Stufe +1) */
   const GEHEGE = {
-    weide: { name: "Weide", platz: 99 }, wald: { name: "Waldgehege", platz: 4 }, berg: { name: "Berggehege", platz: 4 }, dschungel: { name: "Affenwald", platz: 5 },
-    savanne: { name: "Savanne", platz: 5 }, polar: { name: "Polarwelt", platz: 4 }, aquarium: { name: "Aquarium", platz: 5 }, terrarium: { name: "Terrarium", platz: 4 }
+    weide: { name: "Weide", platz: 99 }, wald: { name: "Waldgehege", platz: 6 }, berg: { name: "Berggehege", platz: 6 }, dschungel: { name: "Affenwald", platz: 7 },
+    savanne: { name: "Savanne", platz: 7 }, polar: { name: "Polarwelt", platz: 6 }, aquarium: { name: "Aquarium", platz: 7 }, terrarium: { name: "Terrarium", platz: 6 }
+  };
+  /* Einrichtung der Gehege (Pipo 17.12.: «Sachen drin, bei denen sich die Tiere wohlfühlen, das müssen die Kinder aber auch kaufen»).
+     Jede Sache: +3 Glück für alle Tiere im Gehege, Glück sinkt 15 % langsamer. */
+  const KO = [{ holz: 12 }, { holz: 10, stein: 8 }, { stein: 16 }, { holz: 18, bretter: 4 }, { stein: 12, holz: 8 }, { bretter: 8, holz: 10 }];
+  const E6 = (liste) => liste.map(([id, name], i) => ({ id, name, kosten: KO[i] }));
+  const EINRICHTUNG = {
+    weide: E6([["traenke", "Tränke"], ["unterstand", "Unterstand"], ["buerste", "Kratzbürste"], ["heuraufe", "Heuraufe"], ["strohbett", "Strohbett"], ["sandbad", "Sandbad für Hühner"]]),
+    wald: E6([["futterkrippe", "Futterkrippe"], ["baumhoehle", "Hohler Baumstamm"], ["teich", "Kleiner Teich"], ["laubhaufen", "Laubhaufen"], ["kletterbaum", "Kletterbaum"], ["salzstein", "Salzleckstein"]]),
+    berg: E6([["kletterfels", "Kletterfelsen"], ["hoehle", "Höhle"], ["wasserfall", "Wasserfall"], ["schneehuegel", "Schneehügel"], ["aussicht", "Aussichtsfelsen"], ["heuraufe", "Heuraufe"]]),
+    dschungel: E6([["lianen", "Lianen"], ["baumhaus", "Baumhaus"], ["haengebruecke", "Hängebrücke"], ["bananen", "Bananenstaude"], ["haengematte", "Hängematte"], ["becken", "Wasserbecken"]]),
+    savanne: E6([["wasserloch", "Wasserloch"], ["akazie", "Schattenbaum"], ["termiten", "Termitenhügel"], ["sandbad", "Sandbad"], ["futterkorb", "Hoher Futterkorb"], ["felsen", "Sonnenfelsen"]]),
+    polar: E6([["eisberg", "Eisberg"], ["rutsche", "Eisrutsche"], ["tauchbecken", "Tauchbecken"], ["schneehoehle", "Schneehöhle"], ["schollen", "Eisschollen"], ["fischkiste", "Fischkiste"]]),
+    aquarium: E6([["korallen", "Korallen"], ["wrack", "Schiffswrack"], ["truhe", "Schatztruhe"], ["seegras", "Seegras"], ["riff", "Felsenhöhle"], ["blasen", "Luftblasen"]]),
+    terrarium: E6([["lampe", "Wärmelampe"], ["ast", "Kletterast"], ["schale", "Wasserschale"], ["duene", "Sanddüne"], ["kaktus", "Kaktus"], ["versteck", "Versteck"]])
   };
   const G = window.HofDaten.GEBAEUDE, neu = (id, name, lv, w, h, kosten, geh) => ({ id, name, lv, w, h, kosten, aussehen: { form: "gehege", geh }, macht: `Hier wohnen bis zu ${GEHEGE[geh].platz} Tiere`, geh });
-  G.push(neu("waldgehege", "Waldgehege", 3, 3, 3, { holz: 30, stein: 10 }, "wald"), neu("berggehege", "Berggehege", 6, 3, 3, { stein: 40, holz: 10 }, "berg"),
-    neu("affenwald", "Affenwald", 8, 3, 3, { holz: 40, bretter: 6 }, "dschungel"), neu("savanne", "Savanne", 12, 4, 3, { holz: 40, stein: 30, weizen: 20 }, "savanne"),
-    neu("polarwelt", "Polarwelt", 18, 3, 3, { stein: 70, bretter: 30 }, "polar"), neu("aquarium", "Aquarium", 22, 3, 2, { stein: 60, bretter: 40 }, "aquarium"), neu("terrarium", "Terrarium", 24, 2, 2, { stein: 40, bretter: 30 }, "terrarium"));
+  G.push(neu("waldgehege", "Waldgehege", 3, 4, 4, { holz: 30, stein: 10 }, "wald"), neu("berggehege", "Berggehege", 6, 4, 4, { stein: 40, holz: 10 }, "berg"),
+    neu("affenwald", "Affenwald", 8, 4, 4, { holz: 40, bretter: 6 }, "dschungel"), neu("savanne", "Savanne", 12, 4, 4, { holz: 40, stein: 30, weizen: 20 }, "savanne"),
+    neu("polarwelt", "Polarwelt", 18, 4, 4, { stein: 70, bretter: 30 }, "polar"), neu("aquarium", "Aquarium", 22, 4, 3, { stein: 60, bretter: 40 }, "aquarium"), neu("terrarium", "Terrarium", 24, 3, 2, { stein: 40, bretter: 30 }, "terrarium"));
   G.sort((a, b) => a.lv - b.lv);
-  Object.assign(window.HofDaten, { TIERARTEN, GEHEGE });
+  Object.assign(window.HofDaten, { TIERARTEN, GEHEGE, EINRICHTUNG });
 })();
