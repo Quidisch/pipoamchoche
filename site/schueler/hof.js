@@ -786,7 +786,7 @@
   const glanz = b => Math.max(0, Math.round((b.glanz ?? 100) - (jetzt() - (b.t || jetzt())) / (4 * 864000)));
   const dorfGlanz = () => { const g = Object.values(S.bau).filter(b => b.fertig).map(glanz); return g.length ? Math.round(g.reduce((a, b) => a + b, 0) / g.length) : 100; };
   let lagerVorher = null;
-  function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); S.log.unshift({ n, w }); S.log = S.log.slice(0, 30);
+  function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); S.log.unshift({ n, w }); S.log = S.log.slice(0, 30);
     const d = {}; if (lagerVorher) for (const k of new Set([...Object.keys(S.lager), ...Object.keys(lagerVorher)])){ const v = (S.lager[k] || 0) - (lagerVorher[k] || 0); if (v) d[k] = v; }
     if (Object.keys(d).length){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || [])].slice(0, 60); }
     lagerVorher = { ...S.lager }; }
@@ -1009,6 +1009,7 @@
     for (const o of objekte){ o.d(); if (o.rauch) for (const r of o.rauch) if (Math.random() < dt / 260) teilchen.push({ x: r[0] + Math.random() * 2, y: r[1], vx: .004 + Math.random() * .006, vy: -.012, t: 1800, f: "rauch" }); }
     if (angelSpiel) angelTakt();
     if (window.KlassenHofMehr) KlassenHofMehr.takt(g, t, dt, cam, cv.width, cv.height);
+    if (window.KlassenHofWelt) KlassenHofWelt.zeichnen(g, t, dt, cam, cv.width, cv.height);
     if (window.KlassenHofFeste){ KlassenHofFeste.takt(); KlassenHofFeste.zeichnen(g, t); }
     if (window.KlassenHofLern) KlassenHofLern.zeichnen(g, t);
     /* Teilchen: Rauch, Funken */
@@ -1453,7 +1454,7 @@
       ? `<div class="kh-tname"><b>${E(t.name)}</b><span>Götti/Gotti: ${E(t.pate === S.ich ? "du" : t.pate)}</span><button class="kh-link" data-act="umbenennen">Name ändern (Passwort von Herrn Wetter)</button></div>`
       : `<div class="kh-tname neu"><span>Dieses Tier hat noch keinen Namen. Gib ihm einen, dann bist du sein Götti oder Gotti. Das geht nur einmal!</span><div class="kh-nein"><input maxlength="14" placeholder="Name" aria-label="Name des Tiers"><button class="kh-knopf klein" data-act="taufen"><b>Namen geben</b></button></div></div>`;
     menu(a.name + (t.baby && t.baby > jetzt() ? " (Junges)" : ""), `<div class="kh-tkopf"><img src="${tierUrl(t.art)}" alt=""><div>${nameHtml}<div class="kh-glanz"><span>Glück</span><span class="kh-bar ${gl < 30 ? "rot" : gl < 60 ? "gelb" : ""}"><i style="width:${gl}%"></i></span><b>${gl} %</b></div>
-      <p class="kh-klein">Lieblingsfutter: <img src="${symbolUrl(a.futter)}" alt="" class="kh-mini"> ${E(futter.name)}.${gl < 30 ? " <b class=\"kh-warn\">Ist traurig und hungrig!</b>" : ""}</p></div></div><div class="kh-umb" hidden></div>`,
+      <p class="kh-klein">Lieblingsfutter: <img src="${symbolUrl(a.futter)}" alt="" class="kh-mini"> ${E(futter.name)}.${gl < 30 ? " <b class=\"kh-warn\">Ist traurig und hungrig!</b>" : ""}</p></div></div>${(window.HofSteckbrief && HofSteckbrief[t.art]) ? (sb => `<details class="kh-steck"><summary>Steckbrief: ${E(a.name)}</summary><dl><dt>Lebt</dt><dd>${E(sb.wo)}</dd><dt>Frisst</dt><dd>${E(sb.isst)}</dd><dt>Grösse</dt><dd>${E(sb.gross)}</dd><dt>Alter</dt><dd>${E(sb.alt)}</dd></dl><p><b>Wusstest du?</b> ${E(sb.extra)}</p></details>`)(HofSteckbrief[t.art]) : ""}<div class="kh-umb" hidden></div>`,
       [{ t: "Streicheln", sub: gestreichelt[u] > jetzt() ? "Es hat gerade genug gestreichelt" : "+5 Glück", nein: gestreichelt[u] > jetzt() && "Gleich wieder", go: () => { gestreichelt[u] = jetzt() + 20000; t.glueck = Math.min(100, tierGlueck(t) + 5); t.t = jetzt(); if (walker){ for (let k = 0; k < 6; k++) setTimeout(() => zahlen.push({ x: walker.x - 4 + Math.random() * 8, y: walker.y - 14, txt: "", f: "herz", t: 1400 }), k * 160); walker.ziel = null; walker.warte = 2500; } speichern(); tierMenu(u); } },
        { t: "Füttern", sub: `1 ${futter.name} + 1 Aufgabe = +35 Glück`, nein: (S.lager[a.futter] || 0) < 1 && `Kein ${futter.name} im Lager`, go: () => arbeit(walker ? walker.x : 0, walker ? walker.y + 6 : 0, () => { S.lager[a.futter] -= 1; t.glueck = Math.min(100, tierGlueck(t) + 35); t.t = jetzt(); S.rang[S.ich] = (S.rang[S.ich] || 0) + 1; log(S.ich, `hat ${t.name || a.name} gefüttert`); if (walker) funken(walker.x, walker.y - 10, "#e04a5a"); }, 4, () => tierMenu(u)) }]);
     const m = ov.querySelector(".kh-menu");
@@ -1660,6 +1661,7 @@
     addEventListener("keydown", tasten);
     addEventListener("resize", groesse);
     if (window.KlassenHofOnline) KlassenHofOnline.start();
+    if (window.KlassenHofWelt) KlassenHofWelt.knopf(ov);
     raf = requestAnimationFrame(zeichnen);
     if (!localStorage.getItem(KEY)) setTimeout(() => hinweis("Hoi! Ich bin Esel Fridolin. Das ist euer gemeinsamer Hof: alle aus der Klasse arbeiten hier zusammen.", true), 500);
     if (S.ich === "Du") setTimeout(() => { if (ov && S.ich === "Du") nameMenu(); }, 900);

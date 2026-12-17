@@ -294,3 +294,11 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-abzrund img{width:26px;height:26px;image-rendering:pixelated}
 .kh-abz small{color:#6a5a48;font-size:.75rem;line-height:1.2}.kh-abz .kh-abzvon{color:#8a5a32}
 @media (max-width:640px){.kh-zspalten{grid-template-columns:1fr}.kh-zspalten section+section{border-left:0;padding-left:0}.kh-festliste{grid-template-columns:1fr}}
+.kh-steck{margin:8px 0;border:1px solid #d8ccb4;border-radius:8px;background:#fbf7ee;padding:6px 10px}
+.kh-steck summary{cursor:pointer;font-weight:700;color:#8a5a32}
+.kh-steck dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0 4px}.kh-steck dt{font-weight:700;color:#6a5a48}.kh-steck dd{margin:0}
+.kh-steck p{margin:4px 0}
+.kh-zoom .kh-tonknopf{width:auto;height:30px;padding:0 8px;font-size:12px;font-weight:800}
+.kh-zoom .kh-tonknopf.aus{background:#c8bca8;color:#5a4a3a}
+.kh-jahreszeit{align-self:flex-end;padding:3px 8px;background:rgba(43,29,20,.75);color:#f4dcaa;font:700 11px/1.4 system-ui,sans-serif;border-radius:4px;white-space:nowrap}
+.kh-welt:has(.kh-menu:not([hidden])) .kh-zoom{display:none}
