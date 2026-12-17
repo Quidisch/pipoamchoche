@@ -1,0 +1,89 @@
+/* Online-Partien von «Fünf Reiche» (Pipo 17.12.2026: «ich möchte auch noch einen online modus»).
+   Gleiche Firebase-Verbindung wie das Schach (anonyme App «schach», ../schach/netz.js).
+   Firestore kartenspiel/{Code}: a/b = uid der Spieler, an/bn = Spitznamen, da/db = Decks (Karten-ids),
+   s = "wartet" | "laeuft", sd = Startwert des Zufalls, z = Liste der Aktionen (JSON-Text {i, p, a}),
+   t/lt = Serverzeiten, lw = «wartet in der Liste» (nur offene Partien), o = "k" (Kinder) | "a" (alle).
+   Beide Geräte rechnen mit demselben Regelmotor und denselben Aktionen in derselben Reihenfolge,
+   darum sehen beide immer dieselbe Partie. Regeln: firestore.rules (match /kartenspiel/{code}). */
+
+import { verbinden, jetzt } from "../schach/netz.js?v=2";
+
+const ZEICHEN = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const neuerCode = () => { const z = new Uint32Array(6); crypto.getRandomValues(z); return [...z].map(x => ZEICHEN[x % ZEICHEN.length]).join(""); };
+export const codeOk = c => typeof c === "string" && /^[A-HJ-NP-Z2-9]{6}$/.test(c);
+export { jetzt };
+
+function lesen(snap){
+  if (!snap.exists()) return null;
+  const d = snap.data({ serverTimestamps: "estimate" });
+  const ms = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : jetzt());
+  const z = (Array.isArray(d.z) ? d.z : []).map(x => { try{ return JSON.parse(x); }catch(e){ return null; } });
+  return Object.assign({}, d, { code: snap.id, t: ms(d.t), lt: ms(d.lt), lw: d.lw ? ms(d.lw) : 0, z });
+}
+
+export async function meineUid(){ return (await verbinden()).uid; }
+
+export async function erstellen({ name, deck, offen, ort }){
+  const { F, db, uid } = await verbinden();
+  for (let i = 0; i < 6; i++){
+    const code = neuerCode();
+    const d = { a: uid, b: "", an: name, bn: "", da: deck, db: [], s: "wartet", sd: 1 + Math.floor(Math.random() * 2147483000),
+      z: [], t: F.serverTimestamp(), lt: F.serverTimestamp(), o: ort };
+    if (offen) d.lw = F.serverTimestamp();
+    try{ await F.setDoc(F.doc(db, "kartenspiel", code), d); return code; }
+    catch(e){ if (e.code !== "permission-denied" || i === 5) throw e; }
+  }
+}
+
+export async function holen(code){
+  const { F, db } = await verbinden();
+  return lesen(await F.getDoc(F.doc(db, "kartenspiel", code)));
+}
+
+export async function beitreten(code, name, deck){
+  const { F, db, uid } = await verbinden();
+  const d = await holen(code);
+  if (!d) throw new Error("fehlt");
+  if (d.a === uid || d.b === uid) return d;
+  if (d.s !== "wartet") throw new Error("besetzt");
+  const p = { b: uid, bn: name, db: deck, s: "laeuft", lt: F.serverTimestamp() };
+  if (d.lw) p.lw = F.deleteField();
+  await F.updateDoc(F.doc(db, "kartenspiel", code), p);
+  return d;
+}
+
+/* Offene Partie in der Liste halten (alle 60 s) */
+export async function halten(code){
+  const { F, db } = await verbinden();
+  await F.updateDoc(F.doc(db, "kartenspiel", code), { lw: F.serverTimestamp() });
+}
+
+export async function loeschen(code){
+  const { F, db } = await verbinden();
+  await F.deleteDoc(F.doc(db, "kartenspiel", code));
+}
+
+/* Eine Aktion anhängen. i = Nummer, die sie haben soll (Länge der Liste vorher). */
+export async function senden(code, i, p, a){
+  const { F, db } = await verbinden();
+  await F.updateDoc(F.doc(db, "kartenspiel", code), { z: F.arrayUnion(JSON.stringify({ i, p, a })), lt: F.serverTimestamp() });
+}
+
+export function beobachten(code, cb, fehler){
+  let aus = null, weg = false;
+  verbinden().then(({ F, db }) => {
+    if (weg) return;
+    aus = F.onSnapshot(F.doc(db, "kartenspiel", code), snap => cb(lesen(snap)), e => fehler && fehler(e));
+  }, e => fehler && fehler(e));
+  return () => { weg = true; aus && aus(); };
+}
+
+export function offenePartien(cb, fehler){
+  let aus = null, weg = false;
+  verbinden().then(({ F, db }) => {
+    if (weg) return;
+    const q = F.query(F.collection(db, "kartenspiel"), F.where("lw", ">", F.Timestamp.fromMillis(jetzt() - 3 * 60000)), F.orderBy("lw", "desc"), F.limit(20));
+    aus = F.onSnapshot(q, s => cb(s.docs.map(lesen).filter(Boolean)), e => fehler && fehler(e));
+  }, e => fehler && fehler(e));
+  return () => { weg = true; aus && aus(); };
+}
