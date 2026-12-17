@@ -759,7 +759,7 @@
     menu(`${def.name} · Stufe ${b.stufe} von ${MAXSTUFE}`, `<p>${E(def.macht)}.${b.stufe > 1 ? ` Stufe ${b.stufe}: ${b.stufe}× so stark.` : ""}</p><div class="kh-wachs">${Array.from({ length: MAXSTUFE }, (_, i) => `<i class="${i < b.stufe ? "an" : ""}"></i>`).join("")}</div><div class="kh-glanz"><span>Glanz</span><span class="kh-bar ${gl < 30 ? "rot" : gl < 60 ? "gelb" : ""}"><i style="width:${gl}%"></i></span><b>${gl} %</b></div>${gl < 60 ? `<p class="kh-warn">${gl < 30 ? "Ganz verstaubt! Es macht nichts mehr, bis jemand putzt." : "Es wird staubig. Wenn niemand hilft, verwahrlost es."}</p>` : ""}`, knopf);
   }
   /* ---------- Tiere: Gehege, Namen, streicheln, füttern ---------- */
-  const LEHRER_HASH = "";   /* SHA-256 von Herrn Wetters Passwort (Pipo schickt es noch) */
+  const LEHRER_HASH = "f68d7992d5807b58d635a4376baed4e1c307dd3572b402e93294d68f485693f7";   /* SHA-256 von Herrn Wetters Passwort (Pipo 17.12., gross/klein egal) */
   async function sha(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t).normalize("NFC").trim().toLowerCase())); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
   const tierUrl = art => urlCache["ta" + art] ||= tierSprite(art, 0, false).toDataURL();
   function gehegeTyp(geh){ if (geh === "weide") return "weide"; const b = S.bau[geh]; return b ? gebDef(b.id).geh : null; }
