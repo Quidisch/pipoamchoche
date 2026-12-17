@@ -78,7 +78,7 @@ for (const r of RECIPES){
 const basis = "https://pipoamchoche.ch/";
 /* Startseite zuerst und am wichtigsten. Impressum, Datenschutz und AGB tragen «noindex» und fehlen hier (Pipo 2026-12-02:
    bei Google soll die Startseite oben stehen, nicht die AGB). */
-const urls = [["", "1.0"], ["schulzimmer/", "0.8"], ["schueler/", "0.5"]].concat(RECIPES.map(r => ["rezept/" + r.id + "/", "0.6"]));
+const urls = [["", "1.0"], ["schulzimmer/", "0.8"], ["schueler/", "0.5"], ["schach/", "0.6"]].concat(RECIPES.map(r => ["rezept/" + r.id + "/", "0.6"]));
 fs.writeFileSync(path.join(root, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + urls.map(([u, p]) => "  <url><loc>" + esc(basis + u) + "</loc><priority>" + p + "</priority></url>").join("\n") + "\n</urlset>\n");
 /* Hinweise für neue Rezepte: Zutaten ohne Regal/Packung (Regel in site/einkauf.js ergänzen) und Zeichnungen ohne PNG */

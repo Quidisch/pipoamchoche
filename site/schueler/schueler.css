@@ -174,3 +174,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .s-sk-pfeil{width:14px;height:14px;border-right:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(45deg);margin:-6px 6px 0;transition:transform .2s}
 .s-spielek[aria-expanded="true"] .s-sk-pfeil{transform:rotate(-135deg);margin-top:6px}
 #sspielebox{margin-top:12px}
+/* Pipo 17.12.: Karte «Schach» */
+#sschach{margin-top:14px}
+.s-schk{background:linear-gradient(120deg,#2b2724 0%,#4a3a31 50%,#c8452c 100%);color:#fff}
+.s-schach-bild{display:flex;align-items:flex-end;height:86px;width:120px}
+.s-schach-bild img{width:64px;height:64px}
+.s-schach-bild img + img{margin-left:-14px;width:72px;height:72px}
+@media (max-width:560px){.s-schach-bild{height:70px;width:96px}.s-schach-bild img{width:52px;height:52px}.s-schach-bild img + img{width:58px;height:58px}}
+.s-schach-bild{background:linear-gradient(135deg,#f1e6d3 0 50%,#b86a50 50% 100%);justify-content:center;align-items:center}
+#sschach{margin-bottom:14px}
+
+/* Schach-Icon neben «Schülerbereich» (Pipo 17.12.) */
+.s-schach-ic{position:relative;display:inline-grid;place-items:center;width:38px;height:38px;margin-left:6px;padding:0;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);cursor:pointer;transition:background .15s,transform .15s}
+.s-schach-ic:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
+.s-schach-ic img{width:28px !important;height:28px}
+.s-schach-ic i{position:absolute;top:-7px;right:-14px;padding:1px 6px;border-radius:999px;background:#f5b731;color:#2b2724;font:800 .68rem/1.4 system-ui,sans-serif;font-style:normal;white-space:nowrap}
+.s-schach-ic i[hidden]{display:none}

@@ -1,0 +1,294 @@
+/* Schach von pipoamchoche.ch: dunkles Anthrazit mit Paprika-Rot, wie die Farben der Website.
+   Alles unter .sch, damit es im Schülerbereich nichts anderes verändert. */
+.sch{
+  --sch-bg:#211e1b; --sch-p:#2c2824; --sch-p2:#36312c; --sch-p3:#423c36; --sch-line:#4a433c;
+  --sch-ink:#f3ede4; --sch-muted:#b6ada2; --sch-akz:#e2694a; --sch-akz2:#f08c70; --sch-gold:#f2b632; --sch-gruen:#7fb36a;
+  --sch-hell:#f1e6d3; --sch-dunkel:#b86a50;
+  color:var(--sch-ink); font-family:"Inter","Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-tap-highlight-color:transparent;
+}
+.sch *{box-sizing:border-box}
+.sch [hidden]{display:none!important}
+.sch button{font:inherit;color:inherit;cursor:pointer}
+.sch button:disabled{cursor:default;opacity:.45}
+.sch-ic{display:inline-flex;width:1.15em;height:1.15em;flex:none}
+.sch-ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sch-ic svg.voll{fill:currentColor;stroke:none}
+.sch-fig{width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+
+/* ---------- Grundaufbau: Brett links, Panel rechts ---------- */
+.sch-app{display:grid;grid-template-columns:minmax(0,auto) minmax(320px,440px);gap:28px;justify-content:center;align-items:start;
+  max-width:1400px;margin:0 auto;padding:18px 20px 28px}
+.sch-brettseite{width:min(calc(100dvh - 230px),calc(100vw - 520px),860px);min-width:300px}
+.sch-panel{background:var(--sch-p);border-radius:14px;max-height:calc(100dvh - 110px);overflow:auto;display:flex;flex-direction:column;
+  box-shadow:0 10px 30px -14px rgba(0,0,0,.6)}
+.sch-panel > *:not(.sch-pkopf):not(.sch-spielpanel){margin-left:18px;margin-right:18px}
+.sch-panel h3{font-size:15px;margin:18px 18px 8px;color:var(--sch-muted);font-weight:700;letter-spacing:.01em}
+
+/* Spielerzeilen über und unter dem Brett */
+.sch-spieler{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0}
+.sch-avatar{width:40px;height:40px;border-radius:7px;background:#d9d1c5;display:grid;place-items:center;flex:none;overflow:hidden;padding:3px}
+.sch-avatar.leer{background:var(--sch-p3);color:var(--sch-muted);padding:9px}
+.sch-avatar.leer .sch-ic{width:100%;height:100%}
+.sch-avatar.bot{background:#4a6b8a}
+.sch-avatar.gross{width:84px;height:84px;border-radius:12px;padding:8px}
+.sch-sp-name{display:flex;flex-direction:column;min-width:0;flex:1}
+.sch-sp-name b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-sp-name small{font-weight:500;color:var(--sch-muted)}
+.sch-wz{color:var(--sch-muted);font-weight:500}
+.sch-denkt{animation:schPuls 1.2s infinite}
+.sch-geschl{display:flex;align-items:center;min-height:18px;flex-wrap:wrap}
+.sch-geschl i{width:18px;height:18px;margin-right:-5px;display:inline-block}
+.sch-geschl em{font-style:normal;font-size:12px;color:var(--sch-muted);margin-left:9px}
+.sch-uhr{font:700 26px/1 "Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--sch-p2);color:var(--sch-muted);
+  padding:9px 14px;border-radius:7px;min-width:112px;text-align:right}
+.sch-uhr.laeuft{background:var(--sch-ink);color:#211e1b}
+.sch-uhr.knapp.laeuft{background:var(--sch-akz);color:#fff}
+.sch-spieler.amzug .sch-avatar{box-shadow:0 0 0 3px var(--sch-akz)}
+
+/* ---------- Brett ---------- */
+.sch-brett-rahmen{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 12px 34px -14px rgba(0,0,0,.75)}
+.sch-brett{background:var(--sch-brett,none);display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
+.sch-f{position:relative;aspect-ratio:1}
+.sch-f.hell{background:var(--sch-hell)} .sch-f.dunkel{background:var(--sch-dunkel)}
+.sch-f .sch-fig{position:relative;z-index:2;padding:2%}
+.sch-f.zuletzt::before,.sch-f.gewaehlt::before{content:"";position:absolute;inset:0;background:rgba(242,190,50,.48);z-index:1}
+.sch-f.gewaehlt::before{background:rgba(242,190,50,.7)}
+.sch-f.ziel::after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:rgba(33,30,27,.28);z-index:3}
+.sch-f.ziel-schlag::after{content:"";position:absolute;inset:3%;border-radius:50%;border:6px solid rgba(33,30,27,.28);z-index:3}
+.sch-f.imschach{background-image:radial-gradient(circle,rgba(230,40,20,.9) 0,rgba(230,40,20,.55) 35%,rgba(230,40,20,0) 72%)}
+.sch-f.ueber{box-shadow:inset 0 0 0 4px rgba(255,255,255,.75)}
+.sch-f.gezogen .sch-fig{opacity:.3}
+.sch-brett.blick{filter:saturate(.85)}
+.sch-ko i{position:absolute;font:700 clamp(9px,1.35vw,15px)/1 "Inter",system-ui,sans-serif;font-style:normal;z-index:2;pointer-events:none}
+.sch-ko .r{left:5%;top:5%} .sch-ko .c{right:6%;bottom:4%}
+.sch-f.hell .sch-ko i{color:var(--sch-ko-h)} .sch-f.dunkel .sch-ko i{color:var(--sch-ko-d)}
+.sch-geist{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;will-change:transform;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.sch-geist .sch-fig{width:100%;height:100%}
+
+/* Ende-Karte und Umwandlung über dem Brett */
+.sch-brett-info{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,18,16,.45);z-index:10;animation:schAuf .25s ease-out}
+.sch-ende-k{background:var(--sch-p);border-radius:14px;padding:22px 26px;text-align:center;min-width:min(320px,86%);box-shadow:0 18px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px;align-items:center}
+.sch-ende-k > b{font-size:30px;font-weight:800}
+.sch-ende-k.sieg > b{color:var(--sch-gold)}
+.sch-ende-k > span{color:var(--sch-muted)}
+.sch-plus{display:inline-flex;align-items:center;gap:4px;color:var(--sch-gold)!important;font-weight:800;font-size:20px}
+.sch-ende-b{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.sch-ende-b button,.sch-angebot button,.sch-liste button,.sch-code button,.sch-link button,.sch-skins button,.sch-promo-k > button{
+  background:var(--sch-akz);border:0;border-radius:8px;padding:9px 14px;font-weight:700;color:#fff;display:inline-flex;align-items:center;gap:6px}
+.sch-ende-b button.sch-b2,.sch-angebot .sch-b2,.sch-liste .sch-b2,.sch-promo-k > .sch-b2{background:var(--sch-p3);color:var(--sch-ink)}
+.sch-promo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,18,16,.55);z-index:11}
+.sch-promo-k{background:var(--sch-p);border-radius:14px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.sch-promo-k > div{display:flex;gap:8px}
+.sch-promo-k > div button{width:84px;background:var(--sch-hell);border:0;border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;color:#2b2724;font-size:12px;font-weight:700}
+.sch-promo-k > div button img{width:62px;height:62px}
+
+/* ---------- Panel: Kopf, Menü ---------- */
+.sch-pkopf{display:flex;align-items:center;gap:10px;padding:16px 18px;background:var(--sch-p2);position:sticky;top:0;z-index:2;border-radius:14px 14px 0 0}
+.sch-pkopf h2{margin:0;font-size:20px;flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-pkopf-gross{justify-content:center;padding:22px 18px}
+.sch-pkopf-gross h2{font-size:30px;flex:none}
+.sch-logo{width:46px;height:46px}
+.sch-zur{background:none;border:0;padding:4px;border-radius:8px;display:inline-flex}
+.sch-zur .sch-ic{width:24px;height:24px}
+.sch-zur:hover{background:var(--sch-p3)}
+.sch-sterne{display:inline-flex;align-items:center;gap:5px;background:rgba(242,182,50,.14);color:var(--sch-gold);border-radius:99px;padding:5px 11px;font-weight:800;font-size:15px}
+.sch-pkopf-gross .sch-sterne{position:absolute;right:16px;top:16px}
+.sch-menues{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.sch-menue{display:flex;align-items:center;gap:16px;text-align:left;background:var(--sch-p2);border:0;border-radius:12px;padding:18px 18px;transition:background .15s,transform .15s}
+.sch-menue:hover{background:var(--sch-p3)}
+.sch-menue:active{transform:scale(.99)}
+.sch-menue b{display:block;font-size:20px;font-weight:800}
+.sch-menue small{display:block;color:var(--sch-muted);font-size:14px;margin-top:3px;line-height:1.35}
+.sch-menue-ic{width:54px;height:54px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--sch-p3);color:var(--sch-akz2)}
+.sch-menue-ic .sch-ic{width:30px;height:30px}
+.sch-menue:nth-child(1) .sch-menue-ic{color:var(--sch-gold)}
+.sch-menue:nth-child(2) .sch-menue-ic{color:#8ec5ff}
+.sch-menue:nth-child(3) .sch-menue-ic{color:var(--sch-gruen)}
+.sch-fuss{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:18px 18px 4px!important}
+.sch-fuss button{background:none;border:0;display:inline-flex;align-items:center;gap:7px;font-weight:700;padding:9px 6px;border-radius:8px;color:var(--sch-ink)}
+.sch-fuss button .sch-ic{color:var(--sch-akz2)}
+.sch-fuss button:hover{background:var(--sch-p2)}
+.sch-laufend h3{margin-left:0!important}
+.sch-regeln{margin:12px 18px 18px!important;background:var(--sch-p2);border-radius:10px;padding:2px 14px}
+.sch-regeln summary{cursor:pointer;font-weight:700;padding:11px 0;color:var(--sch-muted)}
+.sch-regeln ul{list-style:none;margin:0;padding:0}
+.sch-regeln li{display:flex;gap:10px;align-items:center;padding:4px 0;font-size:14px;line-height:1.4}
+.sch-regeln li img{width:36px;height:36px;flex:none}
+.sch-regeln p{font-size:14px;color:var(--sch-muted);line-height:1.45}
+
+/* Formulare */
+.sch-name{display:flex;flex-direction:column;gap:6px;margin-top:16px!important}
+.sch-name span{font-size:13px;font-weight:700;color:var(--sch-muted)}
+.sch input{font:inherit;color:var(--sch-ink);background:var(--sch-bg);border:1.5px solid var(--sch-line);border-radius:9px;padding:11px 12px;min-width:0}
+.sch input:focus{outline:none;border-color:var(--sch-akz)}
+.sch-wahl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px!important}
+.sch-wahl button{flex:1 1 auto;background:var(--sch-p2);border:1.5px solid transparent;border-radius:9px;padding:10px 10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.sch-wahl button[aria-checked="true"]{border-color:var(--sch-akz);background:rgba(226,105,74,.16)}
+.sch-farben button img{width:28px;height:28px}
+.sch-zufall{display:inline-flex}.sch-zufall img{width:22px!important;height:22px!important}
+.sch-gross{display:flex;align-items:center;justify-content:center;gap:9px;width:calc(100% - 36px);margin-top:14px!important;background:var(--sch-akz);border:0;border-radius:11px;padding:15px;font-size:18px;font-weight:800;color:#fff;box-shadow:0 4px 0 #a8432b}
+.sch-gross:active{transform:translateY(2px);box-shadow:0 2px 0 #a8432b}
+.sch-zweit{background:var(--sch-p3);border:0;border-radius:10px;padding:11px 16px;font-weight:700}
+.sch-klein{font-size:13px;color:var(--sch-muted);line-height:1.45;margin-top:10px;margin-bottom:0}
+.sch-leer{color:var(--sch-muted);list-style:none;padding:12px 0;font-size:14px}
+.sch-code{display:flex;gap:8px;margin-bottom:18px!important}
+.sch-code input{flex:1;text-transform:uppercase;letter-spacing:.18em;font-weight:800}
+.sch-liste{list-style:none;padding:0;margin-top:4px;margin-bottom:6px;display:flex;flex-direction:column;gap:6px}
+.sch-liste > li:not(.sch-leer){display:flex;align-items:center;gap:10px;background:var(--sch-p2);border-radius:10px;padding:8px 10px}
+.sch-liste > li > img{width:34px;height:34px;flex:none}
+.sch-li-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.sch-li-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-li-t small{color:var(--sch-muted);font-size:13px}
+.sch-erg{font-style:normal;font-weight:800}
+.sch-erg.sieg{color:var(--sch-gruen)} .sch-erg.nieder{color:var(--sch-akz2)}
+.sch-mini-brett{background:var(--sch-brett,none);width:46px;height:46px;display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;flex:none}
+.sch-mini-brett i{background:var(--sch-hell);display:block}
+.sch-mini-brett i.d{background:var(--sch-dunkel)}
+.sch-mini-brett img{width:100%;height:100%}
+.sch-link-k{background:none;border:0;color:var(--sch-akz2);font-weight:700;padding:8px 0;margin-bottom:16px}
+
+/* Bot-Levels */
+.sch-bots{display:flex;flex-direction:column;gap:8px;margin-top:16px!important}
+.sch-bots button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--sch-p2);border:2px solid transparent;border-radius:12px;padding:10px 12px}
+.sch-bots button[aria-checked="true"]{border-color:var(--sch-akz);background:rgba(226,105,74,.14)}
+.sch-bot-fig{width:48px;height:48px;border-radius:10px;background:#4a6b8a;padding:4px;flex:none}
+.sch-bot-t{flex:1}.sch-bot-t b{display:block}.sch-bot-t small{color:var(--sch-muted);font-size:13px;line-height:1.35;display:block}
+.sch-bot-st{display:inline-flex;align-items:center;gap:3px;color:var(--sch-gold);font-weight:800}
+
+/* Warten */
+.sch-warten{text-align:center;padding:18px 0}
+.sch-warten p{line-height:1.5}
+.sch-bigcode{display:flex;justify-content:center;gap:6px;margin:16px 0}
+.sch-bigcode span{width:44px;height:56px;border-radius:9px;background:var(--sch-ink);color:#211e1b;display:grid;place-items:center;font:800 30px/1 "Inter",system-ui,sans-serif}
+.sch-link{display:flex;gap:6px;flex-wrap:wrap}
+.sch-link input{flex:1 1 180px;font-size:14px}
+.sch-punkte{display:flex;justify-content:center;gap:8px;margin:8px 0 4px}
+.sch-punkte i{width:12px;height:12px;border-radius:50%;background:var(--sch-akz);animation:schPuls 1.2s infinite}
+.sch-punkte i:nth-child(2){animation-delay:.2s}.sch-punkte i:nth-child(3){animation-delay:.4s}
+
+/* Rangliste */
+.sch-rang{list-style:none;padding:0;margin-top:12px;display:flex;flex-direction:column;gap:5px;margin-bottom:18px}
+.sch-rang > li:not(.sch-leer){display:flex;align-items:center;gap:12px;background:var(--sch-p2);border-radius:10px;padding:9px 12px}
+.sch-rang > li.ich{outline:2px solid var(--sch-akz)}
+.sch-platz{width:30px;text-align:center;font-weight:800;color:var(--sch-muted)}
+.sch-platz i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;color:#211e1b}
+.sch-platz .m1{background:#f2c94c}.sch-platz .m2{background:#cfd6dd}.sch-platz .m3{background:#d39a6a}
+.sch-wert{font-weight:800;font-size:18px}
+.sch-rang-luecke{text-align:center;color:var(--sch-muted);list-style:none}
+
+/* Laden */
+.sch-guthaben{display:flex;gap:12px;align-items:center;background:rgba(242,182,50,.12);border-radius:12px;padding:14px;margin-top:16px!important}
+.sch-guthaben > .sch-ic{width:38px;height:38px;color:var(--sch-gold)}
+.sch-guthaben b{font-size:22px;display:block}.sch-guthaben small{color:var(--sch-muted);font-size:13px}
+.sch-tabs{display:flex;gap:6px;margin-top:14px!important}
+.sch-tabs button{flex:1;background:var(--sch-p2);border:0;border-radius:9px;padding:10px;font-weight:700}
+.sch-tabs button[aria-selected="true"]{background:var(--sch-ink);color:#211e1b}
+.sch-skins{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:12px}
+.sch-skins li{background:var(--sch-p2);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px solid transparent}
+.sch-skins li.aktiv{border-color:var(--sch-akz)}
+.sch-skins li > b{font-size:14px}
+.sch-skins button{padding:7px 12px}
+.sch-skins button[data-kauf]{background:var(--sch-gold);color:#3a2a00}
+.sch-gewaehlt{font-size:13px;font-weight:800;color:var(--sch-akz2);padding:7px 0}
+.sch-vor-brett{background:var(--b,none);position:relative;display:grid;grid-template-columns:1fr 1fr;width:84px;height:84px;border-radius:6px;overflow:hidden}
+.sch-vor-brett i{background:var(--h)}.sch-vor-brett i:nth-child(2),.sch-vor-brett i:nth-child(3){background:var(--d)}
+.sch-vor-brett .v1,.sch-vor-brett .v2{position:absolute;width:50%;height:50%}
+.sch-vor-brett .v1{left:0;top:50%}.sch-vor-brett .v2{left:50%;top:0}
+.sch-vor-fig{display:grid;grid-template-columns:repeat(3,1fr);width:100%;background:linear-gradient(var(--sch-hell) 50%,var(--sch-dunkel) 50%);border-radius:6px;padding:2px}
+.sch-vor-fig img{width:100%;aspect-ratio:1}
+.sch-lizenz{margin-bottom:18px!important;font-size:12px}
+
+/* Profil */
+.sch-profil{display:flex;gap:16px;align-items:center;margin-top:18px!important}
+.sch-pname{font-size:24px;font-weight:800;display:block}
+.sch-pwert{color:var(--sch-muted)}
+.sch-pwert b{color:var(--sch-ink)}
+.sch-zahlen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px!important}
+.sch-zahlen div{background:var(--sch-p2);border-radius:10px;padding:10px 4px;text-align:center}
+.sch-zahlen b{font-size:22px;display:block}.sch-zahlen small{color:var(--sch-muted);font-size:12px}
+.sch-skinzeile{display:flex;align-items:center;gap:12px;background:var(--sch-p2);border:0;border-radius:12px;padding:10px;margin-top:12px!important;text-align:left;width:calc(100% - 36px)}
+.sch-skinzeile .sch-vor-brett{width:54px;height:54px}
+
+/* ---------- Spielpanel ---------- */
+.sch-spielpanel{display:flex;flex-direction:column;min-height:min(640px,calc(100dvh - 110px))}
+.sch-status{padding:14px 18px;font-weight:700;line-height:1.4;border-bottom:1px solid var(--sch-line)}
+.sch-status small{font-weight:500;color:var(--sch-muted)}
+.sch-status.ende{color:var(--sch-gold)}
+.sch-angebot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;background:rgba(242,182,50,.12)}
+.sch-angebot span{flex:1 1 100%;font-weight:700}
+.sch-zuege{list-style:none;margin:0;padding:6px 0;flex:1;overflow:auto;min-height:120px;max-height:52vh}
+.sch-zuege li{display:grid;grid-template-columns:44px 1fr 1fr;align-items:center;padding:1px 18px}
+.sch-zuege li:nth-child(even){background:rgba(255,255,255,.03)}
+.sch-zuege .n{color:var(--sch-muted);font-size:14px}
+.sch-zuege button{background:none;border:0;text-align:left;font-weight:700;padding:5px 8px;border-radius:6px;font-size:15px;justify-self:start}
+.sch-zuege button:hover{background:var(--sch-p3)}
+.sch-zuege button.akt{background:var(--sch-p3);box-shadow:inset 0 -2px 0 var(--sch-akz)}
+.sch-zuege .sch-leer{display:block;padding:12px 18px}
+.sch-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 18px;border-top:1px solid var(--sch-line)}
+.sch-nav button{background:var(--sch-p2);border:0;border-radius:8px;padding:11px 0;display:grid;place-items:center}
+.sch-nav button:hover:not(:disabled){background:var(--sch-p3)}
+.sch-nav .sch-ic{width:22px;height:22px}
+.sch-knoepfe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 18px 16px}
+.sch-knoepfe button{background:none;border:0;display:inline-flex;align-items:center;gap:6px;font-weight:700;padding:9px 10px;border-radius:8px}
+.sch-knoepfe button:hover:not(:disabled){background:var(--sch-p2)}
+.sch-knoepfe button.warn{background:var(--sch-akz);color:#fff}
+.sch-knoepfe .sch-ic{width:20px;height:20px}
+.sch-knopf-r{margin-left:auto;display:flex;gap:2px}
+
+/* Hinweis unten */
+.sch-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--sch-ink);color:#211e1b;padding:12px 18px;border-radius:12px;font-weight:700;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10000;max-width:min(92vw,460px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.sch-toast.an{opacity:1;transform:translate(-50%,0)}
+.sch-toast[data-art="f"]{background:var(--sch-akz);color:#fff}
+
+@keyframes schPuls{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes schAuf{from{opacity:0}to{opacity:1}}
+
+/* ---------- Handy und Tablet hochkant ---------- */
+@media (max-width:900px){
+  .sch-app{grid-template-columns:1fr;gap:12px;padding:8px 8px 20px}
+  .sch-brettseite{width:min(100%,calc(100dvh - 230px));min-width:0;margin:0 auto}
+  .sch-panel{max-height:none}
+  .sch-spielpanel{min-height:0}
+  .sch-zuege{max-height:none;flex:none;display:flex;flex-wrap:nowrap;overflow-x:auto;min-height:0;padding:8px 10px}
+  .sch-zuege li{display:flex;padding:0 4px;background:none!important;white-space:nowrap}
+  .sch-uhr{font-size:22px;min-width:96px;padding:8px 11px}
+  .sch-pkopf-gross h2{font-size:24px}
+  .sch-menue{padding:14px}
+  .sch-menue b{font-size:17px}
+  .sch-menue-ic{width:46px;height:46px}
+}
+@media (max-width:420px){ .sch-bigcode span{width:38px;height:50px;font-size:26px} .sch-avatar{width:34px;height:34px} }
+
+/* ---------- Im Schülerbereich als Fenster ---------- */
+.sch-ov{position:fixed;inset:0;z-index:900;background:#211e1b;overflow:auto;display:flex;flex-direction:column}
+.sch-ov-kopf{display:flex;align-items:center;gap:12px;padding:10px 14px;color:#f3ede4;background:#2c2824;position:sticky;top:0;z-index:5}
+.sch-ov-kopf b{font-size:18px}
+.sch-ov-zu{display:inline-flex;align-items:center;gap:6px;background:#423c36;border:0;color:#f3ede4;border-radius:9px;padding:8px 12px;font:700 15px system-ui,sans-serif;cursor:pointer}
+.sch-ov-zu .sch-ic{width:18px;height:18px}
+.sch-ov-zu .sch-ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sch-ov-inhalt{flex:1}
+body.sch-ov-offen{overflow:hidden}
+.sch-kinder .sch-app{padding-top:10px}
+.sch-kinder .sch-brettseite{width:min(calc(100dvh - 210px),calc(100vw - 520px),860px)}
+@media (max-width:900px){ .sch-kinder .sch-brettseite{width:min(100%,calc(100dvh - 270px))} }
+
+/* Chat */
+.sch-chat{border-top:1px solid var(--sch-line)}
+.sch-chat-kopf{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:12px 18px;text-align:left}
+.sch-chat-kopf b{flex:1}
+.sch-chat-kopf .sch-ic:last-child{transform:rotate(90deg);transition:transform .2s}
+.sch-chat.zu .sch-chat-kopf .sch-ic:last-child{transform:rotate(0)}
+.sch-chat.zu .sch-chat-in{display:none}
+.sch-neu{width:9px;height:9px;border-radius:50%;background:var(--sch-akz)}
+.sch-chat-in{padding:0 18px 16px}
+.sch-chat-l{list-style:none;margin:0 0 10px;padding:0;max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:5px}
+.sch-chat-l li:not(.sch-leer){background:var(--sch-p2);border-radius:10px;padding:7px 10px;max-width:88%;align-self:flex-start;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.sch-chat-l li.ich{align-self:flex-end;background:rgba(226,105,74,.22)}
+.sch-chat-l li b{display:block;font-size:12px;color:var(--sch-muted)}
+.sch-chat-f{display:flex;gap:6px}
+.sch-chat-f input{flex:1}
+.sch-chat-f button{background:var(--sch-akz);border:0;border-radius:9px;padding:0 14px;font-weight:700;color:#fff}
+.sch-saetze{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.sch-saetze button{background:var(--sch-p2);border:0;border-radius:99px;padding:6px 10px;font-size:13px;font-weight:600}
+.sch-saetze button:hover{background:var(--sch-p3)}

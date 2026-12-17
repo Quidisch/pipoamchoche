@@ -155,6 +155,38 @@ function renderSpielKnopf6(){
   spiel6Knopf.innerHTML = spielKnopf.innerHTML.replace(/<span class="s-sk-text">[\s\S]*?<\/small><\/span>/, `<span class="s-sk-text"><b>Spiele 6. Klasse</b><small>1 Spiel: Schweiz-Reise</small></span>`);
 }
 spiel6Knopf?.addEventListener("click", () => { spiele6Auf = !spiele6Auf; LS.set("schueler.spiele6Auf", spiele6Auf); renderSpielKnopf6(); });
+/* Pipo 17.12.: Schach für alle Klassen (online gegen andere Kinder, gegen den Bot, zu zweit). Code in ../schach/,
+   hier als Fenster über der Seite (kein Link nach draussen). Gleiches Spielpasswort wie Biber-Sprung. */
+const schachBox = document.getElementById("sschach");
+function renderSchach(){
+  if (!schachBox) return;
+  return; /* Pipo 17.12.: keine grosse Karte, nur das kleine Icon oben neben «Schülerbereich» */
+  schachBox.hidden = false;
+  if (schachBox.firstChild) return;
+  schachBox.innerHTML = `<button class="s-biberk s-schk" data-spiel="schach" aria-label="Schach spielen">
+    <span class="s-bk-bild s-schach-bild" aria-hidden="true"><img src="../schach/figuren/celtic/wN.svg" alt=""><img src="../schach/figuren/celtic/bK.svg" alt=""></span>
+    <span class="s-bk-text"><b>Schach</b><span>Spiel online gegen andere Kinder, gegen den Bot in vier Levels oder zu zweit an einem Gerät.</span>
+      <small>Mit deinen Sternen aus den Übungen kaufst du neue Figuren und Bretter!</small></span>
+    <span class="s-bk-go">Spielen</span></button>`;
+}
+function schachOeffnen(start){
+  back = null;
+  import("../schach/schach.js?v=2").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
+    if (!window.SpielPasswort?.gesperrt()){ weiter(); return; }
+    SpielPasswort.fragen(ov, weiter, `<img src="../schach/figuren/celtic/wN.svg" alt="" style="width:100%;height:100%">`);
+    const pw = ov.querySelector(".sp-pw"); pw?.querySelector("[data-sp-zu]")?.addEventListener("click", abbruch);
+  } })).catch(e => console.warn(e));
+}
+schachBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")) schachOeffnen(); });
+/* Pipo 17.12.: Schach nur als kleines Icon oben neben «Schülerbereich», mit Sternzahl */
+const schachIc = document.getElementById("sschachic");
+function sterneZeigen(){
+  const z = schachIc?.querySelector("i"); if (!z) return;
+  import("../schach/sterne.js?v=2").then(m => { z.textContent = "★ " + m.guthaben(); z.hidden = false; }).catch(e => console.warn(e));
+}
+schachIc?.addEventListener("click", () => schachOeffnen());
+document.addEventListener("schach-zu", sterneZeigen);
+sterneZeigen();
 const spieleDa = () => !!window.BiberSprung && SPIELE_FREI; /* Pipo 7.12.: statt Reiter die Karte unter dem Adventskalender */
 const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen" || h === "spiele") tab = h;
   const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (!["biber", "gemeinden", "alpstein", "schweiz"].includes(t[1])){ tab = "pruefungen"; testStart = t[1]; } } };
@@ -162,7 +194,7 @@ fromHash();
 const main = document.getElementById("smain");
 
 function render(){
-  renderBiber(); renderGemeinden(); renderAlpstein(); renderSpielKnopf(); renderSchweiz(); renderSpielKnopf6();
+  renderBiber(); renderGemeinden(); renderAlpstein(); renderSpielKnopf(); renderSchweiz(); renderSpielKnopf6(); renderSchach();
   if (tab === "spiele" && !spieleDa()) tab = "pruefungen";
   if (tab === "spiele"){ renderSpiele(); return; }
   const P = exams(), K = decks();
@@ -303,6 +335,7 @@ lock(); addEventListener("pointerdown", lock, { once: true }); addEventListener(
    offenes Türchen -> Kalender -> Übersicht, Karteikarten-Übung -> Auswahl -> Übersicht, Übungsprüfung -> «Wirklich beenden?». */
 function zurueck(){
   const q = sel => document.querySelector(sel);
+  if (document.querySelector(".sch-ov")){ const pw = q(".sch-ov .sp-pw [data-sp-zu]"); if (pw){ pw.click(); return; } q(".sch-ov [data-ovzu]")?.click(); return; }
   if (window.BiberSprung?.offen()){ q(".bb [data-zu]")?.click(); return; }
   if (window.AlpsteinBlick?.offen()){ const m = q(".ab [data-menu]"); if (m && !m.hidden) m.click(); else window.AlpsteinBlick.close(); return; }
   if (window.SchweizReise?.offen()){ const m = q(".sr [data-menu]"); if (m && !m.hidden) m.click(); else window.SchweizReise.close(); return; }
