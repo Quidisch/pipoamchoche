@@ -472,6 +472,47 @@ service cloud.firestore {
                     && request.resource.data.t == request.time;
     }
 
+    // Kartenspiel «Fünf Reiche» online (Pipo 17.12.2026). Beide Geräte rechnen dieselbe Partie aus der Aktionsliste z.
+    function kartenDeck(d) { return d is list && d.size() >= 60 && d.size() <= 200; }
+    match /kartenspiel/{code} {
+      allow get: if true;
+      allow list: if request.query.limit <= 30;
+      allow create: if request.auth != null
+                    && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+                    && request.resource.data.keys().hasOnly(["a", "b", "an", "bn", "da", "db", "s", "sd", "z", "t", "lt", "lw", "o"])
+                    && request.resource.data.keys().hasAll(["a", "b", "an", "bn", "da", "db", "s", "sd", "z", "t", "lt", "o"])
+                    && request.resource.data.a == request.auth.uid && request.resource.data.b == ""
+                    && schachName(request.resource.data.an) && request.resource.data.bn == ""
+                    && kartenDeck(request.resource.data.da) && request.resource.data.db == []
+                    && request.resource.data.s == "wartet" && request.resource.data.sd is int
+                    && request.resource.data.z == [] && request.resource.data.o in ["a", "k"]
+                    && request.resource.data.t == request.time && request.resource.data.lt == request.time
+                    && (!("lw" in request.resource.data) || request.resource.data.lw == request.time);
+      allow update: if request.auth != null && (
+          // offene Partie in der Liste halten (nur wer sie erstellt hat)
+          (resource.data.s == "wartet" && resource.data.a == request.auth.uid && "lw" in resource.data
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["lw"])
+           && request.resource.data.lw == request.time)
+          // mitspielen: freien Platz nehmen, Partie beginnt
+       || (resource.data.s == "wartet" && resource.data.a != request.auth.uid
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["b", "bn", "db", "s", "lt", "lw"])
+           && !("lw" in request.resource.data)
+           && request.resource.data.b == request.auth.uid && schachName(request.resource.data.bn)
+           && kartenDeck(request.resource.data.db)
+           && request.resource.data.s == "laeuft" && request.resource.data.lt == request.time)
+          // eine Aktion anhängen (nur die beiden Spieler, Liste wächst um genau eins, alte Einträge bleiben)
+       || (resource.data.s == "laeuft" && request.auth.uid in [resource.data.a, resource.data.b]
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["z", "lt"])
+           && request.resource.data.lt == request.time
+           && request.resource.data.z.size() == resource.data.z.size() + 1
+           && request.resource.data.z.size() <= 5000
+           && request.resource.data.z.hasAll(resource.data.z)
+           && request.resource.data.z[request.resource.data.z.size() - 1] is string
+           && request.resource.data.z[request.resource.data.z.size() - 1].size() <= 800)
+      );
+      allow delete: if request.auth != null && resource.data.a == request.auth.uid && resource.data.s == "wartet";
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
