@@ -166,6 +166,8 @@ export function starten(root, opt = {}){
   function skinAnwenden(){
     const b = skins.brett();
     root.style.setProperty("--sch-hell", b.hell); root.style.setProperty("--sch-dunkel", b.dunkel);
+    root.style.setProperty("--sch-brett", b.brett || "none");
+    root.style.setProperty("--sch-ko-h", (b.ko || [])[0] || b.dunkel); root.style.setProperty("--sch-ko-d", (b.ko || [])[1] || b.hell);
     root.dataset.figuren = skins.figuren().id;
   }
   skinAnwenden();
@@ -377,7 +379,7 @@ export function starten(root, opt = {}){
     const karte = (art, x) => {
       const hat = skins.hat(art, x.id), aktiv = (art === "brett" ? st.brett : st.figuren) === x.id || (!hat && false);
       const vorschau = art === "brett"
-        ? `<span class="sch-vor-brett" style="--h:${x.hell};--d:${x.dunkel}"><i></i><i></i><i></i><i></i>${figur("w", "n", skins.figuren().id).replace('class="sch-fig"', 'class="sch-fig v1"')}${figur("b", "q", skins.figuren().id).replace('class="sch-fig"', 'class="sch-fig v2"')}</span>`
+        ? `<span class="sch-vor-brett" style="--h:${x.hell};--d:${x.dunkel};--b:${x.brett || "none"}"><i></i><i></i><i></i><i></i>${figur("w", "n", skins.figuren().id).replace('class="sch-fig"', 'class="sch-fig v1"')}${figur("b", "q", skins.figuren().id).replace('class="sch-fig"', 'class="sch-fig v2"')}</span>`
         : `<span class="sch-vor-fig">${["k", "q", "n"].map(t => figur("w", t, x.id)).join("")}${["k", "q", "n"].map(t => figur("b", t, x.id)).join("")}</span>`;
       const knopf = aktiv ? `<span class="sch-gewaehlt">Gewählt</span>` : hat ? `<button type="button" data-wahl-skin="${art}:${x.id}">Wählen</button>`
         : `<button type="button" data-kauf="${art}:${x.id}" ${a.guthaben < x.preis ? "disabled" : ""}>${ic("stern")}${x.preis}</button>`;
@@ -409,7 +411,7 @@ export function starten(root, opt = {}){
       </div>
       ${nameFeld()}
       <div class="sch-zahlen"><div><b>${s}</b><small>Siege</small></div><div><b>${r}</b><small>Remis</small></div><div><b>${n}</b><small>Niederlagen</small></div><div><b>${sterne.guthaben()}</b><small>Sterne</small></div></div>
-      <button type="button" class="sch-skinzeile" data-nav="laden"><span class="sch-vor-brett" style="--h:${b.hell};--d:${b.dunkel}"><i></i><i></i><i></i><i></i>${fig("w", "k").replace('class="sch-fig"', 'class="sch-fig v1"')}${fig("b", "n").replace('class="sch-fig"', 'class="sch-fig v2"')}</span><span class="sch-li-t"><b>Dein Skin</b><small>Brett «${b.name}» · Figuren «${f.name}»</small></span>${ic("vor")}</button>
+      <button type="button" class="sch-skinzeile" data-nav="laden"><span class="sch-vor-brett" style="--h:${b.hell};--d:${b.dunkel};--b:${b.brett || "none"}"><i></i><i></i><i></i><i></i>${fig("w", "k").replace('class="sch-fig"', 'class="sch-fig v1"')}${fig("b", "n").replace('class="sch-fig"', 'class="sch-fig v2"')}</span><span class="sch-li-t"><b>Dein Skin</b><small>Brett «${b.name}» · Figuren «${f.name}»</small></span>${ic("vor")}</button>
       <h3>Letzte Partien</h3>
       ${v.length ? `<ul class="sch-liste sch-verlauf">${v.slice(0, 5).map((x, i) => {
         const geg = x.art === "bot" ? `Bot Level ${x.lvl}` : x.art === "lokal" ? "Zu zweit" : (x.ich === "w" ? x.bn : x.wn);
@@ -1020,7 +1022,7 @@ export function starten(root, opt = {}){
 
   /* Einstieg: /schach/#CODE öffnet die Partie */
   const h = kinder ? "" : location.hash.slice(1).toUpperCase();
-  if (netz.codeOk(h)) oeffnePartie(h); else zeige("menu");
+  if (netz.codeOk(h)) oeffnePartie(h); else zeige(opt.start === "laden" ? "laden" : "menu");
   const hashWechsel = () => { const c = location.hash.slice(1).toUpperCase(); if (netz.codeOk(c) && c !== sp?.code) oeffnePartie(c); };
   if (!kinder) addEventListener("hashchange", hashWechsel);
 
@@ -1040,7 +1042,7 @@ export function oeffnenFenster(opt = {}){
   document.body.appendChild(ov); document.body.classList.add("sch-ov-offen");
   fenster = { ov, app: null };
   ov.querySelector("[data-ovzu]").addEventListener("click", zurueckFenster);
-  const los = () => { if (fenster && fenster.ov === ov && !fenster.app) fenster.app = starten(ov.querySelector(".sch-ov-inhalt"), { kinder: true }); };
+  const los = () => { if (fenster && fenster.ov === ov && !fenster.app) fenster.app = starten(ov.querySelector(".sch-ov-inhalt"), { kinder: true, start: opt.start }); };
   /* vorher(ov, weiter, abbruch): z. B. Passwort im Schülerbereich */
   if (opt.vorher) opt.vorher(ov, los, () => setTimeout(schliessenFenster, 0)); else los();
 }

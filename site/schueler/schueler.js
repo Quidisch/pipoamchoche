@@ -160,6 +160,7 @@ spiel6Knopf?.addEventListener("click", () => { spiele6Auf = !spiele6Auf; LS.set(
 const schachBox = document.getElementById("sschach");
 function renderSchach(){
   if (!schachBox) return;
+  return; /* Pipo 17.12.: keine grosse Karte, nur das kleine Icon oben neben «Schülerbereich» */
   schachBox.hidden = false;
   if (schachBox.firstChild) return;
   schachBox.innerHTML = `<button class="s-biberk s-schk" data-spiel="schach" aria-label="Schach spielen">
@@ -168,15 +169,24 @@ function renderSchach(){
       <small>Mit deinen Sternen aus den Übungen kaufst du neue Figuren und Bretter!</small></span>
     <span class="s-bk-go">Spielen</span></button>`;
 }
-function schachOeffnen(){
+function schachOeffnen(start){
   back = null;
-  import("../schach/schach.js?v=1").then(m => m.oeffnenFenster({ vorher: (ov, weiter, abbruch) => {
+  import("../schach/schach.js?v=2").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
     if (!window.SpielPasswort?.gesperrt()){ weiter(); return; }
     SpielPasswort.fragen(ov, weiter, `<img src="../schach/figuren/celtic/wN.svg" alt="" style="width:100%;height:100%">`);
     const pw = ov.querySelector(".sp-pw"); pw?.querySelector("[data-sp-zu]")?.addEventListener("click", abbruch);
   } })).catch(e => console.warn(e));
 }
 schachBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")) schachOeffnen(); });
+/* Pipo 17.12.: Schach nur als kleines Icon oben neben «Schülerbereich», mit Sternzahl */
+const schachIc = document.getElementById("sschachic");
+function sterneZeigen(){
+  const z = schachIc?.querySelector("i"); if (!z) return;
+  import("../schach/sterne.js?v=2").then(m => { z.textContent = "★ " + m.guthaben(); z.hidden = false; }).catch(e => console.warn(e));
+}
+schachIc?.addEventListener("click", () => schachOeffnen());
+document.addEventListener("schach-zu", sterneZeigen);
+sterneZeigen();
 const spieleDa = () => !!window.BiberSprung && SPIELE_FREI; /* Pipo 7.12.: statt Reiter die Karte unter dem Adventskalender */
 const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen" || h === "spiele") tab = h;
   const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (!["biber", "gemeinden", "alpstein", "schweiz"].includes(t[1])){ tab = "pruefungen"; testStart = t[1]; } } };

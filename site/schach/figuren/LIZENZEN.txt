@@ -9,6 +9,7 @@ chessnut                   Alexis Luengas, https://github.com/LexLuengas/chessnu
 papercut                   Nikolay Anzarov, https://nikoichu.itch.io/  Lizenz CC BY 4.0
 totoy                      Kosal Sen  Lizenz CC BY 4.0
 rhosgfx                    RhosGFX, https://rhosgfx.itch.io/  Lizenz CC0 1.0
+kiwen-suwi                 neverRare, https://github.com/neverRare  Lizenz CC BY 4.0
 fineliner                  selbst gezeichnet für pipoamchoche.ch
 
 MIT-Lizenz (celtic, fantasy, spatial): Copyright (c) Maurizio Monge. Permission is hereby granted, free of charge, to any person

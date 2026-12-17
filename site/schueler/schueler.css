@@ -183,3 +183,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (max-width:560px){.s-schach-bild{height:70px;width:96px}.s-schach-bild img{width:52px;height:52px}.s-schach-bild img + img{width:58px;height:58px}}
 .s-schach-bild{background:linear-gradient(135deg,#f1e6d3 0 50%,#b86a50 50% 100%);justify-content:center;align-items:center}
 #sschach{margin-bottom:14px}
+
+/* Schach-Icon neben «Schülerbereich» (Pipo 17.12.) */
+.s-schach-ic{position:relative;display:inline-grid;place-items:center;width:38px;height:38px;margin-left:6px;padding:0;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);cursor:pointer;transition:background .15s,transform .15s}
+.s-schach-ic:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
+.s-schach-ic img{width:28px !important;height:28px}
+.s-schach-ic i{position:absolute;top:-7px;right:-14px;padding:1px 6px;border-radius:999px;background:#f5b731;color:#2b2724;font:800 .68rem/1.4 system-ui,sans-serif;font-style:normal;white-space:nowrap}
+.s-schach-ic i[hidden]{display:none}
