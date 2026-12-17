@@ -39,7 +39,7 @@ export function tipp(z){
     if (w.art === "unterlegen") return { text: `Wähle ${w.n} Karte${w.n > 1 ? "n" : ""}, die unter dein Deck kommt. Am besten eine, die du nicht so bald brauchst.`, ids: vorschlag.ids || [] };
     if (w.art === "angriff"){
       const ids = vorschlag.ids || [];
-      return { text: "Du darfst jetzt angreifen. Tippe die Wesen an, die angreifen sollen. Angreifer werden getappt (gedreht) und können im nächsten Zug des Gegners nicht blocken. " +
+      return { text: "Du darfst jetzt angreifen. Tippe die Wesen an, die angreifen sollen. Angreifer werden getappt (dunkel mit Pfeil) und können im nächsten Zug des Gegners nicht blocken. " +
         (ids.length ? `Tipp: Greif mit ${ids.map(id => n(z, id)).join(", ")} an.` : "Tipp: Diesmal besser nicht angreifen, die Blocker des Gegners sind zu stark."), ids };
     }
     if (w.art === "block"){
