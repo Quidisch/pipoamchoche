@@ -235,7 +235,7 @@
 .fr-buehne-text{color:var(--muted);margin:10px 0 0}
 .fr-buehne-text b{color:var(--ink)}
 .fr-panel{background:var(--p);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.fr-pkopf{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 70px;background:var(--p2);position:relative}
+.fr-pkopf{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 96px;background:var(--p2);position:relative}
 .fr-pkopf img{width:42px;height:42px}
 .fr-pkopf h2{font-size:26px;margin:0}
 .fr-pkopf .fr-sterne{position:absolute;right:14px;top:14px}
