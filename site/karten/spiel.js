@@ -125,6 +125,7 @@ function startdeckWahl(){
 function confirmBox(t){ return window.confirm(t); }
 
 const IC = {
+  pokal: '<path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/>',
   blitz: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   freunde: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>',
@@ -158,6 +159,23 @@ function statZaehlen(){
   try{ localStorage.setItem("tafel.fr.stat", JSON.stringify(st)); }catch(e){}
 }
 
+/* Spieler-Box unten links im Menü (Pipo 17.12.: «Namen usw. direkt unten links eingeben oder ändern») */
+function spielerBox(){
+  const meine = S.decks(), st = statHolen();
+  const bild = h("span", { class: "fr-sb-bild" }, (spitzname() || "?").charAt(0).toUpperCase());
+  const ein = h("input", { class: "fr-eingabe fr-sb-name", maxlength: 20, autocomplete: "nickname", spellcheck: "false", "aria-label": "Dein Spitzname",
+    placeholder: kinderModus ? "Dein Spitzname, z. B. Drachenreiter" : "Dein Spitzname", value: spitzname(),
+    on: { input: e => { nameSetzen(e.target.value); bild.textContent = (sauber(e.target.value) || "?").charAt(0).toUpperCase(); } } });
+  const deckSel = h("select", { class: "fr-select fr-sb-deck", "aria-label": "Dein Deck", on: { change: e => { S.aktivSetzen(+e.target.value); menue(); } } },
+    ...meine.map((d, i) => h("option", { value: i, selected: i === S.aktivesDeck() }, d.name + (R.deckOk(d.karten, KARTEN) || S.fehlend(d.karten).length ? " (nicht fertig)" : ""))));
+  const zahl = h("span", {}, "…"), wertung = h("span", { class: "fr-sb-wert", title: "Deine Online-Wertung" }, ic("pokal"), zahl);
+  O.rangHolen().then(r => { zahl.textContent = r ? r.p : 100; wertung.title = r ? `Online: ${r.s} Siege, ${r.v} Niederlagen` : "Noch keine Online-Partie"; }, () => { wertung.remove(); });
+  return h("div", { class: "fr-spielerbox" },
+    h("div", { class: "fr-sb-zeile" }, bild, ein, wertung),
+    h("div", { class: "fr-sb-zeile" }, h("span", { class: "fr-sb-label" }, "Deck"), meine.length ? deckSel : h("span", {}, "Noch kein Deck")),
+    h("div", { class: "fr-sb-zeile fr-sb-stat" }, h("span", {}, `${st.s} Siege`), h("span", {}, `${st.n} Niederlagen`),
+      h("button", { class: "fr-sb-link", on: { click: () => rangliste() } }, "Rangliste ›")));
+}
 function menue(){
   onlineAus();
   zurueckZiel = null;
@@ -170,7 +188,7 @@ function menue(){
   ansicht.append(h("div", { class: "fr-start" },
     h("div", { class: "fr-buehne" },
       h("div", { class: "fr-faecher" }, zeig.map(k => karte(k))),
-      h("p", { class: "fr-buehne-text" }, deck ? h("span", {}, "Dein Deck: ", h("b", {}, deck.name)) : null)),
+      spielerBox()),
     h("div", { class: "fr-panel" },
       h("div", { class: "fr-pkopf" }, h("img", { src: new URL("logo.svg", import.meta.url).href, alt: "" }), h("h2", {}, "Spiele Fünf Reiche"),
         h("span", { class: "fr-sterne", title: "Deine Sterne aus den Übungen" }, ic("stern"), h("b", {}, String(S.guthaben())))),

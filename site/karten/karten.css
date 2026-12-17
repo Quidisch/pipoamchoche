@@ -472,3 +472,14 @@ label.fr-tut-lehrer{display:block}
 .fr-rang-nr{flex:0 0 32px;text-align:center;font-weight:800;font-size:18px}
 .fr-rang-p{font-weight:900;font-size:20px;color:var(--gold)}
 .fr-rang-mein{font-weight:700;font-size:17px}
+/* Spieler-Box im Menü (Pipo 17.12.) */
+.fr-spielerbox{margin-top:16px;background:var(--p);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;width:min(420px,100%);align-self:flex-start}
+.fr-sb-zeile{display:flex;align-items:center;gap:10px}
+.fr-sb-bild{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;background:var(--akz);color:#fff}
+.fr-sb-name{flex:1;min-width:0;font-size:17px;font-weight:700}
+.fr-sb-wert{font-weight:900;color:var(--gold);white-space:nowrap;display:flex;align-items:center;gap:4px}
+.fr-sb-wert .fr-ic svg{width:18px;height:18px}
+.fr-sb-label{color:var(--muted);font-size:14px;width:42px}
+.fr-sb-deck{flex:1;min-width:0}
+.fr-sb-stat{color:var(--muted);font-size:14px;gap:14px;flex-wrap:wrap}
+.fr-sb-link{margin-left:auto;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
