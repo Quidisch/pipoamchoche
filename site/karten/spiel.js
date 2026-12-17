@@ -125,6 +125,16 @@ function startdeckWahl(){
 function confirmBox(t){ return window.confirm(t); }
 
 const IC = {
+  pokal: '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/> <path d="M4 22h16"/> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+  geschenk: '<path d="M12 7v14"/> <path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/> <path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/> <rect x="3" y="7" width="18" height="4" rx="1"/>',
+  flamme: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+  herz: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
+  ton: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/> <path d="M16 9a5 5 0 0 1 0 6"/> <path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  stumm: '<path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/> <path d="m16.5 14.5 5-5"/> <path d="m16.5 9.5 5 5"/>',
+  tipp: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/> <path d="M9 18h6"/> <path d="M10 22h4"/>',
+  spross: '<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/> <path d="M5 21h14"/>',
+  schwerter: '<path d="m13 19 6-6"/> <path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/> <path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/> <path d="m16 16 4 4"/> <path d="m19 21 2-2"/> <path d="m5 14 4 4"/> <path d="m5 21-2-2"/> <path d="M7.5 16.5 4 20"/>',
+  funkeln: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/> <path d="M20 2v4"/> <path d="M22 4h-4"/> <circle cx="4" cy="20" r="2"/>',
   blitz: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   freunde: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>',
@@ -271,7 +281,7 @@ function onlineAnsicht(freunde){
     }, e => { liste.innerHTML = ""; liste.append(h("li", { class: "fr-leer" }, fehlerText(e))); });
   }
   teile.push(h("h3", {}, "Rangliste"), h("p", { class: "fr-hinweis" }, "Jede Online-Partie zählt: Sieg +10, Niederlage −6. Alle starten mit 100."),
-    h("button", { class: "fr-knopf", on: { click: () => rangliste(() => onlineAnsicht(freunde)) } }, "🏆 Rangliste ansehen"));
+    h("button", { class: "fr-knopf", on: { click: () => rangliste(() => onlineAnsicht(freunde)) } }, ic("pokal"), " Rangliste ansehen"));
   ansicht.append(h("div", { class: "fr-seite fr-schmal" }, teile));
 }
 /* Rangliste der Online-Partien (Pipo 17.12.) */
@@ -279,13 +289,13 @@ async function rangliste(zurueck){
   ansicht.innerHTML = "";
   const liste = h("ol", { class: "fr-rang" }, h("li", { class: "fr-leer" }, "Wird geladen …"));
   const mein = h("p", { class: "fr-rang-mein" });
-  ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("🏆 Rangliste", zurueck || menue), mein, liste));
+  ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("Rangliste", zurueck || menue), mein, liste));
   try{
     const [uid, alle] = await Promise.all([O.meineUid(), O.rangListe()]);
     liste.innerHTML = "";
     if (!alle.length) liste.append(h("li", { class: "fr-leer" }, "Noch niemand in der Rangliste. Spiel eine Online-Partie!"));
     alle.forEach((r, i) => liste.append(h("li", { class: r.uid === uid ? "ich" : "" },
-      h("span", { class: "fr-rang-nr" }, i < 3 ? ["🥇", "🥈", "🥉"][i] : String(i + 1)), h("b", {}, r.n), h("small", {}, `${r.s} Siege · ${r.v} Niederlagen`), h("span", { class: "fr-rang-p" }, String(r.p)))));
+      h("span", { class: "fr-rang-nr" + (i < 3 ? " fr-medaille fr-m" + (i + 1) : "") }, String(i + 1)), h("b", {}, r.n), h("small", {}, `${r.s} Siege · ${r.v} Niederlagen`), h("span", { class: "fr-rang-p" }, String(r.p)))));
     const ich = await O.rangHolen();
     mein.textContent = ich ? `Deine Wertung: ${ich.p} (${ich.s} Siege, ${ich.v} Niederlagen)` : "Du hast noch keine Wertung. Spiel eine Online-Partie, dann bist du dabei!";
   }catch(e){ console.warn(e); liste.innerHTML = ""; liste.append(h("li", { class: "fr-leer" }, fehlerText(e))); }
@@ -303,7 +313,7 @@ function onlineErgebnis(box){
       if (!sieg) await O.endeMelden(o.code, gegner).catch(() => {});
       for (let i = 0; i < 8; i++){
         const r = await O.rangZaehlen(o.code, name).catch(() => null);
-        if (r){ setzen(`🏆 Deine Wertung: ${r.p} (${sieg ? "+10" : r.p === 100 ? "nie unter 100" : "−6"})`); return; }
+        if (r){ setzen(`Deine Wertung: ${r.p} (${sieg ? "+10" : r.p === 100 ? "nie unter 100" : "−6"})`); return; }
         await new Promise(res => setTimeout(res, 2000));
       }
       setzen("");
@@ -377,7 +387,7 @@ function uebenStart(){
     h("div", { class: "fr-tut-stufen" }, STUFEN.map(st => {
       const ls = LEKTIONEN[st.id], fertig = ls.filter(l => stand[l.id]).length;
       return h("button", { class: "fr-tut-stufe" + (fertig === ls.length ? " fertig" : ""), on: { click: () => stufeSeite(st.id) } },
-        h("span", { class: "fr-tut-emoji" }, st.emoji), h("b", {}, st.name), h("small", {}, st.text),
+        h("span", { class: "fr-tut-emoji" }, ic(st.icon)), h("b", {}, st.name), h("small", {}, st.text),
         h("span", { class: "fr-tut-balken" }, h("i", { style: `width:${Math.round(100 * fertig / ls.length)}%` })),
         h("small", { class: "fr-tut-stand" }, `${fertig} von ${ls.length} Lektionen` + (S.belohnungGeholt(st.id) ? " · Booster geholt ✓" : " · Belohnung: 1 Booster")));
     })),
@@ -389,16 +399,16 @@ function uebenStart(){
 function stufeSeite(sid){
   ansicht.innerHTML = "";
   const st = STUFEN.find(x => x.id === sid), stand = S.tutorialStand(), ls = LEKTIONEN[sid];
-  ansicht.append(h("div", { class: "fr-seite fr-tut" }, leiste(st.emoji + " " + st.name, uebenStart),
+  ansicht.append(h("div", { class: "fr-seite fr-tut" }, leiste(st.name, uebenStart),
     h("p", {}, st.text),
     h("div", { class: "fr-tut-liste" }, ls.map((l, i) => h("button", { class: "fr-tut-lektion" + (stand[l.id] ? " fertig" : ""), on: { click: () => lektion(sid, i) } },
       h("span", { class: "fr-tut-nr" }, stand[l.id] ? "✓" : String(i + 1)), h("b", {}, l.titel), h("small", {}, `${l.schritte.length} Schritte`))))));
 }
 function szeneEl(sz){
-  const reihe = (wer, ids, leben) => h("div", { class: "fr-sz-reihe" }, h("span", { class: "fr-sz-wer" }, wer, leben != null ? h("b", {}, ` ❤️ ${leben}`) : null),
+  const reihe = (wer, ids, leben) => h("div", { class: "fr-sz-reihe" }, h("span", { class: "fr-sz-wer" }, wer, leben != null ? h("b", {}, " ", ic("herz"), ` ${leben}`) : null),
     h("div", { class: "fr-sz-karten" }, (ids || []).map(id => karte(KARTEN[id]))));
   const l = sz.leben || [];
-  return h("div", { class: "fr-szene" }, reihe("Gegner", sz.gegner, l[1]), sz.pfeil ? h("div", { class: "fr-sz-pfeil" }, (sz.du && sz.du.length && !(sz.gegner || []).length ? "⬆ " : "⬍ ") + sz.pfeil) : null, reihe("Du", sz.du, l[0]));
+  return h("div", { class: "fr-szene" }, reihe("Gegner", sz.gegner, l[1]), sz.pfeil ? h("div", { class: "fr-sz-pfeil" }, (sz.du && sz.du.length && !(sz.gegner || []).length ? "↑ " : "↕ ") + sz.pfeil) : null, reihe("Du", sz.du, l[0]));
 }
 function lektion(sid, nr){
   const l = LEKTIONEN[sid][nr]; let i = 0, geloest = false;
@@ -413,12 +423,12 @@ function lektion(sid, nr){
       if (geloest) return;
       el.classList.add(ok ? "richtig" : "falsch");
       rueck.className = "fr-tut-rueck " + (ok ? "richtig" : "falsch");
-      rueck.textContent = (ok ? "Richtig! 🎉 " : "Nicht ganz. Versuch es nochmals. ") + (ok ? st.warum || "" : "");
+      rueck.textContent = (ok ? "Richtig! " : "Nicht ganz. Versuch es nochmals. ") + (ok ? st.warum || "" : "");
       if (ok){ geloest = true; weiter.disabled = false; }
     };
     let inhalt = [];
     if (frage){
-      inhalt.push(h("p", { class: "fr-tut-text" }, "❓ " + st.frage));
+      inhalt.push(h("p", { class: "fr-tut-text" }, st.frage));
       if (st.karten) inhalt.push(h("div", { class: "fr-tut-karten wahl" }, st.karten.map(x => { const el = h("button", { class: "fr-tut-kwahl" }, karte(KARTEN[x.id])); el.addEventListener("click", () => antwort(!!x.ok, el)); return el; })));
       else inhalt.push(h("div", { class: "fr-tut-antworten" }, st.antworten.map(a => { const el = h("button", { class: "fr-knopf fr-tut-antwort" }, a.t); el.addEventListener("click", () => antwort(!!a.ok, el)); return el; })));
     } else {
@@ -437,8 +447,8 @@ function lektion(sid, nr){
     ansicht.innerHTML = "";
     const naechste = nr < ls.length - 1 ? h("button", { class: "fr-knopf haupt fr-gross", on: { click: () => lektion(sid, nr + 1) } }, "Nächste Lektion ›") : null;
     ansicht.append(h("div", { class: "fr-seite fr-tut fr-tut-lek" }, leiste(l.titel, () => stufeSeite(sid)),
-      h("div", { class: "fr-tut-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }), h("p", { class: "fr-tut-text" }, alle ? `Super! Du hast alle Lektionen für ${STUFEN.find(x => x.id === sid).name} geschafft! 🏆` : "Lektion geschafft! 🎉")),
-      ids ? h("p", {}, h("button", { class: "fr-knopf haupt fr-gross", on: { click: () => oeffnen(ids, false, "Dein Tutorial-Booster", "normal") } }, "🎁 Deinen Gratis-Booster öffnen")) : null,
+      h("div", { class: "fr-tut-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }), h("p", { class: "fr-tut-text" }, alle ? `Super! Du hast alle Lektionen für ${STUFEN.find(x => x.id === sid).name} geschafft!` : "Lektion geschafft!")),
+      ids ? h("p", {}, h("button", { class: "fr-knopf haupt fr-gross", on: { click: () => oeffnen(ids, false, "Dein Tutorial-Booster", "normal") } }, ic("geschenk"), " Deinen Gratis-Booster öffnen")) : null,
       h("div", { class: "fr-tut-nav" }, h("button", { class: "fr-knopf", on: { click: () => stufeSeite(sid) } }, "Zur Übersicht"), naechste || h("button", { class: "fr-knopf haupt", on: { click: () => { S.lehrerStufeSetzen(STUFE_LEHRER[sid]); spielWahl(true); } } }, "▶ Übungspartie"))));
   };
   zeig();
@@ -560,7 +570,7 @@ function trainerRat(a){
   if (w && w.art === "angriff"){
     const ich = new Set(a.ids || []), er = new Set(v.ids || []);
     const zuviel = [...ich].filter(id => !er.has(id)), zuwenig = [...er].filter(id => !ich.has(id));
-    if (!zuviel.length && !zuwenig.length) return ich.size ? "Gut angegriffen! 👍" : "";
+    if (!zuviel.length && !zuwenig.length) return ich.size ? "Gut angegriffen!" : "";
     let t = "";
     for (const id of zuviel){
       const w2 = R.werte(z, id);
@@ -580,7 +590,7 @@ function trainerRat(a){
     }
     const gut = Object.entries(er).filter(([b, an]) => ich[b] !== an && R.werte(z, b).kraft >= R.werte(z, an).ausdauer && R.werte(z, an).kraft < R.werte(z, b).ausdauer);
     if (gut.length) return `Trainer: ${nm(gut[0][0])} hätte ${nm(gut[0][1])} blocken und zerstören können, ohne selbst zu sterben.`;
-    return Object.keys(ich).length ? "Gut geblockt! 👍" : "";
+    return Object.keys(ich).length ? "Gut geblockt!" : "";
   }
   if (a.art === "spielen" && v.art === "spielen" && a.id !== v.id && R.def(z.obj[a.id]).typ !== "quelle"){
     const d = R.def(z.obj[a.id]);
@@ -715,7 +725,7 @@ function zeichneTisch(){
     const sp = z.spieler[p];
     const el = h("div", { class: "fr-info fr-p" + p + (z.aktiv === p ? " aktiv" : "") + (spielerZiel.includes(p) ? " ziel" : "") + (zielModus && zielModus.ziele.includes(p) ? " gewaehlt" : "") },
       h("b", { class: "fr-name" }, p === ICH ? "Du" : gegnerName()),
-      h("span", { class: "fr-leben", title: "Lebenspunkte" }, "♥ " + sp.leben),
+      h("span", { class: "fr-leben", title: "Lebenspunkte" }, ic("herz"), " " + sp.leben),
       h("span", { title: "Karten im Deck" }, "Deck " + sp.deck.length),
       h("button", { class: "fr-ablageknopf", title: "Ablage ansehen", on: { click: e => { e.stopPropagation(); stapelZeigen(sp.ablage, p === ICH ? "Deine Ablage" : "Ablage von " + gegnerName()); } } }, "Ablage " + sp.ablage.length),
       p === BOT ? h("span", { title: "Karten auf der Hand" }, "Hand " + sp.hand.length) : null,
@@ -749,7 +759,7 @@ function zeichneTisch(){
   t.innerHTML = "";
   t.append(
     h("div", { class: "fr-oben" }, info(BOT), botHand, h("div", { class: "fr-werkzeug" },
-      h("button", { class: "fr-knopf klein", title: "Ton an oder aus", on: { click: () => { FX.tonSetzen(!FX.tonAn()); zeichneTisch(); } } }, FX.tonAn() ? "🔊" : "🔇"),
+      h("button", { class: "fr-knopf klein", title: "Ton an oder aus", on: { click: () => { FX.tonSetzen(!FX.tonAn()); zeichneTisch(); } } }, ic(FX.tonAn() ? "ton" : "stumm")),
       ueben ? h("button", { class: "fr-knopf klein", disabled: !verlauf.length, on: { click: zurueck } }, "↶ Zug zurück") : null,
       h("button", { class: "fr-knopf klein", on: { click: logZeigen } }, "Verlauf"),
       h("button", { class: "fr-knopf klein" + (alleSchritte ? " an" : ""), title: "In jedem Schritt anhalten (sonst gibt das Spiel die Priorität automatisch weiter, wenn du nichts Sinnvolles tun kannst)", on: { click: () => { alleSchritte = !alleSchritte; takt(); } } }, "Alle Schritte"),
@@ -801,7 +811,7 @@ function steuerung(lt){
   if (lt || sprechblase) box.append(h("div", { class: "fr-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }),
     h("div", {}, ratText ? h("p", { class: "fr-rat" }, ratText) : null, sprechblase ? h("p", { class: "fr-bot" }, sprechblase) : null, lt ? h("p", { class: S.lehrerStufe() === "einfach" ? "fr-einfach" : "" }, lt.text) : null)));
   else if (ueben && S.lehrerStufe() === "profi" && !tippOffen) box.append(h("div", { class: "fr-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }),
-    h("div", {}, ratText ? h("p", { class: "fr-rat" }, ratText) : null, h("button", { class: "fr-knopf klein", on: { click: () => { tippOffen = true; zeichneTisch(); } } }, "💡 Tipp zeigen"))));
+    h("div", {}, ratText ? h("p", { class: "fr-rat" }, ratText) : null, h("button", { class: "fr-knopf klein", on: { click: () => { tippOffen = true; zeichneTisch(); } } }, ic("tipp"), " Tipp zeigen"))));
   return box;
 }
 function weiterText(){
@@ -822,7 +832,7 @@ function ende(){
     h("p", {}, sieg ? "Stark gespielt!" : "Beim nächsten Mal klappt es bestimmt."),
     h("div", { class: "fr-knoepfe" },
       online ? null : h("button", { class: "fr-knopf haupt", on: { click: () => spielWahl(ueben) } }, "Nochmals"),
-      online ? h("button", { class: "fr-knopf", on: { click: () => rangliste() } }, "🏆 Rangliste") : null,
+      online ? h("button", { class: "fr-knopf", on: { click: () => rangliste() } }, ic("pokal"), " Rangliste") : null,
       h("button", { class: "fr-knopf", on: { click: menue } }, "Menü")))));
   if (online) onlineErgebnis(t.querySelector(".fr-ende .fr-dialog"));
 }
@@ -907,7 +917,7 @@ async function tauschen(){
   ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("Tauschen", menue),
     h("p", { class: "fr-hinweis" }, "Hier tauscht ihr Karten ohne Sterne: Wer eine Karte verschenkt, bekommt einen Code. Wer den Code eintippt, bekommt die Karte. Jeder Code geht nur einmal."),
     h("h3", {}, "Karten-Code einlösen"), h("div", { class: "fr-codezeile" }, eing, kn), hinweis,
-    h("h3", {}, "Karte verschenken"), h("p", { class: "fr-hinweis" }, "Öffne die Sammlung, tippe auf eine Karte, die du hast, und dann auf «🎁 Verschenken»."),
+    h("h3", {}, "Karte verschenken"), h("p", { class: "fr-hinweis" }, "Öffne die Sammlung, tippe auf eine Karte, die du hast, und dann auf «Verschenken»."),
     h("button", { class: "fr-knopf", on: { click: sammlungAnsicht } }, "Zur Sammlung"),
     h("h3", {}, "Deine Karten-Codes"), liste));
 }
@@ -917,7 +927,7 @@ const SEL_GROSS = { g: "Gewöhnlich", u: "Ungewöhnlich", s: "Selten", m: "Mythi
 function steckbrief(d){
   if (!d.gs) return null;
   const z = (k, v) => v ? h("p", {}, h("b", {}, k + ": "), v) : null, st = d.steck || {};
-  return h("div", { class: "fr-steck" }, h("h4", {}, d.typ === "wesen" ? "📜 Steckbrief" : "📜 Geschichte"),
+  return h("div", { class: "fr-steck" }, h("h4", {}, d.typ === "wesen" ? "Steckbrief" : "Geschichte"),
     d.typ === "wesen" ? h("div", { class: "fr-steck-tab" }, z("Herkunft", d.hk), z("Charakter", st.charakter), z("Lieblingsessen", st.essen), z("Grösse", st.groesse)) : null,
     h("p", { class: "fr-steck-gs" }, d.gs));
 }
@@ -928,7 +938,7 @@ function zoomDef(d, o){
     h("span", {}, h("i", { class: "fr-selmark" }, d.grund ? "" : ({ g: "G", u: "U", s: "S", m: "M" }[d.sel] || "")), " ", h("b", {}, d.grund ? "Grund-Quelle" : SEL_GROSS[d.sel] || "")),
     h("span", {}, "Wert: ", h("b", {}, d.grund ? "gratis" : `★ ${S.einzelPreis(d.id, false)}`), d.grund ? null : h("small", {}, ` · Alpha ★ ${S.einzelPreis(d.id, true)}`)),
     h("span", {}, "Du hast: ", h("b", {}, d.grund ? "∞" : String(S.anzahl(d.id)))),
-    !d.grund && S.anzahl(d.id) > 0 && !o ? h("button", { class: "fr-knopf klein fr-schenk", on: { click: e => { e.stopPropagation(); verschenkenFragen(d); } } }, "🎁 Verschenken") : null);
+    !d.grund && S.anzahl(d.id) > 0 && !o ? h("button", { class: "fr-knopf klein fr-schenk", on: { click: e => { e.stopPropagation(); verschenkenFragen(d); } } }, ic("geschenk"), " Verschenken") : null);
   zoomEl.append(h("div", { class: "fr-zoominhalt" }, karte(d, { gross: true, o: o && o.zone === "feld" ? o : null, z }), h("div", { class: "fr-zoomseite" }, wert,
     kw.length ? h("div", { class: "fr-kwliste" }, kw.map(k => h("p", {}, h("b", {}, R.KW_NAME[k] + ": "), R.KW_TEXT[k]))) : null,
     steckbrief(d))));
@@ -945,7 +955,7 @@ function packungInhalt(art){
   const b = S.BOOSTER[art], f = PACK_FARBE[art] || "rot";
   const emblem = art === "alpha" || art === "gold" ? `<span class="fr-pk-zeichen">α</span>`
     : art === "verdienst" ? `<span class="fr-pk-zeichen">★</span>`
-    : art === "tag" ? `<span class="fr-pk-zeichen">🎁</span>`
+    : art === "tag" ? `<span class="fr-pk-zeichen fr-pk-svg"><svg viewBox="0 0 24 24" aria-hidden="true">${IC.geschenk}</svg></span>`
     : b.reich ? `<span class="fr-pk-reich">${sym(b.reich)}</span>`
     : `<span class="fr-pk-ring">${["G", "F", "W", "L", "S"].map(x => sym(x)).join("")}</span>`;
   const n = art === "gross" ? 15 : art === "tag" ? 3 : 8;
@@ -964,7 +974,7 @@ function geschenkBox(){
     h("div", {}, h("h3", {}, frei ? "Dein Tagesgeschenk wartet!" : "Tagesgeschenk abgeholt"),
       h("p", { class: "fr-hinweis" }, frei ? "Jeden Tag gibt es 3 Karten gratis. Holst du es jeden Tag ab, bekommst du am 7. Tag eine ungewöhnliche Karte dazu."
         : "Morgen gibt es wieder ein neues. Komm jeden Tag vorbei, dann wächst deine Serie!"),
-      serie ? h("p", { class: "fr-serie" }, `🔥 Serie: ${serie} ${serie === 1 ? "Tag" : "Tage"}` + (frei ? "" : ` · noch ${(7 - serie % 7) % 7 || 7} bis zur Bonus-Karte`)) : null,
+      serie ? h("p", { class: "fr-serie" }, ic("flamme"), ` Serie: ${serie} ${serie === 1 ? "Tag" : "Tage"}` + (frei ? "" : ` · noch ${(7 - serie % 7) % 7 || 7} bis zur Bonus-Karte`)) : null,
       frei ? h("button", { class: "fr-knopf haupt", on: { click: () => { const r = S.geschenkHolen(); if (r) oeffnen(r.ids, false, `Tagesgeschenk${r.serie > 1 ? " · Tag " + r.serie : ""}`, "tag"); } } }, "Gratis abholen") : null));
 }
 function oeffnen(ids, istAlpha, titel, art = "normal"){
@@ -1076,7 +1086,7 @@ function deckListe(){
   ansicht.append(h("div", { class: "fr-seite" }, leiste("Decks", menue),
     h("div", { class: "fr-deckwahl" }, meine.map((d, i) => h("button", { class: "fr-deckknopf", on: { click: () => deckbau(i) } }, h("b", {}, d.name), h("small", {}, R.deckOk(d.karten, KARTEN) || `${d.karten.length} Karten`))),
       h("button", { class: "fr-deckknopf neu", on: { click: () => deckbau(null) } }, h("b", {}, "+ Neues Deck"), h("small", {}, "aus deiner Sammlung")),
-      h("button", { class: "fr-deckknopf neu fr-helfer", on: { click: deckHelfer } }, h("b", {}, "✨ Deck-Helfer"), h("small", {}, "baut dir ein gutes Deck aus deiner Sammlung")))));
+      h("button", { class: "fr-deckknopf neu fr-helfer", on: { click: deckHelfer } }, h("b", {}, ic("funkeln"), " Deck-Helfer"), h("small", {}, "baut dir ein gutes Deck aus deiner Sammlung")))));
 }
 /* Deck-Helfer (Pipo 17.12.): Reiche wählen oder automatisch, dann fertiges Deck zum Anpassen */
 function deckHelfer(){
@@ -1098,7 +1108,7 @@ function deckHelfer(){
     chips,
     h("p", { class: "fr-hinweis" }, "Ich nehme 24 Quellen, viele günstige Karten und genug Wesen, damit du gut angreifen und blocken kannst."),
     h("div", { class: "fr-tut-nav" }, h("button", { class: "fr-knopf", on: { click: () => { wahl = []; los(); } } }, "Beste Reiche für mich"),
-      h("button", { class: "fr-knopf haupt fr-gross", on: { click: los } }, "✨ Deck bauen"))));
+      h("button", { class: "fr-knopf haupt fr-gross", on: { click: los } }, ic("funkeln"), " Deck bauen"))));
 }
 function deckbau(i, vorlage = null){
   const alt = vorlage || (i == null ? { name: "Mein Deck", karten: [] } : S.decks()[i]);

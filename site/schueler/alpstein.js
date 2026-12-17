@@ -134,7 +134,6 @@ const ICON = { ton: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><pa
   menu: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>' };
 const STERN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`;
 const HERZ = `<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.6 11.6A5.6 5.6 0 0 1 12 4a5.6 5.6 0 0 1 9.4 7.6z"/></svg>`;
-const ART_ICON = { Berg: "⛰", Gipfel: "⛰", Bergkette: "⛰", Grat: "⛰", Pass: "↔", See: "≈", Alp: "⌂", Bahnstation: "🚉" };
 function bild(){
   return `<span class="ab-mini"><svg viewBox="330 -10 470 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${BILD}" x="0" y="20" width="900" height="760" preserveAspectRatio="none"/>
     <g transform="translate(565 62) scale(2)">${seppSVG()}</g></svg></span>`;
@@ -410,7 +409,7 @@ function entdecke(n){
   P.gesehen.forEach(k => $$(`.ab-nr[data-n="${k}"]`).forEach(e => e.classList.add("ok")));
   const gz = $(".ab-gz"); if (gz) gz.textContent = Math.min(14, P.gesehen.length);
   seppHuepf(o.x, o.y); ton("klick");
-  $(".ab-bar").innerHTML = `<div class="ab-info"><span class="ab-inr">${o.n}</span><div><b>${esc(o.name)}</b> <span class="ab-art">${ART_ICON[o.art] || ""} ${esc(o.art)}</span><p>${esc(o.info)}</p></div>
+  $(".ab-bar").innerHTML = `<div class="ab-info"><span class="ab-inr">${o.n}</span><div><b>${esc(o.name)}</b> <span class="ab-art">${esc(o.art)}</span><p>${esc(o.info)}</p></div>
     <button class="ab-knopf" data-weiter>Weiter</button></div>`;
   if (P.gesehen.length === 14 && !P.sterne.e){ P.sterne.e = 1; save(); setTimeout(() => meldung("Du hast alle 14 Orte entdeckt!", "gut"), 400); ton("sieg"); }
 }
@@ -424,7 +423,7 @@ function naechsteSuche(){
   const o = BYN[G.liste[G.i]], gold = G.gold === o.n;
   G.ziel = o.n; G.pause = false;
   $(".ab-bar").innerHTML = `<div class="ab-frage ${gold ? "gold" : ""}"><span class="ab-fsepp">${SEPP_KLEIN}</span>
-    <div class="ab-ftext"><span>${gold ? "Goldenes Edelweiss! " : ""}Wo ist ${o.a}</span><b>${esc(o.name)}</b><small>${ART_ICON[o.art] || ""} ${esc(o.art)}</small></div>
+    <div class="ab-ftext"><span>${gold ? "Goldenes Edelweiss! " : ""}Wo ist ${o.a}</span><b>${esc(o.name)}</b><small>${esc(o.art)}</small></div>
     ${gold ? `<svg class="ab-fedel" viewBox="-16 -16 32 32" aria-hidden="true">${EDELWEISS}</svg>` : ""}</div>
     <div class="ab-zeit"><i></i></div>`;
   hud();

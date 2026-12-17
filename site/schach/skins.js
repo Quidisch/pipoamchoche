@@ -3,6 +3,7 @@
 
 /* hell/dunkel: Farbe oder CSS-Hintergrund (Muster). ko = Farbe der Koordinaten auf hellen/dunklen Feldern.
    brett = Hintergrund unter allen Feldern (für Muster über das ganze Brett). */
+import { TIERBILD } from "./tierbilder.js";
 const KREUZ = "linear-gradient(#fff,#fff) center/16% 52% no-repeat,linear-gradient(#fff,#fff) center/52% 16% no-repeat,#d52b1e";
 export const BRETTER = [
   { id: "klassisch", name: "Paprika", preis: 0, hell: "#f1e6d3", dunkel: "#b86a50" },
@@ -62,23 +63,23 @@ export const FARBEN = [
 
 /* Profilbilder (erscheinen bei dir in der Spielerleiste und im Profil) */
 export const BILDER = [
-  { id: "bauer", name: "Bauer", preis: 0, emoji: "" },
-  { id: "fuchs", name: "Fuchs", preis: 20, emoji: "🦊" },
-  { id: "katze", name: "Katze", preis: 20, emoji: "🐱" },
-  { id: "hund", name: "Hund", preis: 20, emoji: "🐶" },
-  { id: "baer", name: "Bär", preis: 30, emoji: "🐻" },
-  { id: "panda", name: "Panda", preis: 30, emoji: "🐼" },
-  { id: "frosch", name: "Frosch", preis: 30, emoji: "🐸" },
-  { id: "pinguin", name: "Pinguin", preis: 40, emoji: "🐧" },
-  { id: "eule", name: "Eule", preis: 40, emoji: "🦉" },
-  { id: "kuh", name: "Kuh", preis: 45, emoji: "🐮" },
-  { id: "steinbock", name: "Steinbock", preis: 60, emoji: "🐐" },
-  { id: "loewe", name: "Löwe", preis: 70, emoji: "🦁" },
-  { id: "tiger", name: "Tiger", preis: 70, emoji: "🐯" },
-  { id: "einhorn", name: "Einhorn", preis: 100, emoji: "🦄" },
-  { id: "rakete", name: "Rakete", preis: 120, emoji: "🚀" },
-  { id: "drache", name: "Drache", preis: 150, emoji: "🐉" },
-  { id: "krone", name: "Krone", preis: 200, emoji: "👑" }
+  { id: "bauer", name: "Bauer", preis: 0, svg: "" },
+  { id: "fuchs", name: "Fuchs", preis: 20, svg: TIERBILD.fuchs },
+  { id: "katze", name: "Katze", preis: 20, svg: TIERBILD.katze },
+  { id: "hund", name: "Hund", preis: 20, svg: TIERBILD.hund },
+  { id: "baer", name: "Bär", preis: 30, svg: TIERBILD.baer },
+  { id: "panda", name: "Panda", preis: 30, svg: TIERBILD.panda },
+  { id: "frosch", name: "Frosch", preis: 30, svg: TIERBILD.frosch },
+  { id: "pinguin", name: "Pinguin", preis: 40, svg: TIERBILD.pinguin },
+  { id: "eule", name: "Eule", preis: 40, svg: TIERBILD.eule },
+  { id: "kuh", name: "Kuh", preis: 45, svg: TIERBILD.kuh },
+  { id: "steinbock", name: "Steinbock", preis: 60, svg: TIERBILD.steinbock },
+  { id: "loewe", name: "Löwe", preis: 70, svg: TIERBILD.loewe },
+  { id: "tiger", name: "Tiger", preis: 70, svg: TIERBILD.tiger },
+  { id: "einhorn", name: "Einhorn", preis: 100, svg: TIERBILD.einhorn },
+  { id: "rakete", name: "Rakete", preis: 120, svg: TIERBILD.rakete },
+  { id: "drache", name: "Drache", preis: 150, svg: TIERBILD.drache },
+  { id: "krone", name: "Krone", preis: 200, svg: TIERBILD.krone }
 ];
 
 const LISTE = { brett: BRETTER, figuren: FIGUREN, farbe: FARBEN, bild: BILDER };
