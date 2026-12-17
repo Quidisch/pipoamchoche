@@ -3,7 +3,7 @@
    Preise nach Pipos Zettel: gewöhnlich fast geschenkt, ungewöhnlich günstig, selten normal, mythisch teuer, Alpha-Set extra teuer.
    Grund-Quellen sind gratis und unbegrenzt (wie im grossen Vorbild). Alles pro Gerät (mit Konto auf allen Geräten: Schlüssel tafel.*). */
 import { KARTEN, SAMMEL, STARTDECKS } from "./karten.js";
-import * as Sterne from "../schach/sterne.js";
+import * as Sterne from "../schach/sterne.js?v=8";
 
 const get = (k, d) => { try{ const v = localStorage.getItem("tafel.fr." + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
 const set = (k, v) => { try{ localStorage.setItem("tafel.fr." + k, JSON.stringify(v)); }catch(e){} };
