@@ -12,7 +12,7 @@ import { Chess } from "./vendor/chess.js";
 import { figur, NAME, BUCHSTABE } from "./figuren.js";
 import * as netz from "./netz.js?v=2";
 import * as skins from "./skins.js?v=2";
-import * as sterne from "./sterne.js?v=4";
+import * as sterne from "./sterne.js?v=5";
 import { LEVEL } from "./bot.js?v=2";
 import { engineZug, vorladen, neuePartie as engineNeu } from "./engine.js?v=1";
 import { direkt } from "./rtc.js?v=1";
@@ -402,11 +402,16 @@ export function starten(root, opt = {}){
     const TABS = [["figuren", "Figuren"], ["brett", "Bretter"], ["farbe", "Farben"], ["bild", "Bilder"]];
     const hinweisTab = { farbe: "Die Farbe zeigt den letzten Zug und das Feld, das du gewählt hast.", bild: "Dein Profilbild steht neben deinem Namen beim Spielen und im Profil." }[tab] || "";
     panel.innerHTML = `${kopf("Laden")}
-      <div class="sch-guthaben">${ic("stern")}<div><b>${a.guthaben} Sterne</b><small>Übungsprüfungen ${a.pruef} · Spiele ${a.spiele} · Schach ${a.schach}${a.ausgegeben ? ` · ausgegeben ${a.ausgegeben}` : ""}</small></div></div>
+      <div class="sch-guthaben">${ic("stern")}<div><b>${a.guthaben} Sterne</b><small>Aufgaben ${a.aufgaben} · Spiele ${a.spiele} · Schach ${a.schach}${a.ausgegeben ? ` · ausgegeben ${a.ausgegeben}` : ""}</small></div></div>
       <div class="sch-tabs sch-tabs4" role="tablist">${TABS.map(([id, t]) => `<button type="button" role="tab" aria-selected="${tab === id}" data-tab="${id}">${t}</button>`).join("")}</div>
       ${hinweisTab ? `<p class="sch-klein sch-tabhinweis">${hinweisTab}</p>` : ""}
       <ul class="sch-skins">${skins.liste(tab).map(x => karte(tab, x)).join("")}</ul>
-      <p class="sch-klein">Sterne bekommst du bei den Übungsprüfungen (bis 3 pro Prüfung), in den Spielen im Schülerbereich und beim Schach (Sieg online 3, Remis 1, Bot besiegt 1, 2, 4 oder 10).</p>
+      <div class="sch-klein sch-woher"><b>So bekommst du Sterne</b><ul>
+        <li>Übungsprüfung: ab 50 % 2, ab 70 % 4, ab 90 % 6, alles richtig 8 Sterne (dein bestes Ergebnis zählt)</li>
+        <li>Karteikarten: 1 Stern für jede Karte, die sicher sitzt</li>
+        <li>Adventskalender: 3 Sterne für jedes gelöste Türchen</li>
+        <li>Spiele im Schülerbereich: ihre Sterne, Biber-Sprung 1 Stern für 40 Äste</li>
+        <li>Schach: Sieg online 3, Remis 1, Bot besiegt 1, 2, 4 oder 10</li></ul></div>
       <p class="sch-klein sch-lizenz">Figuren: freie Figurensätze von Maurizio Monge (MIT), Colin M.L. Burnett und Armando Hernandez Marroquin (GPL), Alexis Luengas (Apache), Nikolay Anzarov und Kosal Sen (CC BY 4.0), RhosGFX (CC0). Bot Level 3 und 4: Stockfish (GPLv3).</p>`;
     panel.querySelector(".sch-tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b){ LS.set("schach.ladenTab", b.dataset.tab); zeigeLaden(b.dataset.tab); } });
     panel.querySelector(".sch-skins").addEventListener("click", e => {
