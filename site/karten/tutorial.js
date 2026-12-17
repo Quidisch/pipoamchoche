@@ -3,9 +3,9 @@
    Schritt: { t: Text, karten?: [ids], szene?: {...} }  Frage: { frage, antworten: [{ t, ok }] | karten: [{ id, ok }], warum }  */
 
 export const STUFEN = [
-  { id: "anf", name: "Anfänger", emoji: "🌱", text: "Du hast noch nie gespielt? Hier lernst du alles von Anfang an, ganz langsam." },
-  { id: "fort", name: "Fortgeschrittene", emoji: "⚔️", text: "Du kennst die Grundregeln. Jetzt lernst du Schlüsselwörter, die Kette und Tricks im Kampf." },
-  { id: "profi", name: "Profis", emoji: "🏆", text: "Für Kenner: Priorität, Kartenvorteil, Tempo und Rechnen im Kampf." }
+  { id: "anf", name: "Anfänger", icon: "spross", text: "Du hast noch nie gespielt? Hier lernst du alles von Anfang an, ganz langsam." },
+  { id: "fort", name: "Fortgeschrittene", icon: "schwerter", text: "Du kennst die Grundregeln. Jetzt lernst du Schlüsselwörter, die Kette und Tricks im Kampf." },
+  { id: "profi", name: "Profis", icon: "pokal", text: "Für Kenner: Priorität, Kartenvorteil, Tempo und Rechnen im Kampf." }
 ];
 
 export const LEKTIONEN = {

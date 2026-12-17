@@ -332,7 +332,7 @@ service cloud.firestore {
           && d.keys().hasOnly(["f", "x", "zt"]) && d.keys().hasAll(["f", "x", "zt"])
           && d.f == schachFarbe(sp) && d.zt == request.time
           && d.x is string && d.x.size() >= 1 && d.x.size() <= 200
-          && (sp.o != "k" || d.x in ["Hallo! 👋", "Viel Glück! 🍀", "Guter Zug! 👍", "Oh nein! 😅", "Hmm … 🤔", "Wow! 😮", "Gut gespielt! 🏆", "Danke fürs Spiel! 🙂", "Noch eine Partie? ♟️"]);
+          && (sp.o != "k" || d.x in ["Hallo!", "Viel Glück!", "Guter Zug!", "Oh nein!", "Hmm …", "Wow!", "Gut gespielt!", "Danke fürs Spiel!", "Noch eine Partie?", "Hallo! 👋", "Viel Glück! 🍀", "Guter Zug! 👍", "Oh nein! 😅", "Hmm … 🤔", "Wow! 😮", "Gut gespielt! 🏆", "Danke fürs Spiel! 🙂", "Noch eine Partie? ♟️"]);
     }
 
     // Rangliste Schach: pro Gerät (anonyme uid) { n: Spitzname, p: Wertung, s/r/v: Siege/Remis/Niederlagen, c: zuletzt gezählte Partie, cl: alle gezählten Partien }.

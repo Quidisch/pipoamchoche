@@ -303,10 +303,9 @@ body.sch-ov-offen>:not(.sch-ov):not(.sch-geist){visibility:hidden}
 .sch-vor-farbe i:nth-child(1),.sch-vor-farbe i:nth-child(3){box-shadow:inset 0 0 0 999px var(--m)}
 .sch-vor-bild{display:grid;place-items:center;width:84px;height:84px;margin:0 auto;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
 .sch-vor-bild .sch-fig{width:60px;height:60px}
-.sch-emoji{display:grid;place-items:center;width:100%;height:100%;font-size:calc(1em * 1.6);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.sch-vor-bild .sch-emoji{font-size:46px}
-.sch-avatar .sch-emoji{font-size:24px}
-.sch-avatar.gross .sch-emoji{font-size:52px}
+.sch-tierbild{display:grid;place-items:center;width:100%;height:100%}
+.sch-tierbild svg{width:86%;height:86%;display:block}
+.sch-vor-bild .sch-tierbild svg{width:52px;height:52px}
 .sch-elo{font-style:normal;font-weight:600;font-size:12px;color:var(--sch-muted);margin-left:4px}
 .sch-woher{margin-top:14px}.sch-woher b{display:block;color:var(--sch-text,#eee);margin-bottom:4px}
 .sch-woher ul{margin:0;padding-left:18px}.sch-woher li{margin:2px 0}

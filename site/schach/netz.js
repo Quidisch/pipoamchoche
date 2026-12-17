@@ -165,7 +165,7 @@ export async function rangZaehlen(sp, name){
 }
 
 /* ---------- Chat der beiden Spieler (schach/{code}/chat) ---------- */
-export const KINDER_SAETZE = ["Hallo! 👋", "Viel Glück! 🍀", "Guter Zug! 👍", "Oh nein! 😅", "Hmm … 🤔", "Wow! 😮", "Gut gespielt! 🏆", "Danke fürs Spiel! 🙂", "Noch eine Partie? ♟️"];
+export const KINDER_SAETZE = ["Hallo!", "Viel Glück!", "Guter Zug!", "Oh nein!", "Hmm …", "Wow!", "Gut gespielt!", "Danke fürs Spiel!", "Noch eine Partie?"];
 export function chatBeobachten(code, cb, fehler){
   let aus = null, weg = false;
   verbinden().then(({ F, db }) => {

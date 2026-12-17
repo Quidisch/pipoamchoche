@@ -89,7 +89,7 @@ export function botErklaert(z, neue, einfach = false){
 /* Ganz einfache Tipps für Anfänger (Pipo 17.12.: «ich komme bei deinen Erklärungen nicht draus»):
    zuerst, was du jetzt tun sollst, in einem kurzen Satz. Höchstens ein kurzer Grund dazu. */
 export function tippEinfach(z){
-  if (z.ende) return { text: z.ende.sieger === ICH ? "Du hast gewonnen! 🎉" : "Diesmal hat der Bot gewonnen. Versuch es nochmals!", ids: [] };
+  if (z.ende) return { text: z.ende.sieger === ICH ? "Du hast gewonnen!" : "Diesmal hat der Bot gewonnen. Versuch es nochmals!", ids: [] };
   const w = z.wahl;
   if (w && w.spieler !== ICH) return { text: "Warte kurz. Der Bot überlegt.", ids: [] };
   const v = (w && w.spieler === ICH) || z.prio === ICH ? botZug(z, ICH) : null;

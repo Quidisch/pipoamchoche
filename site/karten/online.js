@@ -6,7 +6,7 @@
    Beide Geräte rechnen mit demselben Regelmotor und denselben Aktionen in derselben Reihenfolge,
    darum sehen beide immer dieselbe Partie. Regeln: firestore.rules (match /kartenspiel/{code}). */
 
-import { verbinden, jetzt } from "../schach/netz.js?v=2";
+import { verbinden, jetzt } from "../schach/netz.js?v=3";
 
 const ZEICHEN = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const neuerCode = () => { const z = new Uint32Array(6); crypto.getRandomValues(z); return [...z].map(x => ZEICHEN[x % ZEICHEN.length]).join(""); };

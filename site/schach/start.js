@@ -1,6 +1,6 @@
 /* Startet das Schach auf der Seite /schach/.
    Pipo 17.12.: Schach ist mit dem Passwort «Zusatz» gesperrt (gleich wie das Kartenspiel), einmal pro Gerät. */
-import { starten } from "./schach.js?v=6";
+import { starten } from "./schach.js?v=7";
 const el = document.getElementById("schach");
 const los = () => starten(el, { kinder: false });
 const P = window.SpielPasswort, Z = P?.ZUSATZ;

@@ -189,7 +189,7 @@ function offen(h, datum){
   return { k, txt, q, check, detail, f:haupt.f };
 }
 const datumIn = n => new Intl.DateTimeFormat("sv-SE", { timeZone:"Europe/Zurich" }).format(new Date(Date.now() + n * 864e5));
-const ofSpan = o => `<span class="of of-${o.k === "?" ? "x" : o.k}" title="${esc(o.detail || o.txt)}">${o.check === "Widerspruch" ? "⚠ " : o.check === "geprüft" ? "✓ " : ""}${esc(o.txt)}</span>`;
+const ofSpan = o => `<span class="of of-${o.k === "?" ? "x" : o.k}" title="${esc(o.detail || o.txt)}">${o.check === "Widerspruch" ? "! " : o.check === "geprüft" ? "✓ " : ""}${esc(o.txt)}</span>`;
 const offenBadge = h => { const o = offen(h, datumIn(0)); return o.k === "?" && o.check !== "Widerspruch" ? "" : ofSpan(o); };
 async function radar(){
   const j = await holen("https://api.rainviewer.com/public/weather-maps.json");
@@ -410,7 +410,7 @@ function hInfo(h){
 function hZeile(h, d){
   return `<div class="hz-z" data-h="${D.h.indexOf(h)}">
     <i class="hz-a" style="--c:${ART[h.a].farbe}"></i>
-    <span class="hz-n"><b>${esc(h.n)} ${h.a !== "s" ? offenBadge(h) : ""}</b><small>${esc(hInfo(h).join(" · "))}${h.op && !h.sac ? ` · ${esc(h.op)}` : ""}${(() => { if (h.a === "s") return ""; const o = offen(h, datumIn(0)); return o.check === "Widerspruch" ? `<br><span class="of-wid">⚠ ${esc(o.detail)}</span>` : ""; })()}</small></span>
+    <span class="hz-n"><b>${esc(h.n)} ${h.a !== "s" ? offenBadge(h) : ""}</b><small>${esc(hInfo(h).join(" · "))}${h.op && !h.sac ? ` · ${esc(h.op)}` : ""}${(() => { if (h.a === "s") return ""; const o = offen(h, datumIn(0)); return o.check === "Widerspruch" ? `<br><span class="of-wid">Achtung: ${esc(o.detail)}</span>` : ""; })()}</small></span>
     <span class="hz-d">${d != null ? kmTxt(d) : ""}</span>
     <span class="hz-k"><button type="button" class="sto-knopf" data-hk="karte">Karte</button><button type="button" class="sto-knopf" data-hk="wetter">Wetter</button>${h.w ? `<a class="sto-knopf" href="${esc(h.w)}" target="_blank" rel="noopener">Website</a>` : ""}</span>
   </div>`;
@@ -428,14 +428,14 @@ function hListe(){
   const l = D.h.filter(h => hFilter === "alle" || (hFilter === "offen" ? h.a !== "s" && ["bew", "unbew", "immer"].includes(offen(h, heute).k) : hFilter === "sac" ? h.sac : hFilter === "wr" ? h.wr : h.a === hFilter))
     .filter(h => !q || norm(h.n).includes(q) || norm(h.op || "").includes(q))
     .map(h => ({ h, d:km(STO.lat, STO.lon, h.lat, h.lon) })).sort((a, b) => a.d - b.d);
-  $("#hInfo").textContent = D.h.length ? `${l.length} Einträge, nach Entfernung von ${STO.n} sortiert. Daten aus OpenStreetMap${D.hStand ? ", Stand " + new Date(D.hStand).toLocaleDateString("de-CH") : ""}. Bewartet / Schutzraum: Reservationssystem der Alpenvereine, SAC-Tourenportal und OpenStreetMap werden gegeneinander geprüft: ✓ = Quellen stimmen überein, ⚠ = Widerspruch (vorher anrufen). Fahre mit der Maus über die Angabe oder tippe auf die Hütte für die Einzelheiten.` : "";
+  $("#hInfo").textContent = D.h.length ? `${l.length} Einträge, nach Entfernung von ${STO.n} sortiert. Daten aus OpenStreetMap${D.hStand ? ", Stand " + new Date(D.hStand).toLocaleDateString("de-CH") : ""}. Bewartet / Schutzraum: Reservationssystem der Alpenvereine, SAC-Tourenportal und OpenStreetMap werden gegeneinander geprüft: ✓ = Quellen stimmen überein, ! = Widerspruch (vorher anrufen). Fahre mit der Maus über die Angabe oder tippe auf die Hütte für die Einzelheiten.` : "";
   $("#hListe").innerHTML = l.length ? l.slice(0, hMehr).map(x => hZeile(x.h, x.d)).join("") + (l.length > hMehr ? `<button type="button" class="sto-knopf h-mehr" id="hMehr">Weitere ${Math.min(60, l.length - hMehr)} zeigen</button>` : "") : `<p class="leer">${D.h.length ? "Keine Hütte gefunden." : "Hüttenliste nicht verfügbar."}</p>`;
 }
 function hPopup(h){
   const t = hInfo(h);
   const o0 = offen(h, datumIn(0)), o1 = offen(h, datumIn(1));
   return `<div class="pop"><b>${esc(h.n)}</b><small>${esc(t.join(" · "))}</small>
-    ${h.a !== "s" ? `<div>Heute: ${ofSpan(o0)}<br>Morgen: ${ofSpan(o1)}</div>${o0.detail ? `<small>${o0.check === "Widerspruch" ? "⚠ Quellen widersprechen sich, vorher anrufen. " : o0.check === "geprüft" ? "✓ Quellen stimmen überein. " : ""}${esc(o0.detail)}</small>` : ""}` : ""}
+    ${h.a !== "s" ? `<div>Heute: ${ofSpan(o0)}<br>Morgen: ${ofSpan(o1)}</div>${o0.detail ? `<small>${o0.check === "Widerspruch" ? "Achtung: Quellen widersprechen sich, vorher anrufen. " : o0.check === "geprüft" ? "✓ Quellen stimmen überein. " : ""}${esc(o0.detail)}</small>` : ""}` : ""}
     ${h.op ? `<div>${esc(h.op)}</div>` : ""}
     ${h.oh ? `<div>Offen: ${esc(h.oh)}</div>` : ""}
     <div class="pop-l">${h.sacK ? `<a href="https://www.sac-cas.ch/de/huetten-und-touren/sac-tourenportal/${h.sacK.id}/" target="_blank" rel="noopener">SAC</a>` : ""}${h.res ? `<a href="https://www.hut-reservation.org/reservation/book-hut/${h.res.id}/wizard" target="_blank" rel="noopener">Reservieren</a>` : ""}${h.w ? `<a href="${esc(h.w)}" target="_blank" rel="noopener">Website</a>` : ""}${h.tel ? `<a href="tel:${esc(h.tel.replace(/\s+/g, ""))}">${esc(h.tel)}</a>` : ""}<a href="${mapLink(h)}" target="_blank" rel="noopener">swisstopo</a></div>
@@ -474,7 +474,7 @@ function naechteStunden(){
   $("#nWahl").innerHTML = N.map((n, i) => `<button type="button" data-nw="${i}" aria-pressed="${i === nachtWahl}">${wtag(n.datum)}</button>`).join("");
   const n = N[nachtWahl], H = D.p.hourly;
   $("#nStd").innerHTML = `<div class="h kopf"><span>Uhr</span><span></span><span>°C</span><span>km/h</span><span>mm</span></div>` + n.idx.map(k => {
-    const t = H.time[k].slice(11, 13), r = H.snowfall[k] >= 0.1 ? `${(+H.snowfall[k]).toFixed(1).replace(".", ",")}❄` : H.precipitation[k] >= 0.1 ? (+H.precipitation[k]).toFixed(1).replace(".", ",") : "";
+    const t = H.time[k].slice(11, 13), r = H.snowfall[k] >= 0.1 ? `${(+H.snowfall[k]).toFixed(1).replace(".", ",")} cm` : H.precipitation[k] >= 0.1 ? (+H.precipitation[k]).toFixed(1).replace(".", ",") : "";
     return `<div class="h" title="${esc(`${t} Uhr: ${H.temperature_2m[k]} °C, Wind ${rund(H.wind_speed_10m[k])} km/h, Böen ${rund(H.wind_gusts_10m[k])} km/h aus ${richtung(H.wind_direction_10m[k])}, Wolken ${rund(H.cloud_cover[k])} %`)}"><span class="hz">${t}</span>${pfeil(H.wind_direction_10m[k], H.wind_gusts_10m[k], 16)}<span>${grad(H.temperature_2m[k])}</span><span class="${windKl(H.wind_gusts_10m[k])}">${rund(H.wind_gusts_10m[k])}</span><span class="hr">${r}</span></div>`;
   }).join("");
 }

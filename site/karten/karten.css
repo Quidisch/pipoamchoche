@@ -472,6 +472,17 @@ label.fr-tut-lehrer{display:block}
 .fr-rang-nr{flex:0 0 32px;text-align:center;font-weight:800;font-size:18px}
 .fr-rang-p{font-weight:900;font-size:20px;color:var(--gold)}
 .fr-rang-mein{font-weight:700;font-size:17px}
+/* Symbole statt Emojis (Pipo 17.12.: «nirgend emojis») */
+.fr-tut-emoji .fr-ic svg{width:34px;height:34px}
+.fr-leben .fr-ic svg{width:20px;height:20px;fill:currentColor}
+.fr-sz-wer .fr-ic svg{width:15px;height:15px;fill:#ff8a7a;stroke:#ff8a7a;vertical-align:-2px}
+.fr-knopf .fr-ic svg,.fr-serie .fr-ic svg,.fr-deckknopf .fr-ic svg{width:18px;height:18px;vertical-align:-3px}
+.fr-pk-svg svg{width:54px;height:54px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 10px rgba(255,214,110,.8))}
+.fr-pack.gross .fr-pk-svg svg{width:90px;height:90px}
+.fr-medaille{display:inline-grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:50%;color:#2b2724;font-size:16px}
+.fr-m1{background:#f2c94c;box-shadow:inset 0 -3px 0 #c99a1c}
+.fr-m2{background:#d5d9de;box-shadow:inset 0 -3px 0 #a3a9b0}
+.fr-m3{background:#e0a26a;box-shadow:inset 0 -3px 0 #b5753e}
 /* Spieler-Box im Menü (Pipo 17.12.) */
 .fr-spielerbox{margin-top:16px;background:var(--p);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;width:min(420px,100%);align-self:flex-start}
 .fr-sb-zeile{display:flex;align-items:center;gap:10px}
