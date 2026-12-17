@@ -356,7 +356,7 @@
     const { S, zu } = I(); pflegen(); zu();
     const o = ORTE[art]; S.ort[art] = Array.isArray(S.ort[art]) ? S.ort[art] : o.stueck.map(() => 0);
     const box = document.createElement("div"); box.className = "kh-ort";
-    box.innerHTML = `<div class="kh-ortkopf"><button class="kh-zu" data-ort="zu">‹ Zurück ins Dorf</button><b>${o.titel}</b>${BUCH[art] ? `<button class="kh-zu" data-buch="1">${BUCH[art].titel}</button>` : ""}<span class="kh-ortlager"></span></div><div class="kh-ortbild"><canvas width="256" height="144"></canvas><div class="kh-orthinweis">Tippe auf einen ${art === "wald" ? "Baum" : "Felsen"}. Für jede gelöste Übung gibt es ${o.pro} ${name(o.ware)}.</div></div>
+    box.innerHTML = `<div class="kh-ortkopf"><button class="kh-zu" data-ort="zu">‹ Zurück ins Dorf</button><b>${o.titel}</b>${BUCH[art] ? `<button class="kh-zu" data-buch="1">${BUCH[art].titel}</button>` : ""}<span class="kh-ortlager"></span></div><div class="kh-ortbild"><canvas width="256" height="144"></canvas><div class="kh-orthinweis">Tippe auf ${({ wald: "einen Baum", stein: "einen Felsen", bergwerk: "einen Erzbrocken", bienen: "einen Bienenstock", obst: "einen Apfelbaum", pilze: "einen Pilz", schilf: "ein Schilfbüschel", lehm: "einen Lehmhaufen", voegel: "einen Vogel" })[art] || "ein Feld"}. Für jede gelöste Übung gibt es ${o.pro} ${name(o.ware)}.</div></div>
       <div class="kh-ortsterne">${o.sterne.map((s, i) => `<button class="kh-knopf" data-stern="${i}"><b>${E(s.t)}</b><small>${s.n} ★ = ${s.menge} ${name(o.ware)} automatisch</small></button>`).join("")}<span class="kh-ortguthaben"></span></div>`;
     I().ov().querySelector(".kh-welt").appendChild(box);
     const cv = box.querySelector("canvas"), g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
