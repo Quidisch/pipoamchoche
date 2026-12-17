@@ -1,6 +1,7 @@
 /* Sammlung, Decks und Laden von «Fünf Reiche».
    Pipo 17.12.2026: Karten muss man mit den Sternen aus den Übungen kaufen (gleiche Sterne wie im Schach), eher teuer.
    Preise nach Pipos Zettel: gewöhnlich fast geschenkt, ungewöhnlich günstig, selten normal, mythisch teuer, Alpha-Set extra teuer.
+  Pipo 17.12.2026 (spät): Preise in Schach, Kartenspiel und Klassenhof angleichen → Preisleiter PREISE in ../schach/sterne.js.
    Grund-Quellen sind gratis und unbegrenzt (wie im grossen Vorbild). Alles pro Gerät (mit Konto auf allen Geräten: Schlüssel tafel.*). */
 import { KARTEN, SAMMEL, STARTDECKS } from "./karten.js";
 import * as Sterne from "../schach/sterne.js";
@@ -16,13 +17,13 @@ function zahlen(n){
   return Sterne.ausgeben(n);
 }
 
-export const PREIS = { g: 1, u: 3, s: 10, m: 30 };
-export const ALPHA_FAKTOR = 5;
+export const PREIS = { g: 1, u: 5, s: 15, m: 30 };
+export const ALPHA_FAKTOR = 4;
 const R5 = { G: "Glut", F: "Flut", W: "Wald", L: "Licht", S: "Schatten" };
 export const BOOSTER = {
-  normal: { name: "Booster", preis: 25, text: "8 Karten aus allen Reichen: 5 gewöhnliche, 2 ungewöhnliche, 1 seltene (manchmal mythisch)" },
-  ...Object.fromEntries(Object.entries(R5).map(([f, n]) => [f, { name: n + "-Booster", preis: 35, reich: f, text: `8 Karten nur aus dem Reich ${n} (5 gewöhnliche, 2 ungewöhnliche, 1 seltene oder mythische)` }])),
-  gross: { name: "Grosser Booster", preis: 70, text: "15 Karten: 9 gewöhnliche, 4 ungewöhnliche, 2 seltene (manchmal mythisch)" },
+  normal: { name: "Booster", preis: 30, text: "8 Karten aus allen Reichen: 5 gewöhnliche, 2 ungewöhnliche, 1 seltene (manchmal mythisch)" },
+  ...Object.fromEntries(Object.entries(R5).map(([f, n]) => [f, { name: n + "-Booster", preis: 30, reich: f, text: `8 Karten nur aus dem Reich ${n} (5 gewöhnliche, 2 ungewöhnliche, 1 seltene oder mythische)` }])),
+  gross: { name: "Grosser Booster", preis: 60, text: "15 Karten: 9 gewöhnliche, 4 ungewöhnliche, 2 seltene (manchmal mythisch)" },
   alpha: { name: "Alpha-Booster", preis: 120, text: "8 Karten der ersten Auflage mit Alpha-Stempel: 4 ungewöhnliche, 3 seltene, 1 mythische" },
   verdienst: { name: "Verdienst-Booster", preis: null, text: "Nur mit einem Gutscheincode: 8 Karten, 3 ungewöhnliche, 3 seltene, 2 mythische" },
   tag: { name: "Tagesgeschenk", preis: null, text: "Jeden Tag gratis 3 gewöhnliche Karten. Jeder 7. Tag in Folge: 1 ungewöhnliche dazu." },
