@@ -316,8 +316,9 @@ function zeigeMitnehmen(fehler){
     <button class="a-dzu" data-dzu aria-label="Zurück zum Kalender">${IC.zu}</button>
     <h3>Auf anderes Gerät mitnehmen</h3>
     <p>Dein Stand ist nur auf diesem Gerät gespeichert. Mit diesem Code kannst du zu Hause weitermachen.</p>
-    <div class="a-mitcode"><span>Dein Code (${n} ${n === 1 ? "Türchen" : "Türchen"} gelöst)</span><strong>${mitnehmCode()}</strong></div>
-    <p class="a-pop-klein">Schreib den Code genau ab. Zu Hause öffnest du den Adventskalender, tippst auf «Auf anderes Gerät mitnehmen» und gibst ihn unten ein.</p>
+    ${n ? `<div class="a-mitcode"><span>Dein Code (${n} Türchen gelöst)</span><strong>${mitnehmCode()}</strong></div>
+    <p class="a-pop-klein">Schreib den Code genau ab. Zu Hause öffnest du den Adventskalender, tippst auf «Auf anderes Gerät mitnehmen» und gibst ihn unten ein.</p>`
+      : `<p class="a-pop-klein">Auf diesem Gerät ist noch kein Türchen gelöst. Hast du schon auf einem anderen Gerät gelöst? Dann gib den Code von dort hier ein.</p>`}
     <form class="a-eingabe a-mitform" autocomplete="off"><label><span class="a-vh">Code eingeben</span>
       <input placeholder="Code eingeben" spellcheck="false" autocapitalize="characters" maxlength="12"></label><button class="a-pruef">Übernehmen</button></form>
     <p class="a-fehler" role="alert"${fehler ? "" : " hidden"}>Dieser Code stimmt nicht. Schau nochmals genau, ob du ihn richtig abgeschrieben hast.</p>
