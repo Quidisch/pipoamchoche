@@ -10,7 +10,7 @@ const INHALT = window.ADVENT_INHALT || [];
 const box = document.getElementById("sadvent");
 if (!box || INHALT.length < 24) return;
 const KEY = "schueler.advent";
-const load = () => { try{ const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? { o: Array.isArray(v.o) ? v.o : [], a: v.a && typeof v.a === "object" ? v.a : {}, i: !!v.i, k: v.k && typeof v.k === "object" ? v.k : {} } : { o: [], a: {} }; }catch(e){ return { o: [], a: {} }; } };
+const load = () => { try{ const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === "object" ? { o: Array.isArray(v.o) ? v.o : [], a: v.a && typeof v.a === "object" ? v.a : {}, i: !!v.i, k: v.k && typeof v.k === "object" ? v.k : {}, w: v.w === true } : { o: [], a: {} }; }catch(e){ return { o: [], a: {} }; } };
 /* Pipo 4.12.: Ein Kind hat den Stand von drei Tagen verloren. Ursache: Die Seite war noch in einem alten Tab
    (oder im Hintergrund) offen und hatte den alten, leeren Stand im Kopf. Beim nächsten Speichern hat dieser alte
    Stand den neuen im Speicher überschrieben. Darum jetzt: vor dem Speichern und beim Zurückkommen immer zuerst den
@@ -19,7 +19,8 @@ const mische = (a, b) => ({
   o: [...new Set([...(a.o || []), ...(b.o || [])].map(Number).filter(n => n >= 1 && n <= 24))].sort((x, y) => x - y),
   a: Object.fromEntries(Object.entries({ ...(a.a || {}), ...(b.a || {}) }).filter(([d]) => (a.a || {})[d] === "ok" || (b.a || {})[d] === "ok").map(([d]) => [d, "ok"])),
   i: !!(a.i || b.i),
-  k: { ...(a.k || {}), ...(b.k || {}) }
+  k: { ...(a.k || {}), ...(b.k || {}) },
+  w: a.w === true || b.w === true /* Pipo 17.12.: Lösungswort richtig eingegeben (250 Sterne, sterne.js) */
 });
 const SICHER = KEY + ".sicher"; /* zweite Kopie, falls der Hauptschlüssel einmal kaputt oder leer ist */
 const lies = () => { let s2 = { o: [], a: {} }; try{ const v = JSON.parse(localStorage.getItem(SICHER)); if (v && typeof v === "object") s2 = v; }catch(e){} return mische(load(), s2); };
@@ -216,9 +217,13 @@ function wortHTML(){
   const muster = laengen.length > 1 ? `${laengen.length} Wörtern mit ${laengen.slice(0, -1).join(", ")} und ${laengen[laengen.length - 1]} Buchstaben` : `einem Wort mit ${laengen[0]} Buchstaben`;
   return `<div class="a-wort${fertig ? " fertig" : ""}"><p class="a-wort-titel">${fertig ? "Alle Buchstaben gefunden!" : "Buchstabensalat"}</p>
     <div class="a-wort-reihe a-salat" aria-label="${gefunden()} von ${L} Buchstaben gefunden">${kaesten}</div>
-    ${fertig ? `<p class="a-wort-info">Jetzt musst du die Buchstaben noch in die richtige Reihenfolge bringen. Das Lösungswort besteht aus ${muster}. Schreib es auf und bring es Herrn Wetter nach den Weihnachtsferien mit. Dafür gibt es eine Belohnung!</p>`
+    ${fertig && st.w ? `<div class="a-wortok"><strong>${IC.stern}Richtig! Das Lösungswort heisst «${esc(WORT)}».</strong><span>Du hast <b>250 Sterne</b> bekommen. Schreib das Wort auf und bring es Herrn Wetter nach den Weihnachtsferien mit. Dafür gibt es eine Belohnung!</span></div>`
+      : fertig ? `<p class="a-wort-info">Jetzt musst du die Buchstaben noch in die richtige Reihenfolge bringen. Das Lösungswort besteht aus ${muster}. Wenn du es richtig eingibst, bekommst du <b>250 Sterne</b>. Schreib es auf und bring es Herrn Wetter nach den Weihnachtsferien mit. Dafür gibt es eine Belohnung!</p>
+      <form class="a-eingabe a-wortform" autocomplete="off"><label><span class="a-vh">Lösungswort</span>
+        <input placeholder="Lösungswort eingeben" spellcheck="false" autocapitalize="characters"></label><button class="a-pruef">Prüfen</button></form>
+      <p class="a-fehler a-wortfehler" role="alert" hidden>Noch nicht ganz. Schau dir die Buchstaben nochmals genau an!</p>`
       : `<details class="a-wort-mehr"><summary>So funktioniert’s</summary><p class="a-wort-info">Für jedes gelöste Türchen bekommst du einen Buchstaben. Die Buchstaben sind gemischt. Wenn du alle hast, setzt du sie zum Lösungswort zusammen und bringst es Herrn Wetter nach den Weihnachtsferien mit!</p></details>`}
-    ${tippDa ? `<button type="button" class="a-wtipp" data-wtipp${tippOffen ? " hidden" : ""}>Tipp zum Lösungswort</button><p class="a-wtipp-text"${tippOffen ? "" : " hidden"}><b>Tipp:</b> ${esc(tipp)}</p>` : ""}</div>`;
+    ${tippDa && !st.w ? `<button type="button" class="a-wtipp" data-wtipp${tippOffen ? " hidden" : ""}>Tipp zum Lösungswort</button><p class="a-wtipp-text"${tippOffen ? "" : " hidden"}><b>Tipp:</b> ${esc(tipp)}</p>` : ""}</div>`;
 }
 function zeichne(){
   const h = heute();
@@ -324,8 +329,23 @@ function zeigeMitnehmen(fehler){
     <p class="a-fehler" role="alert"${fehler ? "" : " hidden"}>Dieser Code stimmt nicht. Schau nochmals genau, ob du ihn richtig abgeschrieben hast.</p>
     <button type="button" class="a-weiter" data-dzu>Zurück zum Kalender</button></div>`;
 }
+/* Pipo 17.12.: Wer alle Türchen gelöst hat und das Lösungswort richtig eingibt, bekommt einmalig 250 Sterne */
+const wortNorm = t => norm(t).replace(/[^a-z0-9]/g, "");
+function wortSenden(f){
+  const inp = f.querySelector("input");
+  if (!inp.value.trim()){ inp.focus(); return; }
+  if (gefunden() === L && wortNorm(inp.value) === wortNorm(WORT)){
+    st.w = true; save();
+    const w = ov.querySelector(".a-wort"); if (w) w.outerHTML = wortHTML();
+    meldung("Super! Du bekommst 250 Sterne!"); return;
+  }
+  const fe = ov.querySelector(".a-wortfehler"); if (fe) fe.hidden = false;
+  inp.select(); inp.classList.remove("wackel"); void inp.offsetWidth; inp.classList.add("wackel");
+}
 function senden(e){
-  e.preventDefault(); if (!dlg) return;
+  e.preventDefault();
+  if (e.target.closest(".a-wortform")){ wortSenden(e.target.closest(".a-wortform")); return; }
+  if (!dlg) return;
   if (dlg.dataset.tag === "m"){
     const inp = dlg.querySelector("input"), c = leseCode(inp.value);
     if (!c){ const f = dlg.querySelector(".a-fehler"); f.hidden = false; inp.select(); inp.classList.remove("wackel"); void inp.offsetWidth; inp.classList.add("wackel"); return; }

@@ -118,13 +118,16 @@
 .fr-feldkarte .fr-pt{bottom:auto;top:calc(var(--b) * .62)}
 .fr-slot{--b:clamp(70px,8.2vw,118px);position:relative;flex:none;transition:width .2s}
 .fr-slot.q{--b:clamp(56px,6vw,84px)}
-.fr-slot.getappt{width:calc(var(--b) * 1.02);height:var(--b);display:grid;place-items:center}
-.fr-slot.getappt .fr-feldkarte{position:absolute;transform:rotate(90deg);opacity:.88}
+/* Getappte Karten bleiben gerade ausgerichtet (Pipo 17.12.: «nicht alle Karten richtig ausgerichtet»):
+   sie werden dunkler und bekommen ein Zeichen oben rechts, statt quer gedreht zu werden. */
+.fr-slot.getappt .fr-feldkarte{filter:brightness(.62) saturate(.55)}
+.fr-slot.getappt::after{content:"";position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;z-index:3;pointer-events:none;
+  background:#3a342f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2b632' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E") center/15px no-repeat;
+  box-shadow:0 0 0 2px #211e1b}
+.fr-slot.q.getappt::after{width:20px;height:20px;background-size:12px}
 .fr-feldkarte.neu{filter:saturate(.7)}
 .fr-feldkarte.greift{transform:translateY(-10px);box-shadow:0 0 0 3px #e2694a,0 10px 18px -6px rgba(0,0,0,.7)}
 .fr-p1 .fr-feldkarte.greift{transform:translateY(10px)}
-.fr-slot.getappt .fr-feldkarte.greift{transform:rotate(90deg) translateX(-10px)}
-.fr-p1 .fr-slot.getappt .fr-feldkarte.greift{transform:rotate(90deg) translateX(10px)}
 .fr-feldkarte.blockt{box-shadow:0 0 0 3px #3f86b3}
 .fr-karte.ziel{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold);animation:frPuls 1s infinite}
 .fr-karte.waehlbar{box-shadow:0 0 0 2px rgba(242,182,50,.6)}
@@ -133,7 +136,7 @@
 .fr-karte.tipp{outline:3px dashed #f2b632;outline-offset:3px}
 @keyframes frPuls{50%{filter:brightness(1.15)}}
 .fr-paar{position:absolute;top:-8px;left:-8px;background:var(--gold);color:#211e1b;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-weight:900;font-size:13px;z-index:2}
-.fr-an{position:absolute;bottom:-16px;left:0;right:0;font-size:10px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden}
+.fr-an{position:absolute;bottom:0;left:0;right:0;font-size:10px;font-weight:700;color:#fff;background:rgba(33,30,27,.82);padding:2px 4px;border-radius:0 0 8px 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
 .fr-mitte{display:grid;grid-template-columns:1fr minmax(300px,460px);gap:8px 12px;align-items:center}
 .fr-schritte{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:12px;color:var(--muted)}
 .fr-schritte span{padding:1px 8px;border-radius:6px}
@@ -472,6 +475,17 @@ label.fr-tut-lehrer{display:block}
 .fr-rang-nr{flex:0 0 32px;text-align:center;font-weight:800;font-size:18px}
 .fr-rang-p{font-weight:900;font-size:20px;color:var(--gold)}
 .fr-rang-mein{font-weight:700;font-size:17px}
+/* Symbole statt Emojis (Pipo 17.12.: «nirgend emojis») */
+.fr-tut-emoji .fr-ic svg{width:34px;height:34px}
+.fr-leben .fr-ic svg{width:20px;height:20px;fill:currentColor}
+.fr-sz-wer .fr-ic svg{width:15px;height:15px;fill:#ff8a7a;stroke:#ff8a7a;vertical-align:-2px}
+.fr-knopf .fr-ic svg,.fr-serie .fr-ic svg,.fr-deckknopf .fr-ic svg{width:18px;height:18px;vertical-align:-3px}
+.fr-pk-svg svg{width:54px;height:54px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 10px rgba(255,214,110,.8))}
+.fr-pack.gross .fr-pk-svg svg{width:90px;height:90px}
+.fr-medaille{display:inline-grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:50%;color:#2b2724;font-size:16px}
+.fr-m1{background:#f2c94c;box-shadow:inset 0 -3px 0 #c99a1c}
+.fr-m2{background:#d5d9de;box-shadow:inset 0 -3px 0 #a3a9b0}
+.fr-m3{background:#e0a26a;box-shadow:inset 0 -3px 0 #b5753e}
 /* Spieler-Box im Menü (Pipo 17.12.) */
 .fr-spielerbox{margin-top:16px;background:var(--p);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;width:min(420px,100%);align-self:flex-start}
 .fr-sb-zeile{display:flex;align-items:center;gap:10px}

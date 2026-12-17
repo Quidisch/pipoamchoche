@@ -39,7 +39,7 @@ export function tipp(z){
     if (w.art === "unterlegen") return { text: `Wähle ${w.n} Karte${w.n > 1 ? "n" : ""}, die unter dein Deck kommt. Am besten eine, die du nicht so bald brauchst.`, ids: vorschlag.ids || [] };
     if (w.art === "angriff"){
       const ids = vorschlag.ids || [];
-      return { text: "Du darfst jetzt angreifen. Tippe die Wesen an, die angreifen sollen. Angreifer werden getappt (gedreht) und können im nächsten Zug des Gegners nicht blocken. " +
+      return { text: "Du darfst jetzt angreifen. Tippe die Wesen an, die angreifen sollen. Angreifer werden getappt (dunkel mit Pfeil) und können im nächsten Zug des Gegners nicht blocken. " +
         (ids.length ? `Tipp: Greif mit ${ids.map(id => n(z, id)).join(", ")} an.` : "Tipp: Diesmal besser nicht angreifen, die Blocker des Gegners sind zu stark."), ids };
     }
     if (w.art === "block"){
@@ -89,7 +89,7 @@ export function botErklaert(z, neue, einfach = false){
 /* Ganz einfache Tipps für Anfänger (Pipo 17.12.: «ich komme bei deinen Erklärungen nicht draus»):
    zuerst, was du jetzt tun sollst, in einem kurzen Satz. Höchstens ein kurzer Grund dazu. */
 export function tippEinfach(z){
-  if (z.ende) return { text: z.ende.sieger === ICH ? "Du hast gewonnen! 🎉" : "Diesmal hat der Bot gewonnen. Versuch es nochmals!", ids: [] };
+  if (z.ende) return { text: z.ende.sieger === ICH ? "Du hast gewonnen!" : "Diesmal hat der Bot gewonnen. Versuch es nochmals!", ids: [] };
   const w = z.wahl;
   if (w && w.spieler !== ICH) return { text: "Warte kurz. Der Bot überlegt.", ids: [] };
   const v = (w && w.spieler === ICH) || z.prio === ICH ? botZug(z, ICH) : null;

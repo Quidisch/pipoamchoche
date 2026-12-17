@@ -3,7 +3,7 @@
    denselben Patch direkt per WebRTC-Datenkanal ans andere Gerät: dort ist er nach wenigen Millisekunden.
    Verbindungsaufbau über Firestore (schach/{Code}/rtc/w = Angebot von Weiss, rtc/b = Antwort von Schwarz).
    Klappt die Direktverbindung nicht (strenges Netz), läuft alles wie vorher über Firestore. */
-import * as netz from "./netz.js?v=2";
+import * as netz from "./netz.js?v=3";
 
 const ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
 const sammeln = pc => new Promise(res => {

@@ -41,7 +41,7 @@
   const ETAPPE_NAME = ["Start", "Mitte", "Finale"];
 
   let ov = null, inhalt = null, G = null, ansicht = "menu", netzMod = null, sterneMod = null;
-  const sterneM = () => sterneMod ||= import("../schach/sterne.js?v=6");
+  const sterneM = () => sterneMod ||= import("../schach/sterne.js?v=7");
   const $ = s => ov && ov.querySelector(s);
   const themen = () => (A() ? A().THEMEN : []).filter(t => !t.komma || true);
   const themaName = id => id === "gemischt" ? "Gemischt" : ((A()?.THEMEN || []).find(t => t.id === id) || {}).name || id;
@@ -99,10 +99,10 @@
       <div class="kr-buehne"><div class="kr-buehne-fig">${M().figur(P.a)}</div><div class="kr-spur-vorschau">${M().spurTeile(P.a.spur, 7)}</div></div>
       <div class="kr-titel"><h2>Kopfrechnen-Rennen</h2><p>Rechne schnell und richtig, dann fährst du allen davon!</p></div>
       <div class="kr-knoepfe">
-        <button class="kr-gross kr-solo" data-act="solo"><span class="kr-gi">🏁</span><b>Solo-Rennen</b><small>3 Etappen gegen die Tiere</small></button>
-        <button class="kr-gross kr-online" data-act="online"><span class="kr-gi">🌍</span><b>Online-Rennen</b><small>gegen deine Klasse</small></button>
-        <button class="kr-gross kr-laden" data-act="laden"><span class="kr-gi">🛍️</span><b>Laden</b><small>${M().SACHEN.filter(x => x.ab > 0 && x.slot !== "welt").length} Sachen und ${M().WELTEN.length} Welten</small></button>
-        <button class="kr-gross kr-rang" data-act="rang"><span class="kr-gi">🏆</span><b>Rangliste</b><small>die schnellsten Rechner</small></button>
+        <button class="kr-gross kr-solo" data-act="solo"><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg></span><b>Solo-Rennen</b><small>3 Etappen gegen die Tiere</small></button>
+        <button class="kr-gross kr-online" data-act="online"><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></svg></span><b>Online-Rennen</b><small>gegen deine Klasse</small></button>
+        <button class="kr-gross kr-laden" data-act="laden"><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"/> <path d="M3.103 6.034h17.794"/> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg></span><b>Laden</b><small>${M().SACHEN.filter(x => x.ab > 0 && x.slot !== "welt").length} Sachen und ${M().WELTEN.length} Welten</small></button>
+        <button class="kr-gross kr-rang" data-act="rang"><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/> <path d="M4 22h16"/> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg></span><b>Rangliste</b><small>die schnellsten Rechner</small></button>
       </div>
       <p class="kr-klein">Deine Rennsterne: ★ ${best} von ${von} · <button class="kr-link" data-act="tausch">Sterne und Taler tauschen</button></p>
     </div>`;
@@ -360,7 +360,7 @@
   /* ---------- Online ---------- */
   async function netz(){
     if (netzMod) return netzMod;
-    const m = await import("../schach/netz.js?v=2");
+    const m = await import("../schach/netz.js?v=3");
     const v = await m.verbinden();
     return netzMod = { F: v.F, db: v.db, uid: v.uid };
   }
@@ -443,7 +443,7 @@
   function wartenMalen(d){
     const sp = Object.entries(d.sp || {}), host = d.h === G.uid;
     $("[data-wthema]").textContent = `${themaName(d.th)} · ${"★".repeat(d.st)} ${STUFE[d.st].name} · ${d.n} Aufgaben`;
-    $("[data-wliste]").innerHTML = sp.map(([u, x]) => `<li><span class="kr-of">${M().figur(M().lang(x.a))}</span><b>${E(x.n)}${u === G.uid ? " (du)" : ""}${u === d.h ? " 🚩" : ""}</b></li>`).join("");
+    $("[data-wliste]").innerHTML = sp.map(([u, x]) => `<li><span class="kr-of">${M().figur(M().lang(x.a))}</span><b>${E(x.n)}${u === G.uid ? " (du)" : ""}${u === d.h ? " · Gastgeber" : ""}</b></li>`).join("");
     $("[data-wknopf]").innerHTML = host ? `<button class="kr-los" data-act="online-start" ${sp.length < 2 ? "disabled" : ""}>${sp.length < 2 ? "Warte auf andere …" : `Start mit ${sp.length} Kindern!`}</button>`
       : `<p class="kr-wartet">Warte, bis ${E((d.sp[d.h] || {}).n || "der Start")} startet …</p>`;
   }
@@ -493,7 +493,7 @@
   async function onlineZiel(dauer){
     clearTimeout(G.sendT);
     const m = $("[data-meldung]"); if (m){ m.textContent = "Im Ziel! Warte auf die anderen …"; m.className = "kr-meldung gut"; }
-    $("[data-frage]").textContent = "🏁";
+    $("[data-frage]").textContent = "Ziel!";
     const { F, db } = await netz();
     /* Ziel: Platz = Anzahl schon fertiger + 1 (Transaktion, damit zwei gleichzeitig nicht den gleichen Platz bekommen) */
     /* zuerst fehlende Schritte nachschicken (die Regeln erlauben höchstens 3 pro Schreiben) */

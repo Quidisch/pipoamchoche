@@ -10,9 +10,9 @@
 
 import { Chess } from "./vendor/chess.js";
 import { figur, NAME, BUCHSTABE } from "./figuren.js";
-import * as netz from "./netz.js?v=2";
+import * as netz from "./netz.js?v=3";
 import * as skins from "./skins.js?v=2";
-import * as sterne from "./sterne.js?v=6";
+import * as sterne from "./sterne.js?v=7";
 import { LEVEL } from "./bot.js?v=2";
 import { engineZug, vorladen, neuePartie as engineNeu } from "./engine.js?v=1";
 import { direkt } from "./rtc.js?v=1";
@@ -178,7 +178,7 @@ export function starten(root, opt = {}){
     root.style.setProperty("--sch-mark", skins.farbe().farbe);
     root.dataset.figuren = skins.figuren().id;
   }
-  const meinBild = f => { const b = skins.bild(); return b.emoji ? `<span class="sch-emoji">${b.emoji}</span>` : fig(f, "p"); };
+  const meinBild = f => { const b = skins.bild(); return b.svg ? `<span class="sch-tierbild">${b.svg}</span>` : fig(f, "p"); };
   skinAnwenden();
   const fig = (f, a) => figur(f, a, skins.figuren().id);
 
@@ -390,7 +390,7 @@ export function starten(root, opt = {}){
     const vorschau = (art, x) => {
       if (art === "brett") return `<span class="sch-vor-brett" style="--h:${x.hell};--d:${x.dunkel};--b:${x.brett || "none"}"><i></i><i></i><i></i><i></i>${figur("w", "n", skins.figuren().id).replace('class="sch-fig"', 'class="sch-fig v1"')}${figur("b", "q", skins.figuren().id).replace('class="sch-fig"', 'class="sch-fig v2"')}</span>`;
       if (art === "farbe"){ const b = skins.brett(); return `<span class="sch-vor-brett sch-vor-farbe" style="--h:${b.hell};--d:${b.dunkel};--b:${b.brett || "none"};--m:${x.farbe}"><i></i><i></i><i></i><i></i>${fig("w", "n").replace('class="sch-fig"', 'class="sch-fig v1"')}${fig("b", "q").replace('class="sch-fig"', 'class="sch-fig v2"')}</span>`; }
-      if (art === "bild") return `<span class="sch-vor-bild">${x.emoji ? `<span class="sch-emoji">${x.emoji}</span>` : fig("w", "p")}</span>`;
+      if (art === "bild") return `<span class="sch-vor-bild">${x.svg ? `<span class="sch-tierbild">${x.svg}</span>` : fig("w", "p")}</span>`;
       return `<span class="sch-vor-fig">${["k", "q", "n"].map(t => figur("w", t, x.id)).join("")}${["k", "q", "n"].map(t => figur("b", t, x.id)).join("")}</span>`;
     };
     const karte = (art, x) => {
@@ -779,7 +779,7 @@ export function starten(root, opt = {}){
         ${d.zt ? `<span class="sch-uhr ${amZug ? "laeuft" : ""}" data-f="${f}">${uhrText(rest(f))}</span>` : ""}`;
     });
     /* Titel und Zugliste */
-    const titel = sp.art === "bot" ? `Bot Level ${d.lvl}` : sp.art === "lokal" ? "Zu zweit" : sp.art === "replay" ? "Partie ansehen" : `${zeitText(d.zt, d.zi)} · Code ${d.code}${sp.direkt ? " · ⚡ direkt" : ""}`;
+    const titel = sp.art === "bot" ? `Bot Level ${d.lvl}` : sp.art === "lokal" ? "Zu zweit" : sp.art === "replay" ? "Partie ansehen" : `${zeitText(d.zt, d.zi)} · Code ${d.code}${sp.direkt ? " · direkt" : ""}`;
     panel.querySelector(".sch-titel").textContent = titel;
     const zl = panel.querySelector(".sch-zuege"), sans = sp.chess.history(), akt = live ? sans.length - 1 : sp.blick - 1;
     let zh = "";

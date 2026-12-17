@@ -107,7 +107,7 @@ export async function codeEinloesen(eingabe){
   if (lokal.includes(h2)) return { fehler: "Diesen Code hast du schon eingelöst." };
   if (!LOKAL){
     try{
-      const N = await import("../schach/netz.js?v=2");
+      const N = await import("../schach/netz.js?v=3");
       const { F, db, uid } = await N.verbinden();
       await F.setDoc(F.doc(db, "kartencodes", h1), { u: uid, t: F.serverTimestamp() });
     }catch(e){
@@ -141,7 +141,7 @@ function weg(id, istAlpha){
   set(istAlpha ? "alpha" : "sammlung", s); return true;
 }
 export const meineGeschenke = () => get("tausch", []);
-const netz = () => import("../schach/netz.js?v=2").then(N => N.verbinden());
+const netz = () => import("../schach/netz.js?v=3").then(N => N.verbinden());
 export async function verschenken(id, istAlpha){
   const k = KARTEN[id]; if (!k || k.grund || k.stein) return { fehler: "Diese Karte kann man nicht verschenken." };
   if (!((istAlpha ? alpha() : sammlung())[id] > 0)) return { fehler: "Du hast diese Karte nicht." };

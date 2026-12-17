@@ -8,7 +8,14 @@ function rng(seed){ let s = seed | 0; return () => { s = (s + 0x6D2B79F5) | 0; l
 
 export const SETS = [
   { nr: 3, name: "Bergsommer" }, { nr: 4, name: "Gletscherzeit" }, { nr: 5, name: "Föhnsturm" },
-  { nr: 6, name: "Nebelmeer" }, { nr: 7, name: "Sternennacht" }, { nr: 8, name: "Alpaufzug" }
+  { nr: 6, name: "Nebelmeer" }, { nr: 7, name: "Sternennacht" }, { nr: 8, name: "Alpaufzug" },
+  /* Grosse Erweiterung (Pipo 17.12.: «baue noch weitere 3000 Karten») */
+  { nr: 9, name: "Wintersonne" }, { nr: 10, name: "Gipfelsturm" }, { nr: 11, name: "Mondsee" }, { nr: 12, name: "Feuernacht" },
+  { nr: 13, name: "Talwind" }, { nr: 14, name: "Eiskristall" }, { nr: 15, name: "Waldgeister" }, { nr: 16, name: "Sonnenwende" },
+  { nr: 17, name: "Schattenpass" }, { nr: 18, name: "Gewitterberg" }, { nr: 19, name: "Quellenzeit" }, { nr: 20, name: "Funkenflug" },
+  { nr: 21, name: "Nebelschlucht" }, { nr: 22, name: "Sternschnuppe" }, { nr: 23, name: "Herbstfeuer" }, { nr: 24, name: "Lawinenwinter" },
+  { nr: 25, name: "Frühlingsquelle" }, { nr: 26, name: "Drachenhöhle" }, { nr: 27, name: "Wolkenschloss" }, { nr: 28, name: "Kristallhöhle" },
+  { nr: 29, name: "Mitternachtsmarkt" }, { nr: 30, name: "Goldener Herbst" }
 ];
 const REICHE = ["G", "F", "W", "L", "S"];
 const VORSILBE = {
@@ -17,6 +24,14 @@ const VORSILBE = {
   W: ["Moos", "Rinden", "Wald", "Dorn", "Farn", "Wurzel", "Laub", "Harz", "Pilz", "Tannen", "Efeu", "Beeren"],
   L: ["Sonnen", "Alp", "Gold", "Morgen", "Himmels", "Gipfel", "Stern", "Glanz", "Föhn", "Licht", "Edelweiss", "Wolken"],
   S: ["Moor", "Nacht", "Schatten", "Grab", "Dämmer", "Sumpf", "Mond", "Finster", "Irr", "Gruft", "Unken", "Raben"]
+};
+/* Zusätzliche Vorsilben nur für die Sets ab 9 (die älteren Sets bleiben genau gleich) */
+const VORSILBE_NEU = {
+  G: ["Ofen", "Schmiede", "Fackel", "Sonnenglut", "Röst", "Pfeffer", "Zimt", "Kupfer", "Hitze", "Vulkan", "Russ", "Amboss"],
+  F: ["Tropfen", "Strom", "Wasserfall", "Kristall", "Hagel", "Seerosen", "Fluss", "Brunnen", "Gischt", "Muschel", "Perlen", "Eiszapfen"],
+  W: ["Eichen", "Buchen", "Moorgras", "Kastanien", "Hasel", "Ranken", "Blüten", "Lärchen", "Arven", "Heide", "Kiefern", "Holunder"],
+  L: ["Tages", "Sommer", "Regenbogen", "Glocken", "Kristall", "Silber", "Feder", "Engel", "Bernstein", "Frühlings", "Strahlen", "Perlmutt"],
+  S: ["Fledermaus", "Spinnen", "Grusel", "Geister", "Rauhreif", "Krähen", "Spuk", "Wisper", "Tinten", "Mitternachts", "Gespenster", "Schleier"]
 };
 const FARBE = { G: ["#c9643a", "#b65e36", "#8a4a32", "#d98a4a"], F: ["#4f8aa8", "#7fb0cc", "#3e6782", "#9fc6d8"], W: ["#7a5235", "#6d9a5a", "#8d6748", "#5f7a3a"],
   L: ["#c99a4a", "#e8dcc3", "#b08a5e", "#f3ead8"], S: ["#4a4252", "#5e536d", "#2b2724", "#6b6170"] };
@@ -47,6 +62,45 @@ const TIERE = [
   ["dohle", "dohle", "vogel", { fluegel: "zu", schnabel: "spitz" }, "Dohle"],
   ["geier", "geier", "vogel", { fluegel: "offen", schnabel: "haken" }, "Geier"]
 ];
+/* Zusätzliche Tiere nur für die Sets ab 9 */
+const TIERE_NEU = [
+  ["steinbock", "steinbock", "vier", { ohren: "spitz", hoerner: "bock", schwanz: "kurz", breit: 34 }, "Steinbock"],
+  ["gaemse", "gämse", "vier", { ohren: "spitz", hoerner: "bock", schwanz: "kurz", beine: "lang", breit: 30 }, "Gämse"],
+  ["murmeltier", "murmeltier", "vier", { ohren: "rund", schwanz: "kurz", beine: "kurz", breit: 30, hoch: 18, kopfR: 12 }, "Murmeltier"],
+  ["igel", "igel", "vier", { ohren: "rund", schwanz: "kurz", beine: "kurz", schnauze: "lang", breit: 24, hoch: 14, kopfR: 9, muster: "streifen" }, "Igel"],
+  ["eichhorn", "eichhorn", "vier", { ohren: "spitz", schwanz: "buschig", beine: "kurz", breit: 22, hoch: 13, kopfR: 10 }, "Eichhorn"],
+  ["wiesel", "wiesel", "vier", { ohren: "rund", schwanz: "duenn", beine: "kurz", breit: 38, hoch: 11, kopfR: 10 }, "Wiesel"],
+  ["biber", "biber", "vier", { ohren: "rund", schwanz: "kurz", beine: "kurz", breit: 34, hoch: 17 }, "Biber"],
+  ["ziege", "ziege", "vier", { ohren: "spitz", hoerner: "bock", schwanz: "kurz", breit: 30, hoch: 17 }, "Ziege"],
+  ["pferd", "pferd", "vier", { ohren: "spitz", schwanz: "buschig", beine: "lang", schnauze: "lang", breit: 40, hoch: 20 }, "Pferd"],
+  ["esel", "esel", "vier", { ohren: "lang", schwanz: "duenn", beine: "lang", schnauze: "lang", breit: 36, hoch: 18 }, "Esel"],
+  ["schaf", "schaf", "vier", { ohren: "rund", schwanz: "kurz", breit: 32, hoch: 20, kopfR: 11 }, "Schaf"],
+  ["kuh", "kuh", "vier", { ohren: "spitz", hoerner: "kuh", schwanz: "duenn", breit: 40, hoch: 21, kopfR: 14, muster: "punkte" }, "Kuh"],
+  ["tiger", "tiger", "vier", { ohren: "rund", schwanz: "duenn", beine: "lang", breit: 38, hoch: 16, muster: "streifen" }, "Tiger"],
+  ["loewe", "löwe", "vier", { ohren: "rund", schwanz: "duenn", beine: "lang", breit: 38, hoch: 18, kopfR: 15 }, "Löwe"],
+  ["panther", "panther", "vier", { ohren: "rund", schwanz: "duenn", beine: "lang", breit: 36, hoch: 14 }, "Panther"],
+  ["drache", "drache", "vier", { ohren: "spitz", hoerner: "bock", schwanz: "duenn", schnauze: "lang", breit: 44, hoch: 20, kopfR: 14, muster: "streifen" }, "Drache"],
+  ["echse", "echse", "vier", { ohren: "rund", schwanz: "duenn", beine: "kurz", schnauze: "lang", breit: 40, hoch: 10, kopfR: 9 }, "Echse"],
+  ["ratte", "ratte", "vier", { ohren: "rund", schwanz: "duenn", beine: "kurz", schnauze: "lang", breit: 26, hoch: 12, kopfR: 10 }, "Ratte"],
+  ["fohlen", "fohlen", "vier", { ohren: "spitz", schwanz: "buschig", beine: "lang", schnauze: "lang", breit: 30, hoch: 15 }, "Fohlen"],
+  ["schwan", "schwan", "vogel", { fluegel: "zu", schnabel: "spitz" }, "Schwan"],
+  ["krähe", "krähe", "vogel", { fluegel: "offen", schnabel: "spitz" }, "Krähe"],
+  ["elster", "elster", "vogel", { fluegel: "zu", schnabel: "spitz" }, "Elster"],
+  ["uhu", "uhu", "vogel", { fluegel: "zu", ohrbueschel: true, eule: true, schnabel: "haken" }, "Uhu"],
+  ["kauz", "kauz", "vogel", { fluegel: "zu", eule: true, schnabel: "haken" }, "Kauz"],
+  ["bussard", "bussard", "vogel", { fluegel: "offen", schnabel: "haken" }, "Bussard"],
+  ["milan", "milan", "vogel", { fluegel: "offen", schnabel: "haken", beine: false }, "Milan"],
+  ["storch", "storch", "vogel", { fluegel: "zu", schnabel: "lang" }, "Storch"],
+  ["kranich", "kranich", "vogel", { fluegel: "offen", schnabel: "lang" }, "Kranich"],
+  ["schwalbe", "schwalbe", "vogel", { fluegel: "offen", schnabel: "spitz", beine: false }, "Schwalbe"],
+  ["meise", "meise", "vogel", { fluegel: "zu", schnabel: "spitz" }, "Meise"],
+  ["fink", "fink", "vogel", { fluegel: "zu", schnabel: "spitz" }, "Fink"],
+  ["moewe", "möwe", "vogel", { fluegel: "offen", schnabel: "spitz" }, "Möwe"],
+  ["gans", "gans", "vogel", { fluegel: "zu", schnabel: "spitz" }, "Gans"],
+  ["hahn", "hahn", "vogel", { fluegel: "zu", schnabel: "spitz" }, "Hahn"],
+  ["greif", "greif", "vogel", { fluegel: "offen", schnabel: "haken" }, "Greif"],
+  ["phoenix", "phönix", "vogel", { fluegel: "offen", schnabel: "haken" }, "Phönix"]
+];
 /* Figuren (Menschen und Wesen der Berge) */
 const FIGUREN = [
   ["Hirtin", { stab: true, hut: "zipfel" }], ["Hüter", { hut: "helm", schild: true }], ["Späherin", { hut: "kapuze" }], ["Magier", { hut: "spitz", stab: true }],
@@ -54,6 +108,19 @@ const FIGUREN = [
   ["Wächterin", { hut: "helm", stab: true }], ["Bote", { hut: "zipfel", glocke: true }], ["Kräuterfrau", { hut: "kapuze", stab: true }], ["König", { hut: "krone", umhang: true }],
   ["Fürstin", { hut: "krone", umhang: true, stab: true }], ["Mönch", { hut: "kapuze", bart: true }], ["Jägerin", { hut: "zipfel", stab: true }], ["Riese", { riese: true }]
 ];
+/* Zusätzliche Figuren nur für die Sets ab 9 */
+const FIGUREN_NEU = [
+  ["Zauberin", { hut: "spitz", stab: true, umhang: true }], ["Königin", { hut: "krone", umhang: true }], ["Riesin", { riese: true }], ["Druide", { hut: "kapuze", stab: true, bart: true }],
+  ["Sennerin", { hut: "zipfel", glocke: true }], ["Senn", { hut: "zipfel", glocke: true, bart: true }], ["Köhler", { hammer: true, bart: true }], ["Müllerin", { hut: "kapuze" }],
+  ["Fischer", { hut: "zipfel", stab: true }], ["Flösserin", { hut: "zipfel", stab: true }], ["Weberin", { hut: "kapuze", umhang: true }], ["Gaukler", { hut: "zipfel", glocke: true }],
+  ["Spielmann", { hut: "zipfel", glocke: true }], ["Wanderin", { hut: "zipfel", stab: true }], ["Pilger", { hut: "kapuze", stab: true, bart: true }], ["Hauptmann", { hut: "helm", schild: true, bart: true }],
+  ["Kriegerin", { hut: "helm", schild: true }], ["Schütze", { hut: "kapuze", stab: true }], ["Bäckerin", { hut: "kapuze", hammer: true }], ["Prinz", { hut: "krone" }],
+  ["Prinzessin", { hut: "krone", umhang: true }], ["Gelehrter", { hut: "spitz", bart: true }], ["Wirtin", { hut: "kapuze", glocke: true }], ["Bergsteiger", { hut: "helm", stab: true }]
+];
+const ZAUBER_NOMEN_NEU = { schaden: ["Stoss", "Speer", "Donner", "Splitter"], massen: ["Flut", "Lawine", "Brandung", "Gewitter"], ziehen: ["Traum", "Weisheit", "Erinnerung", "Rätsel"],
+  zurueck: ["Rückruf", "Brise", "Strudel"], neutral: ["Schweigen", "Spiegel", "Riegel"], staerken: ["Eifer", "Schwung", "Feuerherz", "Hymne"], marken: ["Spross", "Keim", "Reife"],
+  stein: ["Rudel", "Schwarm", "Sippe", "Volk"], leben: ["Linderung", "Wärme", "Quellkur"], zerstoeren: ["Verderben", "Abgrund", "Schrecken"], minus: ["Moder", "Schwäche", "Zerfall"],
+  abwerfen: ["Vergessen", "Diebstahl", "Wirrwarr"], frieren: ["Bann", "Eisgriff", "Kette"], kampf: ["Wettstreit", "Kampfruf", "Zweikampf"], quelle: ["Pfadsuche", "Fährte", "Wegweiser"] };
 const ZAUBER_NOMEN = { schaden: ["Schlag", "Hagel", "Blitz", "Strahl", "Funke", "Pfeil"], massen: ["Sturm", "Regen", "Welle", "Glut"], ziehen: ["Einsicht", "Blick", "Ahnung", "Quelle", "Lied"],
   zurueck: ["Strömung", "Wirbel", "Sog"], neutral: ["Bann", "Echo", "Stille"], staerken: ["Kraft", "Mut", "Segen", "Ruf", "Tanz"], marken: ["Wuchs", "Gabe", "Blüte"],
   stein: ["Schar", "Ruf", "Horde", "Nest"], leben: ["Heilung", "Trost", "Atem"], zerstoeren: ["Fluch", "Biss", "Hauch", "Ende"], minus: ["Fäule", "Kälte", "Stich"], abwerfen: ["Albdruck", "Raub", "Spuk"],
@@ -171,19 +238,20 @@ const sauber = k => { const o = {}; for (const [f, n] of Object.entries(k)) if (
 export function generieren(vorhanden){
   const K = {}, namen = new Set(Object.values(vorhanden).map(k => k.name));
   for (const set of SETS){
-    const R = rng(set.nr * 7919);
+    const R = rng(set.nr * 7919), neu = set.nr >= 9;
+    const TP = neu ? TIERE.concat(TIERE_NEU) : TIERE, FP = neu ? FIGUREN.concat(FIGUREN_NEU) : FIGUREN;
     let nr = 0;
     for (const r of REICHE){
       for (let i = 0; i < 28; i++){
         const sel = i < 13 ? "g" : i < 21 ? "u" : i < 26 ? "s" : "m";
         const id = `x${set.nr}_${r}${i}`, seed = set.nr * 100003 + nr++ * 97;
-        const vs = VORSILBE[r];
+        const vs = neu ? VORSILBE[r].concat(VORSILBE_NEU[r]) : VORSILBE[r];
         if (i % 4 === 3){
           /* Zauber */
           const c = 1 + Math.floor(R() * 4);
           const [art, typ, kosten, text, daten] = zauberFuer(r, c, R);
           let name, versuch = 0;
-          do { name = vs[Math.floor(R() * vs.length)] + ZAUBER_NOMEN[art][Math.floor(R() * ZAUBER_NOMEN[art].length)].toLowerCase(); versuch++; } while (namen.has(name) && versuch < 20);
+          do { const zn = neu ? ZAUBER_NOMEN[art].concat(ZAUBER_NOMEN_NEU[art]) : ZAUBER_NOMEN[art]; name = vs[Math.floor(R() * vs.length)] + zn[Math.floor(R() * zn.length)].toLowerCase(); versuch++; } while (namen.has(name) && versuch < 20);
           if (namen.has(name)) name += " " + ["II", "III", "IV"][set.nr % 3];
           namen.add(name);
           K[id] = Object.assign({ id, name, typ, reich: r, kosten: sauber(kosten), sel, text, set: set.nr, zeichne: zeichneZauber(art, r, seed) }, daten);
@@ -192,8 +260,9 @@ export function generieren(vorhanden){
         /* Wesen */
         const c = 1 + Math.floor(R() * (sel === "m" ? 3 : 6)) + (sel === "m" ? 3 : 0);
         const istTier = R() < 0.68;
-        const figPool = FIGUREN.filter(x => c >= 4 || !["König", "Fürstin", "Riese"].includes(x[0]));
-        const t = istTier ? TIERE[Math.floor(R() * TIERE.length)] : null, f = istTier ? null : figPool[Math.floor(R() * figPool.length)];
+        const figPool = FP.filter(x => c >= 4 || !["König", "Fürstin", "Riese", "Königin", "Riesin"].includes(x[0]));
+        const tierPool = TP.filter(x => c >= 4 || !["drache", "greif", "phoenix", "loewe", "tiger"].includes(x[0]));
+        const t = istTier ? tierPool[Math.floor(R() * tierPool.length)] : null, f = istTier ? null : figPool[Math.floor(R() * figPool.length)];
         let budget = c * 1.75 + 1.2 + { g: 0, u: 0.4, s: 0.8, m: 1.5 }[sel];
         const kw = [], pool = KW[r].filter(([k]) => !(k === "fliegen" && t && t[2] === "vier"));
         if (t && t[2] === "vogel" && !kw.includes("fliegen")){ kw.push("fliegen"); budget -= 1.5; }
