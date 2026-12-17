@@ -1,13 +1,13 @@
 /* «Fünf Reiche» als Fenster im Schülerbereich (Pipo 17.12.: Kartenspiel nur im Schülerbereich, Icon neben Schach).
    Gleiches Grundgerüst wie das Schach-Fenster (.sch-ov aus schach.css), damit die Zurück-Taste des Schülerbereichs greift. */
-import { starten, appZurueck, beenden } from "./spiel.js?v=14";
+import { starten, appZurueck, beenden } from "./spiel.js?v=15";
 
 let fenster = null;
 export function oeffnenFenster(opt = {}){
   if (fenster) return;
   const ov = document.createElement("div");
   ov.className = "sch-ov fr-fenster"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Kartenspiel");
-  ov.innerHTML = `<div class="sch-ov-kopf"><button type="button" class="sch-ov-zu" data-ovzu>‹ Zurück</button><b>Fünf Reiche</b></div><div class="sch-ov-inhalt"></div>`;
+  ov.innerHTML = `<div class="sch-ov-kopf"><button type="button" class="sch-ov-zu" data-ovzu>‹ Zurück</button><b>Die Fünf Reiche Kartenspiel</b></div><div class="sch-ov-inhalt"></div>`;
   document.body.appendChild(ov); document.body.classList.add("sch-ov-offen");
   fenster = { ov, gestartet: false };
   ov.querySelector("[data-ovzu]").addEventListener("click", zurueckFenster);

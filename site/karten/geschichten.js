@@ -148,7 +148,7 @@ const ESSEN = {
 };
 const GROESSE = ["so klein wie ein Daumen", "so gross wie eine Maus", "so gross wie eine Katze", "so gross wie ein Hund", "so gross wie ein Mensch",
   "so gross wie ein Pferd", "so gross wie eine Alphütte", "so gross wie ein Kirchturm", "grösser als ein Berg"];
-const FIGUR_WORT = /(Hexe|Kräuterfrau|Hirt|Hüter|Späher|Magier|Schmied|Ritter|Seher|Bergführer|Wächter|Bote|König|Fürst|Mönch|Jäger|Riese|Schüler|Träger|Läufer|Geselle|Krieger)(in)?/i;
+const FIGUR_WORT = /(Hexe|Kräuterfrau|Hirt|Hüter|Späher|Magier|Schmied|Ritter|Seher|Bergführer|Wächter|Bote|König|Fürst|Mönch|Jäger|Riese|Schüler|Träger|Läufer|Geselle|Krieger|Zauberin|Königin|Riesin|Druide|Sennerin|Senn\b|Köhler|Müller|Fischer|Flösser|Weber|Gaukler|Spielmann|Wander|Pilger|Hauptmann|Schütze|Bäcker|Prinzessin|Prinz|Gelehrter|Wirtin|Bergsteiger)(in)?/i;
 
 /* ---------- Zusatz-Fähigkeiten für Wesen ohne Text ---------- */
 const FAEHIG = {
@@ -183,7 +183,7 @@ export function anreichern(K, SETS = []){
         const ort = wahl(R, ORTE[r]);
         const s1 = `${d.name} ${wahl(R, WOHNT)} ${ort}, ${wahl(R, ORT_ZUSATZ[r])}`;
         let s2 = wahl(R, figur ? TAT.figur : TAT.wesen);
-        if (figur && !(figur[2] || /hexe|frau/i.test(figur[1]))) s2 = s2.replace(/\b(Sie|sie|ihr|ihre|ihrer|ihren|ihrem)\b/g, w => ({ Sie: "Er", sie: "er", ihr: "sein", ihre: "seine", ihrer: "seiner", ihren: "seinen", ihrem: "seinem" })[w]);
+        if (figur && !(figur[2] || /hexe|frau|in$|essin$/i.test(figur[1]))) s2 = s2.replace(/\b(Sie|sie|ihr|ihre|ihrer|ihren|ihrem)\b/g, w => ({ Sie: "Er", sie: "er", ihr: "sein", ihre: "seine", ihrer: "seiner", ihren: "seinen", ihrem: "seinem" })[w]);
         const s3 = wahl(R, SPRUCH).replace("{d}", dorf).replace("{z}", wahl(R, ZEIT)).replace("{N}", d.name);
         const sch = s2 + "|" + s3.replace(d.name, "");
         if (!benutzt.has(sch) || v === 11){ benutzt.add(sch); gs = `${s1} ${s2} ${s3}`; d.hk = ort; break; }
@@ -200,11 +200,17 @@ export function anreichern(K, SETS = []){
       }
     } else {
       const art = ZAUBER[d.typ] ? d.typ : "ritual";
-      const ort = wahl(R, ORTE[r]);
       const set = d.set && setName[d.set] ? ` Seit dem ${setName[d.set]} kennt man ihn auch in ${dorf}.` : ` In ${dorf} kennt ihn jedes Kind.`;
       const wer = { spontan: "Erfunden wurde dieser Spruch", ritual: "Zuerst ausgeführt wurde dieses Ritual", bann: "Zuerst gesprochen wurde dieser Bann", geraet: "Gefunden wurde es" }[art];
-      gs = `${wahl(R, ZAUBER[art])} ${wer} ${ort}, ${wahl(R, ZEIT)}.` + (art === "spontan" || art === "bann" ? set : ` In ${dorf} erzählt man noch heute davon.`);
-      d.hk = ort;
+      /* jede Geschichte nur einmal: sonst neu würfeln (die ersten Karten bleiben dabei gleich) */
+      for (let v = 0; v < 12; v++){
+        const ort = wahl(R, ORTE[r]);
+        gs = `${wahl(R, ZAUBER[art])} ${wer} ${ort}, ${wahl(R, ZEIT)}.` + (art === "spontan" || art === "bann" ? set : ` In ${dorf} erzählt man noch heute davon.`);
+        d.hk = ort;
+        if (!benutzt.has(gs)) break;
+        if (v === 11) gs = `«${d.name}» ist ein alter Spruch. ` + gs;
+      }
+      benutzt.add(gs);
     }
     d.gs = gs;
   }

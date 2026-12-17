@@ -1081,8 +1081,10 @@ function sammlungAnsicht(){
   zeig();
   const selChips = h("div", { class: "fr-chips" }, [["alle", "Jede Seltenheit"], ["g", "Gewöhnlich"], ["u", "Ungewöhnlich"], ["s", "Selten"], ["m", "Mythisch"]].map(([k, t]) =>
     h("button", { class: "fr-chip fr-sel-" + k + (k === selFilter ? " an" : ""), on: { click: e => { selFilter = k; grenze = 60; selChips.querySelectorAll(".fr-chip").forEach(c => c.classList.toggle("an", c === e.currentTarget)); zeig(); } } }, k === "alle" ? null : h("i", { class: "fr-selpunkt" }), t)));
-  const SETNAMEN = [["alle", "Alle"], ["meine", "Meine"], ["1", "Grundset"], ["2", "Zweite Welle"], ...SETS.map(x => [String(x.nr), x.name])];
-  const chips = h("div", { class: "fr-chips" }, SETNAMEN.map(([k, t]) => h("button", { class: "fr-chip" + (k === filter ? " an" : ""), on: { click: e => { filter = k; grenze = 60; chips.querySelectorAll(".fr-chip").forEach(c => c.classList.toggle("an", c === e.target)); zeig(); } } }, t)));
+  /* Sets als Auswahlliste, damit auch 30 Sets Platz haben */
+  const SETNAMEN = [["alle", "Alle Sets"], ["meine", "Nur meine Karten"], ["1", "Grundset"], ["2", "Zweite Welle"], ...SETS.map(x => [String(x.nr), x.name])];
+  const chips = h("div", { class: "fr-chips" }, h("select", { class: "fr-select fr-setwahl", "aria-label": "Set wählen", on: { change: e => { filter = e.target.value; grenze = 60; zeig(); } } },
+    ...SETNAMEN.map(([k, t]) => h("option", { value: k, selected: k === filter }, t))));
   const besitz = SAMMEL.filter(k => !k.grund && ((s[k.id] || 0) + (a[k.id] || 0) > 0)).length, alle = SAMMEL.filter(k => !k.grund).length;
   ansicht.append(h("div", { class: "fr-seite" }, leiste("Sammlung", menue), h("p", { class: "fr-hinweis" }, `Du besitzt ${besitz} von ${alle} verschiedenen Karten.`), chips, selChips, r));
 }
