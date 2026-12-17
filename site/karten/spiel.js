@@ -58,7 +58,14 @@ export function karte(d, opt = {}){
 }
 
 /* ---------- Grundgerüst ---------- */
-let wurzel, ansicht, kinderModus = false;
+let wurzel, ansicht, kinderModus = false, zurueckZiel = null;
+/* Für das Fenster im Schülerbereich: true = innerhalb des Spiels einen Schritt zurück, false = schliessen */
+export function appZurueck(){
+  const zm = wurzel && wurzel.querySelector(".fr-zoom.an"); if (zm){ zm.classList.remove("an"); return true; }
+  const ov = wurzel && wurzel.querySelector(".fr-overlay"); if (ov && ov.querySelector(".fr-dialogkopf")){ ov.remove(); return true; }
+  if (!zurueckZiel) return false;
+  zurueckZiel(); return true;
+}
 export function starten(el, opt = {}){
   wurzel = el; kinderModus = !!opt.kinder;
   wurzel.classList.add("fr");
@@ -69,6 +76,7 @@ export function starten(el, opt = {}){
   if (!S.hatStart()) startdeckWahl(); else menue();
 }
 function leiste(titel, zurueck){
+  zurueckZiel = zurueck || null;
   return h("div", { class: "fr-leiste" },
     zurueck ? h("button", { class: "fr-knopf fr-zurueck", on: { click: zurueck } }, "‹ Zurück") : null,
     h("h2", {}, titel),
@@ -76,6 +84,7 @@ function leiste(titel, zurueck){
 }
 
 function startdeckWahl(){
+  zurueckZiel = null;
   ansicht.innerHTML = "";
   ansicht.append(h("div", { class: "fr-seite" },
     h("div", { class: "fr-held" }, h("h1", {}, "Fünf Reiche"), h("p", {}, "Willkommen! Such dir ein Startdeck aus. Es gehört dir, und damit kannst du sofort spielen. Weitere Karten kaufst du im Laden mit deinen Sternen aus den Übungen.")),
@@ -89,6 +98,7 @@ function startdeckWahl(){
 function confirmBox(t){ return window.confirm(t); }
 
 function menue(){
+  zurueckZiel = null;
   ansicht.innerHTML = "";
   const kachel = (titel, text, f, kl = "") => h("button", { class: "fr-kachel " + kl, on: { click: f } }, h("b", {}, titel), h("span", {}, text));
   ansicht.append(h("div", { class: "fr-seite" },
@@ -134,6 +144,7 @@ function neuesSpiel(meinDeck, botDeck, mitLehrer){
   ueben = mitLehrer; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = "";
   z = R.neuesSpiel({ decks: [meinDeck, botDeck], namen: ["Du", "Bot"] });
   R.weiter(z);
+  zurueckZiel = () => { if (z.ende || confirmBox("Partie verlassen? Sie zählt dann als verloren.")) menue(); };
   ansicht.innerHTML = "";
   ansicht.append(h("div", { class: "fr-tisch", id: "frTisch" }));
   takt();
