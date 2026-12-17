@@ -513,6 +513,15 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.a == request.auth.uid && resource.data.s == "wartet";
     }
 
+    // Kartenspiel: wer gerade spielt (nur Anzahl wird angezeigt). Jeder schreibt nur sein eigenes Dokument.
+    match /kartenOnline/{uid} {
+      allow list: if request.query.limit <= 100;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(["t", "o"])
+                    && request.resource.data.t == request.time && request.resource.data.o in ["a", "k"];
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;

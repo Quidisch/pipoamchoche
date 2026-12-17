@@ -74,8 +74,20 @@ export function starten(el, opt = {}){
   ansicht = h("div", { class: "fr-ansicht" });
   wurzel.append(ansicht);
   zoomEinrichten();
+  anwesendStart();
   if (!S.hatStart()) startdeckWahl(); else menue();
 }
+/* Anzahl Spieler, die gerade im Kartenspiel sind */
+let anwesend = 0, anwesendAus = null, meldeUhr = 0;
+function anwesendStart(){
+  anwesendStop();
+  const melde = () => O.dabei(ORT()).catch(e => console.warn(e));
+  melde(); meldeUhr = setInterval(melde, 60000);
+  anwesendAus = O.anwesende(ORT(), n => { anwesend = n; document.querySelectorAll(".fr-anwesend b").forEach(b => b.textContent = String(n)); document.querySelectorAll(".fr-anwesend").forEach(e => e.hidden = !n); });
+}
+function anwesendStop(){ clearInterval(meldeUhr); anwesendAus && anwesendAus(); anwesendAus = null; }
+export function beenden(){ anwesendStop(); onlineAus(); O.weg(); }
+const anwesendEl = () => h("span", { class: "fr-anwesend", hidden: !anwesend, title: "So viele spielen gerade das Kartenspiel" }, h("i"), h("b", {}, String(anwesend)), " online");
 function leiste(titel, zurueck){
   zurueckZiel = zurueck || null;
   return h("div", { class: "fr-leiste" },
@@ -148,6 +160,7 @@ function menue(){
       h("div", { class: "fr-pkopf" }, h("img", { src: new URL("logo.svg", import.meta.url).href, alt: "" }), h("h2", {}, "Spiele Fünf Reiche"),
         h("span", { class: "fr-sterne", title: "Deine Sterne aus den Übungen" }, ic("stern"), h("b", {}, String(S.guthaben())))),
       h("div", { class: "fr-menues" },
+        h("div", { class: "fr-anwesend-zeile" }, anwesendEl()),
         eintrag("blitz", "Online spielen", kinderModus ? "Spiel gegen ein anderes Kind, das gerade wartet" : "Spiel gegen jemanden, der gerade eine Partie sucht", () => onlineAnsicht(false), "fr-k-online"),
         eintrag("freunde", "Gegen Freunde", "Partie erstellen und den Code weitersagen", () => onlineAnsicht(true), "fr-k-freunde"),
         eintrag("bot", "Gegen den Bot", "Eine richtige Partie, ohne Hilfe", () => spielWahl(false), "fr-k-bot"),
