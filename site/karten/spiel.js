@@ -166,7 +166,7 @@ function menue(){
         eintrag("bot", "Gegen den Bot", "Eine richtige Partie, ohne Hilfe", () => spielWahl(false), "fr-k-bot"),
         eintrag("ueben", "Übemodus", "Der Lehrer-Bot erklärt dir jeden Schritt, Züge zurücknehmen erlaubt", () => spielWahl(true), "fr-k-ueben")),
       h("div", { class: "fr-fuss" },
-        fuss("laden", "Laden", laden), fuss("decks", "Decks", deckListe), fuss("sammlung", "Sammlung", sammlungAnsicht),
+        h("button", { class: S.geschenkFrei() ? "fr-hat-punkt" : "", title: S.geschenkFrei() ? "Dein Tagesgeschenk wartet!" : "", on: { click: laden } }, ic("laden"), "Laden"), fuss("decks", "Decks", deckListe), fuss("sammlung", "Sammlung", sammlungAnsicht),
         fuss("regeln", "Regeln", regeln), fuss("profil", "Profil", profil)),
       h("p", { class: "fr-menue-text" }, "Ruf Wesen, wirke Zauber und bring die Lebenspunkte deines Gegners von 20 auf 0."))));
 }
@@ -712,20 +712,86 @@ function zoomDef(d, o){
   zoomEl.classList.add("an");
 }
 
+/* ---------- Booster-Packungen (Pipo 17.12.: «optisch schöner, Animation mit Aufreissen») ---------- */
+const PACK_FARBE = { normal: "rot", gross: "rot", G: "G", F: "F", W: "W", L: "L", S: "S", alpha: "alpha", verdienst: "gold", gold: "gold", tag: "tag" };
+function zickzack(y1, y2, n){ const p = []; for (let i = 0; i <= n; i++) p.push(`${(i * 100 / n).toFixed(2)}% ${(i % 2 ? y2 : y1)}%`); return p; }
+const RAND_O = zickzack(0, 2.2, 24), RAND_U = zickzack(100, 97.8, 24), RISS = zickzack(16, 19.5, 18);
+const CLIP_OBEN = `polygon(${RAND_O.join(",")},${RISS.slice().reverse().join(",")})`;
+const CLIP_UNTEN = `polygon(${RISS.join(",")},${RAND_U.slice().reverse().join(",")})`;
+function packungInhalt(art){
+  const b = S.BOOSTER[art], f = PACK_FARBE[art] || "rot";
+  const emblem = art === "alpha" || art === "gold" ? `<span class="fr-pk-zeichen">α</span>`
+    : art === "verdienst" ? `<span class="fr-pk-zeichen">★</span>`
+    : art === "tag" ? `<span class="fr-pk-zeichen">🎁</span>`
+    : b.reich ? `<span class="fr-pk-reich">${sym(b.reich)}</span>`
+    : `<span class="fr-pk-ring">${["G", "F", "W", "L", "S"].map(x => sym(x)).join("")}</span>`;
+  const n = art === "gross" ? 15 : art === "tag" ? 3 : 8;
+  return `<div class="fr-pk-folie fr-pk-${f}"><span class="fr-pk-marke">Fünf Reiche</span>${emblem}<b class="fr-pk-name">${art === "tag" ? "Geschenk" : art === "gold" ? "Gold" : b.name.replace("-Booster", "")}</b><small class="fr-pk-n">${n} Karten</small><i class="fr-pk-glanz"></i></div>`;
+}
+function packung(art, gross = false){
+  const inh = packungInhalt(art);
+  return h("div", { class: "fr-pack" + (gross ? " gross" : ""), "data-art": art },
+    h("div", { class: "fr-pack-teil fr-pack-oben", style: `clip-path:${CLIP_OBEN}`, html: inh }),
+    h("div", { class: "fr-pack-teil fr-pack-unten", style: `clip-path:${CLIP_UNTEN}`, html: inh }));
+}
+/* Aufreissen: Packung antippen → Lasche reisst ab → Karten kommen heraus und drehen sich um */
+function geschenkBox(){
+  const frei = S.geschenkFrei(), serie = S.geschenkSerie();
+  return h("div", { class: "fr-geschenk" + (frei ? " frei" : "") }, packung("tag"),
+    h("div", {}, h("h3", {}, frei ? "Dein Tagesgeschenk wartet!" : "Tagesgeschenk abgeholt"),
+      h("p", { class: "fr-hinweis" }, frei ? "Jeden Tag gibt es 3 Karten gratis. Holst du es jeden Tag ab, bekommst du am 7. Tag eine ungewöhnliche Karte dazu."
+        : "Morgen gibt es wieder ein neues. Komm jeden Tag vorbei, dann wächst deine Serie!"),
+      serie ? h("p", { class: "fr-serie" }, `🔥 Serie: ${serie} ${serie === 1 ? "Tag" : "Tage"}` + (frei ? "" : ` · noch ${(7 - serie % 7) % 7 || 7} bis zur Bonus-Karte`)) : null,
+      frei ? h("button", { class: "fr-knopf haupt", on: { click: () => { const r = S.geschenkHolen(); if (r) oeffnen(r.ids, false, `Tagesgeschenk${r.serie > 1 ? " · Tag " + r.serie : ""}`, "tag"); } } }, "Gratis abholen") : null));
+}
+function oeffnen(ids, istAlpha, titel, art = "normal"){
+  const vorher = {}; for (const id of ids) vorher[id] = (vorher[id] || 0) + 1;
+  const neu = id => S.anzahl(id) <= vorher[id];
+  const reihenfolge = ids.map((id, i) => ({ id, i, r: "gusm".indexOf(KARTEN[id].sel) })).sort((a, b) => a.r - b.r || a.i - b.i);
+  const pack = packung(art, true);
+  const hinweis = h("p", { class: "fr-auf-hinweis" }, "Tippe auf die Packung, um sie aufzureissen!");
+  const buehne = h("div", { class: "fr-auf-buehne" }, pack);
+  const raster = h("div", { class: "fr-auf-karten" });
+  const fertig = h("button", { class: "fr-knopf haupt fr-auf-weiter", hidden: true, on: { click: () => { ov.remove(); laden(); } } }, "Super, weiter!");
+  const ov = h("div", { class: "fr-auf" }, h("h2", {}, titel || "Booster"), buehne, hinweis, raster, fertig);
+  wurzel.append(ov);
+  let offen = false;
+  const aufreissen = () => {
+    if (offen) return; offen = true;
+    hinweis.textContent = "";
+    pack.classList.add("reisst");
+    buehne.append(h("div", { class: "fr-funken" }, [...Array(14)].map((_, k) => h("i", { style: `--w:${k * 360 / 14}deg;--d:${40 + (k % 3) * 25}px` }))));
+    setTimeout(() => {
+      pack.classList.add("leer");
+      reihenfolge.forEach(({ id }, k) => {
+        const d = KARTEN[id], sel = d.sel;
+        const el = h("div", { class: "fr-dreh fr-auf-karte sel-" + sel, style: `--v:${k * 0.12}s;--f:${0.5 + reihenfolge.length * 0.12 + k * 0.22}s` },
+          h("div", { class: "fr-rueckseite gross" }), karte(d, { alpha: istAlpha }),
+          neu(id) ? h("span", { class: "fr-neu" }, "Neu!") : null,
+          sel === "m" || sel === "s" ? h("span", { class: "fr-schein" }) : null);
+        raster.append(el);
+      });
+      setTimeout(() => { fertig.hidden = false; buehne.classList.add("weg"); }, (0.9 + reihenfolge.length * 0.34) * 1000);
+    }, 650);
+  };
+  pack.addEventListener("click", aufreissen);
+  ov.addEventListener("click", e => { if (offen && e.target === ov && !fertig.hidden){ ov.remove(); laden(); } });
+}
+
 /* ---------- Laden ---------- */
 function laden(){
   ansicht.innerHTML = "";
   const g = S.guthaben();
   const booster = (art) => { const b = S.BOOSTER[art];
     return h("div", { class: "fr-booster fr-b-" + art },
-      h("div", { class: "fr-packung" + (b.reich ? " fr-p-" + b.reich : ""), html: `<b>${b.name}</b><span>Fünf Reiche</span>${art === "alpha" ? "<i>α</i>" : b.reich ? `<i class="fr-s fr-s-${b.reich}"></i>` : ""}` }),
+      packung(art),
       h("p", {}, b.text),
-      h("button", { class: "fr-knopf haupt", disabled: g < b.preis, on: { click: () => { const ids = S.boosterKaufen(art); if (ids) oeffnen(ids, S.alphaBooster(art), b.name); else meldung("Nicht genug Sterne."); } } }, `★ ${b.preis} kaufen`)); };
+      h("button", { class: "fr-knopf haupt", disabled: g < b.preis, on: { click: () => { const ids = S.boosterKaufen(art); if (ids) oeffnen(ids, S.alphaBooster(art), b.name, art); else meldung("Nicht genug Sterne."); } } }, `★ ${b.preis} kaufen`)); };
   const codeFeld = h("input", { class: "fr-eingabe", placeholder: "VD-ABCD-EFGH", maxlength: 16, autocomplete: "off", spellcheck: "false" });
   const codeKnopf = h("button", { class: "fr-knopf haupt", on: { click: async () => {
     codeKnopf.disabled = true; const r = await S.codeEinloesen(codeFeld.value); codeKnopf.disabled = false;
-    if (r.fehler) meldung(r.fehler); else oeffnen(r.ids, S.alphaBooster(r.art), S.BOOSTER[r.art].name); } } }, "Einlösen");
-  const codeBox = h("div", { class: "fr-codebox" }, h("div", { class: "fr-packung fr-p-verdienst", html: "<b>Verdienst</b><span>Fünf Reiche</span><i>★</i>" }),
+    if (r.fehler) meldung(r.fehler); else oeffnen(r.ids, S.alphaBooster(r.art), S.BOOSTER[r.art].name, r.art); } } }, "Einlösen");
+  const codeBox = h("div", { class: "fr-codebox" }, packung("verdienst"),
     h("div", {}, h("h3", {}, "Gutscheincode einlösen"), h("p", { class: "fr-hinweis" }, "Für besondere Verdienste im Klassenzimmer bekommst du von deiner Lehrperson einen Code. Damit öffnest du einen Verdienst-Booster (mit «GV» sogar einen goldenen). Jeder Code geht nur einmal."),
       h("div", { class: "fr-knoepfe" }, codeFeld, codeKnopf)));
   let filter = "alle", istAlpha = false;
@@ -748,19 +814,12 @@ function laden(){
   zeigen();
   ansicht.append(h("div", { class: "fr-seite" }, leiste("Laden", menue),
     h("p", { class: "fr-hinweis" }, "Sterne bekommst du in den Übungsprüfungen und Spielen im Schülerbereich. Es sind die gleichen Sterne wie im Schach."),
+    geschenkBox(),
     codeBox,
     h("h3", {}, "Booster"),
     h("div", { class: "fr-boosterreihe" }, ["normal", "gross", "G", "F", "W", "L", "S", "alpha"].map(booster)),
     h("h3", {}, "Einzelkarten"), h("p", { class: "fr-hinweis" }, `Preise: gewöhnlich ★${S.PREIS.g}, ungewöhnlich ★${S.PREIS.u}, selten ★${S.PREIS.s}, mythisch ★${S.PREIS.m}. Grund-Quellen sind gratis.`),
     chips, einzel));
-}
-function oeffnen(ids, istAlpha, titel){
-  const ov = dialog(titel || "Booster", h("div", { class: "fr-raster fr-oeffnen" }, ids.map((id, i) => {
-    const el = h("div", { class: "fr-dreh", style: `animation-delay:${i * 0.18}s` }, h("div", { class: "fr-rueckseite gross" }), karte(KARTEN[id], { alpha: istAlpha }));
-    return el;
-  })));
-  ov.querySelector(".fr-dialogkopf button").addEventListener("click", laden);
-  ov.addEventListener("click", e => { if (e.target === ov) laden(); });
 }
 
 /* ---------- Sammlung ---------- */

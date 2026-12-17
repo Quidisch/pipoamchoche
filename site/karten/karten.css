@@ -167,7 +167,7 @@
 .fr-chip{background:var(--p2);border:0;border-radius:999px;padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:4px}
 .fr-chip.an{background:var(--akz);color:#fff}
 .fr-oeffnen .fr-dreh{perspective:600px;position:relative;width:150px;aspect-ratio:63/88}
-.fr-dreh > *{position:absolute;inset:0;backface-visibility:hidden;animation:frDreh .7s both}
+.fr-dreh > .fr-rueckseite,.fr-dreh > .fr-karte{position:absolute;inset:0;backface-visibility:hidden;animation:frDreh .7s both}
 .fr-dreh .fr-rueckseite{animation-name:frDrehWeg}
 .fr-dreh .fr-karte{--b:150px;animation-delay:inherit}
 .fr-dreh .fr-rueckseite{animation-delay:inherit}
@@ -290,3 +290,77 @@
 .fr-anwesend[hidden]{display:none}
 .fr-anwesend b{color:var(--ink)}
 .fr-anwesend i{width:9px;height:9px;border-radius:50%;background:#5fd17a;box-shadow:0 0 0 3px rgba(95,209,122,.2);animation:frPuls 2s infinite}
+
+/* ---------- Booster-Packungen + Aufreissen (Pipo 17.12.) ---------- */
+.fr-pack{position:relative;width:128px;aspect-ratio:5/8;flex:none;cursor:pointer;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5));transition:transform .2s}
+.fr-booster:hover .fr-pack,.fr-geschenk.frei .fr-pack{transform:translateY(-4px) rotate(-2deg)}
+.fr-pack.gross{width:min(210px,52vw)}
+.fr-pack-teil{position:absolute;inset:0}
+.fr-pk-folie{position:absolute;inset:0;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;color:#fff;text-align:center;
+  background:linear-gradient(155deg,var(--a) 0%,var(--b) 55%,var(--c) 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),inset 0 -30px 40px -20px rgba(0,0,0,.35)}
+.fr-pk-folie::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 9px);pointer-events:none}
+.fr-pk-folie::after{content:"";position:absolute;left:0;right:0;top:17.5%;border-top:2px dashed rgba(255,255,255,.45)}
+.fr-pk-marke{position:absolute;top:6%;font-size:.62em;letter-spacing:.18em;text-transform:uppercase;font-weight:800;opacity:.9}
+.fr-pack.gross .fr-pk-marke{font-size:.85em}
+.fr-pk-name{font-size:1.05em;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.25);padding:0 6px;line-height:1.1}
+.fr-pack.gross .fr-pk-name{font-size:1.6em}
+.fr-pk-n{font-size:.7em;font-weight:700;background:rgba(0,0,0,.25);border-radius:999px;padding:2px 8px}
+.fr-pack.gross .fr-pk-n{font-size:.9em}
+.fr-pk-reich .fr-s{font-size:44px;border-width:2.5px;box-shadow:0 0 0 6px rgba(255,255,255,.18),0 0 24px rgba(255,255,255,.35)}
+.fr-pack.gross .fr-pk-reich .fr-s{font-size:72px}
+.fr-pk-ring{position:relative;width:58%;aspect-ratio:1;display:block;margin-top:14%}
+.fr-pk-ring .fr-s{position:absolute;font-size:19px;left:50%;top:50%;margin:-.625em}
+.fr-pack.gross .fr-pk-ring .fr-s{font-size:34px}
+.fr-pk-ring .fr-s:nth-child(1){transform:translate(0,-130%)}.fr-pk-ring .fr-s:nth-child(2){transform:translate(124%,-40%)}.fr-pk-ring .fr-s:nth-child(3){transform:translate(77%,105%)}
+.fr-pk-ring .fr-s:nth-child(4){transform:translate(-77%,105%)}.fr-pk-ring .fr-s:nth-child(5){transform:translate(-124%,-40%)}
+.fr-pk-zeichen{font-size:54px;font-weight:900;line-height:1;color:#ffe7a1;text-shadow:0 0 18px rgba(255,214,110,.8),0 3px 0 rgba(0,0,0,.3)}
+.fr-pack.gross .fr-pk-zeichen{font-size:90px}
+.fr-pk-glanz{position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%);transform:translateX(-120%);animation:frFolie 3.6s ease-in-out infinite}
+@keyframes frFolie{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.fr-pk-rot{--a:#ff8f6b;--b:#e2694a;--c:#8f3220}
+.fr-pk-G{--a:#ffb36b;--b:#e86a36;--c:#8a2f17}.fr-pk-F{--a:#9fd4f2;--b:#3f86b3;--c:#1d4566}.fr-pk-W{--a:#a8d98a;--b:#4f8a46;--c:#24481f}
+.fr-pk-L{--a:#fff0a8;--b:#e0b43c;--c:#8c6514}.fr-pk-S{--a:#c7b4e6;--b:#6a5885;--c:#2e2340}
+.fr-pk-alpha{--a:#5b5163;--b:#2b2530;--c:#141116}.fr-pk-folie.fr-pk-alpha{box-shadow:inset 0 0 0 3px #f2b632,inset 0 -30px 40px -20px rgba(0,0,0,.4)}
+.fr-pk-gold{--a:#fff1b0;--b:#f2b632;--c:#8a5a1a}
+.fr-pk-tag{--a:#9ff0c9;--b:#3fb589;--c:#1b6047}
+.fr-booster .fr-pack{margin:6px 0}
+.fr-codebox .fr-pack,.fr-geschenk .fr-pack{width:104px}
+/* Tagesgeschenk */
+.fr-geschenk{display:flex;gap:18px;align-items:center;background:var(--p);border-radius:16px;padding:16px;margin:10px 0;flex-wrap:wrap;border:2px solid transparent}
+.fr-geschenk.frei{border-color:#3fb589;background:linear-gradient(120deg,rgba(63,181,137,.18),var(--p) 60%)}
+.fr-geschenk > div:last-child{flex:1;min-width:240px}.fr-geschenk h3{margin-top:0;color:var(--ink)}
+.fr-geschenk:not(.frei) .fr-pack{filter:grayscale(.7) brightness(.7)}
+.fr-serie{font-weight:800;color:var(--gold);margin:4px 0 10px}
+.fr-hat-punkt{position:relative}
+.fr-hat-punkt::after{content:"";position:absolute;top:4px;left:16px;width:10px;height:10px;border-radius:50%;background:#3fd18f;box-shadow:0 0 0 3px rgba(63,209,143,.25);animation:frPuls 1.6s infinite}
+/* Aufreiss-Bühne */
+.fr-auf{position:fixed;inset:0;z-index:1200;background:radial-gradient(ellipse at 50% 35%,#3d352e,#151311 75%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px 14px 40px;overflow:auto;gap:12px}
+.fr-auf h2{font-size:24px}
+.fr-auf-buehne{position:relative;display:grid;place-items:center;min-height:340px;transition:min-height .5s,opacity .5s}
+.fr-auf-buehne.weg{min-height:0;height:0;opacity:0;overflow:hidden}
+.fr-auf-buehne .fr-pack{animation:frWackel 1.4s ease-in-out infinite}
+.fr-auf-buehne .fr-pack.reisst{animation:none}
+.fr-pack.reisst .fr-pack-oben{animation:frRiss .7s cubic-bezier(.3,.6,.4,1) forwards}
+.fr-pack.reisst .fr-pack-unten{animation:frRuck .35s ease-out}
+.fr-pack.leer .fr-pack-unten{animation:frSinkt .6s ease-in forwards}
+@keyframes frWackel{0%,100%{transform:rotate(0)}10%{transform:rotate(-4deg)}20%{transform:rotate(4deg)}30%{transform:rotate(-2deg)}40%{transform:rotate(0)}}
+@keyframes frRiss{0%{transform:none}25%{transform:translate(4px,-6px) rotate(3deg)}100%{transform:translate(160px,-220px) rotate(48deg);opacity:0}}
+@keyframes frRuck{50%{transform:translateY(6px) rotate(-1deg)}}
+@keyframes frSinkt{to{transform:translateY(160px) scale(.9);opacity:0}}
+.fr-funken{position:absolute;left:50%;top:22%;width:0;height:0;pointer-events:none}
+.fr-funken i{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffe07a;box-shadow:0 0 10px #ffd35a;animation:frFunke .8s ease-out forwards;transform:rotate(var(--w)) translateY(0)}
+@keyframes frFunke{to{transform:rotate(var(--w)) translateY(calc(-1 * var(--d) - 40px));opacity:0}}
+.fr-auf-hinweis{color:var(--muted);font-weight:700;min-height:1.4em;animation:frPuls 1.6s infinite}
+.fr-auf-karten{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:1000px}
+.fr-auf-karte{width:150px;aspect-ratio:63/88;position:relative;perspective:700px;animation:frFliegt .55s cubic-bezier(.2,.9,.3,1.2) var(--v) both}
+.fr-auf-karte > .fr-rueckseite,.fr-auf-karte > .fr-karte{animation-delay:var(--f)}
+@keyframes frFliegt{from{transform:translateY(-220px) scale(.4) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.fr-neu{position:absolute;bottom:-9px;left:50%;margin-left:-24px;z-index:3;background:#3fd18f;color:#10291e;font-weight:900;font-size:12px;border-radius:999px;padding:3px 8px;box-shadow:0 3px 8px rgba(0,0,0,.4);animation:frPop .4s var(--f) both}
+@keyframes frPop{from{transform:scale(0)}to{transform:scale(1)}}
+.fr-schein{position:absolute;inset:-14px;z-index:-1;border-radius:18px;animation:frSchein 1.6s var(--f) both infinite}
+.sel-s .fr-schein{background:radial-gradient(closest-side,rgba(242,182,50,.85),transparent)}
+.sel-m .fr-schein{background:radial-gradient(closest-side,rgba(226,105,74,.95),rgba(160,90,220,.5),transparent)}
+@keyframes frSchein{0%{opacity:0;transform:scale(.8)}30%{opacity:1;transform:scale(1.08)}100%{opacity:.55;transform:scale(1)}}
+.fr-auf-weiter{margin-top:10px;font-size:18px;padding:12px 26px}
+@media (max-width:820px){ .fr-auf-karte{width:clamp(96px,28vw,140px)} .fr-auf-karte .fr-karte{--b:clamp(96px,28vw,140px)} .fr-auf-buehne{min-height:300px} }
+@media (prefers-reduced-motion:reduce){ .fr-pk-glanz,.fr-auf-buehne .fr-pack,.fr-auf-hinweis{animation:none} }

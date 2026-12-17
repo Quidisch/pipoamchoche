@@ -25,6 +25,7 @@ export const BOOSTER = {
   gross: { name: "Grosser Booster", preis: 70, text: "15 Karten: 9 gewöhnliche, 4 ungewöhnliche, 2 seltene (manchmal mythisch)" },
   alpha: { name: "Alpha-Booster", preis: 120, text: "8 Karten der ersten Auflage mit Alpha-Stempel: 4 ungewöhnliche, 3 seltene, 1 mythische" },
   verdienst: { name: "Verdienst-Booster", preis: null, text: "Nur mit einem Gutscheincode: 8 Karten, 3 ungewöhnliche, 3 seltene, 2 mythische" },
+  tag: { name: "Tagesgeschenk", preis: null, text: "Jeden Tag gratis 3 gewöhnliche Karten. Jeder 7. Tag in Folge: 1 ungewöhnliche dazu." },
   gold: { name: "Goldener Verdienst-Booster", preis: null, text: "Nur mit einem Gutscheincode: 8 Alpha-Karten, 2 ungewöhnliche, 3 seltene, 3 mythische" } };
 export const SEL_NAME = { g: "gewöhnlich", u: "ungewöhnlich", s: "selten", m: "mythisch" };
 
@@ -67,6 +68,7 @@ function packen(art){
   if (art === "alpha") return zieh(4, "u").concat(zieh(3, "s"), zieh(1, "m"));
   if (art === "verdienst") return zieh(3, "u").concat(zieh(3, "s"), zieh(2, "m"));
   if (art === "gold") return zieh(2, "u").concat(zieh(3, "s"), zieh(3, "m"));
+  if (art === "tag") return zieh(3, "g");
   if (art === "gross") return zieh(9, "g").concat(zieh(4, "u"), [selten(), selten()]);
   return zieh(5, "g", b.reich).concat(zieh(2, "u", b.reich), [selten(b.reich)]);
 }
@@ -75,6 +77,21 @@ export function boosterKaufen(art){
   const ids = packen(art).map(k => k.id);
   dazu(ids, alphaBooster(art));
   return ids;
+}
+
+/* Tagesgeschenk (Pipo 17.12.: «im Shop etwas, das nicht viel wert hat, pro Tag gratis») */
+const tagNr = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+export const geschenkFrei = () => get("geschenk", { tag: 0, serie: 0 }).tag !== tagNr();
+/* Serie: so viele Tage in Folge abgeholt (gestern abgeholt = Serie geht weiter). Jeder 7. Tag gibt eine ungewöhnliche Karte dazu. */
+export function geschenkSerie(){ const g = get("geschenk", { tag: 0, serie: 0 }); return g.tag >= tagNr() - 1 ? g.serie : 0; }
+export function geschenkHolen(){
+  if (!geschenkFrei()) return null;
+  const serie = geschenkSerie() + 1;
+  set("geschenk", { tag: tagNr(), serie });
+  const karten = packen("tag").concat(serie % 7 === 0 ? zieh(1, "u") : []);
+  const ids = karten.map(k => k.id);
+  dazu(ids, false);
+  return { ids, serie };
 }
 
 /* ---------- Gutscheincodes (Verdienst-Booster) ---------- */
