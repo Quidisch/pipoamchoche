@@ -304,3 +304,5 @@ body.sch-ov-offen{overflow:hidden}
 .sch-avatar .sch-emoji{font-size:24px}
 .sch-avatar.gross .sch-emoji{font-size:52px}
 .sch-elo{font-style:normal;font-weight:600;font-size:12px;color:var(--sch-muted);margin-left:4px}
+.sch-woher{margin-top:14px}.sch-woher b{display:block;color:var(--sch-text,#eee);margin-bottom:4px}
+.sch-woher ul{margin:0;padding-left:18px}.sch-woher li{margin:2px 0}

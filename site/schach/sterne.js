@@ -1,26 +1,47 @@
-/* Sterne als Währung im Schach (Pipo 17.12.2026: «bei Übungen gesammelte Sterne sind auch Währung für das Spiel»).
-   Verdient werden Sterne
-   - bei den Übungsprüfungen (bestes Ergebnis jeder Prüfung: ab 50 % 1 Stern, ab 70 % 2, ab 90 % 3; localStorage tafel.pruefStand),
-   - in den Spielen des Schülerbereichs (Sterne von Gemeinde-Jagd, Alpstein-Blick, Schweiz-Reise, Kopfrechnen-Rennen),
-   - im Schach selbst (Sieg online 3, Remis 1; Bot besiegt: Level 1–4 gibt 1, 2, 4, 10 Sterne).
-   Ausgegeben werden sie im Skin-Laden. Alles pro Gerät, ohne Konto. */
+/* Sterne als Gemeinschaftswährung im Schülerbereich (Schach-Laden, Kartenspiel, Rennen).
+   Pipo 17.12.2026: «die Kinder sollen mehr Sterne verdienen können», «auch in den Spielen,
+   aber nicht so viele wie in den Aufgaben». Verdient werden Sterne
+   AUFGABEN (viele Sterne)
+   - Übungsprüfungen: bestes Ergebnis jeder Prüfung: ab 50 % 2 Sterne, ab 70 % 4, ab 90 % 6, 100 % 8 (tafel.pruefStand),
+   - Karteikarten: 1 Stern für jede Karte, die «sicher» sitzt (tafel.karten, Lernstand 3; der höchste Stand zählt),
+   - Adventskalender: 3 Sterne für jedes richtig gelöste Türchen (schueler.advent),
+   SPIELE (weniger Sterne)
+   - Gemeinde-Jagd, Alpstein-Blick, Schweiz-Reise, Kopfrechnen-Rennen: ihre eigenen Sterne,
+   - Biber-Sprung: 1 Stern für je 40 gesammelte Äste (schueler.biber),
+   - Schach: Sieg online 3, Remis 1 (höchstens 15 pro Tag); Bot besiegt: Level 1–4 gibt 1, 2, 4, 10 Sterne.
+   Ausgegeben werden sie in den Läden. Alles pro Gerät (mit Website-Konto auf allen Geräten). */
 
 const K = k => k.startsWith("schach.") ? "tafel." + k : k;   /* mit dem Konto auf allen Geräten */
 const get = (k, d) => { try{ const v = localStorage.getItem(K(k)); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
 const set = (k, v) => { try{ localStorage.setItem(K(k), JSON.stringify(v)); }catch(e){} };
 const summe = o => Object.values(o && typeof o === "object" ? o : {}).reduce((s, n) => s + (Number.isFinite(+n) ? Math.max(0, Math.min(10, Math.round(+n))) : 0), 0);
 
+const roh = k => { try{ const v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); }catch(e){ return null; } };
+/* Höchster je erreichter Wert: so gehen Sterne nicht verloren, wenn eine Karte wieder auf «noch lernen» fällt */
+function hoch(name, n){
+  const h = get("schach.hoch", {}) || {};
+  if (n > (+h[name] || 0)){ h[name] = n; set("schach.hoch", h); return n; }
+  return +h[name] || 0;
+}
+
 export function aufstellung(){
   let pruef = 0;
   const st = get("tafel.pruefStand", {}) || {};
   for (const v of Object.values(st)){
     const b = v && Array.isArray(v.b) ? v.b : null; if (!b || !(b[1] > 0)) continue;
-    const q = b[0] / b[1]; pruef += q >= 0.9 ? 3 : q >= 0.7 ? 2 : q >= 0.5 ? 1 : 0;
+    const q = b[0] / b[1]; pruef += q >= 1 ? 8 : q >= 0.9 ? 6 : q >= 0.7 ? 4 : q >= 0.5 ? 2 : 0;
   }
-  const spiele = ["schueler.gemeinden", "schueler.alpstein", "schueler.schweiz", "schueler.rennen"].reduce((s, k) => s + summe((get(k, {}) || {}).sterne), 0);
+  let sicher = 0;
+  const kart = roh("tafel.karten");
+  if (Array.isArray(kart)) for (const d of kart) if (d && Array.isArray(d.cards)) for (const c of d.cards) if (c && +c.l === 3) sicher++;
+  const karten = hoch("karten", Math.min(sicher, 2000));
+  const adv = roh("schueler.advent"), advent = adv && adv.a && typeof adv.a === "object" ? Object.values(adv.a).filter(x => x === "ok").length * 3 : 0;
+  const bib = roh("schueler.biber"), biber = hoch("biber", Math.floor(Math.max(0, +(bib && bib.aeste) || 0) / 40));
+  const spiele = ["schueler.gemeinden", "schueler.alpstein", "schueler.schweiz", "schueler.rennen"].reduce((s, k) => s + summe((get(k, {}) || {}).sterne), 0) + biber;
   const schach = Object.values(get("schach.sterne", {}) || {}).reduce((s, n) => s + (Number.isFinite(+n) ? Math.max(0, Math.min(10, +n)) : 0), 0);
   const ausgegeben = Math.max(0, +get("schach.ausgegeben", 0) || 0);
-  return { pruef, spiele, schach, ausgegeben, guthaben: pruef + spiele + schach - ausgegeben };
+  const aufgaben = pruef + karten + advent;
+  return { pruef, karten, advent, aufgaben, biber, spiele, schach, ausgegeben, guthaben: Math.max(0, aufgaben + spiele + schach - ausgegeben) };
 }
 export const guthaben = () => aufstellung().guthaben;
 /* Schach-Sterne für eine Partie (einmal pro Partie). Online höchstens 15 Sterne pro Tag. */
