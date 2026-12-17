@@ -199,7 +199,11 @@ const ZUFALL = (() => {
       if (k === 1){ let x, y; do { [x, y] = plusAB(s); } while (x === y); return `${z(x + y)} − __ = ${z(x)} | ${y}`; }
       if (k === 2){ const [x, y] = malAB(s); return `__ · ${z(y)} = ${z(x * y)} | ${x}`; }
       const [d, q] = divDQ(s); return `${z(d * q)} : __ = ${z(q)} | ${d}`; } };
-  return a => { const f = ART[a.zufall]; if (!f) return null; const s = Math.min(3, Math.max(1, Math.round(+a.stufe || 1))), n = Math.min(20, Math.max(1, Math.round(+a.anzahl || 8)));
+  /* zufall: "kopf:<thema>" = Aufgaben aus ../schueler/kopfrechnen-aufgaben.js (KopfAufgaben, gleiche Themen wie das Kopfrechnen-Spiel) */
+  const KOPF = (id, s) => { const q = window.KopfAufgaben.neu(id, s), f = q.f.replace(/\?/g, "__");
+    return (f.includes("__") ? f : f + " = __") + " | " + String(q.a).replace(".", ","); };
+  return a => { const kid = /^kopf:/.test(a.zufall || "") && window.KopfAufgaben ? a.zufall.slice(5) : null;
+    const f = kid ? (s => KOPF(kid, s)) : ART[a.zufall]; if (!f) return null; const s = Math.min(3, Math.max(1, Math.round(+a.stufe || 1))), n = Math.min(20, Math.max(1, Math.round(+a.anzahl || 8)));
     const seen = new Set(); for (let t = 0; seen.size < n && t < 500; t++) seen.add(f(s)); return [...seen].join("\n"); };
 })();
 function rechnenItems(a){
