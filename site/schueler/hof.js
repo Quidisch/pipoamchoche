@@ -759,8 +759,8 @@
         p1: { id: "scheune", stufe: 1, fertig: false, beitrag: { holz: 8, stein: 2 } }
       },
       deko: [{ id: "laterne", x: 13, y: 11 }, { id: "blumen", x: 11, y: 11 }, { id: "bank", x: 15, y: 13 }],
-      rang: { Lia: 14, Noah: 11, Mia: 9, Sofia: 8, Elias: 6, Ben: 5, Lena: 4, Jonas: 3, Luca: 2, Anna: 2, Emma: 1 },
-      log: [{ n: "Mia", w: "hat 3 Holz zur Scheune gebracht" }, { n: "Noah", w: "hat Weizen gesät" }, { n: "Das Dorf", w: "wurde gegründet" }],
+      rang: {},   /* online: nur echte Kinder der Klasse */
+      log: [{ n: "Das Dorf", w: "wurde gegründet" }],
       ich: "Du", sterne: 0, fischbuch: {},
       tiere: [].map(([art, geh, name, pate], i) => ({ u: "t" + i, art, geh, name: name || "", pate: pate || "", glueck: 60 + (i * 17) % 30, t }))
     };
@@ -772,7 +772,7 @@
     if (!s.lvFrei) s.lvFrei = D().levelAus(s.xp || 0); s.lvSterne = s.lvSterne || 0; s.lvGeber = s.lvGeber || {};
     try{ const n = localStorage.getItem(KEY + ".name"); if (n && n !== s.ich){ s.rang[n] = (s.rang[n] || 0) + (s.rang[s.ich] || 0); delete s.rang[s.ich]; s.ich = n; } }catch(e){}
     return s; };
-  const speichern = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+  const speichern = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if (window.KlassenHofOnline) KlassenHofOnline.geaendert(); };
   /* Pipo 17.12.: «ein Level kann man nur weiter kommen, wenn man Sterne einsetzt» → Dorfpunkte voll + Sterne der Klasse */
   const lv = () => Math.min(D().levelAus(S.xp), S.lvFrei || 1);
   const sterneFuer = n => Math.round(3 + (n - 2) * 1.5);   /* Level 2: 3, Level 3: 5, Level 10: 15 … */
@@ -837,6 +837,7 @@
 
   /* andere Kinder arbeiten mit (im Entwurf gespielt) */
   function kiTun(l){
+    if (l.echt){ if (l.dort){ pfadZu(l, l.dort[0], l.dort[1]); l.dort = null; } else l.warte = 1500; return; }   /* echte Kinder: laufen dorthin, wo sie auf ihrem Gerät sind */
     const vs = PLAETZE.find(p => vorschlagOffen(S.bau[p.id]) && S.bau[p.id].vorschlag.von !== l.n && jetzt() - S.bau[p.id].vorschlag.t > 45000);
     if (vs && !l.npc && Math.random() < .3){ const b = S.bau[vs.id]; delete b.vorschlag; log(l.n, `hat Ja gesagt: ${gebDef(b.id).name} wird gebaut`); speichern(); }
     if (l.gaertner){ if (!gaertnerAktiv()){ leute.splice(leute.indexOf(l), 1); log("Gärtnerin Lotti", "hat Feierabend"); speichern(); return; }
@@ -1658,6 +1659,7 @@
     cv.addEventListener("wheel", e => { e.preventDefault(); if (e.ctrlKey || e.metaKey){ zoomen(e.deltaY < 0 ? 1 : -1); return; } const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? cv.height : 1; let dx = e.deltaX * k, dy = e.deltaY * k; if (e.shiftKey && !dx){ dx = dy; dy = 0; } kamera(dx / Z, dy / Z); }, { passive: false });
     addEventListener("keydown", tasten);
     addEventListener("resize", groesse);
+    if (window.KlassenHofOnline) KlassenHofOnline.start();
     raf = requestAnimationFrame(zeichnen);
     if (!localStorage.getItem(KEY)) setTimeout(() => hinweis("Hoi! Ich bin Esel Fridolin. Das ist euer gemeinsamer Hof: alle aus der Klasse arbeiten hier zusammen.", true), 500);
     if (S.ich === "Du") setTimeout(() => { if (ov && S.ich === "Du") nameMenu(); }, 900);
@@ -1666,10 +1668,22 @@
   }
   function pokalUrl(){ return urlCache.pokal ||= (() => { const [c, gg] = leinwand(12, 12); R(gg, 2, 1, 8, 5, "#f0c040"); R(gg, 3, 1, 2, 3, "#f8e080"); R(gg, 0, 2, 2, 3, "#f0c040"); R(gg, 10, 2, 2, 3, "#f0c040"); R(gg, 5, 6, 2, 3, "#d8a020"); R(gg, 3, 9, 6, 2, "#8a5a32"); return umriss(c).toDataURL(); })(); }
   function tasten(e){ if (!ov || /INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); kamera(d[0] * 3 * T, d[1] * 3 * T); }
-  function close(){ if (!ov) return; angelSpiel = null; umzug = null; if (window.KlassenHofLern) KlassenHofLern.neu(); if (window.KlassenHofInnen) KlassenHofInnen.raus(); cancelAnimationFrame(raf); removeEventListener("resize", groesse); removeEventListener("keydown", tasten); ov.remove(); ov = null; document.body.classList.remove("kh-offen"); document.dispatchEvent(new CustomEvent("hof-zu")); }
+  function close(){ if (!ov) return; if (window.KlassenHofOnline) KlassenHofOnline.stop(); angelSpiel = null; umzug = null; if (window.KlassenHofLern) KlassenHofLern.neu(); if (window.KlassenHofInnen) KlassenHofInnen.raus(); cancelAnimationFrame(raf); removeEventListener("resize", groesse); removeEventListener("keydown", tasten); ov.remove(); ov = null; document.body.classList.remove("kh-offen"); document.dispatchEvent(new CustomEvent("hof-zu")); }
   function bild(){ return `<img src="${(() => { const [c, gg] = leinwand(64, 48); R(gg, 0, 0, 64, 48, "#5aa843"); const d = gebaeudeBild(D().GEBAEUDE[0], 2, 0); gg.drawImage(d.c, 8, -2); return c.toDataURL(); })()}" alt="" style="width:100%;height:100%;image-rendering:pixelated;object-fit:cover">`; }
   /* Für die Vorschau: Zeit vorspulen (Felder wachsen) */
-  window.KlassenHof = { open, close, offen: () => !!ov, bild, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
+  /* Online-Spielstand (hof-online.js): neuer Stand vom Server, echte Kinder */
+  function neuGeladen(landNeu){ if (!ov) return; if (landNeu){ boden = bodenEbene(S.land); rand = null; } tiereNeu(); oben(); }
+  function echte(liste){
+    if (!ov) return; const ids = new Set(liste.map(k => k.id));
+    leute = leute.filter(l => !l.echt || ids.has(l.id));
+    for (const k of liste){
+      let l = leute.find(x => x.echt && x.id === k.id);
+      if (!l){ l = { id: k.id, n: k.n, aus: k.aus || ICH_AUS, x: k.x || 10 * T + 8, y: k.y || 12 * T + 12, ziel: null, warte: 0, f: 0, hinten: false, arbeit: 0, echt: true }; leute.push(l); }
+      l.n = k.n; if (k.aus && k.aus.h) l.aus = k.aus; if (k.x && k.y && Math.hypot(k.x - l.x, k.y - l.y) > 4) l.dort = [k.x, k.y];
+    }
+    oben();
+  }
+  window.KlassenHof = { open, close, offen: () => !!ov, bild, _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _innen: () => ({ S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       baumBild, steinBild, buschBild, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
