@@ -455,7 +455,7 @@
       rang: { Lia: 186, Noah: 142, Mia: 131, Elias: 97, Lena: 88, Luca: 64, Emma: 51, Du: 40 },
       log: [{ n: "Mia", w: "hat 4 Holz zur Windmühle gebracht" }, { n: "Noah", w: "hat 3 Weizen geerntet" }, { n: "Lia", w: "hat die Scheune geputzt" }],
       ich: "Du", fach: "mathe", sterne: 0,
-      /* Tiere (Pipo 17.12.: 100 Tiere; Name einmalig, nur Herr Wetter kann ihn ändern). geh = Platz des Geheges oder "weide" */
+      /* Tiere (Pipo 17.12.: 100 Tiere; Name einmalig (Götti/Gotti), nur Herr Wetter kann ihn ändern). geh = Platz des Geheges oder "weide" */
       tiere: [["kuh", "weide", "Rosa", "Lia"], ["kuh", "weide", "Flecki", "Noah"], ["kuh", "weide"], ["schaf", "weide", "Wolke", "Mia"], ["schaf", "weide"], ["schaf", "weide"],
         ["huhn", "weide", "Gackerli", "Emma"], ["huhn", "weide"], ["huhn", "weide"], ["huhn", "weide"], ["schwein", "weide", "Rüssli", "Luca"], ["ziege", "weide"], ["hase", "weide", "Hoppel", "Lena"],
         ["schneeleopard", "p12", "Nebel", "Lia"], ["steinbock", "p12"], ["murmeltier", "p12", "Pfiff", "Elias"],
@@ -769,7 +769,7 @@
     const k = [{ t: "Neues Tier holen", sub: `${liste.length} von ${platz} Plätzen besetzt`, nein: liste.length >= platz && "Das Gehege ist voll. Ausbauen gibt mehr Platz.", go: () => tierKatalog(geh) }];
     if (typ === "weide") k.push({ t: "Milch, Eier und Wolle holen", sub: "2 Weizen + 1 Aufgabe", nein: (S.lager.weizen || 0) < 2 && "Zu wenig Weizen im Lager", go: () => arbeit(5 * T, 14.6 * T, () => { S.lager.weizen -= 2; gib("milch", 2); gib("eier", 3); gib("wolle", 1); }) });
     if (b) k.push({ t: "Gehege putzen und ausbauen", sub: `Stufe ${b.stufe} von ${MAXSTUFE}, Glanz ${glanz(b)} %`, go: () => platzMenu(PLAETZE.find(p => p.id === geh), 1) });
-    menu(info.name, `<p>Tippe auf ein Tier. Wer einem Tier zuerst einen Namen gibt, wird sein <b>Pate</b>.</p><div class="kh-tiere">${liste.map(t => { const gl = tierGlueck(t); return `<button class="kh-tier" data-tier="${t.u}"><img src="${tierUrl(t.art)}" alt=""><b>${E(t.name || "ohne Namen")}</b><small>${E(tierArt(t.art).name)}</small><span class="kh-bar ${gl < 30 ? "rot" : gl < 60 ? "gelb" : ""}"><i style="width:${gl}%"></i></span></button>`; }).join("") || "<p>Noch keine Tiere.</p>"}</div>`, k, true);
+    menu(info.name, `<p>Tippe auf ein Tier. Wer einem Tier zuerst einen Namen gibt, wird sein <b>Götti oder Gotti</b>.</p><div class="kh-tiere">${liste.map(t => { const gl = tierGlueck(t); return `<button class="kh-tier" data-tier="${t.u}"><img src="${tierUrl(t.art)}" alt=""><b>${E(t.name || "ohne Namen")}</b><small>${E(tierArt(t.art).name)}</small><span class="kh-bar ${gl < 30 ? "rot" : gl < 60 ? "gelb" : ""}"><i style="width:${gl}%"></i></span></button>`; }).join("") || "<p>Noch keine Tiere.</p>"}</div>`, k, true);
     ov.querySelectorAll("[data-tier]").forEach(x => x.onclick = () => tierMenu(x.dataset.tier));
   }
   function tierKatalog(geh){
@@ -786,8 +786,8 @@
     const t = (S.tiere || []).find(t => t.u === u); if (!t) return;
     const a = tierArt(t.art), gl = tierGlueck(t), futter = D().SACHEN[a.futter], walker = tiere.find(x => x.u === u);
     const nameHtml = t.name
-      ? `<div class="kh-tname"><b>${E(t.name)}</b><span>Pate: ${E(t.pate === S.ich ? "du" : t.pate)}</span><button class="kh-link" data-act="umbenennen">Name ändern (Passwort von Herrn Wetter)</button></div>`
-      : `<div class="kh-tname neu"><span>Dieses Tier hat noch keinen Namen. Gib ihm einen, dann bist du sein Pate. Das geht nur einmal!</span><div class="kh-nein"><input maxlength="14" placeholder="Name" aria-label="Name des Tiers"><button class="kh-knopf klein" data-act="taufen"><b>Namen geben</b></button></div></div>`;
+      ? `<div class="kh-tname"><b>${E(t.name)}</b><span>Götti/Gotti: ${E(t.pate === S.ich ? "du" : t.pate)}</span><button class="kh-link" data-act="umbenennen">Name ändern (Passwort von Herrn Wetter)</button></div>`
+      : `<div class="kh-tname neu"><span>Dieses Tier hat noch keinen Namen. Gib ihm einen, dann bist du sein Götti oder Gotti. Das geht nur einmal!</span><div class="kh-nein"><input maxlength="14" placeholder="Name" aria-label="Name des Tiers"><button class="kh-knopf klein" data-act="taufen"><b>Namen geben</b></button></div></div>`;
     menu(a.name, `<div class="kh-tkopf"><img src="${tierUrl(t.art)}" alt=""><div>${nameHtml}<div class="kh-glanz"><span>Glück</span><span class="kh-bar ${gl < 30 ? "rot" : gl < 60 ? "gelb" : ""}"><i style="width:${gl}%"></i></span><b>${gl} %</b></div>
       <p class="kh-klein">Lieblingsfutter: <img src="${symbolUrl(a.futter)}" alt="" class="kh-mini"> ${E(futter.name)}.${gl < 30 ? " <b class=\"kh-warn\">Ist traurig und hungrig!</b>" : ""}</p></div></div><div class="kh-umb" hidden></div>`,
       [{ t: "Streicheln", sub: gestreichelt[u] > jetzt() ? "Es hat gerade genug gestreichelt" : "+5 Glück", nein: gestreichelt[u] > jetzt() && "Gleich wieder", go: () => { gestreichelt[u] = jetzt() + 20000; t.glueck = Math.min(100, tierGlueck(t) + 5); t.t = jetzt(); if (walker){ for (let k = 0; k < 6; k++) setTimeout(() => zahlen.push({ x: walker.x - 4 + Math.random() * 8, y: walker.y - 14, txt: "", f: "herz", t: 1400 }), k * 160); walker.ziel = null; walker.warte = 2500; } speichern(); tierMenu(u); } },
