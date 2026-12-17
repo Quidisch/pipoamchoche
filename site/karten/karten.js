@@ -2,6 +2,8 @@
    Kosten: G = Glut, F = Flut, W = Wald, L = Licht, S = Schatten, N = beliebige Kraft.
    sel: g = gewöhnlich, s = selten, m = mythisch. Zeichnungen: bilder.js (gleiche id). */
 
+import { generieren, SETS } from "./generator.js";
+export { SETS };
 const K = {};
 const w = (id, name, reich, kosten, kraft, ausdauer, sel, kw, text, mehr = {}) =>
   K[id] = Object.assign({ id, name, typ: "wesen", reich, kosten, kraft, ausdauer, sel, kw, text }, mehr);
@@ -241,6 +243,8 @@ z2("kuhglocke", "Kuhglocke", "geraet", null, { N: 2 }, "u", "Deine Wesen erhalte
 z2("wegweiser", "Wegweiser", "geraet", null, { N: 2 }, "u", "{2}, {T}: Ziehe eine Karte.", { faehig: [{ kosten: { N: 2 }, drehen: true, wirkung: [{ op: "ziehen", n: 1 }] }] });
 export const ERWEITERUNG = E2;
 
+/* Generierte Erweiterungen (Sets 3–8), siehe generator.js */
+Object.assign(K, generieren(K));
 export const KARTEN = K;
 export const SAMMEL = Object.values(K).filter(k => !k.stein);
 
