@@ -9,6 +9,7 @@
    - Gemeinde-Jagd, Alpstein-Blick, Schweiz-Reise, Kopfrechnen-Rennen: ihre eigenen Sterne,
    - Biber-Sprung: 1 Stern für je 40 gesammelte Äste (schueler.biber),
    - Schach: Sieg online 3, Remis 1 (höchstens 15 pro Tag); Bot besiegt: Level 1–4 gibt 1, 2, 4, 10 Sterne.
+   - Kopfrechnen-Rennen: im Laden mit Talern gekaufte Sterne (100 Taler = 1 Stern, schueler.rennen.kauf).
    Ausgegeben werden sie in den Läden. Alles pro Gerät (mit Website-Konto auf allen Geräten). */
 
 const K = k => k.startsWith("schach.") ? "tafel." + k : k;   /* mit dem Konto auf allen Geräten */
@@ -39,9 +40,11 @@ export function aufstellung(){
   const bib = roh("schueler.biber"), biber = hoch("biber", Math.floor(Math.max(0, +(bib && bib.aeste) || 0) / 40));
   const spiele = ["schueler.gemeinden", "schueler.alpstein", "schueler.schweiz", "schueler.rennen"].reduce((s, k) => s + summe((get(k, {}) || {}).sterne), 0) + biber;
   const schach = Object.values(get("schach.sterne", {}) || {}).reduce((s, n) => s + (Number.isFinite(+n) ? Math.max(0, Math.min(10, +n)) : 0), 0);
+  /* Kopfrechnen-Rennen: mit Talern gekaufte Sterne (Pipo 17.12.: 100 Taler = 1 Stern) */
+  const kauf = Math.max(0, Math.min(100000, Math.round(+((get("schueler.rennen", {}) || {}).kauf) || 0)));
   const ausgegeben = Math.max(0, +get("schach.ausgegeben", 0) || 0);
   const aufgaben = pruef + karten + advent;
-  return { pruef, karten, advent, aufgaben, biber, spiele, schach, ausgegeben, guthaben: Math.max(0, aufgaben + spiele + schach - ausgegeben) };
+  return { pruef, karten, advent, aufgaben, biber, spiele, schach, kauf, ausgegeben, guthaben: Math.max(0, aufgaben + spiele + schach + kauf - ausgegeben) };
 }
 export const guthaben = () => aufstellung().guthaben;
 /* Schach-Sterne für eine Partie (einmal pro Partie). Online höchstens 15 Sterne pro Tag. */

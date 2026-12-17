@@ -204,7 +204,7 @@ body.kr-offen>:not(.kr){visibility:hidden}
 
 /* Tausch */
 .kr-gross-zahl{font-size:28px;font-weight:900;margin:0}
-.kr-tausch-k{display:flex;gap:10px;flex-wrap:wrap}
+.kr-tausch-k{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.kr-tausch h3{margin:8px 0 0}
 .kr-tausch-k button{background:#f2b632;border:2px solid #2b2724;border-radius:12px;padding:10px 16px;font-weight:900;font-size:16px}
 .kr-tausch-k button:disabled{background:#e6e0d8;color:#8d857c}
 
