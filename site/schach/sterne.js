@@ -2,7 +2,7 @@
    Verdient werden Sterne
    - bei den Übungsprüfungen (bestes Ergebnis jeder Prüfung: ab 50 % 1 Stern, ab 70 % 2, ab 90 % 3; localStorage tafel.pruefStand),
    - in den Spielen des Schülerbereichs (Sterne von Gemeinde-Jagd, Alpstein-Blick, Schweiz-Reise),
-   - im Schach selbst (Sieg online 3, Remis 1; Bot besiegt: Level 1–4 gibt 1, 2, 3, 5 Sterne).
+   - im Schach selbst (Sieg online 3, Remis 1; Bot besiegt: Level 1–4 gibt 1, 2, 4, 10 Sterne).
    Ausgegeben werden sie im Skin-Laden. Alles pro Gerät, ohne Konto. */
 
 const K = k => k.startsWith("schach.") ? "tafel." + k : k;   /* mit dem Konto auf allen Geräten */
@@ -18,7 +18,7 @@ export function aufstellung(){
     const q = b[0] / b[1]; pruef += q >= 0.9 ? 3 : q >= 0.7 ? 2 : q >= 0.5 ? 1 : 0;
   }
   const spiele = ["schueler.gemeinden", "schueler.alpstein", "schueler.schweiz"].reduce((s, k) => s + summe((get(k, {}) || {}).sterne), 0);
-  const schach = Object.values(get("schach.sterne", {}) || {}).reduce((s, n) => s + (Number.isFinite(+n) ? Math.max(0, Math.min(5, +n)) : 0), 0);
+  const schach = Object.values(get("schach.sterne", {}) || {}).reduce((s, n) => s + (Number.isFinite(+n) ? Math.max(0, Math.min(10, +n)) : 0), 0);
   const ausgegeben = Math.max(0, +get("schach.ausgegeben", 0) || 0);
   return { pruef, spiele, schach, ausgegeben, guthaben: pruef + spiele + schach - ausgegeben };
 }
