@@ -98,7 +98,7 @@ export function geschenkHolen(){
 async function sha(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 const LOKAL = typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]emu=1\b/.test(location.search);
 export async function codeEinloesen(eingabe){
-  const { SALZ, CODES } = await import("./codes.js?v=1");
+  const { SALZ, CODES } = await import("./codes.js?v=2");
   const c = String(eingabe || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (c.length !== 10) return { fehler: "Ein Code sieht so aus: VD-ABCD-EFGH." };
   const h1 = await sha(SALZ + c), h2 = (await sha(h1)).slice(0, 24), art = CODES[h2];
