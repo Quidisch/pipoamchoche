@@ -1,0 +1,17 @@
+/* Seite /schach/: Kopf- und Fusszeile (das Spiel selbst: schach.css) */
+html,body{margin:0;background:#211e1b;color:#f3ede4;min-height:100%}
+body{display:flex;flex-direction:column;min-height:100dvh}
+main{flex:1}
+.sk-kopf{display:flex;align-items:center;gap:16px;padding:10px 20px;background:#1a1816;border-bottom:1px solid #35302b}
+.sk-marke{display:flex;align-items:center;gap:10px;color:#f3ede4;text-decoration:none;font:800 19px "Inter",system-ui,sans-serif}
+.sk-marke img{width:34px;height:34px}
+.sk-marke i{font-style:normal;font-weight:500;color:#b6ada2}
+.sk-nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.sk-nav a{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;color:#d9d1c5}
+.sk-nav a:hover{background:#2c2824}
+.sk-nav a.an{background:#e2694a;color:#fff}
+.sk-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sk-sep{width:1px;height:22px;background:#433d38;margin:0 6px}
+.sk-fuss{display:flex;justify-content:center;gap:18px;padding:14px;font:13px system-ui,sans-serif}
+.sk-fuss a{color:#8f877d}
+@media (max-width:640px){ .sk-marke b{font-size:0} .sk-marke b::after{content:"Schach";font-size:17px} .sk-kopf{padding:8px 10px;gap:8px} .sk-nav a{width:34px;height:34px} }

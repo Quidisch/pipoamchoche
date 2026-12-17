@@ -174,3 +174,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .s-sk-pfeil{width:14px;height:14px;border-right:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(45deg);margin:-6px 6px 0;transition:transform .2s}
 .s-spielek[aria-expanded="true"] .s-sk-pfeil{transform:rotate(-135deg);margin-top:6px}
 #sspielebox{margin-top:12px}
+/* Pipo 17.12.: Karte «Schach» */
+#sschach{margin-top:14px}
+.s-schk{background:linear-gradient(120deg,#2b2724 0%,#4a3a31 50%,#c8452c 100%);color:#fff}
+.s-schach-bild{display:flex;align-items:flex-end;height:86px;width:120px}
+.s-schach-bild img{width:64px;height:64px}
+.s-schach-bild img + img{margin-left:-14px;width:72px;height:72px}
+@media (max-width:560px){.s-schach-bild{height:70px;width:96px}.s-schach-bild img{width:52px;height:52px}.s-schach-bild img + img{width:58px;height:58px}}
+.s-schach-bild{background:linear-gradient(135deg,#f1e6d3 0 50%,#b86a50 50% 100%);justify-content:center;align-items:center}
+#sschach{margin-bottom:14px}

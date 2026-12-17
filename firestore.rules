@@ -198,6 +198,162 @@ service cloud.firestore {
                     && (chZeit(id) ? request.resource.data.b <= resource.data.b : request.resource.data.b >= resource.data.b);
     }
 
+    // ---------- Online-Schach (site/schach/, Pipo 17.12.) ----------
+    // Zwei Personen spielen gegeneinander. Anmeldung anonym (Firebase «Anonym»), nur ein Spitzname, keine E-Mail.
+    // Dokument-ID = Partie-Code (6 Zeichen). Felder:
+    //   w, b: Spieler (uid, "" = Platz frei)  wn, bn: Spitznamen  z: Züge (z. B. "e2e4", "e7e8q")
+    //   s: "wartet" | "laeuft" | "ende"   e: Grund fürs Ende   g: "w" | "b" | "=" (Sieger, "=" = Remis)
+    //   zt, zi: Bedenkzeit und Zuschlag in ms (zt = 0: ohne Uhr)   tw, tb: Restzeit nach dem letzten Zug
+    //   lt: Zeitpunkt des letzten Zugs   t: erstellt   ra: Remis angeboten von "w"/"b"   rv: Code der Revanche
+    //   nur: nur diese uid darf beitreten (Revanche)   o: "a" = Seite /schach/, "k" = Schülerbereich
+    //   lw: nur solange die Partie offen in der Liste steht (Zeitpunkt, wird alle paar Minuten erneuert)
+    // Ob ein Zug den Schachregeln entspricht, prüfen die Browser beider Spieler (chess.js).
+    function schachName(n) { return n is string && n.size() >= 1 && n.size() <= 20; }
+    function schachZeitOk(d) {
+      return d.zt is int && d.zi is int && d.zt >= 0 && d.zt <= 7200000 && d.zi >= 0 && d.zi <= 60000
+          && d.tw is int && d.tb is int;
+    }
+    function schachFelder() { return ["w", "b", "wn", "bn", "z", "s", "e", "g", "zt", "zi", "tw", "tb", "lt", "t", "ra", "rv", "nur", "o", "lw"]; }
+    function schachDabei(o) { return request.auth != null && (request.auth.uid == o.w || request.auth.uid == o.b); }
+    function schachFarbe(o) { return request.auth.uid == o.w ? "w" : "b"; }
+    function schachGegner(c) { return c == "w" ? "b" : "w"; }
+    function schachAmZug(o) { return o.z.size() % 2 == 0 ? "w" : "b"; }
+    function schachVergangen(o) { return request.time.toMillis() - o.lt.toMillis(); }
+    // Uhr beim Zug: eigene Restzeit = alte Restzeit − verbrauchte Zeit + Zuschlag (3 s Spielraum für die Verbindung).
+    // Erst ab dem dritten Zug läuft die Uhr. Wer über der Zeit ist, darf nicht mehr ziehen.
+    function schachUhrOk(o, n, c) {
+      let k = "t" + c;
+      let andere = "t" + schachGegner(c);
+      return n[andere] == o[andere]
+          && (o.zt == 0 || o.z.size() < 2
+              ? n[k] == o[k]
+              : (schachVergangen(o) <= o[k] + 3000
+                 && n[k] >= 0
+                 && n[k] <= o[k] - schachVergangen(o) + o.zi + 3000
+                 && n[k] <= o[k] + o.zi));
+    }
+    function schachZug(o, n, ch) {
+      let c = schachAmZug(o);
+      let i = o.z.size();
+      return o.s == "laeuft" && request.auth.uid == o[c]
+          && ch.hasOnly(["z", "tw", "tb", "lt", "ra", "s", "e", "g"])
+          && n.z is list && n.z.size() == i + 1 && i < 600
+          && (i == 0 || n.z[0:i] == o.z)
+          && n.z[i] is string && n.z[i].matches('^[a-h][1-8][a-h][1-8][qrbn]?$')
+          && n.lt == request.time
+          && (n.ra == "" || n.ra == c)
+          && schachUhrOk(o, n, c)
+          && ((n.s == "laeuft" && n.e == o.e && n.g == o.g)
+              || (n.s == "ende" && ((n.e == "matt" && n.g == c)
+                                    || (n.e in ["patt", "stellung", "50", "material"] && n.g == "="))));
+    }
+    // Aktionen ohne Zug: Remis anbieten/ablehnen/annehmen, aufgeben, abbrechen (vor dem 2. Zug), Zeit abgelaufen.
+    function schachAktion(o, n, ch) {
+      let c = schachFarbe(o);
+      let x = schachGegner(c);
+      let amZug = schachAmZug(o);
+      return o.s == "laeuft" && schachDabei(o)
+          && ((ch.hasOnly(["ra"]) && (n.ra == c || (n.ra == "" && o.ra == x)))
+              || (ch.hasOnly(["s", "e", "g", "ra"]) && n.s == "ende" && n.ra == ""
+                  && ((n.e == "remis" && n.g == "=" && o.ra == x)
+                      || (n.e == "aufgabe" && n.g == x)
+                      || (n.e == "abbruch" && n.g == "=" && o.z.size() < 2)
+                      || (n.e == "zeit" && o.zt > 0 && o.z.size() >= 2
+                          && schachVergangen(o) > o["t" + amZug]
+                          && (n.g == schachGegner(amZug) || n.g == "=")))));
+    }
+    match /schach/{code} {
+      allow get: if true;
+      allow list: if request.query.limit <= 30;
+      allow create: if request.auth != null
+                    && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+                    && request.resource.data.keys().hasOnly(schachFelder())
+                    && request.resource.data.keys().hasAll(["w", "b", "wn", "bn", "z", "s", "e", "g", "zt", "zi", "tw", "tb", "lt", "t", "ra", "rv", "nur", "o"])
+                    && request.resource.data.s == "wartet" && request.resource.data.z == []
+                    && request.resource.data.e == "" && request.resource.data.g == ""
+                    && request.resource.data.ra == "" && request.resource.data.rv == ""
+                    && request.resource.data.o in ["a", "k"]
+                    && request.resource.data.nur is string && request.resource.data.nur.size() <= 128
+                    && ((request.resource.data.w == request.auth.uid && request.resource.data.b == ""
+                         && schachName(request.resource.data.wn) && request.resource.data.bn == "")
+                     || (request.resource.data.b == request.auth.uid && request.resource.data.w == ""
+                         && schachName(request.resource.data.bn) && request.resource.data.wn == ""))
+                    && schachZeitOk(request.resource.data)
+                    && request.resource.data.tw == request.resource.data.zt
+                    && request.resource.data.tb == request.resource.data.zt
+                    && request.resource.data.t == request.time && request.resource.data.lt == request.time
+                    && (!("lw" in request.resource.data)
+                        || (request.resource.data.lw == request.time && request.resource.data.nur == ""));
+      allow update: if request.auth != null && (
+          // offene Partie in der Liste halten (nur wer sie erstellt hat)
+          (resource.data.s == "wartet" && schachDabei(resource.data) && "lw" in resource.data
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["lw"])
+           && request.resource.data.lw == request.time)
+          // beitreten: freien Platz nehmen, Partie beginnt
+       || (resource.data.s == "wartet" && !schachDabei(resource.data)
+           && (resource.data.nur == "" || resource.data.nur == request.auth.uid)
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["w", "b", "wn", "bn", "s", "lt", "lw"])
+           && !("lw" in request.resource.data)
+           && request.resource.data.s == "laeuft" && request.resource.data.lt == request.time
+           && ((resource.data.w == "" && request.resource.data.w == request.auth.uid && schachName(request.resource.data.wn)
+                && request.resource.data.b == resource.data.b && request.resource.data.bn == resource.data.bn)
+            || (resource.data.b == "" && request.resource.data.b == request.auth.uid && schachName(request.resource.data.bn)
+                && request.resource.data.w == resource.data.w && request.resource.data.wn == resource.data.wn)))
+       || schachZug(resource.data, request.resource.data, request.resource.data.diff(resource.data).affectedKeys())
+       || schachAktion(resource.data, request.resource.data, request.resource.data.diff(resource.data).affectedKeys())
+          // Revanche: Code der neuen Partie eintragen (einmal)
+       || (resource.data.s == "ende" && schachDabei(resource.data) && resource.data.rv == ""
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["rv"])
+           && request.resource.data.rv.matches('^[A-HJ-NP-Z2-9]{6}$')));
+      // Wer eine Partie erstellt hat, darf sie löschen, solange niemand beigetreten ist.
+      allow delete: if resource.data.s == "wartet" && schachDabei(resource.data);
+
+      // Chat der beiden Spieler: { f: "w"/"b", x: Text, zt: Zeitpunkt (nur zum Sortieren, wird nicht angezeigt) }.
+      // Nur die beiden Spieler lesen und schreiben. Schülerbereich (o = "k"): nur die fertigen Sätze unten.
+      match /chat/{id} {
+        allow get, list: if schachDabei(get(/databases/$(database)/documents/schach/$(code)).data);
+        allow create: if id.size() <= 40 && schachChatOk(get(/databases/$(database)/documents/schach/$(code)).data, request.resource.data);
+      }
+    }
+    function schachChatOk(sp, d) {
+      return schachDabei(sp) && sp.s != "wartet"
+          && d.keys().hasOnly(["f", "x", "zt"]) && d.keys().hasAll(["f", "x", "zt"])
+          && d.f == schachFarbe(sp) && d.zt == request.time
+          && d.x is string && d.x.size() >= 1 && d.x.size() <= 200
+          && (sp.o != "k" || d.x in ["Hallo! 👋", "Viel Glück! 🍀", "Guter Zug! 👍", "Oh nein! 😅", "Hmm … 🤔", "Wow! 😮", "Gut gespielt! 🏆", "Danke fürs Spiel! 🙂", "Noch eine Partie? ♟️"]);
+    }
+
+    // Rangliste Schach: pro Gerät (anonyme uid) { n: Spitzname, p: Wertung, s/r/v: Siege/Remis/Niederlagen, c: zuletzt gezählte Partie, cl: alle gezählten Partien }.
+    // schachRang = Seite /schach/, schachRangK = Schülerbereich. Jede beendete Partie (mindestens 4 Züge, nicht abgebrochen)
+    // zählt pro Spieler genau einmal: Sieg +10, Remis +2, Niederlage −6 (nie unter 100). Start 100.
+    function schachRangOk(ort, uid) {
+      let n = request.resource.data;
+      let neu = resource == null;
+      let o = neu ? { "p": 100, "s": 0, "r": 0, "v": 0, "cl": [] } : resource.data;
+      let sp = get(/databases/$(database)/documents/schach/$(n.c)).data;
+      let f = sp.w == uid ? "w" : "b";
+      let tief = o.p - 6 < 100 ? 100 : o.p - 6;
+      return request.auth != null && request.auth.uid == uid
+          && n.keys().hasOnly(["n", "p", "s", "r", "v", "c", "cl"]) && n.keys().hasAll(["n", "p", "s", "r", "v", "c", "cl"])
+          && schachName(n.n) && n.c is string && n.c.matches('^[A-HJ-NP-Z2-9]{6}$')
+          && sp.s == "ende" && sp.e != "abbruch" && sp.z.size() >= 4 && sp.o == ort
+          && sp.w != "" && sp.b != "" && sp.w != sp.b && (sp.w == uid || sp.b == uid)
+          && !(n.c in o.cl) && o.cl.size() < 1000 && n.cl == o.cl.concat([n.c])
+          && (sp.g == f ? (n.p == o.p + 10 && n.s == o.s + 1 && n.r == o.r && n.v == o.v)
+              : sp.g == "=" ? (n.p == o.p + 2 && n.r == o.r + 1 && n.s == o.s && n.v == o.v)
+              : (n.p == tief && n.v == o.v + 1 && n.s == o.s && n.r == o.r));
+    }
+    match /schachRang/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create, update: if schachRangOk("a", uid);
+    }
+    match /schachRangK/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create, update: if schachRangOk("k", uid);
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
