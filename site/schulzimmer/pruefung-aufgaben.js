@@ -286,14 +286,20 @@ lueckentext: { name: "Lückentext", gruppe: "Sprache", auftrag: "Fülle die Lüc
     { k: "bausteine", l: "Wortbausteine zum Antippen zeigen", t: "check", def: true }, { k: "extra", l: "Zusätzliche falsche Bausteine (mit Komma getrennt)", t: "text", ph: "Punkt, Pronomen" },
     { k: "klein", l: "Gross- und Kleinschreibung nicht bewerten", t: "check" }],
   ok: a => /\[[^\]]+\]/.test(a.text || "") ? "" : "Mindestens eine Lücke in [eckigen Klammern] eingeben.",
-  parts: a => String(a.text || "").split(/(\[[^\]]+\])/).map(p => /^\[.+\]$/.test(p) ? { gap: p.slice(1, -1) } : { t: p }),
+  /* «[~Null] oder [~Fünf]»: Lücken mit ~ direkt nacheinander dürfen in beliebiger Reihenfolge stehen (Pipo 17.12.) */
+  parts: a => String(a.text || "").split(/(\[[^\]]+\])/).map(p => /^\[.+\]$/.test(p) ? { gap: p.slice(1, -1).replace(/^~/, ""), tausch: p[1] === "~" } : { t: p }),
+  oks(a, st){ const tg = this.parts(a).filter(p => p.gap).map(p => p.tausch), res = st.gaps.map((g, i) => same(st.v[i], g, !a.klein));
+    for (let i = 0; i < st.gaps.length;){ if (!tg[i]){ i++; continue; } let j = i; while (j < st.gaps.length && tg[j]) j++;
+      const used = []; for (let k = i; k < j; k++){ const m = st.gaps.slice(i, j).findIndex((g, n) => !used[n] && same(st.v[k], g, !a.klein)); res[k] = m >= 0; if (m >= 0) used[m] = true; }
+      i = j; }
+    return res; },
   init(a){ const gaps = this.parts(a).filter(p => p.gap).map(p => p.gap);
     const bank = a.bausteine ? mix([...gaps.map(g => alts(g)[0]), ...String(a.extra || "").split(",").map(x => x.trim()).filter(Boolean)]).map((t, i) => ({ t, i })) : [];
     return { v: gaps.map(() => ""), use: gaps.map(() => -1), bank, cur: 0, gaps }; },
   n: (a, st) => st.gaps.length,
-  view(a, st, c){ let gi = 0;
+  view(a, st, c){ let gi = 0; const okl = c.done ? this.oks(a, st) : [];
     return `<div class="pltext">${nowrapGaps(this.parts(a).map(p => { if (!p.gap) return md(p.t); const i = gi++, v = st.v[i];
-      const ok = c.done ? same(v, p.gap, !a.klein) : null, show = c.done && !ok && c.loes ? alts(p.gap)[0] : v;
+      const ok = c.done ? okl[i] : null, show = c.done && !ok && c.loes ? alts(p.gap)[0] : v;
       const cls = `pgap${c.done ? (ok ? " ok" : c.loes ? " pfix" : " bad") : ""}${!c.done && st.cur === i && a.bausteine ? " cur" : ""}`;
       const w = Math.max(4, ...alts(p.gap).map(x => x.length)) * .62 + 1.6;
       if (a.bausteine || c.done) return `<button type="button" class="${cls}" data-gap="${i}" style="min-width:${w}em"${c.done ? " disabled" : ""}>${E(show)}</button>`;
@@ -308,7 +314,7 @@ lueckentext: { name: "Lückentext", gruppe: "Sprache", auftrag: "Fülle die Lüc
     if (e.type === "input"){ const x = e.target.closest("[data-gin]"); if (x) st.v[+x.dataset.gin] = x.value; }
     return false; },
   key(e, a, st){ if (e.key === "Enter" && e.target.matches?.("[data-gin]")){ const nx = e.target.parentElement.querySelector(`[data-gin="${+e.target.dataset.gin + 1}"]`); if (nx){ nx.focus(); return true; } } return false; },
-  check(a, st){ st.r = st.gaps.map((g, i) => same(st.v[i], g, !a.klein)); return st.r.filter(Boolean).length; } },
+  check(a, st){ st.r = this.oks(a, st); return st.r.filter(Boolean).length; } },
 
 wortgitter: { pointer: true, name: "Wortgitter", gruppe: "Sprache", auftrag: "Im Wortgitter sind Wörter versteckt. Finde sie.",
   felder: [{ k: "woerter", l: "Versteckte Wörter (eines pro Zeile)", t: "area", ph: "König\nAuto\nMonster" },
