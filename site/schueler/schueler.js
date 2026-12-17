@@ -76,7 +76,7 @@ setInterval(() => { if (!document.hidden) renderBiber(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) renderBiber(); });
 /* Pipo 8.12.: NMG-Spiel «Gemeinde-Jagd» (Appenzeller Gemeinden, Jagd + Puzzle) als Karte unter dem Biber-Sprung.
    Erst sichtbar, wenn Pipo es freigibt (GEMEINDEN_FREI); bis dahin nur mit #test-gemeinden. */
-const GEMEINDEN_FREI = true; /* Pipo 8.12. 16.23: «live stellen» → für alle Kinder sichtbar */
+const GEMEINDEN_FREI = false; /* Pipo 17.12. 14.56: «im Moment offline, nichts löschen» (vorher true seit 8.12.) */ /* Pipo 8.12. 16.23: «live stellen» → für alle Kinder sichtbar */
 const gemBox = document.getElementById("sgemeinden");
 function renderGemeinden(){
   const J = window.GemeindeJagd, test = testIds.has("gemeinden"), da = !!J && (GEMEINDEN_FREI || test);
@@ -95,7 +95,7 @@ gemBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ 
 setInterval(() => { if (!document.hidden){ renderGemeinden(); renderSpielKnopf(); } }, 60000);
 /* Pipo 10.12.: NMG-Spiel «Alpstein-Blick» (Blick zum Säntis, Steinbock Sepp) als Karte unter der Gemeinde-Jagd.
    Pipo will es zuerst sehen: erst sichtbar mit ALPSTEIN_FREI; bis dahin nur mit #test-alpstein. */
-const ALPSTEIN_FREI = true; /* Pipo 10.12. 9.46: «gut hochladen» → für alle Kinder sichtbar */
+const ALPSTEIN_FREI = false; /* Pipo 17.12. 14.56: «im Moment offline, nichts löschen» (vorher true seit 10.12.) */ /* Pipo 10.12. 9.46: «gut hochladen» → für alle Kinder sichtbar */
 const alpBox = document.getElementById("salpstein");
 function renderAlpstein(){
   const A = window.AlpsteinBlick, test = testIds.has("alpstein"), da = !!A && (ALPSTEIN_FREI || test);
