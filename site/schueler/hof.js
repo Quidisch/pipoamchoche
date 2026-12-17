@@ -1,4 +1,4 @@
-/* Klassenhof Sonnenbühl (Pipo 17.12.2026): gemeinsames Klassen-Bauernhofspiel im Schülerbereich.
+/* Klassenhof Sonnweid (Pipo 17.12.2026): gemeinsames Klassen-Bauernhofspiel im Schülerbereich.
    - «Gemeinsam statt gegeneinander»: EIN Hof für die ganze Klasse, alle sehen denselben Spielstand und arbeiten daran.
    - Jede Arbeit (giessen, ernten, Holz hacken, Steine klopfen, bauen, putzen) = eine Lernaufgabe (Mathe oder Deutsch).
    - Sehr viele Levels (60) und sehr viel zum Bauen (30 Gebäude mit je 10 Stufen, 30 Deko-Sachen, 6 Landstücke).
@@ -242,6 +242,14 @@
     else { R(g, x + w - 3, y + Math.floor(h / 2), 1, 1, "#f0c040"); R(g, x + 1, y + 1, 1, h - 1, "#9a6a3a"); }
   }
   function symbol(g, art, x, y){
+    /* Pipo 18.12.: «einige Gebäude sehen genau gleich aus» → mehr eigene Schilder */
+    if (art === "ei"){ R(g, x, y, 10, 9, K); R(g, x + 1, y + 1, 8, 7, "#f8f0dc"); oval(g, x + 5, y + 5, 2, 3, "#f8f8f0"); R(g, x + 4, y + 3, 1, 1, "#ffffff"); return; }
+    if (art === "milch"){ R(g, x, y, 10, 9, K); R(g, x + 1, y + 1, 8, 7, "#f8f0dc"); R(g, x + 3, y + 2, 4, 6, "#ffffff"); R(g, x + 4, y + 1, 2, 1, "#c8c8d0"); R(g, x + 3, y + 5, 4, 1, "#5070a4"); return; }
+    if (art === "wolle"){ R(g, x, y, 10, 9, K); R(g, x + 1, y + 1, 8, 7, "#f8f0dc"); kreis(g, x + 5, y + 4, 3, "#e8e0d0"); R(g, x + 3, y + 3, 4, 1, "#c8bca8"); return; }
+    if (art === "honig"){ R(g, x, y, 10, 9, K); R(g, x + 1, y + 1, 8, 7, "#f8f0dc"); R(g, x + 3, y + 3, 4, 5, "#f0a820"); R(g, x + 3, y + 2, 4, 1, "#8a5a32"); return; }
+    if (art === "hufeisen"){ R(g, x, y, 10, 9, K); R(g, x + 1, y + 1, 8, 7, "#f8f0dc"); R(g, x + 2, y + 2, 2, 5, "#7a7a84"); R(g, x + 6, y + 2, 2, 5, "#7a7a84"); R(g, x + 2, y + 6, 6, 1, "#7a7a84"); return; }
+    if (art === "glocke"){ R(g, x, y, 10, 9, K); R(g, x + 1, y + 1, 8, 7, "#f8f0dc"); R(g, x + 3, y + 2, 4, 4, "#f0c040"); R(g, x + 2, y + 6, 6, 1, "#d8a020"); R(g, x + 4, y + 7, 2, 1, "#d8a020"); return; }
+    if (art === "korn"){ R(g, x, y, 10, 9, K); R(g, x + 1, y + 1, 8, 7, "#f8f0dc"); R(g, x + 5, y + 2, 1, 6, "#a8803a"); for (let k = 0; k < 3; k++){ R(g, x + 3, y + 2 + k * 2, 2, 1, "#e8b830"); R(g, x + 6, y + 2 + k * 2, 2, 1, "#e8b830"); } return; }
     R(g, x, y, 10, 7, "#e8d4a8"); R(g, x, y + 6, 10, 1, "#8a5a32"); R(g, x, y, 10, 1, "#8a5a32");
     if (art === "brot"){ R(g, x + 2, y + 2, 6, 3, "#c8853a"); R(g, x + 3, y + 2, 4, 1, "#e8a858"); }
     if (art === "kaese"){ R(g, x + 2, y + 2, 6, 3, "#f0c840"); R(g, x + 4, y + 3, 1, 1, "#c89820"); }
@@ -268,7 +276,9 @@
       /* Pipo 17.12.: «beim Ausbauen soll es einen signifikanten Unterschied geben» → 4 Bau-Zeitalter:
          1–3 Holz, 4–6 Stein (Sockel, Ziegeldach, Türmchen), 7–9 Fachwerk + Schieferdach + Banner, 10 Golddach */
       const zeit = stufe >= 10 ? 3 : stufe >= 7 ? 2 : stufe >= 4 ? 1 : 0;
-      const y0 = UEB, wf = FARBE[a.wand] || FARBE.weiss, df = zeit === 3 ? ["#a87a10", "#e0a820", "#f8d860"] : zeit === 2 ? ["#1e2a44", "#2e3e5e", "#4a5e84"] : zeit === 1 ? ["#7a2a1a", "#a8402a", "#c86040"] : (FARBE[a.dach] || FARBE.braun);
+      /* Pipo 18.12.: Gebäude sollen verschieden aussehen → jedes behält seine eigene Dachfarbe, nur Stufe 10 wird golden */
+      const y0 = UEB, wf = FARBE[a.wand] || FARBE.weiss, df = zeit === 3 ? ["#a87a10", "#e0a820", "#f8d860"] : (FARBE[a.dach] || FARBE.braun);
+      let hid = 0; for (const ch of def.id) hid = (hid * 31 + ch.charCodeAt(0)) >>> 0;
       /* Schatten */
       R(g, 2, y0 + H - 4, W - 2, 4, "rgba(0,0,0,.18)");
       const form = a.form;
@@ -301,11 +311,12 @@
           info.vorne = umriss(vc); info.innen = [6, y0 + 10, W - 12, H - 16];
         }
         /* Einrichtung (gekauft) */
-        const r = info.innen || info.glas, slots = [[.08, .05], [.68, .05], [.08, .62], [.68, .62], [.38, .0], [.38, .66]];
-        (aus || []).forEach((id, i) => { const [fx, fy] = slots[i % 6], b = ausBild(id); g.drawImage(b, Math.round(r[0] + fx * r[2]), Math.round(r[1] + fy * r[3])); });
-        if (geh === "voliere"){ g.fillStyle = "rgba(240,240,230,.22)"; for (let x = 2; x < W - 2; x += 4) g.fillRect(x, y0 - 14, 1, H + 12); for (let y = y0 - 14; y < y0 + H - 2; y += 4) g.fillRect(2, y, W - 4, 1); R(g, 0, y0 - 16, W, 2, "#6a4228"); R(g, 0, y0 - 16, 2, H + 16, "#6a4228"); R(g, W - 2, y0 - 16, 2, H + 16, "#6a4228"); }
+        const r = info.innen || info.glas, slots = [[.02, .04], [.62, .0], [.34, .36], [.0, .62], [.66, .58], [.36, .78]];
+        (aus || []).map((id, i) => ({ id, s: slots[i % 6] })).sort((a, b) => a.s[1] - b.s[1]).forEach(({ id, s: [fx, fy] }) => { const b = ausBild(id), x = Math.round(r[0] + fx * (r[2] - 20) + 6), y = Math.round(r[1] + fy * (r[3] - 14));
+          if (!glas){ g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(x + 10, y + 15, 8, 2, 0, 0, 7); g.fill(); } g.drawImage(b, x, y); });
+        if (geh === "voliere"){ g.fillStyle = "rgba(240,240,230,.10)"; for (let x = 2; x < W - 2; x += 6) g.fillRect(x, y0 - 14, 1, H + 12); for (let y = y0 - 14; y < y0 + H - 2; y += 6) g.fillRect(2, y, W - 4, 1); for (let x = 0; x < W; x += 8) R(g, x, y0 - 14, 1, 1, "#8a6a3a"); R(g, 0, y0 - 16, W, 2, "#6a4228"); R(g, 0, y0 - 16, 2, H + 16, "#6a4228"); R(g, W - 2, y0 - 16, 2, H + 16, "#6a4228"); }
         /* Schild mit Tiersymbol */
-        R(g, W - 16, y0 + H - 12, 2, 6, "#6a4228"); R(g, W - 20, y0 + H - 18, 10, 7, "#e0c08a");
+        R(g, W - 9, y0 - 4, 2, 7, "#6a4228"); R(g, W - 13, y0 - 9, 10, 6, K); R(g, W - 12, y0 - 8, 8, 4, "#e0c08a");
       } else if (form === "muehle"){
         const tx = W / 2;
         for (let r = 0; r < H - 6; r++){ const w = 8 + r * .32; R(g, tx - w, y0 + 6 + r, w * 2, 1, r % 4 === 0 ? FARBE.weiss[1] : FARBE.weiss[2]); }
@@ -321,6 +332,8 @@
         for (let k = 2; k < W - 2; k += 6) R(g, k, y0 + 5, 1, H - 8, "#5a8a7a"); R(g, 2, y0 + 12, W - 4, 1, "#5a8a7a");
         for (let k = 4; k < W - 4; k += 4) R(g, k, y0 + H - 7, 2, 3, "#4a9a34");
         R(g, 3, y0 + 6, 3, 2, "#ffffff");
+        if (def.id === "gaertnerei") for (let k = 4; k < W - 4; k += 5){ R(g, k, y0 + H - 12, 3, 3, ["#e86aa0", "#9a6ac8", "#f0c040"][(k / 5 | 0) % 3]); R(g, k + 1, y0 + H - 9, 1, 3, "#4a9a34"); }
+        if (def.id === "glaspalast"){ oval(g, W / 2, y0 + 4, W / 4, 8, "#5a8a7a"); oval(g, W / 2, y0 + 4, W / 4 - 1, 7, "#d0f4f4"); R(g, W / 2 - 1, y0 - 6, 2, 4, "#f0c040"); for (let k = 6; k < W - 6; k += 9){ R(g, k, y0 + H - 16, 2, 10, "#4a9a34"); oval(g, k + 1, y0 + H - 17, 4, 3, "#5ab84a"); } }
       } else if (form === "silo"){
         R(g, 1, y0 + 4, W - 2, H - 6, FARBE.stein[1]); R(g, 1, y0 + 4, 3, H - 6, FARBE.stein[2]); R(g, W - 4, y0 + 4, 3, H - 6, FARBE.stein[0]);
         for (let r = 10; r < H; r += 8) R(g, 1, y0 + r, W - 2, 1, FARBE.stein[0]);
@@ -352,23 +365,35 @@
           for (const tx of [0, W - 14]){ wand(g, tx, y0 + 6, 14, H - 8, FARBE.stein, "stein"); dach(g, tx - 1, y0 - 6, 16, 12, FARBE.blau, "spitz"); fenster(g, tx + 4, y0 + 22, stufe >= 3); }
           R(g, W / 2 - 7, y0 + H - 18, 14, 16, "#3a2a22"); R(g, W / 2 - 6, y0 + H - 17, 12, 15, "#6a4228"); for (let k = 0; k < 12; k += 3) R(g, W / 2 - 6 + k, y0 + H - 17, 1, 15, "#3a2a22");
           info.fahne = [7, y0 - 6];
+          if (def.id === "sonnenpalast"){ for (const tx of [0, W - 14]) dach(g, tx - 1, y0 - 6, 16, 12, ["#a87a10", "#e0a820", "#f8d860"], "spitz"); dach(g, W / 2 - 12, y0 + 2, 24, 14, ["#a87a10", "#e0a820", "#f8d860"], "spitz"); kreis(g, W / 2, y0 + 22, 4, "#f8d860"); for (let k = 0; k < 8; k++){ const a2 = k / 8 * 6.28; R(g, W / 2 + Math.round(Math.cos(a2) * 7), y0 + 22 + Math.round(Math.sin(a2) * 7), 1, 1, "#f0c040"); } }
         } else if (form === "sternwarte"){
           wand(g, 2, y0 + 16, W - 4, H - 18, FARBE.weiss, "weiss"); oval(g, W / 2 - .5, y0 + 14, W / 2 - 2, 12, FARBE.blau[1]); oval(g, W / 2 - 4, y0 + 8, 5, 4, FARBE.blau[2]);
           R(g, W / 2 - 2, y0 + 3, 4, 12, "#22345a"); tuer(g, W / 2 - 4, y0 + H - 13, 8, 11);
+          if (def.id === "planetarium"){ oval(g, W / 2 - .5, y0 + 14, W / 2 - 2, 12, "#1e2c54"); for (let k = 0; k < 10; k++) R(g, 6 + ((k * 13) % (W - 12)), y0 + 6 + ((k * 7) % 12), 1, 1, k % 3 ? "#f8f0dc" : "#f8e070"); R(g, 4, y0 + 24, W - 8, 2, "#f0c040"); }
         } else {
           wand(g, 4, y0 + 8, W - 8, H - 10, FARBE.stein, "stein"); for (let k = 4; k < W - 6; k += 6) R(g, k, y0 + 4, 4, 4, FARBE.stein[1]);
           fenster(g, W / 2 - 2, y0 + 16, stufe >= 3); fenster(g, W / 2 - 2, y0 + 32, stufe >= 3); tuer(g, W / 2 - 4, y0 + H - 13, 8, 11); info.fahne = [W / 2, y0 + 4];
+          /* jeder Turm anders (Pipo 18.12.) */
+          if (def.id === "leuchtturm"){ for (let yy = y0 + 10; yy < y0 + H - 14; yy += 10) R(g, 4, yy, W - 8, 5, "#d83a2e"); R(g, W / 2 - 6, y0 - 6, 12, 10, "#3a3a44"); R(g, W / 2 - 4, y0 - 4, 8, 6, "#f8e070"); R(g, W / 2 - 7, y0 - 9, 14, 3, "#d83a2e"); info.fahne = null; }
+          else if (def.id === "wetterstation"){ R(g, W / 2, y0 - 12, 1, 14, "#3a3a44"); R(g, W / 2 - 6, y0 - 12, 13, 1, "#3a3a44"); for (const dx of [-6, 6]) kreis(g, W / 2 + dx, y0 - 12, 2, "#e8e8f0"); R(g, W - 10, y0 + 14, 6, 8, "#f8f8f8"); R(g, W - 9, y0 + 16, 4, 1, "#3e6ab0"); info.fahne = null; }
+          else if (def.id === "rathausturm"){ kreis(g, W / 2, y0 + 12, 6, K); kreis(g, W / 2, y0 + 12, 5, "#f8f0dc"); R(g, W / 2, y0 + 8, 1, 4, K); R(g, W / 2, y0 + 12, 3, 1, K); dach(g, 2, y0 - 8, W - 4, 12, FARBE.blau, "spitz"); info.fahne = null; }
+          else if (def.id === "vogelwarte"){ wand(g, 4, y0 + 8, W - 8, H - 10, FARBE.holz || FARBE.braun, "holz"); fenster(g, W / 2 - 2, y0 + 16, stufe >= 3); tuer(g, W / 2 - 4, y0 + H - 13, 8, 11); dach(g, 0, y0 - 2, W, 8, FARBE.gruen || FARBE.braun, "spitz"); R(g, W / 2 + 4, y0 - 6, 4, 3, "#3e6ab0"); R(g, W / 2 + 8, y0 - 5, 1, 1, "#f0a020"); info.fahne = null; }
         }
       } else {
         /* normales Haus: Dach oben, Wand unten */
-        const dh = Math.round(H * .55), wy = y0 + dh - 2;
+        const dh = Math.round(H * .55), wy = y0 + dh - 2, dform = hid % 4, mitte = W / 2;
         wand(g, 2, wy, W - 4, H - dh, wf, a.wand);
-        dach(g, 0, y0 - 2, W, dh, df);
-        const mitte = W / 2;
-        if (a.tor) tuer(g, mitte - 8, y0 + H - 15, 16, 13, true); else tuer(g, mitte - 4, y0 + H - 13, 8, 11);
+        /* Dachform je Gebäude: 0 Satteldach, 1 Quergiebel, 2 spitzes Dach, 3 Gauben */
+        if (dform === 2) dach(g, 0, y0 - 8, W, dh + 6, df, "spitz"); else dach(g, 0, y0 - 2, W, dh, df);
+        if (dform === 1){ const gw = Math.min(W - 8, 22); dach(g, mitte - gw / 2, y0 - 10, gw, dh + 2, df, "spitz"); R(g, mitte - 3, y0 + dh - 12, 6, 6, wf[1]); R(g, mitte - 2, y0 + dh - 11, 4, 4, "#8ac8e8"); R(g, mitte - 2, y0 + dh - 11, 2, 2, "#d0f0ff"); }
+        if (dform === 3) for (const gx2 of (W >= 40 ? [8, W - 16] : [mitte - 4])){ R(g, gx2, y0 + 3, 8, 7, wf[1]); R(g, gx2 + 2, y0 + 5, 4, 4, "#8ac8e8"); R(g, gx2 + 2, y0 + 5, 2, 1, "#d0f0ff"); dach(g, gx2 - 1, y0 - 1, 10, 4, df, "spitz"); }
+        const tf = ["#6a4228", "#3e6a8a", "#a83a2e", "#4a7a3a", "#5a3a6a"][hid % 5];
+        if (a.tor) tuer(g, mitte - 8, y0 + H - 15, 16, 13, true); else { tuer(g, mitte - 4, y0 + H - 13, 8, 11); R(g, mitte - 3, y0 + H - 12, 6, 4, tf); R(g, mitte + 2, y0 + H - 7, 1, 1, "#f0c040"); }
         const fx = [8, W - 13]; if (W >= 48) fx.push(mitte - 18, mitte + 13);
-        for (const x of (W >= 48 ? [6, W - 11] : fx)){ fenster(g, x, wy + 4, stufe >= 3); if (stufe >= 2) blumenkasten(g, x, wy + 10); }
-        if (a.schild) symbol(g, a.schild, mitte - 5, wy + 1);
+        const laden = ["#3e6a8a", "#a83a2e", "#4a7a3a", "#d8a020"][(hid >> 3) % 4], mitLaden = (hid >> 5) % 3 === 0;
+        for (const x of (W >= 48 ? [6, W - 11] : fx)){ fenster(g, x, wy + 4, stufe >= 3); if (mitLaden){ R(g, x - 3, wy + 3, 2, 7, laden); R(g, x + 6, wy + 3, 2, 7, laden); } if (stufe >= 2) blumenkasten(g, x, wy + 10); }
+        const SCHILD = { scheune: "korn", huehnerhaus: "ei", kuhstall: "milch", schafstall: "wolle", bienenhaus: "honig", pferdestall: "hufeisen", schmiede: "hufeisen", schule: "buch", kapelle: "glocke", bibliothek: "buch", eierhof: "ei", kaninchenstall: "pfote", silo: "korn", museum: "stern", hotel: "stern", dorfhaus: "herz", turnhalle: "stern", schwimmbad: "fisch", feuerwehr: "glocke", theater: "note", bahnhof: "brief", seilbahn: "stern", bergbahn: "stern", alphuette: "kaese", gasthaus: "krug", sennerei: "kaese", erzschmelze: "werkzeug" };
+        const sch = a.schild || SCHILD[def.id]; if (sch) symbol(g, sch, mitte - 5, wy + 1);
         if (a.markise) for (let s = 0; s < 18; s += 2) R(g, mitte - 9 + s, y0 + H - 18, 2, 4, s % 4 === 0 ? "#d83a2e" : "#f8f0dc");
         if (a.kamin){ R(g, W - 12, y0 - 6, 6, 9, "#8a3a2a"); R(g, W - 12, y0 - 6, 6, 2, "#5a2a1e"); info.rauch.push([W - 9, y0 - 8]); }
         if (a.glocke || a.uhr){ R(g, mitte - 4, y0 - 10, 8, 10, wf[2]); dach(g, mitte - 6, y0 - 15, 12, 6, df, "spitz"); kreis(g, mitte, y0 - 4, 2, a.uhr ? "#f8f0dc" : "#f0c040"); if (a.uhr){ R(g, mitte, y0 - 5, 1, 2, K); } }
@@ -411,49 +436,59 @@
   }
 
   /* Einrichtung für Gehege: kleine Pixelbilder 16 × 12 */
+  /* Einrichtung der Gehege, 20 × 16 mit Licht und Schatten (Pipo 17.12.: «die Verzierungen sehen sehr schlecht aus» → neu gezeichnet) */
   function ausBild(id){
-    return einmal("aus" + id, () => {
-      const [c, g] = leinwand(16, 12), r = (x, y, w, h, f) => R(g, x, y, w, h, f);
+    return einmal("aus2" + id, () => {
+      const [c, g] = leinwand(20, 16), r = (x, y, w, h, f) => R(g, x, y, w, h, f), o = (x, y, a, b, f) => oval(g, x, y, a, b, f);
+      const holz = ["#4a2e1a", "#6a4228", "#8a5a32", "#b07a44"], stein = ["#4a4a54", "#6a6a74", "#8a8a94", "#b0b0ba"], wasser = ["#2e6ab0", "#3f8fd0", "#6ab8f0", "#c8ecff"], eis = ["#9ab8cc", "#c8dce8", "#e8f2f8", "#ffffff"];
+      const fels = (x, y, a, b, p) => { o(x, y + 1, a, b, p[0]); o(x, y, a, b, p[1]); o(x - a * .25, y - b * .3, a * .65, b * .55, p[2]); o(x - a * .4, y - b * .5, a * .25, b * .2, p[3]); };
+      const pfosten = (x, y, h) => { r(x, y, 2, h, holz[1]); r(x, y, 1, h, holz[3]); };
+      const wasserFl = (x, y, a, b, rand) => { o(x, y, a + 1, b + 1, rand); o(x, y, a, b, wasser[1]); o(x - 1, y - 1, a * .6, b * .5, wasser[2]); r(x - a * .4, y - 1, 3, 1, wasser[3]); };
       switch (id){
-        case "sitzstange": r(2, 3, 1, 9, "#6a4228"); r(13, 3, 1, 9, "#6a4228"); r(2, 4, 12, 1, "#a8743f"); r(2, 8, 12, 1, "#a8743f"); break;
-        case "nistkasten": r(7, 6, 2, 6, "#6a4228"); r(4, 1, 8, 6, "#c8955a"); r(3, 0, 10, 2, "#b8402e"); r(7, 3, 2, 2, "#2a1a12"); break;
-        case "vogelbad": r(7, 6, 2, 6, "#a4a4ae"); r(2, 4, 12, 3, "#a4a4ae"); r(3, 4, 10, 1, "#5fb0e8"); break;
-        case "futterhaus": r(7, 6, 2, 6, "#6a4228"); r(3, 3, 10, 4, "#c8955a"); r(2, 1, 12, 2, "#3f8a34"); r(4, 5, 8, 1, "#e0b030"); break;
-        case "schaukel": r(3, 0, 1, 8, "#a8743f"); r(12, 0, 1, 8, "#a8743f"); r(3, 0, 10, 1, "#6a4228"); r(5, 7, 6, 1, "#c8955a"); r(5, 1, 1, 6, "#3a2a22"); r(10, 1, 1, 6, "#3a2a22"); break;
-        case "mondlampe": r(7, 5, 2, 7, "#3a3a44"); r(4, 0, 8, 6, "#f8f0c0"); r(5, 1, 3, 2, "#ffffff"); break;
-        case "traenke": case "schale": r(2, 6, 12, 5, "#7e7e88"); r(3, 7, 10, 2, "#5fb0e8"); break;
-        case "unterstand": r(2, 4, 2, 8, "#6a4228"); r(12, 4, 2, 8, "#6a4228"); r(0, 1, 16, 4, "#b07a44"); r(0, 1, 16, 1, "#8a5a32"); break;
-        case "buerste": r(6, 2, 3, 10, "#6a4228"); r(3, 4, 9, 3, "#c8955a"); for (let k = 3; k < 12; k += 2) r(k, 7, 1, 2, "#3a2a22"); break;
-        case "heuraufe": case "futterkrippe": case "futterkorb": r(2, 3, 12, 7, "#8a5a32"); r(3, 2, 10, 3, "#e0b030"); for (let k = 3; k < 13; k += 3) r(k, 4, 1, 6, "#6a4228"); if (id === "futterkorb"){ r(7, 0, 2, 3, "#6a4228"); } break;
-        case "strohbett": oval(g, 8, 8, 7, 3, "#e0b030"); for (let k = 2; k < 14; k += 3) r(k, 6, 2, 1, "#f8d860"); break;
-        case "sandbad": case "duene": oval(g, 8, 8, 7, 3, "#e8d090"); oval(g, 7, 7, 4, 1, "#f8e8b0"); break;
-        case "baumhoehle": r(1, 5, 14, 6, "#6a4228"); r(1, 5, 14, 1, "#8a5a32"); oval(g, 4, 8, 2, 2, "#2a1a12"); break;
-        case "teich": case "becken": case "tauchbecken": case "wasserloch": oval(g, 8, 7, 7, 4, id === "wasserloch" ? "#8a6a3a" : "#7e7e88"); oval(g, 8, 7, 6, 3, "#3f8fd0"); r(5, 6, 3, 1, "#a8dcf8"); break;
-        case "laubhaufen": oval(g, 8, 8, 7, 3, "#c86a2a"); for (const [x, y, f] of [[3, 7, "#e0a030"], [8, 6, "#a84a2a"], [11, 8, "#e0c040"], [6, 9, "#d87a30"]]) r(x, y, 2, 2, f); break;
-        case "kletterbaum": case "ast": r(7, 2, 2, 10, "#6a4228"); r(2, 4, 12, 2, "#8a5a32"); r(3, 8, 10, 2, "#8a5a32"); break;
-        case "salzstein": r(5, 5, 6, 6, "#f0ece4"); r(5, 5, 6, 1, "#ffffff"); r(10, 6, 1, 5, "#c8c4bc"); break;
-        case "kletterfels": case "aussicht": case "felsen": case "riff": oval(g, 8, 7, 7, 4, "#7e7e88"); oval(g, 7, 6, 5, 3, "#a4a4ae"); if (id === "riff") oval(g, 8, 8, 2, 2, "#2a3a5a"); if (id === "aussicht") r(4, 2, 8, 2, "#a4a4ae"); break;
-        case "hoehle": case "versteck": case "schneehoehle": oval(g, 8, 7, 7, 5, id === "schneehoehle" ? "#f0f4f8" : "#7e7e88"); oval(g, 8, 9, 3, 3, "#2a1a12"); break;
-        case "wasserfall": r(2, 0, 4, 12, "#7e7e88"); r(10, 0, 4, 12, "#7e7e88"); r(6, 0, 4, 10, "#5fb0e8"); r(7, 1, 1, 8, "#d0f0ff"); oval(g, 8, 10, 5, 2, "#a8dcf8"); break;
-        case "schneehuegel": case "eisberg": oval(g, 8, 8, 7, 4, "#f0f4f8"); r(6, 2, 4, 6, "#f0f4f8"); r(6, 2, 2, 6, "#c8dce8"); if (id === "eisberg") r(3, 10, 10, 2, "#5fb0e8"); break;
-        case "rutsche": linie(g, 2, 2, 14, 10, "#a8dcf8"); linie(g, 2, 3, 14, 11, "#5fa8e0"); r(1, 2, 3, 9, "#c8dce8"); break;
-        case "schollen": for (const [x, y] of [[1, 5], [7, 8], [10, 3]]) r(x, y, 5, 3, "#f0f4f8"); break;
-        case "fischkiste": r(2, 4, 12, 7, "#a8743f"); r(3, 3, 3, 2, "#9ab8d0"); r(7, 2, 3, 2, "#9ab8d0"); r(10, 3, 3, 2, "#9ab8d0"); break;
-        case "lianen": for (const x of [3, 8, 13]){ r(x, 0, 1, 11, "#3f8a34"); r(x - 1, 4, 3, 1, "#62b04a"); r(x - 1, 8, 3, 1, "#62b04a"); } break;
-        case "baumhaus": r(7, 6, 2, 6, "#6a4228"); r(2, 2, 12, 5, "#b07a44"); r(1, 0, 14, 3, "#8a3a2a"); r(6, 4, 3, 3, "#3a2a22"); break;
-        case "haengebruecke": for (let k = 0; k < 16; k += 3) r(k, 6 + Math.round(Math.sin(k / 5) * 1.5), 2, 2, "#c8955a"); linie(g, 0, 4, 15, 4, "#6a4228"); break;
-        case "bananen": r(7, 4, 2, 8, "#8a7a3a"); oval(g, 4, 3, 4, 2, "#4a9a3a"); oval(g, 12, 3, 4, 2, "#4a9a3a"); r(8, 5, 3, 3, "#f0d040"); break;
-        case "haengematte": r(1, 1, 1, 11, "#6a4228"); r(14, 1, 1, 11, "#6a4228"); for (let k = 2; k < 14; k++) r(k, 5 + Math.round(Math.sin((k - 2) / 12 * Math.PI) * 3), 1, 2, k % 2 ? "#d83a2e" : "#f0c040"); break;
-        case "akazie": r(7, 4, 2, 8, "#6a4228"); oval(g, 8, 3, 7, 2, "#5a8a34"); oval(g, 8, 2, 5, 1, "#78a848"); break;
-        case "termiten": r(5, 2, 6, 10, "#b07a44"); r(6, 0, 3, 3, "#b07a44"); r(6, 2, 1, 9, "#c8955a"); break;
-        case "korallen": for (const [x, f] of [[3, "#e8706a"], [8, "#f0a040"], [12, "#c870c8"]]){ r(x, 4, 2, 8, f); r(x - 2, 6, 2, 1, f); r(x + 2, 5, 2, 1, f); } break;
-        case "wrack": r(1, 6, 14, 5, "#6a4228"); r(3, 2, 1, 5, "#5e3a22"); r(4, 3, 4, 2, "#e8e0d0"); r(9, 8, 2, 2, "#2a3a5a"); break;
-        case "truhe": r(3, 4, 10, 7, "#8a5a32"); r(3, 4, 10, 2, "#a8743f"); r(7, 6, 2, 2, "#f0c040"); r(4, 2, 2, 2, "#f0c040"); break;
-        case "seegras": for (const x of [2, 5, 9, 12]) for (let y = 2; y < 12; y++) r(x + Math.round(Math.sin(y / 2 + x) * 1), y, 1, 1, "#3f8a34"); break;
-        case "blasen": for (const [x, y, rr] of [[4, 8, 2], [9, 4, 3], [12, 9, 1], [6, 2, 1]]) kreis(g, x, y, rr, "#d0f0ff"); break;
-        case "lampe": r(7, 0, 2, 4, "#3a3a44"); r(4, 3, 8, 3, "#5a5a64"); r(5, 6, 6, 1, "#f8d860"); r(3, 8, 10, 2, "rgba(248,216,96,.4)"); break;
-        case "kaktus": r(7, 2, 3, 10, "#4a9a3a"); r(4, 5, 2, 4, "#4a9a3a"); r(4, 5, 3, 1, "#4a9a3a"); r(11, 4, 2, 4, "#4a9a3a"); r(8, 2, 1, 1, "#e890b0"); break;
-        default: r(4, 4, 8, 6, "#a8743f");
+        case "sitzstange": pfosten(2, 3, 12); pfosten(16, 3, 12); r(2, 5, 16, 2, holz[2]); r(2, 5, 16, 1, holz[3]); r(4, 10, 14, 2, holz[2]); r(4, 10, 14, 1, holz[3]); r(8, 3, 3, 2, "#3e6ab0"); r(10, 2, 2, 2, "#3e6ab0"); r(12, 3, 1, 1, "#e0a020"); break;
+        case "nistkasten": pfosten(9, 8, 8); r(4, 2, 12, 8, holz[3]); r(4, 2, 1, 8, holz[2]); r(15, 2, 1, 8, holz[1]); r(3, 0, 14, 3, "#a8402e"); r(3, 0, 14, 1, "#d06040"); o(10, 5, 2, 2, "#2a1a12"); r(9, 8, 3, 1, holz[1]); break;
+        case "vogelbad": r(9, 7, 3, 8, stein[2]); r(9, 7, 1, 8, stein[3]); r(6, 14, 9, 2, stein[1]); o(10, 6, 8, 3, stein[1]); o(10, 5, 7, 2, wasser[1]); r(6, 5, 3, 1, wasser[3]); r(14, 2, 3, 3, "#c8602a"); r(16, 3, 2, 1, "#e0a020"); break;
+        case "futterhaus": pfosten(9, 8, 8); r(4, 4, 12, 5, holz[3]); r(5, 6, 10, 2, "#e0b030"); r(6, 6, 2, 1, "#f8d860"); r(2, 1, 16, 3, "#3f7a2e"); r(2, 1, 16, 1, "#5a9a40"); r(4, 4, 1, 4, holz[1]); r(15, 4, 1, 4, holz[1]); break;
+        case "schaukel": pfosten(3, 0, 16); pfosten(15, 0, 16); r(3, 0, 14, 2, holz[1]); r(6, 2, 1, 9, "#4a3a2a"); r(13, 2, 1, 9, "#4a3a2a"); r(5, 11, 10, 2, "#d83a2e"); r(5, 11, 10, 1, "#f07060"); break;
+        case "mondlampe": r(9, 6, 2, 10, "#3a3a44"); r(6, 14, 8, 2, "#3a3a44"); o(10, 4, 5, 4, "#f8f0c0"); o(9, 3, 3, 2, "#ffffff"); o(12, 3, 3, 3, "#d8d0a0"); r(4, 0, 1, 1, "#f8f0c0"); r(16, 2, 1, 1, "#f8f0c0"); break;
+        case "traenke": case "schale": r(2, 8, 16, 6, stein[1]); r(2, 8, 16, 1, stein[3]); r(3, 9, 14, 3, wasser[1]); r(4, 9, 5, 1, wasser[3]); r(2, 13, 16, 2, stein[0]); if (id === "traenke"){ pfosten(15, 1, 8); r(13, 1, 5, 2, stein[2]); r(15, 3, 1, 5, wasser[2]); } break;
+        case "unterstand": pfosten(2, 5, 11); pfosten(16, 5, 11); r(0, 2, 20, 4, holz[3]); r(0, 2, 20, 1, "#d0985a"); for (let k = 0; k < 20; k += 4) r(k, 3, 1, 3, holz[1]); r(4, 12, 12, 3, "#e0b030"); r(5, 11, 4, 1, "#f8d860"); break;
+        case "buerste": pfosten(9, 2, 14); r(4, 5, 12, 4, holz[3]); r(4, 5, 12, 1, "#d0985a"); for (let k = 4; k < 16; k += 2) r(k, 9, 1, 3, "#3a2a22"); r(6, 14, 8, 2, holz[0]); break;
+        case "heuraufe": case "futterkrippe": case "futterkorb": if (id === "futterkorb"){ pfosten(9, 0, 6); } r(2, 6, 16, 8, holz[2]); r(2, 6, 16, 1, holz[3]); o(10, 6, 7, 3, "#e0b030"); for (let k = 0; k < 8; k++) r(4 + k * 2, 3 + (k % 3), 1, 3, "#f8d860"); for (let k = 3; k < 18; k += 3) r(k, 7, 1, 7, holz[1]); r(2, 13, 16, 2, holz[0]); break;
+        case "strohbett": o(10, 11, 9, 4, "#c89020"); o(10, 10, 8, 3, "#e0b030"); for (let k = 0; k < 9; k++) r(3 + k * 2, 8 + (k % 3), 2, 1, "#f8d860"); r(5, 12, 2, 1, "#a87018"); r(13, 12, 2, 1, "#a87018"); break;
+        case "sandbad": case "duene": o(10, 11, 9, 4, "#c8a860"); o(10, 10, 8, 3, "#e8d090"); o(8, 9, 4, 1, "#f8e8b0"); for (const [x, y] of [[5, 11], [13, 10], [10, 12]]) r(x, y, 1, 1, "#a88a50"); if (id === "duene"){ r(15, 6, 1, 4, "#4a9a3a"); r(14, 7, 3, 1, "#4a9a3a"); } break;
+        case "baumhoehle": o(10, 10, 9, 5, holz[1]); r(1, 6, 18, 8, holz[2]); o(1, 10, 2, 4, "#c8955a"); o(1, 10, 1, 3, holz[3]); r(1, 6, 18, 1, holz[3]); o(15, 10, 3, 3, "#1e140c"); r(5, 8, 6, 1, holz[1]); r(3, 5, 3, 2, "#4e8a3a"); r(12, 5, 4, 1, "#4e8a3a"); break;
+        case "teich": case "becken": case "tauchbecken": case "wasserloch": wasserFl(10, 9, 9, 5, id === "wasserloch" ? "#8a6a3a" : id === "teich" ? "#4e8a3a" : stein[2]); if (id === "teich"){ o(15, 8, 2, 1, "#3f8a34"); r(15, 7, 1, 1, "#f8c8d4"); r(2, 3, 1, 5, "#5a8a3a"); r(1, 2, 2, 2, "#7a5a32"); } if (id === "tauchbecken") r(2, 4, 6, 2, eis[3]); break;
+        case "laubhaufen": o(10, 11, 9, 4, "#a84a1a"); o(10, 10, 8, 4, "#c86a2a"); for (const [x, y, f] of [[4, 8, "#e0a030"], [8, 7, "#a84a2a"], [12, 9, "#e0c040"], [6, 11, "#d87a30"], [15, 8, "#f0c040"], [10, 6, "#e08a30"]]) r(x, y, 3, 2, f); break;
+        case "kletterbaum": case "ast": r(9, 3, 3, 13, holz[1]); r(9, 3, 1, 13, holz[3]); linie(g, 10, 6, 2, 3, holz[2]); linie(g, 10, 7, 2, 4, holz[1]); linie(g, 11, 9, 18, 6, holz[2]); linie(g, 11, 10, 18, 7, holz[1]); if (id === "kletterbaum"){ o(3, 2, 3, 2, "#3f8a34"); o(18, 5, 3, 2, "#3f8a34"); r(6, 13, 8, 3, "#5a3a22"); } break;
+        case "salzstein": r(7, 10, 6, 6, holz[1]); r(5, 4, 10, 7, "#e8e4dc"); r(5, 4, 10, 1, "#ffffff"); r(14, 5, 1, 6, "#c8c4bc"); r(6, 6, 2, 2, "#f8f8f8"); break;
+        case "kletterfels": fels(10, 10, 9, 5, stein); r(6, 6, 1, 1, "#e04a3a"); r(11, 4, 1, 1, "#3e6ab0"); r(14, 8, 1, 1, "#f0c030"); r(4, 4, 5, 1, "#4e8a3a"); break;
+        case "aussicht": fels(10, 11, 9, 4, stein); r(6, 2, 8, 6, stein[2]); r(6, 2, 8, 1, stein[3]); r(13, 3, 1, 5, stein[0]); r(6, 1, 8, 1, "#4e8a3a"); break;
+        case "felsen": fels(8, 10, 7, 4, ["#8a6a42", "#b08a5a", "#c8a878", "#e8d0a8"]); fels(15, 12, 4, 3, ["#8a6a42", "#b08a5a", "#c8a878", "#e8d0a8"]); break;
+        case "riff": fels(10, 10, 9, 5, ["#2a3a5a", "#4a5a7a", "#6a7a9a", "#8a9aba"]); o(9, 11, 3, 2, "#101828"); r(4, 4, 2, 4, "#e8706a"); r(15, 5, 2, 3, "#f0a040"); break;
+        case "hoehle": case "versteck": fels(10, 9, 9, 6, id === "versteck" ? ["#6a4a2a", "#8a6a42", "#a8885a", "#c8a878"] : stein); o(10, 12, 4, 3, "#1e140c"); r(6, 14, 8, 2, "#1e140c"); r(3, 3, 4, 1, "#4e8a3a"); break;
+        case "schneehoehle": fels(10, 9, 9, 6, eis); o(10, 12, 4, 3, "#4a6a8a"); r(6, 14, 8, 2, "#4a6a8a"); r(9, 11, 2, 1, "#2a3a5a"); break;
+        case "wasserfall": fels(4, 8, 4, 7, stein); fels(16, 8, 4, 7, stein); r(7, 0, 6, 12, wasser[1]); for (let k = 0; k < 4; k++) r(8 + k, (k * 3) % 8, 1, 4, wasser[3]); o(10, 13, 8, 3, wasser[2]); r(4, 13, 2, 1, "#ffffff"); r(14, 12, 2, 1, "#ffffff"); break;
+        case "schneehuegel": o(10, 11, 9, 5, eis[1]); o(9, 10, 8, 4, eis[2]); o(7, 8, 4, 2, eis[3]); r(14, 6, 1, 4, "#5a4a3a"); r(13, 6, 3, 1, "#3f6a34"); r(13, 4, 3, 2, "#3f6a34"); break;
+        case "eisberg": o(10, 13, 9, 3, wasser[1]); r(3, 4, 7, 9, eis[2]); r(8, 1, 6, 12, eis[2]); r(12, 6, 5, 7, eis[1]); r(3, 4, 2, 9, eis[3]); r(8, 1, 2, 12, eis[3]); r(1, 12, 18, 2, wasser[2]); break;
+        case "rutsche": fels(5, 8, 5, 7, eis); for (let k = 0; k < 12; k++){ r(7 + k, 3 + k * .9, 2, 2, wasser[3]); r(7 + k, 5 + k * .9, 2, 1, wasser[2]); } o(17, 14, 3, 2, wasser[1]); break;
+        case "schollen": r(0, 6, 20, 10, wasser[1]); for (const [x, y, w] of [[1, 7, 6], [9, 10, 7], [13, 5, 6], [3, 12, 5]]){ r(x, y, w, 3, eis[2]); r(x, y, w, 1, eis[3]); r(x, y + 3, w, 1, eis[0]); } break;
+        case "fischkiste": r(2, 6, 16, 8, holz[2]); r(2, 6, 16, 1, holz[3]); r(2, 10, 16, 1, holz[1]); for (const [x, y, f] of [[3, 4, "#9ab8d0"], [8, 3, "#c8a868"], [13, 4, "#9ab8d0"]]){ r(x, y, 5, 3, f); r(x + 5, y + 1, 1, 1, f); r(x + 1, y + 1, 1, 1, "#2a2a2a"); } break;
+        case "lianen": r(0, 0, 20, 2, "#3f7a2e"); for (const x of [3, 9, 15]){ for (let y = 1; y < 15; y++) r(x + Math.round(Math.sin(y / 3 + x) * 1), y, 1, 1, "#3f8a34"); r(x - 1, 5, 3, 2, "#62b04a"); r(x, 10, 3, 2, "#62b04a"); } r(9, 12, 2, 2, "#e04a8a"); break;
+        case "baumhaus": r(9, 8, 3, 8, holz[1]); r(9, 8, 1, 8, holz[3]); r(2, 3, 16, 6, holz[3]); r(2, 3, 16, 1, "#d0985a"); r(1, 0, 18, 4, "#8a3a2a"); r(1, 0, 18, 1, "#b05a40"); r(6, 5, 3, 3, "#3a2a22"); r(12, 5, 3, 3, "#8ac8e8"); for (let y = 9; y < 16; y += 2) r(13, y, 4, 1, holz[2]); break;
+        case "haengebruecke": pfosten(0, 2, 12); pfosten(18, 2, 12); for (let k = 2; k < 18; k += 2){ const y = 8 + Math.round(Math.sin((k - 2) / 16 * Math.PI) * 3); r(k, y, 2, 2, holz[3]); r(k, y + 2, 2, 1, holz[1]); } linie(g, 1, 3, 18, 3, "#8a6a3a"); linie(g, 1, 4, 9, 9, "#8a6a3a"); linie(g, 18, 4, 10, 9, "#8a6a3a"); break;
+        case "bananen": r(9, 5, 3, 11, "#8a7a3a"); r(9, 5, 1, 11, "#a89a4a"); o(4, 4, 5, 2, "#3f8a34"); o(16, 4, 5, 2, "#3f8a34"); o(10, 2, 3, 3, "#4a9a3a"); o(5, 3, 3, 1, "#62b04a"); for (let k = 0; k < 3; k++) r(11 + k, 6 + k, 2, 3, "#f0d040"); r(11, 6, 1, 1, "#f8e880"); break;
+        case "haengematte": pfosten(0, 1, 15); pfosten(18, 1, 15); for (let k = 2; k < 18; k++){ const y = 5 + Math.round(Math.sin((k - 2) / 16 * Math.PI) * 5); r(k, y, 1, 3, k % 3 === 0 ? "#f0c040" : k % 3 === 1 ? "#d83a2e" : "#3e6ab0"); } break;
+        case "akazie": r(9, 6, 2, 10, holz[1]); linie(g, 10, 7, 5, 4, holz[1]); linie(g, 10, 7, 15, 4, holz[1]); o(10, 3, 10, 3, "#4a7a2a"); o(10, 2, 8, 2, "#6a9a3a"); o(7, 1, 3, 1, "#8ab858"); break;
+        case "termiten": o(10, 14, 7, 2, "#8a5a32"); r(5, 4, 10, 11, "#b07a44"); r(7, 0, 5, 5, "#b07a44"); r(5, 4, 2, 11, "#c8955a"); r(13, 6, 2, 9, "#8a5a32"); for (const [x, y] of [[8, 7], [11, 10], [9, 3]]) r(x, y, 1, 1, "#4a2e1a"); break;
+        case "korallen": for (const [x, f, h] of [[3, "#e8706a", 10], [9, "#f0a040", 13], [15, "#c870c8", 9]]){ r(x, 16 - h, 2, h, f); r(x - 2, 16 - h + 3, 2, 1, f); r(x - 2, 16 - h + 1, 1, 2, f); r(x + 2, 16 - h + 5, 2, 1, f); r(x + 3, 16 - h + 3, 1, 2, f); r(x, 16 - h, 1, 2, "#fff0e0"); } break;
+        case "wrack": r(1, 8, 18, 6, holz[1]); r(1, 8, 18, 1, holz[3]); for (let k = 3; k < 19; k += 4) r(k, 9, 1, 5, holz[0]); r(6, 1, 2, 8, holz[0]); r(8, 2, 6, 4, "#d8d0c0"); r(8, 2, 6, 1, "#ffffff"); o(14, 11, 2, 2, "#1e2a44"); r(2, 14, 4, 2, "#3f8a34"); break;
+        case "truhe": r(3, 6, 14, 9, holz[2]); r(3, 4, 14, 4, holz[3]); r(3, 4, 14, 1, "#d0985a"); r(3, 8, 14, 1, holz[0]); r(9, 8, 2, 3, "#f0c040"); r(4, 2, 3, 2, "#f0c040"); r(12, 1, 2, 3, "#e0e8f0"); r(4, 2, 1, 1, "#fff8c0"); break;
+        case "seegras": for (const [x, f] of [[2, "#3f8a34"], [6, "#4e9a3a"], [10, "#3f8a34"], [14, "#5ab84a"], [17, "#3f8a34"]]) for (let y = 2 + (x % 4); y < 16; y++) r(x + Math.round(Math.sin(y / 2 + x) * 1), y, 2, 1, f); break;
+        case "blasen": for (const [x, y, rr] of [[5, 11, 3], [11, 6, 4], [15, 12, 2], [7, 3, 2], [16, 3, 1]]){ kreis(g, x, y, rr, "#a8dcf8"); kreis(g, x, y, rr - 1, "rgba(0,0,0,0)"); R(g, x - rr + 1, y - rr + 1, 1, 1, "#ffffff"); } break;
+        case "lampe": r(9, 0, 2, 3, "#3a3a44"); r(5, 3, 10, 3, stein[1]); r(5, 3, 10, 1, stein[3]); r(6, 6, 8, 1, "#f8d860"); r(4, 7, 12, 2, "rgba(248,216,96,.45)"); r(3, 9, 14, 3, "rgba(248,216,96,.25)"); break;
+        case "kaktus": o(10, 15, 6, 1, "#c8a860"); r(8, 2, 4, 13, "#3f8a34"); r(8, 2, 1, 13, "#62b04a"); r(3, 6, 3, 5, "#3f8a34"); r(3, 10, 5, 2, "#3f8a34"); r(14, 4, 3, 5, "#3f8a34"); r(12, 8, 5, 2, "#3f8a34"); r(9, 1, 2, 2, "#e890b0"); for (const [x, y] of [[11, 5], [11, 9], [4, 7], [15, 6]]) r(x, y, 1, 1, "#d8f0c0"); break;
+        default: fels(10, 10, 8, 5, holz);
       }
       return umriss(c);
     });
@@ -463,7 +498,7 @@
     menu("Gehege einrichten", `<p>Mit diesen Sachen fühlen sich die Tiere wohl: jede Sache gibt <b>+3 Glück</b>, und das Glück sinkt langsamer. Kaufen kostet Waren aus dem Lager und eine Aufgabe.</p><div class="kh-gebs">${liste.map(e => { const schon = hat.includes(e.id), ok = Object.entries(e.kosten).every(([k, v]) => (S.lager[k] || 0) >= v);
       return `<button class="kh-geb kh-deko${schon || !ok ? " zu" : ""}" data-ein="${e.id}" ${schon || !ok ? "disabled" : ""}><img src="${ausUrl(e.id)}" alt=""><b>${E(e.name)}</b><small>${schon ? "schon da" : !ok ? "zu wenig im Lager" : "1 Aufgabe"}</small>${schon ? "" : `<span class="kh-kost">${Object.entries(e.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span>`}</button>`; }).join("")}</div><p class="kh-klein">${hat.length} von ${liste.length} Sachen eingerichtet.</p>`, [], true);
     ov.querySelectorAll("[data-ein]").forEach(x => x.onclick = () => { const e = liste.find(e => e.id === x.dataset.ein), r = bereich(geh) || [5 * T, 16 * T, 0, 0];
-      arbeit(r[0] + r[2] / 2, r[1] + r[3], () => { for (const [k, v] of Object.entries(e.kosten)) S.lager[k] -= v; hat.push(e.id); S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ${e.name} ins Gehege gestellt`); setTimeout(tiereNeu, 30); }, 5, () => einrichten(geh)); });
+      arbeit(r[0] + r[2] / 2, r[1] + r[3], () => { for (const [k, v] of Object.entries(e.kosten)) S.lager[k] -= v; const jetztHat = geh === "weide" ? (S.weideAus ||= []) : (S.bau[geh].aus ||= []); if (!jetztHat.includes(e.id)) jetztHat.push(e.id); S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ${e.name} ins Gehege gestellt`); setTimeout(tiereNeu, 30); }, 5, () => einrichten(geh)); });
   }
   const ausUrl = id => urlCache["au" + id] ||= ausBild(id).toDataURL();
   function stern(g, x, y, f){ R(g, x, y - 2, 1, 5, f); R(g, x - 2, y, 5, 1, f); R(g, x - 1, y - 1, 3, 3, f); }
@@ -550,7 +585,7 @@
     { id: "p1", x: 11, y: 4, w: 3, h: 3 }, { id: "p2", x: 15, y: 4, w: 2, h: 3 }, { id: "p3", x: 18, y: 4, w: 2, h: 2 },
     { id: "p4", x: 11, y: 8, w: 3, h: 2 }, { id: "rat", x: 14, y: 8, w: 4, h: 4 }, { id: "p6", x: 18, y: 8, w: 2, h: 2 },
     { id: "p7", x: 11, y: 14, w: 3, h: 3 }, { id: "p8", x: 15, y: 14, w: 3, h: 3 }, { id: "p9", x: 18, y: 14, w: 2, h: 2 },
-    { id: "p10", x: 11, y: 18, w: 4, h: 4 }, { id: "p11", x: 16, y: 18, w: 4, h: 4 }, { id: "p0", x: 6, y: 15, w: 2, h: 2 },
+    { id: "p10", x: 11, y: 18, w: 4, h: 4 }, { id: "p11", x: 16, y: 18, w: 4, h: 4 }, { id: "p0", x: 1, y: 14, w: 3, h: 3 }, { id: "w1", x: 5, y: 14, w: 4, h: 3 }, { id: "w2", x: 1, y: 18, w: 4, h: 3 }, { id: "w3", x: 5, y: 18, w: 4, h: 3 },   /* Pipo 18.12.: Weide weg, dort ist jetzt Bauland */
     /* Tierpark-Wiese: grosse Plätze 4 × 4 für die Gehege (Pipo 17.12.: «die Gehege sollen grösser werden») */
     { id: "p12", x: 23, y: 7, w: 4, h: 4, land: 1 }, { id: "p13", x: 28, y: 7, w: 4, h: 4, land: 1 }, { id: "p14", x: 23, y: 13, w: 4, h: 4, land: 1 },
     { id: "p15", x: 28, y: 13, w: 4, h: 4, land: 1 }, { id: "p16", x: 23, y: 17, w: 4, h: 4, land: 1 }, { id: "p17", x: 28, y: 17, w: 4, h: 4, land: 1 },
@@ -572,13 +607,27 @@
     { x: 23, y: 23, w: 9, h: 9, s: [24, 24] }, { x: 1, y: 33, w: 9, h: 10, s: [4, 36] }, { x: 11, y: 33, w: 21, h: 10, s: [16, 36] },
     { x: 33, y: 3, w: 15, h: 9, s: [38, 7] }, { x: 33, y: 13, w: 15, h: 9, s: [38, 17] }, { x: 33, y: 23, w: 15, h: 9, s: [38, 27] },
     { x: 33, y: 33, w: 15, h: 10, s: [38, 37] }, { x: 1, y: 44, w: 20, h: 15, s: [8, 49] }, { x: 23, y: 44, w: 25, h: 15, s: [32, 49] }];
+  /* Besondere Orte (Pipo 17.12. «alles umsetzen»): antippen → eigene Szene (hof-mehr.js) */
+  const SPEZIAL = [{ art: "obst", x: 8, y: 27, land: 2, n: "Obstgarten" }, { art: "lehm", x: 12, y: 31, land: 3, n: "Lehmgrube" }, { art: "voegel", x: 31, y: 26, land: 4, n: "Vogelbeobachtung" },
+    { art: "hoehle", x: 8, y: 36, land: 5, n: "Schatzhöhle" }, { art: "bienen", x: 38, y: 17, land: 8, n: "Bienenwiese" }, { art: "pilze", x: 38, y: 27, land: 9, n: "Pilzwald" },
+    { art: "schilf", x: 38, y: 37, land: 10, n: "Schilfried" }, { art: "bergwerk", x: 3, y: 44, land: 11, n: "Bergwerk" }];
+  function spezialBild(art){ return einmal("sp" + art, () => { const [c, g] = leinwand(24, 24);
+    if (art === "obst"){ R(g, 2, 14, 12, 8, "#a8743f"); R(g, 2, 14, 12, 2, "#c8955a"); for (const [x, y, f] of [[4, 11, "#d83a2e"], [8, 10, "#e0c040"], [11, 12, "#d83a2e"], [6, 13, "#a01e40"]]) { R(g, x, y, 3, 3, f); R(g, x, y, 1, 1, "#f8c0b0"); } R(g, 16, 2, 2, 20, "#a8743f"); R(g, 21, 2, 2, 20, "#a8743f"); for (let y = 4; y < 22; y += 4) R(g, 16, y, 7, 1, "#6a4228"); }
+    else if (art === "lehm"){ oval(g, 12, 16, 11, 6, "#7a4a2a"); oval(g, 12, 15, 9, 4, "#b8784a"); oval(g, 10, 14, 4, 2, "#d0905a"); R(g, 17, 4, 2, 12, "#6a4228"); R(g, 15, 14, 6, 3, "#84848e"); R(g, 2, 18, 6, 4, "#c87a4a"); R(g, 3, 17, 4, 1, "#e09a6a"); }
+    else if (art === "voegel"){ R(g, 3, 8, 18, 14, "#8a5a32"); R(g, 3, 8, 18, 2, "#a8743f"); R(g, 1, 5, 22, 4, "#5e3a22"); R(g, 7, 13, 10, 3, "#2a1a12"); R(g, 9, 13, 2, 2, "#e8f0f8"); R(g, 4, 2, 4, 3, "#3e6ab0"); R(g, 7, 2, 2, 2, "#3e6ab0"); R(g, 8, 3, 2, 1, "#e0a020"); }
+    else if (art === "hoehle"){ oval(g, 12, 13, 12, 10, "#6a6a74"); oval(g, 11, 11, 9, 7, "#8a8a94"); oval(g, 12, 17, 6, 6, "#1e181c"); R(g, 6, 22, 12, 2, "#1e181c"); R(g, 11, 16, 3, 2, "#f0c040"); R(g, 10, 15, 1, 1, "#fff8c0"); R(g, 2, 6, 3, 2, "#4e8a3a"); R(g, 17, 4, 4, 2, "#4e8a3a"); }
+    else if (art === "bienen"){ for (const [x, s] of [[5, 1], [12, 0], [19, 1]]){ R(g, x - 1, 17, 2, 6, "#6a4228"); for (let r = 0; r < 4; r++) oval(g, x, 15 - r * 3 - s * 2, 5 - r, 2, r % 2 ? "#e0b030" : "#c89020"); R(g, x - 1, 14 - s * 2, 2, 2, "#3a2a1a"); } R(g, 8, 4, 2, 2, "#2a2a2a"); R(g, 15, 6, 2, 2, "#2a2a2a"); }
+    else if (art === "pilze"){ for (const [x, h, f] of [[4, 6, "#d83a2e"], [10, 9, "#a8683a"], [16, 5, "#e8b030"], [20, 7, "#d83a2e"]]){ R(g, x, 22 - h, 2, h, "#f0e8d8"); oval(g, x + 1, 22 - h, 4, 2, f); if (f === "#d83a2e") R(g, x, 21 - h, 1, 1, "#fff"); } R(g, 2, 2, 2, 10, "#6a4228"); R(g, 0, 2, 9, 5, "#e0c08a"); }
+    else if (art === "schilf"){ oval(g, 12, 18, 11, 5, "#3f8fd0"); for (let k = 0; k < 8; k++){ const h = 12 + (k * 5) % 7, x = 3 + k * 2.5; R(g, x, 20 - h, 1, h, k % 2 ? "#8a9a4a" : "#6a8a3a"); R(g, x - 1, 18 - h, 3, 4, "#7a5a32"); } }
+    else if (art === "bergwerk"){ oval(g, 12, 14, 12, 10, "#5a5260"); R(g, 5, 8, 14, 16, "#1e181c"); R(g, 4, 6, 3, 18, "#6a4228"); R(g, 17, 6, 3, 18, "#6a4228"); R(g, 3, 5, 18, 3, "#8a5a32"); R(g, 11, 9, 2, 3, "#f8d860"); for (let k = 2; k < 22; k += 4) R(g, k, 22, 2, 2, "#6a4228"); R(g, 7, 17, 10, 5, "#8a5a32"); R(g, 8, 15, 8, 2, "#e0a050"); }
+    return umriss(c); }); }
   const LANDDEKO = [[2, "obst", 9, 25], [2, "obst", 9, 29], [2, "obst", 4, 31], [2, "obst", 4, 27], [3, "busch", 14, 31], [3, "busch", 20, 25], [5, "tanne", 9, 35], [5, "tanne", 9, 40], [5, "tanne", 4, 42], [5, "stein", 4, 37], [6, "stein", 15, 37], [6, "stein", 23, 37], [6, "tanne", 31, 42], [6, "tanne", 20, 42],
     [8, "busch", 38, 17], [8, "busch", 43, 21], [9, "tanne", 38, 27], [9, "tanne", 43, 31], [10, "stein", 38, 42], [10, "tanne", 43, 42],
     [11, "tanne", 9, 49], [11, "stein", 15, 54], [11, "tanne", 9, 58], [12, "tanne", 27, 54], [12, "stein", 38, 49], [12, "tanne", 43, 58]];
   const FELDER = []; for (let y = 5; y <= 11; y += 2) for (let x = 1; x <= 8; x++) FELDER.push({ x, y, ab: y === 5 ? 1 : y === 7 ? 3 : y === 9 ? 8 : 12 });
   /* Pipo 17.12.: «sind das nicht zu wenig Felder für Level 60?» → Sonnenhang (Landstück 7) wird ein grosses Ackerland mit 52 Feldern */
   for (let y = 4; y <= 10; y += 2) for (let x = 34; x <= 46; x++) FELDER.push({ x, y, ab: [30, 33, 37, 42][(y - 4) / 2], land: 7 });
-  const WALD = (x, y) => (y <= 2 && x <= 19) || (x <= 9 && y === 3 && x % 3 !== 1);
+  const WALD = (x, y) => (y === 0 && x <= 19) || (y === 2 && x <= 4) || (x <= 9 && y === 3 && x % 3 !== 1);   /* Pipo 18.12.: Platz für Gleis und Bahnhof (hof-bahn.js) */
   const STEINBRUCH = (x, y) => x >= 27 && x <= 31 && y <= 3 && !(x === 27 && y === 3);   /* Pipo 17.12.: kleiner und schöner */
   const BACH = (x, y) => x === 21 || x === 22;
   const BRUECKE = y => y === 12 || y === 22 || y === 32 || y === 43;
@@ -586,7 +635,7 @@
   const SEE = (x, y) => ((x - 27) * (x - 27)) / 18.5 + ((y - 29) * (y - 29)) / 6.8 <= 1;
   const WEG = (x, y) => y === 12 || ((y === 22 || y === 32 || y === 43) && x >= 1) || (x === 10 && y >= 3 && y <= MH - 2) || (x === 32 && y >= 4 && y <= MH - 2) || ((x === 14 || x === 17) && y >= 4 && y <= 21 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
   const landVon = (x, y) => { if (BACH(x, y) || WEG(x, y)) return 0; for (let n = 1; n < LAND.length; n++){ const l = LAND[n]; if (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h) return n; } return 0; };
-  const WEIDE = (x, y) => x >= 1 && x <= 8 && y >= 14 && y <= 20;
+  const WEIDE = () => false;
   const bodenTyp = (x, y) => BACH(x, y) ? (BRUECKE(y) ? "bruecke" : "wasser") : SEE(x, y) ? "wasser" : WEG(x, y) ? "weg" : "gras";
   const WASSER = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (bodenTyp(x, y) === "wasser") WASSER.push([x, y]);
 
@@ -673,8 +722,7 @@
     for (const by of [12, 22, 32, 43]){ R(g, 21 * T - 2, by * T - 1, 2 * T + 4, T + 2, "#5e3a22"); for (let k = 0; k < 2 * T + 2; k += 3) R(g, 21 * T - 1 + k, by * T, 2, T, "#b07a44"); R(g, 21 * T - 2, by * T - 1, 2 * T + 4, 2, "#3e2618"); R(g, 21 * T - 2, (by + 1) * T - 1, 2 * T + 4, 2, "#3e2618"); }
     /* Weide: Zaun */
     const zaun = (x0, y0, x1, y1) => { for (let x = x0; x <= x1; x += 4){ R(g, x, y0 - 6, 2, 8, "#6a4228"); R(g, x, y0 - 6, 1, 8, "#a8743f"); } R(g, x0, y0 - 4, x1 - x0 + 2, 2, "#b07a44"); R(g, x0, y0 - 1, x1 - x0 + 2, 1, "#6a4228"); };
-    zaun(1 * T, 14 * T, 9 * T - 2, 0); zaun(1 * T, 21 * T, 9 * T - 2, 0);
-    for (let y = 14 * T; y <= 21 * T; y += 4){ R(g, 1 * T - 1, y - 6, 2, 6, "#6a4228"); R(g, 9 * T - 2, y - 6, 2, 6, y > 17 * T && y < 19 * T ? "rgba(0,0,0,0)" : "#6a4228"); }
+    /* Pipo 18.12.: «das Gehege links macht nicht viel Sinn» → keine feste Weide mehr, Zäune baut man bei den Tiergebäuden */
     /* Gesperrtes Land: dunkler, mit Gestrüpp */
     g.fillStyle = "rgba(30,40,20,.42)";
     for (let n = land + 1; n < LAND.length; n++){ const l = LAND[n]; for (let y = l.y; y < l.y + l.h; y++) for (let x = l.x; x < l.x + l.w; x++) if (!BACH(x, y) && !WEG(x, y)) g.fillRect(x * T + (x === 23 ? 2 : 0), y * T, T - (x === 23 ? 2 : 0), T); }
@@ -714,12 +762,13 @@
       rang: { Lia: 14, Noah: 11, Mia: 9, Sofia: 8, Elias: 6, Ben: 5, Lena: 4, Jonas: 3, Luca: 2, Anna: 2, Emma: 1 },
       log: [{ n: "Mia", w: "hat 3 Holz zur Scheune gebracht" }, { n: "Noah", w: "hat Weizen gesät" }, { n: "Das Dorf", w: "wurde gegründet" }],
       ich: "Du", sterne: 0, fischbuch: {},
-      tiere: [["huhn", "weide", "Gackerli", "Emma"], ["huhn", "weide"], ["huhn", "weide"], ["kuh", "weide", "Rosa", "Lia"]].map(([art, geh, name, pate], i) => ({ u: "t" + i, art, geh, name: name || "", pate: pate || "", glueck: 60 + (i * 17) % 30, t }))
+      tiere: [].map(([art, geh, name, pate], i) => ({ u: "t" + i, art, geh, name: name || "", pate: pate || "", glueck: 60 + (i * 17) % 30, t }))
     };
   }
   let S = null;
   const laden = () => { let s; try{ s = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){} if (!s || !s.lager) s = startStand();
     if (!s.bau.rat) s.bau.rat = { id: "rathaus", stufe: 1, fertig: true, glanz: 100, t: jetzt() }; s.fischbuch = s.fischbuch || {};
+    s.tiere = (s.tiere || []).filter(t => t.geh !== "weide"); s.weideAus = [];   /* alte Weide-Tiere */
     if (!s.lvFrei) s.lvFrei = D().levelAus(s.xp || 0); s.lvSterne = s.lvSterne || 0; s.lvGeber = s.lvGeber || {};
     try{ const n = localStorage.getItem(KEY + ".name"); if (n && n !== s.ich){ s.rang[n] = (s.rang[n] || 0) + (s.rang[s.ich] || 0); delete s.rang[s.ich]; s.ich = n; } }catch(e){}
     return s; };
@@ -760,6 +809,7 @@
   function bereich(geh){
     if (geh === "weide") return [1.4 * T, 14.8 * T, 6.6 * T, 5.6 * T];
     const p = PLAETZE.find(p => p.id === geh), b = S.bau[geh]; if (!p || !b || !b.fertig) return null;
+    if (b.zaun && !gebDef(b.id).geh){ const def = gebDef(b.id), frei = p.h - def.h; return frei >= 1 ? [p.x * T + 4, p.y * T + 6, p.w * T - 8, frei * T - 6] : [p.x * T + 4, (p.y + p.h) * T - 8, p.w * T - 8, 4]; }
     const def = gebDef(b.id), info = gebaeudeBild(def, b.stufe, 0, b.aus), gx = p.x * T + Math.floor((p.w - def.w) * T / 2), gy = p.y * T + (p.h - def.h) * T, r = info.innen || info.glas;
     return r ? [gx + info.ox + 1 + r[0] + 4, gy + info.oy + 1 + r[1] + 6, Math.max(4, r[2] - 8), Math.max(4, r[3] - 8)] : null;
   }
@@ -789,7 +839,7 @@
   function kiTun(l){
     const vs = PLAETZE.find(p => vorschlagOffen(S.bau[p.id]) && S.bau[p.id].vorschlag.von !== l.n && jetzt() - S.bau[p.id].vorschlag.t > 45000);
     if (vs && !l.npc && Math.random() < .3){ const b = S.bau[vs.id]; delete b.vorschlag; log(l.n, `hat Ja gesagt: ${gebDef(b.id).name} wird gebaut`); speichern(); }
-    if (l.gaertner){ if (!gaertnerAktiv()){ leute.splice(leute.indexOf(l), 1); log("Gärtnerin Rosa", "hat Feierabend"); speichern(); return; }
+    if (l.gaertner){ if (!gaertnerAktiv()){ leute.splice(leute.indexOf(l), 1); log("Gärtnerin Lotti", "hat Feierabend"); speichern(); return; }
       const f = gaertnerFeld(); if (f){ pfadZu(l, f.x * T + 8, f.y * T + 4); l.arbeit = { art: "gfeld", k: f.x + "," + f.y }; } else { const [x, y] = zufallWeg(); pfadZu(l, x, y); l.arbeit = 0; } return; }
     if (l.npc){ const [x, y] = zufallWeg(); pfadZu(l, x, y); l.arbeit = 0; return; }
     if (wartetAufSterne() && Math.random() < .12){ S.lvSterne = (S.lvSterne || 0) + 1; S.lvGeber[l.n] = (S.lvGeber[l.n] || 0) + 1; log(l.n, "hat 1 Stern für das nächste Level eingezahlt"); sternTorPruefen(); speichern(); oben(); }
@@ -818,7 +868,7 @@
   function funken(x, y, f){ for (let i = 0; i < 10; i++) teilchen.push({ x, y, vx: (Math.random() - .5) * .08, vy: -Math.random() * .1 - .02, t: 700 + Math.random() * 400, f }); }
   function zahl(x, y, txt, f){ zahlen.push({ x, y, txt, f, t: 1400 }); }
   /* Mini-Pixelschrift für Zahlen auf der Karte */
-  const ZIFF = { "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101101110101101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111" };
+  const ZIFF = { "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101101110101101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111", B: "110101110101110", H: "101101111101101", N: "111101101101101", O: "111101101101111", F: "111100110100100", "?": "111001011000010" };
   function pixText(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m){ for (let i = 0; i < 15; i++) if (m[i] === "1"){ R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, K); } for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3) - 1, y + Math.floor(i / 3) - 1, 1, 1, f); } cx += 4; } }
 
   /* ================= Zeichnen ================= */
@@ -829,7 +879,7 @@
     for (let y = -2; y < vh / 14 + 2; y++) for (let x = -2; x < vw / 16 + 2; x++){ const px = x * 16 + (y % 2) * 8 + ((ox % 16) + 16) % 16 - 16, py = y * 14 + ((oy % 14) + 14) % 14 - 14; if (px > ox - 12 && px < ox + WW - 8 && py > oy - 20 && py < oy + WH - 6) continue; gg.drawImage(baumBild((x * 7 + y * 3) % 5 === 0 ? "tanne" : "laub", Math.abs(x + y) % 5), px - 4, py - 14); }
     return c;
   }
-  let ov, cv, g, boden, Z = 2, cam = { x: 0, y: 0 }, letzt = 0, raf = 0, wahl = null, hover = null;
+  let zoomPlus = 0, ov, cv, g, boden, Z = 2, cam = { x: 0, y: 0 }, letzt = 0, raf = 0, wahl = null, hover = null;
   function zeichnen(t){
     const dt = Math.min(60, t - (letzt || t)); letzt = t;
     const vw = cv.width, vh = cv.height;
@@ -870,6 +920,7 @@
     for (let n = S.land + 1; n < LAND.length; n++){ const l = LAND[n], e = D().ERWEITERUNG[n - 1], z = String(e.lv);
       objekte.push({ y: (l.s[1] + 1) * T, d: () => { const sx = l.s[0] * T, sy = l.s[1] * T; R(g, sx + 9, sy + 14, 3, 12, "#5e3a22"); R(g, sx - 1, sy - 1, 23 + (z.length - 1) * 4, 16, K); R(g, sx, sy, 21 + (z.length - 1) * 4, 14, "#e0c08a"); R(g, sx + 4, sy + 5, 7, 5, "#84848e"); R(g, sx + 5, sy + 3, 5, 3, K); R(g, sx + 6, sy + 4, 3, 2, "#e0c08a"); pixText(g, z, sx + 14, sy + 4, "#f0c040"); } });
       for (let y = l.y; y < l.y + l.h; y += 2) for (let x = l.x + 1; x < l.x + l.w; x += 3) if (!BACH(x, y) && !WEG(x, y) && !SEE(x, y) && !(x === l.s[0] + 1 && Math.abs(y - l.s[1]) < 2)) objekte.push({ y: y * T + 12, d: () => g.drawImage(buschBild((x * 3 + y) % 6), x * T + (y % 4) * 2, y * T) }); }
+    for (const sp of SPEZIAL) if (S.land >= sp.land) objekte.push({ y: sp.y * T + 15, d: () => { const b = spezialBild(sp.art); g.drawImage(b, sp.x * T - 4, sp.y * T - 8); if (Math.floor(t / 600) % 4 === 0) R(g, sp.x * T + 6, sp.y * T - 12, 2, 2, "#fff8c0"); } });
     for (const [n, art, x, y] of LANDDEKO) if (S.land >= n) objekte.push({ y: y * T + 14, d: () => {
       if (art === "obst") g.drawImage(baumBild((x + y) % 2 ? "apfel" : "kirsche", 1), x * T - 4, y * T - 14);
       else if (art === "tanne") g.drawImage(baumBild("tanne", (x + y) % 5), x * T - 4, y * T - 14);
@@ -908,8 +959,14 @@
         if (info.gold && sm < 2) for (let k = 0; k < 3; k++){ const ph = (t / 900 + k * 2.1) % 3; if (ph < 1){ const sx = gx + ((k * 37 + Math.floor(t / 2700) * 13) % (def.w * T)), sy = gy - 4 + ((k * 23) % (def.h * T)); R(g, sx, sy - 1, 1, 3, "#fff8c0"); R(g, sx - 1, sy, 3, 1, "#fff8c0"); } }
         if (sm === 2) for (let k = 0; k < 2; k++){ const a = t / 160 + k * 3; R(g, gx + def.w * 8 + Math.cos(a) * 9, gy + 6 + Math.sin(a * 1.7) * 5, 1, 1, K); } /* Fliegen */
         if (sm) for (let k = 0; k < 5; k++){ seed = k + 3; R(g, gx + 2 + rnd() * (def.w * T - 4), gy + def.h * T - 2 + rnd() * 3, 2, 2, "#6a8a2a"); } /* Unkraut */
+        if (window.KlassenHofInnen) KlassenHofInnen.blase(g, p, b, gx + def.w * T / 2, gy + info.oy, t);   /* fertige Waren zum Abholen */
       }, rauch: sm === 2 ? [] : info.rauch.map(r => [gx + info.ox + r[0], gy + info.oy + r[1]]) });
     }
+    /* Pipo 18.12.: Zaun um Tiergebäude (gebaut mit «Zaun bauen») */
+    for (const p of PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig || !b.zaun || (p.land && S.land < p.land)) continue;
+      const x0 = p.x * T + 1, y0 = p.y * T + 2, x1 = (p.x + p.w) * T - 2, y1 = (p.y + p.h) * T - 1, pf = (x, y) => { R(g, x, y - 7, 2, 8, "#6a4228"); R(g, x, y - 7, 1, 8, "#a8743f"); R(g, x, y - 8, 2, 1, "#c8955a"); };
+      objekte.push({ y: y0, d: () => { for (let x = x0; x <= x1; x += 5) pf(x, y0); R(g, x0, y0 - 5, x1 - x0 + 2, 2, "#b07a44"); R(g, x0, y0 - 2, x1 - x0 + 2, 1, "#8a5a32"); for (let y = y0; y < y1; y += 5){ pf(x0, y); pf(x1, y); } } });
+      const tor = (p.x + p.w / 2) * T; objekte.push({ y: y1 + 1, d: () => { for (let x = x0; x <= x1; x += 5) if (Math.abs(x - tor) > 7) pf(x, y1); R(g, x0, y1 - 5, tor - 8 - x0, 2, "#b07a44"); R(g, tor + 8, y1 - 5, x1 - tor - 6, 2, "#b07a44"); R(g, x0, y1 - 2, tor - 8 - x0, 1, "#8a5a32"); R(g, tor + 8, y1 - 2, x1 - tor - 6, 1, "#8a5a32"); R(g, tor - 7, y1 - 6, 14, 1, "#e0c08a"); R(g, tor - 7, y1 - 3, 14, 1, "#e0c08a"); R(g, tor - 1, y1 - 6, 2, 4, "#c8955a"); } }); }
     /* Zaun vorne bei Gehegen (Tiere laufen dahinter) */
     for (const p of PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig || (p.land && S.land < p.land)) continue; const def = gebDef(b.id); if (def.aussehen.form !== "gehege") continue; const info = gebaeudeBild(def, b.stufe, 0); if (!info.vorne) continue;
       const gx = p.x * T + Math.floor((p.w - def.w) * T / 2), gy = p.y * T + (p.h - def.h) * T; objekte.push({ y: gy + def.h * T + 1, d: () => g.drawImage(info.vorne, gx, gy + def.h * T - 9) }); }
@@ -946,6 +1003,7 @@
         if (l.ich){ const k = Math.floor(t / 300) % 2; R(g, l.x - 2, l.y - 22 - k, 5, 2, "#f0c040"); R(g, l.x - 1, l.y - 20 - k, 3, 1, "#f0c040"); R(g, l.x, l.y - 19 - k, 1, 1, "#f0c040"); }
       } });
     }
+    if (window.KlassenHofBahn) KlassenHofBahn.zeichnen(objekte, g, t, dt);
     objekte.sort((a, b) => a.y - b.y);
     for (const o of objekte){ o.d(); if (o.rauch) for (const r of o.rauch) if (Math.random() < dt / 260) teilchen.push({ x: r[0] + Math.random() * 2, y: r[1], vx: .004 + Math.random() * .006, vy: -.012, t: 1800, f: "rauch" }); }
     if (angelSpiel) angelTakt();
@@ -960,6 +1018,9 @@
     /* Pipo 17.12.: keine Wolkenschatten mehr, die über das Dorf ziehen */
     for (const v of voegel){ v.x += v.v * dt * .1; if (v.x > WW + 40) v.x = -60; const k = Math.floor(t / 180 + v.y) % 2; R(g, v.x, v.y, 1, 1, K); R(g, v.x - 2, v.y - k, 2, 1, K); R(g, v.x + 1, v.y - k, 2, 1, K); }
     /* Auswahl */
+    if (umzug){ const a = .5 + Math.sin(t / 200) * .2; g.fillStyle = `rgba(110,240,80,${a})`; g.strokeStyle = "#e8ffd8"; g.lineWidth = 1;
+      for (const q of umzug.ziele){ g.fillRect(q.x * T, q.y * T, q.w * T, q.h * T); g.strokeRect(q.x * T + .5, q.y * T + .5, q.w * T - 1, q.h * T - 1); }
+      const p = umzug.p; g.strokeStyle = "#f0a030"; g.lineWidth = 2; g.strokeRect(p.x * T + 1, p.y * T + 1, p.w * T - 2, p.h * T - 2); g.lineWidth = 1; }
     if (hover){ g.strokeStyle = "rgba(255,248,192,.9)"; g.lineWidth = 1; g.strokeRect(hover.x * T + .5, hover.y * T + .5, (hover.w || 1) * T - 1, (hover.h || 1) * T - 1); }
     raf = requestAnimationFrame(zeichnen);
   }
@@ -998,6 +1059,7 @@
   function wasDa(x, y){
     for (const p of PLAETZE){ if (p.land && S.land < p.land) continue; const b = S.bau[p.id], def = b && gebDef(b.id);
       if (x >= p.x && x < p.x + p.w && y >= p.y - (def ? 1 : 0) && y < p.y + p.h) return { art: "platz", p }; }
+    const sp = SPEZIAL.find(o => S.land >= o.land && (x === o.x || x === o.x + 1) && (y === o.y || y === o.y - 1)); if (sp) return { art: "ort", sp };
     const f = FELDER.find(f => f.x === x && f.y === y && !(f.land && S.land < f.land)); if (f) return { art: "feld", f };
     if (x < 0 || y < 0 || x >= MW || y >= MH) return null;
     const ln = landVon(x, y);
@@ -1014,6 +1076,8 @@
 
   function klickKarte(e){
     const [x, y, wx, wy] = tileAus(e);
+    if (umzug){ umzugKlick(x, y); return; }
+    if (window.KlassenHofBahn && KlassenHofBahn.klick(wx, wy, x, y)) return;
     const nah = tiere.filter(a => a.art && Math.abs(a.x - wx) < 8 && wy < a.y + 3 && wy > a.y - 16).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (nah){ tierMenu(nah.u); return; }
     const npc = leute.find(l => l.npc && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
@@ -1022,6 +1086,7 @@
     if (!w){ zu(); return; }
     if (w.art === "feld") feldMenu(w.f);
     else if ((w.art === "wald" || w.art === "stein") && window.KlassenHofMehr) KlassenHofMehr.ort(w.art);
+    else if (w.art === "ort" && window.KlassenHofMehr){ if (w.sp.art === "hoehle") KlassenHofMehr.hoehle(); else KlassenHofMehr.ort(w.sp.art); }
     else if (w.art === "wald") menu("Wald", `<p>Hier gibt es Holz für das ganze Dorf.</p>`, [{ t: "Holz hacken", sub: "1 Aufgabe = 3 Holz", go: () => arbeit(x * T + 8, 4 * T, () => { gib("holz", 3); }) }]);
     else if (w.art === "stein") menu("Steinbruch", `<p>Steine braucht ihr für Mauern, Brunnen und die Burg.</p>`, [{ t: "Steine klopfen", sub: "1 Aufgabe = 3 Steine", go: () => arbeit(26 * T, 5.5 * T, () => { gib("stein", 3); }) }]);
     else if (w.art === "weide") gehegeMenu("weide");
@@ -1048,14 +1113,14 @@
     altLv = l; altWarte = w; }
 
   /* Pipo 17.12.: «bei den Feldern kann man einen Gärtner für Sterne anstellen» → giesst, erntet und sät von selbst */
-  const GAERTNER = { n: "Gärtnerin Rosa", aus: { h: "#a85a2a", s: "#f0c098", t: "#3f8a34", p: "#5a4232", hut: 3, hf: "#f0b830", zopf: 1 }, gaertner: true, npc: true };
+  const GAERTNER = { n: "Gärtnerin Lotti", aus: { h: "#a85a2a", s: "#f0c098", t: "#3f8a34", p: "#5a4232", hut: 3, hf: "#f0b830", zopf: 1 }, gaertner: true, npc: true };
   const gaertnerAktiv = () => S.gaertner && S.gaertner.bis > jetzt();
   function gaertnerDa(){ if (!gaertnerAktiv() || leute.some(l => l.gaertner)) return; leute.push({ ...GAERTNER, x: 9 * T, y: 12 * T + 8, ziel: null, warte: 500, f: 0 }); }
   function gk(){ const M = window.KlassenHofMehr;
     if (gaertnerAktiv()) return [{ t: "Gärtnerin arbeitet", sub: `noch ${Math.ceil((S.gaertner.bis - jetzt()) / 60000)} Min (angestellt von ${S.gaertner.von})`, nein: "", go: () => {} }];
-    return [{ t: "Gärtnerin anstellen", sub: "für Sterne: sie giesst, erntet und sät", go: () => menu("Gärtnerin Rosa anstellen", `<p>Rosa kümmert sich um alle Felder: Sie giesst, erntet und sät neu. Die Ernte kommt ins Lager des Dorfes.</p>`,
+    return [{ t: "Gärtnerin anstellen", sub: "für Sterne: sie giesst, erntet und sät", go: () => menu("Gärtnerin Lotti anstellen", `<p>Lotti kümmert sich um alle Felder: Sie giesst, erntet und sät neu. Die Ernte kommt ins Lager des Dorfes.</p>`,
       [[3, 30, "30 Minuten"], [8, 120, "2 Stunden"], [20, 480, "8 Stunden"]].map(([st, min, txt]) => ({ t: `${txt} für ${st} ★`, sub: "aus deinen Sternen", go: async () => { if (!M || !(await M._ausgeben(st))){ hinweis("Du hast zu wenig Sterne."); return; }
-        S.gaertner = { bis: Math.max(jetzt(), (S.gaertner && S.gaertner.bis) || 0) + min * 60000, von: S.ich }; S.rang[S.ich] = (S.rang[S.ich] || 0) + st; log(S.ich, `hat die Gärtnerin für ${txt} angestellt`); gaertnerDa(); speichern(); zu(); hinweis(`Gärtnerin Rosa arbeitet jetzt ${txt} für das Dorf.`, true); } }))) }]; }
+        S.gaertner = { bis: Math.max(jetzt(), (S.gaertner && S.gaertner.bis) || 0) + min * 60000, von: S.ich }; S.rang[S.ich] = (S.rang[S.ich] || 0) + st; log(S.ich, `hat die Gärtnerin für ${txt} angestellt`); gaertnerDa(); speichern(); zu(); hinweis(`Gärtnerin Lotti arbeitet jetzt ${txt} für das Dorf.`, true); } }))) }]; }
   function gaertnerFeld(){
     const frei = FELDER.filter(f => lv() >= f.ab && !(f.land && S.land < f.land)), k = f => f.x + "," + f.y;
     return frei.find(f => { const st = S.felder[k(f)]; return st && st.c && feldStufe(st) >= 3; }) || frei.find(f => { const st = S.felder[k(f)]; return !st || !st.c; }) || frei.find(f => { const st = S.felder[k(f)]; return st && st.c && !st.nass; });
@@ -1083,8 +1148,8 @@
   }
   /* Testmodus (nur in Pipos Testdatei, window.KH_TEST): sofort bauen, kein Bauland freimachen, keine Abstimmung */
   const TEST = () => !!window.KH_TEST;
-  const sofort = (pid, id, stufe) => { S.bau[pid] = { id, stufe, fertig: true, glanz: 100, t: jetzt() }; log(S.ich, `hat ${gebDef(id).name} gebaut (Test)`); speichern(); setTimeout(tiereNeu, 30); zu(); oben(); };
-  const hindernis = p => { if (TEST()) return 0; S.hind = S.hind || {}; if (S.hind[p.id] == null) S.hind[p.id] = p.id === "rat" || ["p0", "p1", "p2", "p3", "p4", "p6"].includes(p.id) ? 0 : Math.max(2, Math.round(p.w * p.h / 2.5)); return S.hind[p.id]; };
+  const sofort = (pid, id, stufe, aus) => { S.bau[pid] = { id, stufe, fertig: true, glanz: 100, t: jetzt(), aus: aus || [] }; log(S.ich, `hat ${gebDef(id).name} gebaut (Test)`); speichern(); setTimeout(tiereNeu, 30); zu(); oben(); };
+  const hindernis = p => { if (TEST()) return 0; S.hind = S.hind || {}; if (S.hind[p.id] == null) S.hind[p.id] = p.id === "rat" || ["p0", "w1", "p1", "p2", "p3", "p4", "p6"].includes(p.id) ? 0 : Math.max(2, Math.round(p.w * p.h / 2.5)); return S.hind[p.id]; };
   const hindArt = (p, k) => { let h = 0; for (const c of p.id) h = h * 31 + c.charCodeAt(0); return (h + k * 7) % 3; };   /* 0 Baum, 1 Stein, 2 Busch */
   function hindernisMenu(p){
     const n = hindernis(p), art = hindArt(p, n - 1), was = ["einen Baum fällen", "einen Felsen wegräumen", "einen Busch ausgraben"][art], ware = art === 1 ? "stein" : "holz";
@@ -1095,9 +1160,20 @@
   function versetzen(p){
     const b = S.bau[p.id], def = gebDef(b.id);
     const ziele = PLAETZE.filter(q => q.id !== p.id && !(q.land && S.land < q.land) && !S.bau[q.id] && !hindernis(q) && q.w >= def.w && q.h >= def.h);
-    menu(`${def.name} versetzen`, ziele.length ? `<p>Wähle einen freien Bauplatz, der gross genug ist (${def.w} × ${def.h}). Alles zieht mit um${def.geh ? ", auch die Tiere" : ""}.</p>` : `<p>Es gibt keinen freien Bauplatz, der gross genug ist (${def.w} × ${def.h}). Macht zuerst Bauland frei oder kauft neues Land.</p>`,
-      ziele.slice(0, 12).map(q => ({ t: `Bauplatz ${q.w} × ${q.h}`, sub: q.land ? D().ERWEITERUNG[q.land - 1].name : "im Dorf", go: () => { S.bau[q.id] = b; delete S.bau[p.id]; for (const t of S.tiere || []) if (t.geh === p.id) t.geh = q.id; log(S.ich, `hat ${def.name} versetzt`); speichern(); setTimeout(tiereNeu, 30); zu(); hinweis(`${def.name} steht jetzt am neuen Ort.`); } })), true);
+    if (!ziele.length){ menu(`${def.name} versetzen`, `<p>Es gibt keinen freien Bauplatz, der gross genug ist (${def.w} × ${def.h}). Macht zuerst Bauland frei oder kauft neues Land.</p>`, []); return; }
+    /* Pipo 17.12.: «beim Versetzen ist nicht klar, wohin es kommt» → direkt auf der Karte wählen, freie Plätze leuchten */
+    zu(); umzug = { p, b, def, ziele };
+    const bx = document.createElement("div"); bx.className = "kh-umzug";
+    bx.innerHTML = `<span>Wohin soll <b>${E(def.name)}</b>? Tippe auf einen <b>grün leuchtenden</b> Platz (${ziele.length} frei). Die Karte kannst du verschieben.</span><button class="kh-knopf klein" data-umzug="nein"><b>Abbrechen</b></button>`;
+    bx.querySelector("button").onclick = umzugEnde; ov.appendChild(bx);
   }
+  let umzug = null;
+  function umzugEnde(){ umzug = null; const x = ov && ov.querySelector(".kh-umzug"); if (x) x.remove(); }
+  function umzugKlick(x, y){
+    const q = umzug.ziele.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h); if (!q){ hinweis("Dort geht es nicht. Wähle einen grün leuchtenden Platz."); return; }
+    const { p, b, def } = umzug; S.bau[q.id] = b; delete S.bau[p.id]; for (const t of S.tiere || []) if (t.geh === p.id) t.geh = q.id;
+    log(S.ich, `hat ${def.name} versetzt`); speichern(); setTimeout(tiereNeu, 30); umzugEnde(); hinweis(`${def.name} steht jetzt am neuen Ort.`);
+    for (let i = 0; i < 6; i++) funken((q.x + Math.random() * q.w) * T, (q.y + Math.random() * q.h) * T, "#f0c040"); }
   function abreissen(p){
     const b = S.bau[p.id], def = gebDef(b.id), tiereDa = (S.tiere || []).filter(t => t.geh === p.id).length;
     menu(`${def.name} abreissen`, `<p>Nur Herr Wetter kann ein Gebäude abreissen. Die Sachen kommen nicht zurück.${tiereDa ? ` <b>Achtung:</b> ${tiereDa} Tiere wohnen hier. Versetzt das Gehege lieber.` : ""}</p><div class="kh-nein"><input type="password" placeholder="Passwort" aria-label="Passwort"><button class="kh-knopf klein" data-act="abriss"><b>Abreissen</b></button></div><p class="kh-warn" hidden></p>`, []);
@@ -1135,13 +1211,18 @@
     }
     const gl = glanz(b), naechst = b.stufe < MAXSTUFE ? kostenVon(def, b.stufe + 1) : null;
     const knopf = [];
+    /* Pipo 18.12.: «ich will in die Häuser reingehen können» (hof-innen.js) */
+    const ZW = window.KlassenHofInnen && KlassenHofInnen.zweck(def);
+    if (ZW && ZW.raum) knopf.push({ t: "Hineingehen", sub: KlassenHofInnen.kurz(def.id), go: () => KlassenHofInnen.rein(p) });
+    const AB = window.KlassenHofInnen && KlassenHofInnen.abholKnopf(p, () => platzMenu(p, 1)); if (AB) knopf.unshift(AB);
+    const ZK = window.KlassenHofInnen && KlassenHofInnen.zaunKnopf(p, b, def, cx, cy, () => platzMenu(p, 1)); if (ZK) knopf.unshift(ZK);
     if (gl < 100) knopf.push({ t: "Putzen und flicken", sub: "1 Aufgabe = +35 Glanz", go: () => arbeit(cx, cy, () => { b.glanz = Math.min(100, gl + 35); b.t = jetzt(); S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ${def.name} geputzt`); }, 5, () => platzMenu(p, 1)) });
     const rez = { muehle: ["weizen", 3, "mehl", 1], baeckerei: ["mehl", 2, "brot", 1], kaeserei: ["milch", 3, "kaese", 1], schreinerei: ["holz", 3, "bretter", 2], bienenhaus: ["sonnenblume", 1, "honig", 2] }[def.id];
     if (rez) knopf.push({ t: `${D().SACHEN[rez[2]].name} machen`, sub: `${rez[1]} ${D().SACHEN[rez[0]].name} → ${rez[3]} ${D().SACHEN[rez[2]].name}`, nein: gl < 30 ? "Zu staubig: zuerst putzen" : (S.lager[rez[0]] || 0) < rez[1] && `Zu wenig ${D().SACHEN[rez[0]].name}`, go: () => arbeit(cx, cy, () => { S.lager[rez[0]] -= rez[1]; gib(rez[2], rez[3]); }, 5, () => platzMenu(p, 1)) });
     if (def.id === "rathaus") knopf.unshift(...rathausKnoepfe());
     /* Pipo 17.12.: Versetzen dürfen alle, Abreissen nur Herr Wetter (Passwort) */
     if (!def.fest){ knopf.push({ t: "Versetzen", sub: "Auf einen anderen freien Bauplatz", go: () => versetzen(p) }); knopf.push({ t: "Abreissen", sub: "Nur mit dem Passwort von Herrn Wetter", go: () => abreissen(p) }); }
-    if (naechst) knopf.push({ t: `Ausbauen auf Stufe ${b.stufe + 1}`, sub: Object.entries(naechst).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", "), nein: lv() < def.lv + b.stufe * 2 && `Erst ab Level ${def.lv + b.stufe * 2}`, go: () => { if (TEST()) return sofort(p.id, def.id, b.stufe + 1); S.bau[p.id] = { id: def.id, stufe: b.stufe + 1, fertig: false, beitrag: {} }; log(S.ich, `hat den Ausbau von ${def.name} begonnen`); speichern(); zu(); } });
+    if (naechst) knopf.push({ t: `Ausbauen auf Stufe ${b.stufe + 1}`, sub: Object.entries(naechst).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", "), nein: lv() < def.lv + b.stufe * 2 && `Erst ab Level ${def.lv + b.stufe * 2}`, go: () => { if (TEST()) return sofort(p.id, def.id, b.stufe + 1, b.aus); S.bau[p.id] = { id: def.id, stufe: b.stufe + 1, fertig: false, beitrag: {}, aus: b.aus }; log(S.ich, `hat den Ausbau von ${def.name} begonnen`); speichern(); zu(); } });
     menu(`${def.name} · Stufe ${b.stufe} von ${MAXSTUFE}`, `<p>${E(def.macht)}.${b.stufe > 1 ? ` Stufe ${b.stufe}: ${b.stufe}× so stark.` : ""}</p><div class="kh-wachs">${Array.from({ length: MAXSTUFE }, (_, i) => `<i class="${i < b.stufe ? "an" : ""}"></i>`).join("")}</div><div class="kh-glanz"><span>Glanz</span><span class="kh-bar ${gl < 30 ? "rot" : gl < 60 ? "gelb" : ""}"><i style="width:${gl}%"></i></span><b>${gl} %</b></div>${gl < 60 ? `<p class="kh-warn">${gl < 30 ? "Ganz verstaubt! Es macht nichts mehr, bis jemand putzt." : "Es wird staubig. Wenn niemand hilft, verwahrlost es."}</p>` : ""}`, knopf);
   }
   /* Rathaus: hier hängt alles, was die ganze Klasse betrifft (weitere Knöpfe kommen aus hof-mehr) */
@@ -1436,7 +1517,9 @@
   /* Aufgaben: Mathe (Kopfrechnen, wie die Übungsprüfungen) oder Deutsch (Wörter aus dem Biber-Sprung) */
   /* Pipo 17.12.: «für neue Tiere muss man 5 Aufgaben richtig hintereinander lösen» → reihe(5, …). Falsch = von vorne. */
   function reihe(n, fertig, i = 1){ if (n <= 1) return aufgabe(fertig); aufgabe(ok => { if (!ok) return fertig(false); if (i >= n) fertig(true); else reihe(n, fertig, i + 1); }, { i, n, neu: () => reihe(n, fertig, 1) }); }
+  const TALER_ARBEIT = 10;
   function aufgabe(fertig, rh){
+    if (window.KH_AUTO) return setTimeout(() => fertig(true), 10);   /* nur für automatische Tests */
     const a = ov.querySelector(".kh-aufgabe"); a.hidden = false;
     const deutsch = Math.random() < .5;   /* Pipo 17.12.: keine Fachwahl, Mathe und Deutsch gemischt */
     if (deutsch && window.HofDeutsch && (!window.BIBER_WOERTER || Math.random() < .7)){   /* Grammatik + Gross/Klein (hof-deutsch.js) */
@@ -1456,6 +1539,10 @@
       ein.onkeydown = e => { if (e.key === "Enter") go(); }; a.querySelector("[data-act=pruefen]").onclick = go;
     }
     a.querySelector("[data-act=abbrechen]").onclick = () => { a.hidden = true; fertig(false); };
+    /* Pipo 18.12.: Taler (von Gästen, Bestellungen, Tierpark) bezahlen auch Arbeiten */
+    const tl = S.lager.taler || 0, ak = a.querySelector(".kh-ak");
+    if (ak){ const tb = document.createElement("button"); tb.className = "kh-link kh-talerknopf"; tb.disabled = tl < TALER_ARBEIT; tb.textContent = tl < TALER_ARBEIT ? `Mit Talern bezahlen: ${TALER_ARBEIT} Taler nötig (Dorfkasse: ${tl})` : `Mit ${TALER_ARBEIT} Talern bezahlen (Dorfkasse: ${tl})`; ak.appendChild(tb);
+      tb.onclick = () => { if ((S.lager.taler || 0) < TALER_ARBEIT) return; S.lager.taler -= TALER_ARBEIT; log(S.ich, `hat eine Arbeit mit ${TALER_ARBEIT} Talern bezahlt`); speichern(); oben(); a.hidden = true; fertig(true); }; }
     function ende(ok, loesung){
       serie = ok ? serie + 1 : 0;
       const sTxt = ok && serie >= 3 ? `<p class="kh-serie">Serie: ${serie} richtig in Folge! Doppelte Ernte.</p>` : ok && serie === 2 ? `<p class="kh-serie klein">Noch eine richtig, dann gibt es doppelt!</p>` : "";
@@ -1479,6 +1566,7 @@
       else if (k === "brot"){ oval(gg, 6, 7, 5, 3, "#c8853a"); R(gg, 3, 6, 6, 1, "#e8a858"); }
       else if (k === "kaese"){ R(gg, 2, 5, 9, 5, "#f8d050"); R(gg, 2, 4, 6, 1, "#f8e080"); R(gg, 5, 7, 1, 1, "#c89820"); }
       else if (k === "bretter"){ R(gg, 1, 3, 10, 2, "#c8955a"); R(gg, 1, 6, 10, 2, "#b07a44"); R(gg, 1, 9, 10, 2, "#c8955a"); }
+      else if (window.KlassenHofInnen && KlassenHofInnen.symbol(gg, k)) {}
       else { pflanze(gg, k, 3, 4, 9, false); }
       return umriss(c).toDataURL();
     })();
@@ -1519,11 +1607,16 @@
   /* ================= Öffnen / Schliessen ================= */
   function groesse(){
     const w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight;
-    Z = Math.max(2, Math.floor(Math.min(w / WW, h / WH) + .15));
-    if (w / Z > WW + 40 && h / Z > WH) Z = Math.max(1, Math.floor(Math.min(w / WW, h / WH)));
+    /* Pipo 18.12.: «man muss evtl. zoomen, damit man spielen kann» → zoomPlus (Knöpfe, Ctrl+Mausrad, zwei Finger) */
+    const mx = cam.gesetzt ? cam.x + cv.width / 2 : 0, my = cam.gesetzt ? cam.y + cv.height / 2 : 0;
+    let basis = Math.max(2, Math.floor(Math.min(w / WW, h / WH) + .15));
+    if (w / basis > WW + 40 && h / basis > WH) basis = Math.max(1, Math.floor(Math.min(w / WW, h / WH)));
+    Z = Math.max(1, Math.min(7, basis + zoomPlus)); zoomPlus = Z - basis;
     cv.width = Math.ceil(w / Z); cv.height = Math.ceil(h / Z); cv.style.width = cv.width * Z + "px"; cv.style.height = cv.height * Z + "px";
-    g.imageSmoothingEnabled = false; if (!cam.gesetzt){ cam.x = 15 * T - cv.width / 2; cam.y = 9 * T - cv.height / 2; cam.gesetzt = 1; } kamera(0, 0);
+    g.imageSmoothingEnabled = false; if (!cam.gesetzt){ cam.x = 15 * T - cv.width / 2; cam.y = 9 * T - cv.height / 2; cam.gesetzt = 1; } else { cam.x = mx - cv.width / 2; cam.y = my - cv.height / 2; } kamera(0, 0);
   }
+  let zoomZeit = 0;
+  function zoomen(d){ const n = performance.now(); if (n - zoomZeit < 180) return; zoomZeit = n; const alt = Z; zoomPlus += d; groesse(); if (Z === alt) zoomPlus -= d; }
   function kamera(dx, dy){
     const mx = WW - cv.width, my = WH - cv.height;
     cam.x = mx > 0 ? Math.max(0, Math.min(mx, cam.x + dx)) : mx / 2; cam.y = my > 0 ? Math.max(0, Math.min(my, cam.y + dy)) : my / 2;
@@ -1531,9 +1624,9 @@
   function open(opt = {}){
     if (ov) return;
     S = laden(); altLv = lv(); lagerVorher = { ...S.lager };
-    ov = document.createElement("div"); ov.className = "kh"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Klassenhof Sonnenbühl");
-    ov.innerHTML = `<div class="kh-kopf"><button class="kh-zu" data-act="schliessen">‹ Zurück</button><b class="kh-name">Klassenhof Sonnenbühl</b><button class="kh-spieler" data-act="spieler"></button><div class="kh-lv" data-act="level" role="button" tabindex="0" title="Was braucht es bis zum nächsten Level?"></div><div class="kh-gl"></div><div class="kh-fach"></div></div>
-      <div class="kh-welt"><canvas></canvas><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
+    ov = document.createElement("div"); ov.className = "kh"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Klassenhof Sonnweid");
+    ov.innerHTML = `<div class="kh-kopf"><button class="kh-zu" data-act="schliessen">‹ Zurück</button><b class="kh-name">Klassenhof Sonnweid</b><button class="kh-spieler" data-act="spieler"></button><div class="kh-lv" data-act="level" role="button" tabindex="0" title="Was braucht es bis zum nächsten Level?"></div><div class="kh-gl"></div><div class="kh-fach"></div></div>
+      <div class="kh-welt"><canvas></canvas><div class="kh-zoom"><button data-act="zoomrein" aria-label="Näher">+</button><button data-act="zoomraus" aria-label="Weiter weg">−</button></div><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
       <div class="kh-leiste"><button data-p="bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang"><i class="kh-ic ic-rang"></i>Rangliste</button></div>`;
     document.body.appendChild(ov); document.body.classList.add("kh-offen");
     cv = ov.querySelector("canvas"); g = cv.getContext("2d");
@@ -1543,20 +1636,23 @@
     ov.addEventListener("click", e => {
       const a = e.target.closest("[data-act]"), p = e.target.closest("[data-p]"), f = e.target.closest("[data-fach]");
       if (a && a.dataset.act === "schliessen") close(); else if (a && a.dataset.act === "zu") zu();
-      else if (a && a.dataset.act === "spieler") nameMenu(); else if (a && a.dataset.act === "level") levelMenu(); else if (a && a.dataset.act === "ziehen") ziehen(); else if (a && a.dataset.act === "aufhoeren") angelEnde();
+      else if (a && a.dataset.act === "spieler") nameMenu(); else if (a && a.dataset.act === "level") levelMenu(); else if (a && a.dataset.act === "ziehen") ziehen(); else if (a && a.dataset.act === "aufhoeren") angelEnde(); else if (a && a.dataset.act === "zoomrein") zoomen(1); else if (a && a.dataset.act === "zoomraus") zoomen(-1);
       if (p) panel(p.dataset.p);
       if (f){ S.fach = f.dataset.fach; speichern(); oben(); }
     });
     /* Ziehen = Karte verschieben (Handy), Tippen = auswählen */
-    let start = null, bewegt = false;
-    cv.addEventListener("pointerdown", e => { start = [e.clientX, e.clientY]; bewegt = false; cv.setPointerCapture(e.pointerId); });
+    let start = null, bewegt = false; const finger = new Map(); let pinch = null;
+    cv.addEventListener("pointerdown", e => { finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size === 2){ const [a, b] = [...finger.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); bewegt = true; } start = [e.clientX, e.clientY]; if (finger.size === 1) bewegt = false; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointercancel", e => { finger.delete(e.pointerId); if (finger.size < 2) pinch = null; });
     cv.addEventListener("pointermove", e => {
+      if (finger.has(e.pointerId)) finger.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pinch && finger.size === 2){ const [a, b] = [...finger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > pinch * 1.35){ zoomen(1); pinch = d; } else if (d < pinch / 1.35){ zoomen(-1); pinch = d; } return; }
       if (start){ const dx = e.clientX - start[0], dy = e.clientY - start[1]; if (bewegt || Math.hypot(dx, dy) > 6){ bewegt = true; kamera(-dx / Z, -dy / Z); start = [e.clientX, e.clientY]; } return; }
       const [x, y] = tileAus(e), w = wasDa(x, y); hover = w ? (w.art === "platz" ? { x: w.p.x, y: w.p.y, w: w.p.w, h: w.p.h } : { x, y }) : null; cv.style.cursor = w ? "pointer" : "default";
     });
-    cv.addEventListener("pointerup", e => { if (start && !bewegt){ if (angelSpiel) ziehen(); else klickKarte(e); } start = null; });
+    cv.addEventListener("pointerup", e => { finger.delete(e.pointerId); if (finger.size < 2) pinch = null; if (start && !bewegt){ if (angelSpiel) ziehen(); else klickKarte(e); } start = null; });
     /* Pipo 17.12.: «ich will scrollen können» → Mausrad/Trackpad (Shift = seitwärts) und Pfeiltasten */
-    cv.addEventListener("wheel", e => { e.preventDefault(); const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? cv.height : 1; let dx = e.deltaX * k, dy = e.deltaY * k; if (e.shiftKey && !dx){ dx = dy; dy = 0; } kamera(dx / Z, dy / Z); }, { passive: false });
+    cv.addEventListener("wheel", e => { e.preventDefault(); if (e.ctrlKey || e.metaKey){ zoomen(e.deltaY < 0 ? 1 : -1); return; } const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? cv.height : 1; let dx = e.deltaX * k, dy = e.deltaY * k; if (e.shiftKey && !dx){ dx = dy; dy = 0; } kamera(dx / Z, dy / Z); }, { passive: false });
     addEventListener("keydown", tasten);
     addEventListener("resize", groesse);
     raf = requestAnimationFrame(zeichnen);
@@ -1567,10 +1663,10 @@
   }
   function pokalUrl(){ return urlCache.pokal ||= (() => { const [c, gg] = leinwand(12, 12); R(gg, 2, 1, 8, 5, "#f0c040"); R(gg, 3, 1, 2, 3, "#f8e080"); R(gg, 0, 2, 2, 3, "#f0c040"); R(gg, 10, 2, 2, 3, "#f0c040"); R(gg, 5, 6, 2, 3, "#d8a020"); R(gg, 3, 9, 6, 2, "#8a5a32"); return umriss(c).toDataURL(); })(); }
   function tasten(e){ if (!ov || /INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); kamera(d[0] * 3 * T, d[1] * 3 * T); }
-  function close(){ if (!ov) return; angelSpiel = null; cancelAnimationFrame(raf); removeEventListener("resize", groesse); removeEventListener("keydown", tasten); ov.remove(); ov = null; document.body.classList.remove("kh-offen"); document.dispatchEvent(new CustomEvent("hof-zu")); }
+  function close(){ if (!ov) return; angelSpiel = null; umzug = null; cancelAnimationFrame(raf); removeEventListener("resize", groesse); removeEventListener("keydown", tasten); ov.remove(); ov = null; document.body.classList.remove("kh-offen"); document.dispatchEvent(new CustomEvent("hof-zu")); }
   function bild(){ return `<img src="${(() => { const [c, gg] = leinwand(64, 48); R(gg, 0, 0, 64, 48, "#5aa843"); const d = gebaeudeBild(D().GEBAEUDE[0], 2, 0); gg.drawImage(d.c, 8, -2); return c.toDataURL(); })()}" alt="" style="width:100%;height:100%;image-rendering:pixelated;object-fit:cover">`; }
   /* Für die Vorschau: Zeit vorspulen (Felder wachsen) */
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
-    _innen: () => ({ S, gebaeudeBild, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       baumBild, steinBild, buschBild, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();

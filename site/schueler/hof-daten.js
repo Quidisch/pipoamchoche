@@ -1,4 +1,4 @@
-/* Klassenhof Sonnenbühl: Spieldaten (Pipo 17.12.2026: gemeinsames Klassen-Bauernhofspiel, «sehr viele Levels und sehr viel zum Bauen»).
+/* Klassenhof Sonnweid: Spieldaten (Pipo 17.12.2026: gemeinsames Klassen-Bauernhofspiel, «sehr viele Levels und sehr viel zum Bauen»).
    Alles Eigenes: eigene Namen, eigene Pixel-Zeichnungen (hof.js zeichnet sie aus diesen Angaben).
    window.HofDaten = { SACHEN, PFLANZEN, GEBAEUDE, DEKO, LEVEL, xpFuer, levelAus, ERWEITERUNG } */
 "use strict";
@@ -56,7 +56,7 @@
     G("seilbahn", "Seilbahn", 34, 2, 2, { bretter: 90, stein: 90 }, { wand: "stein", dach: "rot", seil: 1 }, "Fährt zur Alp hinauf"),
     G("alphuette", "Alphütte", 36, 2, 2, { holz: 120, kaese: 20 }, { wand: "dunkel", dach: "grau", kamin: 1 }, "Alpkäse"),
     G("dorfhaus", "Dorfhaus", 40, 4, 3, { stein: 150, bretter: 120, brot: 30 }, { wand: "creme", dach: "rot", uhr: 1, fahne: 1 }, "Das Dorf wird zur Stadt"),
-    G("schloss", "Burg Sonnenbühl", 45, 4, 4, { stein: 300, bretter: 200, honig: 40 }, { form: "burg" }, "Das grösste Ziel der Klasse")
+    G("schloss", "Burg Sonnweid", 45, 4, 4, { stein: 300, bretter: 200, honig: 40 }, { form: "burg" }, "Das grösste Ziel der Klasse")
   ];
   /* Deko: kleine Sachen, 1×1 Feld */
   const D = (id, name, lv, kosten) => ({ id, name, lv, kosten, w: 1, h: 1 });
@@ -91,7 +91,7 @@
     { lv: 40, name: "Birkenwald", kosten: { holz: 480, stein: 360, bretter: 90, kaese: 25 } },
     { lv: 45, name: "Schilfried", kosten: { holz: 540, stein: 400, bretter: 100, fisch: 30 } },
     { lv: 50, name: "Felsental", kosten: { holz: 600, stein: 460, bretter: 110, brot: 40 } },
-    { lv: 55, name: "Sonnenbühl-Höhe", kosten: { holz: 700, stein: 520, bretter: 130, honig: 40 } }
+    { lv: 55, name: "Sonnweid-Höhe", kosten: { holz: 700, stein: 520, bretter: 130, honig: 40 } }
   ];
   /* Fische (Pipo 17.12.: «ich will auch angeln können»). ort: bach, see oder beide. selten 1 (oft) bis 4 (ganz selten).
      cm = [klein, gross]. f: B Körper, L Bauch, D Rücken/Flossen, P Muster */

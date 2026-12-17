@@ -3,6 +3,8 @@
 (function(){
   "use strict";
   const H = window.HofDaten; if (!H || !H.TIERARTEN) return;
+  /* ---------- Waren aus den besonderen Orten ---------- */
+  Object.assign(H.SACHEN, { erz: { name: "Erz", f: "#c87a4a" }, apfel: { name: "Äpfel", f: "#d83a2e" }, pilze: { name: "Pilze", f: "#c89a5a" }, schilf: { name: "Schilf", f: "#c8b070" }, lehm: { name: "Lehm", f: "#b8784a" }, federn: { name: "Federn", f: "#f4f0e8" } });
   /* ---------- 2 neue Gehege ---------- */
   Object.assign(H.GEHEGE, { voliere: { name: "Vogelhaus", platz: 8 }, nachthaus: { name: "Nachttierhaus", platz: 6 } });
   const KO = [{ holz: 14 }, { holz: 12, stein: 8 }, { stein: 18 }, { holz: 18, bretter: 6 }, { stein: 14, holz: 10 }, { bretter: 10, holz: 12 }];
@@ -121,10 +123,10 @@
     G("rechenturm", "Rechenhaus", 24, 2, 3, { stein: 50, bretter: 30 }, { wand: "stein", dach: "blau", uhr: 1 }, "Mehr Punkte für Mathe"),
     G("theater", "Dorftheater", 26, 4, 3, { bretter: 80, wolle: 20 }, { wand: "rot", dach: "dunkel", saeulen: 1, fahne: 1 }, "Die Klasse spielt Theater"),
     G("kino", "Freiluftkino", 27, 3, 2, { bretter: 60, stein: 40 }, { wand: "dunkel", dach: "rot", schild: "stern" }, "Filmabend für alle"),
-    G("hotel", "Hotel Sonnenbühl", 29, 4, 4, { stein: 120, bretter: 80 }, { wand: "creme", dach: "rot", uhr: 1, fahne: 1 }, "Gäste besuchen den Tierpark"),
+    G("hotel", "Hotel Sonnweid", 29, 4, 4, { stein: 120, bretter: 80 }, { wand: "creme", dach: "rot", uhr: 1, fahne: 1 }, "Gäste besuchen den Tierpark"),
     G("forschung", "Tierforschung", 31, 3, 3, { stein: 90, bretter: 50 }, { wand: "weiss", dach: "grau", schild: "pfote" }, "Lernt alles über die Tiere"),
     G("gaertnerei", "Gärtnerei", 32, 3, 2, { holz: 60, lavendel: 12 }, { form: "glas" }, "Seltene Blumen"),
-    G("pizzeria", "Pizzeria", 33, 2, 2, { stein: 60, tomate: 20 }, { wand: "creme", dach: "rot", kamin: 1, schild: "stern" }, "Pizza für die Klasse"),
+    G("pizzeria", "Pizzeria", 33, 2, 2, { stein: 60, tomate: 20, pilze: 10 }, { wand: "creme", dach: "rot", kamin: 1, schild: "stern" }, "Pizza für die Klasse"),
     G("konditorei", "Konditorei", 34, 2, 2, { stein: 50, honig: 14, erdbeere: 14 }, { wand: "rosa", dach: "weiss", markise: 1, schild: "brot" }, "Kuchen und Torten"),
     G("bergbahn", "Bergbahn-Station", 37, 3, 2, { stein: 120, bretter: 60 }, { wand: "stein", dach: "rot", uhr: 1 }, "Fährt zum Gipfel"),
     G("wetterstation", "Wetterstation", 38, 2, 3, { stein: 90, bretter: 40 }, { form: "turm" }, "Sagt das Wetter voraus"),
@@ -135,7 +137,12 @@
     G("schatzhaus", "Schatzkammer", 47, 3, 3, { stein: 200, honig: 30 }, { wand: "stein", dach: "gelb", saeulen: 1, schild: "stern" }, "Hier liegen die Funde"),
     G("glaspalast", "Glaspalast", 50, 4, 3, { stein: 220, bretter: 140 }, { form: "glas" }, "Ein Garten unter Glas"),
     G("rathausturm", "Uhrturm", 53, 2, 4, { stein: 240, bretter: 120 }, { form: "turm" }, "Die Uhr fürs ganze Dorf"),
-    G("sonnenpalast", "Sonnenpalast", 58, 4, 4, { stein: 400, bretter: 260, honig: 60 }, { form: "burg" }, "Das allerletzte Ziel")
+    G("toepferei", "Töpferei", 12, 2, 2, { holz: 30, lehm: 20 }, { wand: "creme", dach: "rot", kamin: 1, schild: "krug" }, "Macht Töpfe und Ziegel aus Lehm"),
+    G("korbflechterei", "Korbflechterei", 20, 2, 2, { holz: 30, schilf: 30 }, { wand: "holz", dach: "gelb", schild: "werkzeug" }, "Flicht Körbe aus Schilf"),
+    G("erzschmelze", "Erzschmelze", 52, 3, 2, { stein: 200, erz: 60 }, { wand: "stein", dach: "dunkel", kamin: 1 }, "Macht Eisen aus Erz"),
+    G("apfelpresse", "Apfelpresse", 15, 2, 2, { holz: 40, apfel: 30 }, { wand: "holz", dach: "rot", schild: "apfel" }, "Süssmost für das ganze Dorf"),
+    G("vogelwarte", "Vogelwarte", 21, 2, 3, { holz: 60, federn: 10 }, { form: "turm" }, "Hier zählt die Klasse die Vögel"),
+        G("sonnenpalast", "Sonnenpalast", 58, 4, 4, { stein: 400, bretter: 260, honig: 60 }, { form: "burg" }, "Das allerletzte Ziel")
   );
   H.GEBAEUDE.sort((a, b) => a.lv - b.lv);
 
@@ -157,5 +164,5 @@
     ["wippe", "Wippe", 11], ["gartenzwerg", "Gartenzwerg", 12], ["windrad", "Windrad", 14], ["insektenhotel", "Insektenhotel", 15], ["hochbeet", "Hochbeet", 16], ["milchkanne", "Milchkannen", 17],
     ["fass", "Holzfass", 19], ["bienenstock", "Bienenkorb", 21]].forEach(([id, n, lv]) => DK.push(D(id, n, lv, { holz: 4 + lv, stein: Math.round(lv / 2) })));
   H.DEKO.push(...DK); H.DEKO.sort((a, b) => a.lv - b.lv);
-  H.MEHR_ANZAHL = 2 + 12 + 66 + 40 + DK.length;
+  H.MEHR_ANZAHL = 2 + 12 + 66 + 45 + DK.length;
 })();

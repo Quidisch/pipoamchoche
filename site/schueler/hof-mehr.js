@@ -1,4 +1,4 @@
-/* Klassenhof Sonnenbühl: weitere Spielideen (Pipo 17.12.2026: «alle Vorschläge umsetzen»)
+/* Klassenhof Sonnweid: weitere Spielideen (Pipo 17.12.2026: «alle Vorschläge umsetzen»)
    - 17 Dorfbewohner (feste Leute im Dorf, geben Bestellungen auf)
    - Wald und Steinbruch als eigene Szene: Bäume/Felsen antippen + Übung = kleine Menge, mit eigenen Sternen = automatisch viel
    - Sternenladen im Rathaus (Sterne aus Übungsprüfungen und Spielen, sterne.js)
@@ -175,7 +175,9 @@
     { id: "hufeisen", n: "Altes Hufeisen", von: "holz" }, { id: "schnitz", n: "Geschnitzter Vogel", von: "holz" }, { id: "kompass", n: "Alter Kompass", von: "holz" },
     { id: "ammonit", n: "Ammonit (Versteinerung)", von: "stein" }, { id: "kristall", n: "Bergkristall", von: "stein" }, { id: "nugget", n: "Goldklumpen", von: "stein" },
     { id: "flasche", n: "Flaschenpost", von: "fisch" }, { id: "muschel", n: "Teichmuschel", von: "fisch" }, { id: "ring", n: "Verlorener Ring", von: "fisch" },
-    { id: "muenze", n: "Römische Münze", von: "feld" }, { id: "scherbe", n: "Alte Tonscherbe", von: "feld" }, { id: "glocke", n: "Kuhglocke", von: "feld" }
+    { id: "muenze", n: "Römische Münze", von: "feld" }, { id: "scherbe", n: "Alte Tonscherbe", von: "feld" }, { id: "glocke", n: "Kuhglocke", von: "feld" },
+    { id: "krone", n: "Kleine Krone", von: "hoehle" }, { id: "karte", n: "Alte Schatzkarte", von: "hoehle" }, { id: "edelstein", n: "Roter Edelstein", von: "hoehle" },
+    { id: "sanduhr", n: "Sanduhr", von: "hoehle" }, { id: "horn", n: "Alphorn-Mundstück", von: "hoehle" }, { id: "truhe", n: "Schmuckkästchen", von: "hoehle" }
   ];
   function fundBild(id){
     const [c, g] = I().leinwand(12, 12), R = (x, y, w, h, f) => I().R(g, x, y, w, h, f);
@@ -191,14 +193,20 @@
       case "ring": I().kreis(g, 6, 7, 4, "#f0c040"); I().kreis(g, 6, 7, 2, "rgba(0,0,0,0)"); g.clearRect(5, 6, 3, 3); R(5, 1, 3, 3, "#e04a5a"); break;
       case "muenze": I().kreis(g, 6, 6, 5, "#c8a050"); I().kreis(g, 6, 6, 4, "#e0c070"); R(5, 4, 2, 4, "#a88030"); break;
       case "scherbe": R(2, 4, 8, 5, "#c87a4a"); R(3, 3, 5, 1, "#c87a4a"); R(3, 6, 6, 1, "#f0dcaa"); break;
+      case "krone": R(2, 5, 8, 5, "#f0c040"); for (const x of [2, 5, 8]) R(x, 2, 2, 3, "#f0c040"); R(5, 6, 2, 2, "#d83a2e"); break;
+      case "karte": R(2, 2, 8, 8, "#e8d4a8"); R(3, 4, 3, 1, "#8a5a32"); R(6, 6, 1, 1, "#d83a2e"); R(7, 7, 1, 1, "#d83a2e"); R(6, 7, 1, 1, "#d83a2e"); R(4, 7, 1, 2, "#8a5a32"); break;
+      case "edelstein": R(4, 2, 4, 2, "#f05a6a"); R(3, 4, 6, 3, "#d83a4a"); R(4, 7, 4, 2, "#a82a3a"); R(5, 8, 2, 2, "#a82a3a"); R(4, 3, 1, 1, "#ffd0d8"); break;
+      case "sanduhr": R(3, 1, 6, 1, "#8a5a32"); R(3, 10, 6, 1, "#8a5a32"); R(4, 2, 4, 3, "#e8f0f8"); R(5, 5, 2, 2, "#e8f0f8"); R(4, 7, 4, 3, "#e8f0f8"); R(5, 3, 2, 2, "#e0c070"); R(4, 8, 4, 2, "#e0c070"); break;
+      case "horn": R(2, 6, 7, 2, "#a8743f"); R(8, 4, 3, 6, "#c8955a"); R(1, 6, 2, 1, "#5a3a22"); break;
+      case "truhe": R(2, 4, 8, 6, "#8a5a32"); R(2, 4, 8, 2, "#a8743f"); R(5, 6, 2, 2, "#f0c040"); break;
       case "glocke": R(4, 2, 4, 2, "#a8743f"); R(3, 4, 6, 5, "#c8a050"); R(2, 9, 8, 1, "#a88030"); R(5, 10, 2, 1, "#5a4232"); break;
     }
     return I().umriss(c).toDataURL();
   }
   function fund(k){
     const { S, hinweis, log, speichern } = I(); if (!S) return; S.funde = S.funde || {};
-    const von = ["holz", "stein", "fisch"].includes(k) ? k : (D().PFLANZEN.some(p => p.id === k) ? "feld" : null); if (!von) return;
-    if (Math.random() > .07) return;
+    const von = ["holz", "stein", "fisch", "hoehle"].includes(k) ? k : (D().PFLANZEN.some(p => p.id === k) ? "feld" : null); if (!von) return;
+    if (k !== "hoehle" && Math.random() > .07) return;
     const moeglich = FUNDE.filter(f => f.von === von && !S.funde[f.id]); if (!moeglich.length) return;
     const f = moeglich[Math.floor(Math.random() * moeglich.length)]; S.funde[f.id] = { wer: S.ich };
     log(S.ich, `hat einen Schatz gefunden: ${f.n}`); hinweis(`Ein Schatz! Du hast «${f.n}» gefunden. Es kommt ins Dorfmuseum im Rathaus.`, true);
@@ -292,14 +300,63 @@
     wald: { titel: "Im Wald", ware: "holz", tun: "Holz hacken", stueck: [[30, 52], [70, 40], [112, 56], [150, 38], [190, 54], [226, 42], [52, 92], [96, 100], [140, 88], [184, 98], [222, 90]], pro: 3, wieder: 120000,
       sterne: [{ n: 3, menge: 30, t: "Förster Urs hackt für dich" }, { n: 8, menge: 100, t: "Der ganze Holzfäller-Trupp kommt" }] },
     stein: { titel: "Im Steinbruch", ware: "stein", tun: "Steine klopfen", stueck: [[34, 60], [80, 48], [124, 62], [168, 50], [212, 64], [56, 100], [104, 104], [150, 98], [198, 106]], pro: 3, wieder: 150000,
-      sterne: [{ n: 3, menge: 30, t: "Schmied Ruedi klopft für dich" }, { n: 8, menge: 100, t: "Der Steinbruch-Trupp kommt" }] }
+      sterne: [{ n: 3, menge: 30, t: "Schmied Ruedi klopft für dich" }, { n: 8, menge: 100, t: "Der Steinbruch-Trupp kommt" }] },
+    /* Pipo 17.12. «alles umsetzen»: 8 besondere Orte (Bergwerk … Vogelbeobachtung) */
+    bergwerk: { titel: "Im Bergwerk", ware: "erz", tun: "Erz abbauen", stueck: [[34, 70], [82, 60], [128, 72], [176, 58], [220, 70], [58, 108], [106, 112], [154, 106], [204, 110]], pro: 2, wieder: 180000, helfer: 5,
+      stil: { boden: ["#3a3238", "#2a2228", "#4a4248"], teil: "#c8a878" }, sterne: [{ n: 4, menge: 25, t: "Die Bergleute kommen" }, { n: 10, menge: 80, t: "Der ganze Bergwerk-Trupp" }] },
+    bienen: { titel: "Auf der Bienenwiese", ware: "honig", tun: "Honig ernten", stueck: [[40, 66], [90, 58], [140, 68], [190, 60], [64, 104], [116, 108], [168, 102], [216, 106]], pro: 2, wieder: 180000, helfer: 2,
+      stil: { boden: ["#5aa843", "#4e9a3a", "#68b84c"], teil: "#f0c030" }, sterne: [{ n: 3, menge: 20, t: "Imker Urs hilft" }, { n: 8, menge: 70, t: "Der Imker-Trupp kommt" }] },
+    obst: { titel: "Im Obstgarten", ware: "apfel", tun: "Obst schütteln", stueck: [[36, 60], [86, 52], [136, 62], [186, 54], [230, 64], [60, 100], [112, 104], [164, 98], [214, 104]], pro: 3, wieder: 150000, helfer: 0, hoehe: 30,
+      stil: { boden: ["#62b04a", "#56a843", "#78c45a"], teil: "#d83a2e" }, sterne: [{ n: 3, menge: 30, t: "Die Bäckerin hilft beim Pflücken" }, { n: 8, menge: 100, t: "Die ganze Pflück-Gruppe" }] },
+    pilze: { titel: "Im Pilzwald", ware: "pilze", tun: "Pilze sammeln", stueck: [[30, 70], [72, 62], [118, 74], [160, 60], [206, 72], [236, 58], [50, 108], [98, 112], [146, 104], [194, 110]], pro: 2, wieder: 160000, helfer: 2,
+      stil: { boden: ["#3a6a2a", "#2e5a22", "#4a7a34"], teil: "#e0c8a0" }, sterne: [{ n: 3, menge: 20, t: "Förster Urs sammelt mit" }, { n: 8, menge: 70, t: "Die Pilz-Gruppe kommt" }] },
+    schilf: { titel: "Im Schilfried", ware: "schilf", tun: "Schilf schneiden", stueck: [[32, 64], [72, 58], [112, 66], [152, 56], [192, 64], [232, 58], [52, 104], [100, 108], [148, 102], [196, 108]], pro: 3, wieder: 140000, helfer: 6,
+      stil: { boden: ["#6a9a5a", "#5a8a4a", "#3f8fd0"], teil: "#c8b070" }, sterne: [{ n: 3, menge: 30, t: "Fischer helfen" }, { n: 8, menge: 100, t: "Der Schilf-Trupp kommt" }] },
+    lehm: { titel: "In der Lehmgrube", ware: "lehm", tun: "Lehm stechen", stueck: [[36, 68], [84, 60], [132, 70], [180, 60], [226, 68], [60, 106], [110, 110], [160, 104], [210, 108]], pro: 3, wieder: 150000, helfer: 5,
+      stil: { boden: ["#a8704a", "#8a5a3a", "#c88a5a"], teil: "#8a5a3a" }, sterne: [{ n: 3, menge: 30, t: "Schmied Ruedi gräbt mit" }, { n: 8, menge: 100, t: "Der Gruben-Trupp kommt" }] },
+    voegel: { titel: "Vogelbeobachtung am See", ware: "federn", tun: "Vögel beobachten", stueck: [[40, 50], [92, 44], [146, 52], [198, 42], [64, 92], [118, 96], [172, 90], [222, 98]], pro: 1, wieder: 200000, helfer: 2,
+      stil: { boden: ["#5aa843", "#4e9a3a", "#3f8fd0"], teil: "#f8f8f8" }, sterne: [{ n: 3, menge: 10, t: "Förster Urs zeigt dir Vögel" }, { n: 8, menge: 35, t: "Eine Vogel-Exkursion" }] }
   };
+  /* Sammelbücher (wie das Fischbuch) */
+  const PILZE = [["steinpilz", "Steinpilz", 1], ["eierschwamm", "Eierschwamm", 1], ["champignon", "Wiesen-Champignon", 1], ["morchel", "Morchel", 2], ["parasol", "Parasol", 2], ["fliegenpilz", "Fliegenpilz (giftig!)", 2], ["trompete", "Totentrompete", 3], ["schopftintling", "Schopftintling", 3], ["birkenpilz", "Birkenpilz", 2], ["trueffel", "Trüffel", 4]];
+  const VOEGEL = [["amsel", "Amsel", 1], ["meise", "Kohlmeise", 1], ["spatz", "Haussperling", 1], ["rotkehlchen", "Rotkehlchen", 1], ["buchfink", "Buchfink", 2], ["specht", "Buntspecht", 2], ["eisvogel", "Eisvogel", 3], ["reiher", "Graureiher", 2],
+    ["haubentaucher", "Haubentaucher", 3], ["milan", "Rotmilan", 3], ["uhu", "Uhu", 4], ["wiedehopf", "Wiedehopf", 4]];
+  const BUCH = { pilze: { liste: PILZE, key: "pilzbuch", titel: "Pilzbuch", farbe: ["#c89a5a", "#f0e0c0"] }, voegel: { liste: VOEGEL, key: "vogelbuch", titel: "Vogelbuch", farbe: ["#5a7ab0", "#e8c060"] } };
+  function buchFund(art){ const b = BUCH[art]; if (!b) return; const { S, hinweis, log } = I(); S[b.key] = S[b.key] || {};
+    const gew = [0, 8, 4, 2, 1], wett = wetterJetzt().art === "regen" && art === "pilze" ? 2 : 1, pool = b.liste.flatMap(([id, n, sel]) => Array(gew[sel] * (sel > 1 ? wett : 1)).fill([id, n]));
+    if (Math.random() > (art === "voegel" ? .8 : .45)) return; const [id, n] = pool[Math.floor(Math.random() * pool.length)];
+    if (!S[b.key][id]){ S[b.key][id] = { wer: S.ich }; log(S.ich, `hat für das ${b.titel} entdeckt: ${n}`); hinweis(`Neu im ${b.titel}: ${n}!`, true); S.xp += 15; } else text(128, 30, n, "#f8f0dc"); }
+  function buchMenu(art){ const b = BUCH[art], { S, menu } = I(), hab = S[b.key] || {};
+    menu(b.titel, `<p><b>${Object.keys(hab).length} von ${b.liste.length}</b> gefunden.${art === "pilze" ? " Nach Regen findet man seltene Pilze öfter." : ""}</p><div class="kh-fische">${b.liste.map(([id, n, sel]) => `<div class="kh-fb${hab[id] ? "" : " zu"}"><b>${hab[id] ? E(n) : "?"}</b><small>${hab[id] ? "entdeckt von " + E(hab[id].wer) : ["", "häufig", "selten", "sehr selten", "ganz selten"][sel]}</small></div>`).join("")}</div>`, [], true); }
+  /* Schatzhöhle: einmal pro Woche, Rätsel = 3 Aufgaben in Folge */
+  const wocheJetzt = () => Math.floor((jetzt() / 864e5 + 3) / 7);
+  function hoehle(){ const { S, menu, arbeit, hinweis } = I(); S.hoehle = S.hoehle || {};
+    const offen = S.hoehle.woche !== wocheJetzt(), rest = FUNDE.filter(f => f.von === "hoehle" && !(S.funde || {})[f.id]).length;
+    menu("Die Schatzhöhle", `<p>Die Höhle öffnet sich nur <b>einmal pro Woche</b>. Wer das Rätsel löst (3 Aufgaben hintereinander richtig), findet einen Schatz fürs Dorfmuseum.</p><p>${rest} Schätze liegen noch in der Höhle.</p>${offen ? "" : `<p><b>Diese Woche hat ${E(S.hoehle.wer || "jemand")} die Höhle schon geöffnet.</b> Nächste Woche wieder!</p>`}`,
+      offen ? [{ t: "Rätsel lösen", sub: "3 Aufgaben in Folge", go: () => arbeit(8 * 16 + 8, 36 * 16 + 12, () => { S.hoehle = { woche: wocheJetzt(), wer: S.ich }; if (rest) fund("hoehle"); else { S.xp += 80; hinweis("Die Höhle ist leer, aber ihr bekommt 80 Dorfpunkte!", true); } }, 10, null, 3) }] : []); }
+  /* Zeichnung der Dinge in den neuen Orten */
+  function dingZeichnen(g, art, sx, sy, i, ok, w){ const R = (x, y, ww, h, f) => I().R(g, x, y, ww, h, f), ov = (x, y, a, b, f) => I().oval(g, x, y, a, b, f);
+    if (art === "bergwerk"){ if (ok){ ov(sx + w, sy - 8, 13, 9, "#5a5260"); ov(sx - 2 + w, sy - 10, 9, 6, "#7a7280"); for (const [dx, dy] of [[-6, -10], [3, -6], [-1, -13], [6, -11]]) R(sx + dx + w, sy + dy, 2, 2, i % 3 === 0 ? "#8ae0f8" : "#e0a050"); if (i % 3 === 0 && (performance.now() / 300 | 0) % 4 === i % 4) R(sx - 5, sy - 15, 1, 1, "#ffffff"); } else { ov(sx, sy - 2, 7, 3, "#4a4248"); R(sx - 3, sy - 4, 2, 2, "#5a5260"); } }
+    else if (art === "bienen"){ R(sx - 1, sy - 6, 2, 8, "#6a4228"); if (ok){ for (let r = 0; r < 4; r++) ov(sx + w, sy - 9 - r * 4, 8 - r, 3, r % 2 ? "#e0b030" : "#c89020"); R(sx - 1, sy - 9, 3, 2, "#3a2a1a"); const t = performance.now() / 200; for (let k = 0; k < 3; k++) R(sx + Math.cos(t + k * 2) * 12, sy - 18 + Math.sin(t * 1.3 + k) * 6, 2, 2, "#2a2a2a"); } else ov(sx, sy - 6, 6, 3, "#a87a20"); for (const [dx, f] of [[-10, "#e04a8a"], [10, "#f8d040"], [-6, "#a07ad0"]]) { R(sx + dx, sy - 3, 1, 4, "#3f8a34"); R(sx + dx - 1, sy - 5, 3, 2, f); } }
+    else if (art === "obst"){ g.drawImage(I().baumBild(ok ? (i % 2 ? "apfel" : "kirsche") : "laub", 1), sx - 12 + w, sy - 29); if (!ok) for (const [dx] of [[-4], [3]]) R(sx + dx, sy - 1, 2, 2, "#a82a2a"); }
+    else if (art === "pilze"){ if (i % 3 === 0) g.drawImage(I().baumBild("laub", 2), sx - 18, sy - 34); if (ok){ const f = ["#a8683a", "#e8b030", "#f4f0e8", "#d83a2e"][i % 4]; for (const [dx, h] of [[-4, 4], [3, 6], [8, 3]]){ R(sx + dx + w, sy - h, 2, h, "#f0e8d8"); ov(sx + dx + 1 + w, sy - h, 4, 2, f); if (f === "#d83a2e") R(sx + dx + w, sy - h - 1, 1, 1, "#fff"); } } else R(sx - 3, sy - 2, 6, 2, "#5a4a32"); }
+    else if (art === "schilf"){ if (i < 6) R(sx - 16, sy - 2, 32, 4, "#3f8fd0"); if (ok) for (let k = 0; k < 7; k++){ const h = 14 + (k * 7) % 9, x = sx - 9 + k * 3 + Math.round(Math.sin(performance.now() / 600 + k) * 1); R(x + w, sy - h, 1, h, k % 2 ? "#8a9a4a" : "#6a8a3a"); R(x - 1 + w, sy - h - 3, 3, 4, "#7a5a32"); } else for (let k = 0; k < 6; k++) R(sx - 8 + k * 3, sy - 3, 1, 3, "#8a9a4a"); }
+    else if (art === "lehm"){ ov(sx, sy - 2, 13, 5, "#7a4a2a"); if (ok){ ov(sx + w, sy - 6, 10, 6, "#b8784a"); ov(sx - 2 + w, sy - 8, 6, 3, "#d0905a"); R(sx + 6, sy - 16, 1, 12, "#6a4228"); R(sx + 4, sy - 5, 5, 3, "#84848e"); } else ov(sx, sy - 3, 8, 2, "#5a3a22"); }
+    else if (art === "voegel"){ g.drawImage(I().baumBild(i % 2 ? "laub" : "tanne", i % 5), sx - 12, sy - 29); if (ok){ const f = ["#2a2a2a", "#3e6ab0", "#c8602a", "#e0c040"][i % 4], hop = (performance.now() / 400 + i) % 6 < 1 ? 1 : 0; R(sx - 3 + w, sy - 22 - hop, 6, 4, f); R(sx + 2 + w, sy - 23 - hop, 3, 3, f); R(sx + 5 + w, sy - 22 - hop, 2, 1, "#e0a020"); R(sx - 5 + w, sy - 21 - hop, 2, 2, f); } } }
+  function ortHinten(g, art){ const R = (x, y, w, h, f) => I().R(g, x, y, w, h, f), ov = (x, y, a, b, f) => I().oval(g, x, y, a, b, f);
+    if (art === "bergwerk"){ R(0, 0, 256, 34, "#1e181c"); for (let x = 8; x < 256; x += 48){ R(x, 0, 4, 40, "#6a4228"); R(x + 36, 0, 4, 40, "#6a4228"); R(x - 2, 0, 44, 4, "#8a5a32"); R(x + 18, 6, 4, 5, "#f8d860"); } for (let k = -8; k < 260; k += 6) R(k, 124, 3, 2, "#6a4228"); R(0, 122, 256, 1, "#7e7e88"); R(0, 127, 256, 1, "#7e7e88"); }
+    else if (art === "bienen"){ R(0, 0, 256, 26, "#8ac8f0"); for (let x = 0; x < 256; x += 30) ov(x + 10, 30, 20, 8, "#4e9a3a"); for (let k = 0; k < 60; k++) R((k * 41) % 256, 40 + (k * 23) % 100, 2, 2, ["#e04a8a", "#f8d040", "#f4f0e8", "#a07ad0"][k % 4]); }
+    else if (art === "obst"){ R(0, 0, 256, 24, "#8ac8f0"); for (let x = 0; x < 256; x += 32) ov(x + 12, 28, 22, 8, "#4e9a3a"); R(0, 120, 256, 24, "#5aa843"); R(200, 108, 18, 10, "#a8743f"); R(201, 107, 16, 3, "#d83a2e"); }
+    else if (art === "pilze"){ for (let x = -8; x < 270; x += 20) g.drawImage(I().baumBild(x % 40 ? "laub" : "tanne", (x / 20 | 0) % 5), x, -14); R(0, 120, 256, 24, "#3a6a2a"); for (let k = 0; k < 40; k++) R((k * 37) % 256, 50 + (k * 29) % 90, 3, 1, "#8a6a3a"); }
+    else if (art === "schilf"){ R(0, 0, 256, 30, "#8ac8f0"); R(0, 30, 256, 46, "#3f8fd0"); for (let k = 0; k < 30; k++) R((k * 53) % 256, 34 + (k * 17) % 40, 6, 1, "#5fb0e8"); R(0, 76, 256, 4, "#7a5a3a"); }
+    else if (art === "lehm"){ R(0, 0, 256, 30, "#8ac8f0"); ov(128, 40, 160, 20, "#8a5a3a"); ov(128, 38, 150, 14, "#a8704a"); R(220, 100, 16, 14, "#c8a878"); R(222, 102, 12, 2, "#a88a5a"); }
+    else if (art === "voegel"){ R(0, 0, 256, 26, "#8ac8f0"); R(0, 118, 256, 26, "#3f8fd0"); for (let k = 0; k < 20; k++) R((k * 61) % 256, 122 + (k * 13) % 18, 8, 1, "#5fb0e8"); R(8, 96, 26, 20, "#8a5a32"); R(6, 92, 30, 5, "#5e3a22"); R(14, 102, 14, 4, "#2a1a12"); } }
   let O = null;   /* offene Szene */
   function ort(art){
     const { S, zu } = I(); pflegen(); zu();
     const o = ORTE[art]; S.ort[art] = Array.isArray(S.ort[art]) ? S.ort[art] : o.stueck.map(() => 0);
     const box = document.createElement("div"); box.className = "kh-ort";
-    box.innerHTML = `<div class="kh-ortkopf"><button class="kh-zu" data-ort="zu">‹ Zurück ins Dorf</button><b>${o.titel}</b><span class="kh-ortlager"></span></div><div class="kh-ortbild"><canvas width="256" height="144"></canvas><div class="kh-orthinweis">Tippe auf einen ${art === "wald" ? "Baum" : "Felsen"}. Für jede gelöste Übung gibt es ${o.pro} ${name(o.ware)}.</div></div>
+    box.innerHTML = `<div class="kh-ortkopf"><button class="kh-zu" data-ort="zu">‹ Zurück ins Dorf</button><b>${o.titel}</b>${BUCH[art] ? `<button class="kh-zu" data-buch="1">${BUCH[art].titel}</button>` : ""}<span class="kh-ortlager"></span></div><div class="kh-ortbild"><canvas width="256" height="144"></canvas><div class="kh-orthinweis">Tippe auf einen ${art === "wald" ? "Baum" : "Felsen"}. Für jede gelöste Übung gibt es ${o.pro} ${name(o.ware)}.</div></div>
       <div class="kh-ortsterne">${o.sterne.map((s, i) => `<button class="kh-knopf" data-stern="${i}"><b>${E(s.t)}</b><small>${s.n} ★ = ${s.menge} ${name(o.ware)} automatisch</small></button>`).join("")}<span class="kh-ortguthaben"></span></div>`;
     I().ov().querySelector(".kh-welt").appendChild(box);
     const cv = box.querySelector("canvas"), g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
@@ -309,6 +366,7 @@
     guthaben().then(n => { const s = box.querySelector(".kh-ortguthaben"); if (s) s.textContent = `Du hast ${n} ★`; });
     box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.ort === "zu") ortZu();
+      if (b.dataset.buch){ ortZu(); buchMenu(art); }
       if (b.dataset.stern != null) truppKaufen(o.sterne[+b.dataset.stern]); });
     cv.addEventListener("pointerup", e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 256, y = (e.clientY - r.top) / r.height * 144; tippen(x, y); });
     const loop = t => { if (!O) return; ortZeichnen(t); O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
@@ -317,7 +375,7 @@
   const steht = i => (I().S.ort[O.art][i] || 0) <= jetzt();
   function tippen(x, y){
     if (!O || O.hieb || O.trupp) return;
-    const i = O.o.stueck.findIndex(([sx, sy]) => Math.abs(x - sx) < 13 && y < sy + 4 && y > sy - (O.art === "wald" ? 30 : 18));
+    const i = O.o.stueck.findIndex(([sx, sy]) => Math.abs(x - sx) < 13 && y < sy + 4 && y > sy - (O.o.hoehe || (O.art === "wald" || O.art === "voegel" ? 30 : 18)));
     if (i < 0) return;
     if (!steht(i)){ text(O.o.stueck[i][0], O.o.stueck[i][1] - 20, "wächst nach", "#f8f0dc"); return; }
     I().aufgabe(ok => { if (!ok || !O) return; const [sx, sy] = O.o.stueck[i]; O.ich = { x: sx - 14, y: sy + 2 }; O.hieb = { i, t0: performance.now() }; });
@@ -327,13 +385,14 @@
     const { S, gib, speichern, oben, levelPruefen } = I(), [sx, sy] = O.o.stueck[i];
     const vorher = S.lager[O.o.ware] || 0; gib(O.o.ware, O.o.pro); const n = (S.lager[O.o.ware] || 0) - vorher;
     S.xp += 4; S.ort[O.art][i] = jetzt() + O.o.wieder; text(sx, sy - 26, "+" + n, "#f0c040");
-    for (let k = 0; k < 14; k++) O.teile.push({ x: sx, y: sy - 8, vx: (Math.random() - .5) * .12, vy: -Math.random() * .12, t: 700, f: O.art === "wald" ? "#c8955a" : "#a4a4ae" });
+    for (let k = 0; k < 14; k++) O.teile.push({ x: sx, y: sy - 8, vx: (Math.random() - .5) * .12, vy: -Math.random() * .12, t: 700, f: O.o.stil ? O.o.stil.teil : O.art === "wald" ? "#c8955a" : "#a4a4ae" });
+    if (BUCH[O.art]) buchFund(O.art);
     levelPruefen(); speichern(); oben(); O.lagerZeigen();
   }
   async function truppKaufen(st){
     if (!O || O.trupp) return;
     if (!(await ausgeben(st.n))){ I().hinweis("Zu wenig Sterne. Sterne gibt es bei den Übungsprüfungen und Karteikarten."); return; }
-    const helfer = O.art === "wald" ? DORF[2] : DORF[5];
+    const helfer = O.o.helfer != null ? DORF[O.o.helfer] : O.art === "wald" ? DORF[2] : DORF[5];
     O.trupp = { t0: performance.now(), st, helfer, x: -10 };
     sterneDank(st.n, st.t);
     guthaben().then(n => { const s = O && O.box.querySelector(".kh-ortguthaben"); if (s) s.textContent = `Du hast ${n} ★`; });
@@ -341,15 +400,17 @@
   function ortZeichnen(t){
     const { g, o, art } = O, R = (x, y, w, h, f) => I().R(g, x, y, w, h, f), dtv = 16;
     /* Boden */
-    R(0, 0, 256, 144, art === "wald" ? "#3f7a30" : "#a89c88");
+    if (o.stil){ const b = o.stil.boden; R(0, 0, 256, 144, b[0]); for (let k = 0; k < 160; k++) R((k * 53) % 256, (k * 97) % 144, 2, 1, k % 2 ? b[1] : b[2]); ortHinten(g, art); }
+    else { R(0, 0, 256, 144, art === "wald" ? "#3f7a30" : "#a89c88");
     for (let k = 0; k < 160; k++){ const x = (k * 53) % 256, y = (k * 97) % 144; R(x, y, art === "wald" ? 1 : 2, art === "wald" ? 2 : 1, art === "wald" ? (k % 2 ? "#4e9a3a" : "#2e6a2a") : (k % 2 ? "#8a7e6a" : "#c8bca8")); }
     if (art === "wald"){ for (let x = -8; x < 270; x += 18) g.drawImage(I().baumBild(x % 36 ? "tanne" : "laub", (x / 18 | 0) % 5), x, -12); R(0, 120, 256, 24, "#5a8a3a"); }
-    else { for (let x = 0; x < 256; x += 22){ I().oval(g, x + 8, 10, 14, 12, "#7e7e88"); I().oval(g, x + 6, 6, 9, 7, "#a4a4ae"); } R(0, 122, 256, 22, "#c8bca8"); }
+    else { for (let x = 0; x < 256; x += 22){ I().oval(g, x + 8, 10, 14, 12, "#7e7e88"); I().oval(g, x + 6, 6, 9, 7, "#a4a4ae"); } R(0, 122, 256, 22, "#c8bca8"); } }
     /* Bäume / Felsen, nach y sortiert */
     const liste = o.stueck.map((p, i) => ({ p, i })).sort((a, b) => a.p[1] - b.p[1]);
     for (const { p: [sx, sy], i } of liste){
       const ok = steht(i) && !(O.trupp && O.trupp.x > sx), wackel = O.hieb && O.hieb.i === i ? Math.round(Math.sin((t - O.hieb.t0) / 40) * 1.5) : 0;
-      if (art === "wald"){
+      if (o.stil) dingZeichnen(g, art, sx, sy, i, ok, wackel);
+      else if (art === "wald"){
         if (ok) g.drawImage(I().baumBild(i % 3 === 0 ? "tanne" : "laub", i % 5), sx - 12 + wackel, sy - 29);
         else { R(sx - 4, sy - 3, 8, 4, "#5e3a22"); R(sx - 3, sy - 4, 6, 1, "#c8955a"); const rest = Math.max(0, (I().S.ort[art][i] - jetzt()) / o.wieder); if (rest < .6){ R(sx, sy - 6 - Math.round((1 - rest) * 6), 1, 3 + Math.round((1 - rest) * 6), "#3f8a34"); R(sx - 1, sy - 6 - Math.round((1 - rest) * 6), 3, 2, "#56a843"); } }
       } else {
@@ -375,5 +436,5 @@
     for (const x of O.texte){ if (/^\+\d+$/.test(x.txt)) I().pixText(g, x.txt, Math.round(x.x - 6), Math.round(x.y - (1300 - x.t) / 50), x.f); else { g.font = "8px sans-serif"; g.fillStyle = "#000"; g.fillText(x.txt, x.x - 20 + 1, x.y + 1); g.fillStyle = x.f; g.fillText(x.txt, x.x - 20, x.y); } }
   }
 
-  window.KlassenHofMehr = { _ausgeben: ausgeben, bewohner, bewohnerMenu, rathaus, ort, takt, kopf, fund, _guthaben: guthaben, _FUNDE: FUNDE, _DORF: DORF };
+  window.KlassenHofMehr = { hoehle, buchMenu, bestelltafel, wochenziel, markt, sternenladen, museum, ORTE_NEU: ["bergwerk", "bienen", "obst", "pilze", "schilf", "lehm", "voegel"], _ausgeben: ausgeben, bewohner, bewohnerMenu, rathaus, ort, takt, kopf, fund, _guthaben: guthaben, _FUNDE: FUNDE, _DORF: DORF };
 })();

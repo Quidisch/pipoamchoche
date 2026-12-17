@@ -1,4 +1,4 @@
-/* Klassenhof Sonnenbühl (hof.js), Präfix .kh- · Pixel-Look: harte Kanten, Stufen-Rahmen, keine Rundungen */
+/* Klassenhof Sonnweid (hof.js), Präfix .kh- · Pixel-Look: harte Kanten, Stufen-Rahmen, keine Rundungen */
 .kh{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:#2e6a2a;color:#2b1d14;font-family:"Nunito","Inter",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 body.kh-offen{overflow:hidden}
 body.kh-offen>:not(.kh){visibility:hidden}
@@ -222,3 +222,23 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-lvst{color:#8a5a00;font-size:.85em}
 .kh-wort.kh-satz{font-size:1.25em;line-height:1.5}
 .kh-wahl button{text-transform:none}
+/* Versetzen auf der Karte (Pipo 17.12.) */
+.kh-umzug{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:min(640px,calc(100% - 24px));background:#f8f0dc;padding:8px 12px;box-shadow:0 0 0 3px #2b1d14,6px 6px 0 rgba(0,0,0,.25);font-size:14px;z-index:6}
+.kh-talerknopf{display:block;margin:8px auto 0;color:#7a4a10}
+.kh-talerknopf:disabled{opacity:.55;cursor:default}
+.kh-gastfrage{background:#fffaf0;box-shadow:0 0 0 2px #2b1d14;padding:10px 12px;margin:8px 0;font-size:1.05em;line-height:1.4}
+.kh-gastant{display:flex;gap:6px;align-items:center}
+.kh-gastant input{width:110px;font-size:1.1em}
+.kh-innen{background:#2b1d14}
+.kh-innen .kh-ortbild{display:flex;align-items:center;justify-content:center}
+.kh-innen .kh-ortbild canvas{width:auto;height:auto;max-width:none}
+.kh-innen .kh-ortlager span{display:inline-flex;align-items:center;gap:3px;margin-left:8px}
+.kh-taler{color:#f0c040}
+.kh-innenknoepfe .kh-knopf:disabled{opacity:.6}
+.kh-zoom{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;flex-direction:column;gap:6px}
+.kh-zoom button{width:40px;height:40px;font-size:26px;font-weight:900;line-height:1;font-family:inherit;background:#f4dcaa;color:#2b1d14;border:0;box-shadow:0 0 0 3px #2b1d14,inset -3px -3px 0 #c8a870;cursor:pointer}
+.kh-zoom button:active{box-shadow:0 0 0 3px #2b1d14,inset 3px 3px 0 #c8a870}
+.kh-schlange{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:#f8f0dc;font-size:13px}
+.kh-schlange span{display:inline-flex;align-items:center;gap:3px;background:#5e3a22;padding:3px 7px;box-shadow:0 0 0 2px #2b1d14;font-weight:800}
+.kh-schlange span.ok{background:#4a8a3a}
+.kh-schlange img{width:18px;height:18px;image-rendering:pixelated}
