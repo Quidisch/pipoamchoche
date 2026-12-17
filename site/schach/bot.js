@@ -1,14 +1,14 @@
 /* Schach-Bot mit 4 Levels (Pipo 17.12.2026). Eigene kleine Suchmaschine (Alpha-Beta mit Schlagzug-Suche),
    Züge und Regeln aus chess.js. Läuft im Hintergrund (bot-worker.js), damit die Seite nicht hängt.
-   Level 1 «Anfänger» spielt fast zufällig, Level 4 «Meister» rechnet bis zu 2,5 Sekunden tief. */
+   Level 1 «Anfänger» spielt fast zufällig, Level 3 und 4 spielen mit Stockfish (engine.js); dieser Bot ist dort nur Ersatz, falls Stockfish nicht lädt. */
 
 import { Chess } from "./vendor/chess.js";
 
 export const LEVEL = [
-  { n: 1, name: "Anfänger", tiefe: 1, rauschen: 320, zufall: 0.35, zeit: 600 },
-  { n: 2, name: "Fortgeschritten", tiefe: 2, rauschen: 70, zufall: 0.08, zeit: 1000 },
-  { n: 3, name: "Stark", tiefe: 3, rauschen: 18, zufall: 0, zeit: 1800 },
-  { n: 4, name: "Meister", tiefe: 6, rauschen: 0, zufall: 0, zeit: 2500 }
+  { n: 1, name: "Anfänger", elo: 400, tiefe: 1, rauschen: 320, zufall: 0.35, zeit: 600 },
+  { n: 2, name: "Fortgeschritten", elo: 800, tiefe: 2, rauschen: 70, zufall: 0.08, zeit: 1000 },
+  { n: 3, name: "Stark", elo: 1500, tiefe: 3, rauschen: 18, zufall: 0, zeit: 1800, sf: { skill: 3, zeit: 700 } },
+  { n: 4, name: "Profi", elo: 2800, tiefe: 6, rauschen: 0, zufall: 0, zeit: 2500, sf: { skill: 20, zeit: 1500 } }
 ];
 
 const CAPTURE = 2, EP = 8, PROMO = 16;

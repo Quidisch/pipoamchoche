@@ -193,7 +193,7 @@ function renderSchach(){
 }
 function schachOeffnen(start){
   back = null;
-  import("../schach/schach.js?v=2").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
+  import("../schach/schach.js?v=4").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
     if (!window.SpielPasswort?.gesperrt()){ weiter(); return; }
     SpielPasswort.fragen(ov, weiter, `<img src="../schach/figuren/celtic/wN.svg" alt="" style="width:100%;height:100%">`);
     const pw = ov.querySelector(".sp-pw"); pw?.querySelector("[data-sp-zu]")?.addEventListener("click", abbruch);
@@ -204,7 +204,7 @@ schachBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")
 const schachIc = document.getElementById("sschachic");
 function sterneZeigen(){
   const z = schachIc?.querySelector("i"); if (!z) return;
-  import("../schach/sterne.js?v=3").then(m => { z.textContent = "★ " + m.guthaben(); z.hidden = false; }).catch(e => console.warn(e));
+  import("../schach/sterne.js?v=4").then(m => { z.textContent = "★ " + m.guthaben(); z.hidden = false; }).catch(e => console.warn(e));
 }
 schachIc?.addEventListener("click", () => schachOeffnen());
 document.addEventListener("schach-zu", sterneZeigen);

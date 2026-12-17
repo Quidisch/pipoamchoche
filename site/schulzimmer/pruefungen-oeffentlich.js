@@ -113,6 +113,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-1",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -143,6 +144,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-2",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -173,6 +175,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-3",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -201,6 +204,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-4",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -466,6 +470,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
     Teil 1 = mit Karte und Massstreifen, Teil 2 = ohne Karte (wie in den Lernzielen). Bilder = eigene Zeichnungen in pruefung-bilder/ (Windrose, Signaturen, Gemeinde-Skizze, Höhenprofil, Säntis-Skizze). */
  {
   id: "pub-nmg-appenzell-t1-1",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
@@ -494,6 +499,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t1-2",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
@@ -527,6 +533,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t1-3",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
@@ -560,6 +567,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t1-4",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
@@ -587,6 +595,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t1-5",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
@@ -618,6 +627,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t1-messen",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1: Messen",
   fach: "NMG",
@@ -633,6 +643,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t2-1",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: false,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
@@ -656,6 +667,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t2-2",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: false,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
@@ -675,6 +687,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t2-3",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: false,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
@@ -697,6 +710,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t2-4",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: false,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
@@ -717,6 +731,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t2-5",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: false,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
@@ -742,6 +757,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-5",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -768,6 +784,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-6",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -793,6 +810,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-7",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -1228,6 +1246,404 @@ window.PRUEFUNGEN_OEFFENTLICH = [
      aussagen: "R: Die Altsteinzeit dauerte viel länger als alle anderen Zeitalter zusammen.\nF: In der Jungsteinzeit lebten die Menschen nur noch in Burgen.\nR: Römische Fundstücke zeigen, wie die Menschen im Alltag lebten.\nF: Die Schlacht bei Marignano war ein grosser Sieg der Eidgenossen.\nR: Wilhelm Tell ist eine Sage. Ob er wirklich gelebt hat, weiss man nicht." },
    { typ: "eingabe", auftrag: "Schreibe die Antwort.", klein: true,
      fragen: "Welcher Stamm brachte die deutsche Sprache? = Alemannen | die Alemannen\nWie heisst die Wiese, auf der der Rütlischwur stattfand? = Rütli\nWelche Erfindung verbreitete am Anfang der Neuzeit Schriften schnell? = Buchdruck | der Buchdruck\nIn welchem Monat feiern wir den Geburtstag der Schweiz? = August" }
+  ]
+ },
+ {
+  "id": "pub-mathe-kopf-1b",
+  "test": true,
+  "name": "Kopfrechnen",
+  "fach": "Mathematik",
+  "stufe": "5. Klasse",
+  "sterne": 1,
+  "thema": "Einmaleins, Zehnereinmaleins, mal und geteilt durch 10, 100, 1000",
+  "tasks": [
+   {
+    "typ": "rechnen",
+    "auftrag": "Einmaleins: Rechne so schnell du kannst.",
+    "tipp": "Weisst du ein Ergebnis nicht sofort, nimm eine Nachbaraufgabe: 7 · 8 ist 8 mehr als 6 · 8.",
+    "liste": "6 · 7 = __ | 42\n8 · 9 = __ | 72\n7 · 7 = __ | 49\n4 · 8 = __ | 32\n9 · 6 = __ | 54\n56 : 7 = __ | 8\n48 : 8 = __ | 6\n81 : 9 = __ | 9\n42 : 6 = __ | 7\n36 : 9 = __ | 4"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Zehnereinmaleins",
+    "tipp": "Rechne zuerst ohne die Nullen und hänge sie am Schluss wieder an: 70 · 8 → 7 · 8 = 56 → 560.",
+    "liste": "60 · 7 = __ | 420\n8 · 90 = __ | 720\n30 · 40 = __ | 1200\n500 · 6 = __ | 3000\n490 : 7 = __ | 70\n3600 : 9 = __ | 400\n2400 : 60 = __ | 40\n5600 : 8 = __ | 700"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Mal und geteilt durch 10, 100 und 1000",
+    "tipp": "Mal 10: Jede Ziffer rutscht eine Stelle nach links. Geteilt durch 10: eine Stelle nach rechts.",
+    "liste": "38 · 10 = __ | 380\n54 · 100 = __ | 5400\n7 · 1000 = __ | 7000\n260 : 10 = __ | 26\n8100 : 100 = __ | 81\n63'000 : 1000 = __ | 63\n__ · 100 = 4900 | 49\n__ : 10 = 72 | 720"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Ergänze bis 1000.",
+    "tipp": "Ergänze in Schritten: zuerst bis zum nächsten Zehner, dann bis zum Hunderter, dann bis zum Tausender.",
+    "liste": "400 + __ = 1000 | 600\n750 + __ = 1000 | 250\n380 + __ = 1000 | 620\n910 + __ = 1000 | 90\n645 + __ = 1000 | 355\n__ + 125 = 1000 | 875"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Addiere und subtrahiere im Kopf.",
+    "tipp": "Zerlege eine Zahl: 47 + 38 = 47 + 30 + 8.",
+    "liste": "400 + 90 = __ | 490\n2300 + 700 = __ | 3000\n5600 − 800 = __ | 4800\n6000 − 1500 = __ | 4500\n47 + 38 = __ | 85\n92 − 57 = __ | 35\n350 + 270 = __ | 620\n810 − 340 = __ | 470"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Verdopple oder halbiere.",
+    "tipp": "Halbiere Zehner und Einer einzeln: Die Hälfte von 84 ist die Hälfte von 80 plus die Hälfte von 4.",
+    "liste": "Das Doppelte von 45: __ | 90\nDas Doppelte von 260: __ | 520\nDas Doppelte von 1500: __ | 3000\nDie Hälfte von 84: __ | 42\nDie Hälfte von 350: __ | 175\nDie Hälfte von 7000: __ | 3500"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Zähle weiter in Schritten.",
+    "tipp": "Schau zuerst, wie gross die Schritte sind und ob es vorwärts oder rückwärts geht.",
+    "liste": "250, 500, 750, __, __ | 1000; 1250\n4900, 5000, 5100, __, __ | 5200; 5300\n12'000, 11'000, 10'000, __, __ | 9000; 8000\n75, 70, 65, __, __ | 60; 55"
+   },
+   {
+    "typ": "auswahl",
+    "auftrag": "Überschlage. Wähle das ungefähre Ergebnis.",
+    "tipp": "Runde die Zahlen zuerst auf Zehner, Hunderter oder Tausender und rechne dann im Kopf.",
+    "fragen": "Ungefähr wie viel gibt 398 + 207?\n* ≈ 600\n- ≈ 500\n- ≈ 700\n- ≈ 6000\n\nUngefähr wie viel gibt 812 − 495?\n* ≈ 300\n- ≈ 200\n- ≈ 400\n- ≈ 1300\n\nUngefähr wie viel gibt 49 · 6?\n* ≈ 300\n- ≈ 200\n- ≈ 250\n- ≈ 3000"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne im Kopf.",
+    "fest": true,
+    "tipp": "Überlege zuerst: Musst du plus, minus, mal oder geteilt rechnen?",
+    "liste": "Ein Buch kostet 9 Franken. Wie viel kosten 8 Bücher? __ Fr. | 72\nIn einer Packung sind 6 Eier. Wie viele Eier sind in 7 Packungen? __ Eier | 42\n48 Kinder bilden Gruppen zu 6 Kindern. Wie viele Gruppen gibt es? __ Gruppen | 8\nMia hat 1000 Punkte. Sie bekommt noch 350 Punkte dazu. Wie viele Punkte hat sie jetzt? __ Punkte | 1350"
+   }
+  ]
+ },
+ {
+  "id": "pub-mathe-kopf-1a",
+  "test": true,
+  "name": "Kopfrechnen",
+  "fach": "Mathematik",
+  "stufe": "5. Klasse",
+  "sterne": 1,
+  "thema": "Einmaleins, Zehnereinmaleins, Ergänzen und Überschlagen",
+  "tasks": [
+   {
+    "typ": "rechnen",
+    "auftrag": "Einmaleins: Rechne so schnell du kannst.",
+    "tipp": "Weisst du ein Ergebnis nicht sofort, nimm eine Nachbaraufgabe: 7 · 8 ist 8 mehr als 6 · 8.",
+    "liste": "7 · 8 = __ | 56\n6 · 9 = __ | 54\n8 · 8 = __ | 64\n9 · 7 = __ | 63\n3 · 8 = __ | 24\n72 : 9 = __ | 8\n49 : 7 = __ | 7\n36 : 6 = __ | 6\n72 : 8 = __ | 9\n28 : 7 = __ | 4"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Zehnereinmaleins",
+    "tipp": "Rechne zuerst ohne die Nullen und hänge sie am Schluss wieder an: 70 · 8 → 7 · 8 = 56 → 560.",
+    "liste": "70 · 8 = __ | 560\n6 · 90 = __ | 540\n40 · 50 = __ | 2000\n300 · 7 = __ | 2100\n560 : 7 = __ | 80\n4200 : 6 = __ | 700\n3600 : 90 = __ | 40\n2400 : 8 = __ | 300"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Mal und geteilt durch 10, 100 und 1000",
+    "tipp": "Mal 10: Jede Ziffer rutscht eine Stelle nach links. Geteilt durch 10: eine Stelle nach rechts.",
+    "liste": "47 · 10 = __ | 470\n35 · 100 = __ | 3500\n8 · 1000 = __ | 8000\n620 : 10 = __ | 62\n9300 : 100 = __ | 93\n45'000 : 1000 = __ | 45\n__ · 10 = 860 | 86\n__ : 100 = 37 | 3700"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Ergänze bis 1000.",
+    "tipp": "Ergänze in Schritten: zuerst bis zum nächsten Zehner, dann bis zum Hunderter, dann bis zum Tausender.",
+    "liste": "600 + __ = 1000 | 400\n850 + __ = 1000 | 150\n320 + __ = 1000 | 680\n990 + __ = 1000 | 10\n575 + __ = 1000 | 425\n__ + 240 = 1000 | 760"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Addiere und subtrahiere im Kopf.",
+    "tipp": "Zerlege eine Zahl: 56 + 37 = 56 + 30 + 7.",
+    "liste": "500 + 80 = __ | 580\n3400 + 600 = __ | 4000\n7200 − 900 = __ | 6300\n5000 − 2500 = __ | 2500\n56 + 37 = __ | 93\n83 − 48 = __ | 35\n460 + 280 = __ | 740\n720 − 350 = __ | 370"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Verdopple oder halbiere.",
+    "tipp": "Halbiere Zehner und Einer einzeln: Die Hälfte von 66 ist die Hälfte von 60 plus die Hälfte von 6.",
+    "liste": "Das Doppelte von 35: __ | 70\nDas Doppelte von 180: __ | 360\nDas Doppelte von 2500: __ | 5000\nDie Hälfte von 66: __ | 33\nDie Hälfte von 450: __ | 225\nDie Hälfte von 9000: __ | 4500"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Zähle weiter in Schritten.",
+    "tipp": "Schau zuerst, wie gross die Schritte sind und ob es vorwärts oder rückwärts geht.",
+    "liste": "200, 400, 600, __, __ | 800; 1000\n2800, 2900, 3000, __, __ | 3100; 3200\n25'000, 30'000, 35'000, __, __ | 40000; 45000\n90, 81, 72, __, __ | 63; 54"
+   },
+   {
+    "typ": "auswahl",
+    "auftrag": "Überschlage. Wähle das ungefähre Ergebnis.",
+    "tipp": "Runde die Zahlen zuerst auf Zehner, Hunderter oder Tausender und rechne dann im Kopf.",
+    "fragen": "Ungefähr wie viel gibt 502 + 297?\n* ≈ 800\n- ≈ 700\n- ≈ 900\n- ≈ 8000\n\nUngefähr wie viel gibt 697 − 304?\n* ≈ 400\n- ≈ 300\n- ≈ 500\n- ≈ 1000\n\nUngefähr wie viel gibt 8 · 51?\n* ≈ 400\n- ≈ 300\n- ≈ 500\n- ≈ 4000"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne im Kopf.",
+    "fest": true,
+    "tipp": "Überlege zuerst: Musst du plus, minus, mal oder geteilt rechnen?",
+    "liste": "Ein Heft kostet 4 Franken. Wie viel kosten 9 Hefte? __ Fr. | 36\nIn einer Kiste sind 8 Flaschen. Wie viele Flaschen sind in 6 Kisten? __ Flaschen | 48\n63 Stühle werden in Reihen zu 9 Stühlen gestellt. Wie viele Reihen gibt es? __ Reihen | 7\nEin Zug hat 1000 Plätze. 640 Plätze sind besetzt. Wie viele Plätze sind noch frei? __ Plätze | 360"
+   }
+  ]
+ },
+ {
+  "id": "pub-mathe-kopf-2b",
+  "test": true,
+  "name": "Kopfrechnen",
+  "fach": "Mathematik",
+  "stufe": "5. Klasse",
+  "sterne": 2,
+  "thema": "Grosse Zahlen, Rechenvorteile, Umkehraufgaben und Dezimalzahlen",
+  "tasks": [
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne im Kopf mit grossen Zahlen.",
+    "tipp": "Rechne mit den Tausendern wie mit Einern: 35 Tausend + 7 Tausend = 42 Tausend.",
+    "liste": "240'000 + 50'000 = __ | 290000\n608 + 70 = __ | 678\n35'000 + 7000 = __ | 42000\n90'000 − 6000 = __ | 84000\n1'000'000 − 200'000 = __ | 800000\n4500 + 3700 = __ | 8200"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Ergänze bis 10'000 oder 100'000.",
+    "tipp": "Ergänze in Schritten: zuerst bis zum nächsten Zehner, dann bis zum Hunderter, dann bis zum Tausender.",
+    "liste": "6500 + __ = 10'000 | 3500\n8250 + __ = 10'000 | 1750\n2900 + __ = 10'000 | 7100\n70'000 + __ = 100'000 | 30000\n45'000 + __ = 100'000 | 55000\n__ + 99'000 = 100'000 | 1000"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Multipliziere im Kopf. Zerlege die grössere Zahl.",
+    "tipp": "6 · 24 = 6 · 20 + 6 · 4 = 120 + 24.",
+    "liste": "6 · 24 = __ | 144\n7 · 35 = __ | 245\n8 · 42 = __ | 336\n4 · 76 = __ | 304\n9 · 15 = __ | 135\n3 · 250 = __ | 750"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Dividiere im Kopf.",
+    "tipp": "Zerlege die Zahl in Teile, die du gut teilen kannst: 96 : 4 = 80 : 4 + 16 : 4.",
+    "liste": "96 : 4 = __ | 24\n84 : 6 = __ | 14\n135 : 5 = __ | 27\n720 : 8 = __ | 90\n1500 : 3 = __ | 500\n4800 : 12 = __ | 400"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne geschickt.",
+    "tipp": "Suche Zahlen, die zusammen eine runde Zahl geben: 25 · 4 = 100, 58 + 42 = 100. Bei 99 rechnest du mit 100 und korrigierst danach.",
+    "liste": "25 · 7 · 4 = __ | 700\n136 + 58 + 42 = __ | 236\n5 · 13 · 2 = __ | 130\n74 + 99 = __ | 173\n8 · 99 = __ | 792\n365 − 98 = __ | 267"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Finde die fehlende Zahl.",
+    "tipp": "Rechne mit der Umkehraufgabe: __ · 8 = 640 → 640 : 8.",
+    "liste": "__ · 8 = 640 | 80\n7 · __ = 4900 | 700\n__ : 6 = 90 | 540\n3600 : __ = 40 | 90\n__ + 370 = 900 | 530\n1200 − __ = 450 | 750"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne mit Franken und Rappen.",
+    "tipp": "Rechne zuerst die Franken, dann die Rappen: 4,80 + 1,30 = 5 + 1,10.",
+    "liste": "2,50 + 3,50 = __ | 6\n4,80 + 1,30 = __ | 6,1\n10 − 3,50 = __ | 6,5\n7,60 − 2,40 = __ | 5,2\n0,75 + 0,25 = __ | 1\n5 − 1,20 = __ | 3,8"
+   },
+   {
+    "typ": "auswahl",
+    "auftrag": "Überschlage. Wähle das ungefähre Ergebnis.",
+    "tipp": "Runde die Zahlen zuerst auf Zehner, Hunderter oder Tausender und rechne dann im Kopf.",
+    "fragen": "Ungefähr wie viel gibt 4980 + 3020?\n* ≈ 8000\n- ≈ 7000\n- ≈ 9000\n- ≈ 80'000\n\nUngefähr wie viel gibt 6 · 397?\n* ≈ 2400\n- ≈ 1800\n- ≈ 3000\n- ≈ 24'000\n\nUngefähr wie viel gibt 3590 : 9?\n* ≈ 400\n- ≈ 40\n- ≈ 300\n- ≈ 500"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne im Kopf.",
+    "fest": true,
+    "tipp": "Überlege zuerst: Musst du plus, minus, mal oder geteilt rechnen?",
+    "liste": "Ein Velo kostet 480 Franken. Lea hat schon 290 Franken gespart. Wie viel fehlt noch? __ Fr. | 190\nEin Bus fährt jeden Tag 4-mal 35 km. Wie viele Kilometer sind das an einem Tag? __ km | 140\n4 Kinder teilen 96 Murmeln gerecht. Wie viele Murmeln bekommt jedes Kind? __ Murmeln | 24\nEin Glacé kostet 2,40 Fr. Tim bezahlt mit 5 Franken. Wie viel bekommt er zurück? __ Fr. | 2,6"
+   }
+  ]
+ },
+ {
+  "id": "pub-mathe-kopf-2a",
+  "test": true,
+  "name": "Kopfrechnen",
+  "fach": "Mathematik",
+  "stufe": "5. Klasse",
+  "sterne": 2,
+  "thema": "Grosse Zahlen, geschickt rechnen, Umkehraufgaben und Franken",
+  "tasks": [
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne im Kopf mit grossen Zahlen.",
+    "tipp": "Rechne mit den Tausendern wie mit Einern: 46 Tausend + 8 Tausend = 54 Tausend.",
+    "liste": "320'000 + 38'000 = __ | 358000\n402 + 90 = __ | 492\n46'000 + 8000 = __ | 54000\n80'000 − 5000 = __ | 75000\n1'000'000 − 400'000 = __ | 600000\n3800 + 2600 = __ | 6400"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Ergänze bis 10'000 oder 100'000.",
+    "tipp": "Ergänze in Schritten: zuerst bis zum nächsten Zehner, dann bis zum Hunderter, dann bis zum Tausender.",
+    "liste": "7500 + __ = 10'000 | 2500\n6750 + __ = 10'000 | 3250\n4800 + __ = 10'000 | 5200\n60'000 + __ = 100'000 | 40000\n72'000 + __ = 100'000 | 28000\n__ + 98'000 = 100'000 | 2000"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Multipliziere im Kopf. Zerlege die grössere Zahl.",
+    "tipp": "7 · 23 = 7 · 20 + 7 · 3 = 140 + 21.",
+    "liste": "7 · 23 = __ | 161\n6 · 45 = __ | 270\n8 · 34 = __ | 272\n4 · 58 = __ | 232\n9 · 16 = __ | 144\n3 · 270 = __ | 810"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Dividiere im Kopf.",
+    "tipp": "Zerlege die Zahl in Teile, die du gut teilen kannst: 78 : 3 = 60 : 3 + 18 : 3.",
+    "liste": "78 : 3 = __ | 26\n92 : 4 = __ | 23\n125 : 5 = __ | 25\n630 : 7 = __ | 90\n2800 : 4 = __ | 700\n3600 : 12 = __ | 300"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne geschickt.",
+    "tipp": "Suche Zahlen, die zusammen eine runde Zahl geben: 25 · 4 = 100, 58 + 42 = 100. Bei 99 rechnest du mit 100 und korrigierst danach.",
+    "liste": "4 · 9 · 25 = __ | 900\n247 + 66 + 34 = __ | 347\n2 · 17 · 5 = __ | 170\n58 + 99 = __ | 157\n6 · 99 = __ | 594\n432 − 99 = __ | 333"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Finde die fehlende Zahl.",
+    "tipp": "Rechne mit der Umkehraufgabe: __ · 9 = 450 → 450 : 9.",
+    "liste": "__ · 9 = 450 | 50\n6 · __ = 4200 | 700\n__ : 8 = 70 | 560\n2700 : __ = 30 | 90\n__ + 450 = 1000 | 550\n1500 − __ = 820 | 680"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne mit Franken und Rappen.",
+    "tipp": "Rechne zuerst die Franken, dann die Rappen: 3,70 + 2,60 = 5 + 1,30.",
+    "liste": "1,50 + 2,50 = __ | 4\n3,70 + 2,60 = __ | 6,3\n10 − 4,50 = __ | 5,5\n8,90 − 3,40 = __ | 5,5\n0,60 + 0,40 = __ | 1\n5 − 2,30 = __ | 2,7"
+   },
+   {
+    "typ": "auswahl",
+    "auftrag": "Überschlage. Wähle das ungefähre Ergebnis.",
+    "tipp": "Runde die Zahlen zuerst auf Zehner, Hunderter oder Tausender und rechne dann im Kopf.",
+    "fragen": "Ungefähr wie viel gibt 6010 + 2970?\n* ≈ 9000\n- ≈ 8000\n- ≈ 10'000\n- ≈ 90'000\n\nUngefähr wie viel gibt 7 · 302?\n* ≈ 2100\n- ≈ 1400\n- ≈ 2800\n- ≈ 21'000\n\nUngefähr wie viel gibt 4810 : 8?\n* ≈ 600\n- ≈ 60\n- ≈ 500\n- ≈ 700"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne im Kopf.",
+    "fest": true,
+    "tipp": "Überlege zuerst: Musst du plus, minus, mal oder geteilt rechnen?",
+    "liste": "Ein Skateboard kostet 350 Franken. Noah hat 175 Franken. Wie viel fehlt noch? __ Fr. | 175\nEine Klasse läuft 5-mal um den Platz. Eine Runde ist 240 m lang. Wie viele Meter sind das? __ m | 1200\n3 Freundinnen teilen 84 Sticker gerecht. Wie viele Sticker bekommt jede? __ Sticker | 28\nEin Sandwich kostet 6,50 Fr. Sara bezahlt mit 10 Franken. Wie viel bekommt sie zurück? __ Fr. | 3,5"
+   }
+  ]
+ },
+ {
+  "id": "pub-mathe-kopf-3b",
+  "test": true,
+  "name": "Kopfrechnen",
+  "fach": "Mathematik",
+  "stufe": "5. Klasse",
+  "sterne": 3,
+  "thema": "Grosse Zahlen bis 1 Million, Rechentricks, Dezimalzahlen und Rechenketten",
+  "tasks": [
+   {
+    "typ": "rechnen",
+    "auftrag": "Ergänze bis 1 Million.",
+    "tipp": "Ergänze in Schritten: zuerst bis zum nächsten Zehner, dann bis zum Hunderter, dann bis zum Tausender.",
+    "liste": "650'000 + __ = 1'000'000 | 350000\n999'000 + __ = 1'000'000 | 1000\n425'000 + __ = 1'000'000 | 575000\n990'500 + __ = 1'000'000 | 9500\n__ + 1500 = 1'000'000 | 998500"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Multipliziere im Kopf.",
+    "tipp": "Verdoppeln und halbieren: 25 · 36 = 50 · 18 = 100 · 9. Mal 50 ist die Hälfte von mal 100.",
+    "liste": "45 · 20 = __ | 900\n25 · 36 = __ | 900\n15 · 16 = __ | 240\n12 · 25 = __ | 300\n40 · 240 = __ | 9600\n50 · 68 = __ | 3400"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne geschickt.",
+    "tipp": "7 · 98 = 7 · 100 − 7 · 2. Rechne mit einer runden Zahl und korrigiere danach.",
+    "liste": "7 · 98 = __ | 686\n9 · 102 = __ | 918\n19 · 6 = __ | 114\n8 · 125 = __ | 1000\n998 + 457 = __ | 1455\n2000 − 1997 = __ | 3"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Dividiere im Kopf.",
+    "tipp": "Zerlege: 231 : 7 = 210 : 7 + 21 : 7.",
+    "liste": "231 : 7 = __ | 33\n168 : 8 = __ | 21\n612 : 6 = __ | 102\n3500 : 50 = __ | 70\n4800 : 16 = __ | 300\n1000 : 25 = __ | 40"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne mit Dezimalzahlen.",
+    "tipp": "Schreibe die Zahlen im Kopf mit gleich vielen Stellen nach dem Komma: 0,7 + 0,35 = 0,70 + 0,35.",
+    "liste": "30,8 + 5,6 = __ | 36,4\n12,5 − 4,8 = __ | 7,7\n10 − 3,65 = __ | 6,35\n0,7 + 0,35 = __ | 1,05\n2,4 + 3,75 = __ | 6,15\n5 − 0,25 = __ | 4,75"
+   },
+   {
+    "typ": "rechnen",
+    "fest": true,
+    "auftrag": "Rechenketten: Rechne immer mit dem letzten Ergebnis weiter. «…» ist das Ergebnis der Zeile darüber.",
+    "tipp": "36 : 4 = 9. In der nächsten Zeile rechnest du mit der 9 weiter: 9 · 7.",
+    "liste": "36 : 4 = __ | 9\n… · 7 = __ | 63\n… + 37 = __ | 100\n… : 10 = __ | 10\n250 · 4 = __ | 1000\n… − 400 = __ | 600\n… : 6 = __ | 100\n… · 8 = __ | 800\n7,5 + 2,5 = __ | 10\n… · 30 = __ | 300\n… : 6 = __ | 50\n… − 49 = __ | 1"
+   },
+   {
+    "typ": "richtigfalsch",
+    "auftrag": "Stimmt die Rechnung? Prüfe mit einem Rechentrick oder der Umkehraufgabe.",
+    "tipp": "Umkehraufgabe: 56 : 7 = 8, weil 7 · 8 = 56.",
+    "aussagen": "R: 8 · 26 = 4 · 52\nR: 16 · 25 = 400\nF: 56 : 7 = 9\nR: 48 + 49 + 50 + 51 + 52 = 5 · 50\nF: 99 · 5 = 500 − 1\nR: 3,5 + 1,75 = 5,25\nF: 720 : 9 = 8"
+   },
+   {
+    "typ": "auswahl",
+    "auftrag": "Überschlage. Wähle das ungefähre Ergebnis.",
+    "tipp": "Runde die Zahlen zuerst auf Zehner, Hunderter oder Tausender und rechne dann im Kopf.",
+    "fragen": "Ungefähr wie viel gibt 48 · 52?\n* ≈ 2500\n- ≈ 200\n- ≈ 2000\n- ≈ 25'000\n\nUngefähr wie viel gibt 29'800 + 40'300?\n* ≈ 70'000\n- ≈ 60'000\n- ≈ 80'000\n- ≈ 700'000\n\nUngefähr wie viel gibt 8 · 4,9?\n* ≈ 40\n- ≈ 32\n- ≈ 48\n- ≈ 400"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne im Kopf.",
+    "fest": true,
+    "tipp": "Schreibe dir die Zwischenergebnisse auf, wenn die Aufgabe mehrere Schritte hat.",
+    "liste": "Ein Konzert hat 2500 Plätze. Es werden 1875 Billette verkauft. Wie viele Plätze bleiben leer? __ Plätze | 625\nEin Velofahrer fährt jeden Tag 45 km. Wie weit fährt er in 20 Tagen? __ km | 900\nEine Packung mit 24 Stiften kostet 12 Franken. Wie viel kostet ein Stift? __ Fr. | 0,5\nJonas kauft ein Buch für 18,40 Fr. und ein Heft für 3,60 Fr. Er bezahlt mit 50 Franken. Wie viel bekommt er zurück? __ Fr. | 28"
+   }
+  ]
+ },
+ {
+  "id": "pub-mathe-kopf-3a",
+  "test": true,
+  "name": "Kopfrechnen",
+  "fach": "Mathematik",
+  "stufe": "5. Klasse",
+  "sterne": 3,
+  "thema": "Bis 1 Million, Verdoppeln und Halbieren, Dezimalzahlen und Rechenketten",
+  "tasks": [
+   {
+    "typ": "rechnen",
+    "auftrag": "Ergänze bis 1 Million.",
+    "tipp": "Ergänze in Schritten: zuerst bis zum nächsten Zehner, dann bis zum Hunderter, dann bis zum Tausender.",
+    "liste": "750'000 + __ = 1'000'000 | 250000\n998'000 + __ = 1'000'000 | 2000\n380'000 + __ = 1'000'000 | 620000\n995'500 + __ = 1'000'000 | 4500\n__ + 2500 = 1'000'000 | 997500"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Multipliziere im Kopf.",
+    "tipp": "Verdoppeln und halbieren: 25 · 28 = 50 · 14 = 100 · 7. Mal 50 ist die Hälfte von mal 100.",
+    "liste": "45 · 240 = __ | 10800\n25 · 28 = __ | 700\n15 · 18 = __ | 270\n14 · 25 = __ | 350\n30 · 120 = __ | 3600\n50 · 46 = __ | 2300"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne geschickt.",
+    "tipp": "6 · 98 = 6 · 100 − 6 · 2. Rechne mit einer runden Zahl und korrigiere danach.",
+    "liste": "6 · 98 = __ | 588\n8 · 101 = __ | 808\n29 · 4 = __ | 116\n4 · 125 = __ | 500\n999 + 286 = __ | 1285\n5000 − 4996 = __ | 4"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Dividiere im Kopf.",
+    "tipp": "Zerlege: 287 : 7 = 280 : 7 + 7 : 7.",
+    "liste": "287 : 7 = __ | 41\n144 : 6 = __ | 24\n824 : 8 = __ | 103\n4500 : 50 = __ | 90\n3600 : 15 = __ | 240\n2000 : 25 = __ | 80"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne mit Dezimalzahlen.",
+    "tipp": "Schreibe die Zahlen im Kopf mit gleich vielen Stellen nach dem Komma: 0,8 + 0,45 = 0,80 + 0,45.",
+    "liste": "24,6 + 7,8 = __ | 32,4\n15,3 − 6,7 = __ | 8,6\n10 − 2,45 = __ | 7,55\n0,8 + 0,45 = __ | 1,25\n3,6 + 2,85 = __ | 6,45\n8 − 0,75 = __ | 7,25"
+   },
+   {
+    "typ": "rechnen",
+    "fest": true,
+    "auftrag": "Rechenketten: Rechne immer mit dem letzten Ergebnis weiter. «…» ist das Ergebnis der Zeile darüber.",
+    "tipp": "48 : 6 = 8. In der nächsten Zeile rechnest du mit der 8 weiter: 8 · 9.",
+    "liste": "48 : 6 = __ | 8\n… · 9 = __ | 72\n… + 28 = __ | 100\n… : 25 = __ | 4\n125 · 8 = __ | 1000\n… − 280 = __ | 720\n… : 9 = __ | 80\n… · 6 = __ | 480\n4,5 + 5,5 = __ | 10\n… · 70 = __ | 700\n… : 7 = __ | 100\n… − 99 = __ | 1"
+   },
+   {
+    "typ": "richtigfalsch",
+    "auftrag": "Stimmt die Rechnung? Prüfe mit einem Rechentrick oder der Umkehraufgabe.",
+    "tipp": "Umkehraufgabe: 63 : 9 = 7, weil 9 · 7 = 63.",
+    "aussagen": "R: 6 · 32 = 12 · 16\nR: 24 · 25 = 600\nF: 63 : 9 = 8\nR: 19 + 20 + 21 = 3 · 20\nR: 99 · 4 = 400 − 1\nF: 2,5 + 1,75 = 4,15\nR: 640 : 8 = 80"
+   },
+   {
+    "typ": "auswahl",
+    "auftrag": "Überschlage. Wähle das ungefähre Ergebnis.",
+    "tipp": "Runde die Zahlen zuerst auf Zehner, Hunderter oder Tausender und rechne dann im Kopf.",
+    "fragen": "Ungefähr wie viel gibt 31 · 49?\n* ≈ 1500\n- ≈ 150\n- ≈ 1200\n- ≈ 15'000\n\nUngefähr wie viel gibt 59'700 + 20'400?\n* ≈ 80'000\n- ≈ 70'000\n- ≈ 90'000\n- ≈ 800'000\n\nUngefähr wie viel gibt 6 · 5,1?\n* ≈ 30\n- ≈ 24\n- ≈ 36\n- ≈ 300"
+   },
+   {
+    "typ": "rechnen",
+    "auftrag": "Rechne im Kopf.",
+    "fest": true,
+    "tipp": "Schreibe dir die Zwischenergebnisse auf, wenn die Aufgabe mehrere Schritte hat.",
+    "liste": "Ein Stadion hat 4000 Plätze. Es kommen 2650 Zuschauer. Wie viele Plätze bleiben leer? __ Plätze | 1350\nEin Zug fährt jeden Tag 25-mal die Strecke von 36 km. Wie viele Kilometer sind das? __ km | 900\nEine Packung mit 20 Kaugummis kostet 5 Franken. Wie viel kostet ein Kaugummi? __ Fr. | 0,25\nLina kauft ein Spiel für 27,50 Fr. und eine Karte für 2,50 Fr. Sie bezahlt mit 50 Franken. Wie viel bekommt sie zurück? __ Fr. | 20"
+   }
   ]
  }
 ];
