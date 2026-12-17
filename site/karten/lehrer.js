@@ -77,10 +77,58 @@ export function tipp(z){
 }
 
 /* Kurze Erklärung, was der Bot gerade gemacht hat (für die Sprechblase) */
-export function botErklaert(z, neue){
+export function botErklaert(z, neue, einfach = false){
   const t = neue.filter(x => !x.startsWith("—")).slice(-3).join(" ");
   if (!t) return "";
+  if (einfach) return t;
   if (/greift an/.test(t)) return t + " Jetzt kannst du blocken.";
   if (/wirkt/.test(t) && z.kette.length) return t + " Du darfst darauf antworten, bevor es wirkt.";
   return t;
+}
+
+/* Ganz einfache Tipps für Anfänger (Pipo 17.12.: «ich komme bei deinen Erklärungen nicht draus»):
+   zuerst, was du jetzt tun sollst, in einem kurzen Satz. Höchstens ein kurzer Grund dazu. */
+export function tippEinfach(z){
+  if (z.ende) return { text: z.ende.sieger === ICH ? "Du hast gewonnen! 🎉" : "Diesmal hat der Bot gewonnen. Versuch es nochmals!", ids: [] };
+  const w = z.wahl;
+  if (w && w.spieler !== ICH) return { text: "Warte kurz. Der Bot überlegt.", ids: [] };
+  const v = (w && w.spieler === ICH) || z.prio === ICH ? botZug(z, ICH) : null;
+  if (w){
+    if (w.art === "mulligan"){
+      const q = z.spieler[ICH].hand.filter(id => def(z.obj[id]).typ === "quelle").length;
+      return { text: `Du hast ${q} Quelle${q === 1 ? "" : "n"} auf der Hand. ` + (v.mulligan ? "Das ist nicht gut. Drück auf «Mulligan» für neue Karten." : "Das passt. Drück auf «Behalten»."), ids: [] };
+    }
+    if (w.art === "unterlegen") return { text: `Tippe ${w.n === 1 ? "1 Karte" : w.n + " Karten"} an. ${w.n === 1 ? "Sie kommt" : "Sie kommen"} unter dein Deck. Nimm eine, die du nicht brauchst.`, ids: v.ids || [] };
+    if (w.art === "angriff"){
+      const ids = v.ids || [];
+      return ids.length ? { text: `Tippe ${ids.map(id => n(z, id)).join(" und ")} an. Dann drück auf «Angreifen».`, ids }
+        : { text: "Greif diesmal nicht an. Der Gegner hat starke Blocker. Drück auf «Nicht angreifen».", ids: [] };
+    }
+    if (w.art === "block"){
+      const paare = Object.entries(v.block || {});
+      return paare.length ? { text: paare.map(([x, y]) => `Tippe zuerst ${n(z, x)} an, dann ${n(z, y)}.`).join(" ") + " So blockst du. Dann drück auf «Blocken».", ids: paare.flat() }
+        : { text: "Blocke nicht. Du würdest dein Wesen verlieren. Drück auf «Nicht blocken».", ids: [] };
+    }
+    if (w.art === "abwerfen") return { text: `Du hast zu viele Karten. Tippe ${w.n === 1 ? "1 Karte" : w.n + " Karten"} an, die du weglegst.`, ids: v.ids || [] };
+    if (w.art === "opfern") return { text: "Du musst ein Wesen weggeben. Tippe dein schwächstes an.", ids: [v.id] };
+    if (w.art === "ausloeserziel") return { text: "Eine Karte will ein Ziel. Tippe das leuchtende Ziel an.", ids: v.ziele || [] };
+  }
+  if (z.prio !== ICH) return { text: "Warte kurz. Der Bot ist dran.", ids: [] };
+  if (!v || v.art === "passen"){
+    const mein = z.aktiv === ICH;
+    if (z.kette.length) return { text: "Der Gegner hat etwas gespielt. Du kannst nichts dagegen tun. Drück auf «Auflösen».", ids: [] };
+    if (mein && z.schritt === "haupt1") return { text: "Du hast alles gespielt, was geht. Drück auf «Weiter zum Kampf».", ids: [] };
+    if (mein && z.schritt === "haupt2") return { text: "Dein Zug ist fertig. Drück auf «Zug beenden».", ids: [] };
+    return { text: "Hier musst du nichts tun. Drück auf «Weiter».", ids: [] };
+  }
+  const d = def(z.obj[v.id]), ziele = (v.ziele || []).filter(t => typeof t === "string");
+  if (v.art === "spielen" && d.typ === "quelle") return { text: `Tippe die Quelle ${d.name} an. So legst du sie hin. Sie gibt dir Kraft.`, ids: [v.id] };
+  if (v.art === "spielen"){
+    let t = `Tippe ${d.name} an. So spielst du die Karte.`;
+    if (ziele.length) t += ` Danach tippst du ${ziele.map(x => n(z, x)).join(" und ")} an.`;
+    else if ((v.ziele || []).some(x => typeof x === "number")) t += ` Danach tippst du auf ${v.ziele.includes(ICH) ? "deinen eigenen Namen" : "den Namen des Gegners"}.`;
+    if (d.typ === "wesen" && !(d.kw || []).includes("flink")) t += " Das Wesen darf erst im nächsten Zug angreifen.";
+    return { text: t, ids: [v.id].concat(ziele) };
+  }
+  return { text: `Tippe ${d.name} an. Die Karte kann etwas Besonderes.`, ids: [v.id].concat(ziele) };
 }

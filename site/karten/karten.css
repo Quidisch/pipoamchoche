@@ -394,3 +394,49 @@
 .fr-zoomseite{display:flex;flex-direction:column;gap:10px;max-width:420px}
 .fr-zoomseite .fr-wertbox{margin-top:0}
 .fr-zoomseite .fr-kwliste,.fr-zoomseite .fr-steck{max-width:none}
+/* Tutorials (Pipo 17.12.) */
+.fr-tut-stufen{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fr-tut-stufe{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--p);border:2px solid transparent;border-radius:16px;padding:14px 16px;color:inherit;font:inherit;cursor:pointer}
+.fr-tut-stufe:hover{border-color:rgba(255,255,255,.18)}
+.fr-tut-stufe.fertig{border-color:#6d9a5a}
+.fr-tut-emoji{font-size:34px;line-height:1}
+.fr-tut-stufe b{font-size:19px}
+.fr-tut-stufe small{color:var(--muted);font-size:14px;line-height:1.35}
+.fr-tut-balken{display:block;width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.fr-tut-balken i{display:block;height:100%;background:#6d9a5a;border-radius:4px}
+.fr-tut-lehrer{display:flex;gap:12px;align-items:center;margin:14px 0}
+.fr-tut-lehrer .fr-lehrer-bild{flex:0 0 64px;width:64px;height:64px;display:block}
+.fr-tut-lehrer select{margin-left:6px}
+label.fr-tut-lehrer{display:block}
+.fr-tut-liste{display:flex;flex-direction:column;gap:8px}
+.fr-tut-lektion{display:flex;align-items:center;gap:12px;background:var(--p);border:0;border-radius:12px;padding:12px 14px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fr-tut-lektion b{flex:1;font-size:17px}
+.fr-tut-lektion small{color:var(--muted)}
+.fr-tut-nr{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-weight:800}
+.fr-tut-lektion.fertig .fr-tut-nr{background:#6d9a5a;color:#fff}
+.fr-tut-lek{max-width:760px;margin:0 auto}
+.fr-tut-text{font-size:22px;line-height:1.45;margin:0;font-weight:600}
+.fr-tut-punkte{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.fr-tut-punkte i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.15)}
+.fr-tut-punkte i.war{background:#6d9a5a}.fr-tut-punkte i.jetzt{background:#e8dcc3;transform:scale(1.25)}
+.fr-tut-karten{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.fr-tut-karten .fr-karte{--b:150px;cursor:pointer}
+.fr-tut-kwahl{background:none;border:3px solid transparent;border-radius:14px;padding:4px;cursor:pointer}
+.fr-tut-kwahl.richtig{border-color:#6d9a5a;box-shadow:0 0 0 4px rgba(109,154,90,.35)}
+.fr-tut-kwahl.falsch{border-color:#c9643a;opacity:.6}
+.fr-tut-antworten{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.fr-tut-antwort{font-size:19px;padding:14px 18px;text-align:left}
+.fr-tut-antwort.richtig{background:#6d9a5a !important;color:#fff}
+.fr-tut-antwort.falsch{background:#8a4a32 !important;color:#fff;opacity:.75}
+.fr-tut-rueck{min-height:1.4em;font-size:18px;line-height:1.4;margin:8px 0;padding:0}
+.fr-tut-rueck.richtig,.fr-tut-rueck.falsch{padding:10px 14px;border-radius:12px}
+.fr-tut-rueck.richtig{background:rgba(109,154,90,.25)}
+.fr-tut-rueck.falsch{background:rgba(201,100,58,.22)}
+.fr-tut-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.fr-szene{background:rgba(255,255,255,.05);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;align-items:center;margin:10px 0}
+.fr-sz-reihe{display:flex;flex-direction:column;align-items:center;gap:6px}
+.fr-sz-wer{font-weight:700;font-size:16px}
+.fr-sz-karten{display:flex;gap:8px}.fr-sz-karten .fr-karte{--b:110px}
+.fr-sz-pfeil{font-size:18px;font-weight:800;color:#e8a06a}
+.fr-lehrer p.fr-einfach{font-size:1.15em;font-weight:600}
+@media (max-width:600px){.fr-tut-text{font-size:19px}.fr-tut-karten .fr-karte{--b:118px}.fr-tut-antwort{font-size:17px}}
