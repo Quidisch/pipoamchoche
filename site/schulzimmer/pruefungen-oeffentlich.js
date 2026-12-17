@@ -113,6 +113,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-1",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -143,6 +144,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-2",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -173,6 +175,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-3",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -201,6 +204,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-4",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -466,6 +470,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
     Teil 1 = mit Karte und Massstreifen, Teil 2 = ohne Karte (wie in den Lernzielen). Bilder = eigene Zeichnungen in pruefung-bilder/ (Windrose, Signaturen, Gemeinde-Skizze, Höhenprofil, Säntis-Skizze). */
  {
   id: "pub-nmg-appenzell-t1-1",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
@@ -494,6 +499,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t1-2",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
@@ -527,6 +533,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t1-3",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
@@ -560,6 +567,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t1-4",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
@@ -587,6 +595,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t1-5",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1",
   fach: "NMG",
@@ -618,6 +627,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t1-messen",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: true,
   name: "Appenzellerland Teil 1: Messen",
   fach: "NMG",
@@ -633,6 +643,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t2-1",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: false,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
@@ -656,6 +667,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t2-2",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: false,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
@@ -675,6 +687,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t2-3",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: false,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
@@ -697,6 +710,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t2-4",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: false,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
@@ -717,6 +731,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-nmg-appenzell-t2-5",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   karte: false,
   name: "Appenzellerland Teil 2",
   fach: "NMG",
@@ -742,6 +757,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-5",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -768,6 +784,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-6",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
@@ -793,6 +810,7 @@ window.PRUEFUNGEN_OEFFENTLICH = [
  },
  {
   id: "pub-deutsch-rechtschreiben-rep13-7",
+  vergangen: true, /* Pipo 17.12.: im Schülerbereich unter «Vergangene» */
   name: "Rechtschreiben (Repetition 1-3)",
   fach: "Deutsch",
   stufe: "5. Klasse",
