@@ -211,3 +211,6 @@
 .fr-codebox .fr-eingabe{font-family:ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;max-width:220px}
 .fr-boosterreihe .fr-booster{width:220px}
 .fr-kettenkarte{aspect-ratio:auto}.fr-kettenkarte .fr-rahmen{height:auto}
+.fr-lehrer p + p{margin-top:6px}
+.fr-lehrer .fr-rat{background:#fde3a7;border-radius:8px;padding:4px 8px;font-weight:700}
+.fr-lehrer .fr-bot{color:#5e536d;font-style:italic}

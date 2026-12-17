@@ -131,7 +131,7 @@ function spielWahl(ueben){
 if (typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__fr = { get z(){ return z; }, tun: a => tun(a), botZug };
 let z = null, ueben = false, verlauf = [], modus = null, auswahl = [], blockWahl = null, zielModus = null, botTimer = 0, letzterLog = 0, sprechblase = "", alleSchritte = false;
 function neuesSpiel(meinDeck, botDeck, mitLehrer){
-  ueben = mitLehrer; verlauf = []; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = "";
+  ueben = mitLehrer; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = "";
   z = R.neuesSpiel({ decks: [meinDeck, botDeck], namen: ["Du", "Bot"] });
   R.weiter(z);
   ansicht.innerHTML = "";
@@ -171,14 +171,74 @@ function autoPassen(){
   if (!mein && (s === "ende" || (s === "angreifer" && z.kampf && Object.keys(z.kampf.angreifer).length))) return false;
   return true;
 }
+let warnung = null, ratText = "";
 function tun(a, auto = false){
   if (!z) return;
+  /* Trainer: vor dem Weitergehen warnen, wenn man etwas Wichtiges vergisst (zweiter Klick geht trotzdem weiter) */
+  if (!auto && ueben && a.art === "passen" && !z.kette.length && z.aktiv === ICH && /^haupt/.test(z.schritt)){
+    const w = vergessen();
+    if (w && warnung !== w){ warnung = w; sprechblase = ""; ratText = w + " Drück nochmals «" + weiterText() + "», wenn du trotzdem weiter willst."; zeichneTisch(); return; }
+  }
+  warnung = null;
+  const rat = !auto && ueben ? trainerRat(a) : "";
   if (!auto && ueben) verlauf.push(R.kopie(z));
   if (verlauf.length > 40) verlauf.shift();
   const f = R.aktion(z, ICH, a);
   if (f){ if (!auto) verlauf.pop(); meldung(f); }
-  zielModus = null; auswahl = []; blockWahl = null; sprechblase = "";
+  zielModus = null; auswahl = []; blockWahl = null; sprechblase = ""; ratText = f ? "" : rat;
   takt();
+}
+/* Was hat man vergessen, bevor man die Hauptphase verlässt? */
+function vergessen(){
+  const m = R.moeglich(z, ICH);
+  if (m.some(x => x.art === "spielen" && R.def(z.obj[x.id]).typ === "quelle")) return "Halt! Du hast in diesem Zug noch keine Quelle gelegt. Quellen geben dir mehr Kraft für spätere Züge.";
+  const v = botZug(z, ICH);
+  if (v && v.art === "spielen" && R.def(z.obj[v.id]).typ === "wesen" && z.schritt === "haupt2") return `Du könntest noch ${R.def(z.obj[v.id]).name} spielen. Unbenutzte Kraft verfällt am Ende des Zuges.`;
+  return null;
+}
+/* Rückmeldung zum eigenen Zug: Vergleich mit dem, was der Trainer gemacht hätte */
+function trainerRat(a){
+  const v = botZug(z, ICH); if (!v) return "";
+  const nm = id => R.def(z.obj[id]).name;
+  const w = z.wahl;
+  if (w && w.art === "angriff"){
+    const ich = new Set(a.ids || []), er = new Set(v.ids || []);
+    const zuviel = [...ich].filter(id => !er.has(id)), zuwenig = [...er].filter(id => !ich.has(id));
+    if (!zuviel.length && !zuwenig.length) return ich.size ? "Gut angegriffen! 👍" : "";
+    let t = "";
+    for (const id of zuviel){
+      const w2 = R.werte(z, id);
+      const killer = z.feld.find(b => z.obj[b].kontrolle === BOT && R.istWesen(z, b) && !z.obj[b].getappt && (R.werte(z, b).kraft >= w2.ausdauer || R.hat(z, b, "giftzahn")) && !(w2.kw.has("fliegen") && !R.hat(z, b, "fliegen") && !R.hat(z, b, "netz")));
+      t += killer ? `Vorsicht: ${nm(id)} kann von ${nm(killer)} geblockt und zerstört werden. ` : `${nm(id)} anzugreifen ist riskant. `;
+    }
+    if (zuwenig.length) t += `${zuwenig.map(nm).join(", ")} hätte${zuwenig.length > 1 ? "n" : ""} gefahrlos angreifen können. `;
+    return "Trainer: " + t;
+  }
+  if (w && w.art === "block"){
+    const ich = a.block || {}, er = v.block || {};
+    const ein = Object.keys(z.kampf.angreifer).reduce((s, id) => s + Math.max(0, R.werte(z, id).kraft), 0);
+    if (!Object.keys(ich).length && ein >= z.spieler[ICH].leben) return "Achtung! Ohne Blocken verlierst du alle Lebenspunkte.";
+    for (const [b, an] of Object.entries(ich)){
+      const bw = R.werte(z, b), aw = R.werte(z, an);
+      if (aw.kraft >= bw.ausdauer && bw.kraft < aw.ausdauer && !bw.kw.has("giftzahn")) return `Trainer: ${nm(b)} stirbt beim Blocken, ohne ${nm(an)} zu zerstören. Das lohnt sich nur, wenn du sonst zu viel Schaden bekommst.`;
+    }
+    const gut = Object.entries(er).filter(([b, an]) => ich[b] !== an && R.werte(z, b).kraft >= R.werte(z, an).ausdauer && R.werte(z, an).kraft < R.werte(z, b).ausdauer);
+    if (gut.length) return `Trainer: ${nm(gut[0][0])} hätte ${nm(gut[0][1])} blocken und zerstören können, ohne selbst zu sterben.`;
+    return Object.keys(ich).length ? "Gut geblockt! 👍" : "";
+  }
+  if (a.art === "spielen" && v.art === "spielen" && a.id !== v.id && R.def(z.obj[a.id]).typ !== "quelle"){
+    const d = R.def(z.obj[a.id]);
+    if (d.typ === "wesen" && R.def(z.obj[v.id]).typ === "quelle") return "Tipp: Lege zuerst deine Quelle, dann hast du mehr Kraft.";
+  }
+  if (a.art === "spielen" && a.ziele && a.ziele.length){
+    const t = a.ziele[0];
+    const d = R.def(z.obj[a.id]);
+    const schlecht = (d.wirkung || []).some(x => ["schaden", "zerstoeren", "zurueck", "verbannen"].includes(x.op)) && typeof t === "string" && z.obj[t].kontrolle === ICH;
+    if (schlecht) return `Huch, du triffst dein eigenes Wesen (${nm(t)})! Mit «Zug zurück» kannst du das rückgängig machen.`;
+    const s = (d.wirkung || []).find(x => x.op === "schaden");
+    if (s && typeof t === "string" && R.werte(z, t).ausdauer - z.obj[t].schaden > s.n) return `Trainer: ${nm(t)} hält ${R.werte(z, t).ausdauer - z.obj[t].schaden} Schaden aus, ${d.name} macht nur ${s.n}. Es überlebt.`;
+  }
+  return "";
 }
 function zurueck(){
   if (!verlauf.length) return;
@@ -375,7 +435,8 @@ function steuerung(lt){
     knoepfe.push(h("button", { class: "fr-knopf haupt", on: { click: () => tun({ art: "passen" }) } }, z.kette.length ? "Auflösen" : weiterText()));
   } else text = "Der Bot ist dran …";
   box.append(h("div", { class: "fr-steuertext" }, text), h("div", { class: "fr-knoepfe" }, knoepfe));
-  if (lt || sprechblase) box.append(h("div", { class: "fr-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }), h("p", {}, sprechblase ? sprechblase + (lt ? " " + lt.text : "") : lt.text)));
+  if (lt || sprechblase) box.append(h("div", { class: "fr-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }),
+    h("div", {}, ratText ? h("p", { class: "fr-rat" }, ratText) : null, sprechblase ? h("p", { class: "fr-bot" }, sprechblase) : null, lt ? h("p", {}, lt.text) : null)));
   return box;
 }
 function weiterText(){

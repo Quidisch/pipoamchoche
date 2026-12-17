@@ -161,6 +161,86 @@ z("kristallprisma", "Kristallprisma", "geraet", null, { N: 3 }, "s", "{T}: Erzeu
 z("heiltrank", "Heiltrank", "geraet", null, { N: 1 }, "u", "{1}, {T}, opfere den Heiltrank: Du erhältst 4 Lebenspunkte.",
   { faehig: [{ kosten: { N: 1 }, drehen: true, opfern: true, wirkung: [{ op: "leben", n: 4 }] }] });
 
+
+/* ===================== Erweiterung «Zweite Welle» (Pipo 17.12.2026: «deutlich mehr Karten») ===================== */
+const E2 = [];
+const w2 = (...a) => { const k = w(...a); k.set = 2; E2.push(k.id); return k; };
+const z2 = (...a) => { const k = z(...a); k.set = 2; E2.push(k.id); return k; };
+/* Glut */
+w2("feuerdachs", "Feuerdachs", "G", { N: 2, G: 1 }, 3, 2, "u", [], "Wenn der Feuerdachs ins Spiel kommt, fügt er jedem Wesen des Gegners 1 Schaden zu.", { ausloeser: [{ wann: "eintritt", wirkung: [{ op: "schaden", z: "gegner_wesen", n: 1 }] }] });
+w2("glutwurm", "Glutwurm", "G", { G: 1 }, 2, 1, "g", ["durchbruch"], "");
+w2("kohlenkaefer", "Kohlenkäfer", "G", { G: 1 }, 1, 2, "g", [], "{1}{G}: Der Kohlenkäfer erhält +2/+0 bis zum Ende des Zuges.", { faehig: [{ kosten: { N: 1, G: 1 }, wirkung: [{ op: "staerken", z: "selbst", p: 2 }] }] });
+w2("funkenbote", "Funkenbote", "G", { G: 1 }, 1, 1, "g", [], "Wenn der Funkenbote stirbt, fügt er deinem Gegner 1 Schaden zu.", { ausloeser: [{ wann: "stirbt", wirkung: [{ op: "schaden", z: "gegner", n: 1 }] }] });
+w2("glutwolf", "Glutwolf", "G", { N: 2, G: 1 }, 3, 2, "g", ["flink"], "");
+w2("steinbrecher", "Steinbrecher", "G", { N: 2, G: 1 }, 4, 2, "u", [], "Wenn der Steinbrecher ins Spiel kommt, zerstöre einen Bann oder ein Gerät.", { ausloeser: [{ wann: "eintritt", ziel: "bann_geraet", wirkung: [{ op: "zerstoeren", z: 0 }] }] });
+w2("magmariese", "Magmariese", "G", { N: 4, G: 1 }, 5, 3, "g", ["durchbruch"], "");
+z2("brandpfeil", "Brandpfeil", "spontan", "G", { G: 1 }, "g", "Brandpfeil fügt einem Wesen mit Fliegen 4 Schaden zu.", { ziel: "wesen_flieger", wirkung: [{ op: "schaden", z: 0, n: 4 }] });
+z2("wutschrei", "Wutschrei", "spontan", "G", { N: 1, G: 1 }, "g", "Deine Wesen erhalten +2/+0 bis zum Ende des Zuges.", { wirkung: [{ op: "staerken", z: "eigene_wesen", p: 2 }] });
+z2("glutsturm", "Glutsturm", "ritual", "G", { N: 3, G: 2 }, "s", "Glutsturm fügt jedem Wesen des Gegners 2 Schaden zu.", { wirkung: [{ op: "schaden", z: "gegner_wesen", n: 2 }] });
+z2("schmelzofen", "Schmelzofen", "geraet", "G", { N: 2, G: 1 }, "u", "{T}: Der Schmelzofen fügt deinem Gegner 1 Schaden zu.", { faehig: [{ drehen: true, wirkung: [{ op: "schaden", z: "gegner", n: 1 }] }] });
+z2("glutkern", "Glutkern", "bann", "G", { N: 2, G: 2 }, "m", "Zu Beginn deiner Versorgung fügt der Glutkern deinem Gegner 2 Schaden zu.", { ausloeser: [{ wann: "versorgung", wirkung: [{ op: "schaden", z: "gegner", n: 2 }] }] });
+/* Flut */
+w2("bachforelle", "Bachforelle", "F", { F: 1 }, 1, 2, "g", ["unblockbar"], "");
+w2("eisvogel", "Eisvogel", "F", { N: 1, F: 1 }, 2, 1, "g", ["fliegen"], "");
+w2("libelle", "Bergsee-Libelle", "F", { N: 1, F: 1 }, 1, 2, "g", ["fliegen"], "Wenn die Libelle ins Spiel kommt, ziehe eine Karte.", { ausloeser: [{ wann: "eintritt", wirkung: [{ op: "ziehen", n: 1 }] }] });
+w2("nebelfrosch", "Nebelfrosch", "F", { F: 1 }, 1, 1, "g", [], "Wenn der Nebelfrosch ins Spiel kommt, tappe ein Wesen.", { ausloeser: [{ wann: "eintritt", ziel: "wesen_gegner", wirkung: [{ op: "drehen", z: 0 }] }] });
+w2("gletschergeist", "Gletschergeist", "F", { N: 3, F: 1 }, 2, 4, "u", ["fliegen"], "");
+w2("eisriese", "Eisriese", "F", { N: 5, F: 1 }, 4, 6, "g", [], "Wenn der Eisriese ins Spiel kommt, tappe ein Wesen des Gegners. Es enttappt im nächsten Enttappschritt nicht.", { ausloeser: [{ wann: "eintritt", ziel: "wesen_gegner", wirkung: [{ op: "frieren", z: 0 }] }] });
+w2("gezeitenhueterin", "Gezeitenhüterin", "F", { N: 2, F: 2 }, 3, 4, "m", ["fliegen"], "Immer wenn du einen Spontanzauber oder ein Ritual wirkst, ziehe eine Karte.", { ausloeser: [{ wann: "zauber", wirkung: [{ op: "ziehen", n: 1 }] }] });
+z2("vorahnung", "Vorahnung", "spontan", "F", { F: 1 }, "g", "Ziehe eine Karte. Dein Gegner legt die obersten 2 Karten seines Decks in die Ablage.", { wirkung: [{ op: "ziehen", n: 1 }, { op: "muehle", z: "gegner", n: 2 }] });
+z2("tiefensog", "Tiefensog", "ritual", "F", { N: 2, F: 1 }, "u", "Dein Gegner legt die obersten 6 Karten seines Decks in die Ablage.", { wirkung: [{ op: "muehle", z: "gegner", n: 6 }] });
+z2("wasserwand", "Wasserwand", "spontan", "F", { F: 1 }, "g", "Eines deiner Wesen erhält +0/+4 bis zum Ende des Zuges.", { ziel: "wesen_eigen", wirkung: [{ op: "staerken", z: 0, t: 4 }] });
+z2("spiegelsee", "Spiegelsee", "spontan", "F", { N: 2, F: 2 }, "u", "Neutralisiere einen Zauber. Ziehe eine Karte.", { ziel: "zauber", wirkung: [{ op: "neutralisieren" }, { op: "ziehen", n: 1 }] });
+z2("schneesturm", "Schneesturm", "ritual", "F", { N: 3, F: 1 }, "s", "Tappe alle Wesen des Gegners. Sie enttappen im nächsten Enttappschritt nicht.", { wirkung: [{ op: "frieren", z: "gegner_wesen" }] });
+/* Wald */
+w2("eichhoernchen", "Eichhörnchen", "W", { W: 1 }, 1, 1, "g", [], "Wenn das Eichhörnchen ins Spiel kommt, lege eine +1/+1-Marke auf eines deiner Wesen.", { ausloeser: [{ wann: "eintritt", ziel: "wesen_eigen", wirkung: [{ op: "marken", z: 0, n: 1 }] }] });
+w2("dachs", "Dachs", "W", { N: 1, W: 1 }, 2, 3, "g", [], "");
+w2("pilzsammler", "Pilzsammlerin", "W", { N: 2, W: 1 }, 2, 2, "g", [], "Wenn die Pilzsammlerin ins Spiel kommt, erzeuge einen 1/1 Pilzling-Spielstein.", { ausloeser: [{ wann: "eintritt", wirkung: [{ op: "stein", karte: "t_pilzling", n: 1 }] }] });
+w2("hornkaefer", "Hornkäfer", "W", { N: 2, W: 2 }, 4, 4, "u", ["waechter"], "");
+w2("baumhirte", "Baumhirte", "W", { N: 3, W: 1 }, 3, 5, "u", ["netz", "waechter"], "");
+w2("moosriese", "Moosriese", "W", { N: 4, W: 1 }, 5, 5, "g", [], "");
+w2("keilerkoenig", "Keiler-König", "W", { N: 3, W: 2 }, 5, 4, "s", ["durchbruch"], "Deine anderen Wesen erhalten +1/+0 und Durchbruch.", { statisch: [{ art: "herr", andere: true, p: 1, kw: ["durchbruch"] }] });
+w2("weltenbaum", "Weltenbaum", "W", { N: 4, W: 2 }, 0, 8, "m", ["verteidiger"], "{T}: Erzeuge eine Kraft beliebiger Farbe. Zu Beginn deiner Versorgung erhältst du 2 Lebenspunkte.", { kraft_gibt: "GFWLS", ausloeser: [{ wann: "versorgung", wirkung: [{ op: "leben", n: 2 }] }] });
+z2("wildwuchs", "Wildwuchs", "ritual", "W", { N: 2, W: 1 }, "u", "Suche in deinem Deck zwei Grund-Quellen und bringe sie getappt ins Spiel. Mische danach dein Deck.", { wirkung: [{ op: "quelle_suchen", n: 2 }] });
+z2("wurfnetz", "Wurfnetz", "spontan", "W", { W: 1 }, "g", "Zerstöre ein Wesen mit Fliegen.", { ziel: "wesen_flieger", wirkung: [{ op: "zerstoeren", z: 0 }] });
+z2("waldlauf", "Waldlauf", "spontan", "W", { N: 1, W: 1 }, "g", "Deine Wesen erhalten +1/+1 und Durchbruch bis zum Ende des Zuges.", { wirkung: [{ op: "staerken", z: "eigene_wesen", p: 1, t: 1, kw: ["durchbruch"] }] });
+z2("urkraft", "Urkraft", "ritual", "W", { N: 3, W: 1 }, "u", "Lege drei +1/+1-Marken auf eines deiner Wesen.", { ziel: "wesen_eigen", wirkung: [{ op: "marken", z: 0, n: 3 }] });
+/* Licht */
+w2("schneehase", "Schneehase", "L", { L: 1 }, 1, 2, "g", ["lebensdurst"], "");
+w2("gaemse", "Gämse", "L", { N: 1, L: 1 }, 2, 2, "u", ["erstschlag"], "");
+w2("alphornblaeser", "Alphornbläser", "L", { N: 1, L: 1 }, 1, 3, "u", [], "Deine anderen Wesen haben Wächter.", { statisch: [{ art: "herr", andere: true, kw: ["waechter"] }] });
+w2("alphirtin", "Alphirtin", "L", { N: 2, L: 1 }, 2, 3, "g", [], "Zu Beginn deiner Versorgung erhältst du 1 Lebenspunkt.", { ausloeser: [{ wann: "versorgung", wirkung: [{ op: "leben", n: 1 }] }] });
+w2("bergretterin", "Bergretterin", "L", { N: 3, L: 1 }, 2, 3, "u", [], "Wenn die Bergretterin ins Spiel kommt, bringe das teuerste Wesen aus deiner Ablage auf deine Hand zurück.", { ausloeser: [{ wann: "eintritt", wirkung: [{ op: "ausgraben_staerkstes" }] }] });
+w2("sonnenritter", "Sonnenritter", "L", { N: 3, L: 1 }, 3, 3, "u", ["erstschlag", "waechter"], "");
+w2("morgensterngreif", "Morgenstern-Greif", "L", { N: 4, L: 2 }, 5, 5, "m", ["fliegen", "erstschlag", "lebensdurst"], "");
+z2("sonnenschild", "Sonnenschild", "spontan", "L", { L: 1 }, "g", "Eines deiner Wesen wird unzerstörbar bis zum Ende des Zuges.", { ziel: "wesen_eigen", wirkung: [{ op: "staerken", z: 0, kw: ["unzerstoerbar"] }] });
+z2("laeuterung", "Läuterung", "spontan", "L", { N: 1, L: 1 }, "g", "Zerstöre einen Bann oder ein Gerät.", { ziel: "bann_geraet", wirkung: [{ op: "zerstoeren", z: 0 }] });
+z2("blendung", "Blendung", "spontan", "L", { L: 1 }, "g", "Tappe ein Wesen. Du erhältst 2 Lebenspunkte.", { ziel: "wesen", wirkung: [{ op: "drehen", z: 0 }, { op: "leben", n: 2 }] });
+z2("morgenrot", "Morgenrot", "ritual", "L", { N: 2, L: 1 }, "u", "Lege eine +1/+1-Marke auf jedes deiner Wesen.", { wirkung: [{ op: "marken", z: "eigene_wesen", n: 1 }] });
+z2("adlerhorst", "Adlerhorst", "ritual", "L", { N: 4, L: 1 }, "u", "Erzeuge drei 1/1 Lichtfunke-Spielsteine mit Fliegen.", { wirkung: [{ op: "stein", karte: "t_lichtfunke", n: 3 }] });
+/* Schatten */
+w2("fledermaus", "Fledermaus", "S", { S: 1 }, 1, 1, "g", ["fliegen"], "");
+w2("sumpfkroete", "Sumpfkröte", "S", { N: 1, S: 1 }, 2, 2, "g", [], "Wenn die Sumpfkröte stirbt, wirft dein Gegner eine zufällige Karte ab.", { ausloeser: [{ wann: "stirbt", wirkung: [{ op: "abwerfen", z: "gegner", n: 1 }] }] });
+w2("schattenkatze", "Schattenkatze", "S", { N: 1, S: 1 }, 2, 1, "u", ["unblockbar"], "");
+w2("knochenwolf", "Knochenwolf", "S", { N: 2, S: 1 }, 3, 2, "g", [], "Wenn der Knochenwolf ins Spiel kommt, verliert dein Gegner 1 Lebenspunkt.", { ausloeser: [{ wann: "eintritt", wirkung: [{ op: "leben", z: "gegner", n: -1 }] }] });
+w2("nebelkraehe", "Nebelkrähe", "S", { N: 2, S: 1 }, 2, 2, "u", ["fliegen"], "Wenn die Nebelkrähe ins Spiel kommt, wirft dein Gegner eine zufällige Karte ab.", { ausloeser: [{ wann: "eintritt", wirkung: [{ op: "abwerfen", z: "gegner", n: 1 }] }] });
+w2("irrlichtmutter", "Irrlicht-Mutter", "S", { N: 2, S: 1 }, 1, 1, "g", [], "Wenn die Irrlicht-Mutter ins Spiel kommt, erzeuge zwei 1/1 Irrlicht-Spielsteine.", { ausloeser: [{ wann: "eintritt", wirkung: [{ op: "stein", karte: "t_irrlicht", n: 2 }] }] });
+w2("gruftwaechter", "Gruftwächter", "S", { N: 3, S: 1 }, 5, 4, "g", [], "Wenn der Gruftwächter ins Spiel kommt, verlierst du 2 Lebenspunkte.", { ausloeser: [{ wann: "eintritt", wirkung: [{ op: "leben", n: -2 }] }] });
+w2("schattenfuerstin", "Schattenfürstin", "S", { N: 3, S: 2 }, 4, 4, "m", ["fliegen", "giftzahn"], "Wenn die Schattenfürstin ins Spiel kommt, erhalten alle Wesen des Gegners −1/−1 bis zum Ende des Zuges.", { ausloeser: [{ wann: "eintritt", wirkung: [{ op: "staerken", z: "gegner_wesen", p: -1, t: -1 }] }] });
+z2("nachtstich", "Nachtstich", "spontan", "S", { S: 1 }, "g", "Ein Wesen erhält −1/−1 bis zum Ende des Zuges. Du erhältst 1 Lebenspunkt.", { ziel: "wesen", wirkung: [{ op: "staerken", z: 0, p: -1, t: -1 }, { op: "leben", n: 1 }] });
+z2("moorfluch", "Moorfluch", "ritual", "S", { N: 3, S: 1 }, "g", "Zerstöre ein Wesen. Dein Gegner verliert 2 Lebenspunkte.", { ziel: "wesen_gegner", wirkung: [{ op: "zerstoeren", z: 0 }, { op: "leben", z: "gegner", n: -2 }] });
+z2("dunklerhandel", "Dunkler Handel", "ritual", "S", { N: 1, S: 1 }, "u", "Ziehe zwei Karten. Du verlierst 2 Lebenspunkte.", { wirkung: [{ op: "ziehen", n: 2 }, { op: "leben", n: -2 }] });
+z2("grabesruf", "Grabesruf", "ritual", "S", { N: 3, S: 1 }, "s", "Bringe das teuerste Wesen aus deiner Ablage direkt ins Spiel.", { wirkung: [{ op: "ausgraben_staerkstes", aufsFeld: true }] });
+/* Farblos */
+w2("holzbaer", "Holzbär", null, { N: 4 }, 3, 3, "g", ["waechter"], "");
+z2("gleitschirm", "Gleitschirm", "geraet", null, { N: 2 }, "u", "Das ausgerüstete Wesen erhält +1/+0 und Fliegen. Ausrüsten {2}",
+  { statisch: [{ art: "angelegt", p: 1, kw: ["fliegen"] }], faehig: [{ kosten: { N: 2 }, ausruesten: true, name: "Ausrüsten" }] });
+z2("taschenmesser", "Taschenmesser", "geraet", null, { N: 1 }, "g", "Das ausgerüstete Wesen erhält +1/+0 und Erstschlag. Ausrüsten {1}",
+  { statisch: [{ art: "angelegt", p: 1, kw: ["erstschlag"] }], faehig: [{ kosten: { N: 1 }, ausruesten: true, name: "Ausrüsten" }] });
+z2("kuhglocke", "Kuhglocke", "geraet", null, { N: 2 }, "u", "Deine Wesen erhalten +0/+1.", { statisch: [{ art: "herr", t: 1 }] });
+z2("wegweiser", "Wegweiser", "geraet", null, { N: 2 }, "u", "{2}, {T}: Ziehe eine Karte.", { faehig: [{ kosten: { N: 2 }, drehen: true, wirkung: [{ op: "ziehen", n: 1 }] }] });
+export const ERWEITERUNG = E2;
+
 export const KARTEN = K;
 export const SAMMEL = Object.values(K).filter(k => !k.stein);
 
