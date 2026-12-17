@@ -348,6 +348,8 @@ function menu(){
     <h3>Geissen-Jagd</h3><div class="gj-wl">${["g1", "g2", "g3"].map(karteS).join("")}</div>
     <h3>Puzzle ohne Grenzen</h3><div class="gj-wl">${["p1", "p2", "p3"].map(karteS).join("")}</div>
     <h3>Für die Prüfung</h3><div class="gj-wl gj-wl2">${karteS("j3")}<button class="gj-wahl gj-ent" data-spiel="ent" ${zu ? "disabled" : ""}><b>Entdecken</b><span>Mit allen Grenzen und Nummern: Tippe an und lerne die Namen.</span></button></div>
+ 
+    ${window.Mitnehmen ? `<div class="gj-mit">${Mitnehmen.knopf()}</div>` : ""}
   </div>`;
   m.scrollTop = 0;
   heim();
@@ -359,6 +361,8 @@ function onClick(e){
   if (b.hasAttribute("data-zu")){ close(); return; }
   if (b.hasAttribute("data-ton")){ P.ton = !P.ton; save(); setTon(); return; }
   if (b.hasAttribute("data-menu")){ menu(); return; }
+  /* Pipo 18.12.: Spielstand mit Code mitnehmen (mitnehmen.js) */
+  if (b.hasAttribute("data-mitnehmen")){ Mitnehmen.oeffnen(() => { P = Object.assign({ best: {}, sterne: {}, ton: true }, LS.get(KEY, {}) || {}); if (ov && !G) menu(); }); return; }
   if (b.dataset.spiel){ const z = zeit(); if (!z.offen && !TEST){ menu(); return; }
     const id = b.dataset.spiel; /* Pipo 10.12.: gleiches Passwort wie Biber-Sprung, einmal pro Gerät */
     if (!heuteFrei() && window.SpielPasswort?.gesperrt()){ SpielPasswort.fragen(ov, () => ov && starte(id), HUND_KLEIN); return; }
@@ -701,7 +705,7 @@ async function ende(verloren){
   </div>`;
 }
 
-addEventListener("keydown", e => { if (!ov || e.key !== "Escape") return; e.preventDefault(); close(); }, true);
+addEventListener("keydown", e => { if (!ov || e.key !== "Escape" || window.Mitnehmen?.offen()) return; e.preventDefault(); close(); }, true);
 const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); return { sterne: Object.values(P.sterne || {}).reduce((a, b) => a + b, 0), von: Object.keys(SPIELE).length * 3 }; };
 window.GemeindeJagd = { open, close, offen: () => !!ov, stand, bild, zeit, test: v => { TEST = !!v; } };
 })();

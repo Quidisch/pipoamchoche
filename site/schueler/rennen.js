@@ -105,6 +105,7 @@
         <button class="kr-gross kr-rang" data-act="rang"><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/> <path d="M4 22h16"/> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg></span><b>Rangliste</b><small>die schnellsten Rechner</small></button>
       </div>
       <p class="kr-klein">Deine Rennsterne: ★ ${best} von ${von} · <button class="kr-link" data-act="tausch">Sterne und Taler tauschen</button></p>
+      ${window.Mitnehmen ? `<div class="kr-mit">${Mitnehmen.knopf()}</div>` : ""}
     </div>`;
   }
 
@@ -567,6 +568,8 @@
   function klick(e){
     const b = e.target.closest("button, [data-codeform]"); if (!b || b.disabled) return;
     if (b.dataset.k){ tippen(b.dataset.k); return; }
+    /* Pipo 18.12.: Spielstand mit Code mitnehmen (mitnehmen.js) */
+    if (b.hasAttribute("data-mitnehmen")){ Mitnehmen.oeffnen(() => { P = laden(); pruefen(); if (ov && ansicht === "menu") zeige("menu"); }); return; }
     if (b.dataset.stufe){ P.stufe = +b.dataset.stufe; speichern(); thema(G ? G.modusWahl : "solo"); return; }
     if (b.dataset.th){ P.thema = b.dataset.th; speichern(); thema(G ? G.modusWahl : "solo"); return; }
     if (b.dataset.slot){ ladenZeigen(b.dataset.slot); return; }
@@ -596,7 +599,7 @@
   }
   document.addEventListener("submit", e => { if (ov && e.target.matches("[data-codeform]")){ e.preventDefault(); mitfahren(ov.querySelector("[data-code]").value); } });
   function taste(e){
-    if (!ov || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!ov || e.metaKey || e.ctrlKey || e.altKey || window.Mitnehmen?.offen()) return;
     if (ov.querySelector(".sp-pw")) return;   /* Passwortfenster tippt selbst */
     if (ansicht === "rennen" && G && G.auf && !e.target.matches("input")){
       if (/^[0-9]$/.test(e.key)){ tippen(e.key); e.preventDefault(); }

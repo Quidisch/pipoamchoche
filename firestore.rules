@@ -564,6 +564,17 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.u == request.auth.uid && resource.data.e == "";
     }
 
+    // Spielstand mitnehmen (Pipo 18.12.2026): alle Spiele im Schülerbereich (auch Schach, Kartenspiel) mit einem Code auf ein
+    // anderes Gerät. Nur { d: Spielstand als Text, t: Zeitpunkt }, ohne Namen, ohne Anmeldung. Nur neu anlegen, nie ändern
+    // oder löschen, nicht auflisten. Lesen nur mit dem genauen Code und nur 30 Tage lang.
+    match /mitnehmen/{code} {
+      allow get: if resource.data.t > request.time - duration.value(30, 'd');
+      allow create: if code.matches('^[A-HJKMNP-Z2-9]{8}$')
+                    && request.resource.data.keys().hasOnly(['d', 't']) && request.resource.data.keys().hasAll(['d', 't'])
+                    && request.resource.data.d is string && request.resource.data.d.size() <= 400000
+                    && request.resource.data.t == request.time;
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;

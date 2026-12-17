@@ -235,6 +235,7 @@ export function starten(root, opt = {}){
         <button type="button" data-nav="rang">${ic("rang")}Rangliste</button>
         <button type="button" data-nav="laden">${ic("laden")}Laden</button>
         <button type="button" data-nav="profil">${ic("profil")}Profil</button>
+        ${window.Mitnehmen ? `<button type="button" data-mitnehmen>${Mitnehmen.icon}Mitnehmen</button>` : ""}
       </div>
       <details class="sch-regeln"><summary>Wie ziehen die Figuren?</summary>
         <ul>${[["k", "zieht ein Feld in jede Richtung. Er darf nie im Schach stehen."], ["q", "zieht beliebig weit gerade und schräg."], ["r", "zieht beliebig weit gerade."], ["b", "zieht beliebig weit schräg."], ["n", "springt in L-Form (2 Felder gerade, 1 zur Seite) und darf über Figuren springen."], ["p", "zieht ein Feld vorwärts (vom Start aus auch zwei) und schlägt schräg vorwärts. Am anderen Ende wird er zu einer neuen Figur."]]
@@ -242,6 +243,8 @@ export function starten(root, opt = {}){
         <p>Schachmatt: Der König steht im Schach und kann nicht mehr entkommen. Wer das schafft, gewinnt. Patt (nicht im Schach, aber kein Zug möglich) ist unentschieden.</p>
       </details>`;
     panel.querySelector("[data-lokal]").addEventListener("click", () => lokalePartie("lokal"));
+    /* Pipo 18.12.: Spielstand mit Code auf ein anderes Gerät mitnehmen (../schueler/mitnehmen.js, nur im Schülerbereich) */
+    panel.querySelector("[data-mitnehmen]")?.addEventListener("click", () => Mitnehmen.oeffnen(() => { if (ansicht === "menu") zeigeMenu(); }));
     /* laufende Partien: online (gespeichert), gegen den Bot, zu zweit */
     const box = panel.querySelector(".sch-laufend"), zeilen = [];
     const bot = LS.get("schach.bot", null), lok = LS.get("schach.lokal", null);

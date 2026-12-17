@@ -1,0 +1,37 @@
+/* Pipo 18.12.2026: Spielstand mit Code mitnehmen (mitnehmen.js). Liegt über allen Spielen. */
+.mn{position:fixed;inset:0;z-index:180000;visibility:visible!important;display:grid;padding:16px;background:rgba(20,18,16,.66);overflow-y:auto;font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;animation:mn-ein .2s ease-out}
+.mn-blatt{position:relative;margin:auto;width:min(480px,100%);background:#fffdf9;color:#221e1b;border-radius:22px;padding:24px 20px 20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6);text-align:left;line-height:1.45}
+.mn-blatt h3{margin:4px 0 8px;font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;font-size:1.5rem;text-align:center}
+.mn-blatt p{margin:0 0 10px}
+.mn-ic{display:grid;place-items:center;width:58px;height:58px;margin:0 auto;border-radius:18px;background:#e6ecf7;color:#3d5a95}
+.mn-ic svg{width:32px;height:32px}
+.mn-zu{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:#efe8df;color:#221e1b;display:grid;place-items:center;cursor:pointer}
+.mn-zu svg{width:20px;height:20px}
+.mn-teil{margin-top:14px;padding:14px;border-radius:16px;background:#f6f2ec}
+.mn-teil h4{margin:0 0 10px;font-size:1rem}
+.mn-klein{font-size:.92rem;color:#6e675f}
+.mn-code{margin:0 0 8px;padding:12px;border-radius:14px;background:#e6ecf7;text-align:center}
+.mn-code span{display:block;font-size:.9rem;color:#3d5a95;font-weight:700}
+.mn-code strong{display:block;margin-top:4px;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:clamp(1.8rem,8vw,2.3rem);letter-spacing:.12em;color:#22314f;user-select:all;-webkit-user-select:all}
+.mn-form{display:flex;flex-wrap:wrap;gap:8px}
+.mn-form label{flex:1 1 150px;min-width:0}
+.mn-form input{width:100%;font:inherit;font-size:1.2rem;font-weight:700;color:#221e1b;background:#fff;border:2px solid #e5ddd2;border-radius:14px;padding:10px 14px;min-height:52px;text-transform:uppercase;letter-spacing:.06em;-webkit-appearance:none;appearance:none}
+.mn-form input::placeholder{text-transform:none;letter-spacing:0;font-weight:400}
+.mn-form input:focus{outline:none;border-color:#3d5a95}
+.mn-wackel{animation:mn-wackel .35s}
+.mn-b1{border:0;background:#3d5a95;color:#fff;border-radius:14px;padding:0 20px;min-height:52px;font:inherit;font-weight:800;cursor:pointer}
+.mn-teil>.mn-b1{width:100%}
+.mn-b1:disabled{opacity:.6}
+.mn-b2{display:block;width:100%;margin-top:16px;border:0;background:#2b2724;color:#f3ede4;border-radius:14px;padding:12px;font:inherit;font-weight:800;min-height:50px;cursor:pointer}
+.mn-ok{text-align:center}
+.mn-ok .mn-b1{width:100%;margin-top:6px}
+.mn-fehler{margin:10px 0 0!important;color:#9c321e;font-weight:700}
+.mn-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Knopf in den Spielmenüs */
+.mn-knopf.mn-knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;border:2px solid rgba(61,90,149,.35)!important;background:#e6ecf7!important;color:#22314f!important;opacity:1!important;border-radius:999px;padding:8px 16px;min-height:44px;font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.mn-knopf svg{width:20px;height:20px;flex:none}
+@keyframes mn-ein{from{opacity:0}}
+@keyframes mn-wackel{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion: reduce){.mn,.mn-wackel{animation:none}}
+.bb-mit,.gj-mit,.ab-mit,.kr-mit,.sr-mit{text-align:center;margin-top:4px}
+[data-mitnehmen] svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none}
