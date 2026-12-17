@@ -27,7 +27,7 @@ const IC = {
   eye: ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')
 };
 /* Fächer mit eigener Farbe; andere Fächer (frei eingegeben) kommen danach in Grau */
-const FAECHER = [["Mathematik", "#2f6fb0"], ["Deutsch", "#c8452c"], ["Französisch", "#2f7d6d"], ["Englisch", "#7b5ea7"], ["NMG", "#5f8a3a"],
+const FAECHER = [["Ferientraining", "#d9822b"], ["Mathematik", "#2f6fb0"], ["Deutsch", "#c8452c"], ["Französisch", "#2f7d6d"], ["Englisch", "#7b5ea7"], ["NMG", "#5f8a3a"],
   ["Musik", "#b5527a"], ["Bildnerisches Gestalten", "#c27c1e"], ["Medien und Informatik", "#3d7f95"], ["Sport", "#8a6a3a"]];
 const NOF = "Ohne Fach";
 const colOf = f => (FAECHER.find(x => x[0] === f) || [0, "#8a7a68"])[1];
