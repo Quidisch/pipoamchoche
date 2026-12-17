@@ -11,9 +11,10 @@
 import { Chess } from "./vendor/chess.js";
 import { figur, NAME, BUCHSTABE } from "./figuren.js";
 import * as netz from "./netz.js";
-import * as skins from "./skins.js";
-import * as sterne from "./sterne.js";
-import { LEVEL } from "./bot.js";
+import * as skins from "./skins.js?v=2";
+import * as sterne from "./sterne.js?v=3";
+import { LEVEL } from "./bot.js?v=2";
+import { engineZug, vorladen, neuePartie as engineNeu } from "./engine.js?v=1";
 
 /* Gespeichert wird unter «tafel.schach.…»: So nimmt das Website-Konto Profil, Sterne und Skins auf alle Geräte mit. */
 const K = k => k.startsWith("schach.") ? "tafel." + k : k;
@@ -38,9 +39,9 @@ const ENDE = {
   material: "Zu wenig Figuren für ein Matt", remis: "Remis vereinbart", aufgabe: "Aufgegeben", zeit: "Zeit abgelaufen", abbruch: "Partie abgebrochen"
 };
 const WERT = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-const BOT_STERNE = [1, 2, 3, 5];
+const BOT_STERNE = [1, 2, 4, 10];
 const BOT_FIG = ["p", "n", "r", "q"];
-const BOT_TEXT = ["Zieht oft einfach irgendwas. Perfekt zum Anfangen.", "Schlägt gerne Figuren, übersieht aber manches.", "Rechnet ein paar Züge voraus. Pass auf deine Figuren auf!", "Denkt lange nach und spielt sehr stark."];
+const BOT_TEXT = ["Zieht oft einfach irgendwas. Perfekt zum Anfangen.", "Schlägt gerne Figuren, übersieht aber manches.", "Spielt mit der Schach-Engine Stockfish, macht aber absichtlich Fehler.", "Stockfish mit voller Kraft. Stärker als jeder Grossmeister!"];
 const P = (d, s = "") => `<svg viewBox="0 0 24 24" ${s}>${d}</svg>`;
 const ICON = {
   blitz: P('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
@@ -86,12 +87,17 @@ function klick(schlag){
 
 /* ---------- Bot im Hintergrund ---------- */
 let worker = null, workerKaputt = false;
-function botRechnen(fen, level){
+async function botRechnen(fen, level){
+  const L = LEVEL[level - 1];
+  if (L && L.sf){ const t0 = Date.now(); const z = await engineZug(fen, L.sf); if (z){ const rest = 500 - (Date.now() - t0); if (rest > 0) await new Promise(r => setTimeout(r, rest)); return z; } }
+  return eigenerBot(fen, level);
+}
+function eigenerBot(fen, level){
   return new Promise(res => {
-    const ohneWorker = () => import("./bot.js").then(m => setTimeout(() => res(m.besterZug(fen, level)), 30)).catch(() => res(null));
+    const ohneWorker = () => import("./bot.js?v=2").then(m => setTimeout(() => res(m.besterZug(fen, level)), 30)).catch(() => res(null));
     if (workerKaputt || typeof Worker === "undefined") return ohneWorker();
     try{
-      worker ||= new Worker(new URL("./bot-worker.js?v=1", import.meta.url), { type: "module" });
+      worker ||= new Worker(new URL("./bot-worker.js?v=2", import.meta.url), { type: "module" });
       const id = Math.random();
       const fertig = e => { if (e.data && e.data.id === id){ aufraeumen(); res(e.data.zug); } };
       const fehler = () => { aufraeumen(); workerKaputt = true; worker = null; ohneWorker(); };
@@ -168,8 +174,10 @@ export function starten(root, opt = {}){
     root.style.setProperty("--sch-hell", b.hell); root.style.setProperty("--sch-dunkel", b.dunkel);
     root.style.setProperty("--sch-brett", b.brett || "none");
     root.style.setProperty("--sch-ko-h", (b.ko || [])[0] || b.dunkel); root.style.setProperty("--sch-ko-d", (b.ko || [])[1] || b.hell);
+    root.style.setProperty("--sch-mark", skins.farbe().farbe);
     root.dataset.figuren = skins.figuren().id;
   }
+  const meinBild = f => { const b = skins.bild(); return b.emoji ? `<span class="sch-emoji">${b.emoji}</span>` : fig(f, "p"); };
   skinAnwenden();
   const fig = (f, a) => figur(f, a, skins.figuren().id);
 
@@ -199,7 +207,7 @@ export function starten(root, opt = {}){
     const c = new Chess();
     brettMalen({ chess: c, unten: "w" });
     $('.sch-spieler[data-pos="oben"]').innerHTML = `<span class="sch-avatar leer">${ic("profil")}</span><span class="sch-sp-name"><b>Gegner</b></span>`;
-    $('.sch-spieler[data-pos="unten"]').innerHTML = `<span class="sch-avatar">${fig("w", "p")}</span><span class="sch-sp-name"><b>${E(name() || "Du")}</b></span>`;
+    $('.sch-spieler[data-pos="unten"]').innerHTML = `<span class="sch-avatar">${meinBild("w")}</span><span class="sch-sp-name"><b>${E(name() || "Du")}</b></span>`;
     $('.sch-spieler[data-pos="oben"]').className = $('.sch-spieler[data-pos="unten"]').className = "sch-spieler";
   }
 
@@ -326,7 +334,7 @@ export function starten(root, opt = {}){
     const gewaehlt = LS.get("schach.botLevel", 1);
     panel.innerHTML = `${kopf("Gegen den Bot")}
       <div class="sch-bots" role="radiogroup" aria-label="Level">${LEVEL.map((L, i) => `<button type="button" role="radio" aria-checked="${L.n === gewaehlt}" data-lvl="${L.n}">
-        <span class="sch-bot-fig">${fig("b", BOT_FIG[i])}</span><span class="sch-bot-t"><b>Level ${L.n}: ${L.name}</b><small>${BOT_TEXT[i]}</small></span>
+        <span class="sch-bot-fig">${fig("b", BOT_FIG[i])}</span><span class="sch-bot-t"><b>Level ${L.n}: ${L.name} <em class="sch-elo">ca. ${L.elo}</em></b><small>${BOT_TEXT[i]}</small></span>
         <span class="sch-bot-st">${ic("stern")}${BOT_STERNE[i]}</span></button>`).join("")}</div>
       ${farbWahl()}
       <button type="button" class="sch-gross" id="schBotLos">${ic("bot")}Spielen</button>
@@ -375,26 +383,34 @@ export function starten(root, opt = {}){
 
   function zeigeLaden(tab){
     tab = tab || LS.get("schach.ladenTab", "figuren");
+    if (!skins.liste(tab).length) tab = "figuren";
     const a = sterne.aufstellung(), st = skins.stand();
+    const mini = (h, d, extra = "") => `<span class="sch-vor-brett" style="--h:${h};--d:${d};--b:none">${extra}<i></i><i></i><i></i><i></i>${fig("w", "n").replace('class="sch-fig"', 'class="sch-fig v1"')}${fig("b", "q").replace('class="sch-fig"', 'class="sch-fig v2"')}</span>`;
+    const vorschau = (art, x) => {
+      if (art === "brett") return `<span class="sch-vor-brett" style="--h:${x.hell};--d:${x.dunkel};--b:${x.brett || "none"}"><i></i><i></i><i></i><i></i>${figur("w", "n", skins.figuren().id).replace('class="sch-fig"', 'class="sch-fig v1"')}${figur("b", "q", skins.figuren().id).replace('class="sch-fig"', 'class="sch-fig v2"')}</span>`;
+      if (art === "farbe"){ const b = skins.brett(); return `<span class="sch-vor-brett sch-vor-farbe" style="--h:${b.hell};--d:${b.dunkel};--b:${b.brett || "none"};--m:${x.farbe}"><i></i><i></i><i></i><i></i>${fig("w", "n").replace('class="sch-fig"', 'class="sch-fig v1"')}${fig("b", "q").replace('class="sch-fig"', 'class="sch-fig v2"')}</span>`; }
+      if (art === "bild") return `<span class="sch-vor-bild">${x.emoji ? `<span class="sch-emoji">${x.emoji}</span>` : fig("w", "p")}</span>`;
+      return `<span class="sch-vor-fig">${["k", "q", "n"].map(t => figur("w", t, x.id)).join("")}${["k", "q", "n"].map(t => figur("b", t, x.id)).join("")}</span>`;
+    };
     const karte = (art, x) => {
-      const hat = skins.hat(art, x.id), aktiv = (art === "brett" ? st.brett : st.figuren) === x.id || (!hat && false);
-      const vorschau = art === "brett"
-        ? `<span class="sch-vor-brett" style="--h:${x.hell};--d:${x.dunkel};--b:${x.brett || "none"}"><i></i><i></i><i></i><i></i>${figur("w", "n", skins.figuren().id).replace('class="sch-fig"', 'class="sch-fig v1"')}${figur("b", "q", skins.figuren().id).replace('class="sch-fig"', 'class="sch-fig v2"')}</span>`
-        : `<span class="sch-vor-fig">${["k", "q", "n"].map(t => figur("w", t, x.id)).join("")}${["k", "q", "n"].map(t => figur("b", t, x.id)).join("")}</span>`;
+      const hat = skins.hat(art, x.id), aktiv = st[art] === x.id || (!st[art] && x.preis === 0 && x === skins.liste(art)[0]);
       const knopf = aktiv ? `<span class="sch-gewaehlt">Gewählt</span>` : hat ? `<button type="button" data-wahl-skin="${art}:${x.id}">Wählen</button>`
         : `<button type="button" data-kauf="${art}:${x.id}" ${a.guthaben < x.preis ? "disabled" : ""}>${ic("stern")}${x.preis}</button>`;
-      return `<li class="${aktiv ? "aktiv" : ""}">${vorschau}<b>${x.name}</b>${knopf}</li>`;
+      return `<li class="${aktiv ? "aktiv" : ""}">${vorschau(art, x)}<b>${x.name}</b>${knopf}</li>`;
     };
+    const TABS = [["figuren", "Figuren"], ["brett", "Bretter"], ["farbe", "Farben"], ["bild", "Bilder"]];
+    const hinweisTab = { farbe: "Die Farbe zeigt den letzten Zug und das Feld, das du gewählt hast.", bild: "Dein Profilbild steht neben deinem Namen beim Spielen und im Profil." }[tab] || "";
     panel.innerHTML = `${kopf("Laden")}
       <div class="sch-guthaben">${ic("stern")}<div><b>${a.guthaben} Sterne</b><small>Übungsprüfungen ${a.pruef} · Spiele ${a.spiele} · Schach ${a.schach}${a.ausgegeben ? ` · ausgegeben ${a.ausgegeben}` : ""}</small></div></div>
-      <div class="sch-tabs" role="tablist"><button type="button" role="tab" aria-selected="${tab === "figuren"}" data-tab="figuren">Figuren</button><button type="button" role="tab" aria-selected="${tab === "brett"}" data-tab="brett">Bretter</button></div>
-      <ul class="sch-skins">${(tab === "brett" ? skins.BRETTER : skins.FIGUREN).map(x => karte(tab, x)).join("")}</ul>
-      <p class="sch-klein">Sterne bekommst du bei den Übungsprüfungen (bis 3 pro Prüfung), in den Spielen im Schülerbereich und beim Schach (Sieg online 3, Remis 1, Bot besiegt 1 bis 5).</p>
-      <p class="sch-klein sch-lizenz">Figuren: freie Figurensätze von Maurizio Monge (MIT), Colin M.L. Burnett und Armando Hernandez Marroquin (GPL), Alexis Luengas (Apache), Nikolay Anzarov und Kosal Sen (CC BY 4.0), RhosGFX (CC0).</p>`;
+      <div class="sch-tabs sch-tabs4" role="tablist">${TABS.map(([id, t]) => `<button type="button" role="tab" aria-selected="${tab === id}" data-tab="${id}">${t}</button>`).join("")}</div>
+      ${hinweisTab ? `<p class="sch-klein sch-tabhinweis">${hinweisTab}</p>` : ""}
+      <ul class="sch-skins">${skins.liste(tab).map(x => karte(tab, x)).join("")}</ul>
+      <p class="sch-klein">Sterne bekommst du bei den Übungsprüfungen (bis 3 pro Prüfung), in den Spielen im Schülerbereich und beim Schach (Sieg online 3, Remis 1, Bot besiegt 1, 2, 4 oder 10).</p>
+      <p class="sch-klein sch-lizenz">Figuren: freie Figurensätze von Maurizio Monge (MIT), Colin M.L. Burnett und Armando Hernandez Marroquin (GPL), Alexis Luengas (Apache), Nikolay Anzarov und Kosal Sen (CC BY 4.0), RhosGFX (CC0). Bot Level 3 und 4: Stockfish (GPLv3).</p>`;
     panel.querySelector(".sch-tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b){ LS.set("schach.ladenTab", b.dataset.tab); zeigeLaden(b.dataset.tab); } });
     panel.querySelector(".sch-skins").addEventListener("click", e => {
       const k = e.target.closest("[data-kauf]"), w = e.target.closest("[data-wahl-skin]");
-      if (k){ const [art, id] = k.dataset.kauf.split(":"); const x = (art === "brett" ? skins.BRETTER : skins.FIGUREN).find(i => i.id === id);
+      if (k){ const [art, id] = k.dataset.kauf.split(":"); const x = skins.liste(art).find(i => i.id === id);
         if (!x || !sterne.ausgeben(x.preis)){ hinweis("Dafür hast du noch zu wenig Sterne.", "f"); return; }
         skins.kaufen(art, id); hinweis(`«${x.name}» gehört jetzt dir!`); skinAnwenden(); leeresBrett(); zeigeLaden(tab); }
       if (w){ const [art, id] = w.dataset.wahlSkin.split(":"); skins.waehlen(art, id); skinAnwenden(); leeresBrett(); zeigeLaden(tab); }
@@ -406,7 +422,7 @@ export function starten(root, opt = {}){
     const b = skins.brett(), f = skins.figuren();
     panel.innerHTML = `${kopf("Profil")}
       <div class="sch-profil">
-        <span class="sch-avatar gross">${fig("w", "p")}</span>
+        <span class="sch-avatar gross">${meinBild("w")}</span>
         <div><b class="sch-pname">${E(name() || "Noch ohne Namen")}</b><span class="sch-pwert">Wertung <b id="schPW">100</b> · Platz <b id="schPP">–</b></span></div>
       </div>
       ${nameFeld()}
@@ -451,7 +467,7 @@ export function starten(root, opt = {}){
     ansicht = "warten";
     const link = `${location.origin}/schach/#${d.code}`, farbe = d.w === uid ? "w" : "b";
     leeresBrett();
-    $('.sch-spieler[data-pos="unten"]').innerHTML = `<span class="sch-avatar">${fig(farbe, "k")}</span><span class="sch-sp-name"><b>${E(farbe === "w" ? d.wn : d.bn)} <small>(du)</small></b></span>`;
+    $('.sch-spieler[data-pos="unten"]').innerHTML = `<span class="sch-avatar">${meinBild(farbe)}</span><span class="sch-sp-name"><b>${E(farbe === "w" ? d.wn : d.bn)} <small>(du)</small></b></span>`;
     brettMalen({ chess: new Chess(), unten: farbe });
     panel.innerHTML = `${kopf("Warte auf Gegner", false)}
       <div class="sch-warten">
@@ -506,6 +522,7 @@ export function starten(root, opt = {}){
       sp.d = { code: "", art, lvl, ich, w: ich === "w" ? "ich" : "bot", b: ich === "b" ? "ich" : "bot", wn: ich === "w" ? du : botName, bn: ich === "b" ? du : botName,
         z: [], s: "laeuft", e: "", g: "", zt: 0, zi: 0, tw: 0, tb: 0, lt: Date.now(), ra: "", rv: "", hilfe: false, id: "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
     } else sp.d = { code: "", art, w: "lokal", b: "lokal", wn: "Weiss", bn: "Schwarz", z: [], s: "laeuft", e: "", g: "", zt: 0, zi: 0, tw: 0, tb: 0, lt: Date.now(), ra: "", rv: "", id: "l" + Date.now().toString(36) };
+    if (art === "bot" && LEVEL[(sp.d.lvl || 1) - 1]?.sf){ vorladen(); engineNeu(); }
     LS.set(key, sp.d);
     zeigeSpiel();
   }
@@ -725,9 +742,10 @@ export function starten(root, opt = {}){
       const istIch = sp.art !== "lokal" && sp.art !== "replay" && ich === f && (nm || "") !== "Du";
       const istBot = sp.art === "bot" && d.ich !== f;
       const amZug = d.s === "laeuft" && sp.chess.turn() === f;
-      const wert = sp.online && sp.wertung[f] ? ` <span class="sch-wz">(${sp.wertung[f]})</span>` : istBot ? ` <span class="sch-wz">(Level ${d.lvl})</span>` : "";
+      const wert = sp.online && sp.wertung[f] ? ` <span class="sch-wz">(${sp.wertung[f]})</span>` : istBot ? ` <span class="sch-wz">(${LEVEL[(d.lvl || 1) - 1].elo})</span>` : "";
       el.className = "sch-spieler" + (amZug ? " amzug" : "");
-      el.innerHTML = `<span class="sch-avatar ${istBot ? "bot" : ""}">${istBot ? fig(f, BOT_FIG[(d.lvl || 1) - 1]) : fig(f, "p")}</span>
+      const meins = sp.art !== "lokal" && sp.art !== "replay" && ich === f;
+      el.innerHTML = `<span class="sch-avatar ${istBot ? "bot" : ""}">${istBot ? fig(f, BOT_FIG[(d.lvl || 1) - 1]) : meins ? meinBild(f) : fig(f, "p")}</span>
         <span class="sch-sp-name"><b>${E(nm || "…")}${istIch ? ` <small>(du)</small>` : ""}${wert}${istBot && sp.botDenkt ? ` <small class="sch-denkt">denkt …</small>` : ""}</b>
         <span class="sch-geschl">${geschlagen[f].sort((a, b) => ordnung.indexOf(a) - ordnung.indexOf(b)).map(t => `<i>${fig(f === "w" ? "b" : "w", t)}</i>`).join("")}${diff > 0 ? `<em>+${diff}</em>` : ""}</span></span>
         ${d.zt ? `<span class="sch-uhr ${amZug ? "laeuft" : ""}" data-f="${f}">${uhrText(rest(f))}</span>` : ""}`;
