@@ -10,11 +10,12 @@
 
 import { Chess } from "./vendor/chess.js";
 import { figur, NAME, BUCHSTABE } from "./figuren.js";
-import * as netz from "./netz.js";
+import * as netz from "./netz.js?v=2";
 import * as skins from "./skins.js?v=2";
 import * as sterne from "./sterne.js?v=4";
 import { LEVEL } from "./bot.js?v=2";
 import { engineZug, vorladen, neuePartie as engineNeu } from "./engine.js?v=1";
+import { direkt } from "./rtc.js?v=1";
 
 /* Gespeichert wird unter «tafel.schach.…»: So nimmt das Website-Konto Profil, Sterne und Skins auf alle Geräte mit. */
 const K = k => k.startsWith("schach.") ? "tafel." + k : k;
@@ -452,6 +453,10 @@ export function starten(root, opt = {}){
     aus.push(netz.beobachten(code, d => {
       if (!d){ if (erstes){ vergessen(code); hinweis("Diese Partie gibt es nicht mehr.", "f"); zeige("menu"); } return; }
       erstes = false;
+      /* Ein Zug kam schon über die Direktverbindung: eine ältere Firestore-Stellung nicht zurückspielen */
+      const alt = sp.d;
+      if (alt && alt.code === d.code && d.z.length < alt.z.length && d.z.every((m, i) => m === alt.z[i]))
+        d = Object.assign({}, d, { z: alt.z, lt: alt.lt, tw: alt.tw, tb: alt.tb, ra: alt.ra });
       sp.d = d;
       if (d.s === "wartet" && (d.w === uid || d.b === uid)) zeigeWarten();
       else if (d.s === "wartet" && !kinder) zeigeBeitreten();
@@ -581,6 +586,23 @@ export function starten(root, opt = {}){
     catch(e){ console.warn(e); hinweis(fehlerText(e), "f"); }
   }
 
+  /* Direktverbindung: Züge kommen ohne Umweg über den Server beim Gegner an */
+  function direktStarten(){
+    const mein = sp, code = sp.d.code;
+    const r = direkt(code, ichFarbe(), m => {
+      if (sp !== mein || !m || m.code !== sp.d.code || !Array.isArray(m.z)) return;
+      const d = sp.d;
+      if (d.s !== "laeuft" || m.z.length !== d.z.length + 1 || !d.z.every((x, i) => x === m.z[i])) return;
+      const u = String(m.z[m.z.length - 1] || ""), probe = new Chess(sp.chess.fen());
+      try{ if (!probe.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || undefined })) return; }catch(e){ return; }
+      const neu = { z: m.z, lt: netz.jetzt() };
+      for (const k of ["tw", "tb", "ra"]) if (k in m) neu[k] = m[k];
+      sp.d = Object.assign({}, d, neu);
+      zeigeSpiel();
+    }, offen => { if (sp === mein){ sp.direkt = offen; malen(); } });
+    sp.rtc = r; aus.push(() => r.zu());
+  }
+
   function zeigeSpiel(){
     const d = sp.d;
     const vorher = sp.chess.history().length;
@@ -595,6 +617,7 @@ export function starten(root, opt = {}){
     sp.eigenerKlick = false;
     if (d.s !== "laeuft" || sp.chess.turn() !== ichFarbe()) sp.sel = null;
     if (sp.online && d.w && d.b && sp.wertungFuer !== d.code){ sp.wertungFuer = d.code; ladeWertung(); }
+    if (sp.online && d.s === "laeuft" && d.w && d.b && ichFarbe() && !sp.rtc) direktStarten();
     if (d.s === "ende" && !sp.fertig) partieFertig();
     malen();
     if (sp.art === "bot" && d.s === "laeuft" && sp.chess.turn() !== d.ich && !sp.botDenkt && !sp.ungueltig) botZieht();
@@ -751,7 +774,7 @@ export function starten(root, opt = {}){
         ${d.zt ? `<span class="sch-uhr ${amZug ? "laeuft" : ""}" data-f="${f}">${uhrText(rest(f))}</span>` : ""}`;
     });
     /* Titel und Zugliste */
-    const titel = sp.art === "bot" ? `Bot Level ${d.lvl}` : sp.art === "lokal" ? "Zu zweit" : sp.art === "replay" ? "Partie ansehen" : `${zeitText(d.zt, d.zi)} · Code ${d.code}`;
+    const titel = sp.art === "bot" ? `Bot Level ${d.lvl}` : sp.art === "lokal" ? "Zu zweit" : sp.art === "replay" ? "Partie ansehen" : `${zeitText(d.zt, d.zi)} · Code ${d.code}${sp.direkt ? " · ⚡ direkt" : ""}`;
     panel.querySelector(".sch-titel").textContent = titel;
     const zl = panel.querySelector(".sch-zuege"), sans = sp.chess.history(), akt = live ? sans.length - 1 : sp.blick - 1;
     let zh = "";
@@ -1019,6 +1042,7 @@ export function starten(root, opt = {}){
     klick(!!m.captured);
     if (!sp.online){ schreiben(patch); return; }
     sp.d = Object.assign({}, d, patch, { lt: netz.jetzt() });
+    if (sp.rtc){ const p = { code: d.code, z: patch.z }; for (const k of ["tw", "tb", "ra"]) if (k in patch) p[k] = patch[k]; sp.rtc.senden(p); }
     zeigeSpiel();
     schreiben(patch);
     void vomBot;
