@@ -62,8 +62,21 @@
 .fr-bild svg{width:100%;height:100%;display:block}
 .fr-typ{font-size:.68em;font-weight:700;padding:.2em .45em;border-bottom:1.5px solid #1d1a17;display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,var(--r) 18%,#f6efe2)}
 .fr-mehr .fr-typ{background:#efe2c8}
-.fr-selmark{width:.8em;height:.8em;border-radius:50%;border:1px solid #1d1a17;background:#2b2724}
-.fr-sel-u .fr-selmark{background:#c9c4bb}.fr-sel-s .fr-selmark{background:#e3b94a}.fr-sel-m .fr-selmark{background:#e2694a;box-shadow:0 0 0 2px #f2b632}
+/* Seltenheit gut sichtbar (Pipo 17.12.): Edelstein mit Buchstabe G/U/S/M */
+.fr-selmark{display:inline-grid;place-items:center;min-width:1.25em;height:1.25em;padding:0 .15em;border-radius:.3em .3em .7em .7em;border:1px solid #1d1a17;background:#3a3531;color:#fff;font-style:normal;font-weight:900;font-size:1em;line-height:1;flex:none}
+.fr-selmark:empty{display:none}
+.fr-typ .fr-selmark{font-size:.95em;height:1.35em}
+.fr-sel-u .fr-selmark{background:linear-gradient(135deg,#f4f4f4,#9fa3a8);color:#1d1a17}
+.fr-sel-s .fr-selmark{background:linear-gradient(135deg,#ffe48a,#d39a1c);color:#3a2600}
+.fr-sel-m .fr-selmark{background:linear-gradient(135deg,#ffb07a,#e2694a 50%,#a63a8a);color:#fff;box-shadow:0 0 0 1.5px #f2b632,0 0 6px rgba(242,140,60,.9)}
+.fr-sel-m.fr-karte .fr-rahmen{box-shadow:0 0 0 2px #f2b632,0 0 12px rgba(242,140,60,.55)}
+.fr-sel-s.fr-karte .fr-rahmen{box-shadow:0 0 0 1.5px #e3b94a}
+.fr-selpunkt{display:inline-block;width:.7em;height:.7em;transform:rotate(45deg);border-radius:2px;background:#5a534c;margin-right:6px;vertical-align:.02em;border:1px solid rgba(0,0,0,.4)}
+.fr-sel-u .fr-selpunkt{background:#c9ccd0}.fr-sel-s .fr-selpunkt{background:#e3b94a}.fr-sel-m .fr-selpunkt{background:#e2694a;box-shadow:0 0 5px #f2a13c}
+.fr-wertbox{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;background:var(--p);border-radius:12px;padding:10px 14px;margin-top:10px;color:var(--muted);font-size:15px}
+.fr-wertbox b{color:var(--ink)}
+.fr-wertbox .fr-selmark{font-size:13px}
+.fr-wertbox small{color:var(--muted)}
 .fr-text{flex:1;padding:.25em .45em;font-size:.66em;line-height:1.28;overflow:hidden}
 .fr-text p{margin:0 0 .3em}.fr-kw{font-weight:800}
 .fr-text .fr-s{font-size:.95em}
