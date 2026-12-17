@@ -440,3 +440,35 @@ label.fr-tut-lehrer{display:block}
 .fr-sz-pfeil{font-size:18px;font-weight:800;color:#e8a06a}
 .fr-lehrer p.fr-einfach{font-size:1.15em;font-weight:600}
 @media (max-width:600px){.fr-tut-text{font-size:19px}.fr-tut-karten .fr-karte{--b:118px}.fr-tut-antwort{font-size:17px}}
+/* Animationen im Spiel (Pipo 17.12.) */
+.fr-fx-auftritt{animation:frFxAuf .45s cubic-bezier(.2,1.4,.5,1)}
+@keyframes frFxAuf{from{transform:translateY(-30px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.fr-fx-treffer{animation:frFxTreffer .45s}
+@keyframes frFxTreffer{0%,100%{transform:none;filter:none}20%{transform:translateX(-6px) rotate(-2deg);filter:brightness(1.6) saturate(2) hue-rotate(-20deg)}40%{transform:translateX(6px) rotate(2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.fr-fx-sturm.hoch{animation:frFxHoch .55s ease-out}
+.fr-fx-sturm.runter{animation:frFxRunter .55s ease-out}
+@keyframes frFxHoch{0%{transform:none}45%{transform:translateY(-28px) scale(1.08)}100%{transform:translateY(-10px)}}
+@keyframes frFxRunter{0%{transform:none}45%{transform:translateY(28px) scale(1.08)}100%{transform:translateY(10px)}}
+.fr-fx-geist{position:fixed;z-index:80;pointer-events:none;animation:frFxWeg .85s forwards;margin:0}
+@keyframes frFxWeg{0%{opacity:1;filter:none}30%{filter:brightness(2) saturate(0);transform:scale(1.08)}100%{opacity:0;transform:scale(.4) rotate(14deg);filter:grayscale(1) blur(2px)}}
+.fr-fx-zahl{position:fixed;z-index:90;pointer-events:none;transform:translate(-50%,-50%);font-weight:900;font-size:34px;text-shadow:0 2px 0 #1d1a17,0 0 12px rgba(0,0,0,.6);animation:frFxZahl 1.25s ease-out forwards}
+.fr-fx-zahl.schaden{color:#ff6a4a}.fr-fx-zahl.heilung{color:#8fd37a}
+@keyframes frFxZahl{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-180%) scale(1)}}
+.fr-fx-minus{animation:frFxMinus .7s}.fr-fx-plus{animation:frFxPlus .7s}
+@keyframes frFxMinus{0%,100%{color:inherit;transform:none}30%{color:#ff6a4a;transform:scale(1.4)}}
+@keyframes frFxPlus{0%,100%{color:inherit;transform:none}30%{color:#8fd37a;transform:scale(1.4)}}
+.fr-fx-zauber{position:fixed;left:50%;top:45%;z-index:85;pointer-events:none;--b:min(240px,52vw);animation:frFxZauber 1.25s ease-in-out forwards;box-shadow:0 0 40px 10px rgba(242,182,50,.55)}
+.fr-fx-zauber.gegner{box-shadow:0 0 40px 10px rgba(226,105,74,.6)}
+@keyframes frFxZauber{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(0)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+.fr-fx-stern{position:fixed;left:50%;top:40%;z-index:95;pointer-events:none;font-style:normal;animation:frFxStern 1.6s ease-out forwards}
+@keyframes frFxStern{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(200deg)}}
+@media (prefers-reduced-motion:reduce){.fr-fx-auftritt,.fr-fx-treffer,.fr-fx-sturm,.fr-fx-geist,.fr-fx-zahl,.fr-fx-zauber,.fr-fx-stern,.fr-fx-minus,.fr-fx-plus{animation-duration:.01s}}
+.fr-helfer{border-style:solid !important;border-color:var(--gold) !important}
+/* Rangliste (Pipo 17.12.) */
+.fr-rang{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fr-rang li{display:flex;align-items:center;gap:12px;background:var(--p);border-radius:12px;padding:10px 14px}
+.fr-rang li.ich{outline:2px solid var(--gold)}
+.fr-rang li b{flex:0 1 auto}.fr-rang li small{flex:1;color:var(--muted)}
+.fr-rang-nr{flex:0 0 32px;text-align:center;font-weight:800;font-size:18px}
+.fr-rang-p{font-weight:900;font-size:20px;color:var(--gold)}
+.fr-rang-mein{font-weight:700;font-size:17px}
