@@ -108,3 +108,33 @@ export function anwesende(ort, cb){
   neu(); uhr = setInterval(neu, 60000);   /* Zeitfenster nachführen */
   return () => { ende = true; clearInterval(uhr); aus && aus(); };
 }
+
+/* ---------- Ergebnis und Rangliste (Pipo 17.12.: «Rangliste und Wertung online») ----------
+   Nur wer verloren hat, trägt das Ende ein (g = uid des Siegers): sich selbst zum Verlierer zu machen, bringt nichts.
+   Danach zählt jeder die Partie in seiner Wertung kartenRang/{uid}: Sieg +10, Niederlage −6 (nie unter 100), Start 100. */
+export async function endeMelden(code, sieger){
+  const { F, db } = await verbinden();
+  await F.updateDoc(F.doc(db, "kartenspiel", code), { s: "ende", g: sieger, lt: F.serverTimestamp() });
+}
+export async function rangHolen(uidX){
+  const { F, db, uid } = await verbinden();
+  const s = await F.getDoc(F.doc(db, "kartenRang", uidX || uid));
+  return s.exists() ? Object.assign({ uid: uidX || uid }, s.data()) : null;
+}
+export async function rangListe(){
+  const { F, db } = await verbinden();
+  const q = F.query(F.collection(db, "kartenRang"), F.orderBy("p", "desc"), F.limit(50));
+  return (await F.getDocs(q)).docs.map(d => Object.assign({ uid: d.id }, d.data()));
+}
+export async function rangZaehlen(code, name){
+  const { F, db, uid } = await verbinden();
+  const sp = await holen(code);
+  if (!sp || sp.s !== "ende" || !sp.g) return null;
+  const ref = F.doc(db, "kartenRang", uid);
+  const s = await F.getDoc(ref), o = s.exists() ? s.data() : { p: 100, s: 0, v: 0, cl: [] };
+  if ((o.cl || []).includes(code)) return o;
+  const n = { n: name, p: o.p, s: o.s, v: o.v, c: code, cl: [...(o.cl || []), code] };
+  if (sp.g === uid){ n.p += 10; n.s++; } else { n.p = Math.max(100, n.p - 6); n.v++; }
+  await F.setDoc(ref, n);
+  return n;
+}

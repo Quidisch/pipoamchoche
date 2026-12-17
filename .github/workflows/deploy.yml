@@ -31,7 +31,7 @@ jobs:
       # Statische Rezeptseiten für den Bring!-Import (tools/rezeptseiten.js)
       - run: node tools/rezeptseiten.js
       # Luftraum (DABS) für den Gleitschirm-Bereich (tools/flugdaten.sh, Fehler stoppen nichts)
-      - run: bash tools/flugdaten.sh
+      - run: timeout 150 bash tools/flugdaten.sh || echo "Flugdaten nach 150 s abgebrochen"
       # Ski- und Biwak-Bereich deaktiviert (Pipo 2026-12-08): Code bleibt im Repo, wird aber nicht veröffentlicht.
       # /ski/ und /biwak/ leiten auf die Startseite. Wieder einschalten: diesen Schritt entfernen und
       # «bash tools/skidaten.sh» + «bash tools/huetten.sh» wieder hier einfügen.

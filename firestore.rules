@@ -509,8 +509,34 @@ service cloud.firestore {
            && request.resource.data.z.hasAll(resource.data.z)
            && request.resource.data.z[request.resource.data.z.size() - 1] is string
            && request.resource.data.z[request.resource.data.z.size() - 1].size() <= 800)
+          // Partie beenden: nur wer verloren hat, trägt den Sieger ein (g = uid des anderen Spielers)
+       || (resource.data.s == "laeuft" && request.auth.uid in [resource.data.a, resource.data.b]
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["s", "g", "lt"])
+           && request.resource.data.s == "ende" && request.resource.data.lt == request.time
+           && request.resource.data.g in [resource.data.a, resource.data.b] && request.resource.data.g != request.auth.uid)
       );
       allow delete: if request.auth != null && resource.data.a == request.auth.uid && resource.data.s == "wartet";
+    }
+
+    // Kartenspiel: Rangliste (Pipo 17.12.2026). Jede beendete Online-Partie (mindestens 10 Aktionen) zählt pro Spieler genau einmal:
+    // Sieg +10, Niederlage −6 (nie unter 100), Start 100. c = Code der Partie, cl = schon gezählte Partien.
+    function kartenRangOk(uid) {
+      let n = request.resource.data;
+      let o = resource == null ? { "p": 100, "s": 0, "v": 0, "cl": [] } : resource.data;
+      let sp = get(/databases/$(database)/documents/kartenspiel/$(n.c)).data;
+      let tief = o.p - 6 < 100 ? 100 : o.p - 6;
+      return request.auth != null && request.auth.uid == uid
+          && n.keys().hasOnly(["n", "p", "s", "v", "c", "cl"]) && n.keys().hasAll(["n", "p", "s", "v", "c", "cl"])
+          && schachName(n.n) && n.c is string && n.c.matches('^[A-HJ-NP-Z2-9]{6}$')
+          && sp.s == "ende" && sp.z.size() >= 10 && (sp.a == uid || sp.b == uid) && sp.a != sp.b && sp.b != ""
+          && !(n.c in o.cl) && o.cl.size() < 1000 && n.cl == o.cl.concat([n.c])
+          && (sp.g == uid ? (n.p == o.p + 10 && n.s == o.s + 1 && n.v == o.v)
+                          : (n.p == tief && n.v == o.v + 1 && n.s == o.s));
+    }
+    match /kartenRang/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create, update: if kartenRangOk(uid);
     }
 
     // Kartenspiel: wer gerade spielt (nur Anzahl wird angezeigt). Jeder schreibt nur sein eigenes Dokument.

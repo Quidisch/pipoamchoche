@@ -6,6 +6,8 @@ import { botZug } from "./ki.js";
 import { bild } from "./bilder.js";
 import { tipp, tippEinfach, botErklaert } from "./lehrer.js";
 import { STUFEN, LEKTIONEN } from "./tutorial.js";
+import * as FX from "./effekte.js";
+import { deckVorschlagen } from "./deckhelfer.js";
 import * as S from "./sammlung.js";
 import * as O from "./online.js";
 
@@ -268,7 +270,45 @@ function onlineAnsicht(freunde){
       }, e => { console.warn(e); liste.innerHTML = ""; liste.append(h("li", { class: "fr-leer" }, fehlerText(e))); }));
     }, e => { liste.innerHTML = ""; liste.append(h("li", { class: "fr-leer" }, fehlerText(e))); });
   }
+  teile.push(h("h3", {}, "Rangliste"), h("p", { class: "fr-hinweis" }, "Jede Online-Partie zählt: Sieg +10, Niederlage −6. Alle starten mit 100."),
+    h("button", { class: "fr-knopf", on: { click: () => rangliste(() => onlineAnsicht(freunde)) } }, "🏆 Rangliste ansehen"));
   ansicht.append(h("div", { class: "fr-seite fr-schmal" }, teile));
+}
+/* Rangliste der Online-Partien (Pipo 17.12.) */
+async function rangliste(zurueck){
+  ansicht.innerHTML = "";
+  const liste = h("ol", { class: "fr-rang" }, h("li", { class: "fr-leer" }, "Wird geladen …"));
+  const mein = h("p", { class: "fr-rang-mein" });
+  ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("🏆 Rangliste", zurueck || menue), mein, liste));
+  try{
+    const [uid, alle] = await Promise.all([O.meineUid(), O.rangListe()]);
+    liste.innerHTML = "";
+    if (!alle.length) liste.append(h("li", { class: "fr-leer" }, "Noch niemand in der Rangliste. Spiel eine Online-Partie!"));
+    alle.forEach((r, i) => liste.append(h("li", { class: r.uid === uid ? "ich" : "" },
+      h("span", { class: "fr-rang-nr" }, i < 3 ? ["🥇", "🥈", "🥉"][i] : String(i + 1)), h("b", {}, r.n), h("small", {}, `${r.s} Siege · ${r.v} Niederlagen`), h("span", { class: "fr-rang-p" }, String(r.p)))));
+    const ich = await O.rangHolen();
+    mein.textContent = ich ? `Deine Wertung: ${ich.p} (${ich.s} Siege, ${ich.v} Niederlagen)` : "Du hast noch keine Wertung. Spiel eine Online-Partie, dann bist du dabei!";
+  }catch(e){ console.warn(e); liste.innerHTML = ""; liste.append(h("li", { class: "fr-leer" }, fehlerText(e))); }
+}
+/* Am Ende einer Online-Partie: wer verloren hat, trägt das Ergebnis ein; dann zählt jeder seine Wertung */
+function onlineErgebnis(box){
+  const o = online; if (!o || !o.d || z.ende.sieger == null) return;
+  const zeile = h("p", { class: "fr-rang-mein fr-rang-ende" }, o.rangText || "Wertung wird gezählt …"); if (box) box.append(zeile);
+  if (o.gemeldet) return;
+  o.gemeldet = true;
+  const gegner = ICH === 0 ? o.d.b : o.d.a, sieg = z.ende.sieger === ICH, name = spitzname() || "Spieler";
+  const setzen = t => { o.rangText = t; document.querySelectorAll(".fr-rang-ende").forEach(e => e.textContent = t); };
+  (async () => {
+    try{
+      if (!sieg) await O.endeMelden(o.code, gegner).catch(() => {});
+      for (let i = 0; i < 8; i++){
+        const r = await O.rangZaehlen(o.code, name).catch(() => null);
+        if (r){ setzen(`🏆 Deine Wertung: ${r.p} (${sieg ? "+10" : r.p === 100 ? "nie unter 100" : "−6"})`); return; }
+        await new Promise(res => setTimeout(res, 2000));
+      }
+      setzen("");
+    }catch(e){ console.warn(e); setzen(""); }
+  })();
 }
 function warten(code, freunde){
   onlineAus();
@@ -301,10 +341,11 @@ async function partieOeffnen(code){
       o.ich = d.a === uid ? 0 : d.b === uid ? 1 : -1;
       if (o.ich < 0){ meldung("Du spielst in dieser Partie nicht mit."); menue(); return; }
       if (R.deckOk(d.da, KARTEN) || R.deckOk(d.db, KARTEN)){ meldung("Ein Deck dieser Partie ist ungültig."); menue(); return; }
-      ICH = o.ich; BOT = 1 - o.ich; ueben = false; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = "";
+      ICH = o.ich; BOT = 1 - o.ich; ueben = false; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null;
       z = R.neuesSpiel({ decks: [d.da, d.db], namen: [d.an, d.bn], seed: d.sd, start: d.sd % 2 });
       z.code = code; R.weiter(z); o.a = 0;
-      zurueckZiel = () => { if (z.ende){ menue(); return; } if (confirmBox("Partie verlassen? Du gibst damit auf.")){ O.senden(code, o.a, ICH, { art: "aufgeben" }).catch(() => {}); menue(); } };
+      zurueckZiel = () => { if (z.ende){ menue(); return; } if (confirmBox("Partie verlassen? Du gibst damit auf.")){ const gegner = ICH === 0 ? d.b : d.a, name = spitzname() || "Spieler";
+        O.senden(code, o.a, ICH, { art: "aufgeben" }).then(() => O.endeMelden(code, gegner)).then(() => O.rangZaehlen(code, name)).catch(() => {}); menue(); } };
       tischAufbauen();
       o.uhr = setInterval(() => { const still = !z.ende && (z.wahl ? z.wahl.spieler : z.prio) === BOT && O.jetzt() - o.d.lt > 120000; if (still !== o.still){ o.still = still; zeichneTisch(); } }, 10000);
     }
@@ -428,10 +469,10 @@ function spielWahl(ueben){
 
 /* ---------- Die Partie ---------- */
 if (typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__fr = { get z(){ return z; }, get ich(){ return ICH; }, get warte(){ return online ? online.warte : false; }, tun: a => tun(a), botZug };
-let tippOffen = false;
+let tippOffen = false, fxStand = null;
 let z = null, ueben = false, verlauf = [], modus = null, auswahl = [], blockWahl = null, zielModus = null, botTimer = 0, letzterLog = 0, sprechblase = "", alleSchritte = false;
 function neuesSpiel(meinDeck, botDeck, mitLehrer){
-  ueben = mitLehrer; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = "";
+  ueben = mitLehrer; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null;
   onlineAus(); ICH = 0; BOT = 1;
   z = R.neuesSpiel({ decks: [meinDeck, botDeck], namen: [spitzname() || "Du", "Bot"] });
   R.weiter(z);
@@ -557,12 +598,12 @@ function trainerRat(a){
 }
 function zurueck(){
   if (!verlauf.length) return;
-  z = verlauf.pop(); zielModus = null; auswahl = []; blockWahl = null; sprechblase = "Zug zurückgenommen."; takt();
+  z = verlauf.pop(); fxStand = null; zielModus = null; auswahl = []; blockWahl = null; sprechblase = "Zug zurückgenommen."; takt();
 }
 let meldTimer = 0;
 function meldung(t){
   let m = wurzel.querySelector(".fr-meldung"); if (!m){ m = h("div", { class: "fr-meldung" }); wurzel.append(m); }
-  m.textContent = t; m.classList.add("an"); clearTimeout(meldTimer); meldTimer = setTimeout(() => m.classList.remove("an"), 2600);
+  m.textContent = t; m.classList.add("an"); clearTimeout(meldTimer); meldTimer = setTimeout(() => m.classList.remove("an"), Math.max(2600, t.length * 55));
 }
 
 /* Klick auf eine Karte (Hand oder Feld) */
@@ -641,7 +682,7 @@ function zeichneTisch(){
   const feldKarte = (id) => {
     const o = z.obj[id], d = R.def(o);
     const el = karte(d, { o, z });
-    el.classList.add("fr-feldkarte");
+    el.classList.add("fr-feldkarte"); el.dataset.oid = id;
     if (o.getappt) el.classList.add("getappt");
     if (o.neu && d.typ === "wesen" && R.einsatzschwach(z, id) && o.kontrolle === z.aktiv) el.classList.add("neu");
     if (z.kampf && z.kampf.angreifer[id]) el.classList.add("greift");
@@ -702,9 +743,13 @@ function zeichneTisch(){
     el.addEventListener("click", () => klick(id));
     return el;
   }));
+  /* Animationen: alten Stand (mit Positionen der alten Karten) merken */
+  const altFx = fxStand;
+  if (altFx){ const r = FX.merken(z, t); altFx.rects = r.rects; altFx.knoten = r.knoten; }
   t.innerHTML = "";
   t.append(
     h("div", { class: "fr-oben" }, info(BOT), botHand, h("div", { class: "fr-werkzeug" },
+      h("button", { class: "fr-knopf klein", title: "Ton an oder aus", on: { click: () => { FX.tonSetzen(!FX.tonAn()); zeichneTisch(); } } }, FX.tonAn() ? "🔊" : "🔇"),
       ueben ? h("button", { class: "fr-knopf klein", disabled: !verlauf.length, on: { click: zurueck } }, "↶ Zug zurück") : null,
       h("button", { class: "fr-knopf klein", on: { click: logZeigen } }, "Verlauf"),
       h("button", { class: "fr-knopf klein" + (alleSchritte ? " an" : ""), title: "In jedem Schritt anhalten (sonst gibt das Spiel die Priorität automatisch weiter, wenn du nichts Sinnvolles tun kannst)", on: { click: () => { alleSchritte = !alleSchritte; takt(); } } }, "Alle Schritte"),
@@ -714,6 +759,8 @@ function zeichneTisch(){
     seite(ICH),
     h("div", { class: "fr-unten" }, info(ICH)),
     hand);
+  try{ FX.abspielen(altFx, z, t, { ich: ICH, karteEl: d => karte(d, { gross: true }), def: R.def, ebene: wurzel }); }catch(e){ console.warn(e); }
+  fxStand = FX.merken(z, t);
 }
 const KURZ = { versorgung: "Versorgung", ziehen: "Ziehen", haupt1: "Haupt 1", kampfbeginn: "Kampf", angreifer: "Angriff", blocker: "Blocken", erstschaden: "Erstschlag", schaden: "Schaden", kampfende: "Kampfende", haupt2: "Haupt 2", ende: "Ende" };
 function vorratText(v){ const t = Object.entries(v).filter(([, n]) => n > 0); return t.length ? h("span", { class: "fr-vorrat", html: t.map(([f, n]) => sym(f).repeat(n)).join("") }) : null; }
@@ -769,12 +816,15 @@ function ende(){
   const t = document.getElementById("frTisch"); if (!t || t.querySelector(".fr-ende")) return;
   statZaehlen();
   const sieg = z.ende.sieger === ICH;
+  if (sieg) FX.sterne(wurzel || document.body);
   t.append(h("div", { class: "fr-overlay fr-ende" }, h("div", { class: "fr-dialog" },
     h("h2", {}, z.ende.sieger == null ? "Unentschieden" : sieg ? "Gewonnen!" : "Verloren"),
     h("p", {}, sieg ? "Stark gespielt!" : "Beim nächsten Mal klappt es bestimmt."),
     h("div", { class: "fr-knoepfe" },
       online ? null : h("button", { class: "fr-knopf haupt", on: { click: () => spielWahl(ueben) } }, "Nochmals"),
+      online ? h("button", { class: "fr-knopf", on: { click: () => rangliste() } }, "🏆 Rangliste") : null,
       h("button", { class: "fr-knopf", on: { click: menue } }, "Menü")))));
+  if (online) onlineErgebnis(t.querySelector(".fr-ende .fr-dialog"));
 }
 function logZeigen(){
   dialog("Verlauf", h("div", { class: "fr-log" }, z.log.slice().reverse().map(l => h("p", { class: l.startsWith("—") ? "fr-logzug" : "" }, l))));
@@ -1025,10 +1075,33 @@ function deckListe(){
   const meine = S.decks();
   ansicht.append(h("div", { class: "fr-seite" }, leiste("Decks", menue),
     h("div", { class: "fr-deckwahl" }, meine.map((d, i) => h("button", { class: "fr-deckknopf", on: { click: () => deckbau(i) } }, h("b", {}, d.name), h("small", {}, R.deckOk(d.karten, KARTEN) || `${d.karten.length} Karten`))),
-      h("button", { class: "fr-deckknopf neu", on: { click: () => deckbau(null) } }, h("b", {}, "+ Neues Deck"), h("small", {}, "aus deiner Sammlung")))));
+      h("button", { class: "fr-deckknopf neu", on: { click: () => deckbau(null) } }, h("b", {}, "+ Neues Deck"), h("small", {}, "aus deiner Sammlung")),
+      h("button", { class: "fr-deckknopf neu fr-helfer", on: { click: deckHelfer } }, h("b", {}, "✨ Deck-Helfer"), h("small", {}, "baut dir ein gutes Deck aus deiner Sammlung")))));
 }
-function deckbau(i){
-  const alt = i == null ? { name: "Mein Deck", karten: [] } : S.decks()[i];
+/* Deck-Helfer (Pipo 17.12.): Reiche wählen oder automatisch, dann fertiges Deck zum Anpassen */
+function deckHelfer(){
+  let wahl = [];
+  const chips = h("div", { class: "fr-chips" });
+  const zeichne = () => { chips.innerHTML = ""; for (const f of ["G", "F", "W", "L", "S"]) chips.append(h("button", { class: "fr-chip" + (wahl.includes(f) ? " an" : ""), on: { click: () => {
+    wahl = wahl.includes(f) ? wahl.filter(x => x !== f) : wahl.concat(f).slice(-2); zeichne(); } } }, h("span", { html: sym(f) }), " " + R.REICHE[f])); };
+  zeichne();
+  const los = () => {
+    const v = deckVorschlagen(id => S.anzahl(id), wahl.length ? wahl : null);
+    const name = "Helfer-Deck " + v.reiche.map(f => R.REICHE[f]).join("/");
+    deckbau(null, { name, karten: v.karten });
+    if (v.fehlt) meldung(`Für diese Reiche hast du noch nicht genug Karten. Ich habe ${v.fehlt} zusätzliche Quellen eingefüllt. Mit mehr Karten wird das Deck stärker.`);
+    else meldung("Dein Deck ist fertig! Schau es dir an, ändere es, wenn du willst, und drück auf «Speichern».");
+  };
+  ansicht.innerHTML = "";
+  ansicht.append(h("div", { class: "fr-seite fr-tut" }, leiste("Deck-Helfer", deckListe),
+    h("div", { class: "fr-tut-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }), h("p", { class: "fr-tut-text" }, "Ich baue dir ein Deck aus deinen Karten. Wähle bis zu 2 Reiche, oder lass mich die besten aussuchen.")),
+    chips,
+    h("p", { class: "fr-hinweis" }, "Ich nehme 24 Quellen, viele günstige Karten und genug Wesen, damit du gut angreifen und blocken kannst."),
+    h("div", { class: "fr-tut-nav" }, h("button", { class: "fr-knopf", on: { click: () => { wahl = []; los(); } } }, "Beste Reiche für mich"),
+      h("button", { class: "fr-knopf haupt fr-gross", on: { click: los } }, "✨ Deck bauen"))));
+}
+function deckbau(i, vorlage = null){
+  const alt = vorlage || (i == null ? { name: "Mein Deck", karten: [] } : S.decks()[i]);
   let deck = alt.karten.slice(), name = alt.name, filter = "alle";
   ansicht.innerHTML = "";
   const links = h("div", { class: "fr-raster fr-deckpool" }), rechts = h("div", { class: "fr-deckliste" });
