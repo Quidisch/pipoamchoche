@@ -25,6 +25,27 @@ const SICHER = KEY + ".sicher"; /* zweite Kopie, falls der Hauptschlüssel einma
 const lies = () => { let s2 = { o: [], a: {} }; try{ const v = JSON.parse(localStorage.getItem(SICHER)); if (v && typeof v === "object") s2 = v; }catch(e){} return mische(load(), s2); };
 const save = () => { st = mische(lies(), st); const j = JSON.stringify(st); try{ localStorage.setItem(KEY, j); }catch(e){} try{ localStorage.setItem(SICHER, j); }catch(e){} };
 let st = lies();
+/* Pipo 17.12.: Mitnehm-Code. Die Kinder lösen auf dem Schul-iPad, das sie nicht nach Hause nehmen dürfen.
+   Der Code enthält nur, welche Türchen gelöst sind (24 Bits) und ob die Geheimzahl von Türchen 8 schon eingegeben
+   wurde (1 Bit), dazu eine Prüfsumme (15 Bits), damit man sich nicht einfach einen Code ausdenken kann.
+   40 Bits = 8 Zeichen aus 32 gut lesbaren Zeichen (ohne I, L, O, 1). Nichts wird gesendet, keine Namen. */
+const ZEICHEN32 = "ABCDEFGHJKMNPQRSTUVWXYZ023456789";
+const pruefsumme = (maske, k) => { let h = 2166136261; for (const c of `pipo-advent-2026|${maske}|${k}`){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return (h ^ (h >>> 15)) & 0x7fff; };
+function mitnehmCode(){
+  let maske = 0; for (let d = 1; d <= 24; d++) if (st.a[d] === "ok") maske += 2 ** (d - 1);
+  const k = st.k && st.k[8] ? 1 : 0, wert = (maske * 2 + k) * 32768 + pruefsumme(maske, k);
+  let t = ""; for (let i = 0, w = wert; i < 8; i++){ t = ZEICHEN32[w % 32] + t; w = Math.floor(w / 32); }
+  return t.slice(0, 4) + "-" + t.slice(4);
+}
+function leseCode(text){
+  const t = String(text).toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL1]/g, "");
+  if (t.length !== 8 || [...t].some(c => !ZEICHEN32.includes(c))) return null;
+  let wert = 0; for (const c of t) wert = wert * 32 + ZEICHEN32.indexOf(c);
+  const pr = wert % 32768, rest = Math.floor(wert / 32768), k = rest % 2, maske = Math.floor(rest / 2);
+  if (maske >= 2 ** 24 || pr !== pruefsumme(maske, k)) return null;
+  const tage = []; for (let d = 1; d <= 24; d++) if (Math.floor(maske / 2 ** (d - 1)) % 2) tage.push(d);
+  return { tage, k: !!k };
+}
 /* Neu einlesen (anderer Tab, Seite aus dem Hintergrund zurück) und anzeigen, ohne etwas zu verlieren */
 const auffrischen = () => { const vorher = JSON.stringify(st); st = mische(lies(), st); return JSON.stringify(st) !== vorher; };
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -87,6 +108,7 @@ const THEMEN = {
 };
 const thema = x => THEMEN[x.thema] || THEMEN.logik;
 const IC = {
+  pfeil: ic('<rect x="2" y="4" width="9" height="14" rx="2"/><rect x="15" y="7" width="7" height="12" rx="1.5"/><path d="M8 21h8M12 14h3m0 0-2-2m2 2-2 2"/>'),
   uhr: ic('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
   stern: ic('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
   schloss: ic('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
@@ -203,6 +225,7 @@ function zeichne(){
   ov.innerHTML = `<div class="a-kopf"><div><h2>Adventskalender</h2><p class="a-stand">${stand()}</p></div>
       <button class="a-zu" data-zu aria-label="Schliessen">${IC.zu}</button></div>
     ${wortHTML()}
+    <div class="a-mit"><button type="button" class="a-klein" data-mit>${IC.pfeil}Auf anderes Gerät mitnehmen</button></div>
     <div class="a-gitter">${ORDNUNG.map((d, i) => tuer(d, i, h)).join("")}</div>
     <p class="a-fuss">Jeden Tag im Dezember geht ein neues Türchen auf. Dahinter wartet ein Wissenstext mit einer kniffligen Frage oder eine Knobelaufgabe. Löse sie der Reihe nach: Erst wenn ein Türchen gelöst ist, geht das nächste auf.${window.ADVENT_ALLE || !h.naechst ? "" : `<br>Heute offen ${h.zeiten}.`}</p>
     <div class="a-meldung" role="status" aria-live="polite"></div>`;
@@ -221,6 +244,7 @@ function meldung(t){
 }
 function klick(e){
   if (e.target.closest("[data-zu]")){ schliesse(); return; }
+  if (e.target.closest("[data-mit]")){ zeigeMitnehmen(); return; }
   if (e.target.closest("[data-wtipp]")){ tippOffen = true; e.target.closest("[data-wtipp]").hidden = true; ov.querySelector(".a-wtipp-text").hidden = false; return; }
   if (dlg){
     if (e.target.closest("[data-intro]") || (dlg.dataset.tag === "0" && e.target === dlg)){ st.i = true; save(); dlg.remove(); dlg = null; ov.querySelector(".a-tuer.heute, .a-zu")?.focus({ preventScroll: true }); return; }
@@ -284,8 +308,34 @@ function zeigeReihe(n){
     <button type="button" class="a-klein a-pop-ok" data-pop>Okay</button></div>`;
   ov.append(pop); pop.querySelector("[data-geh]").focus({ preventScroll: true });
 }
+/* Mitnehm-Code anzeigen und eingeben (geht jederzeit, auch ausserhalb der Zeitfenster) */
+function zeigeMitnehmen(fehler){
+  dlg = document.createElement("div"); dlg.className = "a-dlg"; dlg.dataset.tag = "m"; ov.append(dlg);
+  const n = Object.keys(st.a).filter(d => st.a[d] === "ok").length;
+  dlg.innerHTML = `<div class="a-blatt-gross a-intro a-mitblatt" style="--th:#3d5a95" role="document">
+    <button class="a-dzu" data-dzu aria-label="Zurück zum Kalender">${IC.zu}</button>
+    <h3>Auf anderes Gerät mitnehmen</h3>
+    <p>Dein Stand ist nur auf diesem Gerät gespeichert. Mit diesem Code kannst du zu Hause weitermachen.</p>
+    ${n ? `<div class="a-mitcode"><span>Dein Code (${n} Türchen gelöst)</span><strong>${mitnehmCode()}</strong></div>
+    <p class="a-pop-klein">Schreib den Code genau ab. Zu Hause öffnest du den Adventskalender, tippst auf «Auf anderes Gerät mitnehmen» und gibst ihn unten ein.</p>`
+      : `<p class="a-pop-klein">Auf diesem Gerät ist noch kein Türchen gelöst. Hast du schon auf einem anderen Gerät gelöst? Dann gib den Code von dort hier ein.</p>`}
+    <form class="a-eingabe a-mitform" autocomplete="off"><label><span class="a-vh">Code eingeben</span>
+      <input placeholder="Code eingeben" spellcheck="false" autocapitalize="characters" maxlength="12"></label><button class="a-pruef">Übernehmen</button></form>
+    <p class="a-fehler" role="alert"${fehler ? "" : " hidden"}>Dieser Code stimmt nicht. Schau nochmals genau, ob du ihn richtig abgeschrieben hast.</p>
+    <button type="button" class="a-weiter" data-dzu>Zurück zum Kalender</button></div>`;
+}
 function senden(e){
   e.preventDefault(); if (!dlg) return;
+  if (dlg.dataset.tag === "m"){
+    const inp = dlg.querySelector("input"), c = leseCode(inp.value);
+    if (!c){ const f = dlg.querySelector(".a-fehler"); f.hidden = false; inp.select(); inp.classList.remove("wackel"); void inp.offsetWidth; inp.classList.add("wackel"); return; }
+    const neu = c.tage.filter(d => !geloest(d)).length;
+    const a = {}; c.tage.forEach(d => { a[d] = "ok"; });
+    st = mische(st, { o: c.tage, a, i: true, k: c.k ? { 8: true } : {} }); save();
+    dlg.remove(); dlg = null; zeichne();
+    meldung(neu ? `Geschafft! ${neu} ${neu === 1 ? "Türchen" : "Türchen"} übernommen.` : "Alles schon da. Du kannst weitermachen!");
+    return;
+  }
   if (!heute().fenster){ const d = +dlg.dataset.tag.replace("c", ""); if (dlg.dataset.tag.startsWith("c")){ dlg.remove(); dlg = null; zeigeZu(heute()); } else zeigeInhalt(d); return; }
   if (dlg.dataset.tag.startsWith("c")){
     const d = +dlg.dataset.tag.slice(1), inp = dlg.querySelector("input");
