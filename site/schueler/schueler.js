@@ -194,8 +194,9 @@ function renderSchach(){
 function schachOeffnen(start){
   back = null;
   import("../schach/schach.js?v=4").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
-    if (!window.SpielPasswort?.gesperrt()){ weiter(); return; }
-    SpielPasswort.fragen(ov, weiter, `<img src="../schach/figuren/celtic/wN.svg" alt="" style="width:100%;height:100%">`);
+    const Z = window.SpielPasswort?.ZUSATZ; /* Pipo 17.12.: Schach eigenes Passwort «Zusatz» */
+    if (!Z || !SpielPasswort.gesperrt(Z)){ weiter(); return; }
+    SpielPasswort.fragen(ov, weiter, `<img src="../schach/figuren/celtic/wN.svg" alt="" style="width:100%;height:100%">`, Z);
     const pw = ov.querySelector(".sp-pw"); pw?.querySelector("[data-sp-zu]")?.addEventListener("click", abbruch);
   } })).catch(e => console.warn(e));
 }
