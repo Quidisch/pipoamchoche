@@ -5,6 +5,7 @@
    - Übungsprüfungen: bestes Ergebnis jeder Prüfung: ab 50 % 2 Sterne, ab 70 % 4, ab 90 % 6, 100 % 8 (tafel.pruefStand),
    - Karteikarten: 1 Stern für jede Karte, die «sicher» sitzt (tafel.karten, Lernstand 3; der höchste Stand zählt),
    - Adventskalender: 3 Sterne für jedes richtig gelöste Türchen (schueler.advent),
+     dazu einmalig 250 Sterne für das richtige Lösungswort (schueler.advent.w, Pipo 17.12.),
    SPIELE (weniger Sterne)
    - Gemeinde-Jagd, Alpstein-Blick, Schweiz-Reise, Kopfrechnen-Rennen: ihre eigenen Sterne,
    - Biber-Sprung: 1 Stern für je 40 gesammelte Äste (schueler.biber),
@@ -36,7 +37,7 @@ export function aufstellung(){
   const kart = roh("tafel.karten");
   if (Array.isArray(kart)) for (const d of kart) if (d && Array.isArray(d.cards)) for (const c of d.cards) if (c && +c.l === 3) sicher++;
   const karten = hoch("karten", Math.min(sicher, 2000));
-  const adv = roh("schueler.advent"), advent = adv && adv.a && typeof adv.a === "object" ? Object.values(adv.a).filter(x => x === "ok").length * 3 : 0;
+  const adv = roh("schueler.advent"), advent = adv && adv.a && typeof adv.a === "object" ? Object.values(adv.a).filter(x => x === "ok").length * 3 + (adv.w === true ? 250 : 0) : 0;
   const bib = roh("schueler.biber"), biber = hoch("biber", Math.floor(Math.max(0, +(bib && bib.aeste) || 0) / 40));
   const spiele = ["schueler.gemeinden", "schueler.alpstein", "schueler.schweiz", "schueler.rennen"].reduce((s, k) => s + summe((get(k, {}) || {}).sterne), 0) + biber;
   const schach = Object.values(get("schach.sterne", {}) || {}).reduce((s, n) => s + (Number.isFinite(+n) ? Math.max(0, Math.min(10, +n)) : 0), 0);

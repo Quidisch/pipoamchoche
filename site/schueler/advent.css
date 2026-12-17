@@ -221,3 +221,13 @@ body.a-open>:not(.a-ov):not(.a-dlg){visibility:hidden}
 .a-mitcode strong{display:block;margin-top:4px;font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:clamp(1.8rem,8vw,2.4rem);letter-spacing:.12em;color:#22314f}
 .a-mitform input{text-transform:uppercase;letter-spacing:.06em}
 .a-mitform input::placeholder{text-transform:none;letter-spacing:0}
+/* Pipo 17.12.: Lösungswort eingeben, 250 Sterne */
+.a-wortform{margin-top:12px}
+.a-wortform input{text-transform:uppercase;letter-spacing:.05em}
+.a-wortform input::placeholder{text-transform:none;letter-spacing:0}
+.a-wortok{margin-top:12px;padding:14px 16px;border-radius:14px;background:#fdf4dc;color:#3d3214;line-height:1.45}
+.a-wortok strong{display:flex;align-items:center;gap:8px;font-size:1.1rem}
+.a-wortok strong svg{flex:none;width:24px;height:24px;fill:#f2b632;stroke:#b07a0c;stroke-width:1.5}
+.a-wortok span{display:block;margin-top:4px}
+.a-wortform .a-pruef{background:#f2b632;color:#2b2111}
+.a-wortform input{font-size:1rem;min-width:0}
