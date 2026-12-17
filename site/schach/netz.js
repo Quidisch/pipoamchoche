@@ -179,3 +179,17 @@ export async function chatSenden(code, f, x){
   const { F, db } = await verbinden();
   await F.addDoc(F.collection(db, "schach", code, "chat"), { f, x, zt: F.serverTimestamp() });
 }
+
+/* Direktverbindung (WebRTC): Verbindungsdaten unter schach/{Code}/rtc/{w|b}, nur die beiden Spieler */
+export async function rtcSchreiben(code, farbe, daten){
+  const { F, db } = await verbinden();
+  await F.setDoc(F.doc(db, "schach", code, "rtc", farbe), daten);
+}
+export function rtcBeobachten(code, farbe, cb, fehler){
+  let aus = null, weg = false;
+  verbinden().then(({ F, db }) => {
+    if (weg) return;
+    aus = F.onSnapshot(F.doc(db, "schach", code, "rtc", farbe), s => cb(s.exists() ? s.data() : null), e => fehler && fehler(e));
+  }, e => fehler && fehler(e));
+  return () => { weg = true; aus && aus(); };
+}

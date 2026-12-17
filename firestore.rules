@@ -314,6 +314,18 @@ service cloud.firestore {
         allow get, list: if schachDabei(get(/databases/$(database)/documents/schach/$(code)).data);
         allow create: if id.size() <= 40 && schachChatOk(get(/databases/$(database)/documents/schach/$(code)).data, request.resource.data);
       }
+      // Direktverbindung (WebRTC) für schnelle Züge: rtc/w = Angebot von Weiss, rtc/b = Antwort von Schwarz.
+      // { typ: "offer"/"answer", sdp: Verbindungsdaten, n: Kennung }. Nur die beiden Spieler, jeder nur sein eigenes Dokument.
+      match /rtc/{f} {
+        allow get: if schachDabei(get(/databases/$(database)/documents/schach/$(code)).data);
+        allow create, update: if schachRtcOk(get(/databases/$(database)/documents/schach/$(code)).data, f, request.resource.data);
+      }
+    }
+    function schachRtcOk(sp, f, d) {
+      return schachDabei(sp) && sp.s != "wartet" && f == schachFarbe(sp)
+          && d.keys().hasOnly(["typ", "sdp", "n"]) && d.keys().hasAll(["typ", "sdp", "n"])
+          && d.typ == (f == "w" ? "offer" : "answer")
+          && d.sdp is string && d.sdp.size() <= 20000 && d.n is string && d.n.size() <= 20;
     }
     function schachChatOk(sp, d) {
       return schachDabei(sp) && sp.s != "wartet"
