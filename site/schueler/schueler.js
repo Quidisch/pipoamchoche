@@ -211,7 +211,7 @@ schachIc?.addEventListener("click", () => schachOeffnen());
 /* Pipo 17.12.: Kartenspiel «Fünf Reiche» nur im Schülerbereich, Icon neben Schach, Passwort «Zusatz» wie Schach */
 function kartenOeffnen(){
   back = null;
-  import("../karten/fenster.js?v=2").then(m => m.oeffnenFenster({ vorher: (ov, weiter, abbruch) => {
+  import("../karten/fenster.js?v=3").then(m => m.oeffnenFenster({ vorher: (ov, weiter, abbruch) => {
     const Z = window.SpielPasswort?.ZUSATZ;
     if (!Z || !SpielPasswort.gesperrt(Z)){ weiter(); return; }
     SpielPasswort.fragen(ov, weiter, `<img src="../karten/logo.svg" alt="" style="width:100%;height:100%">`, Z);

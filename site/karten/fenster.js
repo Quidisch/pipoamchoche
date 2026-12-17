@@ -1,6 +1,6 @@
 /* «Fünf Reiche» als Fenster im Schülerbereich (Pipo 17.12.: Kartenspiel nur im Schülerbereich, Icon neben Schach).
    Gleiches Grundgerüst wie das Schach-Fenster (.sch-ov aus schach.css), damit die Zurück-Taste des Schülerbereichs greift. */
-import { starten, appZurueck } from "./spiel.js?v=6";
+import { starten, appZurueck, beenden } from "./spiel.js?v=7";
 
 let fenster = null;
 export function oeffnenFenster(opt = {}){
@@ -17,6 +17,7 @@ export function oeffnenFenster(opt = {}){
 export function zurueckFenster(){ if (!fenster) return; if (!fenster.gestartet || !appZurueck()) schliessenFenster(); }
 export function schliessenFenster(){
   if (!fenster) return;
+  if (fenster.gestartet) beenden();
   fenster.ov.remove(); fenster = null;
   document.body.classList.remove("sch-ov-offen");
   document.dispatchEvent(new CustomEvent("karten-zu"));

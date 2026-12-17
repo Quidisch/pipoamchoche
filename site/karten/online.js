@@ -87,3 +87,24 @@ export function offenePartien(cb, fehler){
   }, e => fehler && fehler(e));
   return () => { weg = true; aus && aus(); };
 }
+
+/* Wer ist gerade im Kartenspiel? (Pipo 17.12.: «zeige im Spiel an, wie viele online sind»)
+   kartenOnline/{uid} = { t: Serverzeit, o: Ort }. Jede Minute neu gemeldet; gezählt wird, wer in den letzten 2½ Minuten da war. */
+export async function dabei(ort){
+  const { F, db, uid } = await verbinden();
+  await F.setDoc(F.doc(db, "kartenOnline", uid), { t: F.serverTimestamp(), o: ort });
+}
+export async function weg(){
+  try{ const { F, db, uid } = await verbinden(); await F.deleteDoc(F.doc(db, "kartenOnline", uid)); }catch(e){}
+}
+export function anwesende(ort, cb){
+  let aus = null, ende = false, uhr = 0;
+  const neu = () => verbinden().then(({ F, db }) => {
+    if (ende) return;
+    aus && aus();
+    const q = F.query(F.collection(db, "kartenOnline"), F.where("t", ">", F.Timestamp.fromMillis(jetzt() - 150000)), F.limit(100));
+    aus = F.onSnapshot(q, s => cb(s.docs.filter(d => d.get("o") === ort).length), e => console.warn(e));
+  }, e => console.warn(e));
+  neu(); uhr = setInterval(neu, 60000);   /* Zeitfenster nachführen */
+  return () => { ende = true; clearInterval(uhr); aus && aus(); };
+}
