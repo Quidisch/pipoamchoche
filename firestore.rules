@@ -354,6 +354,101 @@ service cloud.firestore {
       allow create, update: if schachRangOk("k", uid);
     }
 
+    // ---------- Kopfrechnen-Rennen im Schülerbereich (site/schueler/rennen.js, Pipo 17.12.2026) ----------
+    // kopfrennen/{Code}: { h: uid der Person, die das Rennen erstellt hat, s: "wartet" | "laeuft" | "ende", th: Thema, st: Stufe 1–3,
+    //   n: Anzahl Aufgaben, sd: Seed (alle bekommen die gleichen Aufgaben), fz: Anzahl im Ziel, t: erstellt bzw. gestartet,
+    //   z1: wann das erste Kind im Ziel war (danach haben die anderen noch 60 Sekunden),
+    //   lw: nur solange das Rennen offen in der Liste steht,
+    //   sp: { uid: { n: Spitzname, a: Aussehen der Figur, r: richtige, x: falsche, pl: Platz (0 = noch nicht im Ziel), zt: letztes Schreiben } } }
+    // Jedes Kind schreibt nur seinen eigenen Eintrag, höchstens 3 richtige pro Schreiben und höchstens etwa einmal pro Sekunde,
+    // erst 3 Sekunden nach dem Start (Countdown). Der Platz im Ziel = Anzahl schon fertiger + 1.
+    function krName(n) { return n is string && n.size() >= 1 && n.size() <= 20; }
+    function krFelder() { return ["n", "a", "r", "x", "pl", "zt"]; }
+    function krNeu(x) {
+      return x is map && x.keys().hasOnly(krFelder()) && x.keys().hasAll(krFelder())
+          && krName(x.n) && x.a is string && x.a.size() <= 120
+          && x.r == 0 && x.x == 0 && x.pl == 0 && x.zt == request.time;
+    }
+    function krSchritt(o, n, ch) {
+      let u = request.auth.uid;
+      let a = o.sp[u];
+      let b = n.sp[u];
+      return o.s == "laeuft" && (u in o.sp) && (u in n.sp)
+          && n.sp.diff(o.sp).affectedKeys().hasOnly([u])
+          && b.keys().hasOnly(krFelder()) && b.keys().hasAll(krFelder())
+          && b.n == a.n && b.a == a.a && a.pl == 0
+          && b.r is int && b.x is int && b.r >= a.r && b.r <= a.r + 3 && b.x >= a.x && b.x <= a.x + 5
+          && (b.r > a.r || b.x > a.x)
+          && b.zt == request.time && request.time > a.zt + duration.value(900, 'ms')
+          && request.time > o.t + duration.value(3, 's')
+          && ((ch.hasOnly(["sp"]) && b.r < o.n && b.pl == 0)
+              || (b.r == o.n && n.fz == o.fz + 1 && b.pl == n.fz
+                  && ((o.fz >= 1 && ch.hasOnly(["sp", "fz"]))
+                      || (o.fz == 0 && ch.hasOnly(["sp", "fz", "z1"]) && n.z1 == request.time))));
+    }
+    match /kopfrennen/{code} {
+      allow get: if true;
+      allow list: if request.query.limit <= 20;
+      allow create: if request.auth != null
+                    && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+                    && request.resource.data.keys().hasOnly(["h", "s", "th", "st", "n", "sd", "fz", "lw", "t", "sp"])
+                    && request.resource.data.keys().hasAll(["h", "s", "th", "st", "n", "sd", "fz", "lw", "t", "sp"])
+                    && request.resource.data.h == request.auth.uid && request.resource.data.s == "wartet"
+                    && request.resource.data.th is string && request.resource.data.th.matches('^[a-z]{2,20}$')
+                    && request.resource.data.st in [1, 2, 3] && request.resource.data.n == 12
+                    && request.resource.data.sd is int && request.resource.data.sd >= 1 && request.resource.data.sd <= 2000000000
+                    && request.resource.data.fz == 0
+                    && request.resource.data.lw == request.time && request.resource.data.t == request.time
+                    && request.resource.data.sp.keys().hasOnly([request.auth.uid]) && request.resource.data.sp.size() == 1
+                    && krNeu(request.resource.data.sp[request.auth.uid]);
+      allow update: if request.auth != null && (
+          // offenes Rennen in der Liste halten (nur wer es erstellt hat)
+          (resource.data.s == "wartet" && resource.data.h == request.auth.uid
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["lw"]) && request.resource.data.lw == request.time)
+          // mitfahren: eigener Eintrag dazu (höchstens 8)
+       || (resource.data.s == "wartet" && !(request.auth.uid in resource.data.sp) && resource.data.sp.size() < 8
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["sp"])
+           && request.resource.data.sp.diff(resource.data.sp).affectedKeys().hasOnly([request.auth.uid])
+           && krNeu(request.resource.data.sp[request.auth.uid]))
+          // vor dem Start wieder aussteigen
+       || (resource.data.s == "wartet" && (request.auth.uid in resource.data.sp) && request.auth.uid != resource.data.h
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["sp"])
+           && request.resource.data.sp.diff(resource.data.sp).affectedKeys().hasOnly([request.auth.uid])
+           && !(request.auth.uid in request.resource.data.sp))
+          // starten (nur wer es erstellt hat, mindestens 2 Kinder)
+       || (resource.data.s == "wartet" && resource.data.h == request.auth.uid && resource.data.sp.size() >= 2
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["s", "t", "lw"])
+           && request.resource.data.s == "laeuft" && request.resource.data.t == request.time && !("lw" in request.resource.data))
+          // eigener Fortschritt bzw. ins Ziel
+       || krSchritt(resource.data, request.resource.data, request.resource.data.diff(resource.data).affectedKeys())
+          // beenden: alle im Ziel oder 4 Minuten vorbei
+       || (resource.data.s == "laeuft" && (request.auth.uid in resource.data.sp)
+           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["s"]) && request.resource.data.s == "ende"
+           && (resource.data.fz == resource.data.sp.size() || request.time > resource.data.t + duration.value(4, 'm')
+               || ("z1" in resource.data && request.time > resource.data.z1 + duration.value(60, 's')))));
+      allow delete: if resource.data.s == "wartet" && request.auth != null && resource.data.h == request.auth.uid;
+    }
+    // Rangliste Kopfrechnen-Rennen: pro Gerät { n: Spitzname, p: Punkte, s: Siege, r: Rennen, c: zuletzt gezähltes Rennen, cl: alle gezählten }.
+    // Jedes Rennen mit mindestens 2 Kindern zählt einmal, wenn man im Ziel war: Platz 1 = 10, 2 = 6, 3 = 4, sonst 2 Punkte.
+    function krRangOk(uid) {
+      let n = request.resource.data;
+      let o = resource == null ? { "p": 0, "s": 0, "r": 0, "cl": [] } : resource.data;
+      let d = get(/databases/$(database)/documents/kopfrennen/$(n.c)).data;
+      let pl = d.sp[uid].pl;
+      return request.auth != null && request.auth.uid == uid
+          && n.keys().hasOnly(["n", "p", "s", "r", "c", "cl"]) && n.keys().hasAll(["n", "p", "s", "r", "c", "cl"])
+          && krName(n.n) && n.c is string && n.c.matches('^[A-HJ-NP-Z2-9]{6}$')
+          && (uid in d.sp) && d.sp.size() >= 2 && pl is int && pl > 0
+          && !(n.c in o.cl) && o.cl.size() < 1000 && n.cl == o.cl.concat([n.c])
+          && n.p == o.p + (pl == 1 ? 10 : (pl == 2 ? 6 : (pl == 3 ? 4 : 2)))
+          && n.s == o.s + (pl == 1 ? 1 : 0) && n.r == o.r + 1;
+    }
+    match /kopfRang/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create, update: if krRangOk(uid);
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;

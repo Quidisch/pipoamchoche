@@ -1,7 +1,7 @@
 /* Sterne als Währung im Schach (Pipo 17.12.2026: «bei Übungen gesammelte Sterne sind auch Währung für das Spiel»).
    Verdient werden Sterne
    - bei den Übungsprüfungen (bestes Ergebnis jeder Prüfung: ab 50 % 1 Stern, ab 70 % 2, ab 90 % 3; localStorage tafel.pruefStand),
-   - in den Spielen des Schülerbereichs (Sterne von Gemeinde-Jagd, Alpstein-Blick, Schweiz-Reise),
+   - in den Spielen des Schülerbereichs (Sterne von Gemeinde-Jagd, Alpstein-Blick, Schweiz-Reise, Kopfrechnen-Rennen),
    - im Schach selbst (Sieg online 3, Remis 1; Bot besiegt: Level 1–4 gibt 1, 2, 3, 5 Sterne).
    Ausgegeben werden sie im Skin-Laden. Alles pro Gerät, ohne Konto. */
 
@@ -17,7 +17,7 @@ export function aufstellung(){
     const b = v && Array.isArray(v.b) ? v.b : null; if (!b || !(b[1] > 0)) continue;
     const q = b[0] / b[1]; pruef += q >= 0.9 ? 3 : q >= 0.7 ? 2 : q >= 0.5 ? 1 : 0;
   }
-  const spiele = ["schueler.gemeinden", "schueler.alpstein", "schueler.schweiz"].reduce((s, k) => s + summe((get(k, {}) || {}).sterne), 0);
+  const spiele = ["schueler.gemeinden", "schueler.alpstein", "schueler.schweiz", "schueler.rennen"].reduce((s, k) => s + summe((get(k, {}) || {}).sterne), 0);
   const schach = Object.values(get("schach.sterne", {}) || {}).reduce((s, n) => s + (Number.isFinite(+n) ? Math.max(0, Math.min(5, +n)) : 0), 0);
   const ausgegeben = Math.max(0, +get("schach.ausgegeben", 0) || 0);
   return { pruef, spiele, schach, ausgegeben, guthaben: pruef + spiele + schach - ausgegeben };
