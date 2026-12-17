@@ -201,12 +201,9 @@ function schachOeffnen(start){
   } })).catch(e => console.warn(e));
 }
 schachBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")) schachOeffnen(); });
-/* Pipo 17.12.: Schach nur als kleines Icon oben neben «Schülerbereich», mit Sternzahl */
+/* Pipo 17.12.: Schach nur als kleines Icon oben neben «Schülerbereich». Pipo 17.12. 18.30: ohne Sternzahl am Icon */
 const schachIc = document.getElementById("sschachic");
-function sterneZeigen(){
-  const z = schachIc?.querySelector("i"); if (!z) return;
-  import("../schach/sterne.js?v=6").then(m => { z.textContent = "★ " + m.guthaben(); z.hidden = false; }).catch(e => console.warn(e));
-}
+function sterneZeigen(){ schachIc?.querySelector("i")?.remove(); }
 schachIc?.addEventListener("click", () => schachOeffnen());
 /* Pipo 17.12.: Kartenspiel «Fünf Reiche» nur im Schülerbereich, Icon neben Schach, Passwort «Zusatz» wie Schach */
 function kartenOeffnen(){
