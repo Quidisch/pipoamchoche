@@ -114,7 +114,7 @@ alpBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ 
 setInterval(() => { if (!document.hidden) renderAlpstein(); }, 60000);
 /* Pipo 17.12.: Mathe-Spiel «Kopfrechnen-Rennen» (Solo gegen Tiere + online gegen die Klasse, Merch und Welten) als Karte
    unter dem Alpstein-Blick. Pipo will es zuerst sehen: erst sichtbar mit RENNEN_FREI; bis dahin nur mit #test-rennen. */
-const RENNEN_FREI = false;
+const RENNEN_FREI = true; /* Pipo 17.12. 15.35: «dann live stellen» → für alle Kinder sichtbar */
 const rennBox = document.getElementById("srennen");
 function renderRennen(){
   const R = window.KopfRennen, da = !!R && !!window.KopfAufgaben && (RENNEN_FREI || testIds.has("rennen"));
