@@ -193,7 +193,7 @@ function renderSchach(){
 }
 function schachOeffnen(start){
   back = null;
-  import("../schach/schach.js?v=5").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
+  import("../schach/schach.js?v=6").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
     const Z = window.SpielPasswort?.ZUSATZ; /* Pipo 17.12.: Schach eigenes Passwort «Zusatz» */
     if (!Z || !SpielPasswort.gesperrt(Z)){ weiter(); return; }
     SpielPasswort.fragen(ov, weiter, `<img src="../schach/figuren/celtic/wN.svg" alt="" style="width:100%;height:100%">`, Z);
@@ -205,7 +205,7 @@ schachBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")
 const schachIc = document.getElementById("sschachic");
 function sterneZeigen(){
   const z = schachIc?.querySelector("i"); if (!z) return;
-  import("../schach/sterne.js?v=5").then(m => { z.textContent = "★ " + m.guthaben(); z.hidden = false; }).catch(e => console.warn(e));
+  import("../schach/sterne.js?v=6").then(m => { z.textContent = "★ " + m.guthaben(); z.hidden = false; }).catch(e => console.warn(e));
 }
 schachIc?.addEventListener("click", () => schachOeffnen());
 /* Pipo 17.12.: Kartenspiel «Fünf Reiche» nur im Schülerbereich, Icon neben Schach, Passwort «Zusatz» wie Schach */

@@ -37,10 +37,11 @@
   const ETAPPE_TALER = [12, 8, 5, 3];
   const ONLINE_TALER = [20, 14, 10, 7, 5, 4, 3, 2];
   const TAUSCH = 25;                            /* 1 Stern = 25 Taler */
+  const KAUF = 100;                             /* Pipo 17.12.: 100 Taler = 1 Stern (teurer als umgekehrt, sonst könnte man hin und her tauschen) */
   const ETAPPE_NAME = ["Start", "Mitte", "Finale"];
 
   let ov = null, inhalt = null, G = null, ansicht = "menu", netzMod = null, sterneMod = null;
-  const sterneM = () => sterneMod ||= import("../schach/sterne.js?v=5");
+  const sterneM = () => sterneMod ||= import("../schach/sterne.js?v=6");
   const $ = s => ov && ov.querySelector(s);
   const themen = () => (A() ? A().THEMEN : []).filter(t => !t.komma || true);
   const themaName = id => id === "gemischt" ? "Gemischt" : ((A()?.THEMEN || []).find(t => t.id === id) || {}).name || id;
@@ -103,7 +104,7 @@
         <button class="kr-gross kr-laden" data-act="laden"><span class="kr-gi">🛍️</span><b>Laden</b><small>${M().SACHEN.filter(x => x.ab > 0 && x.slot !== "welt").length} Sachen und ${M().WELTEN.length} Welten</small></button>
         <button class="kr-gross kr-rang" data-act="rang"><span class="kr-gi">🏆</span><b>Rangliste</b><small>die schnellsten Rechner</small></button>
       </div>
-      <p class="kr-klein">Deine Rennsterne: ★ ${best} von ${von} · <button class="kr-link" data-act="tausch">Sterne gegen Taler tauschen</button></p>
+      <p class="kr-klein">Deine Rennsterne: ★ ${best} von ${von} · <button class="kr-link" data-act="tausch">Sterne und Taler tauschen</button></p>
     </div>`;
   }
 
@@ -149,15 +150,24 @@
 
   /* ---------- Sterne tauschen (Sterne aus Übungsprüfungen und Spielen, gleiche Kasse wie im Schach) ---------- */
   function tausch(){
-    inhalt.innerHTML = `<div class="kr-tausch"><h2>Sterne tauschen</h2><p>Sterne sammelst du bei den Übungsprüfungen, in den Spielen und im Schach. Hier kannst du sie gegen Taler tauschen.</p>
-      <p class="kr-gross-zahl">1 ★ = ${taler(TAUSCH)}</p><p data-guthaben>…</p>
+    inhalt.innerHTML = `<div class="kr-tausch"><h2>Sterne und Taler tauschen</h2>
+      <p>Sterne sammelst du bei den Übungsprüfungen, in den Spielen und im Schach. Mit Sternen kaufst du im Schach Bretter und Figuren.</p>
+      <h3>Taler → Sterne</h3><p class="kr-gross-zahl">${taler(KAUF)} = 1 ★</p>
+      <div class="kr-tausch-k">${[1, 5, 10].map(n => `<button data-kauf="${n}" ${P.taler < n * KAUF ? "disabled" : ""}>${n} ★ für ${n * KAUF} Taler</button>`).join("")}</div>
+      <h3>Sterne → Taler</h3><p class="kr-gross-zahl">1 ★ = ${taler(TAUSCH)}</p>
       <div class="kr-tausch-k"><button data-tausch="1">1 ★ tauschen</button><button data-tausch="5">5 ★ tauschen</button><button data-tausch="10">10 ★ tauschen</button></div>
-      <p class="kr-klein">Achtung: Getauschte Sterne kannst du im Schach nicht mehr ausgeben.</p></div>`;
-    sterneM().then(m => { const g = $("[data-guthaben]"); if (g) g.textContent = `Du hast ★ ${m.guthaben()} Sterne.`;
+      <p data-guthaben class="kr-klein">…</p></div>`;
+    sterneM().then(m => { const g = $("[data-guthaben]"); if (g) g.textContent = `Du hast ★ ${m.guthaben()} Sterne und ${P.taler} Taler.`;
       ov.querySelectorAll("[data-tausch]").forEach(b => { b.disabled = m.guthaben() < +b.dataset.tausch; }); }).catch(() => {});
   }
   async function tauschen(n){
     try{ const m = await sterneM(); if (!m.ausgeben(n)) return; P.taler += n * TAUSCH; speichern(); hinweis(`+${n * TAUSCH} Taler!`); tausch(); kasse(); }catch(e){}
+  }
+  /* Gekaufte Sterne zählen in sterne.js (schueler.rennen.kauf) und damit auch im Schach */
+  function sterneKaufen(n){
+    if (P.taler < n * KAUF) return;
+    P.taler -= n * KAUF; P.kauf = Math.max(0, Math.round(+P.kauf || 0)) + n; speichern();
+    hinweis(`+${n} ★! Die Sterne kannst du auch im Schach ausgeben.`); tausch(); kasse();
   }
 
   /* ---------- Rennen (Solo und Online) ---------- */
@@ -563,6 +573,7 @@
     if (b.dataset.kaufen != null){ kaufen(b.dataset.kaufen); kasse(); return; }
     if (b.dataset.anziehen != null){ P.a[ladenSlot] = b.dataset.anziehen; speichern(); ov.style.setProperty("--welt", M().weltBild(P.a.welt)); ladenZeigen(); return; }
     if (b.dataset.tausch){ tauschen(+b.dataset.tausch); return; }
+    if (b.dataset.kauf){ sterneKaufen(+b.dataset.kauf); return; }
     if (b.dataset.mit){ mitfahren(b.dataset.mit); return; }
     switch (b.dataset.act){
       case "zurueck": zurueck(); break;
