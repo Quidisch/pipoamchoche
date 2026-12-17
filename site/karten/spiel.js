@@ -125,7 +125,6 @@ function startdeckWahl(){
 function confirmBox(t){ return window.confirm(t); }
 
 const IC = {
-  pokal: '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/> <path d="M4 22h16"/> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
   geschenk: '<path d="M12 7v14"/> <path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/> <path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/> <rect x="3" y="7" width="18" height="4" rx="1"/>',
   flamme: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
   herz: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
@@ -135,6 +134,7 @@ const IC = {
   spross: '<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/> <path d="M5 21h14"/>',
   schwerter: '<path d="m13 19 6-6"/> <path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/> <path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/> <path d="m16 16 4 4"/> <path d="m19 21 2-2"/> <path d="m5 14 4 4"/> <path d="m5 21-2-2"/> <path d="M7.5 16.5 4 20"/>',
   funkeln: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/> <path d="M20 2v4"/> <path d="M22 4h-4"/> <circle cx="4" cy="20" r="2"/>',
+  pokal: '<path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/>',
   blitz: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   freunde: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>',
@@ -168,6 +168,23 @@ function statZaehlen(){
   try{ localStorage.setItem("tafel.fr.stat", JSON.stringify(st)); }catch(e){}
 }
 
+/* Spieler-Box unten links im Menü (Pipo 17.12.: «Namen usw. direkt unten links eingeben oder ändern») */
+function spielerBox(){
+  const meine = S.decks(), st = statHolen();
+  const bild = h("span", { class: "fr-sb-bild" }, (spitzname() || "?").charAt(0).toUpperCase());
+  const ein = h("input", { class: "fr-eingabe fr-sb-name", maxlength: 20, autocomplete: "nickname", spellcheck: "false", "aria-label": "Dein Spitzname",
+    placeholder: kinderModus ? "Dein Spitzname, z. B. Drachenreiter" : "Dein Spitzname", value: spitzname(),
+    on: { input: e => { nameSetzen(e.target.value); bild.textContent = (sauber(e.target.value) || "?").charAt(0).toUpperCase(); } } });
+  const deckSel = h("select", { class: "fr-select fr-sb-deck", "aria-label": "Dein Deck", on: { change: e => { S.aktivSetzen(+e.target.value); menue(); } } },
+    ...meine.map((d, i) => h("option", { value: i, selected: i === S.aktivesDeck() }, d.name + (R.deckOk(d.karten, KARTEN) || S.fehlend(d.karten).length ? " (nicht fertig)" : ""))));
+  const zahl = h("span", {}, "…"), wertung = h("span", { class: "fr-sb-wert", title: "Deine Online-Wertung" }, ic("pokal"), zahl);
+  O.rangHolen().then(r => { zahl.textContent = r ? r.p : 100; wertung.title = r ? `Online: ${r.s} Siege, ${r.v} Niederlagen` : "Noch keine Online-Partie"; }, () => { wertung.remove(); });
+  return h("div", { class: "fr-spielerbox" },
+    h("div", { class: "fr-sb-zeile" }, bild, ein, wertung),
+    h("div", { class: "fr-sb-zeile" }, h("span", { class: "fr-sb-label" }, "Deck"), meine.length ? deckSel : h("span", {}, "Noch kein Deck")),
+    h("div", { class: "fr-sb-zeile fr-sb-stat" }, h("span", {}, `${st.s} Siege`), h("span", {}, `${st.n} Niederlagen`),
+      h("button", { class: "fr-sb-link", on: { click: () => rangliste() } }, "Rangliste ›")));
+}
 function menue(){
   onlineAus();
   zurueckZiel = null;
@@ -180,7 +197,7 @@ function menue(){
   ansicht.append(h("div", { class: "fr-start" },
     h("div", { class: "fr-buehne" },
       h("div", { class: "fr-faecher" }, zeig.map(k => karte(k))),
-      h("p", { class: "fr-buehne-text" }, deck ? h("span", {}, "Dein Deck: ", h("b", {}, deck.name)) : null)),
+      spielerBox()),
     h("div", { class: "fr-panel" },
       h("div", { class: "fr-pkopf" }, h("img", { src: new URL("logo.svg", import.meta.url).href, alt: "" }), h("h2", {}, "Spiele Fünf Reiche"),
         h("span", { class: "fr-sterne", title: "Deine Sterne aus den Übungen" }, ic("stern"), h("b", {}, String(S.guthaben())))),
@@ -1073,8 +1090,10 @@ function sammlungAnsicht(){
   zeig();
   const selChips = h("div", { class: "fr-chips" }, [["alle", "Jede Seltenheit"], ["g", "Gewöhnlich"], ["u", "Ungewöhnlich"], ["s", "Selten"], ["m", "Mythisch"]].map(([k, t]) =>
     h("button", { class: "fr-chip fr-sel-" + k + (k === selFilter ? " an" : ""), on: { click: e => { selFilter = k; grenze = 60; selChips.querySelectorAll(".fr-chip").forEach(c => c.classList.toggle("an", c === e.currentTarget)); zeig(); } } }, k === "alle" ? null : h("i", { class: "fr-selpunkt" }), t)));
-  const SETNAMEN = [["alle", "Alle"], ["meine", "Meine"], ["1", "Grundset"], ["2", "Zweite Welle"], ...SETS.map(x => [String(x.nr), x.name])];
-  const chips = h("div", { class: "fr-chips" }, SETNAMEN.map(([k, t]) => h("button", { class: "fr-chip" + (k === filter ? " an" : ""), on: { click: e => { filter = k; grenze = 60; chips.querySelectorAll(".fr-chip").forEach(c => c.classList.toggle("an", c === e.target)); zeig(); } } }, t)));
+  /* Sets als Auswahlliste, damit auch 30 Sets Platz haben */
+  const SETNAMEN = [["alle", "Alle Sets"], ["meine", "Nur meine Karten"], ["1", "Grundset"], ["2", "Zweite Welle"], ...SETS.map(x => [String(x.nr), x.name])];
+  const chips = h("div", { class: "fr-chips" }, h("select", { class: "fr-select fr-setwahl", "aria-label": "Set wählen", on: { change: e => { filter = e.target.value; grenze = 60; zeig(); } } },
+    ...SETNAMEN.map(([k, t]) => h("option", { value: k, selected: k === filter }, t))));
   const besitz = SAMMEL.filter(k => !k.grund && ((s[k.id] || 0) + (a[k.id] || 0) > 0)).length, alle = SAMMEL.filter(k => !k.grund).length;
   ansicht.append(h("div", { class: "fr-seite" }, leiste("Sammlung", menue), h("p", { class: "fr-hinweis" }, `Du besitzt ${besitz} von ${alle} verschiedenen Karten.`), chips, selChips, r));
 }
