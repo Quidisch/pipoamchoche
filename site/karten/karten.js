@@ -3,6 +3,7 @@
    sel: g = gewöhnlich, s = selten, m = mythisch. Zeichnungen: bilder.js (gleiche id). */
 
 import { generieren, SETS } from "./generator.js";
+import { anreichern } from "./geschichten.js";
 export { SETS };
 const K = {};
 const w = (id, name, reich, kosten, kraft, ausdauer, sel, kw, text, mehr = {}) =>
@@ -245,6 +246,8 @@ export const ERWEITERUNG = E2;
 
 /* Generierte Erweiterungen (Sets 3–8), siehe generator.js */
 Object.assign(K, generieren(K));
+/* Geschichten, Steckbriefe, Fähigkeiten für leere Wesen (Pipo 17.12.) */
+anreichern(K, SETS);
 export const KARTEN = K;
 export const SAMMEL = Object.values(K).filter(k => !k.stein);
 

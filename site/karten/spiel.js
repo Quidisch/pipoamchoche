@@ -34,6 +34,7 @@ function regelText(d){
   let t = kw.length ? `<p class="fr-kw">${kw.join(", ")}</p>` : "";
   if (d.kraft_gibt && (d.typ === "quelle" || (d.typ === "geraet" && !d.text))) t += `<p>{T}: Erzeuge ${d.kraft_gibt.split("").map(f => "{" + f + "}").join(" oder ")}.</p>`.replace(/\{(\w)\}/g, (_, f) => sym(f));
   if (d.text) t += `<p>${textHTML(d.text)}</p>`;
+  if (d.gs) t += `<p class="fr-gs">${esc(d.gs)}</p>`;
   return t;
 }
 /* Karte als Element. opt: { o (Objekt auf dem Feld), z, gross, alpha, klein } */
@@ -768,6 +769,14 @@ async function tauschen(){
 }
 
 const SEL_GROSS = { g: "Gewöhnlich", u: "Ungewöhnlich", s: "Selten", m: "Mythisch" };
+/* Steckbrief + Geschichte (Pipo 17.12.: «zu jeder Karte eine Geschichte, sie sehen noch so leer aus») */
+function steckbrief(d){
+  if (!d.gs) return null;
+  const z = (k, v) => v ? h("p", {}, h("b", {}, k + ": "), v) : null, st = d.steck || {};
+  return h("div", { class: "fr-steck" }, h("h4", {}, d.typ === "wesen" ? "📜 Steckbrief" : "📜 Geschichte"),
+    d.typ === "wesen" ? h("div", { class: "fr-steck-tab" }, z("Herkunft", d.hk), z("Charakter", st.charakter), z("Lieblingsessen", st.essen), z("Grösse", st.groesse)) : null,
+    h("p", { class: "fr-steck-gs" }, d.gs));
+}
 function zoomDef(d, o){
   zoomEl.innerHTML = "";
   const kw = [...(o && z ? R.werte(z, o.id).kw : new Set(d.kw || []))].filter(k => R.KW_TEXT[k]);
@@ -777,7 +786,8 @@ function zoomDef(d, o){
     h("span", {}, "Du hast: ", h("b", {}, d.grund ? "∞" : String(S.anzahl(d.id)))),
     !d.grund && S.anzahl(d.id) > 0 && !o ? h("button", { class: "fr-knopf klein fr-schenk", on: { click: e => { e.stopPropagation(); verschenkenFragen(d); } } }, "🎁 Verschenken") : null);
   zoomEl.append(h("div", { class: "fr-zoominhalt" }, karte(d, { gross: true, o: o && o.zone === "feld" ? o : null, z }), wert,
-    kw.length ? h("div", { class: "fr-kwliste" }, kw.map(k => h("p", {}, h("b", {}, R.KW_NAME[k] + ": "), R.KW_TEXT[k]))) : null));
+    kw.length ? h("div", { class: "fr-kwliste" }, kw.map(k => h("p", {}, h("b", {}, R.KW_NAME[k] + ": "), R.KW_TEXT[k]))) : null,
+    steckbrief(d)));
   zoomEl.classList.add("an");
 }
 
