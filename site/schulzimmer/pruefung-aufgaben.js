@@ -24,11 +24,14 @@ const same = (g, a, gross = true) => { const x = clean(g); if (!x) return false;
 const caseOnly = (g, a) => !same(g, a) && same(g, a, false);
 
 /* ---------- Zahlenfelder mit eigener Tastatur (Rechnen, schriftliche Verfahren, Zahlenstrahl) ---------- */
+const len1 = (st, id) => (st.len[id] || 1) === 1;
 const KF = {
   init(fields){ const st = { v: {}, ans: {}, len: {}, order: [] };
     fields.forEach(f => { st.ans[f.id] = f.a; st.len[f.id] = f.len || 1; if (f.a != null || f.free) st.order.push(f.id); });
     st.cur = st.order.find(id => st.ans[id] != null) || st.order[0]; return st; },
-  ok: (st, id) => String(st.v[id] ?? "").replace(",", ".") === String(st.ans[id]).replace(",", "."),
+  /* Pipo 17.12. (Kopfrechnen): 6,30 = 6,3 zählt als richtig (gleicher Zahlenwert) */
+  ok: (st, id) => { const v = String(st.v[id] ?? "").replace(",", "."), w = String(st.ans[id]).replace(",", ".");
+    return v === w || (len1(st, id) ? false : v !== "" && /^-?\d*\.?\d+$/.test(v) && /^-?\d*\.?\d+$/.test(w) && Number(v) === Number(w)); },
   cell(st, id, c, cls = ""){
     const graded = st.ans[id] != null, v = st.v[id] ?? "";
     let k = "pf " + cls, show = v;
