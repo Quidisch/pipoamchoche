@@ -98,7 +98,7 @@ function alleText(id){
 }
 let TEST = false; /* #test-schweiz: Pipo darf immer spielen */
 /* Eigenes Passwort (Pipo 11.12.): «Schweiz», gross/klein egal; im Code nur die SHA-256-Prüfsumme */
-const PW = { hash: "ef50577d72461b3fbacb0f3146047f1a50e2e2f093bb973f8634a63e74eb7156", key: "schueler.schweiz.frei", text: "" };
+const PW = {}; /* Pipo 17.12.: gleiches Passwort wie Biber-Sprung (vorher eigenes «Schweiz», key schueler.schweiz.frei) */
 
 /* ---------- Zeichnungen ---------- */
 /* Muri, ein Murmeltier im Heissluftballon mit Schweizerkreuz (eigene Zeichnung). Ursprung = Unterkante vom Korb. */
@@ -368,7 +368,7 @@ function onClick(e){
   if (b.hasAttribute("data-menu")){ menu(); return; }
   if (b.dataset.spiel){ const z = zeit(); if (!z.offen && !TEST){ menu(); return; }
     const id = b.dataset.spiel; /* Pipo 11.12.: eigenes Passwort «Schweiz», einmal pro Gerät */
-    if (new Date() < IMMER_AB && window.SpielPasswort?.gesperrt(PW)){ /* Pipo 11.12.: ab 18.12. auch ohne Passwort */ SpielPasswort.fragen(ov, () => ov && starte(id), `<svg viewBox="-75 -124 150 130" aria-hidden="true">${muriSVG()}</svg>`, PW); return; }
+    if (window.SpielPasswort?.gesperrt(PW)){ /* Pipo 17.12.: Passwort wieder, auch nach dem 18.12. */ SpielPasswort.fragen(ov, () => ov && starte(id), `<svg viewBox="-75 -124 150 130" aria-hidden="true">${muriSVG()}</svg>`, PW); return; }
     starte(id); return; }
   if (b.hasAttribute("data-nochmal")){ starte(G.id); return; }
   if (b.dataset.teil){ teilWaehlen(b.dataset.teil); return; }

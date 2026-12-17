@@ -9,9 +9,8 @@
   const OHNE = { "2026-12-11": [[0, 15 * 60 + 10]], /* Pipo 11.12. 14.22: «im Moment kein Passwort anfordern», ab 15.10 wieder (ausser Gerät hat es schon) */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] }; /* Pipo 10.12.: heute 10.10–11.40 ohne Passwort */
   /* Pipo 11.12.: andere Spiele können ein eigenes Passwort haben: opt = { hash, key, text } (Schweiz-Reise: «Schweiz») */
   const get = (key = PW_KEY) => { try{ return JSON.parse(localStorage.getItem(key) || '""'); }catch(e){ return ""; } };
-  /* Pipo 17.12.: «alle Spiele jetzt schon öffnen» → vom 17.12. bis Ende Weihnachtsferien (5.1.) kein Passwort */
-  const frei = d => (d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() >= 17) || (d.getFullYear() === 2027 && d.getMonth() === 0 && d.getDate() <= 5);
-  const ohne = (d = new Date()) => { if (frei(d)) return true; const m = d.getHours() * 60 + d.getMinutes(); return (OHNE[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || []).some(f => m >= f[0] && m < f[1]); };
+  /* Pipo 17.12. 16.59: Passwort wieder für ALLE Spiele (auch neue), solange das Gerät es nicht eingegeben hat. Immer das Biber-Passwort. */
+  const ohne = (d = new Date()) => { const m = d.getHours() * 60 + d.getMinutes(); return (OHNE[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || []).some(f => m >= f[0] && m < f[1]); };
   const gesperrt = (opt = {}) => !ohne() && get(opt.key || PW_KEY) !== (opt.hash || PW_HASH);
   async function hash(t){
     const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t.normalize("NFC").trim().toLowerCase()));
