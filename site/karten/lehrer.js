@@ -66,7 +66,7 @@ export function tipp(z){
     return { text, ids: [] };
   }
   const o = z.obj[vorschlag.id], d = def(o);
-  if (vorschlag.art === "spielen" && d.typ === "quelle") text += `Tipp: Lege ${d.name}. Pro Zug darfst du genau eine Quelle legen. Tippe eine Quelle an, um Kraft zu bekommen; das macht das Spiel beim Bezahlen für dich.`;
+  if (vorschlag.art === "spielen" && d.typ === "quelle") text += `Tipp: Lege ${d.name}. Pro Zug darfst du genau eine Quelle legen. Beim Bezahlen tappt das Spiel die passenden Quellen automatisch.`;
   else if (vorschlag.art === "spielen"){
     text += `Tipp: Spiele ${d.name} (kostet ${kostenText(d.kosten)}).`;
     if (d.typ === "wesen" && !(d.kw || []).includes("flink")) text += " Neue Wesen müssen eine Runde warten, bevor sie angreifen können.";
