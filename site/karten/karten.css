@@ -377,3 +377,9 @@
 .fr-auf-weiter{margin-top:10px;font-size:18px;padding:12px 26px}
 @media (max-width:820px){ .fr-auf-karte{width:clamp(96px,28vw,140px)} .fr-auf-karte .fr-karte{--b:clamp(96px,28vw,140px)} .fr-auf-buehne{min-height:300px} }
 @media (prefers-reduced-motion:reduce){ .fr-pk-glanz,.fr-auf-buehne .fr-pack,.fr-auf-hinweis{animation:none} }
+/* Tauschbörse */
+.fr-schenkfrage{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.fr-schenkfrage > .fr-karte{--b:170px;flex:none}
+.fr-schenkfrage > div{flex:1;min-width:220px}
+.fr-wertbox .fr-schenk{margin-left:auto}
+.fr-liste .fr-code{font-family:ui-monospace,monospace;letter-spacing:.12em;color:var(--gold)}

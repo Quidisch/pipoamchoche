@@ -119,6 +119,7 @@ const IC = {
   decks: '<rect x="3" y="5" width="11" height="15" rx="2" transform="rotate(-10 8 12)"/><rect x="10" y="4" width="11" height="15" rx="2"/>',
   sammlung: '<path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/>',
   regeln: '<path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  tauschen: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
   profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
   stern: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="currentColor" stroke="none"/>'
 };
@@ -167,7 +168,7 @@ function menue(){
         eintrag("ueben", "Übemodus", "Der Lehrer-Bot erklärt dir jeden Schritt, Züge zurücknehmen erlaubt", () => spielWahl(true), "fr-k-ueben")),
       h("div", { class: "fr-fuss" },
         h("button", { class: S.geschenkFrei() ? "fr-hat-punkt" : "", title: S.geschenkFrei() ? "Dein Tagesgeschenk wartet!" : "", on: { click: laden } }, ic("laden"), "Laden"), fuss("decks", "Decks", deckListe), fuss("sammlung", "Sammlung", sammlungAnsicht),
-        fuss("regeln", "Regeln", regeln), fuss("profil", "Profil", profil)),
+        fuss("tauschen", "Tauschen", tauschen), fuss("regeln", "Regeln", regeln), fuss("profil", "Profil", profil)),
       h("p", { class: "fr-menue-text" }, "Ruf Wesen, wirke Zauber und bring die Lebenspunkte deines Gegners von 20 auf 0."))));
 }
 
@@ -704,6 +705,68 @@ function zoomEinrichten(){
   wurzel.addEventListener("click", e => { const k = e.target.closest(".fr-karte"); if (k && k.dataset.lang){ delete k.dataset.lang; e.stopPropagation(); e.preventDefault(); } }, true);
 }
 function zoom(id){ const o = z.obj[id]; zoomDef(R.def(o), o); }
+/* ---------- Tauschbörse ---------- */
+function verschenkenFragen(d){
+  const n = S.sammlung()[d.id] || 0, na = S.alpha()[d.id] || 0;
+  zoomEl.classList.remove("an");
+  const los = async (alpha, knopf) => {
+    knopf.disabled = true; knopf.textContent = "Einen Moment …";
+    const r = await S.verschenken(d.id, alpha);
+    ov.remove();
+    if (r.fehler){ meldung(r.fehler); return; }
+    codeZeigen(d, alpha, r.code);
+  };
+  const knoepfe = [];
+  if (n){ const k = h("button", { class: "fr-knopf haupt", on: { click: () => los(false, k) } }, na ? "Normale Karte verschenken" : "Ja, Code erstellen"); knoepfe.push(k); }
+  if (na){ const k = h("button", { class: "fr-knopf haupt", on: { click: () => los(true, k) } }, "Alpha-Karte verschenken"); knoepfe.push(k); }
+  knoepfe.push(h("button", { class: "fr-knopf", on: { click: () => ov.remove() } }, "Abbrechen"));
+  const ov = dialog("Karte verschenken", h("div", { class: "fr-schenkfrage" }, karte(d, { alpha: !n && na }),
+    h("div", {}, h("p", {}, `Du bekommst einen Code für «${d.name}». Die Karte verlässt deine Sammlung. Wer den Code eingibt, bekommt sie.`),
+      h("p", { class: "fr-hinweis" }, "Jeder Code gilt nur einmal. Solange ihn niemand eingelöst hat, kannst du ihn unter «Tauschen» zurücknehmen."),
+      h("div", { class: "fr-knoepfe" }, knoepfe))));
+}
+function codeZeigen(d, alpha, code){
+  const ov = dialog("Dein Karten-Code", h("div", { class: "fr-schenkfrage" }, karte(d, { alpha }),
+    h("div", {}, h("p", {}, `Gib diesen Code deinem Tauschpartner. Er tippt ihn unter «Tauschen» ein und bekommt «${d.name}».`),
+      h("div", { class: "fr-codegross" }, h("small", {}, "Karten-Code"), h("b", {}, S.codeZeigen(code))),
+      h("p", { class: "fr-hinweis" }, "Du findest den Code auch später unter «Tauschen»."))));
+}
+async function tauschen(){
+  ansicht.innerHTML = "";
+  const eing = h("input", { class: "fr-eingabe fr-code", maxlength: 9, placeholder: "XXXX-XXXX", autocapitalize: "characters", spellcheck: "false", autocomplete: "off" });
+  const hinweis = h("p", { class: "fr-hinweis fr-onl-hinweis" });
+  const kn = h("button", { class: "fr-knopf haupt", on: { click: async () => {
+    kn.disabled = true; hinweis.textContent = "Einen Moment …";
+    const r = await S.geschenkEinloesen(eing.value); kn.disabled = false;
+    if (r.fehler){ hinweis.textContent = r.fehler; return; }
+    hinweis.textContent = ""; eing.value = "";
+    const d = KARTEN[r.id];
+    dialog("Geschenk erhalten!", h("div", { class: "fr-schenkfrage" }, karte(d, { alpha: r.alpha }), h("div", {}, h("p", {}, `«${d.name}» ist jetzt in deiner Sammlung.`))));
+  } } }, "Einlösen");
+  const liste = h("ul", { class: "fr-liste" });
+  const zeichne = () => {
+    liste.innerHTML = "";
+    const l = S.meineGeschenke();
+    if (!l.length) liste.append(h("li", { class: "fr-leer" }, "Du hast noch keine Karte verschenkt. Tippe in der Sammlung auf eine Karte und dann auf «Verschenken»."));
+    for (const g of l){
+      const d = KARTEN[g.k]; if (!d) continue;
+      const st = h("small", {}, "Status wird geladen …"), knopf = h("span");
+      liste.append(h("li", {}, h("span", { class: "fr-li-t" }, h("b", {}, d.name + (g.a ? " (Alpha)" : "")), h("small", { class: "fr-code" }, S.codeZeigen(g.c)), st), knopf));
+      S.geschenkStatus(g.c).then(x => {
+        if (x === "offen"){ st.textContent = "Noch nicht eingelöst"; knopf.append(h("button", { class: "fr-knopf klein", on: { click: async () => { const r = await S.zuruecknehmen(g.c); if (r.fehler) meldung(r.fehler); else { meldung(`${d.name} ist zurück in deiner Sammlung.`); zeichne(); } } } }, "Zurücknehmen")); }
+        else { st.textContent = x === "eingeloest" ? "✓ Eingelöst" : "Nicht mehr gültig"; knopf.append(h("button", { class: "fr-knopf klein", on: { click: () => { S.geschenkVergessen(g.c); zeichne(); } } }, "Entfernen")); }
+      }, () => { st.textContent = "Keine Verbindung"; });
+    }
+  };
+  zeichne();
+  ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("Tauschen", menue),
+    h("p", { class: "fr-hinweis" }, "Hier tauscht ihr Karten ohne Sterne: Wer eine Karte verschenkt, bekommt einen Code. Wer den Code eintippt, bekommt die Karte. Jeder Code geht nur einmal."),
+    h("h3", {}, "Karten-Code einlösen"), h("div", { class: "fr-codezeile" }, eing, kn), hinweis,
+    h("h3", {}, "Karte verschenken"), h("p", { class: "fr-hinweis" }, "Öffne die Sammlung, tippe auf eine Karte, die du hast, und dann auf «🎁 Verschenken»."),
+    h("button", { class: "fr-knopf", on: { click: sammlungAnsicht } }, "Zur Sammlung"),
+    h("h3", {}, "Deine Karten-Codes"), liste));
+}
+
 const SEL_GROSS = { g: "Gewöhnlich", u: "Ungewöhnlich", s: "Selten", m: "Mythisch" };
 function zoomDef(d, o){
   zoomEl.innerHTML = "";
@@ -711,7 +774,8 @@ function zoomDef(d, o){
   const wert = d.stein ? null : h("div", { class: "fr-wertbox fr-sel-" + (d.sel || "g") },
     h("span", {}, h("i", { class: "fr-selmark" }, d.grund ? "" : ({ g: "G", u: "U", s: "S", m: "M" }[d.sel] || "")), " ", h("b", {}, d.grund ? "Grund-Quelle" : SEL_GROSS[d.sel] || "")),
     h("span", {}, "Wert: ", h("b", {}, d.grund ? "gratis" : `★ ${S.einzelPreis(d.id, false)}`), d.grund ? null : h("small", {}, ` · Alpha ★ ${S.einzelPreis(d.id, true)}`)),
-    h("span", {}, "Du hast: ", h("b", {}, d.grund ? "∞" : String(S.anzahl(d.id)))));
+    h("span", {}, "Du hast: ", h("b", {}, d.grund ? "∞" : String(S.anzahl(d.id)))),
+    !d.grund && S.anzahl(d.id) > 0 && !o ? h("button", { class: "fr-knopf klein fr-schenk", on: { click: e => { e.stopPropagation(); verschenkenFragen(d); } } }, "🎁 Verschenken") : null);
   zoomEl.append(h("div", { class: "fr-zoominhalt" }, karte(d, { gross: true, o: o && o.zone === "feld" ? o : null, z }), wert,
     kw.length ? h("div", { class: "fr-kwliste" }, kw.map(k => h("p", {}, h("b", {}, R.KW_NAME[k] + ": "), R.KW_TEXT[k]))) : null));
   zoomEl.classList.add("an");
