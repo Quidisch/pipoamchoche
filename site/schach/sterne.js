@@ -13,6 +13,17 @@
    - Kopfrechnen-Rennen: im Laden mit Talern gekaufte Sterne (100 Taler = 1 Stern, schueler.rennen.kauf).
    Ausgegeben werden sie in den Läden. Alles pro Gerät (mit Website-Konto auf allen Geräten). */
 
+/* Gemeinsame Preisleiter (Pipo 17.12.2026: «gleiche die Preise von Schach, Bauernhof und dem Kartenspiel ab,
+   dass alles gleich ist»). Jeder Laden nimmt nur diese Preise:
+   - mini 5:  kleine Hilfe, einmal verbraucht (Klassenhof: Lieferung, Dünger, Futter, Helfer-Trupp klein, Bauplatz frei)
+   - klein 15: Kleinigkeit (Schach: einfache Farben/Bilder; Klassenhof: grosser Trupp, Putztrupp)
+   - normal 30: normaler Kauf (Kartenspiel: Booster und Reich-Booster; Schach: mittlere Skins; Klassenhof: goldene Deko)
+   - gross 60: grösserer Kauf (Kartenspiel: grosser Booster; Schach: schöne Skins)
+   - teuer 120: teuer (Kartenspiel: Alpha-Booster; Schach: besondere Skins)
+   - top 200: das Teuerste (Schach: Goldschatz, Fantasie, Krone)
+   Einzelkarten: gewöhnlich 1, ungewöhnlich 5, selten 15, mythisch 30, Alpha ×4. */
+export const PREISE = { gratis: 0, mini: 5, klein: 15, normal: 30, gross: 60, teuer: 120, top: 200 };
+
 const K = k => k.startsWith("schach.") ? "tafel." + k : k;   /* mit dem Konto auf allen Geräten */
 const get = (k, d) => { try{ const v = localStorage.getItem(K(k)); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
 const set = (k, v) => { try{ localStorage.setItem(K(k), JSON.stringify(v)); }catch(e){} };
