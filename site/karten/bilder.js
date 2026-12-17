@@ -332,11 +332,12 @@ const M = {
 
 };
 
+export const BAU = { P, C, E, g, auge, vierbeiner, vogel, figur, flamme, funken, welle, strahlen, spirale, baum, pilz, stein };
 const cache = {};
-export function bild(id, reich){
+export function bild(id, reich, zeichne){
   if (cache[id]) return cache[id];
   const hg = (HG[reich] || HG.N)();
-  const motiv = M[id] ? M[id]() : "";
+  const motiv = M[id] ? M[id]() : zeichne ? zeichne() : "";
   return cache[id] = `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="fr-zitter"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs><g filter="url(#fr-zitter)">${hg}${motiv}</g></svg>`;
 }
 export const hatBild = id => !!M[id];

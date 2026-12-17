@@ -1,7 +1,7 @@
 /* Oberfläche von «Fünf Reiche»: Menü, Spielfeld gegen den Bot (mit Übemodus/Lehrer), Laden, Sammlung, Deckbau, Regeln.
    starten(el, { kinder }) baut alles in el auf. */
 import * as R from "./regeln.js";
-import { KARTEN, SAMMEL, STARTDECKS } from "./karten.js";
+import { KARTEN, SAMMEL, STARTDECKS, SETS } from "./karten.js";
 import { botZug } from "./ki.js";
 import { bild } from "./bilder.js";
 import { tipp, botErklaert } from "./lehrer.js";
@@ -39,7 +39,7 @@ function regelText(d){
 export function karte(d, opt = {}){
   const el = h("div", { class: `fr-karte fr-${d.reich ? REICH_FARBE[d.reich] : (d.kraft_gibt && d.kraft_gibt.length > 1 ? "mehr" : "farblos")} fr-sel-${d.sel || "g"}${opt.gross ? " fr-gross" : ""}${opt.alpha ? " fr-alpha" : ""}`, "data-karte": d.id });
   el.innerHTML = `<div class="fr-rahmen"><div class="fr-kopf"><b>${esc(d.name)}</b><span class="fr-kosten">${kostenHTML(d.kosten)}</span></div>
-    <div class="fr-bild">${bild(d.id, d.reich || (d.kraft_gibt && d.kraft_gibt[0]) || "N")}</div>
+    <div class="fr-bild">${bild(d.id, d.reich || (d.kraft_gibt && d.kraft_gibt[0]) || "N", d.zeichne)}</div>
     <div class="fr-typ"><span>${typZeile(d)}</span><i class="fr-selmark" title="${S.SEL_NAME[d.sel] || ""}"></i></div>
     <div class="fr-text">${regelText(d)}</div>
     ${d.typ === "wesen" ? `<div class="fr-pt">${d.kraft}/${d.ausdauer}</div>` : ""}
@@ -509,15 +509,18 @@ function laden(){
   const einzel = h("div", { class: "fr-raster" });
   const zeigen = () => {
     einzel.innerHTML = "";
-    for (const k of SAMMEL.filter(k => !k.grund && (filter === "alle" || k.reich === filter || (filter === "N" && !k.reich)))){
+    const liste = SAMMEL.filter(k => !k.grund && (filter === "alle" || k.reich === filter || (filter === "N" && !k.reich)));
+    for (const k of liste.slice(0, grenze)){
       const preis = S.einzelPreis(k.id, istAlpha), hat = S.anzahl(k.id);
       einzel.append(h("div", { class: "fr-ladenkarte" }, karte(k, { alpha: istAlpha }),
         h("small", {}, `${S.SEL_NAME[k.sel]} · du hast ${hat}`),
         h("button", { class: "fr-knopf klein", disabled: S.guthaben() < preis, on: { click: () => { if (S.einzelKaufen(k.id, istAlpha)){ meldung(`${k.name} gekauft!`); laden(); } } } }, `★ ${preis}`)));
     }
+    if (liste.length > grenze) einzel.append(h("button", { class: "fr-knopf", on: { click: () => { grenze += 60; zeigen(); } } }, `Mehr anzeigen (${liste.length - grenze} weitere)`));
   };
+  let grenze = 60;
   const chips = h("div", { class: "fr-chips" }, [["alle", "Alle"], ["G", "Glut"], ["F", "Flut"], ["W", "Wald"], ["L", "Licht"], ["S", "Schatten"], ["N", "Farblos"]].map(([k, t]) =>
-    h("button", { class: "fr-chip" + (k === filter ? " an" : ""), on: { click: e => { filter = k; chips.querySelectorAll(".fr-chip").forEach(c => c.classList.toggle("an", c === e.target)); zeigen(); } } }, t)),
+    h("button", { class: "fr-chip" + (k === filter ? " an" : ""), on: { click: e => { filter = k; grenze = 60; chips.querySelectorAll(".fr-chip").forEach(c => c.classList.toggle("an", c === e.target)); zeigen(); } } }, t)),
     h("label", { class: "fr-chip" }, h("input", { type: "checkbox", on: { change: e => { istAlpha = e.target.checked; zeigen(); } } }), " Alpha-Set (×" + S.ALPHA_FAKTOR + ")"));
   zeigen();
   ansicht.append(h("div", { class: "fr-seite" }, leiste("Laden", menue),
@@ -542,14 +545,21 @@ function sammlungAnsicht(){
   ansicht.innerHTML = "";
   const s = S.sammlung(), a = S.alpha();
   const r = h("div", { class: "fr-raster" });
-  for (const k of SAMMEL){
+  let filter = "alle", grenze = 60;
+  const zeig = () => { r.innerHTML = "";
+  const liste = SAMMEL.filter(k => filter === "alle" || (filter === "meine" ? S.anzahl(k.id) > 0 : String(k.set || 1) === filter));
+  for (const k of liste.slice(0, grenze)){
     const n = k.grund ? "∞" : (s[k.id] || 0) + (a[k.id] || 0);
     const el = h("div", { class: "fr-ladenkarte" + (n === 0 ? " fehlt" : "") }, karte(k, { alpha: !!a[k.id] }), h("small", {}, n === "∞" ? "gratis" : `× ${n}${a[k.id] ? ` (davon ${a[k.id]} Alpha)` : ""}`));
     el.querySelector(".fr-karte").addEventListener("click", () => zoomDef(k));
     r.append(el);
   }
+  if (liste.length > grenze) r.append(h("button", { class: "fr-knopf", on: { click: () => { grenze += 60; zeig(); } } }, `Mehr anzeigen (${liste.length - grenze} weitere)`)); };
+  zeig();
+  const SETNAMEN = [["alle", "Alle"], ["meine", "Meine"], ["1", "Grundset"], ["2", "Zweite Welle"], ...SETS.map(x => [String(x.nr), x.name])];
+  const chips = h("div", { class: "fr-chips" }, SETNAMEN.map(([k, t]) => h("button", { class: "fr-chip" + (k === filter ? " an" : ""), on: { click: e => { filter = k; grenze = 60; chips.querySelectorAll(".fr-chip").forEach(c => c.classList.toggle("an", c === e.target)); zeig(); } } }, t)));
   const besitz = SAMMEL.filter(k => !k.grund && ((s[k.id] || 0) + (a[k.id] || 0) > 0)).length, alle = SAMMEL.filter(k => !k.grund).length;
-  ansicht.append(h("div", { class: "fr-seite" }, leiste("Sammlung", menue), h("p", { class: "fr-hinweis" }, `Du besitzt ${besitz} von ${alle} verschiedenen Karten.`), r));
+  ansicht.append(h("div", { class: "fr-seite" }, leiste("Sammlung", menue), h("p", { class: "fr-hinweis" }, `Du besitzt ${besitz} von ${alle} verschiedenen Karten.`), chips, r));
 }
 
 /* ---------- Deckbau ---------- */
