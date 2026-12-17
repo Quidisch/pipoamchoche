@@ -9,7 +9,7 @@ const get = (k, d) => { try{ const v = localStorage.getItem("tafel.fr." + k); re
 const set = (k, v) => { try{ localStorage.setItem("tafel.fr." + k, JSON.stringify(v)); }catch(e){} };
 
 /* Nur auf dem Testlink (…/karten/?test=1): eigene Test-Sterne, damit man den Laden ausprobieren kann */
-export const TEST = typeof location !== "undefined" && /[?&]test=1\b/.test(location.search);
+export const TEST = false; /* Testlink ?test=1 seit Live (17.12.) aus */
 export function guthaben(){ return TEST ? get("testSterne", 2000) : Sterne.guthaben(); }
 function zahlen(n){
   if (TEST){ const g = get("testSterne", 2000); if (g < n) return false; set("testSterne", g - n); return true; }
