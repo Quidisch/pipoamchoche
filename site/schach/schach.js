@@ -12,7 +12,7 @@ import { Chess } from "./vendor/chess.js";
 import { figur, NAME, BUCHSTABE } from "./figuren.js";
 import * as netz from "./netz.js";
 import * as skins from "./skins.js?v=2";
-import * as sterne from "./sterne.js?v=3";
+import * as sterne from "./sterne.js?v=4";
 import { LEVEL } from "./bot.js?v=2";
 import { engineZug, vorladen, neuePartie as engineNeu } from "./engine.js?v=1";
 

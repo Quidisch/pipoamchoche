@@ -112,17 +112,39 @@ function renderAlpstein(){
 }
 alpBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.AlpsteinBlick.open(); } });
 setInterval(() => { if (!document.hidden) renderAlpstein(); }, 60000);
+/* Pipo 17.12.: Mathe-Spiel «Kopfrechnen-Rennen» (Solo gegen Tiere + online gegen die Klasse, Merch und Welten) als Karte
+   unter dem Alpstein-Blick. Pipo will es zuerst sehen: erst sichtbar mit RENNEN_FREI; bis dahin nur mit #test-rennen. */
+const RENNEN_FREI = false;
+const rennBox = document.getElementById("srennen");
+function renderRennen(){
+  const R = window.KopfRennen, da = !!R && !!window.KopfAufgaben && (RENNEN_FREI || testIds.has("rennen"));
+  if (!rennBox) return;
+  if (!da){ rennBox.hidden = true; rennBox.innerHTML = ""; return; }
+  const v = R.stand();
+  rennBox.hidden = false;
+  rennBox.innerHTML = `<button class="s-biberk s-rennk" data-spiel="rennen" aria-label="Kopfrechnen-Rennen spielen">
+    <span class="s-bk-bild" aria-hidden="true">${R.bild()}</span>
+    <span class="s-bk-text"><b>Kopfrechnen-Rennen</b><span>Mathe: Rechne schnell im Kopf und fahr allen davon, allein oder online gegen deine Klasse!</span>
+      <small>${v.sterne ? `Deine Rennsterne: ${v.sterne} · ` : ""}Taler: ${v.taler}</small></span>
+    <span class="s-bk-go">Spielen</span></button>`;
+}
+function rennenOeffnen(){
+  back = null;
+  window.KopfRennen.open({ vorher: (o, weiter) => { if (!window.SpielPasswort?.gesperrt()){ weiter(); return; } SpielPasswort.fragen(o, weiter, window.KopfRennen.bild()); } });
+}
+rennBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")) rennenOeffnen(); });
+document.addEventListener("rennen-zu", () => { render(); sterneZeigen(); });
 /* Pipo 8.12.: Spiele nicht gross oben, sondern hinter einem Knopf «Spiele 5. Klasse» (aufklappbar).
    Bei «Meine Klasse: 6. Klasse» ist der Knopf weg (beide Spiele sind Stoff der 5. Klasse). Offen/zu merkt sich das Gerät. */
 const spielBox = document.getElementById("sspiele"), spielKnopf = document.getElementById("sspieleknopf"), spielInhalt = document.getElementById("sspielebox");
 let spieleAuf = LS.get("schueler.spieleAuf", false);
 function renderSpielKnopf(){
   if (!spielBox) return;
-  const n = [biberBox, gemBox, alpBox].filter(b => b && !b.hidden).length;
+  const n = [biberBox, gemBox, alpBox, rennBox].filter(b => b && !b.hidden).length;
   spielBox.hidden = !n || stufe === "6. Klasse";
   spielInhalt.hidden = !spieleAuf;
   spielKnopf.setAttribute("aria-expanded", spieleAuf);
-  spielKnopf.innerHTML = `<span class="s-sk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span><span class="s-sk-text"><b>Spiele 5. Klasse</b><small>${n === 1 ? "1 Spiel" : `${n} Spiele`}: ${[!biberBox.hidden && "Biber-Sprung", !gemBox.hidden && "Gemeinde-Jagd", alpBox && !alpBox.hidden && "Alpstein-Blick"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " und $1")}</small></span><span class="s-sk-pfeil" aria-hidden="true"></span>`;
+  spielKnopf.innerHTML = `<span class="s-sk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span><span class="s-sk-text"><b>Spiele 5. Klasse</b><small>${n === 1 ? "1 Spiel" : `${n} Spiele`}: ${[!biberBox.hidden && "Biber-Sprung", !gemBox.hidden && "Gemeinde-Jagd", alpBox && !alpBox.hidden && "Alpstein-Blick", rennBox && !rennBox.hidden && "Kopfrechnen-Rennen"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " und $1")}</small></span><span class="s-sk-pfeil" aria-hidden="true"></span>`;
 }
 spielKnopf?.addEventListener("click", () => { spieleAuf = !spieleAuf; LS.set("schueler.spieleAuf", spieleAuf); renderSpielKnopf(); });
 /* Pipo 11.12.: NMG-Spiel «Schweiz-Reise» (Kantone und Hauptorte) für die 6. Klasse, eigener Knopf «Spiele 6. Klasse».
@@ -171,7 +193,7 @@ function renderSchach(){
 }
 function schachOeffnen(start){
   back = null;
-  import("../schach/schach.js?v=3").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
+  import("../schach/schach.js?v=4").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
     if (!window.SpielPasswort?.gesperrt()){ weiter(); return; }
     SpielPasswort.fragen(ov, weiter, `<img src="../schach/figuren/celtic/wN.svg" alt="" style="width:100%;height:100%">`);
     const pw = ov.querySelector(".sp-pw"); pw?.querySelector("[data-sp-zu]")?.addEventListener("click", abbruch);
@@ -182,19 +204,19 @@ schachBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")
 const schachIc = document.getElementById("sschachic");
 function sterneZeigen(){
   const z = schachIc?.querySelector("i"); if (!z) return;
-  import("../schach/sterne.js?v=3").then(m => { z.textContent = "★ " + m.guthaben(); z.hidden = false; }).catch(e => console.warn(e));
+  import("../schach/sterne.js?v=4").then(m => { z.textContent = "★ " + m.guthaben(); z.hidden = false; }).catch(e => console.warn(e));
 }
 schachIc?.addEventListener("click", () => schachOeffnen());
 document.addEventListener("schach-zu", sterneZeigen);
 sterneZeigen();
 const spieleDa = () => !!window.BiberSprung && SPIELE_FREI; /* Pipo 7.12.: statt Reiter die Karte unter dem Adventskalender */
 const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen" || h === "spiele") tab = h;
-  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (!["biber", "gemeinden", "alpstein", "schweiz"].includes(t[1])){ tab = "pruefungen"; testStart = t[1]; } } };
+  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (!["biber", "gemeinden", "alpstein", "schweiz", "rennen"].includes(t[1])){ tab = "pruefungen"; testStart = t[1]; } } };
 fromHash();
 const main = document.getElementById("smain");
 
 function render(){
-  renderBiber(); renderGemeinden(); renderAlpstein(); renderSpielKnopf(); renderSchweiz(); renderSpielKnopf6(); renderSchach();
+  renderBiber(); renderGemeinden(); renderAlpstein(); renderRennen(); renderSpielKnopf(); renderSchweiz(); renderSpielKnopf6(); renderSchach();
   if (tab === "spiele" && !spieleDa()) tab = "pruefungen";
   if (tab === "spiele"){ renderSpiele(); return; }
   const P = exams(), K = decks();
@@ -336,6 +358,7 @@ lock(); addEventListener("pointerdown", lock, { once: true }); addEventListener(
 function zurueck(){
   const q = sel => document.querySelector(sel);
   if (document.querySelector(".sch-ov")){ const pw = q(".sch-ov .sp-pw [data-sp-zu]"); if (pw){ pw.click(); return; } q(".sch-ov [data-ovzu]")?.click(); return; }
+  if (window.KopfRennen?.offen()){ window.KopfRennen.zurueck(); return; }
   if (window.BiberSprung?.offen()){ q(".bb [data-zu]")?.click(); return; }
   if (window.AlpsteinBlick?.offen()){ const m = q(".ab [data-menu]"); if (m && !m.hidden) m.click(); else window.AlpsteinBlick.close(); return; }
   if (window.SchweizReise?.offen()){ const m = q(".sr [data-menu]"); if (m && !m.hidden) m.click(); else window.SchweizReise.close(); return; }
