@@ -48,12 +48,12 @@ const sterneVon = f => f === 0 ? 3 : f <= 4 ? 2 : 1;
    Weihnachtsferien (20.12.–5.1.) den ganzen Tag. Ein angefangenes Spiel darf fertig gespielt werden. */
 const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]];
 const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
-const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
+const ferien = d => (d.getMonth() === 11 && d.getDate() >= 17) /* Pipo 17.12.: alle Spiele schon ab 17.12. offen (statt 20.12.) */ || (d.getMonth() === 0 && d.getDate() <= 5);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 /* Ausnahmen pro Tag: { "JJJJ-M-T": [[vonMin, bisMin]] } */
 const EXTRA = {};
 /* Pipo 11.12.: ab dem 18. Dezember 2026 ist das Spiel immer offen (keine Schulzeit-Sperre und kein Passwort mehr) */
-const IMMER_AB = new Date(2026, 11, 18);
+const IMMER_AB = new Date(2026, 11, 17); /* Pipo 17.12.: schon heute ohne Passwort */
 /* Pipo 11.12. 9.28: «bei diesem Spiel keine Zeitbeschränkung» → immer offen (das Passwort bleibt bis zum 18.12.) */
 const KEINE_SPERRE = true;
 function fenster(d){

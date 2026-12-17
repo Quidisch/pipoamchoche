@@ -69,7 +69,7 @@ const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
 const EXTRA = { "2026-12-11": [[11 * 60 + 45, 15 * 60 + 15]], /* Pipo 11.12. 13.51: alle Spiele bis 15.15 */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40], [11 * 60 + 45, 14 * 60 + 50]] }; /* + Pipo 10.12. 13.48: bis 14.50 offen, ohne Passwort */
 const tagKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const inExtra = (d = new Date()) => { const m = d.getHours() * 60 + d.getMinutes(); return (EXTRA[tagKey(d)] || []).some(f => m >= f[0] && m < f[1]); };
-const ferien = d => (d.getMonth() === 11 && d.getDate() >= 20) || (d.getMonth() === 0 && d.getDate() <= 5);
+const ferien = d => (d.getMonth() === 11 && d.getDate() >= 17) /* Pipo 17.12.: alle Spiele schon ab 17.12. offen (statt 20.12.) */ || (d.getMonth() === 0 && d.getDate() <= 5);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 /* Pipo 7.12.: Beim Öffnen steht, wie lange es noch offen ist und wann man morgen spielen kann.
    ENDE (von schueler.js, BIBER_BIS): danach gibt es das Spiel nicht mehr, also auch keine Zeiten mehr. */
