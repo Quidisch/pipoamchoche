@@ -44,7 +44,7 @@ export const LEKTIONEN = {
     ] },
     { id: "a4", titel: "Angreifen", schritte: [
       { t: "In deinem Zug darfst du mit deinen Wesen angreifen." },
-      { t: "Ein Wesen, das angreift, dreht sich zur Seite. Das nennen wir «getappt»." },
+      { t: "Ein Wesen, das angreift, wird dunkel und bekommt einen kleinen Pfeil. Das nennen wir «getappt»." },
       { t: "Wenn der Gegner nicht blockt, verliert er Lebenspunkte. So viele, wie dein Wesen Kraft hat.", szene: { du: ["lavakroete"], pfeil: "3 Schaden", leben: [20, 17] } },
       { frage: "Deine Lavakröte (3/3) greift an. Niemand blockt. Der Gegner hatte 20. Wie viele hat er jetzt?", antworten: [{ t: "17", ok: true }, { t: "20" }, { t: "14" }],
         warum: "20 minus 3 ist 17." }
@@ -129,7 +129,7 @@ export const LEKTIONEN = {
       { t: "«Wenn … ins Spiel kommt»: Das passiert einmal, sobald die Karte auf den Tisch kommt.", karten: ["schmiedegeselle"] },
       { t: "«Immer wenn»: Das passiert jedes Mal wieder, wenn es geschieht.", karten: ["funkenschmied"] },
       { t: "Steht ein Preis und ein Doppelpunkt vor dem Text, kannst du die Fähigkeit selbst nutzen. Du zahlst den Preis jedes Mal.", karten: ["feuersalamander"] },
-      { t: "Das Zeichen mit dem Pfeil heisst «tappen». Die Karte dreht sich dabei zur Seite." },
+      { t: "Das Zeichen mit dem Pfeil heisst «tappen». Die Karte wird dabei dunkel und bekommt einen kleinen Pfeil." },
       { frage: "«Wenn dieses Wesen ins Spiel kommt, ziehe eine Karte.» Wie oft ziehst du?", antworten: [{ t: "Einmal", ok: true }, { t: "Jeden Zug" }, { t: "Jedes Mal, wenn es angreift" }],
         warum: "«Wenn … ins Spiel kommt» passiert nur einmal." }
     ] },
