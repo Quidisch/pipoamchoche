@@ -4,7 +4,8 @@ import * as R from "./regeln.js";
 import { KARTEN, SAMMEL, STARTDECKS, SETS } from "./karten.js";
 import { botZug } from "./ki.js";
 import { bild } from "./bilder.js";
-import { tipp, botErklaert } from "./lehrer.js";
+import { tipp, tippEinfach, botErklaert } from "./lehrer.js";
+import { STUFEN, LEKTIONEN } from "./tutorial.js";
 import * as S from "./sammlung.js";
 import * as O from "./online.js";
 
@@ -176,7 +177,7 @@ function menue(){
         eintrag("blitz", "Online spielen", kinderModus ? "Spiel gegen ein anderes Kind, das gerade wartet" : "Spiel gegen jemanden, der gerade eine Partie sucht", () => onlineAnsicht(false), "fr-k-online"),
         eintrag("freunde", "Gegen Freunde", "Partie erstellen und den Code weitersagen", () => onlineAnsicht(true), "fr-k-freunde"),
         eintrag("bot", "Gegen den Bot", "Eine richtige Partie, ohne Hilfe", () => spielWahl(false), "fr-k-bot"),
-        eintrag("ueben", "Übemodus", "Der Lehrer-Bot erklärt dir jeden Schritt, Züge zurücknehmen erlaubt", () => spielWahl(true), "fr-k-ueben")),
+        eintrag("ueben", "Übemodus und Tutorials", "Lerne das Spiel Schritt für Schritt: für Anfänger, Fortgeschrittene und Profis", uebenStart, "fr-k-ueben")),
       h("div", { class: "fr-fuss" },
         h("button", { class: S.geschenkFrei() ? "fr-hat-punkt" : "", title: S.geschenkFrei() ? "Dein Tagesgeschenk wartet!" : "", on: { click: laden } }, ic("laden"), "Laden"), fuss("decks", "Decks", deckListe), fuss("sammlung", "Sammlung", sammlungAnsicht),
         fuss("tauschen", "Tauschen", tauschen), fuss("regeln", "Regeln", regeln), fuss("profil", "Profil", profil)),
@@ -323,6 +324,85 @@ async function partieOeffnen(code){
 let letzteAktion = 0;
 
 /* ---------- Spiel starten ---------- */
+/* ---------- Übemodus: Tutorials + Übungspartie (Pipo 17.12.) ---------- */
+const STUFE_LEHRER = { anf: "einfach", fort: "normal", profi: "profi" };
+function uebenStart(){
+  ansicht.innerHTML = "";
+  const stand = S.tutorialStand();
+  const lehrerSel = h("select", { class: "fr-select", on: { change: e => S.lehrerStufeSetzen(e.target.value) } },
+    ...[["einfach", "Ganz einfach (kurze Sätze)"], ["normal", "Normal (mit Erklärungen)"], ["profi", "Profi (Tipp nur auf Knopfdruck)"]].map(([v, t]) => h("option", { value: v, selected: S.lehrerStufe() === v }, t)));
+  ansicht.append(h("div", { class: "fr-seite fr-tut" }, leiste("Übemodus", menue),
+    h("h3", {}, "Tutorials"),
+    h("div", { class: "fr-tut-stufen" }, STUFEN.map(st => {
+      const ls = LEKTIONEN[st.id], fertig = ls.filter(l => stand[l.id]).length;
+      return h("button", { class: "fr-tut-stufe" + (fertig === ls.length ? " fertig" : ""), on: { click: () => stufeSeite(st.id) } },
+        h("span", { class: "fr-tut-emoji" }, st.emoji), h("b", {}, st.name), h("small", {}, st.text),
+        h("span", { class: "fr-tut-balken" }, h("i", { style: `width:${Math.round(100 * fertig / ls.length)}%` })),
+        h("small", { class: "fr-tut-stand" }, `${fertig} von ${ls.length} Lektionen` + (S.belohnungGeholt(st.id) ? " · Booster geholt ✓" : " · Belohnung: 1 Booster")));
+    })),
+    h("h3", {}, "Übungspartie mit dem Lehrer"),
+    h("p", {}, "Der Lehrer hilft dir in einer echten Partie. Du darfst Züge zurücknehmen."),
+    h("label", { class: "fr-tut-lehrer" }, "So erklärt der Lehrer: ", lehrerSel),
+    h("p", {}, h("button", { class: "fr-knopf fr-gross", on: { click: () => spielWahl(true) } }, "Übungspartie starten"))));
+}
+function stufeSeite(sid){
+  ansicht.innerHTML = "";
+  const st = STUFEN.find(x => x.id === sid), stand = S.tutorialStand(), ls = LEKTIONEN[sid];
+  ansicht.append(h("div", { class: "fr-seite fr-tut" }, leiste(st.emoji + " " + st.name, uebenStart),
+    h("p", {}, st.text),
+    h("div", { class: "fr-tut-liste" }, ls.map((l, i) => h("button", { class: "fr-tut-lektion" + (stand[l.id] ? " fertig" : ""), on: { click: () => lektion(sid, i) } },
+      h("span", { class: "fr-tut-nr" }, stand[l.id] ? "✓" : String(i + 1)), h("b", {}, l.titel), h("small", {}, `${l.schritte.length} Schritte`))))));
+}
+function szeneEl(sz){
+  const reihe = (wer, ids, leben) => h("div", { class: "fr-sz-reihe" }, h("span", { class: "fr-sz-wer" }, wer, leben != null ? h("b", {}, ` ❤️ ${leben}`) : null),
+    h("div", { class: "fr-sz-karten" }, (ids || []).map(id => karte(KARTEN[id]))));
+  const l = sz.leben || [];
+  return h("div", { class: "fr-szene" }, reihe("Gegner", sz.gegner, l[1]), sz.pfeil ? h("div", { class: "fr-sz-pfeil" }, (sz.du && sz.du.length && !(sz.gegner || []).length ? "⬆ " : "⬍ ") + sz.pfeil) : null, reihe("Du", sz.du, l[0]));
+}
+function lektion(sid, nr){
+  const l = LEKTIONEN[sid][nr]; let i = 0, geloest = false;
+  const zeig = () => {
+    ansicht.innerHTML = "";
+    const st = l.schritte[i], frage = !!st.frage;
+    geloest = !frage;
+    const punkte = h("div", { class: "fr-tut-punkte" }, l.schritte.map((_, j) => h("i", { class: j < i ? "war" : j === i ? "jetzt" : "" })));
+    const rueck = h("p", { class: "fr-tut-rueck" });
+    const weiter = h("button", { class: "fr-knopf haupt fr-gross", disabled: frage, on: { click: () => { if (!geloest) return; if (i < l.schritte.length - 1){ i++; zeig(); } else geschafft(); } } }, i < l.schritte.length - 1 ? "Weiter ›" : "Fertig ✓");
+    const antwort = (ok, el) => {
+      if (geloest) return;
+      el.classList.add(ok ? "richtig" : "falsch");
+      rueck.className = "fr-tut-rueck " + (ok ? "richtig" : "falsch");
+      rueck.textContent = (ok ? "Richtig! 🎉 " : "Nicht ganz. Versuch es nochmals. ") + (ok ? st.warum || "" : "");
+      if (ok){ geloest = true; weiter.disabled = false; }
+    };
+    let inhalt = [];
+    if (frage){
+      inhalt.push(h("p", { class: "fr-tut-text" }, "❓ " + st.frage));
+      if (st.karten) inhalt.push(h("div", { class: "fr-tut-karten wahl" }, st.karten.map(x => { const el = h("button", { class: "fr-tut-kwahl" }, karte(KARTEN[x.id])); el.addEventListener("click", () => antwort(!!x.ok, el)); return el; })));
+      else inhalt.push(h("div", { class: "fr-tut-antworten" }, st.antworten.map(a => { const el = h("button", { class: "fr-knopf fr-tut-antwort" }, a.t); el.addEventListener("click", () => antwort(!!a.ok, el)); return el; })));
+    } else {
+      inhalt.push(h("div", { class: "fr-tut-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }), h("p", { class: "fr-tut-text" }, st.t)));
+      if (st.karten) inhalt.push(h("div", { class: "fr-tut-karten" }, st.karten.map(id => { const el = karte(KARTEN[id]); el.addEventListener("click", () => zoomDef(KARTEN[id])); return el; })));
+      if (st.szene) inhalt.push(szeneEl(st.szene));
+      if (st.partie) inhalt.push(h("p", {}, h("button", { class: "fr-knopf", on: { click: () => { S.lektionFertig(l.id); S.lehrerStufeSetzen(STUFE_LEHRER[sid]); spielWahl(true); } } }, "▶ Übungspartie starten")));
+    }
+    ansicht.append(h("div", { class: "fr-seite fr-tut fr-tut-lek" }, leiste(l.titel, () => stufeSeite(sid)), punkte, ...inhalt, rueck,
+      h("div", { class: "fr-tut-nav" }, i > 0 ? h("button", { class: "fr-knopf", on: { click: () => { i--; zeig(); } } }, "‹ Zurück") : h("span"), weiter)));
+  };
+  const geschafft = () => {
+    S.lektionFertig(l.id);
+    const ls = LEKTIONEN[sid], alle = ls.every(x => S.tutorialStand()[x.id]);
+    const ids = alle ? S.belohnungHolen(sid) : null;
+    ansicht.innerHTML = "";
+    const naechste = nr < ls.length - 1 ? h("button", { class: "fr-knopf haupt fr-gross", on: { click: () => lektion(sid, nr + 1) } }, "Nächste Lektion ›") : null;
+    ansicht.append(h("div", { class: "fr-seite fr-tut fr-tut-lek" }, leiste(l.titel, () => stufeSeite(sid)),
+      h("div", { class: "fr-tut-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }), h("p", { class: "fr-tut-text" }, alle ? `Super! Du hast alle Lektionen für ${STUFEN.find(x => x.id === sid).name} geschafft! 🏆` : "Lektion geschafft! 🎉")),
+      ids ? h("p", {}, h("button", { class: "fr-knopf haupt fr-gross", on: { click: () => oeffnen(ids, false, "Dein Tutorial-Booster", "normal") } }, "🎁 Deinen Gratis-Booster öffnen")) : null,
+      h("div", { class: "fr-tut-nav" }, h("button", { class: "fr-knopf", on: { click: () => stufeSeite(sid) } }, "Zur Übersicht"), naechste || h("button", { class: "fr-knopf haupt", on: { click: () => { S.lehrerStufeSetzen(STUFE_LEHRER[sid]); spielWahl(true); } } }, "▶ Übungspartie"))));
+  };
+  zeig();
+}
+
 function spielWahl(ueben){
   ansicht.innerHTML = "";
   const meine = S.decks();
@@ -336,7 +416,7 @@ function spielWahl(ueben){
   zeichnen();
   const gsel = h("select", { class: "fr-select", on: { change: e => gegner = e.target.value } },
     h("option", { value: "zufall" }, "Zufälliges Deck"), ...Object.entries(STARTDECKS).map(([k, d]) => h("option", { value: k }, d.name)));
-  ansicht.append(h("div", { class: "fr-seite" }, leiste(ueben ? "Übemodus" : "Gegen den Bot", menue),
+  ansicht.append(h("div", { class: "fr-seite" }, leiste(ueben ? "Übungspartie" : "Gegen den Bot", ueben ? uebenStart : menue),
     h("h3", {}, "Dein Deck"), liste, h("h3", {}, "Deck des Bots"), gsel,
     h("p", {}, h("button", { class: "fr-knopf fr-gross", on: { click: () => {
       const d = meine[wahl]; if (!d || R.deckOk(d.karten, KARTEN) || S.fehlend(d.karten).length) return;
@@ -348,6 +428,7 @@ function spielWahl(ueben){
 
 /* ---------- Die Partie ---------- */
 if (typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__fr = { get z(){ return z; }, get ich(){ return ICH; }, get warte(){ return online ? online.warte : false; }, tun: a => tun(a), botZug };
+let tippOffen = false;
 let z = null, ueben = false, verlauf = [], modus = null, auswahl = [], blockWahl = null, zielModus = null, botTimer = 0, letzterLog = 0, sprechblase = "", alleSchritte = false;
 function neuesSpiel(meinDeck, botDeck, mitLehrer){
   ueben = mitLehrer; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = "";
@@ -378,7 +459,7 @@ function botSchritt(){
   const a = botZug(z, BOT) || { art: "passen" };
   const f = R.aktion(z, BOT, a);
   if (f) R.aktion(z, BOT, { art: "passen" });
-  if (ueben){ const t = botErklaert(z, z.log.slice(vor)); if (t) sprechblase = t; }
+  if (ueben){ const t = botErklaert(z, z.log.slice(vor), S.lehrerStufe() === "einfach"); if (t) sprechblase = t; }
   takt();
 }
 /* Priorität automatisch weitergeben, wenn man nichts Sinnvolles tun kann (oder an ruhigen Stellen) */
@@ -419,7 +500,7 @@ function tun(a, auto = false){
   if (verlauf.length > 40) verlauf.shift();
   const f = R.aktion(z, ICH, a);
   if (f){ if (!auto) verlauf.pop(); meldung(f); }
-  zielModus = null; auswahl = []; blockWahl = null; sprechblase = ""; ratText = f ? "" : rat;
+  zielModus = null; auswahl = []; blockWahl = null; sprechblase = ""; ratText = f ? "" : rat; tippOffen = false;
   takt();
 }
 /* Was hat man vergessen, bevor man die Hauptphase verlässt? */
@@ -549,7 +630,8 @@ function zeichneTisch(){
     zielModus = { art: "ausloeser", id: z.wahl.ausl.quelle, arten: R.zielArten(z.wahl.ausl.t), ziele: [] };
   const ziele = zielModus ? new Set(R.zielOptionen(z, zielModus.arten[zielModus.ziele.length], ICH, zielModus.id).filter(x => typeof x === "string")) : null;
   const spielerZiel = zielModus ? R.zielOptionen(z, zielModus.arten[zielModus.ziele.length], ICH, zielModus.id).filter(x => typeof x === "number") : [];
-  const lt = ueben ? tipp(z) : null;
+  const stufe = S.lehrerStufe();
+  const lt = !ueben ? null : stufe === "einfach" ? tippEinfach(z) : stufe === "profi" && !tippOffen ? null : tipp(z);
   const tippIds = new Set(lt && lt.ids || []);
   const spielbar = new Set(R.moeglich(z, ICH).map(x => x.id));
   const w = z.wahl && z.wahl.spieler === ICH ? z.wahl : null;
@@ -670,7 +752,9 @@ function steuerung(lt){
   } else text = online ? (online.still ? `${gegnerName()} antwortet seit über 2 Minuten nicht. Du kannst warten oder die Partie verlassen.` : `${gegnerName()} ist dran …`) : "Der Bot ist dran …";
   box.append(h("div", { class: "fr-steuertext" }, text), h("div", { class: "fr-knoepfe" }, knoepfe));
   if (lt || sprechblase) box.append(h("div", { class: "fr-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }),
-    h("div", {}, ratText ? h("p", { class: "fr-rat" }, ratText) : null, sprechblase ? h("p", { class: "fr-bot" }, sprechblase) : null, lt ? h("p", {}, lt.text) : null)));
+    h("div", {}, ratText ? h("p", { class: "fr-rat" }, ratText) : null, sprechblase ? h("p", { class: "fr-bot" }, sprechblase) : null, lt ? h("p", { class: S.lehrerStufe() === "einfach" ? "fr-einfach" : "" }, lt.text) : null)));
+  else if (ueben && S.lehrerStufe() === "profi" && !tippOffen) box.append(h("div", { class: "fr-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }),
+    h("div", {}, ratText ? h("p", { class: "fr-rat" }, ratText) : null, h("button", { class: "fr-knopf klein", on: { click: () => { tippOffen = true; zeichneTisch(); } } }, "💡 Tipp zeigen"))));
   return box;
 }
 function weiterText(){

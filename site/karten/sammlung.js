@@ -190,3 +190,16 @@ export async function geschenkEinloesen(eingabe){
     return { id: d.k, alpha: !!d.a };
   }catch(e){ console.warn(e); return { fehler: e && e.code === "permission-denied" ? "Dieser Code wurde schon eingelöst." : "Keine Verbindung. Versuch es nochmals, wenn du Internet hast." }; }
 }
+
+/* ---------- Tutorials (Pipo 17.12.) ---------- */
+export const tutorialStand = () => get("tutorial", {});
+export function lektionFertig(id){ const t = tutorialStand(); t[id] = 1; set("tutorial", t); }
+export const lehrerStufe = () => get("lehrer", "einfach");
+export const lehrerStufeSetzen = v => set("lehrer", v);
+/* Einmal pro Tutorial-Stufe ein Booster gratis, wenn alle Lektionen geschafft sind */
+export const belohnungGeholt = stufe => !!get("tutBel", {})[stufe];
+export function belohnungHolen(stufe){
+  const b = get("tutBel", {}); if (b[stufe]) return null;
+  b[stufe] = 1; set("tutBel", b);
+  const ids = packen("normal").map(k => k.id); dazu(ids, false); return ids;
+}
