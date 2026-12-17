@@ -383,3 +383,11 @@
 .fr-schenkfrage > div{flex:1;min-width:220px}
 .fr-wertbox .fr-schenk{margin-left:auto}
 .fr-liste .fr-code{font-family:ui-monospace,monospace;letter-spacing:.12em;color:var(--gold)}
+/* Geschichte auf der Karte + Steckbrief (Pipo 17.12.) */
+.fr-text{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.fr-text .fr-gs{font-style:italic;opacity:.78;font-size:.92em;border-top:1px solid rgba(43,39,36,.18);padding-top:.25em;margin-top:.35em}
+.fr-steck{background:var(--p);border-radius:12px;padding:10px 14px;max-width:320px;font-size:14px;line-height:1.45}
+.fr-steck h4{margin:0 0 6px;font-size:1rem}
+.fr-steck-tab p{margin:0 0 3px}
+.fr-steck-gs{margin:8px 0 0;font-style:italic;border-top:1px dashed rgba(43,39,36,.25);padding-top:8px}
+.fr-karte .fr-text .fr-gs{padding-right:18%}
