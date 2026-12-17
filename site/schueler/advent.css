@@ -24,6 +24,8 @@
 
 /* ---------- Kalender im Vollbild ---------- */
 body.a-open{overflow:hidden}
+html:has(body.a-open),body.a-open{background:#211e1c!important;background-image:none!important}
+body.a-open>:not(.a-ov):not(.a-dlg){visibility:hidden}
 .a-ov{position:fixed;inset:0;z-index:160000;overflow-y:auto;overscroll-behavior:contain;color:var(--chalk);
   background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.16) 0 1.5px,transparent 2px) 0 0/60px 60px,
     radial-gradient(circle at 60% 80%,rgba(255,255,255,.1) 0 1px,transparent 1.5px) 0 0/37px 37px,

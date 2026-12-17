@@ -1,9 +1,11 @@
 /* Kopfrechnen-Rennen (rennen.js), Präfix .kr- */
 .kr{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:#1e2733;color:#2b2724;font-family:"Nunito","Inter",system-ui,sans-serif;overflow:hidden}
 body.kr-offen{overflow:hidden}
+html:has(body.kr-offen),body.kr-offen{background:#2b2724!important;background-image:none!important}
+body.kr-offen>:not(.kr){visibility:hidden}
 .kr::before{content:"";position:absolute;inset:0;background:var(--welt) center bottom/cover no-repeat;filter:saturate(1.05);opacity:.95;z-index:0}
 .kr[data-ansicht="rennen"]::before,.kr[data-ansicht="laden"]::before,.kr[data-ansicht="rang"]::before{opacity:.35;filter:blur(3px)}
-.kr-kopf{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#2b2724;color:#f6efe6}
+.kr-kopf{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));background:#2b2724;color:#f6efe6}
 .kr-kopf b{font-size:18px;flex:1}
 .kr-zu{background:#4a433d;border:0;color:#f6efe6;border-radius:10px;padding:8px 12px;font:800 15px inherit;font-family:inherit;cursor:pointer}
 .kr-kasse{font-weight:800}
@@ -231,7 +233,7 @@ body.kr-offen{overflow:hidden}
 .kr-v .kr-sv{justify-self:stretch;align-self:stretch}
 .kr-bahn{background-position:center 88%}
 @media (max-width:560px){
-  .kr-kopf{padding:8px 10px}.kr-kopf b{font-size:15px}.kr-zu{padding:6px 10px;font-size:14px}
+  .kr-kopf{padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}.kr-kopf b{font-size:15px}.kr-zu{padding:6px 10px;font-size:14px}
   .kr-rennen{padding:6px 8px 10px;gap:6px}
   .kr-leiste{padding:6px 10px;font-size:13px}
   .kr-bahn{height:calc(var(--n) * 46px + 76px);min-height:0}
