@@ -29,12 +29,21 @@ function typZeile(d){
   const t = { wesen: "Wesen", quelle: d.grund ? "Grund-Quelle" : "Quelle", spontan: "Spontanzauber", ritual: "Ritual", bann: "Bann", geraet: "Gerät" }[d.typ];
   return t + (d.reich ? " · " + R.REICHE[d.reich] : "") + (d.stein ? " · Spielstein" : "");
 }
-function regelText(d){
+/* Auf kleinen Karten nur der erste Satz der Geschichte, auf der grossen die ganze (Pipo 17.12.: «nicht der ganze Text auf der Karte») */
+const kurzGs = g => { const m = g.match(/^.*?[.!?»](?=\s|$)/); return m ? m[0] : g; };
+/* Schrift so weit verkleinern, bis der ganze Text in das Textfeld passt */
+function textEinpassen(el){
+  const t = el.querySelector(".fr-text"); if (!t || !t.clientHeight) return;
+  let f = 1; t.style.fontSize = "";
+  while (t.scrollHeight > t.clientHeight + 1 && f > 0.5){ f -= 0.05; t.style.fontSize = (0.66 * f).toFixed(3) + "em"; }
+}
+const einpassBeob = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting){ textEinpassen(e.target); einpassBeob.unobserve(e.target); } }) : null;
+function regelText(d, gross = false){
   const kw = (d.kw || []).filter(k => R.KW_NAME[k]).map(k => R.KW_NAME[k]);
   let t = kw.length ? `<p class="fr-kw">${kw.join(", ")}</p>` : "";
   if (d.kraft_gibt && (d.typ === "quelle" || (d.typ === "geraet" && !d.text))) t += `<p>{T}: Erzeuge ${d.kraft_gibt.split("").map(f => "{" + f + "}").join(" oder ")}.</p>`.replace(/\{(\w)\}/g, (_, f) => sym(f));
   if (d.text) t += `<p>${textHTML(d.text)}</p>`;
-  if (d.gs) t += `<p class="fr-gs">${esc(d.gs)}</p>`;
+  if (d.gs) t += `<p class="fr-gs">${esc(gross ? d.gs : kurzGs(d.gs))}</p>`;
   return t;
 }
 /* Karte als Element. opt: { o (Objekt auf dem Feld), z, gross, alpha, klein } */
@@ -43,7 +52,7 @@ export function karte(d, opt = {}){
   el.innerHTML = `<div class="fr-rahmen"><div class="fr-kopf"><b>${esc(d.name)}</b><span class="fr-kosten">${kostenHTML(d.kosten)}</span></div>
     <div class="fr-bild">${bild(d.id, d.reich || (d.kraft_gibt && d.kraft_gibt[0]) || "N", d.zeichne)}</div>
     <div class="fr-typ"><span>${typZeile(d)}</span>${d.stein ? "" : `<i class="fr-selmark" title="${d.grund ? "Grund-Quelle" : S.SEL_NAME[d.sel] || ""}">${d.grund ? "" : ({ g: "G", u: "U", s: "S", m: "M" }[d.sel] || "")}</i>`}</div>
-    <div class="fr-text">${regelText(d)}</div>
+    <div class="fr-text">${regelText(d, !!opt.gross)}</div>
     ${d.typ === "wesen" ? `<div class="fr-pt">${d.kraft}/${d.ausdauer}</div>` : ""}
     ${opt.alpha ? '<div class="fr-alphamark">α</div>' : ""}</div>`;
   if (opt.o && opt.z){
@@ -56,6 +65,7 @@ export function karte(d, opt = {}){
     if (opt.o.marken) el.querySelector(".fr-rahmen").append(h("div", { class: "fr-marken" }, (opt.o.marken > 0 ? "+" : "") + opt.o.marken));
     if (opt.o.schaden) el.querySelector(".fr-rahmen").append(h("div", { class: "fr-schaden" }, "−" + opt.o.schaden));
   }
+  if (einpassBeob) einpassBeob.observe(el);
   return el;
 }
 
@@ -785,9 +795,9 @@ function zoomDef(d, o){
     h("span", {}, "Wert: ", h("b", {}, d.grund ? "gratis" : `★ ${S.einzelPreis(d.id, false)}`), d.grund ? null : h("small", {}, ` · Alpha ★ ${S.einzelPreis(d.id, true)}`)),
     h("span", {}, "Du hast: ", h("b", {}, d.grund ? "∞" : String(S.anzahl(d.id)))),
     !d.grund && S.anzahl(d.id) > 0 && !o ? h("button", { class: "fr-knopf klein fr-schenk", on: { click: e => { e.stopPropagation(); verschenkenFragen(d); } } }, "🎁 Verschenken") : null);
-  zoomEl.append(h("div", { class: "fr-zoominhalt" }, karte(d, { gross: true, o: o && o.zone === "feld" ? o : null, z }), wert,
+  zoomEl.append(h("div", { class: "fr-zoominhalt" }, karte(d, { gross: true, o: o && o.zone === "feld" ? o : null, z }), h("div", { class: "fr-zoomseite" }, wert,
     kw.length ? h("div", { class: "fr-kwliste" }, kw.map(k => h("p", {}, h("b", {}, R.KW_NAME[k] + ": "), R.KW_TEXT[k]))) : null,
-    steckbrief(d)));
+    steckbrief(d))));
   zoomEl.classList.add("an");
 }
 
