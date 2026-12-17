@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """10 Übungsprüfungen «Rechentraining» (Pipo 17.12.): klassisch plus, minus, mal, geteilt im Kopf, 5. Klasse.
-Training 1–3 ★, 4–7 ★★, 8–10 ★★★. Divisionen ohne Rest, nie negativ. Alle Lösungen werden hier berechnet."""
+Training 1–3 ★, 4–7 ★★, 8–10 ★★★. Divisionen ohne Rest, nie negativ. Alle Lösungen werden hier berechnet.
+zufall/stufe/anzahl: im Browser bei jedem Start neue Zahlen (pruefung-aufgaben.js ZUFALL), liste = feste Ersatzliste."""
 import random, json
 def z(n):
     s = str(n)
@@ -61,11 +62,11 @@ for i in range(1, 11):
             seen.add(t); out.append(f"{t} | {a}")
         return "\n".join(out)
     tasks = [
-     {"typ": "rechnen", "auftrag": "Plus: Rechne im Kopf.", "tipp": TIPP["plus"], "liste": rows(plus, 8)},
-     {"typ": "rechnen", "auftrag": "Minus: Rechne im Kopf.", "tipp": TIPP["minus"], "liste": rows(minus2, 8)},
-     {"typ": "rechnen", "auftrag": "Mal: Rechne im Kopf.", "tipp": TIPP["mal"], "liste": rows(mal, 8)},
-     {"typ": "rechnen", "auftrag": "Geteilt: Rechne im Kopf.", "tipp": TIPP["geteilt"], "liste": rows(geteilt, 8)},
-     {"typ": "rechnen", "auftrag": "Finde die fehlende Zahl.", "tipp": TIPP["luecke"], "liste": rows(luecke, 6)}]
+     {"typ": "rechnen", "auftrag": "Plus: Rechne im Kopf.", "tipp": TIPP["plus"], "zufall": "plus", "stufe": s, "anzahl": 8, "liste": rows(plus, 8)},
+     {"typ": "rechnen", "auftrag": "Minus: Rechne im Kopf.", "tipp": TIPP["minus"], "zufall": "minus", "stufe": s, "anzahl": 8, "liste": rows(minus2, 8)},
+     {"typ": "rechnen", "auftrag": "Mal: Rechne im Kopf.", "tipp": TIPP["mal"], "zufall": "mal", "stufe": s, "anzahl": 8, "liste": rows(mal, 8)},
+     {"typ": "rechnen", "auftrag": "Geteilt: Rechne im Kopf.", "tipp": TIPP["geteilt"], "zufall": "geteilt", "stufe": s, "anzahl": 8, "liste": rows(geteilt, 8)},
+     {"typ": "rechnen", "auftrag": "Finde die fehlende Zahl.", "tipp": TIPP["luecke"], "zufall": "luecke", "stufe": s, "anzahl": 6, "liste": rows(luecke, 6)}]
     EX.append({"id": f"pub-mathe-training-{i}", "test": True, "name": "Rechentraining", "fach": "Mathematik", "stufe": "5. Klasse", "sterne": s,
                "thema": f"Training {i}: plus, minus, mal und geteilt im Kopf", "tasks": tasks})
 # Prüfen
@@ -84,5 +85,5 @@ for e in EX:
             if not ok: print("BAD", txt, a); bad += 1
 print("Fehler", bad)
 out = ",\n".join(" " + json.dumps(e, ensure_ascii=False) for e in reversed(EX))
-open("/home/user/scratch/training.json.js", "w").write(out)
+open(__import__("sys").argv[1] if len(__import__("sys").argv) > 1 else "training.json.js", "w").write(out)
 for e in EX[::3]: print(e["id"], e["sterne"], e["tasks"][0]["liste"].split("\n")[:3], e["tasks"][3]["liste"].split("\n")[:3])
