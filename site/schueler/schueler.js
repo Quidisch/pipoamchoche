@@ -16,7 +16,8 @@ const IC = {
   star: ic('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>')
 };
 /* Gleiche Fachfarben wie in den Übungsprüfungen */
-const FAECHER = [["Ferientraining", "#d9822b"], ["Mathematik", "#2f6fb0"], ["Deutsch", "#c8452c"], ["Französisch", "#2f7d6d"], ["Englisch", "#7b5ea7"], ["NMG", "#5f8a3a"],
+const FAECHER = [["Ferientraining", "#d9822b"], ["Ferien-Lesen", "#c62837"], /* Pipo 18.12.: Textverständnis in Rot */
+  ["Mathematik", "#2f6fb0"], ["Deutsch", "#c8452c"], ["Französisch", "#2f7d6d"], ["Englisch", "#7b5ea7"], ["NMG", "#5f8a3a"],
   ["Musik", "#b5527a"], ["Bildnerisches Gestalten", "#c27c1e"], ["Medien und Informatik", "#3d7f95"], ["Sport", "#8a6a3a"]];
 const NOF = "Weitere";
 const fachOf = x => String(x.fach || "").trim() || NOF;
@@ -294,7 +295,8 @@ function renderSpiele(){
       <span class="s-foot">${v.rekord ? `<span class="s-best" title="Dein Rekord">${IC.star}${v.rekord} Punkte</span>` : `<span class="s-neu">${v.aeste ? `${v.aeste} Äste` : "Noch nicht gespielt"}</span>`}
         <span class="s-go">${IC.play}${z.offen ? "Spielen" : "Anschauen"}</span></span></button></div></section>`;
 }
-const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne" role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
+const rotOf = p => p.fach === "Ferien-Lesen" ? ` style="color:${colOf(p.fach)}"` : ""; /* Pipo 18.12.: rot statt gelb */
+const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne"${rotOf(p)} role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
 function examCard(p){
   const s = pstand()[p.id], best = s && s.b ? Math.round(s.b[0] / s.b[1] * 100) : null;
   const n = p.tasks.filter(a => T[a.typ] && !T[a.typ].ok?.(a)).length;
@@ -303,7 +305,7 @@ function examCard(p){
     ${p.thema ? `<span class="s-thema">${E(p.thema)}</span>` : ""}
     ${sterneHTML(p)}
     ${window.PruefSchnitt?.text(p.id) ? `<span class="s-schnitt">${window.PruefSchnitt.text(p.id)}</span>` : ""}
-    <span class="s-meta">${nA(n)}${stufeOf(p) ? `<span class="s-stufe">${E(stufeOf(p))}</span>` : ""}${p.karte === true ? `<span class="s-stufe s-karte">Mit Karte</span>` : p.karte === false ? `<span class="s-stufe s-karte s-ohne">Ohne Karte</span>` : ""}</span>
+    <span class="s-meta">${nA(n)}${stufeOf(p) ? `<span class="s-stufe">${E(stufeOf(p))}</span>` : ""}${+p.lohn > 1 ? `<span class="s-stufe" style="background:${colOf(p.fach)};color:#fff">${+p.lohn === 2 ? "Doppelte" : "Dreifache"} Sterne</span>` : ""}${p.karte === true ? `<span class="s-stufe s-karte">Mit Karte</span>` : p.karte === false ? `<span class="s-stufe s-karte s-ohne">Ohne Karte</span>` : ""}</span>
     <span class="s-foot">${best != null ? `<span class="s-best" title="Dein bestes Ergebnis">${IC.star}${best} %</span>` : `<span class="s-neu">Noch nicht gemacht</span>`}
       <span class="s-go">${IC.play}${best != null ? "Nochmals" : "Los"}</span></span></button>`;
 }

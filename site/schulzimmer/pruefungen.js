@@ -27,7 +27,8 @@ const IC = {
   eye: ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')
 };
 /* Fächer mit eigener Farbe; andere Fächer (frei eingegeben) kommen danach in Grau */
-const FAECHER = [["Ferientraining", "#d9822b"], ["Mathematik", "#2f6fb0"], ["Deutsch", "#c8452c"], ["Französisch", "#2f7d6d"], ["Englisch", "#7b5ea7"], ["NMG", "#5f8a3a"],
+const FAECHER = [["Ferientraining", "#d9822b"], ["Ferien-Lesen", "#c62837"], /* Pipo 18.12.: Textverständnis in Rot */
+  ["Mathematik", "#2f6fb0"], ["Deutsch", "#c8452c"], ["Französisch", "#2f7d6d"], ["Englisch", "#7b5ea7"], ["NMG", "#5f8a3a"],
   ["Musik", "#b5527a"], ["Bildnerisches Gestalten", "#c27c1e"], ["Medien und Informatik", "#3d7f95"], ["Sport", "#8a6a3a"]];
 const NOF = "Ohne Fach";
 const colOf = f => (FAECHER.find(x => x[0] === f) || [0, "#8a7a68"])[1];
@@ -154,19 +155,23 @@ function finishTask(){
    durchklickt, zählen pro Prüfung höchstens 3 Wiederholungen am Tag (tafel.pruefSterneTag). Nur veröffentlichte Prüfungen. */
 const RKEY = "tafel.pruefSterne", RTKEY = "tafel.pruefSterneTag", PRO_TAG = 3;
 const sterneFuer = q => q >= 1 ? 8 : q >= 0.9 ? 6 : q >= 0.7 ? 4 : q >= 0.5 ? 2 : 0;
+/* lohn: 2 an der Prüfung = doppelte Sterne (Pipo 18.12., Textverständnis: «länger, aber mehr Sterne»).
+   Der Grundbetrag fürs beste Ergebnis kommt aus tafel.pruefStand (schach/sterne.js), der Zuschlag in tafel.pruefSterne. */
+const faktor = p => Math.max(1, Math.min(3, Math.round(+p.lohn || 1)));
+const extra = (id, n) => { if (n > 0){ const r = LS.get(RKEY, {}) || {}; r[id] = Math.min(100000, (+r[id] || 0) + n); LS.set(RKEY, r); } };
 function lohn(id, q, wiederholt){
-  const n = sterneFuer(q);
+  const f = faktor(P.p), n = sterneFuer(q) * f;
   if (!P.p.pub || P.p.test) return null;
-  if (!wiederholt) return { n, erst: true };
+  if (!wiederholt){ extra(id, n - sterneFuer(q)); return { n, erst: true, f }; }
   const tag = new Date().toISOString().slice(0, 10), t = LS.get(RTKEY, {}) || {}, h = t.tag === tag && t.z && typeof t.z === "object" ? t.z : {};
   if ((+h[id] || 0) >= PRO_TAG) return { n: 0, voll: true }; /* (ein neuer Bestwert zählt trotzdem, siehe toEnd) */
   if (!n) return { n: 0 };
   h[id] = (+h[id] || 0) + 1; LS.set(RTKEY, { tag, z: h });
-  const r = LS.get(RKEY, {}) || {}; r[id] = Math.min(100000, (+r[id] || 0) + n); LS.set(RKEY, r);
-  return { n };
+  extra(id, n);
+  return { n, f };
 }
 const lohnHTML = l => !l ? "" : l.voll && !l.n ? `<p class="plohn aus">Heute hast du diese Übungsprüfung schon 3-mal wiederholt. Morgen gibt es wieder Sterne dafür.</p>`
-  : l.n ? `<p class="plohn"><b>+${l.n} ★</b> ${l.erst ? "Sterne für dein Ergebnis" : "Sterne fürs Wiederholen"}. Je besser du bist, desto mehr Sterne gibt es.</p>`
+  : l.n ? `<p class="plohn"><b>+${l.n} ★</b> ${l.erst ? "Sterne für dein Ergebnis" : "Sterne fürs Wiederholen"}${l.f > 1 ? ` (${l.f === 2 ? "doppelte" : "dreifache"} Sterne)` : ""}. Je besser du bist, desto mehr Sterne gibt es.</p>`
   : `<p class="plohn aus">Ab 50 % gibt es Sterne. Versuch es nochmals!</p>`;
 function toEnd(){
   P.end = true;
@@ -175,7 +180,7 @@ function toEnd(){
     if (P.p.pub && !P.p.test && max) window.PruefSchnitt?.eintragen(P.id, tot / max * 100);
     P.lohn = max ? lohn(P.id, tot / max, wiederholt) : null;
     /* neuer Bestwert gibt zusätzlich die Differenz der Best-Sterne */
-    if (P.lohn && wiederholt) P.lohn.n += Math.max(0, sterneFuer(o.b[0] / o.b[1]) - vorher); }
+    if (P.lohn && wiederholt){ const d = Math.max(0, sterneFuer(o.b[0] / o.b[1]) - vorher), f = faktor(P.p); P.lohn.n += d * f; extra(P.id, d * (f - 1)); } }
   draw(); ov.querySelector(".pbody")?.scrollTo(0, 0);
 }
 /* Bild-Lupe (Pipo 8.12.: «vergrössern geht nicht» auf dem Handy): Vollbild, Zoomen mit +/−, Doppeltipp, zwei Fingern
@@ -303,11 +308,13 @@ function render(m){
 /* sterneVon: 4 = vier Stufen (Pipo 3.12., Dis donc! Unité 2), sonst drei */
 const vonOf = p => Math.min(5, Math.max(3, Math.round(+p.sterneVon || 3)));
 const starsOf = p => { const n = Math.round(+p.sterne || 0); return n >= 1 && n <= vonOf(p) ? n : 9; };
-const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="psterne" role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
+const rotOf = p => p.fach === "Ferien-Lesen" ? ` style="color:${colOf(p.fach)}"` : ""; /* Pipo 18.12.: rot statt gelb */
+const lohnTag = p => +p.lohn > 1 ? `<span class="pstufe plohntag" style="background:${colOf(p.fach)};color:#fff">${+p.lohn === 2 ? "Doppelte" : "Dreifache"} Sterne</span>` : "";
+const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="psterne"${rotOf(p)} role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
 function card(p){
   const n = usable(p).length, max = maxOf(p), s = stand()[p.id];
   return `<div class="kdeck pcard" data-id="${p.id}" style="--fc:${colOf(fachOf(p))}">
-    <button class="kdhead" data-ps ${n ? "" : "disabled"} aria-label="${E(p.name)} starten"><span class="kdt"><b>${E(p.name)}</b>${p.stufe ? `<span class="pstufe">${E(p.stufe)}</span>` : ""}${kartenTag(p)}${p.test ? `<span class="pstufe ptest" title="Noch nicht im Schülerbereich">Test</span>` : ""}${s ? `<span class="kdpct" title="Bestes Ergebnis">${Math.round(s.b[0] / s.b[1] * 100)} %</span>` : ""}</span>
+    <button class="kdhead" data-ps ${n ? "" : "disabled"} aria-label="${E(p.name)} starten"><span class="kdt"><b>${E(p.name)}</b>${p.stufe ? `<span class="pstufe">${E(p.stufe)}</span>` : ""}${kartenTag(p)}${lohnTag(p)}${p.test ? `<span class="pstufe ptest" title="Noch nicht im Schülerbereich">Test</span>` : ""}${s ? `<span class="kdpct" title="Bestes Ergebnis">${Math.round(s.b[0] / s.b[1] * 100)} %</span>` : ""}</span>
       ${p.thema ? `<span class="pthema">${E(p.thema)}</span>` : ""}
       ${sterneHTML(p)}
       <small>${nA(n)} · ${pts(max)} Punkte${p.pub ? ` · <span class="kpub">${p.test ? "Noch nicht im Schülerbereich" : "Veröffentlicht"}</span>` : ""}</small>
