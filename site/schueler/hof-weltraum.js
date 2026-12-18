@@ -87,19 +87,72 @@
     I().ov().querySelectorAll("[data-ziel]").forEach(b => b.onclick = () => starten(ZIELE.find(z => z.id === b.dataset.ziel)));
   }
   const urlC = {};
-  function planetUrl(id){ return urlC[id] ||= (() => { const [c, g] = I().leinwand(32, 32); planet(g, id, 16, 16, 11, 0); return c.toDataURL(); })(); }
+  function planetUrl(id){ return urlC[id] ||= (() => { const [c, g] = I().leinwand(32, 32); planet(g, id, 16, 16, id === "saturn" ? 7 : id === "uranus" ? 9 : 11, 0); return c.toDataURL(); })(); }
+  /* Planeten Pixel für Pixel: Kugel mit Licht von links oben, Oberfläche je Planet, Atmosphäre, Ringe */
+  const hsh = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function rausch(x, y, s){ const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = hsh(xi, yi, s), b = hsh(xi + 1, yi, s), c = hsh(xi, yi + 1, s), d = hsh(xi + 1, yi + 1, s); return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy; }
+  const fbm = (x, y, s) => rausch(x, y, s) * .55 + rausch(x * 2.1, y * 2.1, s + 1) * .3 + rausch(x * 4.3, y * 4.3, s + 2) * .15;
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const PF = {
+    mond: { f: ["#5e5e5a", "#8a8a84", "#b4b4ac", "#d8d8d0"], kr: 14, s: 3 },
+    merkur: { f: ["#5a524c", "#7e766e", "#a49a90", "#c8beb2"], kr: 22, s: 5 },
+    mars: { f: ["#7a2e1a", "#a8452a", "#cc643a", "#e08a58"], s: 7, luft: "#f0b088" },
+    venus: { f: ["#a8742e", "#d0a050", "#e8c878", "#f8e4b0"], s: 9, luft: "#fff0c0" },
+    jupiter: { f: ["#8a5a3a", "#b8805a", "#d8b088", "#f0dcc0", "#fff4e4"], s: 11, luft: "#f8e8d0" },
+    saturn: { f: ["#a8884a", "#c8a868", "#e0c888", "#f4e4b8"], s: 13, luft: "#fff4d0" },
+    uranus: { f: ["#5aa8b8", "#7ac8d0", "#9ae0e0", "#c0f0f0"], s: 15, luft: "#e0ffff" },
+    erde: { f: ["#1e3a8a", "#2e5ab8", "#3e7ad0"], s: 19, luft: "#a8d8ff" },
+    neptun: { f: ["#18307a", "#2848b0", "#3e6ad8", "#6a94f0"], s: 17, luft: "#a8c8ff" } };
+  const kraterC = {};
+  function krater(id){ return kraterC[id] ||= Array.from({ length: PF[id].kr || 0 }, (_, k) => ({ lo: hsh(k, 1, PF[id].s) * Math.PI * 2, la: (hsh(k, 2, PF[id].s) - .5) * 2.6, r: .08 + hsh(k, 3, PF[id].s) ** 2 * .28 })); }
+  function oberflaeche(id, lo, la, t){ const P = PF[id], F = P.f.map(hex), sl = Math.sin(la), cl = Math.cos(la), x = Math.cos(lo) * cl, y = Math.sin(lo) * cl;
+    const n = fbm(x * 2.2 + sl * 1.3 + 5, y * 2.2 - sl * 1.7 + 5, P.s) * .7 + fbm(y * 3 + 9, sl * 3 + x + 9, P.s + 4) * .3, stufe = (v, L = F) => { const q = Math.max(0, Math.min(.999, v)) * (L.length - 1), i = Math.floor(q); return mix(L[i], L[i + 1], q - i > .5 ? 1 : 0); };
+    if (id === "mond" || id === "merkur"){ let v = id === "mond" ? (n < .45 ? .25 : .62) + (n - .5) * .5 : .5 + (n - .5) * .8;
+      for (const k of krater(id)){ const d = Math.acos(Math.max(-1, Math.min(1, Math.sin(la) * Math.sin(k.la) + Math.cos(la) * Math.cos(k.la) * Math.cos(lo - k.lo)))) / k.r; if (d < 1) v = d > .75 ? v + .3 : v - .22; else if (d < 1.5 && id === "mond" && k.r > .25) v += .06; }
+      return stufe(v); }
+    if (id === "mars"){ if (Math.abs(sl) > .88 - n * .06) return hex("#f4f0ec"); let v = (n < .47 ? .3 : n < .53 ? .5 : .72) + (n - .5) * .6 + (fbm(x * 6 + 3, y * 6 + sl * 4, 21) - .5) * .35; if (Math.abs(la + .1) < .05 && lo % (Math.PI * 2) > 1 && lo % (Math.PI * 2) < 2.2) v -= .4; return stufe(v); }
+    if (id === "venus"){ const w = fbm(x * 1.5 + sl * 3 + t / 9000, y * 1.5 + sl * 6, P.s); return stufe(.25 + w * .8 + Math.sin(sl * 9 + w * 6) * .12); }
+    if (id === "jupiter"){ const tu = fbm(x * 3 + t / 7000, y * 3 + sl * 3, P.s) - .5, b = Math.sin(sl * 15 + tu * 3);
+      const fleck = ((lo - t / 5000 - 2) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI, fd = (fleck / .32) ** 2 + ((sl + .38) / .08) ** 2;
+      if (fd < 1) return mix(hex("#a83a22"), hex("#e07050"), fd < .4 ? 1 : 0); if (fd < 1.5) return F[3];
+      return stufe(.5 + b * .38 + tu * .3); }
+    if (id === "saturn"){ const tu = fbm(x * 2 + t / 9000, y * 2 + sl * 2, P.s) - .5; return stufe(.55 + Math.sin(sl * 11 + tu * 1.5) * .3 + tu * .2); }
+    if (id === "erde"){ if (Math.abs(sl) > .9) return hex("#f4f8fc"); const wo = fbm(x * 3 + t / 8000 + 2, y * 3 + sl * 2, 23); if (wo > .62) return hex("#f4f8fc"); if (n > .52) return n > .6 ? hex("#8a7a4a") : hex("#4a9a3a"); return stufe(.3 + n); }
+    if (id === "uranus"){ return stufe(.5 + Math.sin(sl * 6) * .12 + (n - .5) * .15 + (sl > .6 ? .2 : 0)); }
+    const tu = fbm(x * 2.5 + t / 6000, y * 2.5 + sl * 3, P.s) - .5, fl = ((lo - t / 4000) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+    if ((fl / .3) ** 2 + ((sl - .3) / .07) ** 2 < 1) return hex("#0e1e5a");
+    if (Math.abs(sl - .45 - tu * .2) < .025 || Math.abs(sl + .2 - tu * .3) < .02) return hex("#e8f0ff");
+    return stufe(.5 + Math.sin(sl * 8 + tu * 2) * .25 + tu * .3); }
+  const BAYER = [[0, .5], [.75, .25]], LX = -.62, LY = -.5, LZ = .6;
+  const bildC = {};
   function planet(g, id, cx, cy, rr, t){
-    const { R, kreis, oval } = I(), r = (a, b, w, h, f) => R(g, a, b, w, h, f), z = ZIELE.find(z => z.id === id) || { farbe: "#888" };
-    if (id === "saturn"){ oval(g, cx, cy, rr * 2, Math.max(2, rr / 3), "#c8a870"); }
-    if (id === "uranus"){ r(cx - 1, cy - rr - 6, 2, rr * 2 + 12, "#b8e8e8"); }
-    kreis(g, cx, cy, rr, z.farbe);
-    if (id === "mond" || id === "merkur"){ for (const [dx, dy, s] of [[-.4, -.3, .25], [.3, .2, .3], [-.1, .5, .18], [.45, -.4, .15]]) kreis(g, cx + dx * rr, cy + dy * rr, Math.max(1, s * rr), id === "mond" ? "#a8a8a0" : "#86807a"); }
-    if (id === "mars"){ for (const [dx, dy, s] of [[-.3, -.2, .3], [.3, .3, .22]]) kreis(g, cx + dx * rr, cy + dy * rr, Math.max(1, s * rr), "#b84a2a"); r(cx - rr / 3, cy - rr + 1, rr / 1.5, 2, "#f8f0f0"); }
-    if (id === "venus"){ for (let k = -2; k <= 2; k++) r(cx - rr + 2, cy + k * rr / 3, rr * 2 - 4, 1, "#f0d080"); }
-    if (id === "jupiter"){ for (let k = -3; k <= 3; k++) r(cx - Math.sqrt(Math.max(0, rr * rr - (k * rr / 4) ** 2)), cy + k * rr / 4, 2 * Math.sqrt(Math.max(0, rr * rr - (k * rr / 4) ** 2)), Math.max(1, rr / 8), k % 2 ? "#b8805a" : "#f0d8b0"); oval(g, cx + rr / 3 + Math.sin(t / 3000) * rr / 4, cy + rr / 3, rr / 4, rr / 7, "#c84a2a"); }
-    if (id === "saturn"){ for (let k = -2; k <= 2; k++) r(cx - rr + 2, cy + k * rr / 3, rr * 2 - 4, 1, "#d8b870"); oval(g, cx, cy + 1, rr * 2, Math.max(1, rr / 4), "#e8d8a8"); r(cx - rr * 2, cy, rr * 4, 1, "#a88850"); }
-    if (id === "neptun"){ oval(g, cx - rr / 3, cy, rr / 4, rr / 6, "#1e3a8a"); r(cx, cy - rr / 2, rr / 2, 1, "#c8d8f8"); }
-    kreis(g, cx - rr / 3, cy - rr / 3, Math.max(1, rr / 5), "#ffffff30");
+    rr = Math.max(2, Math.round(rr)); cx = Math.round(cx); cy = Math.round(cy);
+    if (!PF[id]){ I().kreis(g, cx, cy, rr, "#888"); return; }
+    const schl = rr + "|" + Math.floor(t / 150), alt = bildC[id]; if (alt && alt.k === schl){ g.drawImage(alt.c, cx - alt.ex, cy - alt.ey); return; }
+    const P = PF[id], ring = id === "saturn" ? { a: 2.25, b: .42, i: 1.28 } : id === "uranus" ? { a: .22, b: 1.9, i: 1.45 } : null;
+    const ex = ring ? Math.ceil(rr * Math.max(ring.a, 1)) + 1 : rr + 2, ey = ring ? Math.ceil(rr * Math.max(ring.b, 1)) + 1 : rr + 2;
+    const w = ex * 2 + 1, h = ey * 2 + 1, [c, cg] = I().leinwand(w, h), img = cg.createImageData(w, h), D = img.data, rot = Math.floor(t / 150) * 150 / 20000 * (id === "jupiter" || id === "saturn" ? 2.4 : 1);
+    const RF = [hex("#8a7450"), hex("#c8b080"), hex("#e8d8a8"), hex("#f8ecc8")], luft = P.luft ? hex(P.luft) : null;
+    const set = (i, col, a = 255) => { D[i] = col[0]; D[i + 1] = col[1]; D[i + 2] = col[2]; D[i + 3] = a; };
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++){
+      const dx = (px - ex + .5) / rr, dy = (py - ey + .5) / rr, q = dx * dx + dy * dy, i = (py * w + px) * 4, dith = BAYER[py & 1][px & 1];
+      let ringFarbe = null, vorn = false;
+      if (ring){ const rd = id === "uranus" ? Math.sqrt((dx / ring.a) ** 2 + (dy / ring.b) ** 2) * ring.b : Math.sqrt((dx / ring.a) ** 2 + (dy / ring.b) ** 2) * ring.a;
+        if (rd > ring.i && rd < (id === "uranus" ? 1.62 : 2.2) && !(rd > 1.78 && rd < 1.86)){ const band = id === "uranus" ? 1 : Math.floor((rd - ring.i) / .18) % 4; ringFarbe = id === "uranus" ? hex("#b8e8e8") : RF[[2, 3, 2, 1][band]]; vorn = id === "uranus" ? dx > 0 : dy > 0;
+          if (!vorn && q < 1) ringFarbe = null; } }
+      if (q < 1){ const nz = Math.sqrt(1 - q), lo = Math.atan2(dx, nz) + rot, la = Math.asin(-dy);
+        let col = oberflaeche(id, lo, la, t); const lt = Math.max(0, dx * LX + dy * LY + nz * LZ), stufen = [.16, .38, .62, .84, 1.02], sv = Math.min(4, Math.floor(lt * 4.2 + dith * .9));
+        col = col.map(v => v * stufen[sv]);
+        if (luft && nz < .32 && lt > .15) col = mix(col, luft, .45 * (1 - nz / .32));
+        if (ring && id === "saturn" && Math.abs(dy - .12) < .05 && Math.abs(dx) < .95) col = mix(col, [30, 20, 20], .45);
+        set(i, col);
+        if (ringFarbe && vorn) set(i, ringFarbe.map(v => v * (dx < -.2 ? .8 : 1)));
+      } else if (ringFarbe){ const sch = id === "saturn" && dx > .2 && dx < 1.2 && dy < 0 ? .55 : 1; set(i, ringFarbe.map(v => v * sch)); }
+      else if (luft && q < 1.12 && (dx * LX + dy * LY) > -.2) set(i, luft, Math.round(90 * (1.12 - q) / .12));
+    }
+    cg.putImageData(img, 0, 0); bildC[id] = { k: schl, c, ex, ey }; g.drawImage(c, cx - ex, cy - ey);
   }
 
   /* ---------- Flug ---------- */
@@ -179,7 +232,7 @@
     } else if (F.phase === "flug"){
       const p = Math.min(1, (t - F.t1) / 3200);
       r(0, 0, W, H, "#0a0c1e"); for (const [x, y, s] of STERNE) r((x - (t - F.t1) / (s ? 6 : 12) % W + W) % W, y, s ? 2 : 1, 1, s ? "#f8f0dc" : "#9aa0c8");
-      kreis(g, 20 - p * 40, 120, 30, "#3e6ab0"); kreis(g, 12 - p * 40, 110, 8, "#4a9a3a");
+      planet(g, "erde", 20 - p * 40, 120, 30, t);
       planet(g, z.id, 220 - p * 90, 60, 4 + p * 30, t);
       g.save(); g.translate(90 + p * 20, 80); g.rotate(Math.PI / 2); rakete(g, -6, 20, st, t, true); g.restore();
       hinweisSetzen(`Unterwegs zum ${z.id === "mond" ? "Mond" : z.name} …`);
@@ -192,7 +245,7 @@
     if (!z.gas){
       const himmel = { mond: "#0a0c1e", mars: "#d8a070", venus: "#c8903a", merkur: "#0a0c1e" }[id];
       r(0, 0, W, H, himmel); if (id === "mond" || id === "merkur") for (const [x, y, s] of STERNE) if (y < 90) r(x, y, 1, 1, s ? "#f8f0dc" : "#9aa0c8");
-      if (id === "mond"){ kreis(g, 200, 32, 14, "#3e6ab0"); kreis(g, 194, 28, 5, "#4a9a3a"); kreis(g, 206, 36, 4, "#4a9a3a"); r(190, 22, 8, 2, "#f8f8f8"); }
+      if (id === "mond"){ planet(g, "erde", 200, 32, 14, t); }
       if (id === "merkur"){ kreis(g, 30, 90, 40, "#f8d040"); kreis(g, 30, 90, 32, "#fff0a0"); }
       if (id === "mars"){ oval(g, 190, 92, 50, 22, "#b85a3a"); oval(g, 190, 76, 14, 6, "#a04a2a"); r(186, 70, 8, 2, "#6a2a1a"); kreis(g, 60, 26, 3, "#a89888"); }
       if (id === "venus"){ for (let k = 0; k < 6; k++){ const yy = 10 + k * 14, dx = Math.sin(t / 2000 + k) * 20; oval(g, 60 + dx + k * 30, yy, 50, 5, "#e8b050"); oval(g, 200 - dx, yy + 6, 40, 4, "#d8a040"); } }
@@ -227,5 +280,5 @@
       return `<div class="kh-wseite${v ? "" : " zu"}"><img src="${planetUrl(z.id)}" alt=""><div><b>${E(z.name)}</b>${v ? `<small>Zuerst dort: ${E(v.wer || "?")} · ${v.n} Mal besucht${v.kenner ? ` · ${v.kenner.length} wissen viel darüber` : ""}</small><ul>${z.wissen.map(x => `<li>${E(x)}</li>`).join("")}</ul>` : `<small>Noch nicht besucht. Braucht ${E(STUFEN[z.rs - 1].n)} und ${z.ts} Treibstoff.</small>`}</div></div>`; }).join("")}</div>`, [], true);
   }
 
-  window.KlassenHofAll = { rakete, raketeMenu, flugMenu, buch, ZIELE, STUFEN, planetUrl, _F: () => F, _starten: id => starten(ZIELE.find(z => z.id === id)) };
+  window.KlassenHofAll = { rakete, raketeMenu, flugMenu, buch, ZIELE, STUFEN, planetUrl, _planet: planet, _F: () => F, _starten: id => starten(ZIELE.find(z => z.id === id)) };
 })();
