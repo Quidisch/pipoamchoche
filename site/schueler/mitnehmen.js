@@ -18,7 +18,7 @@
     ["tafel.pruefStand", "Übungsprüfungen"], ["tafel.pruefSterne", "Übungsprüfungen"], ["tafel.pruefSterneTag", "Übungsprüfungen"],
     /* Pipo 18.12.: ein Knopf auf der Startseite nimmt ALLES mit, auch Karteikarten (Sterne für sichere Karten) und den Adventskalender */
     ["tafel.karten", "Karteikarten"], ["tafel.kartenPub", "Karteikarten"], ["schueler.advent", "Adventskalender"]];
-  const NIE = new Set(["tafel.fr.testSterne", "tafel.schach.lokal", "tafel.schach.bot"]); /* Teststerne und laufende Partien bleiben auf dem Gerät */
+  const NIE = new Set(["tafel.fr.testSterne", "tafel.fr.partien", "tafel.schach.lokal", "tafel.schach.bot"]); /* Teststerne und laufende Partien bleiben auf dem Gerät */
   const schluessel = () => { const a = []; for (const [k] of SPIELE){
     if (k.endsWith(".")){ for (let i = 0; i < localStorage.length; i++){ const x = localStorage.key(i); if (x && x.startsWith(k) && !NIE.has(x)) a.push(x); } }
     else a.push(k); } return a; };

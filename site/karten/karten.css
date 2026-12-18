@@ -618,3 +618,28 @@ label.fr-tut-lehrer{display:block}
 .fr-vitrine-raster{margin-top:10px}
 .fr-vitrine-raster .fr-karte{cursor:pointer}
 @media (max-width:400px) and (orientation:portrait){ .fr-oben .fr-bothand{display:none} }
+/* Partie nochmals ansehen + Abzeichen (Pipo 18.12.2026) */
+.fr-replay{border:2px solid #3f86b3}
+.fr-replay-log{background:var(--p2);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.4}
+.fr-replay-log p{margin:0}
+.fr-replay .fr-knoepfe{gap:6px}
+.fr-partien{margin-top:18px}
+.fr-partie{display:flex;align-items:center;gap:12px;background:var(--p);border-radius:12px;padding:8px 12px;margin:6px 0}
+.fr-partie-e{font-weight:800;font-size:13px;min-width:92px}
+.fr-partie-e.gut{color:#7fd08a}.fr-partie-e.schlecht{color:#ff8a7a}
+.fr-partie-t{flex:1;display:flex;flex-direction:column}.fr-partie-t small{color:var(--muted)}
+.fr-abzeichen{margin-top:18px}
+.fr-abz-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.fr-abz{background:var(--p);border-radius:14px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.5;filter:grayscale(1)}
+.fr-abz.ok{opacity:1;filter:none;box-shadow:0 0 0 2px rgba(242,182,50,.55)}
+.fr-abz-bild{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#3a342f;color:#9a8f84}
+.fr-abz.ok .fr-abz-bild{background:radial-gradient(circle at 35% 30%,#ffe08a,#f2b632 55%,#b8860b);color:#3a2a08}
+.fr-abz-bild .fr-ic svg{width:26px;height:26px}
+.fr-abz b{font-size:13.5px}.fr-abz small{font-size:11.5px;color:var(--muted);line-height:1.3}
+@media (orientation:landscape) and (max-height:500px){ .fr-replay-log{font-size:11.5px;padding:4px 8px} .fr-replay .fr-knopf{padding:4px 8px;font-size:12px} }
+@media (max-width:600px){
+  .fr-replay .fr-knoepfe{gap:4px;flex-wrap:wrap}
+  .fr-replay .fr-knopf{padding:6px 9px;font-size:13px}
+  .fr-replay-log{font-size:12px;padding:4px 8px}
+  .fr-replay .fr-steuertext{font-size:12.5px}
+}
