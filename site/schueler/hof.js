@@ -970,6 +970,8 @@
   const glanz = b => Math.max(0, Math.round((b.glanz ?? 100) - (jetzt() - (b.t || jetzt())) / (4 * 864000)));
   const dorfGlanz = () => { const g = Object.values(S.bau).filter(b => b.fertig).map(glanz); return g.length ? Math.round(g.reduce((a, b) => a + b, 0) / g.length) : 100; };
   let lagerVorher = null;
+  /* Pipo 18.12.: «Spieler ohne Namen nicht «Du» nennen, sondern «Kein Name»» */
+  const nameZeig = n => !n || n === "Du" ? "Kein Name" : n;
   function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); S.log.unshift({ n, w }); S.log = S.log.slice(0, 30);
     const d = {}; if (lagerVorher) for (const k of new Set([...Object.keys(S.lager), ...Object.keys(lagerVorher)])){ const v = (S.lager[k] || 0) - (lagerVorher[k] || 0); if (v) d[k] = v; }
     if (Object.keys(d).length){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || [])].slice(0, 60); }
@@ -1564,7 +1566,7 @@
     if (vorschlagOffen(b)){
       const v = b.vorschlag, rest = Math.max(1, Math.ceil((v.t + 864e5 - jetzt()) / 36e5)), mein = v.von === S.ich;
       const ja = zahl0(v.ja), nein = zahl0(v.nein), gleich = Object.values(S.bau).filter(x => x.id === b.id && x !== b).length, ichJa = !!(v.ja || {})[S.ich], ichNein = !!(v.nein || {})[S.ich];
-      menu(`Abstimmung: ${def.name}`, `<div class="kh-tkopf"><img src="${gebUrl(def)}" alt=""><div><p><b>${E(v.von === S.ich ? "Du" : v.von)}</b> ${mein ? "schlägst" : "schlägt"} vor, hier ${E(def.name)} zu bauen. ${E(def.macht)}.${gleich ? ` Im Dorf gibt es schon ${gleich} davon.` : ""}</p><p>Die Klasse stimmt ab: Bei <b>${JA_NOETIG} Ja</b> wird gebaut, bei <b>${NEIN_NOETIG} Nein</b> wird der Platz wieder frei. Sonst entscheidet nach 24 Stunden die Mehrheit (noch etwa ${rest} Std.).</p><p>Stand: <b>${ja} Ja</b> und <b>${nein} Nein</b>.</p></div></div>`,
+      menu(`Abstimmung: ${def.name}`, `<div class="kh-tkopf"><img src="${gebUrl(def)}" alt=""><div><p><b>${E(v.von === S.ich ? "Du" : nameZeig(v.von))}</b> ${mein ? "schlägst" : "schlägt"} vor, hier ${E(def.name)} zu bauen. ${E(def.macht)}.${gleich ? ` Im Dorf gibt es schon ${gleich} davon.` : ""}</p><p>Die Klasse stimmt ab: Bei <b>${JA_NOETIG} Ja</b> wird gebaut, bei <b>${NEIN_NOETIG} Nein</b> wird der Platz wieder frei. Sonst entscheidet nach 24 Stunden die Mehrheit (noch etwa ${rest} Std.).</p><p>Stand: <b>${ja} Ja</b> und <b>${nein} Nein</b>.</p></div></div>`,
         mein ? [{ t: "Vorschlag zurückziehen", sub: "Der Bauplatz wird wieder frei", go: () => { delete S.bau[p.id]; log(S.ich, `hat den Vorschlag ${def.name} zurückgezogen`); speichern(); zu(); } }]
           : [{ t: ichJa ? "Du hast Ja gesagt" : "Ja, bauen wir!", sub: `${ja} von ${JA_NOETIG} Ja`, nein: ichJa ? "Du hast schon Ja gesagt" : "", go: () => { stimmen(p, S.ich, true); S.rang[S.ich] = (S.rang[S.ich] || 0) + 1; speichern(); platzMenu(p); } },
              { t: ichNein ? "Du hast Nein gesagt" : "Nein, lieber nicht", sub: `${nein} von ${NEIN_NOETIG} Nein`, nein: ichNein ? "Du hast schon Nein gesagt" : "", go: () => { stimmen(p, S.ich, false); if (S.bau[p.id]) platzMenu(p); else zu(); } }]);
@@ -2053,7 +2055,7 @@
     ov.querySelector(".kh-gl").innerHTML = `<span>Dorfglanz</span><span class="kh-bar ${gl < 30 ? "rot" : gl < 60 ? "gelb" : ""}"><i style="width:${gl}%"></i></span><b>${gl} %</b>`;
     const fach = ov.querySelector(".kh-fach"); fach.innerHTML = window.KlassenHofMehr ? KlassenHofMehr.kopf() : "";
     ov.querySelector(".kh-spieler").innerHTML = `<img src="${kind(0, meinAus(), false).toDataURL()}" alt=""><span>${E(S.ich === "Du" ? "Name eingeben" : S.ich)}</span>`;
-    const buch = ov.querySelector(".kh-buch"); buch.innerHTML = S.log.slice(0, 4).map(e => `<div><b>${E(e.n)}</b> ${E(e.w)}</div>`).join("");
+    const buch = ov.querySelector(".kh-buch"); buch.innerHTML = S.log.slice(0, 4).map(e => `<div><b>${E(nameZeig(e.n))}</b> ${E(e.w)}</div>`).join("");
   }
   function panel(art){
     if (art === "auftraege"){ if (window.KlassenHofAuftrag) KlassenHofAuftrag.menu(); return; }
@@ -2065,7 +2067,7 @@
     if (art === "rang"){
       const r = Object.entries(S.rang).sort((a, b) => b[1] - a[1]);
       const aus = n => n === S.ich ? meinAus() : (KLASSE.find(k => k.n === n) || { aus: ICH_AUS }).aus, zopf = n => (KLASSE.find(k => k.n === n) || {}).zopf;
-      menu("Baumeister-Rangliste", `<p>Wer am meisten am Dorf gebaut hat: gebrachte Sachen, Deko, Putzen und fertige Gebäude.</p><ol class="kh-rang">${r.map(([n, p], i) => `<li class="${n === S.ich ? "ich" : ""}"><span class="kh-platz p${i + 1}">${i + 1}</span><img src="${kindUrl(aus(n), zopf(n))}" alt=""><b>${E(n)}${n === S.ich && n !== "Du" ? " (du)" : ""}</b><span>${p} Baupunkte</span></li>`).join("")}</ol>`, [], true);
+      menu("Baumeister-Rangliste", `<p>Wer am meisten am Dorf gebaut hat: gebrachte Sachen, Deko, Putzen und fertige Gebäude.</p><ol class="kh-rang">${r.map(([n, p], i) => `<li class="${n === S.ich ? "ich" : ""}"><span class="kh-platz p${i + 1}">${i + 1}</span><img src="${kindUrl(aus(n), zopf(n))}" alt=""><b>${E(nameZeig(n))}${n === S.ich ? " (du)" : ""}</b><span>${p} Baupunkte</span></li>`).join("")}</ol>`, [], true);
     }
     if (art === "bauen"){
       const frei = PLAETZE.filter(p => !!hat(p.land) && !S.bau[p.id] && !hindernis(p)).length, l = lv();
@@ -2166,11 +2168,11 @@
   function kindMenu(l){
     const pkt = (S.rang && S.rang[l.n]) || 0, platz = Object.entries(S.rang || {}).sort((a, b) => b[1] - a[1]).findIndex(e => e[0] === l.n) + 1;
     const tiere = (S.tiere || []).filter(t => t.pate === l.n).length;
-    menu(E(l.n || "Ein Kind"), `<p>${E(l.n || "Dieses Kind")} ist gerade online im Dorf.</p><p>${window.KlassenHofGlanz && KlassenHofGlanz.rolleText(l.n) ? `Rolle: <b>${E(KlassenHofGlanz.rolleText(l.n))}</b><br>` : ""}Baupunkte: <b>${pkt}</b>${platz ? ` (Platz ${platz} der Rangliste)` : ""}${tiere ? `<br>Götti oder Gotti von ${tiere} ${tiere === 1 ? "Tier" : "Tieren"}` : ""}</p>`,
+    menu(E(nameZeig(l.n)), `<p>${E(!l.n || l.n === "Du" ? "Dieses Kind (noch ohne Namen)" : l.n)} ist gerade online im Dorf.</p><p>${window.KlassenHofGlanz && KlassenHofGlanz.rolleText(l.n) ? `Rolle: <b>${E(KlassenHofGlanz.rolleText(l.n))}</b><br>` : ""}Baupunkte: <b>${pkt}</b>${platz ? ` (Platz ${platz} der Rangliste)` : ""}${tiere ? `<br>Götti oder Gotti von ${tiere} ${tiere === 1 ? "Tier" : "Tieren"}` : ""}</p>`,
       [{ t: "Winken", sub: "deine Figur winkt", go: () => { zu(); const ich = leute.find(x => x.ich); if (ich){ ich.tun = 1200; ich.wz = ""; ich.tunT0 = performance.now(); setTimeout(() => { ich.tun = 0; }, 1200); funken(l.x, l.y - 20, "#f0c040"); }
           if (!gewinkt[l.id] || Date.now() - gewinkt[l.id] > 60000){ gewinkt[l.id] = Date.now(); log(S.ich, `hat ${l.n} zugewinkt`); speichern(); } hinweis(`Du winkst ${l.n} zu.`); } },
        { t: "Nachricht schicken", sub: "mit fertigen Sätzen", go: () => chatMenu(l.n) },
-       { t: "Hinlaufen", sub: "zu " + E(l.n || "diesem Kind"), go: () => { zu(); hinLaufen(l.x + 10, l.y, null); } }]);
+       { t: "Hinlaufen", sub: "zu " + E(!l.n || l.n === "Du" ? "diesem Kind" : l.n), go: () => { zu(); hinLaufen(l.x + 10, l.y, null); } }]);
   }
   /* Pipo 18.12.: «Chatfunktion … nur mit vorgefertigten Chats möglich» → nur feste Sätze, kein freier Text */
   const CHAT = ["Hallo!", "Tschüss!", "Danke!", "Super gemacht!", "Wollen wir zusammen arbeiten?", "Hilfst du mir?", "Ja, gerne!", "Nein, danke.", "Komm zu mir!", "Ich komme!",
@@ -2211,7 +2213,7 @@
   }
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
-    _innen: () => ({ kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
