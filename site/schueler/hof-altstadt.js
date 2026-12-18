@@ -162,14 +162,41 @@
     for (const [fx, fy] of [[12.5, 13.6], [19.2, 13.6]]) O.push({ y: fy * T + 6, d: () => { const x = fx * T, y = fy * T; R(g, x, y, 12, 5, "#8a5a32"); R(g, x, y, 12, 1, "#a8743f"); for (let k = 0; k < 5; k++){ R(g, x + 1 + k * 2, y - 2, 2, 2, ["#d83a4a", "#f0c040", "#e86a8a", "#f8f8f8", "#c870e8"][k]); R(g, x + 1 + k * 2, y, 1, 1, "#4e9a3a"); } } });
   }
 
+  /* ---------- Hineingehen (Pipo 18.12.: «beim Dorfplatz kann ich noch nicht in die Häuser hinein») ----------
+     Jedes Altstadthaus hat einen eigenen Raum, eine Person und kleine Arbeiten (mit Pause, ohne Warteschlange). */
+  const A = (t, o) => ({ t, ein: {}, aus: {}, taler: 0, xp: 8, n: 1, cd: 6, ...o });
+  const RAUM = {
+    "Altes Schulhaus": { raum: "schule", wer: "Lehrer Herr Albrecht", a: [A("Alte Schiefertafel putzen", { taler: 5 }), A("Im alten Lesebuch lesen", { xp: 14, cd: 8 })] },
+    "Haus zum Bücherwurm": { raum: "bibliothek", wer: "Bibliothekarin Frau Graf", a: [A("Bücher einräumen", { taler: 6 }), A("Im Dorfbuch blättern", { xp: 14, cd: 8 })] },
+    "Zunfthaus der Zimmerleute": { raum: "werkstatt", wer: "Zimmermann Gody", a: [A("Balken zuschneiden", { aus: { bretter: 1 }, cd: 8 }), A("Werkzeug ordnen", { taler: 5 })] },
+    "Haus zum Igel": { raum: "wohn", wer: "Grossmutter Elsi", a: [A("Den Igeln Futter bringen", { taler: 4, xp: 10 }), A("Im Garten helfen", { aus: { ruebli: 2 } })] },
+    "Haus zur Sonne": { raum: "wohn", wer: "Malerin Sonja", a: [A("Fensterläden streichen", { taler: 6 }), A("Blumen giessen", { aus: { sonnenblume: 1 } })] },
+    "Apotheke zum Mörser": { raum: "apotheke", wer: "Apothekerin Frau Kunz", a: [A("Kräuter mörsern", { aus: { kraeuter: 1 }, cd: 8 }), A("Fläschchen beschriften", { taler: 6 })] },
+    "Haus zum Raben": { raum: "wohn", wer: "Uhrmacher Emil", a: [A("Dem Raben Körner geben", { taler: 4, xp: 10 }), A("Eine alte Uhr aufziehen", { taler: 6 })] },
+    "Schuhmacherei": { raum: "werkstatt", wer: "Schuhmacher Fredi", a: [A("Schuhe flicken", { taler: 7, n: 2, cd: 8 }), A("Schuhbändel einfädeln", { taler: 4 })] },
+    "Haus zum Goldfisch": { raum: "wohn", wer: "Fischer-Opa Karl", a: [A("Goldfische füttern", { taler: 4, xp: 10 }), A("Steintrog putzen", { taler: 6 })] },
+    "Weberhaus": { raum: "spinnerei", wer: "Weberin Vroni", a: [A("Wolle spinnen", { aus: { wolle: 1 }, cd: 8 }), A("Am Webstuhl helfen", { taler: 7, n: 2, cd: 8 })] },
+    "Bäckerei Ofenhaus": { raum: "backstube", wer: "Bäcker Bruno", a: [A("Brot formen", { aus: { brot: 1 }, cd: 10 }), A("Ofen einheizen", { taler: 5 })] },
+    "Haus zur Linde": { raum: "wohn", wer: "Familie Lindauer", a: [A("Laub unter der Linde rechen", { taler: 5 }), A("Lindenblüten sammeln", { aus: { kraeuter: 1 } })] },
+    "Gasthaus Zum Goldenen Rad": { raum: "gaststube", wer: "Wirtin Margrit", a: [A("Tische decken", { taler: 6 }), A("Den Gästen Suppe bringen", { taler: 9, n: 2, cd: 8 })] },
+    "Haus zum Kleeblatt": { raum: "wohn", wer: "Schnitzer Hanspeter", a: [A("Kleeblatt nachschnitzen", { taler: 6 }), A("Holz zum Ofen tragen", { aus: { holz: 2 } })] },
+    "Kornhaus": { raum: "lager", wer: "Kornmeister Jakob", a: [A("Kornsäcke stapeln", { aus: { weizen: 2 }, cd: 8 }), A("Am Seilzug ziehen", { taler: 6 })] }
+  };
+  function reinAlt(H, z){
+    const i = HAEUSER.indexOf(H), id = "altstadt" + i;
+    const def = { id, name: H.n, macht: H.txt, w: H.w, h: 3 };
+    KlassenHofInnen.rein({ id, alt: { def, b: { id, stufe: 1, fertig: true }, z: { ...z, hallo: H.txt } } });
+  }
+
   /* ---------- Antippen ---------- */
   function hausBei(x, y){ return HAEUSER.find(H => x >= H.x && x < H.x + H.w && y <= H.yb && y >= H.yb - (H.kirche ? 5 : 3)); }
   function klick(x, y){
     const { menu, E } = I(), H = hausBei(x, y), tor = TORE.find(o => Math.abs(o.x - x) <= (o.uhr ? 0 : 0) && Math.abs(o.y - y) <= 1 && o.x === x);
-    if (H){ menu(H.n, `<p>${E(H.txt)}</p><p class="kh-klein">Altstadt Sonnweid</p>`, []); return; }
+    if (H){ const z = window.KlassenHofInnen && RAUM[H.n];
+      menu(H.n, `<p>${E(H.txt)}</p><p class="kh-klein">Altstadt Sonnweid</p>`, z ? [{ t: "Hineingehen", sub: `${z.wer} wartet drinnen`, cls: "kh-rein", go: () => reinAlt(H, z) }] : []); return; }
     if (tor){ const d = new Date(); menu(tor.n, `<p>${E(tor.txt)}</p>${tor.uhr ? `<p>Es ist jetzt <b>${d.getHours()}.${String(d.getMinutes()).padStart(2, "0")} Uhr</b>.</p>` : ""}`, []); return; }
     if (PLATZ(x, y)) { menu("Marktplatz", `<p>Mitten in der Altstadt plätschert der Brunnen. Am Markttag verkaufen die Bauern hier Gemüse, Käse und Blumen. Die Tauben fliegen auf, wenn jemand rennt.</p>`, []); return; }
-    menu("Altstadt Sonnweid", `<p>Hier hat das Dorf vor langer Zeit angefangen. Eine Mauer mit drei Toren schützt die engen Gassen, die Fachwerkhäuser und den Marktplatz.</p><p>Tippe auf ein Haus, dann erfährst du seine Geschichte.</p>`, []);
+    menu("Altstadt Sonnweid", `<p>Hier hat das Dorf vor langer Zeit angefangen. Eine Mauer mit drei Toren schützt die engen Gassen, die Fachwerkhäuser und den Marktplatz.</p><p>Tippe auf ein Haus, dann erfährst du seine Geschichte und kannst hineingehen.</p>`, []);
   }
   const hier = (x, y) => x >= X1 && x <= X2 && y >= Y1 && y <= Y2;
 

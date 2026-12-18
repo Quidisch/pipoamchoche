@@ -531,7 +531,19 @@
     m.a.push(schluessel); try { localStorage.setItem(GKEY, JSON.stringify(m)); } catch {} return true; }
   function geraetGehen(ding){
     const [x, y, w, h] = ding.r, zx = Math.max(10, Math.min(W - 10, x + w / 2 + (ding.wand ? 0 : (x + w / 2 > O.ich.x ? -Math.min(12, w / 2) : Math.min(12, w / 2))))), zy = ding.wand ? BODEN_Y + 16 : Math.min(H - 8, Math.max(BODEN_Y + 14, y + h + 4));
-    O.ich.ziel = [zx, zy]; O.ich.danach = () => benutzen(ding);
+    O.ich.ziel = [zx, zy]; O.ich.danach = () => optionen(ding);
+  }
+  /* Pipo 18.12.: «ich möchte noch einen weiteren Zoom und dort die Optionen haben», «mit allen Gegenständen» */
+  function optionen(ding){
+    if (!O) return; const G0 = (ding.wand ? WAND : GERAET)[ding.f] || GA("Anschauen", "glanz", "Interessant!"), { menu, zu } = I();
+    fokus(ding.r, true, 600); if (O.fokus) O.fokus.z = Math.min(4, O.fokus.z * 1.25);
+    const k = O.p.id + ":" + ding.f + ":" + ding.r[0]; let heute = []; try { const m = JSON.parse(localStorage.getItem(GKEY) || "{}"); if (m.d === new Date().toISOString().slice(0, 10)) heute = m.a || []; } catch {}
+    const satz = G0.sag[Math.floor(Math.random() * G0.sag.length)] || "Interessant!";
+    menu(G0.t, `<p>${E(O.z.wer)} schaut zu.</p>`, [
+      { t: G0.t, sub: heute.includes(k) ? "Heute schon gemacht" : "+2 Taler (einmal pro Tag)", go: () => { zu(); benutzen(ding); } },
+      { t: "Genau anschauen", sub: "Noch näher heranzoomen", go: () => { zu(); fokus(ding.r, false, 3400); if (O.fokus) O.fokus.z = Math.min(5, O.fokus.z * 1.7); O.sprech = { txt: satz, bis: performance.now() + 3200 }; } },
+      { t: "Zurück in den Raum", sub: "Wieder alles sehen", go: () => { zu(); if (O) O.fokus = null; } }
+    ]);
   }
   function benutzen(ding, still){
     if (!O) return; const G0 = (ding.wand ? WAND : GERAET)[ding.f] || GA("Anschauen", "glanz", "Interessant!"), t = performance.now();
@@ -574,8 +586,9 @@
   /* ---------- Szene ---------- */
   let O = null;
   function rein(p){
-    const { S, gebDef, zu, ov: ovf } = I(), b = S.bau[p.id]; if (!b || !b.fertig) return;
-    const def = gebDef(b.id), z = zweck(def); if (!z.raum) return;
+    /* p.alt: Altstadthaus ohne Bauplatz (hof-altstadt.js bringt def, b und z selbst mit) */
+    const { S, gebDef, zu, ov: ovf } = I(), b = p.alt ? p.alt.b : S.bau[p.id]; if (!b || !b.fertig) return;
+    const def = p.alt ? p.alt.def : gebDef(b.id), z = p.alt ? p.alt.z : zweck(def); if (!z.raum) return;
     zu();
     const box = document.createElement("div"); box.className = "kh-ort kh-innen";
     box.innerHTML = `<div class="kh-ortkopf"><button class="kh-zu" data-innen="zu">‹ Hinaus ins Dorf</button><b>${E(def.name)} <small>Stufe ${b.stufe}</small></b><span class="kh-ortlager"></span></div>
@@ -644,12 +657,15 @@
   }
   function tun(i){
     const a = O.z.a[i], M = window.KlassenHofMehr;
-    { const bx = O.boxen[i]; if (bx) fokus(bx.r, true, 1500); }
+    /* Pipo 18.12.: bei ALLEN Gegenständen im Raum bleiben, näher zoomen, Auswahl dort zeigen */
+    { const bx = O.boxen[i]; if (bx) fokus(bx.r, true, a.fx ? 2500 : 1500); }
     if (a.fx && a.fx.startsWith("dl:")){ if (window.KlassenHofDorf) KlassenHofDorf.tun(a.fx.slice(3)); return; }
-    if (a.fx && /^reise(buch)?:/.test(a.fx)){ raus(); const [k, art] = a.fx.split(":"); if (window.KlassenHofReise) KlassenHofReise[k === "reise" ? "menu" : "buch"](art); return; }
-    if (a.fx && /^(rakete|flug|weltbuch)$/.test(a.fx)){ raus(); if (window.KlassenHofAll) KlassenHofAll[a.fx === "rakete" ? "raketeMenu" : a.fx === "flug" ? "flugMenu" : "buch"](); return; }
+    if (a.fx && /^reise(buch)?:/.test(a.fx)){ const [k, art] = a.fx.split(":"); if (window.KlassenHofReise) KlassenHofReise[k === "reise" ? "menu" : "buch"](art); return; }
+    if (a.fx && /^(rakete|flug|weltbuch)$/.test(a.fx)){ if (window.KlassenHofAll) KlassenHofAll[a.fx === "rakete" ? "raketeMenu" : a.fx === "flug" ? "flugMenu" : "buch"](); return; }
     if (a.fx === "bestell" || a.fx === "woche" || a.fx === "markt" || a.fx === "sternen" || a.fx === "museum"){
-      raus(); if (!M) return; if (a.fx === "bestell") M.bestelltafel ? M.bestelltafel() : I().platzMenu(O && O.p); else if (a.fx === "woche") M.wochenziel && M.wochenziel(); else if (a.fx === "markt") M.markt && M.markt(); else if (a.fx === "sternen") M.sternenladen && M.sternenladen(); else if (a.fx === "museum") M.museum && M.museum(); return; }
+      /* Pipo 18.12.: «wenn ich aufs Regal zugehe, verlasse ich immer den Raum» → drinnen bleiben, näher heranzoomen, Auswahl über dem Raum */
+      { const bx = O.boxen[i]; if (bx) fokus(bx.r, true, 2500); }
+      if (!M) return; if (a.fx === "bestell") M.bestelltafel ? M.bestelltafel() : (O && O.p.alt ? null : I().platzMenu(O && O.p)); else if (a.fx === "woche") M.wochenziel && M.wochenziel(); else if (a.fx === "markt") M.markt && M.markt(); else if (a.fx === "sternen") M.sternenladen && M.sternenladen(); else if (a.fx === "museum") M.museum && M.museum(); return; }
     const n = a.n || 1, lauf = (k) => I().aufgabe(ok => { if (!O) return; if (!ok) return; if (k < n) return lauf(k + 1); fertig(i); }, n > 1 ? { i: k, n, neu: () => lauf(1) } : undefined);
     lauf(1);
   }
@@ -697,7 +713,7 @@
       else { const s = Math.min(d, .06 * dt); ich.x += dx / d * s; ich.y += dy / d * s; ich.f += dt; ich.hinten = dy < -Math.abs(dx); } }
     O.wer.f += dt;
     const liste = O.auf.L.map((l, li) => ({ y: l.y, d: () => { const rr = MOEBEL[l.f](l.x, l.y, t, l.o); if (l.st != null){ O.boxen[l.st] = { st: l.st, r: rr }; } else if (rr) O.dinge[li] = { f: l.f, r: rr }; } }));
-    liste.push({ y: ich.y, d: () => { const b = I().kind(ich.ziel ? Math.floor(ich.f / 140) % 2 : 0, ich.aus, ich.hinten && ich.ziel); r(Math.round(ich.x - 5), Math.round(ich.y), 10, 2, "rgba(0,0,0,.25)"); const tu = ich.tut, arm = tu ? Math.floor((t - tu.t0) / 160) % 2 : 0, hop = tu && tu.fx === "glanz" && ich.danachHop ? 0 : 0; g.drawImage(b, Math.round(ich.x - 7), Math.round(ich.y - 17 - (tu && tu.fx !== "sitzen" ? arm : 0) + hop)); if (tu && tu.fx !== "sitzen"){ const sx = tu.r[0] + tu.r[2] / 2 > ich.x ? 1 : -1; r(Math.round(ich.x + sx * 5), Math.round(ich.y - 11 - arm * 2), 2, 2, ich.aus.s || "#f0c098"); } const k = Math.floor(t / 300) % 2; r(ich.x - 2, ich.y - 22 - k, 5, 2, "#f0c040"); r(ich.x - 1, ich.y - 20 - k, 3, 1, "#f0c040"); } });
+    liste.push({ y: ich.y, d: () => { const b = I().kind(ich.ziel ? I().lauf(ich.f) : 0, ich.aus, ich.hinten && ich.ziel); r(Math.round(ich.x - 5), Math.round(ich.y), 10, 2, "rgba(0,0,0,.25)"); const tu = ich.tut, arm = tu ? Math.floor((t - tu.t0) / 160) % 2 : 0, hop = tu && tu.fx === "glanz" && ich.danachHop ? 0 : 0; g.drawImage(b, Math.round(ich.x - 7), Math.round(ich.y - 17 - (tu && tu.fx !== "sitzen" ? arm : 0) + hop)); if (tu && tu.fx !== "sitzen"){ const sx = tu.r[0] + tu.r[2] / 2 > ich.x ? 1 : -1; r(Math.round(ich.x + sx * 5), Math.round(ich.y - 11 - arm * 2), 2, 2, ich.aus.s || "#f0c098"); } const k = Math.floor(t / 300) % 2; r(ich.x - 2, ich.y - 22 - k, 5, 2, "#f0c040"); r(ich.x - 1, ich.y - 20 - k, 3, 1, "#f0c040"); } });
     const wer = O.wer, wa = { h: "#5e3a22", s: "#f0c098", t: "#f8f8f0", p: "#3a3a44", hut: O.z.raum === "backstube" ? 4 : O.z.raum === "stall" || O.z.raum === "glas" ? 3 : 0, hf: "#d83a2e" };
     liste.push({ y: wer.y, d: () => { const bob = Math.floor(wer.f / 700) % 2; r(Math.round(wer.x - 5), Math.round(wer.y), 10, 2, "rgba(0,0,0,.25)"); g.drawImage(I().kind(0, wa, false), Math.round(wer.x - 7), Math.round(wer.y - 17 + bob)); r(wer.x - 4, wer.y - 9 + bob, 8, 5, O.z.raum === "backstube" || O.z.raum === "kaeserei" ? "#f8f8f8" : "#a8743f"); } });
     liste.sort((a, b) => a.y - b.y); for (const o of liste) o.d();

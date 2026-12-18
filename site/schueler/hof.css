@@ -415,3 +415,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh button:active:not(:disabled){animation:kh-hupf .22s ease-out}
 .kh-menu:not([hidden]){animation:kh-auf .18s ease-out}
 @keyframes kh-auf{from{transform:translateY(6px) scale(.98);opacity:.4}to{transform:none;opacity:1}}
+
+/* Pipo 18.12.: «Hineingehen» zuoberst, eigene Farbe */
+.kh-knopf.kh-rein{background:#4a8ad8;color:#fff;box-shadow:0 0 0 2px #2b1d14,inset -3px -3px 0 #2e64a8,inset 3px 3px 0 #8ab8f0}
+.kh-knopf.kh-rein small{opacity:.95}
