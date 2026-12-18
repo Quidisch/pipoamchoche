@@ -323,3 +323,51 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh input::placeholder,.kh textarea::placeholder{color:#8a7a68;-webkit-text-fill-color:#8a7a68;opacity:1}
 .kh-lernalle{background:none;border:0;padding:2px 0;color:#6a4a2a;text-decoration:underline;font-weight:800;font-size:.85em}
 .kh-knopf.hell{background:#f3e6c8;color:#2b1d14}
+.kh-bald.frei img{filter:none}
+.kh-bald i{font-style:normal;font-size:10px;color:#6a4a2a;line-height:1.2;margin-top:2px}
+.kh-titel2 small{font-weight:700;color:#6a4a2a;margin-left:6px}
+/* Aufgabenbuch, Weltraumbahnhof (Pipo 18.12.: mehr Gebäude und Aufgaben, Weltraumbahnhof) */
+.kh-leiste button{position:relative}
+.kh-punkt{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;background:#d83a2e;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 2px #2b1d14}
+.kh-punkt[hidden]{display:none}
+.kh-gesch{display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
+.kh-ag{background:#f8f0dc;padding:8px 10px;box-shadow:0 0 0 2px #2b1d14;font-size:13px}
+.kh-ag p{margin:4px 0;color:#5a4232}
+.kh-ag.zu{opacity:.6}
+.kh-ag.fertig{background:#e4f0d4}
+.kh-akopf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kh-akopf b{font-size:15px}
+.kh-akopf span{color:#6a4a2a;font-weight:700}
+.kh-akopf i{margin-left:auto;display:flex;gap:3px}
+.kh-akopf em{width:12px;height:12px;background:#e0c08a;box-shadow:0 0 0 1px #2b1d14}
+.kh-akopf em.an{background:#f0c040}
+.kh-akap{margin:4px 0}
+.kh-astand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kh-astand img{width:20px;height:20px;image-rendering:pixelated}
+.kh-abalken{flex:1;min-width:80px;height:10px;background:#e0c08a;box-shadow:0 0 0 1px #2b1d14;position:relative}
+.kh-abalken i{position:absolute;left:0;top:0;bottom:0;background:#4a9a3a}
+.kh-alohn{font-weight:900;color:#8a5a12}
+.kh-azu{color:#8a6a4a;font-weight:800}
+.kh-afertig{color:#2e7a2a;font-weight:900}
+.kh-rstufen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.kh-rstufe{display:flex;flex-direction:column;align-items:center;gap:3px;background:#f8f0dc;padding:6px;box-shadow:0 0 0 2px #2b1d14;text-align:center;font-size:12px}
+.kh-rstufe img{height:70px;image-rendering:pixelated}
+.kh-rstufe small{color:#5a4232}
+.kh-rstufe.fertig{background:#e4f0d4}
+.kh-rstufe.jetzt{box-shadow:0 0 0 2px #2b1d14,0 0 0 5px #f0c040}
+.kh-rstufe i{font-style:normal;font-weight:900;color:#2e7a2a}
+.kh-ziel img{image-rendering:pixelated}
+.kh-weltall{background:#0a0c1e}
+.kh-wissen{flex-direction:column;align-items:stretch}
+.kh-wkarte{background:#1e2c54;color:#e8eef8;padding:6px 10px;font-size:13px;box-shadow:0 0 0 2px #0a0c1e;max-width:640px;align-self:center;width:100%}
+.kh-wkarte b{display:block;color:#f0c040}
+.kh-wkarte.gross{font-size:15px}
+.kh-wissen .kh-knopf{align-self:center;min-width:240px}
+.kh-wbuch{display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
+.kh-wseite{display:flex;gap:10px;align-items:flex-start;background:#1e2c54;color:#e8eef8;padding:8px 10px;box-shadow:0 0 0 2px #2b1d14;font-size:13px}
+.kh-wseite img{width:48px;height:48px;image-rendering:pixelated}
+.kh-wseite b{font-size:15px;color:#f0c040}
+.kh-wseite small{display:block;color:#b8c4e0}
+.kh-wseite ul{margin:4px 0 0 16px;padding:0}
+.kh-wseite.zu{opacity:.65}
+@media (max-width:700px){.kh-rstufen{grid-template-columns:repeat(2,1fr)}}
