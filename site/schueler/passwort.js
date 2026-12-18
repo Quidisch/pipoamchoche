@@ -12,7 +12,17 @@
   const get = (key = PW_KEY) => { try{ return JSON.parse(localStorage.getItem(key) || '""'); }catch(e){ return ""; } };
   /* Pipo 17.12. 16.59: Passwort wieder für ALLE Spiele (auch neue), solange das Gerät es nicht eingegeben hat. Immer das Biber-Passwort. */
   const ohne = (d = new Date()) => { const m = d.getHours() * 60 + d.getMinutes(); return (OHNE[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || []).some(f => m >= f[0] && m < f[1]); };
-  const gesperrt = (opt = {}) => !ohne() && get(opt.key || PW_KEY) !== (opt.hash || PW_HASH);
+  /* Pipo 18.12.: Diese Konten (angemeldet) brauchen kein Spiel-Passwort, weder Biber- noch Zusatz-Passwort.
+     Erkannt am gemerkten Konto (konto.stand: uid + Name bzw. E-Mail, gesetzt von konto/konto.js). Spielzeiten gelten weiter. */
+  const FREI_NAMEN = ["lio47"], FREI_MAIL = ["ph.wetter@bluewin.ch", "ph.wetter@icloud.com"];
+  /* Pipo 18.12. 19.34: Lio47 ist nur beim Klassenhof angemeldet → auch der Klassenhof-Spielername zählt (Namen sind in der Klasse eindeutig) */
+  const hofName = () => { try{ const a = localStorage.getItem("schueler.hof.vorschau.name"); if (a) return a;
+    return (JSON.parse(localStorage.getItem("schueler.hof.vorschau") || "null") || {}).ich || ""; }catch(e){ return ""; } };
+  const kontoFrei = () => { if (FREI_NAMEN.includes(String(hofName()).normalize("NFC").trim().toLowerCase())) return true;
+    try{ const k = JSON.parse(localStorage.getItem("konto.stand") || "null"); if (!k || !k.uid) return false;
+    const m = String(k.mail || ""), n = String(k.name || "");
+    return FREI_NAMEN.includes(n) || FREI_MAIL.includes(m) || FREI_NAMEN.includes(m.split("@")[0]); }catch(e){ return false; } };
+  const gesperrt = (opt = {}) => !ohne() && !kontoFrei() && get(opt.key || PW_KEY) !== (opt.hash || PW_HASH);
   async function hash(t){
     const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t.normalize("NFC").trim().toLowerCase()));
     return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -69,5 +79,5 @@
   }, true);
   const ZUSATZ = { hash: "eae73393cfcebbf82d9588149764ad3ffb6d8c77d64ea1f71d84db36a54743e3", key: "schueler.zusatz.frei",
     voll: "Deine Eltern müssen <b>Herrn Wetter</b> eine <b>Klapp</b>-Nachricht senden, dann bekommst du das Passwort für Schach, das Kartenspiel und den Klassenhof. Du musst es nur einmal eingeben, dann sind alle drei offen." };
-  window.SpielPasswort = { gesperrt, fragen, ohne, ZUSATZ };
+  window.SpielPasswort = { gesperrt, fragen, ohne, kontoFrei, ZUSATZ };
 })();

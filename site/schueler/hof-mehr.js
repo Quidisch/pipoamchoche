@@ -143,14 +143,19 @@
     { id: "putz", t: "Putztrupp", n: 15, sub: "Alle Gebäude glänzen wieder (100 %)", tun: S => { for (const b of Object.values(S.bau)) if (b.fertig){ b.glanz = 100; b.t = jetzt(); } } },
     { id: "futter", t: "Futterpaket für den Tierpark", n: 5, sub: "Alle Tiere +30 Glück", tun: S => { const { tierGlueck } = I(); for (const t of S.tiere || []){ t.glueck = Math.min(100, tierGlueck(t) + 30); t.t = jetzt(); } } },
     { id: "lieferung", t: "Lieferung Holz und Stein", n: 5, sub: "+25 Holz, +25 Stein", tun: S => { S.lager.holz = (S.lager.holz || 0) + 25; S.lager.stein = (S.lager.stein || 0) + 25; } },
+    /* Pipo 18.12.: «Sterne-Shop beim Bauernhof, um Taler und Ressourcen zu kaufen» */
+    ...[["taler1", "Taler für die Dorfkasse", 5, { taler: 30 }], ["taler2", "Grosser Talersack", 15, { taler: 100 }], ["taler3", "Talerkiste", 30, { taler: 220 }],
+      ["feld", "Feldkorb", 5, { weizen: 15, ruebli: 10, kartoffel: 10 }], ["hof", "Hofkorb", 15, { eier: 10, milch: 10, wolle: 8, honig: 6 }],
+      ["werk", "Werkstattkiste", 15, { bretter: 15, mehl: 10, brot: 6 }], ["gross", "Grosse Lieferung", 30, { holz: 100, stein: 100, bretter: 30 }]]
+      .map(([id, t, n, w]) => ({ id, t, n, w, sub: Object.entries(w).map(([k, v]) => `${v} ${k === "taler" ? "Taler" : name(k)}`).join(", "), tun: S => { for (const [k, v] of Object.entries(w)) S.lager[k] = (S.lager[k] || 0) + v; } })),
     { id: "sternbrunnen", t: "Sternenbrunnen", n: 30, sub: "Goldene Deko, nur für Sterne", deko: 1 },
     { id: "goldstatue", t: "Goldener Esel Fridolin", n: 60, sub: "Goldene Deko, nur für Sterne", deko: 1 },
     { id: "sternbogen", t: "Sternenbogen", n: 120, sub: "Goldene Deko, nur für Sterne", deko: 1 }
   ];
   async function sternenladen(){
     const { menu, S, speichern, oben, dekoBild } = I(); const g = await guthaben();
-    menu("Sternenladen", `<p>Hier setzt du <b>deine eigenen Sterne</b> aus den Übungsprüfungen, Karteikarten und Spielen für das ganze Dorf ein. Für jeden Stern gibt es 1 Baupunkt in der Rangliste.</p><p class="kh-sterne">Du hast <b>${g} ★</b></p>
-      <div class="kh-laden">${LADEN.map(l => `<button class="kh-geb${g < l.n ? " zu" : ""}" data-laden="${l.id}" ${g < l.n ? "disabled" : ""}>${l.deko ? `<img src="${dekoBild(l.id).toDataURL()}" alt="">` : `<span class="kh-ladenbild ${l.id}"></span>`}<b>${E(l.t)}</b><small>${E(l.sub)}</small><span class="kh-preis">${l.n} ★</span></button>`).join("")}</div>`, [], true);
+    menu("Sternenladen", `<p>Tausche deine Sterne gegen Taler und Waren für das ganze Dorf.</p><p class="kh-sterne">Du hast <b>${g} ★</b></p>
+      <div class="kh-laden">${LADEN.map(l => `<button class="kh-geb${g < l.n ? " zu" : ""}" data-laden="${l.id}" ${g < l.n ? `data-nein="Zu wenig Sterne: ${l.n} nötig, du hast ${g}"` : ""}>${l.deko ? `<img src="${dekoBild(l.id).toDataURL()}" alt="">` : l.w ? `<span class="kh-ladenwaren">${Object.keys(l.w).slice(0, 3).map(k => k === "taler" ? `<i class="kh-btaler">T</i>` : `<img src="${I().symbolUrl(k)}" alt="">`).join("")}</span>` : `<span class="kh-ladenbild ${l.id}"></span>`}<b>${E(l.t)}</b><small>${E(l.sub)}</small><span class="kh-preis">${l.n} ★</span></button>`).join("")}</div>`, [], true);
     I().ov().querySelectorAll("[data-laden]").forEach(b => b.onclick = async () => { const l = LADEN.find(x => x.id === b.dataset.laden);
       if (!(await ausgeben(l.n))){ I().hinweis("Zu wenig Sterne."); return; }
       if (l.deko) aufstellen(l.id); else l.tun(I().S);
@@ -250,6 +255,7 @@
       if (liste.length < 2 || (S.babyT[key] || 0) > jetzt() - 2 * 864e5) continue;
       const mutter = liste.find(t => tierGlueck(t) >= 85); if (!mutter || Math.random() > .25) continue;
       const [geh] = key.split("|"), b = S.bau[geh], typ = geh === "weide" ? "weide" : b && gebDef(b.id).geh, info = D().GEHEGE[typ];
+      if (typ !== "weide" && !info) continue;   /* Gehege gibt es nicht mehr (abgerissen/ausgebüxt) */
       const platz = typ === "weide" ? 30 : info.platz + (b.stufe - 1); if (S.tiere.filter(t => t.geh === geh).length >= platz) continue;
       const art = D().TIERARTEN.find(a => a.id === mutter.art);
       S.tiere.push({ u: "j" + jetzt().toString(36), art: mutter.art, geh, name: "", pate: "", glueck: 95, t: jetzt(), baby: jetzt() + 864e5, mutter: mutter.u });
@@ -296,7 +302,7 @@
       /* Pipo 18.12.: «wenn ich auf online klicke, will ich sehen, wer online ist» */
       if (c.dataset.mehr === "online"){ const J = I(), alle = J.leute().filter(l => l.ich || l.echt).sort((a, b) => (b.ich ? 1 : 0) - (a.ich ? 1 : 0) || String(a.n).localeCompare(String(b.n), "de")), E = J.E;
         J.menu(`Gerade online: ${alle.length}`, `<p>${alle.length > 1 ? "Diese Kinder sind gerade im Dorf. Tippe auf ein Kind, dann siehst du mehr und kannst winken oder hinlaufen." : "Im Moment bist nur du im Dorf. Sobald andere Kinder spielen, erscheinen sie hier."}</p>`,
-          alle.map(l => ({ t: l.ich ? `${J.nameZeig(l.n)} (du)` : J.nameZeig(l.n), sub: l.ich ? "Das bist du" : "Antippen für mehr", go: () => { if (l.ich) return J.zu(); J.kindMenu(l); } }))); }
+          alle.map(l => ({ bild: l.aus ? J.kindUrl(l.aus, l.zopf) : "", t: l.ich ? `${J.nameZeig(l.n)} (du)` : J.nameZeig(l.n), sub: l.ich ? "Das bist du" : "Antippen für mehr", go: () => { if (l.ich) return J.zu(); J.kindMenu(l); } }))); }
       if (c.dataset.mehr === "wetter"){ const w = wetterJetzt().art; I().menu("Wetter", `<p>Jetzt: <b>${WETTER[w]}</b>. Das Wetter wechselt jede halbe Stunde.</p><ul class="kh-liste"><li><b>Regen</b> giesst alle Felder.</li><li><b>Sturm</b> macht die Häuser staubig: dann müsst ihr putzen.</li><li><b>Sonne</b> und <b>Wolken</b>: alles normal.</li></ul>`, []); }
     });
   }
@@ -377,7 +383,7 @@
       if (b.dataset.buch){ ortZu(); buchMenu(art); }
       if (b.dataset.stern != null) truppKaufen(o.sterne[+b.dataset.stern]); });
     cv.addEventListener("pointerup", e => { const r = cv.getBoundingClientRect(), bl = O.blick, hw = 128 / bl.z, hh = 72 / bl.z, x = bl.x - hw + (e.clientX - r.left) / r.width * hw * 2, y = bl.y - hh + (e.clientY - r.top) / r.height * hh * 2; tippen(x, y); });
-    const loop = t => { if (!O) return; ortZeichnen(t); O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
+    const loop = t => { if (!O) return; try { ortZeichnen(t); } catch (e){ console.error(e); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
   }
   function ortZu(){ if (!O) return; cancelAnimationFrame(O.raf); O.box.remove(); O = null; I().oben(); }
   const steht = i => (I().S.ort[O.art][i] || 0) <= jetzt();

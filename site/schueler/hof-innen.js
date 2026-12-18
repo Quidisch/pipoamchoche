@@ -161,8 +161,9 @@
     return { t: `${art.name} kaufen`, sub: `${n} von ${platz} Plätzen · ${Object.entries(ko).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", ")} + 3 Aufgaben`,
       nein: n >= platz ? "Der Stall ist voll. Ausbauen gibt mehr Platz." : fehlt && `Zu wenig ${D().SACHEN[fehlt[0]].name}`,
       go: () => arbeit(cx, cy, () => { for (const [k, v] of Object.entries(ko)) S.lager[k] -= v; S.tiere = S.tiere || [];
-        S.tiere.push({ u: "z" + Date.now().toString(36), art: ts[0], geh: p.id, name: "", pate: "", glueck: 70, t: I().jetzt() });
-        S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ein Tier gekauft: ${art.name}`); hinweis(`Ein neues Tier zieht ein: ${art.name}!`, true); setTimeout(I().tiereNeu, 50); }, 6, danach, 3) };
+        const u = "z" + Date.now().toString(36); S.tiere.push({ u, art: ts[0], geh: p.id, name: "", pate: "", glueck: 70, t: I().jetzt() });
+        setTimeout(() => { if (I().tierMenu) I().tierMenu(u); }, 450);   /* Pipo 18.12.: «wenn man ein Tier kauft, direkt nach dem Namen fragen» */
+        S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ein Tier gekauft: ${art.name}`); setTimeout(I().tiereNeu, 50); }, 6, danach, 3) };
   }
   const symbolBilder = {};
   function blase(g, p, b, x, y, t){
@@ -604,7 +605,7 @@
     cv.addEventListener("pointerup", e => { const rr = cv.getBoundingClientRect(), x = (e.clientX - rr.left) / rr.width * W, y = (e.clientY - rr.top) / rr.height * H; const bl = O.blick; tippen(bl.x + (x - W / 2) / bl.z, bl.y + (y - H / 2) / bl.z); });
     const passen = () => { if (!O) return; const bb = O.box.querySelector(".kh-ortbild"), w = bb.clientWidth - 8, h = bb.clientHeight - 8, z = Math.max(1, Math.min(w / W, h / H)), zz = z >= 2 ? Math.floor(z * 2) / 2 : z; cv.style.width = Math.floor(W * zz) + "px"; cv.style.height = Math.floor(H * zz) + "px"; };
     O.passen = passen; requestAnimationFrame(passen); addEventListener("resize", passen);
-    const loop = t => { if (!O) return; zeichnen(t); if (!O) return; if (t - (O.kt || 0) > 1000){ O.kt = t; if (reihe(O.p.id).length) knoepfe(); passen(); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
+    const loop = t => { if (!O) return; try { zeichnen(t); } catch (e){ console.error(e); } if (!O) return; if (t - (O.kt || 0) > 1000){ O.kt = t; if (reihe(O.p.id).length) knoepfe(); passen(); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
   }
   function raus(){ if (!O) return; cancelAnimationFrame(O.raf); removeEventListener("resize", O.passen); O.box.remove(); O = null; I().oben(); }
   function hinweis(t){ const h = O && O.box.querySelector(".kh-orthinweis"); if (h){ h.textContent = `${O.z.wer}: «${t}»`; } }
@@ -719,9 +720,11 @@
     liste.push({ y: wer.y, d: () => { const bob = Math.floor(wer.f / 700) % 2; r(Math.round(wer.x - 5), Math.round(wer.y), 10, 2, "rgba(0,0,0,.25)"); g.drawImage(I().kind(0, wa, false), Math.round(wer.x - 7), Math.round(wer.y - 17 + bob)); r(wer.x - 4, wer.y - 9 + bob, 8, 5, O.z.raum === "backstube" || O.z.raum === "kaeserei" ? "#f8f8f8" : "#a8743f"); } });
     liste.sort((a, b) => a.y - b.y); for (const o of liste) o.d();
     /* Stationen funkeln */
-    O.z.a.forEach((a, i) => { const bx = O.boxen[i]; if (!bx) return; const frei = !warum(a, i), x = bx.r[0] + bx.r[2] / 2, y = bx.r[1] - 6 + Math.round(Math.sin(t / 250 + i) * 2);
-      if (frei){ r(x - 3, y - 1, 7, 7, K); r(x - 2, y, 5, 5, "#f0c040"); r(x - 1, y + 1, 3, 3, "#fff8c0"); r(x - 1, y + 6, 3, 2, K); r(x, y + 6, 1, 1, "#f0c040"); }
-      else { r(x - 2, y + 1, 5, 4, "#00000040"); } });
+    /* Pipo 18.12.: das gelbe «Nicken» sah komisch aus → ruhige Sprechblase mit dem Bild der Ware, wie im Dorf (tunBlase) */
+    O.z.a.forEach((a, i) => { const bx = O.boxen[i]; if (!bx || warum(a, i)) return; const k = Object.keys(a.aus || {})[0] || Object.keys(a.ein || {})[0];
+      const im = k && (symbolBilder[k] || (symbolBilder[k] = Object.assign(new Image(), { src: I().symbolUrl(k) }))), x = Math.round(bx.r[0] + bx.r[2] / 2), y = bx.r[1] - 18 + (Math.floor(t / 900 + i) % 2);
+      r(x - 8, y - 1, 16, 14, K); r(x - 7, y, 14, 12, "#fffaf0"); r(x - 7, y, 14, 1, "#ffffff"); r(x - 2, y + 12, 4, 2, K); r(x - 1, y + 12, 2, 1, "#fffaf0"); r(x - 1, y + 14, 2, 1, K);
+      if (im && im.complete && im.naturalWidth) g.drawImage(im, x - 5, y + 1, 10, 10); else for (let d = 0; d < 3; d++) r(x - 4 + d * 3, y + 5, 2, 2, "#5e3a22"); });
     /* Staub im Licht */
     for (let k = 0; k < 10; k++){ const px = (k * 37 + t / 40) % W, py = BODEN_Y + 10 + ((k * 53 + t / 70) % 80); r(Math.round(px), Math.round(py), 1, 1, "rgba(255,248,210,.35)"); }
     O.funken = O.funken.filter(p => (p.t -= dt) > 0); for (const p of O.funken){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .0003 * dt; r(Math.round(p.x), Math.round(p.y), 2, 2, "#f0c040"); }

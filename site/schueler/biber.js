@@ -78,7 +78,7 @@ const EXTRA = { "2026-12-18": [[15 * 60, 24 * 60]], /* Pipo 18.12.: Ferien ab 15
 const tagKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const inExtra = (d = new Date()) => { const m = d.getHours() * 60 + d.getMinutes(); return (EXTRA[tagKey(d)] || []).some(f => m >= f[0] && m < f[1]); };
 /* Pipo 18.12.: Weihnachtsferien ohne Sperrzeiten ab Fr 18.12. 15.00 (siehe EXTRA) bis und mit 2.1.; ab 3.1. wieder die üblichen Zeiten */
-const ferien = d => (d.getMonth() === 11 && d.getDate() >= 19) || (d.getMonth() === 0 && d.getDate() <= 2);
+const ferien = d => window.istPipo?.() || (d.getMonth() === 11 && d.getDate() >= 19) || (d.getMonth() === 0 && d.getDate() <= 2);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 /* Pipo 7.12.: Beim Öffnen steht, wie lange es noch offen ist und wann man morgen spielen kann.
    ENDE (von schueler.js, BIBER_BIS): danach gibt es das Spiel nicht mehr, also auch keine Zeiten mehr. */
@@ -419,7 +419,7 @@ function ton(art){
 const PW_HASH = "303183b7184214314bef74a53082f39692250b710a9c08822f62212432c1850f";
 const PW_KEY = "schueler.biber.frei";
 /* Pipo 10.12.: im Extra-Fenster (EXTRA) ohne Passwort; danach wieder mit Passwort, ausser das Gerät hat es schon einmal eingegeben */
-const gesperrt = () => !inExtra() && !window.SpielPasswort?.ohne?.() && LS.get(PW_KEY, "") !== PW_HASH; /* OHNE-Tage aus passwort.js gelten auch hier */
+const gesperrt = () => !inExtra() && !window.SpielPasswort?.ohne?.() && !window.SpielPasswort?.kontoFrei?.() && LS.get(PW_KEY, "") !== PW_HASH; /* OHNE-Tage aus passwort.js gelten auch hier */
 async function pwHash(t){
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t.normalize("NFC").trim().toLowerCase()));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");

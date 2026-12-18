@@ -22,7 +22,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-welt canvas{image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;display:block}
 .kh-buch{position:absolute;left:10px;bottom:10px;max-width:min(330px,60%);display:flex;flex-direction:column;gap:3px;pointer-events:none}
 .kh-buch div{background:rgba(43,29,20,.78);color:#f8f0dc;font-size:12px;padding:3px 7px;box-shadow:0 0 0 1px #2b1d14}
-.kh-buch div:first-child{animation:kh-rein .4s steps(4)}
+.kh-buch div.neu{animation:kh-rein .4s steps(4)}
 .kh-buch b{color:#f0c040}
 .kh-buch .kh-wann{color:#c8b898;font-size:11px;margin-right:6px}
 @keyframes kh-rein{from{transform:translateX(-12px);opacity:0}}
@@ -113,7 +113,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
   .kh-buch{display:none}
   .kh-leiste button{padding:7px 10px;font-size:14px}
 }
-@media (prefers-reduced-motion:reduce){.kh-menu,.kh-ak,.kh-hinweis,.kh-buch div:first-child{animation:none}}
+@media (prefers-reduced-motion:reduce){.kh-menu,.kh-ak,.kh-hinweis,.kh-buch div.neu{animation:none}}
 /* Tiere */
 .kh-tiere{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding-bottom:10px}
 .kh-tier{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:#f8f0dc;padding:6px 5px 8px;box-shadow:0 0 0 2px #2b1d14,inset -2px -2px 0 #e0c08a}
@@ -421,3 +421,29 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-knopf.kh-rein{background:#4a8ad8;color:#fff;box-shadow:0 0 0 2px #2b1d14,inset -3px -3px 0 #2e64a8,inset 3px 3px 0 #8ab8f0}
 .kh-knopf.kh-rein small{opacity:.95}
 .kh-mreiter{margin:4px 0 2px}
+
+/* Pipo 18.12.: «bei online zeigen, wie der Avatar aussieht» */
+.kh-knopf.kh-mitbild{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.kh-knopf .kh-kbild{grid-row:span 2;width:28px;height:34px;image-rendering:pixelated}
+/* Täglicher Besuch (hof-besuch.js) */
+.kh-besuch{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.kh-btag{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;background:#efe4cc;box-shadow:0 0 0 2px #2b1d14;color:#3a2a1e;min-height:62px}
+.kh-btag small{font-size:11px;font-weight:800}
+.kh-btag b{font-size:11px}
+.kh-btag span{display:flex;gap:2px}
+.kh-btag img{width:18px;height:18px;image-rendering:pixelated}
+.kh-btag.hat{background:#b8dca0;opacity:.75}
+.kh-btag.heute{background:#f0c040;box-shadow:0 0 0 3px #2b1d14}
+.kh-btaler{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#f0c040;box-shadow:inset 0 0 0 2px #b08a20;font-size:10px;font-weight:900;color:#6a4a10}
+@media (max-width:480px){.kh-besuch{gap:3px}.kh-btag img,.kh-btaler{width:14px;height:14px}.kh-btag small{font-size:9px}}
+.kh .kh-chatgr{margin:8px 0 0;font-size:12px;font-weight:800;color:#5e3a22;text-transform:uppercase;letter-spacing:.04em}
+.kh .kh-chatgr.frage{color:#2a6a1e;text-transform:none;letter-spacing:0;font-size:13px}
+/* Sternenladen (Pipo 18.12.) */
+.kh-ic.ic-stern{display:inline-grid;place-items:center;font-size:22px;line-height:1;color:#f0c040;text-shadow:0 0 0 #2b1d14,1px 1px 0 #2b1d14,-1px -1px 0 #2b1d14,1px -1px 0 #2b1d14,-1px 1px 0 #2b1d14}
+.kh-ladenwaren{display:flex;justify-content:center;gap:3px;margin:8px auto;min-height:28px;align-items:center}
+.kh-ladenwaren img{width:26px;height:26px;image-rendering:pixelated}
+.kh-ladenwaren .kh-btaler{width:24px;height:24px;font-style:normal}
+/* Waren-Hinweis (Pipo 18.12.: «auf das Symbol fahren oder tippen zeigt, wie man das macht») */
+.kh .kh-tipp{position:absolute;z-index:60;display:flex;flex-direction:column;gap:2px;background:#fffaf0;color:#2b1d14;padding:8px 10px;box-shadow:0 0 0 2px #2b1d14,4px 4px 0 rgba(0,0,0,.25);font-size:13px;line-height:1.3;pointer-events:none}
+.kh .kh-tipp b{font-size:14px}
+.kh .kh-tipp[hidden]{display:none}

@@ -170,7 +170,7 @@
     if (window.KlassenHofWelt && KlassenHofWelt.ton) KlassenHofWelt.ton("bau");
     box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.w === "zu") ende(); if (b.dataset.w === "frage") frage(); if (b.dataset.a != null) antwort(+b.dataset.a); });
     cv.addEventListener("pointerup", e => { const rc = cv.getBoundingClientRect(); tippen((e.clientX - rc.left) / rc.width * W, (e.clientY - rc.top) / rc.height * H); });
-    const loop = t => { if (!F) return; zeichnen(t); F.raf = requestAnimationFrame(loop); }; F.raf = requestAnimationFrame(loop);
+    const loop = t => { if (!F) return; try { zeichnen(t); } catch (e){ console.error(e); } F.raf = requestAnimationFrame(loop); }; F.raf = requestAnimationFrame(loop);
     knoepfe();
   }
   function ende(){ if (!F) return; cancelAnimationFrame(F.raf); F.box.remove(); F = null; I().oben(); }

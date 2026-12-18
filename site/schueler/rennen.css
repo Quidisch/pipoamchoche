@@ -258,3 +258,6 @@ body.kr-offen>:not(.kr){visibility:hidden}
 .kr-sp-taler{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe98a,#f2b632 60%,#c98a1a);border:1.5px solid #8a5a10;box-sizing:border-box}
 /* Symbole statt Emojis (Pipo 17.12.) */
 .kr-gross .kr-gi svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+/* Pipo 18.12.: Online-Modus pausiert (zu viele Daten) */
+.kr-gross.kr-aus{opacity:.5;filter:grayscale(.6);cursor:not-allowed;box-shadow:0 2px 0 #2b2724}
+.kr-pause{margin:10px 0 0;padding:10px 14px;background:#fffdf8;border:2px dashed #2b2724;border-radius:14px;font-size:15px;color:#2b2724;text-align:center}

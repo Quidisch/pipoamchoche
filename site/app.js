@@ -21,6 +21,8 @@
     var a = document.activeElement;
     if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return false;
     if (document.querySelector('[aria-modal="true"], .kov, .kdlg, dialog[open]')) return false;
+    /* Pipo 18.12. «es friert alles ein»: nie mitten in einem Spiel neu laden (Klassenhof, Biber, Schach …), erst wenn es zu ist */
+    if (/(^|\s)([\w-]+-(offen|open))(\s|$)/.test(document.body ? document.body.className : "")) return false;
     return true;
   }
   function pruefen(zurueck){

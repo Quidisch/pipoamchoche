@@ -66,7 +66,7 @@
   ];
   /* Pipo 18.12.: «beim Avatar noch mehr Dinge, die man auswählen kann» → Frisur, Gesicht, Muster, Umhang/Rucksack, Ding in der Hand, Schuhe, mehr Hüte */
   const HUETE = ["ohne", "Mütze", "Kappe", "Strohhut", "Kochmütze", "Zylinder", "Krone", "Bauhelm", "Stirnband", "Cowboyhut", "Blumenkranz", "Kopfhörer", "Hasenohren", "Piratentuch"];
-  const FRISUREN = ["kurz", "Stacheln", "lang", "Locken", "Dutt", "Seitenscheitel"];
+  const FRISUREN = ["kurz", "Stacheln", "lang", "Locken", "Dutt"];   /* Pipo 18.12.: «Seitenscheitel kann raus» */
   const GESICHTER = ["normal", "Brille", "Sonnenbrille", "Sommersprossen", "rote Backen", "Pflaster"];
   const MUSTER = ["uni", "Streifen", "Stern", "Latzhose", "Herz", "Knöpfe"];
   const RUECKEN = ["nichts", "Schal", "Rucksack", "Umhang", "Halstuch", "Flügel"];
@@ -76,7 +76,7 @@
   function kind(f, aus, hinten, zopf){
     zopf = zopf || aus.zopf; const hut = aus.hut || 0, hf = aus.hf || "#d83a2e";
     return einmal(`kind${f}${hinten}${zopf}${JSON.stringify(aus)}`, () => {
-      const [c, g] = leinwand(14, 17), fr = aus.fr || 0, ge = aus.ge || 0, mu = aus.mu || 0, ru = aus.ru || 0, ha = aus.ha || 0, zf = aus.zf || "#f0c040";
+      const [c, g] = leinwand(14, 17), fr = aus.fr >= 5 ? 0 : aus.fr || 0, ge = aus.ge || 0, mu = aus.mu || 0, ru = aus.ru || 0, ha = aus.ha || 0, zf = aus.zf || "#f0c040";
       /* hinter dem Körper: Umhang, Flügel, Rucksack (von hinten sichtbar) */
       if (ru === 3){ R(g, 2, 8, 8, 1, zf); R(g, 1, 9, 10, 6, zf); R(g, 1, 14, 10, 1, K); }
       if (ru === 5){ R(g, 0, 8, 2, 4, "#f8f8f8"); R(g, 10, 8, 2, 4, "#f8f8f8"); R(g, 0, 12, 1, 1, "#d8e0e8"); R(g, 11, 12, 1, 1, "#d8e0e8"); }
@@ -263,7 +263,9 @@
       default: R(g, x + 1, y - 3, 1, 3, gr); if (reif) R(g, x, y - 4, 3, 2, f1);
     }
   }
-  function feldBild(c, s, nass, unkraut, wind){
+  /* Pipo 18.12. «es lägt extrem»: Feldbilder nur einmal malen, nicht in jedem Bild neu */
+  function feldBild(c, s, nass, unkraut, wind){ return einmal(`feld|${c || ""}|${s}|${nass ? 1 : 0}|${unkraut ? 1 : 0}|${wind ? 1 : 0}`, () => feldMalen(c, s, nass, unkraut, wind)); }
+  function feldMalen(c, s, nass, unkraut, wind){
     const [cv, g] = leinwand(T, T + 10);
     const o = 10;
     R(g, 0, o, T, T, nass ? "#4a2c1a" : "#7a4e2e");
@@ -489,7 +491,7 @@
         for (const x of [7, 17, W - 22, W - 12]){ fenster(g, x, y0 + 20, stufe >= 3); if (stufe >= 2) blumenkasten(g, x, y0 + 26); }
         tuer(g, W / 2 - 7, y0 + H - 17, 14, 15, true); R(g, W / 2 - 10, y0 + H - 3, 20, 3, FARBE.stein[2]); R(g, W / 2 - 9, y0 + H - 2, 18, 1, FARBE.stein[0]);
         for (const x of [6, W - 9]) R(g, x, y0 + 36, 3, H - 38, "#f8f0dc");
-        R(g, W / 2 - 19, y0 + 36, 38, 9, "#5e3a22"); R(g, W / 2 - 18, y0 + 37, 36, 7, "#f0dcaa"); pixText(g, "5. KLASSE", W / 2 - 16, y0 + 39, "#d83a2e");
+        R(g, W / 2 - 20, y0 + 35, 40, 10, "#3e2618"); R(g, W / 2 - 19, y0 + 36, 38, 8, "#fff4d8"); pixFlach(g, "RATHAUS", W / 2 - 14, y0 + 37, "#7a1410");   /* Pipo 18.12.: «Rathaus statt 5. Klasse, es spielen auch Kinder aus der 6. Klasse», gut lesbar: dunkle Schrift, heller Grund */
         info.fahne = [W / 2, y0 - 25];
       } else if (form === "kapelle"){
         wand(g, 3, y0 + 18, W - 6, H - 20, FARBE.weiss, "weiss"); dach(g, 1, y0 + 6, W - 2, 12, FARBE.braun);
@@ -810,6 +812,15 @@
   const ALT = (x, y) => x >= 1 && x <= 19 && y >= -15 && y <= -1;   /* Altstadt (hof-altstadt.js) */
   const WEG = (x, y) => (y === 12 && x > XA) || ((y === 22 || y === 32 || y === 43 || y === -16) && x > XA && x < MW - 1) || (x === 0 && y > YA && y <= STRAND_Y) || (x === 20 && y >= -16 && y <= 2) || (y === -8 && x >= 20 && x <= 23) || (x === 10 && y === 0) || (x === 48 && y > YA && y <= STRAND_Y) || (x === 10 && y >= 3 && y <= STRAND_Y) || (x === 32 && y > YA && y <= STRAND_Y && (y < 0 || y >= 4)) || (y === STRAND_Y && x > XA && x < MW - 1) || ((x === 30 || x === 31) && y > STRAND_Y && y < MEER_Y) || (((x === 14 && y <= 17) || (x === 17 && y <= 12)) && y >= 4 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
   const landVon = (x, y) => { if (BACH(x, y) || WEG(x, y)) return 0; for (let n = 1; n < LAND.length; n++){ const l = LAND[n]; if (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h) return n; } return 0; };
+  /* Pipo 18.12.: «in der Nacht mehr Laternen, die leuchten» → Strassenlaternen an den Hauptwegen (oberer Wegrand, auf Wiese, nicht auf Bauplätzen) */
+  let LAMPEN = null;
+  const lampenAlle = () => LAMPEN ||= (() => { const out = [];
+    const frei = (x, y) => bodenTyp(x, y) === "gras" && !PLAETZE.some(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) && !ALT(x, y);
+    for (const wy of [12, 22, 32, 43]) for (let x = XA + 3; x < MW - 2; x += 6) if (WEG(x, wy) && frei(x, wy - 1)) out.push({ x, y: wy - 1 });
+    for (const wx of [0, 48]) for (let y = YA + 4; y < STRAND_Y; y += 6) if (WEG(wx, y) && frei(wx + 1, y)) out.push({ x: wx + 1, y, seite: 1 });
+    for (let x = XA + 4; x < MW - 2; x += 7) if (frei(x, STRAND_Y - 1)) out.push({ x, y: STRAND_Y - 1 });
+    return out; })();
+  const lampen = () => lampenAlle().filter(l => hat(landVon(l.x, l.y)));
   const WEIDE = () => false;
   const bodenTyp = (x, y) => y >= MEER_Y ? (STEG(x, y) ? "steg" : "wasser") : BACH(x, y) ? (BRUECKE(y) ? "bruecke" : "wasser") : SEE(x, y) ? "wasser" : WEG(x, y) ? "weg" : ALT(x, y) ? "alt" : MUND(x, y) ? "wasser" : SAND(x, y) ? "sand" : "gras";
   /* Bauplätze in den neuen Landstücken 13–23: 4 × 4 im Raster, nicht auf Wegen oder Bach */
@@ -998,7 +1009,10 @@
     if (diff < 7) return `${["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getDay()]} ${uhr}`;
     return `${d.getDate()}.${d.getMonth() + 1}. ${uhr}`;
   }
-  function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); S.log.unshift({ n, w, t: Date.now() }); S.log = S.log.slice(0, 30);
+  /* Pipo 18.12.: «meine Mutationen will ich nicht im Chat»: was Pipo (angemeldetes Konto oder Herr Wetter mit Passwort) ändert, kommt nicht in die Meldungen */
+  const PIPO_MAIL = ["ph.wetter@bluewin.ch", "ph.wetter@icloud.com"];
+  function pipoStill(n){ if (n === "Herr Wetter") return true; try{ const k = JSON.parse(localStorage.getItem("konto.stand")); return !!(k && k.uid && PIPO_MAIL.includes(k.mail)); }catch(e){ return false; } }
+  function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); if (!pipoStill(n)){ S.log.unshift({ n, w, t: Date.now() }); S.log = S.log.slice(0, 30); }
     const d = {}; if (lagerVorher) for (const k of new Set([...Object.keys(S.lager), ...Object.keys(lagerVorher)])){ const v = (S.lager[k] || 0) - (lagerVorher[k] || 0); if (v) d[k] = v; }
     if (Object.keys(d).length){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || [])].slice(0, 60); }
     lagerVorher = { ...S.lager }; }
@@ -1026,8 +1040,10 @@
     return r ? [gx + info.ox + 1 + r[0] + 4, gy + info.oy + 1 + r[1] + 6, Math.max(4, r[2] - 8), Math.max(4, r[3] - 8)] : null;
   }
   function tiereNeu(){
+    /* Pipo 18.12. «es hängt immer wieder»: beim Abgleich (alle 10 s) Tiere nicht neu verteilen, wer schon da ist, bleibt stehen */
+    const alt = new Map(tiere.filter(a => a.art && a.u !== undefined).map(a => [a.u, a]));
     tiere = tiere.filter(a => a.wild);
-    for (const t of S.tiere || []){ const r = bereich(t.geh); if (!r) continue; tiere.push({ u: t.u, id: t.art, art: 1, geh: t.geh, x: r[0] + Math.random() * r[2], y: r[1] + Math.random() * r[3], ziel: null, warte: Math.random() * 4000, sp: false, f: 0 }); }
+    for (const t of S.tiere || []){ const r = bereich(t.geh); if (!r) continue; const a = alt.get(t.u); if (a && a.geh === t.geh && a.id === t.art){ tiere.push(a); continue; } tiere.push({ u: t.u, id: t.art, art: 1, geh: t.geh, x: r[0] + Math.random() * r[2], y: r[1] + Math.random() * r[3], ziel: null, warte: Math.random() * 4000, sp: false, f: 0 }); }
   }
   const einAnzahl = geh => ((geh === "weide" ? S.weideAus : S.bau[geh] && S.bau[geh].aus) || []).length;
   const tierGlueck = t => { const n = einAnzahl(t.geh); return Math.max(0, Math.min(100, Math.round((t.glueck ?? 60) + n * 3 - (jetzt() - (t.t || jetzt())) / (2592000 * (1 + .15 * n))))); };
@@ -1145,8 +1161,15 @@
   function funken(x, y, f){ for (let i = 0; i < 10; i++) teilchen.push({ x, y, vx: (Math.random() - .5) * .08, vy: -Math.random() * .1 - .02, t: 700 + Math.random() * 400, f }); }
   function zahl(x, y, txt, f){ zahlen.push({ x, y, txt, f, t: 1400 }); }
   /* Mini-Pixelschrift für Zahlen auf der Karte */
-  const ZIFF = { "Z": "111001010100111", "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101101110101101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111", B: "110101110101110", H: "101101111101101", N: "111101101101101", O: "111101101101111", F: "111100110100100", "?": "111001011000010" };
-  function pixText(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m){ for (let i = 0; i < 15; i++) if (m[i] === "1"){ R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, K); } for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3) - 1, y + Math.floor(i / 3) - 1, 1, 1, f); } cx += 4; } }
+  const ZIFF = { "Z": "111001010100111", "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101110100110101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111", B: "110101110101110", H: "101101111101101", N: "111101101101101", O: "111101101101111", F: "111100110100100", "?": "111001011000010" };
+  Object.assign(ZIFF, { R: "110101110101101", T: "111010010010010", U: "101101101101111" });
+  function pixFlach(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m) for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, f); cx += 4; } }
+  /* Pixelschrift als fertiges Bildchen zwischenspeichern (vorher bis 30 Rechtecke pro Buchstabe in jedem Bild) */
+  const pixCache = new Map();
+  function pixText(g, txt, x, y, f){ txt = String(txt); const key = txt + "|" + f; let b = pixCache.get(key);
+    if (!b){ if (pixCache.size > 400) pixCache.clear(); const [c, cg] = leinwand(txt.length * 4 + 2, 7); pixTextMalen(cg, txt, 1, 1, f); b = c; pixCache.set(key, b); }
+    g.drawImage(b, Math.round(x) - 1, Math.round(y) - 1); }
+  function pixTextMalen(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m){ for (let i = 0; i < 15; i++) if (m[i] === "1"){ R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, K); } for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3) - 1, y + Math.floor(i / 3) - 1, 1, 1, f); } cx += 4; } }
 
   /* ================= Zeichnen ================= */
   let rand = null;
@@ -1157,7 +1180,10 @@
     return c;
   }
   let zoomPlus = 0, ov, cv, g, boden, Z = 2, cam = { x: 0, y: 0 }, letzt = 0, raf = 0, wahl = null, hover = null;
-  function zeichnen(t){
+  /* Pipo 18.12. «es friert alles ein»: ein Fehler in einem Zusatzteil darf das Spiel nie anhalten → nächstes Bild immer zuerst bestellen */
+  let malFehler = 0;
+  function zeichnen(t){ if (!ov) return; raf = requestAnimationFrame(zeichnen); try { zeichnenBild(t); } catch (e){ if (malFehler++ < 3) console.error(e); } }
+  function zeichnenBild(t){
     const dt = Math.min(60, t - (letzt || t)); letzt = t;
     gleiten(dt);
     const vw = cv.width, vh = cv.height;
@@ -1168,12 +1194,28 @@
     g.setTransform(1, 0, 0, 1, ox, oy);
     g.drawImage(boden, X0, Y0);
     /* Wasser glitzert */
-    for (const [x, y] of WASSER){ const k = Math.floor(t / 400 + x * 3 + y * 5) % 4; R(g, x * T + 3 + k * 2, y * T + 4 + (k % 2) * 6, 4, 1, "#a8dcf8"); R(g, x * T + 9 - k, y * T + 11, 3, 1, "#5fb0e8"); }
+    const sx0 = -ox / T - 1, sx1 = (vw - ox) / T + 1, sy0 = -oy / T - 1, sy1 = (vh - oy) / T + 1;   /* nur sichtbares Wasser */
+    const sicht = (px, py) => px > -ox - 48 && px < vw - ox + 48 && py > -oy - 48 && py < vh - oy + 48;   /* Bäume/Büsche ausserhalb des Bildes nicht zeichnen */
+    for (const [x, y] of WASSER){ if (x < sx0 || x > sx1 || y < sy0 || y > sy1) continue; const k = Math.floor(t / 400 + x * 3 + y * 5) % 4; R(g, x * T + 3 + k * 2, y * T + 4 + (k % 2) * 6, 4, 1, "#a8dcf8"); R(g, x * T + 9 - k, y * T + 11, 3, 1, "#5fb0e8"); }
     if (window.KlassenHofGlanz) KlassenHofGlanz.boden(g, t, dt);
     if (window.KlassenHofStrand) KlassenHofStrand.boden(g, t);
     const objekte = [];
     /* Wald + Steinbruch */
-    for (let y = 0; y < 4; y++) for (let x = XA; x < 20; x++) if (WALD(x, y)){ seed = x * 7 + y; objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild(hash2(x, y) < .3 ? "tanne" : "laub", Math.floor(hash2(y, x + 9) * 5)), x * T - 4 + ((y % 2) * 6), y * T - 14) }); }
+    for (let y = 0; y < 4; y++) for (let x = XA; x < 20; x++) if (WALD(x, y) && sicht(x * T, y * T)){ seed = x * 7 + y; objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild(hash2(x, y) < .3 ? "tanne" : "laub", Math.floor(hash2(y, x + 9) * 5)), x * T - 4 + ((y % 2) * 6), y * T - 14) }); }
+    /* Pipo 18.12.: «beim Steinbruch und bei anderen Dingen, die man nicht kennt, so eine Sprechblase» → schwebende Blase mit Bild, was man dort tun kann */
+    const tunBlase = (qx, qy, icon) => { qy += Math.round(Math.sin(performance.now() / 350 + qx) * 2);
+      kreis(g, qx, qy, 9, K); kreis(g, qx, qy, 8, "#fff8e8"); R(g, qx - 2, qy + 8, 4, 3, "#fff8e8"); R(g, qx - 1, qy + 10, 2, 2, K);
+      const L = (a, b, c, d, f) => linie(g, qx + a, qy + b, qx + c, qy + d, f), Q = (a, b, w, h, f) => R(g, qx + a, qy + b, w, h, f);
+      if (icon === "pickel"){ L(-4, 5, 3, -2, "#6a4228"); L(-3, 5, 4, -2, "#8a5a32"); L(-1, -5, 6, 1, "#84848e"); L(-1, -4, 6, 2, "#5a5a64"); Q(1, -4, 2, 2, "#d0d0d8"); }
+      else if (icon === "apfel"){ kreis(g, qx, qy + 1, 4, "#d83a2e"); Q(-2, -1, 2, 2, "#f8a090"); Q(0, -5, 1, 3, "#6a4228"); Q(1, -5, 3, 2, "#4e9a3a"); }
+      else if (icon === "schaufel"){ L(0, -6, 0, 2, "#8a5a32"); Q(-2, -7, 5, 1, "#6a4228"); Q(-3, 2, 7, 4, "#84848e"); Q(-2, 6, 5, 1, "#84848e"); Q(-3, 2, 7, 1, "#d0d0d8"); }
+      else if (icon === "fernglas"){ for (const dx of [-4, 1]){ Q(dx, -3, 4, 6, "#3a3a44"); Q(dx, 3, 4, 2, "#5a8ac8"); Q(dx + 1, -3, 1, 6, "#6a6a74"); } Q(-1, -1, 3, 2, "#3a3a44"); }
+      else if (icon === "schatz"){ Q(-5, -1, 10, 6, "#8a5a32"); Q(-5, -3, 10, 2, "#a8743f"); Q(-5, 0, 10, 1, "#e0b040"); Q(-1, 0, 2, 3, "#f0d060"); Q(-3, -5, 2, 2, "#f0d060"); Q(2, -6, 1, 1, "#fff0a0"); }
+      else if (icon === "honig"){ Q(-3, -2, 6, 7, "#e0a020"); Q(-3, -4, 6, 2, "#c8c0b0"); Q(-2, -1, 2, 3, "#f8d870"); Q(-4, -5, 8, 1, "#a89c88"); }
+      else if (icon === "pilz"){ oval(g, qx, qy - 1, 5, 3, "#d83a2e"); Q(-1, 1, 3, 4, "#f0e8d8"); Q(-3, -2, 1, 1, "#fff8f0"); Q(1, -3, 1, 1, "#fff8f0"); Q(3, -1, 1, 1, "#fff8f0"); }
+      else if (icon === "schilf"){ for (const [dx, h] of [[-3, 9], [0, 11], [3, 8]]){ Q(dx, 5 - h, 1, h, "#5a9a3a"); Q(dx, 4 - h, 1, 3, "#8a5a32"); } }
+      else if (icon === "angel"){ L(-5, 6, 4, -5, "#8a5a32"); L(4, -5, 4, 3, "#e8e8f0"); Q(3, 3, 2, 2, "#d83a2e"); Q(-5, 4, 2, 2, "#3a3a44"); }
+    };
     /* Holzplatz (Pipo 18.12.: «den Wald deutlicher, dass man sieht, dass man dort Holz hacken kann»): Lichtung mit Hackklotz, Axt, Holzstapel, Strünken und Schild */
     objekte.push({ y: 3 * T + 15, d: () => { const x0 = 5 * T, y0 = 3 * T;
       g.globalAlpha = .25; oval(g, x0 + 32, y0 + 13, 30, 4, "#101010"); g.globalAlpha = 1;
@@ -1196,10 +1238,15 @@
         R(g, cx + rx * .2, cy - ry * .1, 1, ry * .8, "#5a5864"); R(g, cx + rx * .2, cy + ry * .5, rx * .3, 1, "#5a5864"); };
       [[x0 + 14, 10, 16, 12], [x0 + 40, 7, 20, 13], [x0 + 68, 11, 17, 12], [x0 + 26, 22, 14, 9], [x0 + 56, 24, 15, 9], [x0 + 80, 26, 9, 7]].forEach(([cx, cy, rx, ry], k) => fels(cx, cy, rx, ry, k));
       /* kleine Tanne und Grasbüschel auf dem Felsen */ g.drawImage(baumBild("tanne", 3), x0 + 60, -14);
-      for (const [gx, gy] of [[x0 + 30, 4], [x0 + 50, 1], [x0 + 74, 6]]){ R(g, gx, gy, 1, 3, "#3f8a34"); R(g, gx + 2, gy - 1, 1, 4, "#4e9a3a"); R(g, gx + 4, gy + 1, 1, 2, "#3f8a34"); } } });
+      for (const [gx, gy] of [[x0 + 30, 4], [x0 + 50, 1], [x0 + 74, 6]]){ R(g, gx, gy, 1, 3, "#3f8a34"); R(g, gx + 2, gy - 1, 1, 4, "#4e9a3a"); R(g, gx + 4, gy + 1, 1, 2, "#3f8a34"); }
+      tunBlase(x0 + 40, -16, "pickel"); } });
     /* Geröllfeld mit weichem Rand */
     objekte.push({ y: 2 * T, d: () => { const cx = 29.5 * T, cy = 3.2 * T, rx = 44, ry = 13;
-      for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++){ const d = (x / rx) ** 2 + (y / ry) ** 2 + (hash2(x + 99, y + 7) - .5) * .35; if (d > 1 || cy + y < 2.4 * T) continue; const h = hash2(x, y); R(g, cx + x, cy + y, 1, 1, d > .8 ? (h < .5 ? "#8a9a5a" : "#a89c88") : h < .15 ? "#8a7e6a" : h < .3 ? "#c8bca8" : "#b0a490"); } } });
+      /* einmal malen, dann nur noch als Bild (vorher über 1000 Pixel pro Bild) */
+      const bild = einmal("geroell", () => { const [c, cg] = leinwand(rx * 2 + 1, ry * 2 + 1), oy = Math.round(cy) - ry;
+        for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++){ const d = (x / rx) ** 2 + (y / ry) ** 2 + (hash2(x + 99, y + 7) - .5) * .35; if (d > 1 || cy + y < 2.4 * T) continue; const h = hash2(x, y); R(cg, x + rx, Math.round(cy + y) - oy, 1, 1, d > .8 ? (h < .5 ? "#8a9a5a" : "#a89c88") : h < .15 ? "#8a7e6a" : h < .3 ? "#c8bca8" : "#b0a490"); }
+        return c; });
+      g.drawImage(bild, Math.round(cx) - rx, Math.round(cy) - ry); } });
     for (const [sx, sy, v] of [[28, 2.9, 0], [30.6, 2.7, 1], [29.6, 3.4, 0], [31.1, 3.3, 1]]) objekte.push({ y: sy * T + 10, d: () => g.drawImage(steinBild(v), Math.round(sx * T), Math.round(sy * T)) });
     /* Holzkran mit hängendem Steinblock */
     objekte.push({ y: 3.4 * T, d: () => { const kx = 27.3 * T, ky = 3.4 * T; R(g, kx, ky - 34, 3, 36, "#6a4228"); R(g, kx + 1, ky - 34, 1, 36, "#a8743f"); R(g, kx - 2, ky - 34, 26, 3, "#6a4228"); R(g, kx - 2, ky - 34, 26, 1, "#a8743f"); linie(g, kx + 2, ky - 22, kx + 14, ky - 33, "#6a4228");
@@ -1207,16 +1254,21 @@
     /* Lore auf Schienen */
     objekte.push({ y: 3.9 * T, d: () => { const lx = 29.9 * T, ly = 3.4 * T; for (let k = -10; k < 30; k += 4) R(g, lx + k, ly + 10, 2, 2, "#6a4228"); R(g, lx - 12, ly + 9, 42, 1, "#5a5a64"); R(g, lx - 12, ly + 11, 42, 1, "#5a5a64");
       R(g, lx, ly, 14, 7, K); R(g, lx + 1, ly + 1, 12, 5, "#8a5a32"); R(g, lx + 1, ly + 1, 12, 1, "#a8743f"); oval(g, lx + 7, ly, 5, 2, "#9a98a4"); oval(g, lx + 5, ly - 1, 2, 1, "#bcbac4"); R(g, lx + 2, ly + 7, 3, 3, K); R(g, lx + 9, ly + 7, 3, 3, K); } });
-    for (let y = 0; y < 5; y++) for (let x = 23; x < MW; x++) if ((x < 27 || (x > 32 && x !== 48 && y < 3)) && (x + y) % 2 === 0 && !(y === 4 && x === 23)) objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild((x + y) % 3 === 0 ? "tanne" : "laub", (x * 3 + y) % 5), x * T - 4 + (y % 2) * 6, y * T - 14) });
+    for (let y = 0; y < 5; y++) for (let x = 23; x < MW; x++) if ((x < 27 || (x > 32 && x !== 48 && y < 3)) && (x + y) % 2 === 0 && !(y === 4 && x === 23) && sicht(x * T, y * T)) objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild((x + y) % 3 === 0 ? "tanne" : "laub", (x * 3 + y) % 5), x * T - 4 + (y % 2) * 6, y * T - 14) });
     /* Rand: Bäume und Büsche (wie ein Rahmen) */
-    for (let y = YA + 1; y < STRAND_Y; y++){ if (y % 2 === 0) objekte.push({ y: y * T + 14, d: () => g.drawImage(buschBild((y * 5) % 6), X0, y * T + 4) }); }
+    for (let y = YA + 1; y < STRAND_Y; y++){ if (y % 2 === 0 && sicht(X0, y * T)) objekte.push({ y: y * T + 14, d: () => g.drawImage(buschBild((y * 5) % 6), X0, y * T + 4) }); }
     if (window.KlassenHofAltstadt) KlassenHofAltstadt.objekte(objekte, g, t);
     if (window.KlassenHofDorf) KlassenHofDorf.objekte(objekte, g, t);
     if (MH <= STRAND_Y) for (let x = XA; x < MW; x++) if (x % 3 === 0 && !BACH(x, MH - 1)) objekte.push({ y: MH * T + 8, d: () => g.drawImage(buschBild((x * 7) % 6), x * T, (MH - 1) * T + 8) });
     for (let n = 1; n < LAND.length; n++){ if (hat(n)) continue; const l = LAND[n], e = D().ERWEITERUNG[n - 1], z = String(e.lv);
       objekte.push({ y: (l.s[1] + 1) * T, d: () => { const sx = l.s[0] * T, sy = l.s[1] * T; R(g, sx + 9, sy + 14, 3, 12, "#5e3a22"); R(g, sx - 1, sy - 1, 23 + (z.length - 1) * 4, 16, K); R(g, sx, sy, 21 + (z.length - 1) * 4, 14, "#e0c08a"); R(g, sx + 4, sy + 5, 7, 5, "#84848e"); R(g, sx + 5, sy + 3, 5, 3, K); R(g, sx + 6, sy + 4, 3, 2, "#e0c08a"); pixText(g, z, sx + 14, sy + 4, "#f0c040"); } });
-      for (let y = l.y; y < l.y + l.h; y += 2) for (let x = l.x + 1; x < l.x + l.w; x += 3) if (!BACH(x, y) && !WEG(x, y) && !SEE(x, y) && !(x === l.s[0] + 1 && Math.abs(y - l.s[1]) < 2)) objekte.push({ y: y * T + 12, d: () => g.drawImage(buschBild((x * 3 + y) % 6), x * T + (y % 4) * 2, y * T) }); }
-    for (const sp of SPEZIAL) if (hat(sp.land)) objekte.push({ y: sp.y * T + 15, d: () => { const b = spezialBild(sp.art); g.drawImage(b, sp.x * T - 4, sp.y * T - 8); if (Math.floor(t / 600) % 4 === 0) R(g, sp.x * T + 6, sp.y * T - 12, 2, 2, "#fff8c0"); } });
+      for (let y = l.y; y < l.y + l.h; y += 2) for (let x = l.x + 1; x < l.x + l.w; x += 3) if (!BACH(x, y) && !WEG(x, y) && !SEE(x, y) && !(x === l.s[0] + 1 && Math.abs(y - l.s[1]) < 2) && sicht(x * T, y * T)) objekte.push({ y: y * T + 12, d: () => g.drawImage(buschBild((x * 3 + y) % 6), x * T + (y % 4) * 2, y * T) }); }
+    for (const l of lampen()) objekte.push({ y: l.y * T + 15, d: () => { const x = l.x * T + (l.seite ? 3 : 8), y = l.y * T + 15, an = window.KlassenHofWelt && KlassenHofWelt.dunkel() > .1;
+      R(g, x - 2, y - 1, 6, 2, "#2a2a32"); R(g, x, y - 20, 2, 20, "#2a2a32"); R(g, x - 2, y - 25, 6, 6, "#2a2a32"); R(g, x - 1, y - 24, 4, 4, an ? "#fff4b0" : "#c8c0a0"); R(g, x - 1, y - 26, 4, 1, "#2a2a32"); } });
+    for (const sp of SPEZIAL) if (hat(sp.land)) objekte.push({ y: sp.y * T + 15, d: () => { const b = spezialBild(sp.art); g.drawImage(b, sp.x * T - 4, sp.y * T - 8); if (Math.floor(t / 600) % 4 === 0) R(g, sp.x * T + 6, sp.y * T - 12, 2, 2, "#fff8c0");
+      tunBlase(sp.x * T + 8, sp.y * T - 20, { obst: "apfel", lehm: "schaufel", voegel: "fernglas", hoehle: "schatz", bienen: "honig", pilze: "pilz", schilf: "schilf", bergwerk: "pickel" }[sp.art]); } });
+    /* Angelplatz am See */
+    if (hat(4)) objekte.push({ y: 26 * T, d: () => tunBlase(25 * T, 25 * T + 8, "angel") });
     for (const [n, art, x, y] of LANDDEKO) if (hat(n)) objekte.push({ y: y * T + 14, d: () => {
       if (art === "obst") g.drawImage(baumBild((x + y) % 2 ? "apfel" : "kirsche", 1), x * T - 4, y * T - 14);
       else if (art === "tanne") g.drawImage(baumBild("tanne", (x + y) % 5), x * T - 4, y * T - 14);
@@ -1276,7 +1328,9 @@
     /* Deko */
     for (const d of S.deko) objekte.push({ y: d.y * T + 14, d: () => g.drawImage(dekoBild(d.id), d.x * T - 1, d.y * T - 9) });
     /* Tiere */
+    const weg = window.KlassenHofGlanz && KlassenHofGlanz.ausgebuext ? KlassenHofGlanz.ausgebuext() : null;
     for (const a of tiere){
+      if (weg && a.u === weg) continue;
       if (!a.ziel && a.warte <= 0 && !a.faul){
         if (a.wasser){ const [wx, wy, ww, wh] = a.wasser; a.ziel = [(wx + Math.random() * ww) * T, (wy + Math.random() * wh) * T]; }
         else { const r = a.geh ? bereich(a.geh) : null; if (r) a.ziel = [r[0] + Math.random() * r[2], r[1] + Math.random() * r[3]]; }
@@ -1349,7 +1403,7 @@
       const p = umzug.p; g.strokeStyle = "#f0a030"; g.lineWidth = 2; g.strokeRect(p.x * T + 1, p.y * T + 1, p.w * T - 2, p.h * T - 2); g.lineWidth = 1; }
     if (hover){ g.strokeStyle = "rgba(255,248,192,.9)"; g.lineWidth = 1; g.strokeRect(hover.x * T + .5, hover.y * T + .5, (hover.w || 1) * T - 1, (hover.h || 1) * T - 1); }
     if (t - wannZ > 30000){ wannZ = t; ov && ov.querySelectorAll(".kh-buch .kh-wann").forEach(w => w.textContent = wannText(+w.dataset.t)); }   /* «vor 3 Min.» bleibt aktuell */
-    raf = requestAnimationFrame(zeichnen);
+    /* nächstes Bild wird in zeichnen() bestellt */
   }
   function herz(x, y){ x = Math.round(x); y = Math.round(y); R(g, x - 2, y, 2, 1, "#e04a5a"); R(g, x + 1, y, 2, 1, "#e04a5a"); R(g, x - 2, y + 1, 5, 1, "#e04a5a"); R(g, x - 1, y + 2, 3, 1, "#e04a5a"); R(g, x, y + 3, 1, 1, "#e04a5a"); }
   function pixPunkte(x, y){ for (let k = 0; k < 3; k++) R(g, Math.round(x + k * 2), Math.round(y), 1, 1, "#f8f0dc"); }
@@ -1359,9 +1413,12 @@
   function fahne(x, y, t){ R(g, x, y - 12, 1, 13, "#5a5a64"); const k = Math.floor(t / 250) % 2; for (let r = 0; r < 5; r++) R(g, x + 1, y - 12 + r, 6 + (r % 2 === k ? 1 : 0) - Math.abs(r - 2), 1, "#d83a2e"); }
   function platzLeer(p, t){
     const px = p.x * T, py = p.y * T, w = p.w * T, h = p.h * T;
-    g.fillStyle = "rgba(120,80,40,.28)"; g.fillRect(px + 2, py + 2, w - 4, h - 4);
-    for (let k = 0; k < w - 4; k += 4){ R(g, px + 2 + k, py + 2, 2, 1, "#f8f0dc"); R(g, px + 2 + k, py + h - 3, 2, 1, "#f8f0dc"); }
-    for (let k = 0; k < h - 4; k += 4){ R(g, px + 2, py + 2 + k, 1, 2, "#f8f0dc"); R(g, px + w - 3, py + 2 + k, 1, 2, "#f8f0dc"); }
+    /* Rahmen einmal malen und als Bild wiederverwenden (schneller) */
+    g.drawImage(einmal(`leer|${w}|${h}`, () => { const [c, cg] = leinwand(w, h);
+      cg.fillStyle = "rgba(120,80,40,.28)"; cg.fillRect(2, 2, w - 4, h - 4);
+      for (let k = 0; k < w - 4; k += 4){ R(cg, 2 + k, 2, 2, 1, "#f8f0dc"); R(cg, 2 + k, h - 3, 2, 1, "#f8f0dc"); }
+      for (let k = 0; k < h - 4; k += 4){ R(cg, 2, 2 + k, 1, 2, "#f8f0dc"); R(cg, w - 3, 2 + k, 1, 2, "#f8f0dc"); }
+      return c; }), Math.round(px), Math.round(py));
     /* Schild «Bauplatz» mit Hammer */
     const sx = px + w / 2 - 6, sy = py + h / 2 - 8, b = Math.floor(t / 600) % 2;
     R(g, sx + 5, sy + 8, 2, 8, "#6a4228"); R(g, sx - 1, sy - 1, 14, 11, K); R(g, sx, sy, 12, 9, "#e0c08a"); R(g, sx + 3, sy + 2 + b, 6, 2, "#84848e"); R(g, sx + 5, sy + 4 + b, 2, 4, "#8a5a32");
@@ -1554,11 +1611,24 @@
     const { p, b, def } = umzug; S.bau[q.id] = b; delete S.bau[p.id]; for (const t of S.tiere || []) if (t.geh === p.id) t.geh = q.id;
     log(S.ich, `hat ${def.name} versetzt`); speichern(); setTimeout(tiereNeu, 30); umzugEnde(); hinweis(`${def.name} steht jetzt am neuen Ort.`);
     for (let i = 0; i < 6; i++) funken((q.x + Math.random() * q.w) * T, (q.y + Math.random() * q.h) * T, "#f0c040"); }
+  /* Pipo 18.12.: «nicht nur ich, auch die Kinder sollen abreissen können, aber kein Griefing» → jedes Kind nur sein eigenes Gebäude (b.von = wer es vorgeschlagen hat),
+     die Hälfte der Sachen kommt zurück. Fremde Gebäude nur Herr Wetter mit Passwort. */
   function abreissen(p){
-    const b = S.bau[p.id], def = gebDef(b.id), tiereDa = (S.tiere || []).filter(t => t.geh === p.id).length;
-    menu(`${def.name} abreissen`, `<p>Nur Herr Wetter kann ein Gebäude abreissen. Die Sachen kommen nicht zurück.${tiereDa ? ` <b>Achtung:</b> ${tiereDa} Tiere wohnen hier. Versetzt das Gehege lieber.` : ""}</p><div class="kh-nein"><input type="password" placeholder="Passwort" aria-label="Passwort"><button class="kh-knopf klein" data-act="abriss"><b>Abreissen</b></button></div><p class="kh-warn" hidden></p>`, []);
+    const b = S.bau[p.id], def = gebDef(b.id), tiereDa = (S.tiere || []).filter(t => t.geh === p.id).length, mein = b.von === S.ich && b.fertig;
+    const zurueck = {}; for (let st = 1; st <= (b.stufe || 1); st++) for (const [k, v] of Object.entries(kostenVon(def, st))) zurueck[k] = (zurueck[k] || 0) + v;
+    for (const k of Object.keys(zurueck)) zurueck[k] = Math.floor(zurueck[k] / 2);
+    const warnTier = tiereDa ? `<p class="kh-warn">${tiereDa} Tiere wohnen hier. Zuerst versetzen.</p>` : "";
+    if (mein){
+      menu(`${def.name} abreissen`, `<p>Du hast es vorgeschlagen. Die Hälfte kommt ins Lager zurück:</p><div class="kh-kost gross">${Object.entries(zurueck).filter(([, v]) => v).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</div>${warnTier}`,
+        [{ t: "Ja, abreissen", sub: "Das geht nicht rückgängig", nein: tiereDa ? "Hier wohnen noch Tiere. Zuerst versetzen." : "", go: () => {
+          if (S.bau[p.id] !== b) { zu(); return; }
+          for (const [k, v] of Object.entries(zurueck)) S.lager[k] = (S.lager[k] || 0) + v;
+          delete S.bau[p.id]; log(S.ich, `hat ${def.name} abgerissen`); speichern(); oben(); zu();
+          for (let i = 0; i < 6; i++) funken((p.x + Math.random() * p.w) * T, (p.y + Math.random() * p.h) * T, "#c8955a"); } }]);
+      return; }
+    menu(`${def.name} abreissen`, `<p>${b.von ? `Nur ${E(nameZeig(b.von))} (hat es vorgeschlagen) oder Herr Wetter.` : "Nur Herr Wetter."} Die Sachen kommen nicht zurück.</p>${warnTier}<div class="kh-nein"><input type="password" placeholder="Passwort von Herrn Wetter" aria-label="Passwort"><button class="kh-knopf klein" data-act="abriss"><b>Abreissen</b></button></div><p class="kh-warn" hidden></p>`, []);
     const m = ov.querySelector(".kh-menu");
-    m.querySelector("[data-act=abriss]").onclick = async () => { const w = m.querySelector(".kh-warn");
+    m.querySelector("[data-act=abriss]").onclick = async () => { const w = m.querySelector(".kh-warn[hidden]") || m.querySelector(".kh-warn");
       if (tiereDa){ w.hidden = false; w.textContent = "Hier wohnen noch Tiere. Zuerst versetzen."; return; }
       if ((await sha(m.querySelector("input").value)) !== LEHRER_HASH){ w.hidden = false; w.textContent = "Falsches Passwort."; return; }
       delete S.bau[p.id]; log("Herr Wetter", `hat ${def.name} abgerissen`); speichern(); zu(); };
@@ -1570,7 +1640,7 @@
   function vorschlagOffen(b){
     if (!b || !b.vorschlag) return false;
     if (jetzt() - b.vorschlag.t >= 864e5){ const v = b.vorschlag, ja = zahl0(v.ja), nein = zahl0(v.nein), p = PLAETZE.find(q => S.bau[q.id] === b);
-      if (ja > 0 && ja > nein){ delete b.vorschlag; log("Die Klasse", `hat entschieden: ${gebDef(b.id).name} wird gebaut`); }
+      if (ja > 0 && ja > nein){ b.von = v.von; delete b.vorschlag; log("Die Klasse", `hat entschieden: ${gebDef(b.id).name} wird gebaut`); }
       else if (p){ delete S.bau[p.id]; log("Die Klasse", `hat entschieden: ${gebDef(b.id).name} wird nicht gebaut`); }
       return false; }
     return true;
@@ -1580,7 +1650,7 @@
     const b = S.bau[p.id]; if (!vorschlagOffen(b)) return; const v = b.vorschlag, def = gebDef(b.id);
     v.ja ||= {}; v.nein ||= {}; delete v.ja[wer]; delete v.nein[wer]; (ja ? v.ja : v.nein)[wer] = 1;
     log(wer, ja ? `stimmt für: ${def.name}` : `stimmt gegen: ${def.name}`);
-    if (zahl0(v.ja) >= JA_NOETIG){ delete b.vorschlag; log("Die Klasse", `hat Ja gesagt: ${def.name} wird gebaut`); }
+    if (zahl0(v.ja) >= JA_NOETIG){ b.von = v.von; delete b.vorschlag; log("Die Klasse", `hat Ja gesagt: ${def.name} wird gebaut`); }
     else if (zahl0(v.nein) >= NEIN_NOETIG){ delete S.bau[p.id]; log("Die Klasse", `hat Nein gesagt: ${def.name} wird nicht gebaut, der Platz ist wieder frei`); }
     speichern();
   }
@@ -1624,7 +1694,7 @@
     if (def.id === "rathaus") knopf.unshift(...rathausKnoepfe());
     if (REIN) knopf.unshift(REIN);
     /* Pipo 17.12.: Versetzen dürfen alle, Abreissen nur Herr Wetter (Passwort) */
-    if (!def.fest){ knopf.push({ t: "Versetzen", sub: "Auf einen anderen freien Bauplatz", go: () => versetzen(p) }); knopf.push({ t: "Abreissen", sub: "Nur mit dem Passwort von Herrn Wetter", go: () => abreissen(p) }); }
+    if (!def.fest){ knopf.push({ t: "Versetzen", sub: "Auf einen anderen freien Bauplatz", go: () => versetzen(p) }); knopf.push({ t: "Abreissen", sub: b.von === S.ich ? "Dein Vorschlag: die Hälfte kommt zurück" : "Nur wer es vorgeschlagen hat", go: () => abreissen(p) }); }
     if (naechst) knopf.push({ t: `Ausbauen auf Stufe ${b.stufe + 1}`, sub: Object.entries(naechst).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", "), nein: lv() < def.lv + b.stufe * 2 && `Erst ab Level ${def.lv + b.stufe * 2}`, go: () => { if (TEST()) return sofort(p.id, def.id, b.stufe + 1, b.aus); S.bau[p.id] = { id: def.id, stufe: b.stufe + 1, fertig: false, beitrag: {}, aus: b.aus }; log(S.ich, `hat den Ausbau von ${def.name} begonnen`); speichern(); zu(); } });
     if (def.id === "rathaus"){
       const GR = [["Aufgaben", /Bestelltafel|Wochenziel|Dorfmarkt|Sternenladen|Helfer|Bestellung/], ["Dorfleben", /Dorffest|Bote|Tierpark|Museum|Fischbuch|Fest/i], ["Erfolge", /Abzeichen|Pokal|Rangliste/], ["Gebäude", /Ausbauen|Putzen|Versetzen|Abreissen|Herrn Wetter/]];
@@ -1832,7 +1902,7 @@
     const umtaufen = (alt, n) => {
       S.rang[n] = (S.rang[n] || 0) + (S.rang[alt] || 0); delete S.rang[alt];
       for (const t of S.tiere || []) if (t.pate === alt) t.pate = n;
-      for (const e of S.log) if (e.n === alt) e.n = n;
+      for (const e of S.log) if (e.n === alt) e.n = n; for (const b of Object.values(S.bau)) if (b.von === alt) b.von = n;
       for (const e of Object.values(S.fischbuch || {})) if (e.wer === alt) e.wer = n;
       S.ich = n; const ich = leute.find(l => l.ich); if (ich) ich.n = n;
       try{ localStorage.setItem(KEY + ".name", n); }catch(e){}
@@ -1922,7 +1992,7 @@
     }).join("");
     menu("Was baut die Klasse hier?", `<p>Platz ${p.w} × ${p.h}. Wähle ein Gebäude, die Klasse stimmt ab.</p>${tabs}<div class="kh-gebs">${liste}</div>`, [], true);
     ov.querySelectorAll("[data-kat]").forEach(b => b.onclick = () => bauKatalog(p, b.dataset.kat));
-    ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); const mv = meinVorschlag(); if (mv){ hinweis(`Du hast schon einen Vorschlag offen: ${gebDef(S.bau[mv.id].id).name}.`, true); return; } S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
+    ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); if (Object.values(S.bau).filter(x => x.id === b.dataset.geb).length >= MAX_GLEICH){ hinweis(`${gebDef(b.dataset.geb).name} gibt es schon ${MAX_GLEICH} Mal (mit Vorschlägen).`, true); return; } const mv = meinVorschlag(); if (mv){ hinweis(`Du hast schon einen Vorschlag offen: ${gebDef(S.bau[mv.id].id).name}.`, true); return; } S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
   }
   function dekoMenu(x, y){
     /* Pipo 17.12.: «Deko soll man auch einlagern können» → Dekolager S.dekoLager {id: Anzahl} */
@@ -1948,7 +2018,7 @@
     const m = ov.querySelector(".kh-menu");
     m.className = "kh-menu" + (breit ? " breit" : ""); m.hidden = false;
     const gr = [...new Set(knoepfe.filter(k => k.gruppe).map(k => k.gruppe))], wahl = gr.includes(menuReiter[titel]) ? menuReiter[titel] : gr[0];
-    const kn = (k, i) => `<button class="kh-knopf${k.cls ? " " + k.cls : ""}" data-k="${i}" ${k.gruppe ? `data-gr="${E(k.gruppe)}"` : ""} ${k.gruppe && k.gruppe !== wahl ? "hidden" : ""} ${k.nein ? `data-nein="${E(k.nein)}"` : ""}><b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`;
+    const kn = (k, i) => `<button class="kh-knopf${k.cls ? " " + k.cls : ""}${k.bild ? " kh-mitbild" : ""}" data-k="${i}" ${k.gruppe ? `data-gr="${E(k.gruppe)}"` : ""} ${k.gruppe && k.gruppe !== wahl ? "hidden" : ""} ${k.nein ? `data-nein="${E(k.nein)}"` : ""}>${k.bild ? `<img class="kh-kbild" src="${k.bild}" alt="">` : ""}<b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`;
     const reiter = gr.length > 1 ? `<div class="kh-buchreiter kh-mreiter">${gr.map(g => `<button data-reiter="${E(g)}" class="${g === wahl ? "an" : ""}">${E(g)}</button>`).join("")}</div>` : "";
     const oben = knoepfe.map((k, i) => k.gruppe ? "" : kn(k, i)).join(""), unten = knoepfe.map((k, i) => k.gruppe ? kn(k, i) : "").join("");
     m.innerHTML = `<div class="kh-mk"><b>${E(titel)}</b><button class="kh-x" data-act="zu" aria-label="Schliessen">×</button></div><div class="kh-mi">${html}</div>${knoepfe.length ? `<div class="kh-mknoepfe">${oben}${reiter}${unten}</div>` : ""}`;
@@ -1971,8 +2041,9 @@
     if (fischDef(k)) return `${n} fängt man beim Angeln am Bach oder am See.`;
     const Z = (window.KlassenHofInnen || {})._ZWECK || {}, ort = Object.keys(Z).filter(id => (Z[id].a || []).some(a => a.aus && a.aus[k]) && gebDef(id)).map(gebDef).sort((a, b) => a.lv - b.lv)[0];
     if (!ort) return "";
+    const st = (Z[ort.id].a || []).find(a => a.aus && a.aus[k]), aus = st && st.ein ? ` (aus ${Object.entries(st.ein).map(([w, v]) => `${v} ${(SA[w] || { name: w }).name}`).join(" und ")})` : "";
     const da = Object.values(S.bau).some(b => b.id === ort.id && b.fertig);
-    return da ? `${n} macht man in: ${ort.name}. Geh hinein und stelle es dort her.` : `${n} macht man in: ${ort.name}. Das habt ihr noch nicht: baut das Gebäude zuerst${lv() < ort.lv ? ` (ab Level ${ort.lv})` : ""}.`;
+    return da ? `${n} macht man in: ${ort.name}${aus}. Geh hinein und stelle es dort her.` : `${n} macht man in: ${ort.name}${aus}. Das habt ihr noch nicht: baut das Gebäude zuerst${lv() < ort.lv ? ` (ab Level ${ort.lv})` : ""}.`;
   }
   function erklaer(t){
     t = String(t || ""); const SA = D().SACHEN;
@@ -2050,7 +2121,12 @@
 
   /* Kleine Bilder (Symbole) für Lager, Kosten und Katalog */
   const urlCache = {};
+  const urlZuWare = new Map();   /* Pipo 18.12.: Symbol antippen/darüberfahren = woher kommt die Ware */
   function symbolUrl(k){
+    if (urlCache["s" + k]) return urlCache["s" + k];
+    const u = symbolUrlNeu(k); urlZuWare.set(u, k); return u;
+  }
+  function symbolUrlNeu(k){
     return urlCache["s" + k] ||= (() => {
       const [c, gg] = leinwand(12, 12), f = (D().SACHEN[k] || {}).f || "#ccc";
       if (k === "holz"){ R(gg, 1, 4, 10, 4, "#8a5a32"); R(gg, 1, 4, 10, 1, "#b07a44"); R(gg, 9, 4, 2, 4, "#e0c08a"); R(gg, 2, 8, 9, 3, "#6a4228"); R(gg, 9, 8, 2, 3, "#e0c08a"); }
@@ -2075,7 +2151,11 @@
   const npcUrl = aus => urlCache["n" + JSON.stringify(aus)] ||= kind(0, aus, false).toDataURL();
 
   let wannZ = 0;
-  function buchZeigen(){ const buch = ov && ov.querySelector(".kh-buch"); if (!buch) return; buch.innerHTML = S.log.slice(0, 4).map(e => `<div>${e.t ? `<small class="kh-wann" data-t="${+e.t}">${E(wannText(e.t))}</small>` : ""}<b>${E(nameZeig(e.n))}</b> ${E(e.w)}</div>`).join(""); }
+  /* Pipo 18.12.: «die Meldungen buggen immer wieder rein» → nur neu zeichnen, wenn sich etwas geändert hat; nur eine wirklich neue Meldung gleitet herein */
+  let buchAlt = "", buchErste = "";
+  function buchZeigen(){ const buch = ov && ov.querySelector(".kh-buch"); if (!buch) return; const L = S.log.slice(0, 4), key = JSON.stringify(L.map(e => [e.n, e.w, e.t]));
+    if (key === buchAlt && buch.childElementCount) return; buchAlt = key; const erste = L[0] ? JSON.stringify([L[0].n, L[0].w, L[0].t]) : "", neu = buchErste && erste !== buchErste; buchErste = erste;
+    buch.innerHTML = L.map((e, i) => `<div${i === 0 && neu ? ' class="neu"' : ""}>${e.t ? `<small class="kh-wann" data-t="${+e.t}">${E(wannText(e.t))}</small>` : ""}<b>${E(nameZeig(e.n))}</b> ${E(e.w)}</div>`).join(""); }
   function oben(){
     if (!ov) return;
     const l = lv(), a = D().xpFuer(l), b = D().xpFuer(l + 1), q = l >= D().LEVEL ? 100 : Math.round((S.xp - a) / (b - a) * 100), gl = dorfGlanz();
@@ -2087,6 +2167,7 @@
     buchZeigen();
   }
   function panel(art){
+    if (art === "sterne"){ if (window.KlassenHofMehr) KlassenHofMehr.sternenladen(); return; }   /* Pipo 18.12.: Sterne-Shop in der Leiste */
     if (art === "auftraege"){ if (window.KlassenHofAuftrag) KlassenHofAuftrag.menu(); return; }
     if (art === "buch"){ if (window.KlassenHofGlanz) KlassenHofGlanz.buchMenu(); return; }
     if (art === "lager"){
@@ -2103,7 +2184,7 @@
       /* Pipo 18.12.: «zeige alle Gebäude, die man bauen kann, auch wenn das Level noch nicht reicht» */
       const alle = D().GEBAEUDE.filter(d => !d.fest).slice().sort((x, y) => x.lv - y.lv || x.name.localeCompare(y.name));
       const naechste = KATEGORIEN.map(([id, n]) => { const li = alle.filter(d => katVon(d) === id); return li.length ? `<div class="kh-titel2">${n} <small>${li.filter(d => d.lv <= l).length} von ${li.length} frei</small></div><div class="kh-balds">${li.map(d => `<div class="kh-bald${d.lv > l ? "" : " frei"}"><img src="${gebUrl(d)}" alt=""><b>${E(d.name)}</b><small>${d.lv > l ? `ab Level ${d.lv}` : "jetzt baubar"}</small><i>${E(d.macht || "")}</i></div>`).join("")}</div>` : ""; }).join("");
-      menu("Bauen", `<p>Tippe auf einen <b>Bauplatz</b> (Schild mit Hammer), um ein Gebäude zu wählen, oder auf freie Wiese im Dorf für Deko. Freie Bauplätze: <b>${frei}</b>.</p><p><b>${D().GEBAEUDE.length} Gebäude</b> mit je 10 Stufen (davon ${D().GEBAEUDE.filter(g => g.geh).length} Tierpark-Gehege für ${D().TIERARTEN.length} Tiere), <b>${D().DEKO.length} Deko-Sachen</b>, ${D().PFLANZEN.length} Pflanzen und ${D().ERWEITERUNG.length} Landstücke bis Level ${D().LEVEL}.</p><p>Hier siehst du <b>alle Gebäude</b>. Die grauen kommen mit einem höheren Dorf-Level.</p>${naechste}`, [], true);
+      menu("Bauen", `<p>Tippe im Dorf auf ein Schild mit Hammer. Frei: <b>${frei}</b> Plätze.</p>${naechste}`, [], true);
     }
   }
 
@@ -2132,7 +2213,7 @@
     ov = document.createElement("div"); ov.className = "kh"; ov.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-nein]"); if (!b) return; e.stopPropagation(); e.preventDefault(); hinweis(erklaer(b.dataset.nein), true); }, true); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Klassenhof Sonnweid");
     ov.innerHTML = `<div class="kh-kopf"><button class="kh-zu" data-act="schliessen">‹ Zurück</button><b class="kh-name">Klassenhof Sonnweid</b><button class="kh-spieler" data-act="spieler"></button><div class="kh-lv" data-act="level" role="button" tabindex="0" title="Was braucht es bis zum nächsten Level?"></div><div class="kh-gl"></div><div class="kh-fach"></div></div>
       <div class="kh-welt"><canvas></canvas><div class="kh-zoom"><button data-act="zoomrein" aria-label="Näher">+</button><button data-act="zoomraus" aria-label="Weiter weg">−</button><button data-act="chat" class="kh-chatknopf" aria-label="Chat">Chat</button></div><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
-      <div class="kh-leiste"><button data-p="bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="auftraege"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button></div>`;
+      <div class="kh-leiste"><button data-p="bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="sterne"><i class="kh-ic ic-stern">★</i>Sternenladen</button><button data-p="auftraege"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button></div>`;
     document.body.appendChild(ov); document.body.classList.add("kh-offen");
     cv = ov.querySelector("canvas"); g = cv.getContext("2d");
     /* Pipo 18.12. «1»: Bäume und Büsche wiegen sich im Wind. Oben stärker als unten, bei Sturm mehr. */
@@ -2145,6 +2226,20 @@
     boden = bodenEbene(S.land); neueLeute(); groesse(); oben();
     /* Symbole der Leiste als Pixelbilder */
     ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`; if (window.KlassenHofGlanz) ov.querySelector(".ic-buch").style.backgroundImage = `url(${KlassenHofGlanz.buchIcon()})`;
+    /* Waren-Symbol: Maus darüber = kurzer Satz, woher die Ware kommt; Antippen (ausserhalb von Knöpfen) = gleicher Satz */
+    const tipp = document.createElement("div"); tipp.className = "kh-tipp"; tipp.hidden = true; ov.appendChild(tipp);
+    const wareVon = el => el && el.tagName === "IMG" && urlZuWare.get(el.getAttribute("src"));
+    const tippZeig = (el, k) => { const n = (D().SACHEN[k] || { name: k === "taler" ? "Taler" : k }).name, w = woHer(k);
+      tipp.innerHTML = `<b>${E(n)}</b>${w ? `<span>${E(w)}</span>` : ""}`; tipp.hidden = false;
+      const r = el.getBoundingClientRect(), o = ov.getBoundingClientRect(), tw = Math.min(280, o.width - 16);
+      tipp.style.width = tw + "px"; tipp.style.left = Math.max(8, Math.min(o.width - tw - 8, r.left - o.left + r.width / 2 - tw / 2)) + "px";
+      const unten = r.bottom - o.top + 8, h = tipp.offsetHeight; tipp.style.top = (unten + h > o.height - 8 ? r.top - o.top - h - 8 : unten) + "px"; };
+    let tippBis = 0;
+    ov.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const k = wareVon(e.target); if (k) tippZeig(e.target, k); });
+    ov.addEventListener("pointerout", e => { if (e.pointerType === "mouse" && wareVon(e.target) && performance.now() > tippBis) tipp.hidden = true; });
+    ov.addEventListener("click", e => { const k = wareVon(e.target);
+      if (k && !e.target.closest("button, [data-act], [data-p], [data-geb], [data-laden], a")){ tippZeig(e.target, k); tippBis = performance.now() + 3500; clearTimeout(tipp._z); tipp._z = setTimeout(() => tipp.hidden = true, 3500); return; }
+      if (!tipp.hidden && performance.now() > tippBis) tipp.hidden = true; }, true);
     ov.addEventListener("click", e => {
       const a = e.target.closest("[data-act]"), p = e.target.closest("[data-p]"), f = e.target.closest("[data-fach]");
       if (a && a.dataset.act === "schliessen") close(); else if (a && a.dataset.act === "zu") zu();
@@ -2170,6 +2265,7 @@
     if (window.KlassenHofOnline) KlassenHofOnline.start();
     if (window.KlassenHofWelt) KlassenHofWelt.knopf(ov);
     if (window.KlassenHofLehrer) setTimeout(() => ov && KlassenHofLehrer.auftragZeigen(), 4000);
+    if (window.KlassenHofBesuch) setTimeout(() => ov && KlassenHofBesuch.anbieten(), 6000);   /* Pipo 18.12.: täglicher Besuch */
     raf = requestAnimationFrame(zeichnen);
     if (!localStorage.getItem(KEY)) setTimeout(() => hinweis("Hoi! Ich bin Esel Fridolin. Das ist euer gemeinsamer Hof: alle aus der Klasse arbeiten hier zusammen.", true), 500);
     namenPruefen();
@@ -2179,7 +2275,7 @@
   }
   function pokalUrl(){ return urlCache.pokal ||= (() => { const [c, gg] = leinwand(12, 12); R(gg, 2, 1, 8, 5, "#f0c040"); R(gg, 3, 1, 2, 3, "#f8e080"); R(gg, 0, 2, 2, 3, "#f0c040"); R(gg, 10, 2, 2, 3, "#f0c040"); R(gg, 5, 6, 2, 3, "#d8a020"); R(gg, 3, 9, 6, 2, "#8a5a32"); return umriss(c).toDataURL(); })(); }
   function tasten(e){ if (!ov || /INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); kamera(d[0] * 3 * T, d[1] * 3 * T); }
-  function close(){ if (!ov) return; if (window.KlassenHofOnline) KlassenHofOnline.stop(); angelSpiel = null; umzug = null; if (window.KlassenHofLern) KlassenHofLern.neu(); if (window.KlassenHofInnen) KlassenHofInnen.raus(); cancelAnimationFrame(raf); removeEventListener("resize", groesse); removeEventListener("keydown", tasten); ov.remove(); ov = null; document.body.classList.remove("kh-offen"); document.dispatchEvent(new CustomEvent("hof-zu")); }
+  function close(){ if (!ov) return; if (window.KlassenHofMusik) KlassenHofMusik.stopp(); if (window.KlassenHofOnline) KlassenHofOnline.stop(); angelSpiel = null; umzug = null; if (window.KlassenHofLern) KlassenHofLern.neu(); if (window.KlassenHofInnen) KlassenHofInnen.raus(); cancelAnimationFrame(raf); removeEventListener("resize", groesse); removeEventListener("keydown", tasten); ov.remove(); ov = null; document.body.classList.remove("kh-offen"); document.dispatchEvent(new CustomEvent("hof-zu")); }
   function bild(){ return `<img src="${(() => { const [c, gg] = leinwand(64, 48); R(gg, 0, 0, 64, 48, "#5aa843"); const d = gebaeudeBild(D().GEBAEUDE[0], 2, 0); gg.drawImage(d.c, 8, -2); return c.toDataURL(); })()}" alt="" style="width:100%;height:100%;image-rendering:pixelated;object-fit:cover">`; }
   /* Für die Vorschau: Zeit vorspulen (Felder wachsen) */
   /* Online-Spielstand (hof-online.js): neuer Stand vom Server, echte Kinder */
@@ -2206,27 +2302,53 @@
   /* Pipo 18.12.: «Chatfunktion … nur mit vorgefertigten Chats möglich» → nur feste Sätze, kein freier Text */
   const CHAT = ["Hallo!", "Tschüss!", "Danke!", "Super gemacht!", "Wollen wir zusammen arbeiten?", "Hilfst du mir?", "Ja, gerne!", "Nein, danke.", "Komm zu mir!", "Ich komme!",
     "Ich giesse die Felder.", "Ich ernte die Felder.", "Ich hacke Holz.", "Ich hole Steine.", "Ich füttere die Tiere.", "Wir brauchen Holz.", "Wir brauchen Steine.", "Wir brauchen Taler.",
-    "Was sollen wir bauen?", "Lass uns das Rathaus ausbauen!", "Schau dir mein Tier an!", "Das Dorf sieht toll aus!", "Bis morgen!", "Gute Idee!"];
+    "Was sollen wir bauen?", "Lass uns das Rathaus ausbauen!", "Schau dir mein Tier an!", "Das Dorf sieht toll aus!", "Bis morgen!", "Gute Idee!",
+    /* Pipo 18.12.: «Was sollen wir bauen» muss eine Antwort haben → Antworten (neue Sätze immer HINTEN anhängen, der Chat speichert die Nummer) */
+    "Einen Stall für Tiere!", "Ein Gehege für den Tierpark!", "Ein neues Haus!", "Eine Werkstatt!", "Mehr Felder!", "Etwas am Strand!", "Deko für das Dorf!", "Ich weiss es noch nicht.",
+    "Was machst du gerade?", "Wo bist du?", "Ich bin im Dorf.", "Ich bin in einem Haus.", "Ich bin am Strand.", "Was brauchen wir?", "Wie geht es dir?", "Mir geht es gut!",
+    "Ich muss jetzt gehen.", "Später vielleicht.", "Ich helfe dir!"];
+  /* Zu jeder Frage passende Antworten; sie stehen im Chat zuoberst, wenn jemand die Frage gestellt hat */
+  const CHAT_ANTWORT = { 4: [6, 7, 41], 5: [42, 6, 41, 7], 18: [24, 25, 26, 27, 28, 29, 30, 19, 31], 32: [10, 11, 12, 13, 14], 33: [34, 35, 36, 8], 37: [15, 16, 17, 28, 31], 38: [39, 6] };
+  const CHAT_GRUPPEN = [["Grüssen", [0, 1, 22, 38, 39, 40]], ["Fragen", [4, 5, 18, 32, 33, 37]], ["Antworten", [6, 7, 2, 23, 41, 42, 31]],
+    ["Bauen", [24, 25, 26, 27, 28, 29, 30, 19]], ["Arbeiten", [10, 11, 12, 13, 14, 15, 16, 17]], ["Treffen", [8, 9, 34, 35, 36]], ["Loben", [3, 20, 21]]];
   let chatGesehen = 0;
-  function chatSenden(an, i){
-    S.chat = (S.chat || []).concat([{ n: S.ich, an: an || "", s: i, z: jetzt() }]).slice(-30);
-    log(S.ich, an ? `schreibt ${an}: «${CHAT[i]}»` : `sagt allen: «${CHAT[i]}»`);
-    const ich = leute.find(x => x.ich); if (ich){ ich.sagt = CHAT[i]; ich.sagtBis = performance.now() + 6000; }
+  /* Pipo 18.12.: «eine Chatfunktion nur für mich» → Herr Wetter (Pipos Konto oder Lehrer-Passwort) darf eigenen Text schreiben, Kinder nur feste Sätze */
+  const chatText = c => c.x || CHAT[c.s] || "";
+  let lehrerChat = false;
+  const pipoKonto = () => { try { const k = JSON.parse(localStorage.getItem("konto.stand")); return !!(k && k.uid && PIPO_MAIL.includes(k.mail)); } catch (e){ return false; } };
+  function chatSenden(an, i, x){
+    const e = { n: S.ich, an: an || "", s: x ? -1 : i, z: jetzt() }; if (x) e.x = x;
+    S.chat = (S.chat || []).concat([e]).slice(-30); const txt = chatText(e);
+    log(S.ich, an ? `schreibt ${an}: «${txt}»` : `sagt allen: «${txt}»`);
+    const ich = leute.find(x => x.ich); if (ich){ ich.sagt = txt; ich.sagtBis = performance.now() + 6000; }
     speichern(); zu(); hinweis(an ? `Nachricht an ${an} geschickt.` : "Nachricht an alle geschickt.");
+  }
+  function chatAuswahl(an){
+    const knopf = i => `<button type="button" data-chat="${i}">${E(CHAT[i])}</button>`;
+    const frage = (S.chat || []).filter(c => c.n !== S.ich && (!c.an || c.an === S.ich) && (!an || c.n === an) && CHAT_ANTWORT[c.s] && c.z > jetzt() - 600000).pop();
+    const oben = frage ? `<p class="kh-chatgr frage">Antwort an ${E(nameZeig(frage.n))} auf «${E(CHAT[frage.s])}»</p><div class="kh-chat">${CHAT_ANTWORT[frage.s].map(knopf).join("")}</div>` : "";
+    return oben + CHAT_GRUPPEN.map(([n, l]) => `<p class="kh-chatgr">${n}</p><div class="kh-chat">${l.map(knopf).join("")}</div>`).join("");
   }
   function chatMenu(an){
     const alt = (S.chat || []).filter(c => !an || c.an === an || c.n === an || !c.an).slice(-8).reverse()
-      .map(c => `<li><b>${E(c.n)}</b>${c.an ? " an " + E(c.an === S.ich ? "dich" : c.an) : ""}: ${E(CHAT[c.s] || "")}</li>`).join("");
-    const m = menu(an ? "Nachricht an " + E(an) : "Chat mit allen", `<p>Wähle einen Satz. Eigene Texte gibt es nicht.</p>
-      <div class="kh-chat">${CHAT.map((t, i) => `<button type="button" data-chat="${i}">${E(t)}</button>`).join("")}</div>${alt ? `<p><b>Zuletzt</b></p><ul class="kh-chatliste">${alt}</ul>` : ""}`, [], true);
-    (m || ov).querySelectorAll("[data-chat]").forEach(b => b.onclick = () => chatSenden(an, +b.dataset.chat));
+      .map(c => `<li><b>${E(c.n)}</b>${c.an ? " an " + E(c.an === S.ich ? "dich" : c.an) : ""}: ${E(chatText(c))}</li>`).join("");
+    const frei = pipoKonto() || lehrerChat;
+    const eigen = frei ? `<p class="kh-chatgr frage">Eigener Text (nur Herr Wetter)</p><div class="kh-nein kh-chatfrei"><input maxlength="140" placeholder="Nachricht schreiben" aria-label="Eigene Nachricht"><button type="button" class="kh-knopf klein" data-chatfrei="1"><b>Senden</b></button></div>`
+      : `<details class="kh-chatlehrer"><summary>Herr Wetter: eigenen Text schreiben</summary><div class="kh-nein"><input type="password" placeholder="Passwort" aria-label="Passwort"><button type="button" class="kh-knopf klein" data-chatpw="1"><b>Freischalten</b></button></div></details>`;
+    const m = menu(an ? "Nachricht an " + E(an) : "Chat mit allen", `${frei ? "" : "<p>Wähle einen Satz.</p>"}${eigen}
+      ${chatAuswahl(an)}${alt ? `<p><b>Zuletzt</b></p><ul class="kh-chatliste">${alt}</ul>` : ""}`, [], true);
+    const box = m || ov;
+    box.querySelectorAll("[data-chat]").forEach(b => b.onclick = () => chatSenden(an, +b.dataset.chat));
+    const fb = box.querySelector("[data-chatfrei]"); if (fb){ const inp = fb.parentNode.querySelector("input"); const los = () => { const t = String(inp.value).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 140); if (t) chatSenden(an, -1, t); };
+      fb.onclick = los; inp.onkeydown = e => { if (e.key === "Enter") los(); }; }
+    const pb = box.querySelector("[data-chatpw]"); if (pb) pb.onclick = async () => { const ok = (await sha(String(pb.parentNode.querySelector("input").value).trim())) === LEHRER_HASH; if (ok){ lehrerChat = true; chatMenu(an); } else hinweis("Das Passwort stimmt nicht."); };
   }
   function chatPruefen(){
     if (!chatGesehen) chatGesehen = jetzt() - 60000;   /* beim Öffnen nur Nachrichten der letzten Minute */
     const neu = (S.chat || []).filter(c => c.z > chatGesehen && c.n !== S.ich);
     for (const c of neu){
-      const l = leute.find(x => x.echt && x.n === c.n); if (l){ l.sagt = CHAT[c.s]; l.sagtBis = performance.now() + 7000; }
-      if (!c.an || c.an === S.ich) hinweis(`${c.n}${c.an ? " an dich" : ""}: «${CHAT[c.s] || ""}»`, true);
+      const l = leute.find(x => x.echt && x.n === c.n); if (l){ l.sagt = chatText(c); l.sagtBis = performance.now() + 7000; }
+      if (!c.an || c.an === S.ich) hinweis(`${c.n}${c.an ? " an dich" : ""}: «${chatText(c)}»`, true);
     }
     if (neu.length) chatGesehen = Math.max(...neu.map(c => c.z));
   }
@@ -2242,7 +2364,7 @@
   }
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
-    _innen: () => ({ nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();

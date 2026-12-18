@@ -261,6 +261,8 @@ export async function abgleichen(fb, user){
   }
   /* E-Mail des Kontos merken (nur auf diesem Gerät): sterne.js schenkt dem Konto von Pipo 10'000 Sterne (Pipo 18.12.) */
   if (user.email) s.mail = String(user.email).toLowerCase();
+  /* Name des Kontos merken: passwort.js öffnet die Spiele für freigeschaltete Konten wie «Lio47» (Pipo 18.12.) */
+  if (user.displayName) s.name = String(user.displayName).normalize("NFC").trim().toLowerCase();
   standSpeichern(s);
   fbAktiv = fb; uidAktiv = uid;
   await hochladen();
