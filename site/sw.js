@@ -1,9 +1,11 @@
 /* Service Worker von pipoamchoche.ch
    - Seiten und Dateien der eigenen Website: zuerst aus dem Netz (damit Änderungen sofort ankommen),
      ohne Netz aus dem Zwischenspeicher.
+   - Dateien mit Versionsnummer (…?v=12) und Schriften: sofort aus dem Zwischenspeicher, im Hintergrund
+     wird nachgeladen (Pipo 2026-12-18: «wieso läd alles so langsam»). Wer eine Datei ändert, erhöht ?v=.
    - Alles von anderen Adressen (Firebase, Google, Übersetzung) wird nicht angefasst und nie gespeichert.
    Bei Änderungen an dieser Datei VERSION erhöhen: dann wird der alte Zwischenspeicher gelöscht. */
-const VERSION = "v65";
+const VERSION = "v66";
 const CACHE = "pipo-" + VERSION;
 const GRUNDSEITEN = [
   "/",
@@ -43,6 +45,20 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin) return;            // Firebase & Co. nie speichern
   if (url.pathname.startsWith("/__/")) return;                  // Firebase-Anmeldeseiten
   if (url.pathname === "/sw.js") return;
+
+  if (url.searchParams.has("v") || url.pathname.startsWith("/fonts/")){
+    e.respondWith(
+      caches.open(CACHE).then((c) => c.match(req).then((hit) => {
+        const netz = fetch(req).then((res) => {
+          if (res && res.ok && res.type === "basic") c.put(req, res.clone()).catch(() => {});
+          return res;
+        });
+        if (hit){ e.waitUntil(netz.catch(() => {})); return hit; }
+        return netz.catch(() => caches.match(req, { ignoreSearch: true }).then((s) => s || Response.error()));
+      }))
+    );
+    return;
+  }
 
   e.respondWith(
     fetch(req, { cache: "no-cache" })
