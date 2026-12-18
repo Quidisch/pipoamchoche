@@ -202,8 +202,12 @@ const ZUFALL = (() => {
   /* zufall: "kopf:<thema>" = Aufgaben aus ../schueler/kopfrechnen-aufgaben.js (KopfAufgaben, gleiche Themen wie das Kopfrechnen-Spiel) */
   const KOPF = (id, s) => { const q = window.KopfAufgaben.neu(id, s), f = q.f.replace(/\?/g, "__");
     return (f.includes("__") ? f : f + " = __") + " | " + String(q.a).replace(".", ","); };
-  return a => { const kid = /^kopf:/.test(a.zufall || "") && window.KopfAufgaben ? a.zufall.slice(5) : null;
-    const f = kid ? (s => KOPF(kid, s)) : ART[a.zufall]; if (!f) return null; const s = Math.min(3, Math.max(1, Math.round(+a.stufe || 1))), n = Math.min(20, Math.max(1, Math.round(+a.anzahl || 8)));
+  /* zufall: "kopf6:<thema>" = 6. Klasse aus ../schueler/kopfrechnen-aufgaben-6.js (KopfAufgaben6, Pipo 18.12.) */
+  const KOPF6 = (id, s) => { const q = window.KopfAufgaben6.neu(id, s), f = q.f.replace(/\?/g, "__");
+    return (f.includes("__") ? f : f + " = __") + " | " + String(q.a).replace(".", ","); };
+  return a => { const kid = /^kopf:/.test(a.zufall || "") && window.KopfAufgaben ? a.zufall.slice(5) : null,
+      k6 = /^kopf6:/.test(a.zufall || "") && window.KopfAufgaben6 ? a.zufall.slice(6) : null;
+    const f = kid ? (s => KOPF(kid, s)) : k6 ? (s => KOPF6(k6, s)) : ART[a.zufall]; if (!f) return null; const s = Math.min(3, Math.max(1, Math.round(+a.stufe || 1))), n = Math.min(20, Math.max(1, Math.round(+a.anzahl || 8)));
     const seen = new Set(); for (let t = 0; seen.size < n && t < 500; t++) seen.add(f(s)); return [...seen].join("\n"); };
 })();
 function rechnenItems(a){
