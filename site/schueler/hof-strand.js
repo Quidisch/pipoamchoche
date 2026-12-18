@@ -66,14 +66,7 @@
     R(g, x, y + w, 26, 8, K); R(g, x + 1, y + 1 + w, 24, 5, "#b07a44"); R(g, x + 1, y + 1 + w, 24, 1, "#d09a5a"); R(g, x + 8, y + 2 + w, 2, 4, "#7a4a28"); R(g, x + 16, y + 2 + w, 2, 4, "#7a4a28");
     R(g, x + 4, y - 3 + w, 1, 6, "#5e3a22"); R(g, x + 21, y - 3 + w, 1, 6, "#5e3a22");
   }
-  /* Sonnenschirm einmal pro Farbe malen, dann nur noch als Bild (schneller) */
-  const schirmCache = new Map();
   function schirm(g, x, y, f){
-    let c = schirmCache.get(f);
-    if (!c){ c = document.createElement("canvas"); c.width = 20; c.height = 28; schirmMalen(c.getContext("2d"), 9, 21, f); schirmCache.set(f, c); }
-    g.drawImage(c, Math.round(x) - 9, Math.round(y) - 21);
-  }
-  function schirmMalen(g, x, y, f){
     R(g, x, y - 14, 1, 16, "#8a8a94");
     R(g, x - 8, y - 14, 17, 1, K);
     for (let i = 0; i < 6; i++){ const b = 4 + i * 3; for (let k = 0; k < b; k++) R(g, x - Math.floor(b / 2) + k, y - 20 + i, 1, 1, Math.floor((k - b / 2 + 20) / 3) % 2 ? f : "#f8f4e8"); }
@@ -104,8 +97,7 @@
   /* Wellen an der Küste, die hin- und herlaufen */
   function boden(g, t){
     const yb = MEER_Y * T, s = Math.sin(t / 1100) * 2.5;
-    const m = g.getTransform(), xa = -m.e - 16, xb = -m.e + g.canvas.width + 16;   /* nur sichtbare Wellen */
-    for (let x = -28 * T; x < 50 * T; x += 8){ if (x < xa || x > xb) continue; const off = Math.sin(t / 900 + x / 37) * 1.5 + s; R(g, x, yb + 3 + off, 5, 1, "rgba(248,248,240,.75)"); if ((x / 8) % 3 === 0) R(g, x + 2, yb + 9 + off * .6, 4, 1, "rgba(248,248,240,.45)"); }
+    for (let x = -28 * T; x < 50 * T; x += 8){ const off = Math.sin(t / 900 + x / 37) * 1.5 + s; R(g, x, yb + 3 + off, 5, 1, "rgba(248,248,240,.75)"); if ((x / 8) % 3 === 0) R(g, x + 2, yb + 9 + off * .6, 4, 1, "rgba(248,248,240,.45)"); }
     R(g, -28 * T, yb - 1 + Math.max(0, s), 78 * T, 1, "rgba(200,170,110,.5)");
   }
   window.KlassenHofStrand = { objekte, boden, schiffHier, ZWECK };

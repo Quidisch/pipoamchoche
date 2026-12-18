@@ -263,9 +263,7 @@
       default: R(g, x + 1, y - 3, 1, 3, gr); if (reif) R(g, x, y - 4, 3, 2, f1);
     }
   }
-  /* Pipo 18.12. «es lägt extrem»: Feldbilder nur einmal malen, nicht in jedem Bild neu */
-  function feldBild(c, s, nass, unkraut, wind){ return einmal(`feld|${c || ""}|${s}|${nass ? 1 : 0}|${unkraut ? 1 : 0}|${wind ? 1 : 0}`, () => feldMalen(c, s, nass, unkraut, wind)); }
-  function feldMalen(c, s, nass, unkraut, wind){
+  function feldBild(c, s, nass, unkraut, wind){
     const [cv, g] = leinwand(T, T + 10);
     const o = 10;
     R(g, 0, o, T, T, nass ? "#4a2c1a" : "#7a4e2e");
@@ -1162,12 +1160,7 @@
   const ZIFF = { "Z": "111001010100111", "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101110100110101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111", B: "110101110101110", H: "101101111101101", N: "111101101101101", O: "111101101101111", F: "111100110100100", "?": "111001011000010" };
   Object.assign(ZIFF, { R: "110101110101101", T: "111010010010010", U: "101101101101111" });
   function pixFlach(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m) for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, f); cx += 4; } }
-  /* Pixelschrift als fertiges Bildchen zwischenspeichern (vorher bis 30 Rechtecke pro Buchstabe in jedem Bild) */
-  const pixCache = new Map();
-  function pixText(g, txt, x, y, f){ txt = String(txt); const key = txt + "|" + f; let b = pixCache.get(key);
-    if (!b){ if (pixCache.size > 400) pixCache.clear(); const [c, cg] = leinwand(txt.length * 4 + 2, 7); pixTextMalen(cg, txt, 1, 1, f); b = c; pixCache.set(key, b); }
-    g.drawImage(b, Math.round(x) - 1, Math.round(y) - 1); }
-  function pixTextMalen(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m){ for (let i = 0; i < 15; i++) if (m[i] === "1"){ R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, K); } for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3) - 1, y + Math.floor(i / 3) - 1, 1, 1, f); } cx += 4; } }
+  function pixText(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m){ for (let i = 0; i < 15; i++) if (m[i] === "1"){ R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, K); } for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3) - 1, y + Math.floor(i / 3) - 1, 1, 1, f); } cx += 4; } }
 
   /* ================= Zeichnen ================= */
   let rand = null;
@@ -1189,14 +1182,12 @@
     g.setTransform(1, 0, 0, 1, ox, oy);
     g.drawImage(boden, X0, Y0);
     /* Wasser glitzert */
-    const sx0 = -ox / T - 1, sx1 = (vw - ox) / T + 1, sy0 = -oy / T - 1, sy1 = (vh - oy) / T + 1;   /* nur sichtbares Wasser */
-    const sicht = (px, py) => px > -ox - 48 && px < vw - ox + 48 && py > -oy - 48 && py < vh - oy + 48;   /* Bäume/Büsche ausserhalb des Bildes nicht zeichnen */
-    for (const [x, y] of WASSER){ if (x < sx0 || x > sx1 || y < sy0 || y > sy1) continue; const k = Math.floor(t / 400 + x * 3 + y * 5) % 4; R(g, x * T + 3 + k * 2, y * T + 4 + (k % 2) * 6, 4, 1, "#a8dcf8"); R(g, x * T + 9 - k, y * T + 11, 3, 1, "#5fb0e8"); }
+    for (const [x, y] of WASSER){ const k = Math.floor(t / 400 + x * 3 + y * 5) % 4; R(g, x * T + 3 + k * 2, y * T + 4 + (k % 2) * 6, 4, 1, "#a8dcf8"); R(g, x * T + 9 - k, y * T + 11, 3, 1, "#5fb0e8"); }
     if (window.KlassenHofGlanz) KlassenHofGlanz.boden(g, t, dt);
     if (window.KlassenHofStrand) KlassenHofStrand.boden(g, t);
     const objekte = [];
     /* Wald + Steinbruch */
-    for (let y = 0; y < 4; y++) for (let x = XA; x < 20; x++) if (WALD(x, y) && sicht(x * T, y * T)){ seed = x * 7 + y; objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild(hash2(x, y) < .3 ? "tanne" : "laub", Math.floor(hash2(y, x + 9) * 5)), x * T - 4 + ((y % 2) * 6), y * T - 14) }); }
+    for (let y = 0; y < 4; y++) for (let x = XA; x < 20; x++) if (WALD(x, y)){ seed = x * 7 + y; objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild(hash2(x, y) < .3 ? "tanne" : "laub", Math.floor(hash2(y, x + 9) * 5)), x * T - 4 + ((y % 2) * 6), y * T - 14) }); }
     /* Pipo 18.12.: «beim Steinbruch und bei anderen Dingen, die man nicht kennt, so eine Sprechblase» → schwebende Blase mit Bild, was man dort tun kann */
     const tunBlase = (qx, qy, icon) => { qy += Math.round(Math.sin(performance.now() / 350 + qx) * 2);
       kreis(g, qx, qy, 9, K); kreis(g, qx, qy, 8, "#fff8e8"); R(g, qx - 2, qy + 8, 4, 3, "#fff8e8"); R(g, qx - 1, qy + 10, 2, 2, K);
@@ -1237,11 +1228,7 @@
       tunBlase(x0 + 40, -16, "pickel"); } });
     /* Geröllfeld mit weichem Rand */
     objekte.push({ y: 2 * T, d: () => { const cx = 29.5 * T, cy = 3.2 * T, rx = 44, ry = 13;
-      /* einmal malen, dann nur noch als Bild (vorher über 1000 Pixel pro Bild) */
-      const bild = einmal("geroell", () => { const [c, cg] = leinwand(rx * 2 + 1, ry * 2 + 1), oy = Math.round(cy) - ry;
-        for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++){ const d = (x / rx) ** 2 + (y / ry) ** 2 + (hash2(x + 99, y + 7) - .5) * .35; if (d > 1 || cy + y < 2.4 * T) continue; const h = hash2(x, y); R(cg, x + rx, Math.round(cy + y) - oy, 1, 1, d > .8 ? (h < .5 ? "#8a9a5a" : "#a89c88") : h < .15 ? "#8a7e6a" : h < .3 ? "#c8bca8" : "#b0a490"); }
-        return c; });
-      g.drawImage(bild, Math.round(cx) - rx, Math.round(cy) - ry); } });
+      for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++){ const d = (x / rx) ** 2 + (y / ry) ** 2 + (hash2(x + 99, y + 7) - .5) * .35; if (d > 1 || cy + y < 2.4 * T) continue; const h = hash2(x, y); R(g, cx + x, cy + y, 1, 1, d > .8 ? (h < .5 ? "#8a9a5a" : "#a89c88") : h < .15 ? "#8a7e6a" : h < .3 ? "#c8bca8" : "#b0a490"); } } });
     for (const [sx, sy, v] of [[28, 2.9, 0], [30.6, 2.7, 1], [29.6, 3.4, 0], [31.1, 3.3, 1]]) objekte.push({ y: sy * T + 10, d: () => g.drawImage(steinBild(v), Math.round(sx * T), Math.round(sy * T)) });
     /* Holzkran mit hängendem Steinblock */
     objekte.push({ y: 3.4 * T, d: () => { const kx = 27.3 * T, ky = 3.4 * T; R(g, kx, ky - 34, 3, 36, "#6a4228"); R(g, kx + 1, ky - 34, 1, 36, "#a8743f"); R(g, kx - 2, ky - 34, 26, 3, "#6a4228"); R(g, kx - 2, ky - 34, 26, 1, "#a8743f"); linie(g, kx + 2, ky - 22, kx + 14, ky - 33, "#6a4228");
@@ -1249,15 +1236,15 @@
     /* Lore auf Schienen */
     objekte.push({ y: 3.9 * T, d: () => { const lx = 29.9 * T, ly = 3.4 * T; for (let k = -10; k < 30; k += 4) R(g, lx + k, ly + 10, 2, 2, "#6a4228"); R(g, lx - 12, ly + 9, 42, 1, "#5a5a64"); R(g, lx - 12, ly + 11, 42, 1, "#5a5a64");
       R(g, lx, ly, 14, 7, K); R(g, lx + 1, ly + 1, 12, 5, "#8a5a32"); R(g, lx + 1, ly + 1, 12, 1, "#a8743f"); oval(g, lx + 7, ly, 5, 2, "#9a98a4"); oval(g, lx + 5, ly - 1, 2, 1, "#bcbac4"); R(g, lx + 2, ly + 7, 3, 3, K); R(g, lx + 9, ly + 7, 3, 3, K); } });
-    for (let y = 0; y < 5; y++) for (let x = 23; x < MW; x++) if ((x < 27 || (x > 32 && x !== 48 && y < 3)) && (x + y) % 2 === 0 && !(y === 4 && x === 23) && sicht(x * T, y * T)) objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild((x + y) % 3 === 0 ? "tanne" : "laub", (x * 3 + y) % 5), x * T - 4 + (y % 2) * 6, y * T - 14) });
+    for (let y = 0; y < 5; y++) for (let x = 23; x < MW; x++) if ((x < 27 || (x > 32 && x !== 48 && y < 3)) && (x + y) % 2 === 0 && !(y === 4 && x === 23)) objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild((x + y) % 3 === 0 ? "tanne" : "laub", (x * 3 + y) % 5), x * T - 4 + (y % 2) * 6, y * T - 14) });
     /* Rand: Bäume und Büsche (wie ein Rahmen) */
-    for (let y = YA + 1; y < STRAND_Y; y++){ if (y % 2 === 0 && sicht(X0, y * T)) objekte.push({ y: y * T + 14, d: () => g.drawImage(buschBild((y * 5) % 6), X0, y * T + 4) }); }
+    for (let y = YA + 1; y < STRAND_Y; y++){ if (y % 2 === 0) objekte.push({ y: y * T + 14, d: () => g.drawImage(buschBild((y * 5) % 6), X0, y * T + 4) }); }
     if (window.KlassenHofAltstadt) KlassenHofAltstadt.objekte(objekte, g, t);
     if (window.KlassenHofDorf) KlassenHofDorf.objekte(objekte, g, t);
     if (MH <= STRAND_Y) for (let x = XA; x < MW; x++) if (x % 3 === 0 && !BACH(x, MH - 1)) objekte.push({ y: MH * T + 8, d: () => g.drawImage(buschBild((x * 7) % 6), x * T, (MH - 1) * T + 8) });
     for (let n = 1; n < LAND.length; n++){ if (hat(n)) continue; const l = LAND[n], e = D().ERWEITERUNG[n - 1], z = String(e.lv);
       objekte.push({ y: (l.s[1] + 1) * T, d: () => { const sx = l.s[0] * T, sy = l.s[1] * T; R(g, sx + 9, sy + 14, 3, 12, "#5e3a22"); R(g, sx - 1, sy - 1, 23 + (z.length - 1) * 4, 16, K); R(g, sx, sy, 21 + (z.length - 1) * 4, 14, "#e0c08a"); R(g, sx + 4, sy + 5, 7, 5, "#84848e"); R(g, sx + 5, sy + 3, 5, 3, K); R(g, sx + 6, sy + 4, 3, 2, "#e0c08a"); pixText(g, z, sx + 14, sy + 4, "#f0c040"); } });
-      for (let y = l.y; y < l.y + l.h; y += 2) for (let x = l.x + 1; x < l.x + l.w; x += 3) if (!BACH(x, y) && !WEG(x, y) && !SEE(x, y) && !(x === l.s[0] + 1 && Math.abs(y - l.s[1]) < 2) && sicht(x * T, y * T)) objekte.push({ y: y * T + 12, d: () => g.drawImage(buschBild((x * 3 + y) % 6), x * T + (y % 4) * 2, y * T) }); }
+      for (let y = l.y; y < l.y + l.h; y += 2) for (let x = l.x + 1; x < l.x + l.w; x += 3) if (!BACH(x, y) && !WEG(x, y) && !SEE(x, y) && !(x === l.s[0] + 1 && Math.abs(y - l.s[1]) < 2)) objekte.push({ y: y * T + 12, d: () => g.drawImage(buschBild((x * 3 + y) % 6), x * T + (y % 4) * 2, y * T) }); }
     for (const l of lampen()) objekte.push({ y: l.y * T + 15, d: () => { const x = l.x * T + (l.seite ? 3 : 8), y = l.y * T + 15, an = window.KlassenHofWelt && KlassenHofWelt.dunkel() > .1;
       R(g, x - 2, y - 1, 6, 2, "#2a2a32"); R(g, x, y - 20, 2, 20, "#2a2a32"); R(g, x - 2, y - 25, 6, 6, "#2a2a32"); R(g, x - 1, y - 24, 4, 4, an ? "#fff4b0" : "#c8c0a0"); R(g, x - 1, y - 26, 4, 1, "#2a2a32"); } });
     for (const sp of SPEZIAL) if (hat(sp.land)) objekte.push({ y: sp.y * T + 15, d: () => { const b = spezialBild(sp.art); g.drawImage(b, sp.x * T - 4, sp.y * T - 8); if (Math.floor(t / 600) % 4 === 0) R(g, sp.x * T + 6, sp.y * T - 12, 2, 2, "#fff8c0");
@@ -1408,12 +1395,9 @@
   function fahne(x, y, t){ R(g, x, y - 12, 1, 13, "#5a5a64"); const k = Math.floor(t / 250) % 2; for (let r = 0; r < 5; r++) R(g, x + 1, y - 12 + r, 6 + (r % 2 === k ? 1 : 0) - Math.abs(r - 2), 1, "#d83a2e"); }
   function platzLeer(p, t){
     const px = p.x * T, py = p.y * T, w = p.w * T, h = p.h * T;
-    /* Rahmen einmal malen und als Bild wiederverwenden (schneller) */
-    g.drawImage(einmal(`leer|${w}|${h}`, () => { const [c, cg] = leinwand(w, h);
-      cg.fillStyle = "rgba(120,80,40,.28)"; cg.fillRect(2, 2, w - 4, h - 4);
-      for (let k = 0; k < w - 4; k += 4){ R(cg, 2 + k, 2, 2, 1, "#f8f0dc"); R(cg, 2 + k, h - 3, 2, 1, "#f8f0dc"); }
-      for (let k = 0; k < h - 4; k += 4){ R(cg, 2, 2 + k, 1, 2, "#f8f0dc"); R(cg, w - 3, 2 + k, 1, 2, "#f8f0dc"); }
-      return c; }), Math.round(px), Math.round(py));
+    g.fillStyle = "rgba(120,80,40,.28)"; g.fillRect(px + 2, py + 2, w - 4, h - 4);
+    for (let k = 0; k < w - 4; k += 4){ R(g, px + 2 + k, py + 2, 2, 1, "#f8f0dc"); R(g, px + 2 + k, py + h - 3, 2, 1, "#f8f0dc"); }
+    for (let k = 0; k < h - 4; k += 4){ R(g, px + 2, py + 2 + k, 1, 2, "#f8f0dc"); R(g, px + w - 3, py + 2 + k, 1, 2, "#f8f0dc"); }
     /* Schild «Bauplatz» mit Hammer */
     const sx = px + w / 2 - 6, sy = py + h / 2 - 8, b = Math.floor(t / 600) % 2;
     R(g, sx + 5, sy + 8, 2, 8, "#6a4228"); R(g, sx - 1, sy - 1, 14, 11, K); R(g, sx, sy, 12, 9, "#e0c08a"); R(g, sx + 3, sy + 2 + b, 6, 2, "#84848e"); R(g, sx + 5, sy + 4 + b, 2, 4, "#8a5a32");

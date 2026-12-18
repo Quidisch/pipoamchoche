@@ -40,12 +40,6 @@ jobs:
             rm -rf "site/$d" && mkdir -p "site/$d"
             printf '<!DOCTYPE html>\n<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/"><title>Pipo am choche</title></head><body><a href="/">Zur Startseite</a></body></html>\n' > "site/$d/index.html"
           done
-      # Schneller laden (Pipo 2026-12-18): JS/CSS verkleinern, Schülerbereich-Skripte parallel laden (tools/schneller.js).
-      # Klappt etwas nicht, wird die Website unverändert veröffentlicht.
-      - run: |
-          npm install --silent --no-save --no-package-lock --prefix /tmp/eb esbuild@0.24.2 \
-            && NODE_PATH=/tmp/eb/node_modules node tools/schneller.js site \
-            || echo "Verkleinern übersprungen"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
