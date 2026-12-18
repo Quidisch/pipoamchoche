@@ -22,7 +22,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-welt canvas{image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;display:block}
 .kh-buch{position:absolute;left:10px;bottom:10px;max-width:min(330px,60%);display:flex;flex-direction:column;gap:3px;pointer-events:none}
 .kh-buch div{background:rgba(43,29,20,.78);color:#f8f0dc;font-size:12px;padding:3px 7px;box-shadow:0 0 0 1px #2b1d14}
-.kh-buch div:first-child{animation:kh-rein .4s steps(4)}
+.kh-buch div.neu{animation:kh-rein .4s steps(4)}
 .kh-buch b{color:#f0c040}
 .kh-buch .kh-wann{color:#c8b898;font-size:11px;margin-right:6px}
 @keyframes kh-rein{from{transform:translateX(-12px);opacity:0}}
@@ -113,7 +113,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
   .kh-buch{display:none}
   .kh-leiste button{padding:7px 10px;font-size:14px}
 }
-@media (prefers-reduced-motion:reduce){.kh-menu,.kh-ak,.kh-hinweis,.kh-buch div:first-child{animation:none}}
+@media (prefers-reduced-motion:reduce){.kh-menu,.kh-ak,.kh-hinweis,.kh-buch div.neu{animation:none}}
 /* Tiere */
 .kh-tiere{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding-bottom:10px}
 .kh-tier{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:#f8f0dc;padding:6px 5px 8px;box-shadow:0 0 0 2px #2b1d14,inset -2px -2px 0 #e0c08a}
