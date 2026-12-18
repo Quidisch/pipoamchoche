@@ -15,7 +15,7 @@
   const zwischen = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 
   /* Was Gäste gerne kaufen und wie viel sie pro Stück zahlen */
-  const PREIS = { weizen: 2, ruebli: 2, kartoffel: 2, salat: 2, mais: 2, erdbeere: 3, tomate: 3, sonnenblume: 3, kuerbis: 4, kohl: 3, lavendel: 4, heidelbeere: 4, raps: 3, kraeuter: 4, melone: 5,
+  const PREIS = { weizen: 2, ruebli: 2, kartoffel: 2, salat: 2, mais: 2, erdbeere: 3, tomate: 3, sonnenblume: 3, kuerbis: 4, kohl: 3, lavendel: 4, heidelbeere: 4, raps: 3, kraeuter: 4, melone: 5, zwiebel: 2, bohne: 2, erbse: 2, gurke: 2, himbeere: 2, zucchetti: 2, knoblauch: 2, spinat: 2, randen: 2, hafer: 2, paprika: 3, roggen: 3, gerste: 3, lauch: 4, johannisbeere: 4, chili: 4, aubergine: 4, spargel: 4, flachs: 4, reis: 4, baumwolle: 5, hopfen: 5, artischocke: 5, safran: 5, ananas: 6, teestrauch: 6, vanille: 7, kaffee: 7, kakao: 8, drachenfrucht: 9, goldweizen: 9, sonnenstern: 11,
     eier: 4, milch: 4, wolle: 5, honig: 6, mehl: 5, brot: 7, kaese: 8, bretter: 4, fisch: 7, apfel: 3, pilze: 5, butter: 6, saft: 7, most: 7, kuchen: 12, pizza: 14, topf: 9, korb: 9, strauss: 8, glace: 6 };
   const NAMEN = ["Frau Keller", "Herr Brunner", "Frau Huber", "Herr Graf", "Frau Steiner", "Herr Frei", "Frau Moser", "Herr Baumann", "Frau Lüthi", "Herr Zbinden", "Frau Egli", "Herr Wyss", "Familie Kunz", "Frau Bachmann", "Herr Roth", "Frau Gerber"];
   const HER = ["Bern", "Luzern", "Basel", "Chur", "Genf", "Lugano", "Thun", "Schaffhausen", "Winterthur", "Sitten", "Zug", "Aarau", "Freiburg", "Neuenburg", "Glarus", "Solothurn"];
