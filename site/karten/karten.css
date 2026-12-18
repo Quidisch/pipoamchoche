@@ -527,3 +527,6 @@ label.fr-tut-lehrer{display:block}
 .fr-randlos-schalter{display:flex;align-items:center;gap:10px;background:var(--p);border-radius:12px;padding:12px 14px;margin:12px 0;cursor:pointer;font-weight:700}
 .fr-randlos-schalter input{width:22px;height:22px;accent-color:var(--akz)}
 .fr-randlos-schalter small{display:block;font-weight:400;color:var(--muted)}
+
+/* Pipo 18.12.: Bot-Partie kostet 1 Stern */
+.fr-klein{font-size:.85em;opacity:.75;margin-top:.3em}
