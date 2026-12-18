@@ -1181,6 +1181,12 @@
     /* Teilchen: Rauch, Funken */
     teilchen = teilchen.filter(p => (p.t -= dt) > 0);
     for (const p of teilchen){ p.x += p.vx * dt; p.y += p.vy * dt; if (p.f === "rauch"){ const s = p.t > 1200 ? 2 : p.t > 600 ? 3 : 2; R(g, p.x, p.y, s, s, p.t > 900 ? "#d8d4cc" : "#b8b4ac"); } else { R(g, p.x, p.y, 1, 1, p.f); p.vy += .0002 * dt; } }
+    /* Sprechblasen (Chat) */
+    { const jetztP = performance.now(); g.save(); g.font = "bold 7px sans-serif"; g.textBaseline = "middle";
+      for (const l of leute) if (l.sagt && l.sagtBis > jetztP){ const tw = Math.ceil(g.measureText(l.sagt).width) + 6, bx = Math.round(l.x - tw / 2), by = Math.round(l.y - 34);
+        R(g, bx - 1, by - 1, tw + 2, 12, K); R(g, bx, by, tw, 10, "#fffaf0"); R(g, Math.round(l.x) - 1, by + 11, 3, 2, K); R(g, Math.round(l.x), by + 10, 1, 2, "#fffaf0");
+        g.fillStyle = "#2a2a32"; g.fillText(l.sagt, bx + 3, by + 5.5); }
+      g.restore(); }
     zahlen = zahlen.filter(z => (z.t -= dt) > 0);
     for (const z of zahlen) if (z.f === "herz") herz(z.x, z.y - (1400 - z.t) / 50); else pixText(g, z.txt, Math.round(z.x - 4), Math.round(z.y - (1400 - z.t) / 60), z.f);
     /* Schmetterlinge, Vögel, Wolkenschatten */
@@ -1251,6 +1257,8 @@
     if (window.KlassenHofBahn && KlassenHofBahn.klick(wx, wy, x, y)) return;
     const nah = tiere.filter(a => a.art && Math.abs(a.x - wx) < 8 && wy < a.y + 3 && wy > a.y - 16).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (nah){ tierMenu(nah.u); return; }
+    const echt = leute.find(l => l.echt && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
+    if (echt){ kindMenu(echt); return; }
     const npc = leute.find(l => l.npc && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
     if (npc && window.KlassenHofMehr){ KlassenHofMehr.bewohnerMenu(npc); return; }
     const w = wasDa(x, y);
@@ -1827,7 +1835,7 @@
     S = laden(); altLv = lv(); lagerVorher = { ...S.lager };
     ov = document.createElement("div"); ov.className = "kh"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Klassenhof Sonnweid");
     ov.innerHTML = `<div class="kh-kopf"><button class="kh-zu" data-act="schliessen">‹ Zurück</button><b class="kh-name">Klassenhof Sonnweid</b><button class="kh-spieler" data-act="spieler"></button><div class="kh-lv" data-act="level" role="button" tabindex="0" title="Was braucht es bis zum nächsten Level?"></div><div class="kh-gl"></div><div class="kh-fach"></div></div>
-      <div class="kh-welt"><canvas></canvas><div class="kh-zoom"><button data-act="zoomrein" aria-label="Näher">+</button><button data-act="zoomraus" aria-label="Weiter weg">−</button></div><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
+      <div class="kh-welt"><canvas></canvas><div class="kh-zoom"><button data-act="zoomrein" aria-label="Näher">+</button><button data-act="zoomraus" aria-label="Weiter weg">−</button><button data-act="chat" class="kh-chatknopf" aria-label="Chat">Chat</button></div><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
       <div class="kh-leiste"><button data-p="bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="auftraege"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button></div>`;
     document.body.appendChild(ov); document.body.classList.add("kh-offen");
     cv = ov.querySelector("canvas"); g = cv.getContext("2d");
@@ -1837,7 +1845,7 @@
     ov.addEventListener("click", e => {
       const a = e.target.closest("[data-act]"), p = e.target.closest("[data-p]"), f = e.target.closest("[data-fach]");
       if (a && a.dataset.act === "schliessen") close(); else if (a && a.dataset.act === "zu") zu();
-      else if (a && a.dataset.act === "spieler") nameMenu(); else if (a && a.dataset.act === "level") levelMenu(); else if (a && a.dataset.act === "ziehen") ziehen(); else if (a && a.dataset.act === "aufhoeren") angelEnde(); else if (a && a.dataset.act === "zoomrein") zoomen(1); else if (a && a.dataset.act === "zoomraus") zoomen(-1);
+      else if (a && a.dataset.act === "chat") chatMenu(""); else if (a && a.dataset.act === "spieler") nameMenu(); else if (a && a.dataset.act === "level") levelMenu(); else if (a && a.dataset.act === "ziehen") ziehen(); else if (a && a.dataset.act === "aufhoeren") angelEnde(); else if (a && a.dataset.act === "zoomrein") zoomen(1); else if (a && a.dataset.act === "zoomraus") zoomen(-1);
       if (p) panel(p.dataset.p);
       if (f){ S.fach = f.dataset.fach; speichern(); oben(); }
     });
@@ -1880,7 +1888,45 @@
     S.ich = "Du"; const ich = leute.find(l => l.ich); if (ich) ich.n = "Du"; oben();
     if (ov) setTimeout(() => { if (ov && S.ich === "Du") nameMenu(); }, 600);
   }
-  function neuGeladen(landNeu){ if (!ov) return; namenPruefen(); if (landNeu){ boden = bodenEbene(S.land); rand = null; } tiereNeu(); oben(); }
+  function neuGeladen(landNeu){ if (!ov) return; namenPruefen(); chatPruefen(); if (landNeu){ boden = bodenEbene(S.land); rand = null; } tiereNeu(); oben(); }
+  /* Pipo 18.12.: «ich kann andere Online-Spieler nicht anklicken» */
+  const gewinkt = {};
+  function kindMenu(l){
+    const pkt = (S.rang && S.rang[l.n]) || 0, platz = Object.entries(S.rang || {}).sort((a, b) => b[1] - a[1]).findIndex(e => e[0] === l.n) + 1;
+    const tiere = (S.tiere || []).filter(t => t.pate === l.n).length;
+    menu(E(l.n || "Ein Kind"), `<p>${E(l.n || "Dieses Kind")} ist gerade online im Dorf.</p><p>Baupunkte: <b>${pkt}</b>${platz ? ` (Platz ${platz} der Rangliste)` : ""}${tiere ? `<br>Götti oder Gotti von ${tiere} ${tiere === 1 ? "Tier" : "Tieren"}` : ""}</p>`,
+      [{ t: "Winken", sub: "deine Figur winkt", go: () => { zu(); const ich = leute.find(x => x.ich); if (ich){ ich.tun = 1200; ich.wz = ""; ich.tunT0 = performance.now(); setTimeout(() => { ich.tun = 0; }, 1200); funken(l.x, l.y - 20, "#f0c040"); }
+          if (!gewinkt[l.id] || Date.now() - gewinkt[l.id] > 60000){ gewinkt[l.id] = Date.now(); log(S.ich, `hat ${l.n} zugewinkt`); speichern(); } hinweis(`Du winkst ${l.n} zu.`); } },
+       { t: "Nachricht schicken", sub: "mit fertigen Sätzen", go: () => chatMenu(l.n) },
+       { t: "Hinlaufen", sub: "zu " + E(l.n || "diesem Kind"), go: () => { zu(); hinLaufen(l.x + 10, l.y, null); } }]);
+  }
+  /* Pipo 18.12.: «Chatfunktion … nur mit vorgefertigten Chats möglich» → nur feste Sätze, kein freier Text */
+  const CHAT = ["Hallo!", "Tschüss!", "Danke!", "Super gemacht!", "Wollen wir zusammen arbeiten?", "Hilfst du mir?", "Ja, gerne!", "Nein, danke.", "Komm zu mir!", "Ich komme!",
+    "Ich giesse die Felder.", "Ich ernte die Felder.", "Ich hacke Holz.", "Ich hole Steine.", "Ich füttere die Tiere.", "Wir brauchen Holz.", "Wir brauchen Steine.", "Wir brauchen Taler.",
+    "Was sollen wir bauen?", "Lass uns das Rathaus ausbauen!", "Schau dir mein Tier an!", "Das Dorf sieht toll aus!", "Bis morgen!", "Gute Idee!"];
+  let chatGesehen = 0;
+  function chatSenden(an, i){
+    S.chat = (S.chat || []).concat([{ n: S.ich, an: an || "", s: i, z: jetzt() }]).slice(-30);
+    log(S.ich, an ? `schreibt ${an}: «${CHAT[i]}»` : `sagt allen: «${CHAT[i]}»`);
+    const ich = leute.find(x => x.ich); if (ich){ ich.sagt = CHAT[i]; ich.sagtBis = performance.now() + 6000; }
+    speichern(); zu(); hinweis(an ? `Nachricht an ${an} geschickt.` : "Nachricht an alle geschickt.");
+  }
+  function chatMenu(an){
+    const alt = (S.chat || []).filter(c => !an || c.an === an || c.n === an || !c.an).slice(-8).reverse()
+      .map(c => `<li><b>${E(c.n)}</b>${c.an ? " an " + E(c.an === S.ich ? "dich" : c.an) : ""}: ${E(CHAT[c.s] || "")}</li>`).join("");
+    const m = menu(an ? "Nachricht an " + E(an) : "Chat mit allen", `<p>Wähle einen Satz. Eigene Texte gibt es nicht.</p>
+      <div class="kh-chat">${CHAT.map((t, i) => `<button type="button" data-chat="${i}">${E(t)}</button>`).join("")}</div>${alt ? `<p><b>Zuletzt</b></p><ul class="kh-chatliste">${alt}</ul>` : ""}`, [], true);
+    (m || ov).querySelectorAll("[data-chat]").forEach(b => b.onclick = () => chatSenden(an, +b.dataset.chat));
+  }
+  function chatPruefen(){
+    if (!chatGesehen) chatGesehen = jetzt() - 60000;   /* beim Öffnen nur Nachrichten der letzten Minute */
+    const neu = (S.chat || []).filter(c => c.z > chatGesehen && c.n !== S.ich);
+    for (const c of neu){
+      const l = leute.find(x => x.echt && x.n === c.n); if (l){ l.sagt = CHAT[c.s]; l.sagtBis = performance.now() + 7000; }
+      if (!c.an || c.an === S.ich) hinweis(`${c.n}${c.an ? " an dich" : ""}: «${CHAT[c.s] || ""}»`, true);
+    }
+    if (neu.length) chatGesehen = Math.max(...neu.map(c => c.z));
+  }
   function echte(liste){
     if (!ov) return; const ids = new Set(liste.map(k => k.id));
     leute = leute.filter(l => !l.echt || ids.has(l.id));
