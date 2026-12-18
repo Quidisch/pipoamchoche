@@ -443,3 +443,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-ladenwaren{display:flex;justify-content:center;gap:3px;margin:8px auto;min-height:28px;align-items:center}
 .kh-ladenwaren img{width:26px;height:26px;image-rendering:pixelated}
 .kh-ladenwaren .kh-btaler{width:24px;height:24px;font-style:normal}
+/* Waren-Hinweis (Pipo 18.12.: «auf das Symbol fahren oder tippen zeigt, wie man das macht») */
+.kh .kh-tipp{position:absolute;z-index:60;display:flex;flex-direction:column;gap:2px;background:#fffaf0;color:#2b1d14;padding:8px 10px;box-shadow:0 0 0 2px #2b1d14,4px 4px 0 rgba(0,0,0,.25);font-size:13px;line-height:1.3;pointer-events:none}
+.kh .kh-tipp b{font-size:14px}
+.kh .kh-tipp[hidden]{display:none}
