@@ -12,7 +12,7 @@ import { Chess } from "./vendor/chess.js";
 import { figur, NAME, BUCHSTABE } from "./figuren.js";
 import * as netz from "./netz.js?v=3";
 import * as skins from "./skins.js?v=2";
-import * as sterne from "./sterne.js?v=10";
+import * as sterne from "./sterne.js?v=11";
 import { LEVEL } from "./bot.js?v=2";
 import { engineZug, vorladen, neuePartie as engineNeu } from "./engine.js?v=1";
 import { direkt } from "./rtc.js?v=1";
@@ -407,7 +407,7 @@ export function starten(root, opt = {}){
     const TABS = [["figuren", "Figuren"], ["brett", "Bretter"], ["farbe", "Farben"], ["bild", "Bilder"]];
     const hinweisTab = { farbe: "Die Farbe zeigt den letzten Zug und das Feld, das du gewählt hast.", bild: "Dein Profilbild steht neben deinem Namen beim Spielen und im Profil." }[tab] || "";
     panel.innerHTML = `${kopf("Laden")}
-      <div class="sch-guthaben">${ic("stern")}<div><b>${a.guthaben} Sterne</b><small>Aufgaben ${a.aufgaben} · Spiele ${a.spiele} · Schach ${a.schach}${a.ausgegeben ? ` · ausgegeben ${a.ausgegeben}` : ""}</small></div></div>
+      <div class="sch-guthaben">${ic("stern")}<div><b>${a.guthaben} Sterne</b><small>Aufgaben ${a.aufgaben} · Spiele ${a.spiele} · Schach ${a.schach}${a.geschenk ? ` · Geschenk ${a.geschenk}` : ""}${a.ausgegeben ? ` · ausgegeben ${a.ausgegeben}` : ""}</small></div></div>
       <div class="sch-tabs sch-tabs4" role="tablist">${TABS.map(([id, t]) => `<button type="button" role="tab" aria-selected="${tab === id}" data-tab="${id}">${t}</button>`).join("")}</div>
       ${hinweisTab ? `<p class="sch-klein sch-tabhinweis">${hinweisTab}</p>` : ""}
       <ul class="sch-skins">${skins.liste(tab).map(x => karte(tab, x)).join("")}</ul>

@@ -259,6 +259,8 @@ export async function abgleichen(fb, user){
       s.t[k] = r.t; s.n[k] = r.n || 1;
     }
   }
+  /* E-Mail des Kontos merken (nur auf diesem Gerät): sterne.js schenkt dem Konto von Pipo 10'000 Sterne (Pipo 18.12.) */
+  if (user.email) s.mail = String(user.email).toLowerCase();
   standSpeichern(s);
   fbAktiv = fb; uidAktiv = uid;
   await hochladen();

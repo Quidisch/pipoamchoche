@@ -8,7 +8,7 @@
   if (!knopf) return;
   const zahl = knopf.querySelector("b");
   let mod = null, letzte = null, pop = null;
-  const laden = () => mod ||= import("../schach/sterne.js?v=10").catch(() => null);
+  const laden = () => mod ||= import("../schach/sterne.js?v=11").catch(() => null);
 
   async function auffrischen(){
     const m = await laden(); if (!m) return;
@@ -28,7 +28,7 @@
     const spiele = a.spiele + a.schach + a.kauf;
     pop.querySelector(".s-sterne-liste").innerHTML =
       zeile("Übungsprüfungen", a.pruef) + zeile("Karteikarten", a.karten) + zeile("Adventskalender", a.advent)
-      + zeile("Spiele", spiele) + (a.ausgegeben ? zeile("In Läden ausgegeben", "−" + a.ausgegeben) : "");
+      + zeile("Spiele", spiele) + (a.geschenk ? zeile("Geschenk", a.geschenk) : "") + (a.ausgegeben ? zeile("In Läden ausgegeben", "−" + a.ausgegeben) : "");
     pop.querySelector(".s-sterne-total").textContent = a.guthaben;
   }
   function zu(){ if (!pop) return; pop.remove(); pop = null; knopf.setAttribute("aria-expanded", "false"); }
