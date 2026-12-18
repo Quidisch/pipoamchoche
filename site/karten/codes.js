@@ -72,5 +72,11 @@ export const CODES = {
 "93f8cf8dc0684632169bbef0": "gold",
 "228bcd455c5375731d8e5d87": "gold",
 "8bdff10a728e53766605cd82": "gold",
-"52068e58670f69de712b27f6": "gold"
+"52068e58670f69de712b27f6": "gold",
+/* Serie 3 (Pipo 18.12.2026: «5 neue Boostercodes»): 4 VD + 1 GV */
+"f452e6e430576271fb99c00a": "verdienst",
+"c3016d8da3435183204d6967": "verdienst",
+"add18b540d5054aa51a8a507": "verdienst",
+"fa462b01aa5e4fbe10e073c4": "verdienst",
+"051ee9f67cfabc34a74d69ac": "gold"
 };
