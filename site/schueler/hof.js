@@ -965,7 +965,7 @@
     leute = KLASSE.slice(0, ONLINE).map((k, i) => { const [x, y] = zufallWeg(); return { ...k, x, y, ziel: null, warte: Math.random() * 3000, f: 0, hinten: false, arbeit: 0 }; });
     leute.push({ n: S.ich, aus: meinAus(), x: 10 * T + 8, y: 12 * T + 12, ziel: null, warte: 1e9, f: 0, ich: true });
     if (window.KlassenHofMehr) for (const b of KlassenHofMehr.bewohner()){ const [x, y] = zufallWeg(); leute.push({ ...b, x, y, ziel: null, warte: Math.random() * 5000, f: 0, npc: true }); }
-    gaertnerDa(); tiere = []; tiereNeu();
+    gaertnerDa(); anglerDa(); tiere = []; tiereNeu();
     tiere.push({ id: "ente", x: 21.4 * T, y: 7 * T, ziel: null, warte: 0, sp: false, f: 0, wasser: [21.1, 4.4, 1.5, 7], wild: 1 }, { id: "ente", x: 21.6 * T, y: 16 * T, ziel: null, warte: 1000, sp: false, f: 0, wasser: [21.1, 13.8, 1.5, 7.6], wild: 1 });
     if (S.land >= 4) tiere.push({ id: "ente", x: 26 * T, y: 29 * T, ziel: null, warte: 0, sp: false, f: 0, wasser: [25, 28.4, 5, 2.2], wild: 1 }, { id: "ente", x: 28 * T, y: 30 * T, ziel: null, warte: 2000, sp: false, f: 0, wasser: [25, 28.4, 5, 2.2], wild: 1 });
     tiere.push({ id: "katze", x: 13 * T, y: 7.2 * T, ziel: null, warte: 6000, sp: false, f: 0, faul: 1, wild: 1 });
@@ -1005,6 +1005,8 @@
     if (l.echt){ if (l.dort){ pfadZu(l, l.dort[0], l.dort[1]); l.dort = null; } else l.warte = 1500; return; }   /* echte Kinder: laufen dorthin, wo sie auf ihrem Gerät sind */
     const vs = PLAETZE.find(p => vorschlagOffen(S.bau[p.id]) && S.bau[p.id].vorschlag.von !== l.n && jetzt() - S.bau[p.id].vorschlag.t > 45000);
     if (vs && !l.npc && Math.random() < .3){ const b = S.bau[vs.id]; delete b.vorschlag; log(l.n, `hat Ja gesagt: ${gebDef(b.id).name} wird gebaut`); speichern(); }
+    if (l.angler){ if (!anglerAktiv()){ leute.splice(leute.indexOf(l), 1); log("Fischer Ruedi", "hat Feierabend"); speichern(); return; }
+      const y = 4 + Math.floor(Math.random() * 7) * 2 + (Math.random() < .5 ? 0 : 1), yy = y === 12 ? 13 : y; pfadZu(l, 20 * T + 10, yy * T + 12); l.arbeit = { art: "angeln", bx: 21.6 * T, by: yy * T + 9, profi: 1 }; return; }
     if (l.gaertner){ if (!gaertnerAktiv()){ leute.splice(leute.indexOf(l), 1); log("Gärtnerin Lotti", "hat Feierabend"); speichern(); return; }
       const f = gaertnerFeld(); if (f){ pfadZu(l, f.x * T + 8, f.y * T + 4); l.arbeit = { art: "gfeld", k: f.x + "," + f.y }; } else { const [x, y] = zufallWeg(); pfadZu(l, x, y); l.arbeit = 0; } return; }
     if (l.npc){ const [x, y] = zufallWeg(); pfadZu(l, x, y); l.arbeit = 0; return; }
@@ -1025,7 +1027,8 @@
       else { f.giess = (f.giess || 0) + 1; f.nass = true; funken(l.x, l.y - 8, "#8ac8e8"); }
       speichern(); return; }
     if (a.art === "feld"){ const f = S.felder[a.k]; if (f && f.c){ const s = feldStufe(f); if (s >= 3){ const p = pflanzeDef(f.c); S.lager[f.c] = (S.lager[f.c] || 0) + p.ertrag; zahl(l.x, l.y - 18, "+" + p.ertrag, D().SACHEN[f.c].f); log(l.n, `hat ${p.ertrag} ${D().SACHEN[f.c].name} geerntet`); S.felder[a.k] = { c: f.c, t0: jetzt() }; } else { f.giess = (f.giess || 0) + 1; f.nass = true; funken(l.x, l.y - 8, "#8ac8e8"); log(l.n, `hat ${D().SACHEN[f.c].name} gegossen`); } } }
-    if (a.art === "angeln" && Math.random() < .6){ const f = fischWuerfeln("bach", 2); if (f && f.form !== "stiefel"){ fangBuchen(f, fischCm(f), l.n); zahl(l.x, l.y - 18, "+1", "#6a9ac0"); } }
+    if (a.art === "angeln" && a.profi){ const f = fischWuerfeln(Math.random() < .5 ? "bach" : "see", 4); if (f && f.form !== "stiefel"){ const r = fangBuchen(f, fischCm(f), l.n); zahl(l.x, l.y - 18, "+" + r.menge, "#6a9ac0"); if (r.neu) hinweis(`Fischer Ruedi hat einen neuen Fisch gefangen: ${f.name}!`); } }
+    if (a.art === "angeln" && !a.profi && Math.random() < .6){ const f = fischWuerfeln("bach", 2); if (f && f.form !== "stiefel"){ fangBuchen(f, fischCm(f), l.n); zahl(l.x, l.y - 18, "+1", "#6a9ac0"); } }
     if (a.art === "holz"){ zahl(l.x, l.y - 18, "+2", "#a8743f"); S.lager.holz = (S.lager.holz || 0) + 2; log(l.n, "hat 2 Holz gehackt"); }
     if (a.art === "bau"){ const b = S.bau[a.p]; if (b && !b.fertig){ const need = kostenVon(gebDef(b.id), b.stufe); const k = Object.keys(need).find(k => (b.beitrag[k] || 0) < need[k]); if (k){ b.beitrag[k] = (b.beitrag[k] || 0) + 1; S.rang[l.n] = (S.rang[l.n] || 0) + 1; funken(l.x, l.y - 10, "#f0c040"); log(l.n, `hat 1 ${D().SACHEN[k].name} zur ${gebDef(b.id).name} gebracht`); } } }
     S.xp += 2; speichern(); oben();
@@ -1201,7 +1204,7 @@
     /* Kinder */
     for (const l of leute){
       if (!l.ich && !l.ziel && l.warte <= 0 && !l.tun){ kiTun(l); }
-      if (bewegen(l, dt, l.ich ? .055 : .028)){ if (l.ich){ if (l.danach){ const f = l.danach; l.danach = null; f(); } } else { l.tun = l.arbeit && l.arbeit.art === "angeln" ? 6000 : 1800; } }
+      if (bewegen(l, dt, l.ich ? .055 : .028)){ if (l.ich){ if (l.danach){ const f = l.danach; l.danach = null; f(); } } else { l.tun = l.arbeit && l.arbeit.art === "angeln" ? (l.arbeit.profi ? 25000 : 6000) : 1800; } }
       if (l.tun){ l.tun -= dt; if (l.tun <= 0){ l.tun = 0; kiFertig(l); l.warte = 2000 + Math.random() * 6000; } }
       const fr = l.ziel ? lauf(l.f) : 0;
       objekte.push({ y: l.y, d: () => {
@@ -1363,6 +1366,15 @@
     return [{ t: "Gärtnerin anstellen", sub: "für Sterne: sie giesst, erntet und sät", go: () => menu("Gärtnerin Lotti anstellen", `<p>Lotti kümmert sich um alle Felder: Sie giesst, erntet und sät neu. Die Ernte kommt ins Lager des Dorfes.</p>`,
       [[5, 30, "30 Minuten"], [15, 120, "2 Stunden"], [30, 480, "8 Stunden"]].map(([st, min, txt]) => ({ t: `${txt} für ${st} ★`, sub: "aus deinen Sternen", go: async () => { if (!M || !(await M._ausgeben(st))){ hinweis("Du hast zu wenig Sterne."); return; }
         S.gaertner = { bis: Math.max(jetzt(), (S.gaertner && S.gaertner.bis) || 0) + min * 60000, von: S.ich }; S.rang[S.ich] = (S.rang[S.ich] || 0) + st; log(S.ich, `hat die Gärtnerin für ${txt} angestellt`); gaertnerDa(); speichern(); zu(); hinweis(`Gärtnerin Lotti arbeitet jetzt ${txt} für das Dorf.`, true); } }))) }]; }
+  /* Pipo 18.12.: «mache einen Angler, den man auch für Sterne anstellen kann» → Fischer Ruedi angelt am Bach und am See für das ganze Dorf */
+  const ANGLER = { n: "Fischer Ruedi", aus: { h: "#6a6a6a", s: "#e8b890", t: "#3a6ab0", p: "#4a4a3a", hut: 3, hf: "#3a5a2a", ha: 6 }, angler: true, npc: true };
+  const anglerAktiv = () => S.angler && S.angler.bis > jetzt();
+  function anglerDa(){ if (!anglerAktiv() || leute.some(l => l.angler)) return; leute.push({ ...ANGLER, x: 19 * T, y: 10 * T + 8, ziel: null, warte: 500, f: 0 }); }
+  function ak(){ const M = window.KlassenHofMehr;
+    if (anglerAktiv()) return [{ t: "Fischer Ruedi angelt", sub: `noch ${Math.ceil((S.angler.bis - jetzt()) / 60000)} Min (angestellt von ${S.angler.von})`, nein: "", go: () => {} }];
+    return [{ t: "Angler anstellen", sub: "für Sterne: Fischer Ruedi angelt für das Dorf", go: () => menu("Fischer Ruedi anstellen", `<p>Ruedi angelt am Bach und am See. Er fängt auch seltene Fische, die kommen ins Fischbuch. Die Fische kommen ins Lager des Dorfes.</p>`,
+      [[5, 30, "30 Minuten"], [15, 120, "2 Stunden"], [30, 480, "8 Stunden"]].map(([st, min, txt]) => ({ t: `${txt} für ${st} ★`, sub: "aus deinen Sternen", go: async () => { if (!M || !(await M._ausgeben(st))){ hinweis("Du hast zu wenig Sterne."); return; }
+        S.angler = { bis: Math.max(jetzt(), (S.angler && S.angler.bis) || 0) + min * 60000, von: S.ich }; S.rang[S.ich] = (S.rang[S.ich] || 0) + st; log(S.ich, `hat Fischer Ruedi für ${txt} angestellt`); anglerDa(); speichern(); zu(); hinweis(`Fischer Ruedi angelt jetzt ${txt} für das Dorf.`, true); } }))) }]; }
   function gaertnerFeld(){
     const frei = FELDER.filter(f => lv() >= f.ab && !!hat(f.land)), k = f => f.x + "," + f.y;
     return frei.find(f => { const st = S.felder[k(f)]; return st && st.c && feldStufe(st) >= 3; }) || frei.find(f => { const st = S.felder[k(f)]; return !st || !st.c; }) || frei.find(f => { const st = S.felder[k(f)]; return st && st.c && !st.nass; });
@@ -1500,7 +1512,7 @@
     e.n++; if (rekord){ e.cm = cm; e.wer = wer; } S.fischbuch[f.id] = e;
     const menge = 1 + (cm > (f.cm[0] + f.cm[1]) / 2 ? 1 : 0) + (f.selten >= 3 ? 1 : 0);
     S.lager.fisch = (S.lager.fisch || 0) + menge; S.xp += [0, 3, 5, 9, 20][f.selten];
-    log(wer, `hat ${f.name === "Aal" ? "einen" : "eine"} ${f.name} gefangen (${cm} cm)`.replace(/eine (Egli|Alet|Hecht|Zander|Karpfen|Wels|Felchen|Brachsmen|Seesaibling)/, "einen $1"));
+    log(wer, `hat gefangen: ${f.name} (${cm} cm)`);
     return { neu, rekord: rekord && !neu, menge };
   }
   function fischBild(id){
@@ -1536,7 +1548,7 @@
   function wasserMenu(w){
     const see = w.see, wo = see ? "See" : "Bach", n = Object.keys(S.fischbuch || {}).length, alle = D().FISCHE.filter(f => f.form !== "stiefel").length;
     menu(see ? "Am See" : "Am Bach", `<p>${see ? "Im See schwimmen grosse Fische: Egli, Felchen, Hecht und sogar der Wels." : "Im Bach gibt es Forellen, Äschen und Elritzen."} Löse eine Aufgabe, dann wirfst du die Angel aus. Wenn der Zapfen untertaucht: schnell <b>Ziehen</b>!</p><p class="kh-klein">Fischbuch der Klasse: <b>${n} von ${alle}</b> Fischen gefangen. Fische fressen Eisbär, Pinguin, Robbe und Otter am liebsten.</p>`,
-      [{ t: "Angeln", sub: "1 Aufgabe = 1 Wurf", go: () => angelnStart(see, w) }, { t: "Fischbuch", sub: `${n} von ${alle}`, go: fischbuch }]);
+      [{ t: "Angeln", sub: "1 Aufgabe = 1 Wurf", go: () => angelnStart(see, w) }, { t: "Fischbuch", sub: `${n} von ${alle}`, go: fischbuch }, ...ak()]);
   }
   let angelSpiel = null;
   function angelnStart(see, w){
