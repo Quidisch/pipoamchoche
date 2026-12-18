@@ -6,6 +6,7 @@
 "use strict";
 (function(){
   const I = () => window.KlassenHof._innen();
+  const ALT_LAMPEN = [[13.2, 12], [18.6, 12], [10.6, 16], [10.6, 8], [20.4, 12]];   /* Laternen am Dorfplatz (hof-altstadt.js) */
   const LICHT = new Set(["laterne", "lampe", "mondlampe", "fackel", "lichterkette", "leuchtturm"]);
 
   /* ---------- Tageszeit ---------- */
@@ -52,8 +53,11 @@
     g.save(); g.globalCompositeOperation = "lighter";
     const glimm = (x, y, r, a) => { if (x < cam.x - r || x > cam.x + vw + r || y < cam.y - r || y > cam.y + vh + r) return;
       const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,214,120,${a})`); gr.addColorStop(1, "rgba(255,214,120,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
-    for (const d of S.deko || []) if (LICHT.has(d.id)) glimm(d.x * T + 8, d.y * T - 2, 30, .42 * stark * flacker(t + d.x * 90));
-    for (const p of I().PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig) continue; glimm((p.x + p.w / 2) * T, (p.y + p.h) * T - 10, 16, .3 * stark); }
+    /* Pipo 18.12.: «mehr Laternen, die leuchten, und der Radius grösser» */
+    for (const d of S.deko || []) if (LICHT.has(d.id) || /^la_/.test(d.id)) glimm(d.x * T + 8, d.y * T - 2, 56, .5 * stark * flacker(t + d.x * 90));
+    for (const l of (I().lampen ? I().lampen() : [])) glimm(l.x * T + (l.seite ? 4 : 9), l.y * T - 7, 60, .5 * stark * flacker(t + l.x * 70 + l.y * 13));
+    for (const [lx, ly] of ALT_LAMPEN) glimm(lx * T + 1, ly * T - 12, 60, .5 * stark * flacker(t + lx * 50));
+    for (const p of I().PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig) continue; glimm((p.x + p.w / 2) * T, (p.y + p.h) * T - 10, 24, .32 * stark); }
     g.restore();
   }
 
