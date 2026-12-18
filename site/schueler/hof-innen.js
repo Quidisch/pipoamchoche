@@ -8,7 +8,7 @@
 "use strict";
 (function(){
   const I = () => window.KlassenHof._innen(), D = () => window.HofDaten;
-  const W = 256, H = 160, K = "#2b1d14", BODEN_Y = 56, WAND_U = 52;
+  const W = 256, H = 160, SCHARF = 4, K = "#2b1d14", BODEN_Y = 56, WAND_U = 52;
   const E = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   /* ---------- Neue Waren aus den Werkstätten ---------- */
@@ -592,7 +592,7 @@
     zu();
     const box = document.createElement("div"); box.className = "kh-ort kh-innen";
     box.innerHTML = `<div class="kh-ortkopf"><button class="kh-zu" data-innen="zu">‹ Hinaus ins Dorf</button><b>${E(def.name)} <small>Stufe ${b.stufe}</small></b><span class="kh-ortlager"></span></div>
-      <div class="kh-ortbild"><canvas width="${W}" height="${H}"></canvas><div class="kh-orthinweis"></div></div><div class="kh-ortsterne kh-innenknoepfe"></div>`;
+      <div class="kh-ortbild"><canvas width="${W * SCHARF}" height="${H * SCHARF}"></canvas><div class="kh-orthinweis"></div></div><div class="kh-ortsterne kh-innenknoepfe"></div>`;
     ovf().querySelector(".kh-welt").appendChild(box);
     const cv = box.querySelector("canvas"), sicht = cv.getContext("2d"), [buf, g] = I().leinwand(W, H); sicht.imageSmoothingEnabled = false; g.imageSmoothingEnabled = false;
     const auf = aufbau(z, def), ich = I().leute().find(l => l.ich);
@@ -690,6 +690,7 @@
     hinweis(["Super gemacht!", "Merci vielmal!", "Das hast du toll gemacht!", "Genau so!"][Math.floor(Math.random() * 4)]);
     I().levelPruefen(); speichern(); oben(); knoepfe();
   }
+
   function text(x, y, txt, f){ O.texte.push({ x, y, txt, f, t: 1600 }); }
 
   function hintergrund(){
@@ -731,7 +732,9 @@
     const ziel = an ? { x: f.x, y: f.y, z: f.z } : { x: W / 2, y: H / 2, z: 1 }, bl = O.blick, k = Math.min(1, dt / 220);
     bl.z += (ziel.z - bl.z) * k; bl.x += (ziel.x - bl.x) * k; bl.y += (ziel.y - bl.y) * k;
     const hw = W / 2 / bl.z, hh = H / 2 / bl.z; bl.x = Math.max(hw, Math.min(W - hw, bl.x)); bl.y = Math.max(hh, Math.min(H - hh, bl.y));
-    O.sicht.imageSmoothingEnabled = false; O.sicht.clearRect(0, 0, W, H); O.sicht.drawImage(O.buf, bl.x - hw, bl.y - hh, hw * 2, hh * 2, 0, 0, W, H);
+    O.sicht.setTransform(1, 0, 0, 1, 0, 0); O.sicht.imageSmoothingEnabled = false; O.sicht.clearRect(0, 0, W * SCHARF, H * SCHARF); O.sicht.drawImage(O.buf, bl.x - hw, bl.y - hh, hw * 2, hh * 2, 0, 0, W * SCHARF, H * SCHARF);
+    /* Pipo 18.12.: «beim noch weiter Hineinzoomen ist der Text völlig verschwommen» → Schrift auf der 4-fach grossen Leinwand zeichnen */
+    O.sicht.setTransform(SCHARF, 0, 0, SCHARF, 0, 0);
     /* Sprechblase und Zahlen erst nach dem Zoom zeichnen, damit die Schrift scharf bleibt */
     { const c = O.sicht, ox = bl.x - hw, oy = bl.y - hh, z = bl.z, P = (x, y) => [(x - ox) * z, (y - oy) * z], q = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(Math.round(x), Math.round(y), w, h); };
       if (O.sprech && t < O.sprech.bis && O.sprech.txt){ c.font = "bold 7px sans-serif"; const [sx, sy] = P(O.ich.x, O.ich.y - 22 * Math.min(z, 1.6) / z), tw = Math.ceil(c.measureText(O.sprech.txt).width) + 8, bx = Math.round(Math.max(2, Math.min(W - tw - 2, sx - tw / 2))), by = Math.round(Math.max(2, sy - 18));
