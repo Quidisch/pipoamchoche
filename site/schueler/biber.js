@@ -61,15 +61,16 @@ const norm = t => String(t || "").trim().toLowerCase().replace(/\s+/g, "");
 
 /* ---------- Spielzeiten (Pipo 7.12.: während der Schulzeit gesperrt, gleiche Zeitfenster wie der Adventskalender) ----------
    Spielen geht morgens 6.00–8.00, über Mittag 11.45–13.30 und ab Schulschluss bis Mitternacht
-   (Mo/Fr ab 15.15, Di/Do ab 16.00, Mi ab 12.00, Sa/So ab 7.00). In den Weihnachtsferien (20.12.–5.1.) den ganzen Tag.
+   (Mo/Fr ab 15.15, Di/Do ab 16.00, Mi ab 12.00, Sa/So ab 7.00). In den Weihnachtsferien (18.12. ab 15.00 bis 2.1.) den ganzen Tag.
    Ein angefangenes Spiel darf zu Ende gespielt werden; geprüft wird beim Öffnen und bei «Los». Zeit = Uhr des Geräts. */
 const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]]; /* Index = getDay(), 0 = Sonntag */
 const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
 /* Ausnahmen pro Tag (Jahr-Monat-Tag, Minuten). Pipo 10.12.2026: alle Spiele heute 10.10–11.40 offen, Biber dann auch ohne Passwort */
-const EXTRA = { "2026-12-11": [[11 * 60 + 45, 15 * 60 + 15]], /* Pipo 11.12. 13.51: alle Spiele bis 15.15 */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40], [11 * 60 + 45, 14 * 60 + 50]] }; /* + Pipo 10.12. 13.48: bis 14.50 offen, ohne Passwort */
+const EXTRA = { "2026-12-18": [[15 * 60, 24 * 60]], /* Pipo 18.12.: Ferien ab 15.00 */ "2026-12-11": [[11 * 60 + 45, 15 * 60 + 15]], /* Pipo 11.12. 13.51: alle Spiele bis 15.15 */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40], [11 * 60 + 45, 14 * 60 + 50]] }; /* + Pipo 10.12. 13.48: bis 14.50 offen, ohne Passwort */
 const tagKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const inExtra = (d = new Date()) => { const m = d.getHours() * 60 + d.getMinutes(); return (EXTRA[tagKey(d)] || []).some(f => m >= f[0] && m < f[1]); };
-const ferien = d => (d.getMonth() === 11 && d.getDate() >= 17) /* Pipo 17.12.: alle Spiele schon ab 17.12. offen (statt 20.12.) */ || (d.getMonth() === 0 && d.getDate() <= 5);
+/* Pipo 18.12.: Weihnachtsferien ohne Sperrzeiten ab Fr 18.12. 15.00 (siehe EXTRA) bis und mit 2.1.; ab 3.1. wieder die üblichen Zeiten */
+const ferien = d => (d.getMonth() === 11 && d.getDate() >= 19) || (d.getMonth() === 0 && d.getDate() <= 2);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 /* Pipo 7.12.: Beim Öffnen steht, wie lange es noch offen ist und wann man morgen spielen kann.
    ENDE (von schueler.js, BIBER_BIS): danach gibt es das Spiel nicht mehr, also auch keine Zeiten mehr. */

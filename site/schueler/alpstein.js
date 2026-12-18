@@ -58,10 +58,11 @@ const sterneVon = f => f === 0 ? 3 : f <= 3 ? 2 : 1;
 /* ---------- Spielzeiten: wie Biber-Sprung und Gemeinde-Jagd (während der Schulzeit gesperrt) ---------- */
 const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]];
 const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
-const ferien = d => (d.getMonth() === 11 && d.getDate() >= 17) /* Pipo 17.12.: alle Spiele schon ab 17.12. offen (statt 20.12.) */ || (d.getMonth() === 0 && d.getDate() <= 5);
+/* Pipo 18.12.: Weihnachtsferien ohne Sperrzeiten ab Fr 18.12. 15.00 (siehe EXTRA) bis und mit 2.1.; ab 3.1. wieder die üblichen Zeiten */
+const ferien = d => (d.getMonth() === 11 && d.getDate() >= 19) || (d.getMonth() === 0 && d.getDate() <= 2);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
 /* Ausnahmen pro Tag (Jahr-Monat-Tag, Minuten): Pipo 10.12.2026 alle Spiele 10.10–11.40 offen */
-const EXTRA = { "2026-12-14": [[0, 24 * 60]], /* Pipo 14.12. 10.37: nur NMG-Spiele 5. Klasse heute den ganzen Tag offen */ "2026-12-11": [[11 * 60 + 45, 15 * 60 + 15]], /* Pipo 11.12. 13.51: alle Spiele bis 15.15 */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] };
+const EXTRA = { "2026-12-18": [[15 * 60, 24 * 60]], /* Pipo 18.12.: Ferien ab 15.00 */ "2026-12-14": [[0, 24 * 60]], /* Pipo 14.12. 10.37: nur NMG-Spiele 5. Klasse heute den ganzen Tag offen */ "2026-12-11": [[11 * 60 + 45, 15 * 60 + 15]], /* Pipo 11.12. 13.51: alle Spiele bis 15.15 */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] };
 const FREI_TAGE = ["2026-12-14"]; /* Pipo 14.12.: nur die NMG-Spiele 5. Klasse heute offen, ohne Passwort */
 const heuteFrei = (d = new Date()) => FREI_TAGE.includes(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`);
 function fenster(d){
