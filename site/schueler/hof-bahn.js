@@ -39,10 +39,11 @@
   const rechnung = seed => { const r = rng(seed); return wahl(r, RECHNUNGEN)(r); };
 
   /* ---------- Fahrplan: nur die Uhrzeit zählt ---------- */
+  const X0 = () => (I().XA || 0) * T(), WEIT = () => HALT - X0() + 170;   /* der Zug kommt vom Westrand der Karte */
   function zugX(ph){
-    if (ph < 8000){ const e = 1 - ph / 8000; return HALT - 262 * e * e; }
+    if (ph < 8000){ const e = 1 - ph / 8000; return HALT - WEIT() * e * e; }
     if (ph < 38000) return HALT;
-    if (ph < 46000){ const e = (ph - 38000) / 8000; return HALT - 262 * e * e; }
+    if (ph < 46000){ const e = (ph - 38000) / 8000; return HALT - WEIT() * e * e; }
     return null;
   }
   const offen = () => { const { lv } = I(); return lv() >= BAHN_LV; };
@@ -152,8 +153,9 @@
     const auf = offen();
     /* Gleis + Perron liegen flach unter allem */
     objekte.push({ y: -1, d: () => {
-      for (let x = 0; x < STATION_X * TT - 2; x += 4){ R(g, x, 22, 2, 10, "#6a4228"); R(g, x, 22, 2, 1, "#8a5a32"); }
-      R(g, 0, 24, STATION_X * TT - 2, 1, "#8a8a94"); R(g, 0, 25, STATION_X * TT - 2, 1, "#4a4a54"); R(g, 0, 29, STATION_X * TT - 2, 1, "#8a8a94"); R(g, 0, 30, STATION_X * TT - 2, 1, "#4a4a54");
+      const x0 = X0(), lang = STATION_X * TT - 2 - x0;
+      for (let x = x0; x < STATION_X * TT - 2; x += 4){ R(g, x, 22, 2, 10, "#6a4228"); R(g, x, 22, 2, 1, "#8a5a32"); }
+      R(g, x0, 24, lang, 1, "#8a8a94"); R(g, x0, 25, lang, 1, "#4a4a54"); R(g, x0, 29, lang, 1, "#8a8a94"); R(g, x0, 30, lang, 1, "#4a4a54");
       R(g, STATION_X * TT - 6, 21, 4, 11, "#d83a2e"); R(g, STATION_X * TT - 6, 23, 4, 2, "#f8f8f8");   /* Prellbock */
       const px = 6 * TT, pw = (STATION_X - 6) * TT;
       R(g, px, 33, pw, 14, "#a4a4ae"); R(g, px, 33, pw, 2, "#f0d040"); R(g, px, 46, pw, 1, "#74747e");
@@ -167,7 +169,7 @@
     /* Zug */
     const ph = I().jetzt() % P, zx = auf ? zugX(ph) : null;
     if (zx != null) objekte.push({ y: 2 * TT, d: () => {
-      g.save(); g.beginPath(); g.rect(0, -40, 9999, 80); g.clip();
+      g.save(); g.beginPath(); g.rect(X0(), -40, 99999, 80); g.clip();
       const x = Math.round(zx), y = 8, faehrt = ph < 8000 || ph >= 38000;
       g.drawImage(wagenBild(1, 1), x - 6, y); g.drawImage(wagenBild(0, 0), x + 35, y); g.drawImage(wagenBild(0, 0), x + 75, y); g.drawImage(wagenBild(1, 0), x + 115, y);
       /* Fahrleitung-Bügel */
@@ -196,7 +198,7 @@
     const TT = T();
     const gst = gaeste.filter(g => Math.abs(g.x - wx) < 8 && wy < g.y + 3 && wy > g.y - 36).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (gst){ gastMenu(gst); return true; }
-    if ((y >= 1 && y <= 2 && x >= 0 && x < STATION_X) || (x >= STATION_X && x < STATION_X + 4 && y >= 0 && y <= 2)){ bahnhofMenu(); return true; }
+    if ((y >= 1 && y <= 2 && x >= 1 && x < STATION_X) || (x >= STATION_X && x < STATION_X + 4 && y >= 0 && y <= 2)){ bahnhofMenu(); return true; }
     return false;
   }
   function bahnhofMenu(){
