@@ -75,7 +75,7 @@
   }
 
   /* ---------- Verbindung ---------- */
-  const ABHOLEN = 60000, SAMMELN = 20000, DA_TAKT = 60000, DA_FENSTER = 150000, PAUSE = 15 * 60000;
+  const ABHOLEN = 10000, SAMMELN = 10000, DA_TAKT = 10000, DA_FENSTER = 40000, PAUSE = 5 * 60000;   /* Pipo 18.12. 20.13: «eine Abfrage alle 10 Sekunden» (Blaze-Tarif) */
   let ruhtBis = 0, abholUhr = 0, daLaeuft = false;
   const ruht = () => Date.now() < ruhtBis;
   const fehlerPruefen = e => { if (e && (e.code === "resource-exhausted" || /quota/i.test(e.message || ""))) ruhtBis = Date.now() + PAUSE; };
