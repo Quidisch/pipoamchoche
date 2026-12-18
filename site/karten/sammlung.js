@@ -17,8 +17,10 @@ function zahlen(n){
   return Sterne.ausgeben(n);
 }
 
-/* Pipo 18.12.2026: «spielen gegen den Bot soll immer 1 Stern kosten» (auch die Übungspartie; Tutorial-Lektionen nicht) */
-export const BOT_PREIS = 1;
+/* Pipo 18.12.2026: «spielen gegen den Bot soll immer 1 Stern kosten» (auch die Übungspartie; Tutorial-Lektionen nicht).
+   Pipo 18.12. später: «soll zwei Sterne kosten oder null mit 3 Aufgaben». */
+export const BOT_PREIS = 2;
+export const GRATIS_AUFGABEN = 3;
 export const botPartieZahlen = () => zahlen(BOT_PREIS);
 /* Pipo 18.12.2026: «gegen Bot gibt auch wenig Sterne»: ein Sieg gegen den Bot bringt ein paar Sterne zurück.
    Je stärker der Bot, desto mehr. Übungspartie 1 Stern. Höchstens 20 Sterne pro Tag aus Bot-Partien. */

@@ -8,7 +8,7 @@ import { tipp, tippEinfach, botErklaert } from "./lehrer.js";
 import { STUFEN, LEKTIONEN } from "./tutorial.js";
 import * as FX from "./effekte.js";
 import { deckVorschlagen } from "./deckhelfer.js";
-import * as S from "./sammlung.js?v=4";
+import * as S from "./sammlung.js?v=5";
 import * as O from "./online.js";
 
 R.kartenSetzen(KARTEN);
@@ -512,16 +512,75 @@ function spielWahl(ueben){
   ansicht.append(h("div", { class: "fr-seite" }, leiste(ueben ? "Übungspartie" : "Gegen den Bot", ueben ? uebenStart : menue),
     h("h3", {}, "Wie stark ist der Bot?"), stufeListe,
     h("h3", {}, "Dein Deck"), liste, h("h3", {}, "Deck des Bots"), gsel,
-    h("p", {}, h("button", { class: "fr-knopf fr-gross", on: { click: () => {
-      const d = meine[wahl]; if (!d || R.deckOk(d.karten, KARTEN) || S.fehlend(d.karten).length) return;
-      if (!S.botPartieZahlen()){ meldung(`Eine Partie gegen den Bot kostet ${S.BOT_PREIS} Stern. Sammle zuerst Sterne mit den Übungen.`); return; }
+    h("p", { class: "fr-startknoepfe" }, h("button", { class: "fr-knopf fr-gross", on: { click: () => {
+      if (!bereit()) return;
+      if (!S.botPartieZahlen()){ meldung(`Eine Partie kostet ${S.BOT_PREIS} Sterne. Du hast zu wenig. Löse 3 Aufgaben, dann ist sie gratis.`); return; }
+      los();
+    } } }, "Spielen für ", ic("stern"), String(S.BOT_PREIS)),
+    h("button", { class: "fr-knopf fr-gross zweit", on: { click: () => { if (bereit()) aufgabenDialog(S.GRATIS_AUFGABEN, los); } } }, `Gratis: ${S.GRATIS_AUFGABEN} Aufgaben lösen`)),
+    h("p", { class: "fr-klein" }, `Eine Partie kostet ${S.BOT_PREIS} Sterne. Oder du löst ${S.GRATIS_AUFGABEN} Aufgaben (Mathe und Deutsch), dann ist sie gratis. Wenn du gewinnst, bekommst du Sterne: ${ueben ? S.SIEG_STERNE.ueben : BOT_STUFEN.map(x => x[1] + " " + S.SIEG_STERNE[x[0]]).join(", ")}.`)));
+  function bereit(){ const d = meine[wahl]; return !!d && !R.deckOk(d.karten, KARTEN) && !S.fehlend(d.karten).length; }
+  function los(){
+      const d = meine[wahl];
       S.aktivSetzen(wahl);
       const gk = gegner === "zufall" ? Object.keys(STARTDECKS)[Math.floor(Math.random() * 5)] : gegner;
       /* Profi-Bot: starkes Deck aus allen Karten in den Reichen des gewählten Decks */
       const botDeck = botStufeHolen() === "profi" ? deckVorschlagen(() => 4, [...new Set(STARTDECKS[gk].karten.map(id => KARTEN[id].kraft_gibt || KARTEN[id].reich).join("").replace(/[^GFWLS]/g, ""))].slice(0, 2)).karten : STARTDECKS[gk].karten;
       neuesSpiel(d.karten, botDeck, ueben);
-    } } }, "Partie starten (kostet ", ic("stern"), String(S.BOT_PREIS), ")")),
-    h("p", { class: "fr-klein" }, `Eine Partie gegen den Bot kostet ${S.BOT_PREIS} Stern. Wenn du gewinnst, bekommst du Sterne: ${ueben ? S.SIEG_STERNE.ueben : BOT_STUFEN.map(x => x[1] + " " + S.SIEG_STERNE[x[0]]).join(", ")}.`)));
+  }
+}
+
+/* Pipo 18.12.2026: Bot-Partie gratis, wenn man vorher 3 Aufgaben richtig löst.
+   «nimm die gleichen Aufgaben wie beim Bauernhof»: gleiche Mischung wie im Klassenhof (hof.js aufgabe()):
+   Mathe und Deutsch je zur Hälfte, aus HofUebungen, HofDeutsch, Biber-Wörtern und KopfAufgaben.
+   Falsche Antwort: Lösung zeigen, neue Aufgabe, der Zähler bleibt. */
+function aufgabeNeu(){
+  const W = typeof window !== "undefined" ? window : {}, deutsch = Math.random() < .5, U = W.HofUebungen, wurf = Math.random();
+  if (U && (deutsch ? wurf < .45 : wurf < .7)){
+    const u = deutsch ? U.deutsch() : U.mathe();
+    return { fach: deutsch ? "Deutsch" : "Mathe", thema: u.thema, frage: u.frage, opts: u.opts, loesung: u.loesung,
+      ok: x => u.opts ? x === u.richtig : U.pruefen(x, u.richtig), zahl: !u.opts && /^[\d.]+$/.test(u.richtig) };
+  }
+  if (deutsch && W.HofDeutsch && (!W.BIBER_WOERTER || Math.random() < .64)){
+    const d = W.HofDeutsch.neu();
+    return { fach: "Deutsch", thema: d.thema, frage: d.vor + (d.wort === "?" ? "___" : d.wort) + d.nach, opts: d.opts, loesung: d.loesung, ok: x => x === d.richtig };
+  }
+  if (deutsch && W.BIBER_WOERTER){
+    const st = ["s1", "s2"][Math.floor(Math.random() * 2)], th = Object.keys(W.BIBER_WOERTER[st]), thema = th[Math.floor(Math.random() * th.length)];
+    const w = W.BIBER_WOERTER[st][thema], wort = w[Math.floor(Math.random() * w.length)].split("|");
+    return { fach: "Deutsch", thema, frage: wort[0] + "___" + (wort[2] || ""), opts: thema.split(" oder "), loesung: wort[0] + wort[1] + (wort[2] || ""), ok: x => x === wort[1] };
+  }
+  const KA = W.KopfAufgaben;
+  if (KA) try{ const k = KA.neu("gemischt", 1); return { fach: "Mathe", thema: "Kopfrechnen", frage: k.f.includes("?") ? k.f : `${k.f} = ?`, loesung: k.f.includes("?") ? k.f.replace("?", k.a) : `${k.f} = ${k.a}`, ok: x => KA.richtig(x, k.a), zahl: true }; }catch(e){}
+  const x = 2 + Math.floor(Math.random() * 8), y = 2 + Math.floor(Math.random() * 8);
+  return { fach: "Mathe", thema: "Kopfrechnen", frage: `${x} · ${y} = ?`, loesung: `${x} · ${y} = ${x * y}`, ok: v => +String(v).trim() === x * y, zahl: true };
+}
+function aufgabenDialog(anzahl, fertig){
+  let geloest = 0;
+  const stand = h("p", { class: "fr-aufg-stand" }), frage = h("div", { class: "fr-aufg-frage" }), antwort = h("div", { class: "fr-aufg-zeile" }), rueck = h("p", { class: "fr-aufg-rueck" });
+  const pruefen = (a, wert) => {
+    if (!String(wert).trim()) return;
+    if (a.ok(wert)){
+      geloest++; rueck.textContent = "Richtig!"; rueck.className = "fr-aufg-rueck gut";
+      if (geloest >= anzahl){ ov.remove(); fertig(); return; }
+    } else { rueck.textContent = `Leider falsch. Richtig war: ${a.loesung}. Hier kommt eine neue Aufgabe.`; rueck.className = "fr-aufg-rueck schlecht"; }
+    zeigen();
+  };
+  const zeigen = () => {
+    const a = aufgabeNeu();
+    stand.textContent = `Aufgabe ${geloest + 1} von ${anzahl} · ${a.fach} · ${a.thema}`; frage.textContent = a.frage; antwort.innerHTML = "";
+    if (a.opts) antwort.append(...a.opts.map(o => h("button", { class: "fr-knopf", on: { click: () => pruefen(a, o) } }, o)));
+    else {
+      const ein = h("input", { class: "fr-eingabe fr-aufg-ein", type: "text", inputmode: a.zahl ? "decimal" : "text", autocomplete: "off", spellcheck: "false", "aria-label": "Deine Antwort" });
+      ein.addEventListener("keydown", e => { if (e.key === "Enter") pruefen(a, ein.value); });
+      antwort.append(ein, h("button", { class: "fr-knopf", on: { click: () => pruefen(a, ein.value) } }, "Prüfen"));
+      setTimeout(() => ein.focus(), 30);
+    }
+  };
+  const ov = dialog("Gratis spielen", h("div", { class: "fr-aufgaben" },
+    h("p", {}, `Löse ${anzahl} Aufgaben richtig. Dann ist die Partie gratis.`), rueck, stand, frage, antwort));
+  ov.querySelector(".fr-dialog").classList.remove("breit");
+  zeigen();
 }
 
 /* ---------- Die Partie ---------- */
