@@ -216,6 +216,16 @@ function kartenOeffnen(){
   } })).catch(e => console.warn(e));
 }
 document.getElementById("skartenic")?.addEventListener("click", kartenOeffnen);
+/* Pipo 18.12.: Klassenhof Sonnweid als Icon neben dem Kartenspiel, gleiches Passwort «Zusatz» wie Schach und Kartenspiel (einmal für alle drei) */
+function hofOeffnen(){
+  const H = window.KlassenHof; if (!H || H.offen()) return;
+  back = null; H.open();
+  const Z = window.SpielPasswort?.ZUSATZ, ov = document.querySelector(".kh");
+  if (!Z || !SpielPasswort.gesperrt(Z) || !ov) return;
+  SpielPasswort.fragen(ov, () => {}, H.bild(), Z);
+  ov.querySelector(".sp-pw [data-sp-zu]")?.addEventListener("click", () => H.close());
+}
+document.getElementById("shofic")?.addEventListener("click", hofOeffnen);
 document.addEventListener("karten-zu", sterneZeigen);
 document.addEventListener("schach-zu", sterneZeigen);
 sterneZeigen();
