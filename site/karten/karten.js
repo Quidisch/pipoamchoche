@@ -2,9 +2,10 @@
    Kosten: G = Glut, F = Flut, W = Wald, L = Licht, S = Schatten, N = beliebige Kraft.
    sel: g = gewöhnlich, s = selten, m = mythisch. Zeichnungen: bilder.js (gleiche id). */
 
-import { generieren, SETS } from "./generator.js";
+import { generieren, SETS as GEN_SETS } from "./generator.js";
 import { anreichern } from "./geschichten.js";
-export { SETS };
+import { gefaehrtenHinzufuegen, GEFAEHRTEN_SET } from "./gefaehrten.js";
+export const SETS = GEN_SETS.concat([GEFAEHRTEN_SET]);
 const K = {};
 const w = (id, name, reich, kosten, kraft, ausdauer, sel, kw, text, mehr = {}) =>
   K[id] = Object.assign({ id, name, typ: "wesen", reich, kosten, kraft, ausdauer, sel, kw, text }, mehr);
@@ -247,6 +248,7 @@ export const ERWEITERUNG = E2;
 /* Generierte Erweiterungen (Sets 3–8), siehe generator.js */
 Object.assign(K, generieren(K));
 /* Geschichten, Steckbriefe, Fähigkeiten für leere Wesen (Pipo 17.12.) */
+gefaehrtenHinzufuegen(K);
 anreichern(K, SETS);
 export const KARTEN = K;
 export const SAMMEL = Object.values(K).filter(k => !k.stein);

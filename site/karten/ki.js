@@ -94,6 +94,7 @@ export function botZug(z, p){
         kandidaten.push({ a: { art: "spielen", id: o.id, ziele }, s: wertKosten(d.kosten) * 10 + (d.typ === "wesen" ? 5 : 0) + zauberBonus(z, p, d, ziele) });
       } else {
         const d = def(z.obj[o.id]), f = d.faehig[o.nr];
+        if (d.typ === "gefaehrte"){ const k = gefaehrteWahl(z, p, o, d, f); if (k) kandidaten.push(k); continue; }
         if (f.ausruesten){ const ws = wesenVon(z, p).filter(id => id !== z.obj[o.id].an && !hat(z, id, "verteidiger"));
           ws.sort((a, b) => wesenWert(z, b) - wesenWert(z, a)); if (ws[0] && !z.obj[o.id].an) kandidaten.push({ a: { art: "faehigkeit", id: o.id, nr: o.nr, ziele: [ws[0]] }, s: 15 }); continue; }
         if (f.opfern && z.spieler[p].leben > 8) continue;
@@ -137,6 +138,27 @@ export function botZug(z, p){
   return { art: "passen" };
 }
 const hatEile = d => (d.kw || []).includes("flink");
+/* Gefährten: Ultimative Fähigkeit, sobald sie geht; Minus-Fähigkeit, wenn sie sich lohnt und der Gefährte überlebt; sonst Plus */
+function gefaehrteWahl(z, p, o, d, f){
+  const treue = z.obj[o.id].treue || 0, kost = f.treue || 0, minKost = Math.min(...d.faehig.map(x => x.treue || 0));
+  const ziele = zieleFuer(z, p, f, o.id); if (ziele === null) return null;
+  const gw = wesenVon(z, gegner(p)), mw = wesenVon(z, p);
+  const wirk = f.wirkung || [];
+  let s = 20;
+  if (kost === minKost && kost < 0) s = treue + kost >= 0 ? 60 : -1;           /* ultimativ */
+  else if (kost < 0){
+    if (treue + kost < 1) return null;
+    const gut = wirk.some(w => ["zerstoeren", "verbannen", "zurueck", "frieren"].includes(w.op)) ? (typeof ziele[0] === "string" && z.obj[ziele[0]].kontrolle !== p && wesenWert(z, ziele[0]) >= 4) || (!f.ziel && gw.length >= 2)
+      : wirk.some(w => w.op === "schaden") ? (typeof ziele[0] === "string" ? z.obj[ziele[0]].kontrolle !== p : z.spieler[gegner(p)].leben <= 6)
+      : wirk.some(w => w.op === "stein") ? mw.length < gw.length || treue >= 4
+      : wirk.some(w => w.op === "marken") ? mw.length > 0 : wirk.some(w => w.op === "ausgraben_staerkstes") ? z.spieler[p].ablage.some(id => def(z.obj[id]).typ === "wesen") : true;
+    s = gut ? 40 : -1;
+  } else {
+    if (wirk.some(w => w.op === "staerken") && (!mw.length || z.schritt !== "haupt1")) s = 5;
+  }
+  if (s < 0) return null;
+  return { a: { art: "faehigkeit", id: o.id, nr: o.nr, ziele }, s };
+}
 function lohntSpontanJetzt(z, p, d){
   if ((d.wirkung || []).some(w => w.op === "neutralisieren" || w.op === "staerken" || w.op === "frieren")) return false;
   if ((d.wirkung || []).some(w => w.op === "verbannen")) return false;
@@ -192,7 +214,17 @@ function wahl(z, p){
     for (let i = 0; i < w.optionen.length; i++){ const g = zielWaehlen(z, p, t.t, i, t.quelle); ziele.push(g != null ? g : w.optionen[i][0]); }
     return { art: "wahl", ziele };
   }
-  if (w.art === "angriff") return { art: "wahl", ids: angreifer(z, p) };
+  if (w.art === "angriff"){
+    const ids = angreifer(z, p), auf = {};
+    /* Gefährten des Gegners angreifen, wenn der Gegner nicht fast besiegt ist */
+    const gef = z.feld.filter(id => z.obj[id].zone === "feld" && def(z.obj[id]).typ === "gefaehrte" && z.obj[id].kontrolle !== p).sort((a, b) => (z.obj[a].treue || 0) - (z.obj[b].treue || 0));
+    const summe = ids.reduce((s, id) => s + werte(z, id).kraft, 0);
+    if (gef.length && summe < z.spieler[gegner(p)].leben){
+      let rest = z.obj[gef[0]].treue || 0;
+      for (const id of ids.slice().sort((a, b) => werte(z, b).kraft - werte(z, a).kraft)){ if (rest <= 0) break; auf[id] = gef[0]; rest -= werte(z, id).kraft; }
+    }
+    return Object.keys(auf).length ? { art: "wahl", ids, auf } : { art: "wahl", ids };
+  }
   if (w.art === "block") return { art: "wahl", block: blocken(z, p) };
   return null;
 }
@@ -253,7 +285,9 @@ export function botZugStufe(z, p, stufe = "schwer", zufall = Math.random){
   if (!a || stufe === "schwer" || stufe === "profi") return a;
   const fehler = stufe === "leicht" ? 0.5 : 0.18;
   if (a.art === "wahl" && z.wahl){
-    if (z.wahl.art === "angriff" && a.ids) return Object.assign({}, a, { ids: a.ids.filter(() => zufall() > fehler * 0.8) });
+    if (z.wahl.art === "angriff" && a.ids){ const ids = a.ids.filter(() => zufall() > fehler * 0.8), b = { art: "wahl", ids };
+      if (a.auf){ const auf = {}; for (const id of ids) if (a.auf[id]) auf[id] = a.auf[id]; if (Object.keys(auf).length) b.auf = auf; }
+      return b; }
     if (z.wahl.art === "block" && a.block && zufall() < fehler) return Object.assign({}, a, { block: {} });
     return a;
   }

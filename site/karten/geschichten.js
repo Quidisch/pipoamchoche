@@ -174,6 +174,7 @@ export function anreichern(K, SETS = []){
     const R = rng(hash(d.id)), r = d.reich || (d.kraft_gibt && d.kraft_gibt[0]) || "L";
     const dorf = wahl(R, DOERFER[r]);
     let gs = "";
+    if (d.gsFest){ d.gs = d.gsFest; d.hk = { G: "Glimmen", F: "Seefelden", W: "Tannenmoos", L: "Gipfelruh", S: "Raben-Gruft" }[r] || dorf; benutzt.add(d.gs); continue; }
     if (d.typ === "quelle"){
       gs = d.kraft_gibt.length > 1 ? QUELLE[d.kraft_gibt[0]].split(". ")[0] + ". " + wahl(R, QUELLE_MEHR) : QUELLE[r];
       d.hk = d.name;

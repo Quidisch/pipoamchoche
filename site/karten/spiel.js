@@ -29,7 +29,7 @@ export function kostenHTML(k){
 }
 const textHTML = t => esc(t).replace(/\{(\w)\}/g, (_, f) => sym(f));
 function typZeile(d){
-  const t = { wesen: "Wesen", quelle: d.grund ? "Grund-Quelle" : "Quelle", spontan: "Spontanzauber", ritual: "Ritual", bann: "Bann", geraet: "Gerät" }[d.typ];
+  const t = { wesen: "Wesen", quelle: d.grund ? "Grund-Quelle" : "Quelle", spontan: "Spontanzauber", ritual: "Ritual", bann: "Bann", geraet: "Gerät", gefaehrte: "Gefährte" }[d.typ];
   return t + (d.reich ? " · " + R.REICHE[d.reich] : "") + (d.stein ? " · Spielstein" : "");
 }
 /* Auf kleinen Karten nur der erste Satz der Geschichte, auf der grossen die ganze (Pipo 17.12.: «nicht der ganze Text auf der Karte») */
@@ -45,21 +45,23 @@ function regelText(d, gross = false){
   const kw = (d.kw || []).filter(k => R.KW_NAME[k]).map(k => R.KW_NAME[k]);
   let t = kw.length ? `<p class="fr-kw">${kw.join(", ")}</p>` : "";
   if (d.kraft_gibt && (d.typ === "quelle" || (d.typ === "geraet" && !d.text))) t += `<p>{T}: Erzeuge ${d.kraft_gibt.split("").map(f => "{" + f + "}").join(" oder ")}.</p>`.replace(/\{(\w)\}/g, (_, f) => sym(f));
-  if (d.text) t += `<p>${textHTML(d.text)}</p>`;
+  if (d.typ === "gefaehrte") t += (d.faehig || []).map(f => `<p class="fr-tr"><b>${esc(f.name)}</b> ${textHTML(f.text)}</p>`).join("");
+  else if (d.text) t += `<p>${textHTML(d.text)}</p>`;
   if (d.gs) t += `<p class="fr-gs">${esc(gross ? d.gs : kurzGs(d.gs))}</p>`;
   return t;
 }
 /* Karte als Element. opt: { o (Objekt auf dem Feld), z, gross, alpha, klein } */
 export function karte(d, opt = {}){
-  const el = h("div", { class: `fr-karte fr-${d.reich ? REICH_FARBE[d.reich] : (d.kraft_gibt && d.kraft_gibt.length > 1 ? "mehr" : "farblos")} fr-sel-${d.sel || "g"}${opt.gross ? " fr-gross" : ""}${opt.alpha ? " fr-alpha" : ""}`, "data-karte": d.id });
+  const el = h("div", { class: `fr-karte fr-${d.reich ? REICH_FARBE[d.reich] : (d.kraft_gibt && d.kraft_gibt.length > 1 ? "mehr" : "farblos")} fr-sel-${d.sel || "g"}${opt.gross ? " fr-gross" : ""}${opt.alpha ? " fr-alpha" : ""}${d.typ === "gefaehrte" ? " fr-gefkarte" : ""}`, "data-karte": d.id });
   el.innerHTML = `<div class="fr-rahmen"><div class="fr-kopf"><b>${esc(d.name)}</b><span class="fr-kosten">${kostenHTML(d.kosten)}</span></div>
     <div class="fr-bild">${bild(d.id, d.reich || (d.kraft_gibt && d.kraft_gibt[0]) || "N", d.zeichne)}</div>
     <div class="fr-typ"><span>${typZeile(d)}</span>${d.stein ? "" : `<i class="fr-selmark" title="${d.grund ? "Grund-Quelle" : S.SEL_NAME[d.sel] || ""}">${d.grund ? "" : ({ g: "G", u: "U", s: "S", m: "M" }[d.sel] || "")}</i>`}</div>
     <div class="fr-text">${regelText(d, !!opt.gross)}</div>
     ${d.typ === "wesen" ? `<div class="fr-pt">${d.kraft}/${d.ausdauer}</div>` : ""}
+    ${d.typ === "gefaehrte" ? `<div class="fr-pt fr-treue" title="Treue">${opt.o ? Math.max(0, opt.o.treue || 0) : d.treue}</div>` : ""}
     ${opt.alpha ? '<div class="fr-alphamark">α</div>' : ""}</div>`;
   if (opt.o && opt.z){
-    const w = R.werte(opt.z, opt.o.id), pt = el.querySelector(".fr-pt");
+    const w = R.werte(opt.z, opt.o.id), pt = el.querySelector(".fr-pt:not(.fr-treue)");
     if (pt){ pt.textContent = `${w.kraft}/${w.ausdauer - opt.o.schaden}`;
       if (w.kraft > d.kraft || w.ausdauer > d.ausdauer) pt.classList.add("hoch");
       if (w.kraft < d.kraft || w.ausdauer - opt.o.schaden < d.ausdauer) pt.classList.add("tief"); }
@@ -84,6 +86,7 @@ export function appZurueck(){
 export function starten(el, opt = {}){
   wurzel = el; kinderModus = !!opt.kinder;
   wurzel.classList.add("fr");
+  wurzel.classList.toggle("fr-randlos", randlos());
   wurzel.innerHTML = "";
   ansicht = h("div", { class: "fr-ansicht" });
   wurzel.append(ansicht);
@@ -222,11 +225,19 @@ function mitnehmKnopf(){
   b.innerHTML = Mitnehmen.icon; b.append("Mitnehmen"); return b;
 }
 
+/* Randlose Karten an/aus (Pipo 18.12.) */
+const randlos = () => { try{ return localStorage.getItem("tafel.fr.randlos") === "1"; }catch(e){ return false; } };
+function randlosSchalter(nachher){
+  const cb = h("input", { type: "checkbox", checked: randlos(), on: { change: e => { try{ localStorage.setItem("tafel.fr.randlos", e.target.checked ? "1" : "0"); }catch(x){}
+    wurzel.classList.toggle("fr-randlos", e.target.checked); if (nachher) nachher(); } } });
+  return h("label", { class: "fr-randlos-schalter" }, cb, h("span", {}, "Randlose Karten", h("small", {}, "Das Bild füllt die ganze Karte.")));
+}
 function profil(){
   ansicht.innerHTML = "";
   const st = statHolen(), besitz = SAMMEL.filter(k => !k.grund && S.anzahl(k.id) > 0).length;
   ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("Profil", menue), nameFeld(),
     h("p", { class: "fr-hinweis" }, "Diesen Namen sehen die anderen, wenn du online spielst."),
+    randlosSchalter(),
     h("div", { class: "fr-statistik" },
       h("div", {}, h("b", {}, String(st.s)), h("small", {}, "Siege")), h("div", {}, h("b", {}, String(st.n)), h("small", {}, "Niederlagen")),
       h("div", {}, h("b", {}, String(st.o)), h("small", {}, "Online-Partien")), h("div", {}, h("b", {}, String(besitz)), h("small", {}, "Karten gesammelt")))));
@@ -513,7 +524,7 @@ function spielWahl(ueben){
 
 /* ---------- Die Partie ---------- */
 if (typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__fr = { get z(){ return z; }, get ich(){ return ICH; }, get warte(){ return online ? online.warte : false; }, tun: a => tun(a), botZug };
-let tippOffen = false, fxStand = null, platz = {}, botStufe = "mittel";
+let tippOffen = false, fxStand = null, platz = {}, angriffAuf = null, botStufe = "mittel";
 const botStufeHolen = () => { try{ const v = localStorage.getItem("tafel.fr.botstufe"); return BOT_STUFEN.some(x => x[0] === v) ? v : "mittel"; }catch(e){ return "mittel"; } };
 const botStufeSetzen = v => { try{ localStorage.setItem("tafel.fr.botstufe", v); }catch(e){} };
 const teil = (el, k) => { el.dataset.teil = k; return el; };
@@ -662,7 +673,8 @@ function klick(id){
   const w = z.wahl;
   if (zielModus){ zielGewaehlt(id); return; }
   if (w && w.spieler === ICH){
-    if (w.art === "angriff"){ if (R.kannAngreifen(z, ICH, id)){ auswahl = auswahl.includes(id) ? auswahl.filter(x => x !== id) : auswahl.concat(id); zeichneTisch(); } return; }
+    if (w.art === "angriff"){ if (R.istGefaehrte(z, id) && o.kontrolle !== ICH){ angriffAuf = angriffAuf === id ? null : id; zeichneTisch(); return; }
+      if (R.kannAngreifen(z, ICH, id)){ auswahl = auswahl.includes(id) ? auswahl.filter(x => x !== id) : auswahl.concat(id); zeichneTisch(); } return; }
     if (w.art === "block"){
       if (o.kontrolle === ICH && R.istWesen(z, id) && !o.getappt){ blockWahl = blockWahl === id ? null : id; modus = modus || {}; zeichneTisch(); return; }
       if (z.kampf && z.kampf.angreifer[id] && blockWahl){
@@ -690,6 +702,10 @@ function klick(id){
       if (!arten.length) return tun({ art: "faehigkeit", id, nr });
       zielModus = { art: "faehigkeit", id, nr, arten, ziele: [] }; zeichneTisch(); };
     if (f.length === 1) return waehle(f[0]);
+    /* mehrere Fähigkeiten (z. B. ein Gefährte): auswählen lassen */
+    const ov = dialog(d.name, h("div", { class: "fr-faehigwahl" }, f.map(nr => { const fa = d.faehig[nr];
+      return h("button", { class: "fr-knopf fr-faehigknopf", on: { click: () => { ov.remove(); waehle(nr); } } },
+        h("b", {}, fa.name || "Fähigkeit"), h("span", { html: textHTML(fa.text || "") })); })));
     return;
   }
   zoom(id);
@@ -740,6 +756,8 @@ function zeichneTisch(){
     if (zielModus && zielModus.ziele.includes(id)) el.classList.add("gewaehlt");
     if (angriffMoeglich && angriffMoeglich.has(id)) el.classList.add("waehlbar");
     if (w && w.art === "angriff" && auswahl.includes(id)) el.classList.add("gewaehlt", "greift");
+    if (w && w.art === "angriff" && angriffAuf === id) el.classList.add("ziel");
+    if (o.genutzt === z.zug && R.istGefaehrte(z, id)) el.classList.add("fr-gef-genutzt");
     if (w && w.art === "block"){
       if (blockWahl === id) el.classList.add("gewaehlt");
       if (block[id]) el.classList.add("blockt");
@@ -756,7 +774,7 @@ function zeichneTisch(){
   const seite = p => {
     const quellen = z.feld.filter(id => z.obj[id].kontrolle === p && R.def(z.obj[id]).typ === "quelle");
     const rest = z.feld.filter(id => z.obj[id].kontrolle === p && R.def(z.obj[id]).typ !== "quelle");
-    const wesen = rest.filter(id => R.istWesen(z, id)), andere = rest.filter(id => !R.istWesen(z, id));
+    const wesen = rest.filter(id => R.istWesen(z, id) || R.istGefaehrte(z, id)), andere = rest.filter(id => !R.istWesen(z, id) && !R.istGefaehrte(z, id));
     const reihe = (ids, kl) => h("div", { class: "fr-reihe " + kl }, ids.map(feldKarte));
     return h("div", { class: "fr-seite-feld fr-p" + p }, p === BOT ? [reihe(quellen.concat(andere), "fr-r-quellen"), reihe(wesen, "fr-r-wesen")] : [reihe(wesen, "fr-r-wesen"), reihe(quellen.concat(andere), "fr-r-quellen")]);
   };
@@ -830,7 +848,7 @@ function paarNummer(id, block){
 function steuerung(lt){
   const box = h("div", { class: "fr-steuer" });
   const w = z.wahl && z.wahl.spieler === ICH ? z.wahl : null;
-  let text = "", knoepfe = [];
+  let text = "", knoepfe = [], zielChips = null;
   if (zielModus){
     const art = zielModus.arten[zielModus.ziele.length];
     text = `Wähle ${ZIEL_NAME[art] || "ein Ziel"}.`;
@@ -841,8 +859,15 @@ function steuerung(lt){
         h("button", { class: "fr-knopf", on: { click: () => tun({ art: "wahl", mulligan: true }) } }, "Mulligan")); }
     else if (w.art === "unterlegen" || w.art === "abwerfen"){ text = w.art === "unterlegen" ? `Wähle ${w.n} Karte(n) aus deiner Hand, die unter dein Deck kommen.` : `Zu viele Karten auf der Hand: wirf ${w.n} ab.`;
       knoepfe.push(h("button", { class: "fr-knopf haupt", disabled: auswahl.length !== w.n, on: { click: () => tun({ art: "wahl", ids: auswahl }) } }, `Bestätigen (${auswahl.length}/${w.n})`)); }
-    else if (w.art === "angriff"){ text = "Wähle deine Angreifer (antippen).";
-      knoepfe.push(h("button", { class: "fr-knopf haupt", on: { click: () => tun({ art: "wahl", ids: auswahl }) } }, auswahl.length ? `Angreifen (${auswahl.length})` : "Nicht angreifen"),
+    else if (w.art === "angriff"){
+      const gef = z.feld.filter(id => R.istGefaehrte(z, id) && z.obj[id].kontrolle !== ICH);
+      if (angriffAuf && !gef.includes(angriffAuf)) angriffAuf = null;
+      text = gef.length ? "Wähle deine Angreifer (antippen). Wen greifst du an?" : "Wähle deine Angreifer (antippen).";
+      if (gef.length) zielChips = (h("div", { class: "fr-chips fr-angriffziel" },
+        h("button", { class: "fr-chip" + (!angriffAuf ? " an" : ""), on: { click: () => { angriffAuf = null; zeichneTisch(); } } }, gegnerName()),
+        ...gef.map(id => h("button", { class: "fr-chip" + (angriffAuf === id ? " an" : ""), on: { click: () => { angriffAuf = id; zeichneTisch(); } } }, `${R.def(z.obj[id]).name} (Treue ${z.obj[id].treue})`))));
+      knoepfe.push(h("button", { class: "fr-knopf haupt", on: { click: () => { const auf = angriffAuf ? Object.fromEntries(auswahl.map(id => [id, angriffAuf])) : undefined; angriffAuf = null; tun({ art: "wahl", ids: auswahl, auf }); } } },
+        auswahl.length ? `Angreifen (${auswahl.length})` : "Nicht angreifen"),
         h("button", { class: "fr-knopf", on: { click: () => { auswahl = z.feld.filter(id => R.kannAngreifen(z, ICH, id)); zeichneTisch(); } } }, "Alle")); }
     else if (w.art === "block"){ const b = (modus && modus.block) || {};
       text = blockWahl ? "Jetzt den Angreifer antippen, den es blocken soll." : "Tippe eines deiner Wesen und dann einen Angreifer, um zu blocken.";
@@ -852,7 +877,7 @@ function steuerung(lt){
     text = z.kette.length ? "Etwas liegt auf der Kette. Antworten oder auflösen lassen?" : `${z.aktiv === ICH ? "Dein Zug" : "Zug von " + gegnerName()}: ${R.SCHRITT_NAME[z.schritt]}`;
     knoepfe.push(h("button", { class: "fr-knopf haupt", on: { click: () => tun({ art: "passen" }) } }, z.kette.length ? "Auflösen" : weiterText()));
   } else text = online ? (online.still ? `${gegnerName()} antwortet seit über 2 Minuten nicht. Du kannst warten oder die Partie verlassen.` : `${gegnerName()} ist dran …`) : "Der Bot ist dran …";
-  box.append(h("div", { class: "fr-steuertext" }, text), h("div", { class: "fr-knoepfe" }, knoepfe));
+  box.append(h("div", { class: "fr-steuertext" }, text), zielChips || "", h("div", { class: "fr-knoepfe" }, knoepfe));
   if (lt || sprechblase) box.append(h("div", { class: "fr-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }),
     h("div", {}, ratText ? h("p", { class: "fr-rat" }, ratText) : null, sprechblase ? h("p", { class: "fr-bot" }, sprechblase) : null, lt ? h("p", { class: S.lehrerStufe() === "einfach" ? "fr-einfach" : "" }, lt.text) : null)));
   else if (ueben && S.lehrerStufe() === "profi" && !tippOffen) box.append(h("div", { class: "fr-lehrer" }, h("i", { class: "fr-lehrer-bild", html: LEHRER_SVG }),
@@ -1123,7 +1148,7 @@ function sammlungAnsicht(){
   const chips = h("div", { class: "fr-chips" }, h("select", { class: "fr-select fr-setwahl", "aria-label": "Set wählen", on: { change: e => { filter = e.target.value; grenze = 60; zeig(); } } },
     ...SETNAMEN.map(([k, t]) => h("option", { value: k, selected: k === filter }, t))));
   const besitz = SAMMEL.filter(k => !k.grund && ((s[k.id] || 0) + (a[k.id] || 0) > 0)).length, alle = SAMMEL.filter(k => !k.grund).length;
-  ansicht.append(h("div", { class: "fr-seite" }, leiste("Sammlung", menue), h("p", { class: "fr-hinweis" }, `Du besitzt ${besitz} von ${alle} verschiedenen Karten.`), chips, selChips, r));
+  ansicht.append(h("div", { class: "fr-seite" }, leiste("Sammlung", menue), h("p", { class: "fr-hinweis" }, `Du besitzt ${besitz} von ${alle} verschiedenen Karten.`), randlosSchalter(() => document.querySelectorAll(".fr-karte").forEach(textEinpassen)), chips, selChips, r));
 }
 
 /* ---------- Deckbau ---------- */
@@ -1227,6 +1252,7 @@ function regeln(){
       "Hat ein Zauber ein Ziel, das beim Auflösen nicht mehr gültig ist, wirkt er nicht."),
     abschnitt("Kampf", "Nur Wesen, die seit Beginn deines Zuges bei dir im Spiel sind, dürfen angreifen (<b>Einsatzschwäche</b>). Angreifer werden getappt. Der Gegner kann mit ungetappten Wesen blocken; ein Angreifer kann von mehreren Wesen geblockt werden.",
       "Ungeblockte Angreifer machen dem Gegner Schaden. Geblockte Wesen und ihre Blocker machen einander gleichzeitig Schaden. Ein Wesen mit Schaden in Höhe seiner Ausdauer wird zerstört."),
+    abschnitt("Gefährten", "Ein <b>Gefährte</b> hilft dir. Er bleibt im Spiel und hat <b>Treue</b> (die gelbe Zahl unten rechts). Einmal pro Zug darfst du in deiner Hauptphase eine seiner Fähigkeiten nutzen. «+1» gibt ihm Treue dazu, «−2» kostet ihn Treue. Die stärkste Fähigkeit kostet viel Treue: Du musst also ein paar Züge sparen. Der Gegner kann deinen Gefährten mit Wesen angreifen. Jeder Schaden nimmt ihm Treue weg. Bei 0 Treue geht er in die Ablage. Du kannst ihn mit deinen Wesen schützen, indem du blockst."),
     abschnitt("Mulligan", "Gefällt dir deine Starthand nicht, mischst du sie zurück und ziehst 7 neue. Für jeden Mulligan legst du danach eine Karte unter dein Deck."),
     abschnitt("Deckbau", "Ein Deck hat mindestens 60 Karten, höchstens 4 gleiche (ausser Grund-Quellen). Etwa 24 Quellen sind gut."),
     abschnitt("Schlüsselwörter", h("dl", {}, Object.entries(R.KW_TEXT).map(([k, t]) => [h("dt", {}, R.KW_NAME[k]), h("dd", {}, t)]).flat())),

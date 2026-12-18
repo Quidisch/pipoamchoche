@@ -102,6 +102,10 @@ function bedingung(z, q, wenn){
 }
 export const hat = (z, id, k) => werte(z, id).kw.has(k);
 export const istWesen = (z, id) => z.obj[id] && def(z.obj[id]).typ === "wesen";
+/* Gefährten (Pipo 18.12.: «Kollegen auf dem Spielfeld, die helfen»): bleiben im Spiel, haben Treuepunkte,
+   nutzen einmal pro Zug (nur im eigenen Hauptschritt bei leerer Kette) eine Fähigkeit, die Treue kostet oder bringt.
+   Schaden an einem Gefährten nimmt ihm Treue; bei 0 Treue geht er in die Ablage. Wesen können ihn angreifen. */
+export const istGefaehrte = (z, id) => z.obj[id] && z.obj[id].zone === "feld" && def(z.obj[id]).typ === "gefaehrte";
 export function wertKosten(k){ return Object.values(k || {}).reduce((s, n) => s + n, 0); }
 
 /* ---------- Bewegen zwischen Zonen ---------- */
@@ -123,7 +127,8 @@ function bewege(z, id, zone, { oben = true, getappt = false, kontrolle = null } 
     if (von === "feld" && zone === "ablage") ereignis(z, { art: "stirbt", id, lki });
     delete z.obj[id]; return lki; }
   const sp = z.spieler[o.besitzer];
-  if (zone === "feld"){ o.kontrolle = kontrolle == null ? o.kontrolle : kontrolle; o.getappt = getappt; z.feld.push(id); }
+  if (zone === "feld"){ o.kontrolle = kontrolle == null ? o.kontrolle : kontrolle; o.getappt = getappt; z.feld.push(id);
+    if (def(o).typ === "gefaehrte"){ o.treue = def(o).treue || 0; o.genutzt = 0; } }
   else { o.kontrolle = o.besitzer; o.an = null;
     const a = zone === "hand" ? sp.hand : zone === "ablage" ? sp.ablage : zone === "verbannt" ? sp.verbannt : sp.deck;
     if (zone === "deck" && !oben) a.unshift(id); else a.push(id); }
@@ -185,7 +190,10 @@ export function zielOk(z, art, ziel, wer, quelle){
   if (o.kontrolle !== wer && hat(z, ziel, "tarnung")) return false;
   const d = def(o), w = istWesen(z, ziel);
   switch (art){
-    case "wesen": case "beliebig": return w;
+    case "wesen": return w;
+    case "beliebig": return w || d.typ === "gefaehrte";
+    case "gefaehrte": return d.typ === "gefaehrte";
+    case "gefaehrte_gegner": return d.typ === "gefaehrte" && o.kontrolle !== wer;
     case "wesen_gegner": return w && o.kontrolle !== wer;
     case "wesen_eigen": return w && o.kontrolle === wer;
     case "wesen_anderes": return w && ziel !== quelle;
@@ -274,6 +282,10 @@ export function faehigkeiten(z, p, id){
   const d = def(o), out = [];
   (d.faehig || []).forEach((f, i) => {
     if (z.prio !== p || z.wahl || z.ende) return;
+    if (d.typ === "gefaehrte"){
+      if (!ritualTempo(z, p) || o.genutzt === z.zug) return;
+      if ((f.treue || 0) < 0 && (o.treue || 0) + f.treue < 0) return;
+    }
     if (f.drehen && (o.getappt || (d.typ === "wesen" && einsatzschwach(z, id)))) return;
     if (f.tempo === "ritual" && !ritualTempo(z, p)) return;
     if (f.ausruesten && (!ritualTempo(z, p) || !zielOptionen(z, "wesen_eigen", p, id).filter(x => x !== o.an).length)) return;
@@ -335,6 +347,7 @@ export function aktion(z, p, a){
     if (ziele.length !== arten.length || arten.some((art, i) => !zielOk(z, art, ziele[i], p, a.id))) return "Ungültige Ziele.";
     bezahle(z, p, bezahlPlan(z, p, f.kosten, f.drehen ? a.id : null));
     if (f.drehen) o.getappt = true;
+    if (d.typ === "gefaehrte"){ o.treue = (o.treue || 0) + (f.treue || 0); o.genutzt = z.zug; }
     if (f.opfern){ bewege(z, a.id, "ablage"); }
     z.kette.push({ art: "faehigkeit", quelle: a.id, karte: o.karte, kontrolle: p, ziele, f: a.nr });
     log(z, `${z.spieler[p].name} nutzt ${d.name}${zieltext(z, ziele)}.`);
@@ -365,11 +378,12 @@ function wahlTreffen(z, p, a){
     log(z, `${sp.name} behält ${sp.hand.length} Karten.`); sp.behalten = true; mullWeiter(z, p); return null;
   }
   if (w.art === "angriff"){
-    const ids = a.ids || [];
+    const ids = a.ids || [], auf = a.auf || {};
     for (const id of ids) if (!kannAngreifen(z, p, id)) return "Dieses Wesen kann nicht angreifen.";
+    for (const [an, g] of Object.entries(auf)) if (!ids.includes(an) || !istGefaehrte(z, g) || z.obj[g].kontrolle === p) return "Diesen Gefährten kannst du nicht angreifen.";
     z.wahl = null; z.kampf = { angreifer: {}, blocker: {}, erst: false };
-    for (const id of ids){ z.kampf.angreifer[id] = { blocker: [] }; if (!hat(z, id, "waechter")) z.obj[id].getappt = true; }
-    if (ids.length){ log(z, `${sp.name} greift an mit ${ids.map(i => name(z, i)).join(", ")}.`); for (const id of ids) ereignis(z, { art: "angriff", id }); }
+    for (const id of ids){ z.kampf.angreifer[id] = { blocker: [] }; if (auf[id]) z.kampf.angreifer[id].auf = auf[id]; if (!hat(z, id, "waechter")) z.obj[id].getappt = true; }
+    if (ids.length){ log(z, `${sp.name} greift an mit ${ids.map(i => name(z, i) + (auf[i] ? " (auf " + name(z, auf[i]) + ")" : "")).join(", ")}.`); for (const id of ids) ereignis(z, { art: "angriff", id }); }
     else z.kampf.keine = true;
     geben(z, z.aktiv); return null;
   }
@@ -455,6 +469,7 @@ function zustand(z){
         if (!w.kw.has("unzerstoerbar") && (o.schaden >= w.ausdauer || (o.gift && o.schaden > 0))){
           log(z, `${d.name} wird zerstört.`); bewege(z, id, "ablage"); etwas = true; continue; }
       }
+      if (d.typ === "gefaehrte" && (o.treue || 0) <= 0){ log(z, `${d.name} hat keine Treue mehr und geht in die Ablage.`); bewege(z, id, "ablage"); etwas = true; continue; }
       if (d.typ === "bann" && d.anlegen){
         const ziel = o.an && z.obj[o.an];
         if (!ziel || ziel.zone !== "feld" || !istWesen(z, o.an)){
@@ -500,7 +515,7 @@ function aufloesen(z){
     const arten = zielArten(d).concat(d.typ === "bann" && d.anlegen ? [d.anlegen] : []);
     if (arten.length && arten.every((art, i) => !zielOk(z, art, e.ziele[i], e.kontrolle, e.id))){
       log(z, `${d.name} hat kein gültiges Ziel mehr und wirkt nicht.`); o.zone = "?"; bewege(z, e.id, "ablage"); return; }
-    if (["wesen", "bann", "geraet", "quelle"].includes(d.typ)){
+    if (["wesen", "bann", "geraet", "quelle", "gefaehrte"].includes(d.typ)){
       o.zone = "?";
       if (d.typ === "bann" && d.anlegen) o.an = e.ziele[e.ziele.length - 1];
       bewege(z, e.id, "feld", { kontrolle: e.kontrolle });
@@ -594,8 +609,10 @@ function schaden(z, quelle, ziel, n, kampf){
   const q = z.obj[quelle], qw = q && q.zone === "feld" ? werte(z, quelle) : (q ? { kw: new Set(def(q).kw || []) } : { kw: new Set() });
   if (typeof ziel === "number"){ z.spieler[ziel].leben -= n; log(z, `${q ? def(q).name : "?"} fügt ${z.spieler[ziel].name} ${n} Schaden zu.`);
     if (kampf) ereignis(z, { art: "kampfschaden_spieler", id: quelle }); }
-  else { const o = z.obj[ziel]; if (!o || o.zone !== "feld") return; o.schaden += n; if (qw.kw.has("giftzahn")) o.gift = true;
-    if (!kampf) log(z, `${q ? def(q).name : "?"} fügt ${def(o).name} ${n} Schaden zu.`); }
+  else { const o = z.obj[ziel]; if (!o || o.zone !== "feld") return;
+    if (def(o).typ === "gefaehrte"){ o.treue = (o.treue || 0) - n; log(z, `${q ? def(q).name : "?"} fügt ${def(o).name} ${n} Schaden zu (Treue ${Math.max(0, o.treue)}).`); }
+    else { o.schaden += n; if (qw.kw.has("giftzahn")) o.gift = true;
+      if (!kampf) log(z, `${q ? def(q).name : "?"} fügt ${def(o).name} ${n} Schaden zu.`); } }
   if (qw.kw.has("lebensdurst") && q) lebenAendern(z, q.kontrolle, n);
 }
 
@@ -665,14 +682,16 @@ function kampfSchaden(z, erst){
     if (!z.obj[an] || z.obj[an].zone !== "feld" || !teilt(an)) continue;
     const w = werte(z, an); let rest = w.kraft; if (rest <= 0) continue;
     const bl = x.blocker.filter(b => z.obj[b] && z.obj[b].zone === "feld");
-    if (!x.geblockt){ zuteilen.push([an, z.obj[an].kontrolle === z.aktiv ? gegner(z.aktiv) : z.aktiv, rest]); continue; }
-    if (!bl.length){ if (w.kw.has("durchbruch")) zuteilen.push([an, gegner(z.aktiv), rest]); continue; }
+    const opfer = x.auf && istGefaehrte(z, x.auf) ? x.auf : gegner(z.aktiv);
+    if (x.auf && opfer !== x.auf && !x.geblockt) continue; /* angegriffener Gefährte ist schon weg: kein Schaden */
+    if (!x.geblockt){ zuteilen.push([an, opfer, rest]); continue; }
+    if (!bl.length){ if (w.kw.has("durchbruch") && !(x.auf && opfer !== x.auf)) zuteilen.push([an, opfer, rest]); continue; }
     for (let i = 0; i < bl.length && rest > 0; i++){
       const b = bl[i], bw = werte(z, b), noetig = w.kw.has("giftzahn") ? Math.min(1, Math.max(0, bw.ausdauer - z.obj[b].schaden)) || 1 : Math.max(1, bw.ausdauer - z.obj[b].schaden);
       const n = (i === bl.length - 1 && !w.kw.has("durchbruch")) ? rest : Math.min(rest, noetig);
       zuteilen.push([an, b, n]); rest -= n;
     }
-    if (rest > 0) zuteilen.push([an, gegner(z.aktiv), rest]);
+    if (rest > 0 && !(x.auf && opfer !== x.auf)) zuteilen.push([an, opfer, rest]);
   }
   for (const [b, an] of Object.entries(k.blocker)){
     if (!z.obj[b] || z.obj[b].zone !== "feld" || !teilt(b) || !z.obj[an] || z.obj[an].zone !== "feld") continue;
