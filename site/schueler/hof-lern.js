@@ -1,0 +1,61 @@
+/* Klassenhof Sonnweid: Lernanfang Schritt für Schritt (Pipo 18.12.2026: Idee aus einer Anfänger-Anleitung, «mach es nach meinen Vorstellungen»).
+   Esel Fridolin erklärt die ersten Schritte. Jeder Schritt zeigt mit einem Pfeil auf der Karte, wohin man tippen muss.
+   Fortschritt in S.lern {n, start}. Belohnung pro Schritt: Dorfpunkte + Taler. Braucht hof.js (KlassenHof._innen). */
+"use strict";
+(function(){
+  const I = () => window.KlassenHof._innen();
+  const E = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const feldOffen = () => Object.values(I().S.felder || {}).filter(Boolean);
+  const SCHRITTE = [
+    { t: "Säe Weizen", x: "Tippe auf ein braunes Feld oben links und säe Weizen. Für jede Arbeit löst du eine kleine Aufgabe.", ziel: [1, 5], wort: /gesät/ },
+    { t: "Giess das Feld", x: "Pflanzen wachsen schneller mit Wasser. Tippe nochmals auf dein Feld und giess es.", ziel: [1, 5], wort: /gegossen/ },
+    { t: "Hol Holz im Wald", x: "Oben im Wald gibt es Holz. Tippe auf einen Baum. Holz brauchst du für Zäune und Häuser.", ziel: [6, 3], merk: "holz", ok: m => (I().S.lager.holz || 0) > m },
+    { t: "Bau einen Zaun", x: "Beim Hühnerhaus fehlt noch ein Zaun. Tippe auf das Hühnerhaus und wähle «Zuerst einen Zaun bauen». Dann ziehen die Hühner ein.", ziel: [2, 15], ok: () => !!(I().S.bau.p0 && I().S.bau.p0.zaun) },
+    { t: "Geh ins Hühnerhaus", x: "Tippe auf das Hühnerhaus und wähle «Hineingehen». Drinnen sammelst du die Eier ein.", ziel: [2, 15], ok: () => !!((I().S.innen || {}).p0) },
+    { t: "Ernte den Weizen", x: "Ist dein Weizen gelb und reif? Dann tippe darauf und ernte ihn. Reife Felder funkeln.", ziel: [1, 5], merk: "weizen", ok: m => (I().S.lager.weizen || 0) > m },
+    { t: "Liefere eine Bestellung", x: "Im Rathaus hängt die Bestelltafel. Die Leute aus dem Dorf brauchen Waren. Liefere eine Bestellung und verdiene Taler.", ziel: [15, 10], ok: () => (I().S.log || []).some(l => l.n === I().S.ich && /Bestellung geliefert/.test(l.w)) },
+    { t: "Schlag ein Gebäude vor", x: "Tippe auf einen leeren Bauplatz mit Schild und schlag ein Gebäude vor. Ein anderes Kind muss Ja sagen, dann baut die Klasse es gemeinsam.", ziel: [12, 5], ok: () => Object.values(I().S.bau).some(b => b && b.id !== "rathaus" && b.id !== "huehnerhaus") }
+  ];
+  const LOHN = { xp: 25, taler: 10 };
+  let karte = null, zuletzt = 0, klein = false;
+
+  /* Fortschritt pro Kind (Gerät), nicht im gemeinsamen Dorf */
+  const LKEY = "schueler.hof.lern"; let LS = null;
+  const merken = () => { try{ localStorage.setItem(LKEY, JSON.stringify(LS)); }catch(e){} };
+  function stand(){ const S = I().S; if (!LS){ try{ LS = JSON.parse(localStorage.getItem(LKEY) || "null"); }catch(e){} LS = LS || { n: 0 }; } S.lern = LS; if (S.lern.n < SCHRITTE.length && S.lern.merk == null){ const s = SCHRITTE[S.lern.n]; S.lern.merk = s.merk ? (S.lager[s.merk] || 0) : 0; } return S.lern; }
+  function zeigen(){
+    const ov = I().ov(); if (!ov) return; const welt = ov.querySelector(".kh-welt"); if (!welt) return;
+    const L = stand();
+    if (!karte || !welt.contains(karte)){ karte = document.createElement("div"); karte.className = "kh-lern"; welt.appendChild(karte);
+      karte.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.lern === "zeig"){ const s = SCHRITTE[stand().n]; if (s){ const { T } = I(), c = window.KlassenHof._cam(), cv = ov.querySelector("canvas"); KlassenHof._schau(s.ziel[0] * T - cv.width / 2, s.ziel[1] * T - cv.height / 2); } }
+        if (b.dataset.lern === "klein"){ klein = !klein; zeigen(); }
+        if (b.dataset.lern === "fertig"){ const S = I().S; S.lern.n = SCHRITTE.length + 1; merken(); karte.remove(); karte = null; } }); }
+    if (L.n > SCHRITTE.length){ karte.remove(); karte = null; return; }
+    if (L.n === SCHRITTE.length){ karte.className = "kh-lern fertig"; karte.innerHTML = `<b>Super, du kennst jetzt die wichtigsten Sachen!</b><p>Baue mit der Klasse das Dorf aus, geh in die Häuser und hilf den Gästen am Bahnhof.</p><button class="kh-knopf klein" data-lern="fertig"><b>Los gehts</b></button>`; return; }
+    const s = SCHRITTE[L.n];
+    karte.className = "kh-lern" + (klein ? " klein" : "");
+    karte.innerHTML = klein ? `<button class="kh-lernkopf" data-lern="klein">Erste Schritte ${L.n + 1}/${SCHRITTE.length}: <b>${E(s.t)}</b></button>`
+      : `<button class="kh-lernkopf" data-lern="klein">Erste Schritte · ${L.n + 1} von ${SCHRITTE.length}<span>kleiner</span></button><div class="kh-lernbalken"><i style="width:${Math.round(L.n / SCHRITTE.length * 100)}%"></i></div><b>${E(s.t)}</b><p>${E(s.x)}</p><div class="kh-lernfuss"><button class="kh-knopf klein" data-lern="zeig"><b>Zeig mir wo</b></button><small>Belohnung: ${LOHN.xp} Dorfpunkte und ${LOHN.taler} Taler</small></div>`;
+  }
+  function pruefen(){
+    const S = I().S; if (!S) return; const L = stand(); if (L.n >= SCHRITTE.length) return;
+    const s = SCHRITTE[L.n];
+    if (s.wort ? L.tat : s.ok(L.merk)){ L.tat = false; S.xp += LOHN.xp; S.lager.taler = (S.lager.taler || 0) + LOHN.taler; I().log(S.ich, `hat den Schritt «${s.t}» geschafft`);
+      I().hinweis(`Geschafft: ${s.t}! +${LOHN.xp} Dorfpunkte und +${LOHN.taler} Taler.`, true);
+      L.n++; L.merk = null; stand(); merken(); I().speichern(); I().oben(); I().levelPruefen(); zeigen(); }
+  }
+  /* Aus hof.js zeichnen: Pfeil auf das Ziel + jede Sekunde prüfen */
+  function zeichnen(g, t){
+    const S = I().S; if (!S) return; const L = stand();
+    if (t - zuletzt > 1000){ zuletzt = t; pruefen(); if (!karte && L.n <= SCHRITTE.length) zeigen(); }
+    if (L.n >= SCHRITTE.length) return;
+    const s = SCHRITTE[L.n], { R, T } = I(), x = s.ziel[0] * T + 8, y = s.ziel[1] * T - 14 - Math.round(Math.abs(Math.sin(t / 250)) * 6), K = "#2b1d14";
+    R(g, x - 5, y - 9, 10, 7, K); R(g, x - 4, y - 8, 8, 5, "#f0c040"); R(g, x - 7, y - 3, 14, 2, K); R(g, x - 5, y - 1, 10, 2, K); R(g, x - 3, y + 1, 6, 2, K); R(g, x - 1, y + 3, 2, 2, K);
+    R(g, x - 6, y - 3, 12, 1, "#f0c040"); R(g, x - 4, y - 1, 8, 1, "#f0c040"); R(g, x - 2, y + 1, 4, 1, "#f0c040");
+    g.save(); g.globalAlpha = .35 + Math.sin(t / 200) * .15; g.strokeStyle = "#f8e070"; g.lineWidth = 2; g.strokeRect(s.ziel[0] * T + 1, s.ziel[1] * T + 1, T - 2, T - 2); g.restore();
+  }
+  function neu(){ karte = null; LS = null; }
+  function tat(n, w){ const S = I().S; if (!S || n !== S.ich) return; const L = stand(), st = SCHRITTE[L.n]; if (st && st.wort && st.wort.test(w)){ L.tat = true; merken(); } }
+  window.KlassenHofLern = { zeichnen, neu, tat, SCHRITTE, _pruefen: pruefen };
+})();

@@ -190,7 +190,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .s-schach-ic img{width:28px !important;height:28px}
 .s-schach-ic i{position:absolute;top:-7px;right:-14px;padding:1px 6px;border-radius:999px;background:#f5b731;color:#2b2724;font:800 .68rem/1.4 system-ui,sans-serif;font-style:normal;white-space:nowrap}
 .s-schach-ic i[hidden]{display:none}
-.s-karten-ic{margin-left:18px}.s-karten-ic svg{width:26px;height:26px}
+.s-karten-ic{margin-left:18px}.s-hof-ic svg{width:26px;height:26px}.s-karten-ic svg{width:26px;height:26px}
 /* Pipo 17.12. (iPad-Web-App, iOS 26): iOS legt oben über die Statusleiste einen Glas-Effekt und zeigt darin verschwommen,
    was darunter scrollt. Darum liegt dort immer ein dunkler Streifen über allem (Menü, Übungen, Karteikarten, Spiele). */
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--side,#2b2724);z-index:2147483000;pointer-events:none}
