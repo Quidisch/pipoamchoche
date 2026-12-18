@@ -1040,8 +1040,10 @@
     return r ? [gx + info.ox + 1 + r[0] + 4, gy + info.oy + 1 + r[1] + 6, Math.max(4, r[2] - 8), Math.max(4, r[3] - 8)] : null;
   }
   function tiereNeu(){
+    /* Pipo 18.12. «es hängt immer wieder»: beim Abgleich (alle 10 s) Tiere nicht neu verteilen, wer schon da ist, bleibt stehen */
+    const alt = new Map(tiere.filter(a => a.art && a.u !== undefined).map(a => [a.u, a]));
     tiere = tiere.filter(a => a.wild);
-    for (const t of S.tiere || []){ const r = bereich(t.geh); if (!r) continue; tiere.push({ u: t.u, id: t.art, art: 1, geh: t.geh, x: r[0] + Math.random() * r[2], y: r[1] + Math.random() * r[3], ziel: null, warte: Math.random() * 4000, sp: false, f: 0 }); }
+    for (const t of S.tiere || []){ const r = bereich(t.geh); if (!r) continue; const a = alt.get(t.u); if (a && a.geh === t.geh && a.id === t.art){ tiere.push(a); continue; } tiere.push({ u: t.u, id: t.art, art: 1, geh: t.geh, x: r[0] + Math.random() * r[2], y: r[1] + Math.random() * r[3], ziel: null, warte: Math.random() * 4000, sp: false, f: 0 }); }
   }
   const einAnzahl = geh => ((geh === "weide" ? S.weideAus : S.bau[geh] && S.bau[geh].aus) || []).length;
   const tierGlueck = t => { const n = einAnzahl(t.geh); return Math.max(0, Math.min(100, Math.round((t.glueck ?? 60) + n * 3 - (jetzt() - (t.t || jetzt())) / (2592000 * (1 + .15 * n))))); };
