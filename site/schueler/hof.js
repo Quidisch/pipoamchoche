@@ -49,7 +49,7 @@
     return mitUmriss ? umriss(c) : c;
   }
   let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const cache = new Map(); const einmal = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
+  const cache = new Map(); const einmal = (k, f) => { if (!cache.has(k)){ const v = f(); if (v && v.getContext && /^(baum|busch)/.test(k)) v._wind = k[1] === "a" ? 1 : .6; cache.set(k, v); } return cache.get(k); };   /* _wind: Bäume und Büsche wiegen sich (Pipo 18.12.) */
 
   /* ================= Figuren ================= */
   const KIND = [
@@ -1891,6 +1891,13 @@
       <div class="kh-leiste"><button data-p="bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="auftraege"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button></div>`;
     document.body.appendChild(ov); document.body.classList.add("kh-offen");
     cv = ov.querySelector("canvas"); g = cv.getContext("2d");
+    /* Pipo 18.12. «1»: Bäume und Büsche wiegen sich im Wind. Oben stärker als unten, bei Sturm mehr. */
+    { const di = g.drawImage.bind(g); g.drawImage = (img, x, y, ...r) => {
+      if (r.length || !img || !img._wind) return di(img, x, y, ...r);
+      const sturm = window.KlassenHofMehr && KlassenHofMehr._wetter && KlassenHofMehr._wetter().art === "sturm", amp = (sturm ? 2.4 : 1.25) * img._wind;
+      const s0 = Math.round(Math.sin(performance.now() / (sturm ? 650 : 1300) + x * .05 + y * .03) * amp); if (!s0) return di(img, x, y);
+      const w = img.width, h = img.height, h1 = Math.round(h * .3), h2 = Math.round(h * .3), h3 = h - h1 - h2;
+      di(img, 0, 0, w, h1, x + s0, y, w, h1); di(img, 0, h1, w, h2, x + Math.round(s0 / 2), y + h1, w, h2); di(img, 0, h1 + h2, w, h3, x, y + h1 + h2, w, h3); }; }
     boden = bodenEbene(S.land); neueLeute(); groesse(); oben();
     /* Symbole der Leiste als Pixelbilder */
     ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`; if (window.KlassenHofGlanz) ov.querySelector(".ic-buch").style.backgroundImage = `url(${KlassenHofGlanz.buchIcon()})`;
@@ -1991,7 +1998,7 @@
   }
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
-    _innen: () => ({ felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
