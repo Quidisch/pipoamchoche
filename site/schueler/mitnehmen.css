@@ -35,3 +35,4 @@
 @media (prefers-reduced-motion: reduce){.mn,.mn-wackel{animation:none}}
 .bb-mit,.gj-mit,.ab-mit,.kr-mit,.sr-mit{text-align:center;margin-top:4px}
 [data-mitnehmen] svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none}
+.kh-mit{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(61,90,149,.1);text-align:center}.kh-mit p{margin:0 0 4px}.kh-mit .mn-knopf{margin-top:4px}

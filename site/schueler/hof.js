@@ -1389,10 +1389,13 @@
     const aus = { ...meinAus() }, rest = Math.max(0, 2 - wechsel());
     const FARBEN = { h: ["#2a1a12", "#5e3a22", "#a85a2a", "#e0b040", "#f0e0b0", "#c83a2a", "#3a5aa8", "#8a4ab0"], s: ["#f4d0b0", "#f0c098", "#e0a878", "#c88a5a", "#a86a44", "#6a4228"], t: ["#e88a30", "#d83a2e", "#3e5a8a", "#3f8a34", "#e890b0", "#8060a8", "#f0b830", "#f8f8f8", "#2a2a2a"], p: ["#34507e", "#5a4232", "#3a3a44", "#4a7a3a", "#a83a3a", "#c8c0b0"], hf: ["#d83a2e", "#3e5a8a", "#3f8a34", "#f0b830", "#2a2a2a", "#f8f8f8"] };
     const reihe = (k, titel) => `<div class="kh-farb"><span>${titel}</span>${FARBEN[k].map(f => `<button data-f="${k}" data-v="${f}" style="background:${f}" class="${aus[k] === f ? "an" : ""}" aria-label="${titel}"></button>`).join("")}</div>`;
-    menu("Deine Figur", `<p>So sehen dich die anderen im Dorf, im Dorfbuch und in der Rangliste. Wenn du online bist, läuft deine Figur auf dem Hof.</p>
+    /* neues Gerät (noch kein Name): Mitnehmen gleich zuoberst, sonst unten */
+    const mitBlock = window.Mitnehmen ? `<div class="kh-mit"><p>${S.ich === "Du" ? "Hast du schon auf einem anderen Gerät gespielt? Dann hol dir hier deinen Namen und deine Figur:" : "Spielst du auf einem anderen Gerät weiter? Nimm deinen Namen und deine Figur mit:"}</p>${Mitnehmen.knopf()}</div>` : "";
+    menu("Deine Figur", `<p>So sehen dich die anderen im Dorf, im Dorfbuch und in der Rangliste. Wenn du online bist, läuft deine Figur auf dem Hof.</p>${S.ich === "Du" ? mitBlock : ""}
       <div class="kh-figur"><img class="kh-vorschau" alt=""><div>${reihe("h", "Haare")}${reihe("s", "Haut")}${reihe("t", "Pulli")}${reihe("p", "Hose")}
       <div class="kh-farb"><span>Zopf</span><button data-z="0" class="txt">ohne</button><button data-z="1" class="txt">mit</button></div>
       <div class="kh-farb"><span>Hut</span>${["ohne", "Mütze", "Kappe", "Strohhut", "Kochmütze"].map((n, i) => `<button data-hut="${i}" class="txt">${n}</button>`).join("")}</div>${reihe("hf", "Hutfarbe")}</div></div>
+      ${window.Mitnehmen && S.ich !== "Du" ? mitBlock : ""}
       <div class="kh-nein"><input maxlength="14" placeholder="Dein Name" aria-label="Spielername" value="${E(S.ich === "Du" ? "" : S.ich)}"><button class="kh-knopf klein" data-act="name"><b>Speichern</b></button></div>
       ${S.ich === "Du" ? "<p>Den Namen kannst du danach nur noch zweimal ändern.</p>" : rest > 0 ? `<p>Du kannst deinen Namen noch ${rest === 1 ? "einmal" : "zweimal"} ändern. Die Figur kannst du immer ändern.</p>` : `<p>Deinen Namen kannst du nicht mehr ändern. Herr Wetter kann ihn mit seinem Passwort ändern.</p><div class="kh-nein"><input type="password" class="kh-pw" placeholder="Passwort von Herrn Wetter" aria-label="Passwort von Herrn Wetter"></div>`}<p class="kh-warn" hidden></p>`, [], true);
     const m = ov.querySelector(".kh-menu"), ein = m.querySelector("input");
@@ -1419,6 +1422,14 @@
       S.ich = n; const ich = leute.find(l => l.ich); if (ich) ich.n = n;
       try{ localStorage.setItem(KEY + ".name", n); }catch(e){}
       speichern(); oben(); zu(); hinweis(`Hoi ${n}!`); };
+    /* Pipo 18.12.: Spielstand mitnehmen (mitnehmen.js). Danach Name und Figur vom Code übernehmen, wie laden() es macht. */
+    const mk = m.querySelector("[data-mitnehmen]");
+    if (mk) mk.onclick = () => Mitnehmen.oeffnen(() => {
+      if (!ov) return;
+      const ichL = leute.find(l => l.ich); if (ichL) ichL.aus = meinAus();
+      let n = null; try{ n = localStorage.getItem(KEY + ".name"); }catch(e){}
+      if (n && n !== S.ich){ S.rang[n] = (S.rang[n] || 0) + (S.rang[S.ich] || 0); delete S.rang[S.ich]; S.ich = n; if (ichL) ichL.n = n; speichern(); hinweis(`Hoi ${n}!`); }
+      oben(); zu(); });
     m.querySelector("[data-act=name]").onclick = go; ein.onkeydown = e => { if (e.key === "Enter") go(); };
   }
 
