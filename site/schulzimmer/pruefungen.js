@@ -27,7 +27,7 @@ const IC = {
   eye: ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')
 };
 /* Fächer mit eigener Farbe; andere Fächer (frei eingegeben) kommen danach in Grau */
-const FAECHER = [["Ferientraining", "#d9822b"], ["Ferien-Lesen", "#c62837"], /* Pipo 18.12.: Textverständnis in Rot */
+const FAECHER = [["Ferientraining Mathe", "#d9822b"], ["Ferientraining Deutsch", "#c62837"], /* Pipo 18.12.: Textverständnis in Rot */
   ["Mathematik", "#2f6fb0"], ["Deutsch", "#c8452c"], ["Französisch", "#2f7d6d"], ["Englisch", "#7b5ea7"], ["NMG", "#5f8a3a"],
   ["Musik", "#b5527a"], ["Bildnerisches Gestalten", "#c27c1e"], ["Medien und Informatik", "#3d7f95"], ["Sport", "#8a6a3a"]];
 const NOF = "Ohne Fach";
@@ -308,7 +308,7 @@ function render(m){
 /* sterneVon: 4 = vier Stufen (Pipo 3.12., Dis donc! Unité 2), sonst drei */
 const vonOf = p => Math.min(5, Math.max(3, Math.round(+p.sterneVon || 3)));
 const starsOf = p => { const n = Math.round(+p.sterne || 0); return n >= 1 && n <= vonOf(p) ? n : 9; };
-const rotOf = p => p.fach === "Ferien-Lesen" ? ` style="color:${colOf(p.fach)}"` : ""; /* Pipo 18.12.: rot statt gelb */
+const rotOf = p => p.fach === "Ferientraining Deutsch" ? ` style="color:${colOf(p.fach)}"` : ""; /* Pipo 18.12.: rot statt gelb */
 const lohnTag = p => +p.lohn > 1 ? `<span class="pstufe plohntag" style="background:${colOf(p.fach)};color:#fff">${+p.lohn === 2 ? "Doppelte" : "Dreifache"} Sterne</span>` : "";
 const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="psterne"${rotOf(p)} role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
 function card(p){

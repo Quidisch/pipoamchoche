@@ -16,7 +16,7 @@ const IC = {
   star: ic('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>')
 };
 /* Gleiche Fachfarben wie in den Übungsprüfungen */
-const FAECHER = [["Ferientraining", "#d9822b"], ["Ferien-Lesen", "#c62837"], /* Pipo 18.12.: Textverständnis in Rot */
+const FAECHER = [["Ferientraining Mathe", "#d9822b"], ["Ferientraining Deutsch", "#c62837"], /* Pipo 18.12.: Textverständnis in Rot */
   ["Mathematik", "#2f6fb0"], ["Deutsch", "#c8452c"], ["Französisch", "#2f7d6d"], ["Englisch", "#7b5ea7"], ["NMG", "#5f8a3a"],
   ["Musik", "#b5527a"], ["Bildnerisches Gestalten", "#c27c1e"], ["Medien und Informatik", "#3d7f95"], ["Sport", "#8a6a3a"]];
 const NOF = "Weitere";
@@ -315,7 +315,7 @@ function renderSpiele(){
       <span class="s-foot">${v.rekord ? `<span class="s-best" title="Dein Rekord">${IC.star}${v.rekord} Punkte</span>` : `<span class="s-neu">${v.aeste ? `${v.aeste} Äste` : "Noch nicht gespielt"}</span>`}
         <span class="s-go">${IC.play}${z.offen ? "Spielen" : "Anschauen"}</span></span></button></div></section>`;
 }
-const rotOf = p => p.fach === "Ferien-Lesen" ? ` style="color:${colOf(p.fach)}"` : ""; /* Pipo 18.12.: rot statt gelb */
+const rotOf = p => p.fach === "Ferientraining Deutsch" ? ` style="color:${colOf(p.fach)}"` : ""; /* Pipo 18.12.: rot statt gelb */
 const sterneHTML = p => { const v = vonOf(p), n = Math.max(0, Math.min(v, Math.round(+p.sterne || 0))); return n ? `<span class="s-sterne"${rotOf(p)} role="img" aria-label="Schwierigkeit ${n} von ${v}" title="Schwierigkeit ${n} von ${v}">${"★".repeat(n)}<i>${"★".repeat(v - n)}</i></span>` : ""; };
 function examCard(p){
   const s = pstand()[p.id], best = s && s.b ? Math.round(s.b[0] / s.b[1] * 100) : null;
