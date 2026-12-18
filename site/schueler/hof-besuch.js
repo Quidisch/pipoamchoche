@@ -28,9 +28,9 @@
     I.menu("Täglicher Besuch", `<p>Schön, dass du heute vorbeischaust! ${n > 1 ? `Du kommst schon <b>${n} Tage</b> hintereinander.` : "Komm morgen wieder, dann wird die Überraschung grösser."}</p>
       <div class="kh-besuch">${tage}</div><p class="kh-klein">${schon ? `Heute schon abgeholt: <b>${liste}</b>. Morgen gibt es die nächste Überraschung.` : `Heute für das Dorf-Lager: <b>${liste}</b>.`} Wenn du einen Tag auslässt, beginnt die Serie wieder bei Tag 1.</p>`,
       schon ? [] : [{ t: "Überraschung abholen", sub: liste, go: () => {
-        if (!frei()) return; for (const [k, v] of Object.entries(gabe)) S.lager[k] = (S.lager[k] || 0) + v;
+        if (!frei()){ I.zu(); return; } for (const [k, v] of Object.entries(gabe)) S.lager[k] = (S.lager[k] || 0) + v;
         try { localStorage.setItem(KEY, JSON.stringify({ tag: tagNr(), serie: n })); } catch (e){}
-        I.log(S.ich, `hat beim täglichen Besuch etwas mitgebracht (Tag ${n})`); I.speichern(); I.oben(); I.hinweis(`Danke! Im Lager: ${liste}`, true);
+        I.log(S.ich, `hat beim täglichen Besuch etwas mitgebracht (Tag ${n})`); I.speichern(); I.zu(); I.oben(); I.hinweis(`Danke! Im Lager: ${liste}`, true);
       } }]);
   }
   /* Nach dem Öffnen warten, bis nichts anderes offen ist (Name, Erste Schritte, Auftrag) */
