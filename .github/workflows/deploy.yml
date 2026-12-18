@@ -46,7 +46,7 @@ jobs:
           npm install --silent --no-save --no-package-lock --prefix /tmp/eb esbuild@0.24.2 \
             && NODE_PATH=/tmp/eb/node_modules node tools/schneller.js site \
             || echo "Verkleinern übersprungen"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: ./site
       # Erster Versuch; GitHub findet das Artefakt manchmal erst nach ein paar Sekunden.
