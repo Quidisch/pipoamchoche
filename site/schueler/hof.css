@@ -321,3 +321,5 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh{color-scheme:light}
 .kh input,.kh textarea,.kh select{color:#2b1d14;-webkit-text-fill-color:#2b1d14;caret-color:#2b1d14}
 .kh input::placeholder,.kh textarea::placeholder{color:#8a7a68;-webkit-text-fill-color:#8a7a68;opacity:1}
+.kh-lernalle{background:none;border:0;padding:2px 0;color:#6a4a2a;text-decoration:underline;font-weight:800;font-size:.85em}
+.kh-knopf.hell{background:#f3e6c8;color:#2b1d14}

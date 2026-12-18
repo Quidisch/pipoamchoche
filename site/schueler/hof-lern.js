@@ -46,13 +46,16 @@
       karte.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
         if (b.dataset.lern === "zeig"){ const s = SCHRITTE[stand().n]; if (s){ const { T } = I(), cv = ov.querySelector("canvas"), z = zielVon(s); KlassenHof._schau(z[0] * T - cv.width / 2, z[1] * T - cv.height / 2); blink = performance.now() + 4000; seite(); } }
         if (b.dataset.lern === "klein"){ klein = !klein; zeigen(); }
+        /* Pipo 18.12.: «ich will das Tutorial auch einfach weiter skippen» → Schritt überspringen (ohne Belohnung) oder ganz beenden */
+        if (b.dataset.lern === "weiter"){ const L = stand(); if (L.n < SCHRITTE.length){ L.n++; L.merk = null; L.tat = false; stand(); merken(); zeigen(); seite(); } }
+        if (b.dataset.lern === "alle"){ const L = stand(); L.n = SCHRITTE.length; L.tat = false; merken(); zeigen(); }
         if (b.dataset.lern === "fertig"){ const S = I().S; S.lern.n = SCHRITTE.length + 1; merken(); karte.remove(); karte = null; } }); }
     if (L.n > SCHRITTE.length){ karte.remove(); karte = null; return; }
     if (L.n === SCHRITTE.length){ karte.className = "kh-lern fertig"; karte.innerHTML = `<b>Super, du kennst jetzt die wichtigsten Sachen!</b><p>Baue mit der Klasse das Dorf aus, geh in die Häuser und hilf den Gästen am Bahnhof.</p><button class="kh-knopf klein" data-lern="fertig"><b>Los gehts</b></button>`; return; }
     const s = SCHRITTE[L.n];
     karte.className = "kh-lern" + (klein ? " klein" : "");
     karte.innerHTML = klein ? `<button class="kh-lernkopf" data-lern="klein">Erste Schritte ${L.n + 1}/${SCHRITTE.length}: <b>${E(s.t)}</b></button>`
-      : `<button class="kh-lernkopf" data-lern="klein">Erste Schritte · ${L.n + 1} von ${SCHRITTE.length}<span>kleiner</span></button><div class="kh-lernbalken"><i style="width:${Math.round(L.n / SCHRITTE.length * 100)}%"></i></div><b>${E(s.t)}</b><p>${E(typeof s.x === "function" ? s.x() : s.x)}</p><div class="kh-lernfuss"><button class="kh-knopf klein" data-lern="zeig"><b>Zeig mir wo</b></button><small>Belohnung: ${LOHN.xp} Dorfpunkte und ${LOHN.taler} Taler</small></div>`;
+      : `<button class="kh-lernkopf" data-lern="klein">Erste Schritte · ${L.n + 1} von ${SCHRITTE.length}<span>kleiner</span></button><div class="kh-lernbalken"><i style="width:${Math.round(L.n / SCHRITTE.length * 100)}%"></i></div><b>${E(s.t)}</b><p>${E(typeof s.x === "function" ? s.x() : s.x)}</p><div class="kh-lernfuss"><button class="kh-knopf klein" data-lern="zeig"><b>Zeig mir wo</b></button><button class="kh-knopf klein hell" data-lern="weiter"><b>Überspringen</b></button><button class="kh-lernalle" data-lern="alle">Alle überspringen</button><small>Belohnung: ${LOHN.xp} Dorfpunkte und ${LOHN.taler} Taler</small></div>`;
   }
   function pruefen(){
     const S = I().S; if (!S) return; const L = stand(); if (L.n >= SCHRITTE.length) return;
