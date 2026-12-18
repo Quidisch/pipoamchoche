@@ -17,7 +17,7 @@
     { t: "Schlag ein Gebäude vor", x: "Tippe auf einen leeren Bauplatz mit Schild und schlag ein Gebäude vor. Ein anderes Kind muss Ja sagen, dann baut die Klasse es gemeinsam.", ziel: [12, 5], ok: () => Object.values(I().S.bau).some(b => b && b.id !== "rathaus" && b.id !== "huehnerhaus") }
   ];
   const LOHN = { xp: 25, taler: 10 };
-  let karte = null, zuletzt = 0, klein = false;
+  let karte = null, zuletzt = 0, klein = false, blink = 0;
 
   /* Fortschritt pro Kind (Gerät), nicht im gemeinsamen Dorf */
   const LKEY = "schueler.hof.lern"; let LS = null;
@@ -28,7 +28,7 @@
     const L = stand();
     if (!karte || !welt.contains(karte)){ karte = document.createElement("div"); karte.className = "kh-lern"; welt.appendChild(karte);
       karte.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-        if (b.dataset.lern === "zeig"){ const s = SCHRITTE[stand().n]; if (s){ const { T } = I(), c = window.KlassenHof._cam(), cv = ov.querySelector("canvas"); KlassenHof._schau(s.ziel[0] * T - cv.width / 2, s.ziel[1] * T - cv.height / 2); } }
+        if (b.dataset.lern === "zeig"){ const s = SCHRITTE[stand().n]; if (s){ const { T } = I(), c = window.KlassenHof._cam(), cv = ov.querySelector("canvas"); KlassenHof._schau(s.ziel[0] * T - cv.width / 2, s.ziel[1] * T - cv.height / 2); blink = performance.now() + 4000; seite(); } }
         if (b.dataset.lern === "klein"){ klein = !klein; zeigen(); }
         if (b.dataset.lern === "fertig"){ const S = I().S; S.lern.n = SCHRITTE.length + 1; merken(); karte.remove(); karte = null; } }); }
     if (L.n > SCHRITTE.length){ karte.remove(); karte = null; return; }
@@ -46,14 +46,22 @@
       L.n++; L.merk = null; stand(); merken(); I().speichern(); I().oben(); I().levelPruefen(); zeigen(); }
   }
   /* Aus hof.js zeichnen: Pfeil auf das Ziel + jede Sekunde prüfen */
+  /* Pipo 18.12.: «es wird verdeckt» → die Karte geht auf die Seite, wo das Ziel nicht ist */
+  function seite(){
+    const L = stand(), s = SCHRITTE[L.n], ov = I().ov(); if (!karte || !s || !ov) return;
+    const cv = ov.querySelector("canvas"), c = KlassenHof._cam(), { T } = I();
+    const sx = (s.ziel[0] * T + 8 - c.x) / cv.width, sy = (s.ziel[1] * T - c.y) / cv.height;
+    karte.classList.toggle("rechts", sx < .5); karte.classList.toggle("unten", sy < .45 && sx >= .5);
+  }
   function zeichnen(g, t){
     const S = I().S; if (!S) return; const L = stand();
-    if (t - zuletzt > 1000){ zuletzt = t; pruefen(); if (!karte && L.n <= SCHRITTE.length) zeigen(); }
+    if (t - zuletzt > 1000){ zuletzt = t; pruefen(); if (!karte && L.n <= SCHRITTE.length) zeigen(); seite(); }
     if (L.n >= SCHRITTE.length) return;
     const s = SCHRITTE[L.n], { R, T } = I(), x = s.ziel[0] * T + 8, y = s.ziel[1] * T - 14 - Math.round(Math.abs(Math.sin(t / 250)) * 6), K = "#2b1d14";
     R(g, x - 5, y - 9, 10, 7, K); R(g, x - 4, y - 8, 8, 5, "#f0c040"); R(g, x - 7, y - 3, 14, 2, K); R(g, x - 5, y - 1, 10, 2, K); R(g, x - 3, y + 1, 6, 2, K); R(g, x - 1, y + 3, 2, 2, K);
     R(g, x - 6, y - 3, 12, 1, "#f0c040"); R(g, x - 4, y - 1, 8, 1, "#f0c040"); R(g, x - 2, y + 1, 4, 1, "#f0c040");
     g.save(); g.globalAlpha = .35 + Math.sin(t / 200) * .15; g.strokeStyle = "#f8e070"; g.lineWidth = 2; g.strokeRect(s.ziel[0] * T + 1, s.ziel[1] * T + 1, T - 2, T - 2); g.restore();
+    if (performance.now() < blink){ const k = (performance.now() % 800) / 800, r = 6 + k * 22; g.save(); g.globalAlpha = 1 - k; g.strokeStyle = "#fff4a0"; g.lineWidth = 2; g.strokeRect(s.ziel[0] * T + 8 - r, s.ziel[1] * T + 8 - r, r * 2, r * 2); g.restore(); }
   }
   function neu(){ karte = null; LS = null; }
   function tat(n, w){ const S = I().S; if (!S || n !== S.ich) return; const L = stand(), st = SCHRITTE[L.n]; if (st && st.wort && st.wort.test(w)){ L.tat = true; merken(); } }
