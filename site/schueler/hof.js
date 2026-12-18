@@ -66,7 +66,7 @@
   ];
   /* Pipo 18.12.: «beim Avatar noch mehr Dinge, die man auswählen kann» → Frisur, Gesicht, Muster, Umhang/Rucksack, Ding in der Hand, Schuhe, mehr Hüte */
   const HUETE = ["ohne", "Mütze", "Kappe", "Strohhut", "Kochmütze", "Zylinder", "Krone", "Bauhelm", "Stirnband", "Cowboyhut", "Blumenkranz", "Kopfhörer", "Hasenohren", "Piratentuch"];
-  const FRISUREN = ["kurz", "Stacheln", "lang", "Locken", "Dutt", "Seitenscheitel"];
+  const FRISUREN = ["kurz", "Stacheln", "lang", "Locken", "Dutt"];   /* Pipo 18.12.: «Seitenscheitel kann raus» */
   const GESICHTER = ["normal", "Brille", "Sonnenbrille", "Sommersprossen", "rote Backen", "Pflaster"];
   const MUSTER = ["uni", "Streifen", "Stern", "Latzhose", "Herz", "Knöpfe"];
   const RUECKEN = ["nichts", "Schal", "Rucksack", "Umhang", "Halstuch", "Flügel"];
@@ -76,7 +76,7 @@
   function kind(f, aus, hinten, zopf){
     zopf = zopf || aus.zopf; const hut = aus.hut || 0, hf = aus.hf || "#d83a2e";
     return einmal(`kind${f}${hinten}${zopf}${JSON.stringify(aus)}`, () => {
-      const [c, g] = leinwand(14, 17), fr = aus.fr || 0, ge = aus.ge || 0, mu = aus.mu || 0, ru = aus.ru || 0, ha = aus.ha || 0, zf = aus.zf || "#f0c040";
+      const [c, g] = leinwand(14, 17), fr = aus.fr >= 5 ? 0 : aus.fr || 0, ge = aus.ge || 0, mu = aus.mu || 0, ru = aus.ru || 0, ha = aus.ha || 0, zf = aus.zf || "#f0c040";
       /* hinter dem Körper: Umhang, Flügel, Rucksack (von hinten sichtbar) */
       if (ru === 3){ R(g, 2, 8, 8, 1, zf); R(g, 1, 9, 10, 6, zf); R(g, 1, 14, 10, 1, K); }
       if (ru === 5){ R(g, 0, 8, 2, 4, "#f8f8f8"); R(g, 10, 8, 2, 4, "#f8f8f8"); R(g, 0, 12, 1, 1, "#d8e0e8"); R(g, 11, 12, 1, 1, "#d8e0e8"); }
