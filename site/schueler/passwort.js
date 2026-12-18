@@ -8,7 +8,7 @@
   const PW_KEY = "schueler.biber.frei";
   const OHNE = { "2026-12-11": [[0, 15 * 60 + 10]], /* Pipo 11.12. 14.22: «im Moment kein Passwort anfordern», ab 15.10 wieder (ausser Gerät hat es schon) */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40]] }; /* Pipo 10.12.: heute 10.10–11.40 ohne Passwort */
   /* Pipo 11.12.: andere Spiele können ein eigenes Passwort haben: opt = { hash, key, text, voll } (voll ersetzt den ganzen Text).
-     Pipo 17.12.: Schach + Kartenspiel = window.SpielPasswort.ZUSATZ (Passwort «Zusatz», key schueler.zusatz.frei) */
+     Pipo 17.12.: Schach + Kartenspiel = window.SpielPasswort.ZUSATZ (key schueler.zusatz.frei). Pipo 18.12.: neues Passwort «ZusatzfürdieFerien», alle Geräte wieder gesperrt */
   const get = (key = PW_KEY) => { try{ return JSON.parse(localStorage.getItem(key) || '""'); }catch(e){ return ""; } };
   /* Pipo 17.12. 16.59: Passwort wieder für ALLE Spiele (auch neue), solange das Gerät es nicht eingegeben hat. Immer das Biber-Passwort. */
   const ohne = (d = new Date()) => { const m = d.getHours() * 60 + d.getMinutes(); return (OHNE[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || []).some(f => m >= f[0] && m < f[1]); };
@@ -67,7 +67,7 @@
     else return;
     i.dispatchEvent(new Event("input")); i.focus({ preventScroll: true });
   }, true);
-  const ZUSATZ = { hash: "4bb4d4b0e91e95609b033e1ab691de43b489ee67edcb008e7dcc59f656d6580b", key: "schueler.zusatz.frei",
+  const ZUSATZ = { hash: "eae73393cfcebbf82d9588149764ad3ffb6d8c77d64ea1f71d84db36a54743e3", key: "schueler.zusatz.frei",
     voll: "Deine Eltern müssen <b>Herrn Wetter</b> eine <b>Klapp</b>-Nachricht senden, dann bekommst du das Passwort für Schach, das Kartenspiel und den Klassenhof. Du musst es nur einmal eingeben, dann sind alle drei offen." };
   window.SpielPasswort = { gesperrt, fragen, ohne, ZUSATZ };
 })();

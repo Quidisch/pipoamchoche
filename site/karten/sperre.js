@@ -1,7 +1,7 @@
 /* Passwortsperre für /karten/ (Pipo 17.12.2026: «schach und magic sperren mit einem Passwort: Zusatz»).
    Gleicher Speicher wie Schach (localStorage schueler.zusatz.frei, nur die SHA-256-Prüfsumme):
-   einmal auf einem Gerät richtig eingegeben = offen. */
-const PW_HASH = "4bb4d4b0e91e95609b033e1ab691de43b489ee67edcb008e7dcc59f656d6580b";
+   einmal auf einem Gerät richtig eingegeben = offen. Pipo 18.12.: neues Passwort «ZusatzfürdieFerien» (altes gilt nicht mehr). */
+const PW_HASH = "eae73393cfcebbf82d9588149764ad3ffb6d8c77d64ea1f71d84db36a54743e3";
 const PW_KEY = "schueler.zusatz.frei";
 
 const lies = () => { try{ return JSON.parse(localStorage.getItem(PW_KEY) || '""'); }catch(e){ return ""; } };
