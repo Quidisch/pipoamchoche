@@ -14,13 +14,13 @@ const liste = (id, s, n) => { const seen = new Set(); while (seen.size < n) seen
 const kopf = [], training = [];
 for (const t of K.THEMEN.filter(t => !t.training)){
   const tasks = [1, 2, 3].map(s => ({ typ: "rechnen", auftrag: ["Leicht", "Mittel", "Schwer"][s - 1] + ": " + AUF[t.id], tipp: t.tipp, zufall: "kopf6:" + t.id, stufe: s, anzahl: 8, liste: liste(t.id, s, 8) }));
-  kopf.push({ id: "pub-mathe-kopf6-" + t.id, name: "Kopfrechnen", fach: "Ferientraining", stufe: "6. Klasse", thema: t.name + ": von leicht bis schwer", tasks });
+  kopf.push({ id: "pub-mathe-kopf6-" + t.id, name: "Kopfrechnen", fach: "Ferientraining Mathe", stufe: "6. Klasse", thema: t.name + ": von leicht bis schwer", tasks });
 }
 const TT = Object.fromEntries(K.THEMEN.map(t => [t.id, t.tipp]));
 for (let i = 1; i <= 10; i++){
   const s = i <= 3 ? 1 : i <= 7 ? 2 : 3;
   const T = (id, auf, n) => ({ typ: "rechnen", auftrag: auf, tipp: TT[id], zufall: "kopf6:" + id, stufe: s, anzahl: n, liste: liste(id, s, n) });
-  training.push({ id: "pub-mathe-training6-" + i, name: "Rechentraining", fach: "Ferientraining", stufe: "6. Klasse", sterne: s, thema: `Training ${i}: plus, minus, mal und geteilt im Kopf`,
+  training.push({ id: "pub-mathe-training6-" + i, name: "Rechentraining", fach: "Ferientraining Mathe", stufe: "6. Klasse", sterne: s, thema: `Training ${i}: plus, minus, mal und geteilt im Kopf`,
     tasks: [T("plus", "Plus: Rechne im Kopf.", 8), T("minus", "Minus: Rechne im Kopf.", 8), T("mal", "Mal: Rechne im Kopf.", 8), T("geteilt", "Geteilt: Rechne im Kopf.", 8), T("luecke", "Finde die fehlende Zahl.", 6)] });
 }
 /* Reihenfolge wie 5. Klasse: neueste = weiter hinten → Training 1 und das erste Thema stehen vorne */

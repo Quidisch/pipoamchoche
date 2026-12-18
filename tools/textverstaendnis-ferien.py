@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Textverständnis-Ferienübungen 5. Klasse (Pipo 18.12.2026): je 20 längere Lesetexte mit Fragen für die 5. und 6. Klasse.
 6. Klasse: Texte in tools/textverstaendnis-ferien-6-texte.py, ids pub-lesen-ferien6-1..20.
-Fach «Ferien-Lesen» (rot), Text 1–7 ★, 8–14 ★★, 15–20 ★★★, lohn: 2 = doppelte Shop-Sterne.
+Fach «Ferientraining Deutsch» (rot), Text 1–7 ★, 8–14 ★★, 15–20 ★★★, lohn: 2 = doppelte Shop-Sterne.
 Schreibt die Prüfungen pub-lesen-ferien-1..20 in site/schulzimmer/pruefungen-oeffentlich.js
 (alte Einträge mit dieser id werden ersetzt). Aufruf: python3 tools/textverstaendnis-ferien.py"""
 import json, re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ZIEL = ROOT / "site/schulzimmer/pruefungen-oeffentlich.js"
-FACH = "Ferien-Lesen"
+FACH = "Ferientraining Deutsch"
 
 def A(auftrag, fragen, tipp=None, fest=False):
     t = {"typ": "auswahl", "auftrag": auftrag, "fragen": fragen.strip()}
