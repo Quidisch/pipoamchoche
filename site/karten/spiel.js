@@ -8,7 +8,7 @@ import { tipp, tippEinfach, botErklaert } from "./lehrer.js";
 import { STUFEN, LEKTIONEN } from "./tutorial.js";
 import * as FX from "./effekte.js";
 import { deckVorschlagen } from "./deckhelfer.js";
-import * as S from "./sammlung.js?v=3";
+import * as S from "./sammlung.js?v=4";
 import * as O from "./online.js";
 
 R.kartenSetzen(KARTEN);
@@ -521,7 +521,7 @@ function spielWahl(ueben){
       const botDeck = botStufeHolen() === "profi" ? deckVorschlagen(() => 4, [...new Set(STARTDECKS[gk].karten.map(id => KARTEN[id].kraft_gibt || KARTEN[id].reich).join("").replace(/[^GFWLS]/g, ""))].slice(0, 2)).karten : STARTDECKS[gk].karten;
       neuesSpiel(d.karten, botDeck, ueben);
     } } }, "Partie starten (kostet ", ic("stern"), String(S.BOT_PREIS), ")")),
-    h("p", { class: "fr-klein" }, `Eine Partie gegen den Bot kostet ${S.BOT_PREIS} Stern.`)));
+    h("p", { class: "fr-klein" }, `Eine Partie gegen den Bot kostet ${S.BOT_PREIS} Stern. Wenn du gewinnst, bekommst du Sterne: ${ueben ? S.SIEG_STERNE.ueben : BOT_STUFEN.map(x => x[1] + " " + S.SIEG_STERNE[x[0]]).join(", ")}.`)));
 }
 
 /* ---------- Die Partie ---------- */
@@ -899,9 +899,12 @@ function ende(){
   statZaehlen();
   const sieg = z.ende.sieger === ICH;
   if (sieg) FX.sterne(wurzel || document.body);
+  /* Sieg gegen den Bot: ein paar Sterne (Pipo 18.12.) */
+  const plus = sieg && !online ? S.siegSterne(ueben ? "ueben" : botStufe) : 0;
   t.append(h("div", { class: "fr-overlay fr-ende" }, h("div", { class: "fr-dialog" },
     h("h2", {}, z.ende.sieger == null ? "Unentschieden" : sieg ? "Gewonnen!" : "Verloren"),
     h("p", {}, sieg ? "Stark gespielt!" : "Beim nächsten Mal klappt es bestimmt."),
+    plus ? h("p", { class: "fr-sieg-sterne" }, ic("stern"), ` +${plus} Stern${plus > 1 ? "e" : ""} für dich!`) : sieg && !online ? h("p", { class: "fr-klein" }, "Heute gibt es keine Sterne mehr für Bot-Partien. Morgen wieder!") : null,
     h("div", { class: "fr-knoepfe" },
       online ? null : h("button", { class: "fr-knopf haupt", on: { click: () => spielWahl(ueben) } }, "Nochmals"),
       online ? h("button", { class: "fr-knopf", on: { click: () => rangliste() } }, ic("pokal"), " Rangliste") : null,
