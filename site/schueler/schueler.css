@@ -194,3 +194,39 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Pipo 17.12. (iPad-Web-App, iOS 26): iOS legt oben über die Statusleiste einen Glas-Effekt und zeigt darin verschwommen,
    was darunter scrollt. Darum liegt dort immer ein dunkler Streifen über allem (Menü, Übungen, Karteikarten, Spiele). */
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--side,#2b2724);z-index:2147483000;pointer-events:none}
+
+/* ---------- Sterne-Anzeige oben rechts (Pipo 18.12.2026, sterne-oben.js) ---------- */
+.s-sterne-wo{position:relative;flex:none;margin-left:auto}
+.s-sterne{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid rgba(245,183,49,.45);background:rgba(245,183,49,.14);color:#f3ede4;font:inherit;font-weight:800;font-size:1.05rem;line-height:1;cursor:pointer;transition:background .15s,transform .15s;font-variant-numeric:tabular-nums}
+.s-sterne[hidden]{display:none}
+.s-sterne:hover{background:rgba(245,183,49,.24);transform:translateY(-1px)}
+.s-sterne svg{width:22px;height:22px;fill:#f5b731;stroke:#f5b731;stroke-width:1;stroke-linejoin:round}
+.s-sterne-neu svg{animation:s-sterne-hupf .7s ease-out}
+@keyframes s-sterne-hupf{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-12deg)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+.s-sterne-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:min(290px,calc(100vw - 32px));padding:14px 16px 12px;border-radius:18px;background:#fffdf9;color:#221e1b;box-shadow:0 18px 40px -18px rgba(0,0,0,.55);text-align:left;white-space:normal;animation:s-sterne-ein .15s ease-out}
+@keyframes s-sterne-ein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.s-sterne-kopf{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:1.15rem}
+.s-sterne-kopf svg{width:30px;height:30px;fill:#f5b731;stroke:#d99a14;stroke-width:1;stroke-linejoin:round}
+.s-sterne-kopf b{font-size:1.4rem}
+.s-sterne-liste{list-style:none;margin:0;padding:0}
+.s-sterne-liste li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #eee6db;font-size:.95rem}
+.s-sterne-liste li b{font-variant-numeric:tabular-nums}
+.s-sterne-tipp{margin:8px 0 0;font-size:.85rem;color:#6e675f;line-height:1.4}
+@media (max-width:560px){
+  .s-bar{gap:8px}
+  .s-sterne{min-height:38px;padding:5px 11px 5px 8px;font-size:.98rem;gap:5px}
+  .s-sterne svg{width:19px;height:19px}
+}
+@media (max-width:420px){
+  .s-bar{gap:6px}
+  .s-brand{gap:4px}
+  .s-brand img{width:30px;margin-right:2px}
+  .s-brand b{font-size:.96rem;margin-right:2px}
+  .s-schach-ic,.s-karten-ic,.s-hof-ic{width:32px;height:32px;margin-left:0}
+  .s-schach-ic img{width:23px !important;height:23px}
+  .s-hof-ic svg,.s-karten-ic svg{width:22px;height:22px}
+  .s-sterne{min-height:34px;padding:4px 9px 4px 7px;font-size:.92rem;gap:4px}
+  .s-sterne svg{width:17px;height:17px}
+}
+@media (max-width:365px){.s-brand img{display:none}}
+@media (prefers-reduced-motion:reduce){.s-sterne-neu svg,.s-sterne-pop{animation:none}}
