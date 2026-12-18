@@ -76,6 +76,8 @@
   function pruefe(){
     const jetzt = Date.now();
     if (testBis > jetzt){ zeige(testBis); return; }
+    /* Pipo 18.12.: «ich will nie ein timeout bekommen» → Herr Wetter (Konto oder Klassenhof-Name) zählt nicht und wird nie gesperrt (pipo.js) */
+    if (window.istPipo?.()){ if (ov) weg(); schreib({ s: 0, t: 0, bis: 0 }); return; }
     const st = lies();
     if (st.bis > jetzt){ zeige(st.bis); return; }
     if (st.bis){ st.bis = 0; st.s = 0; st.t = jetzt; schreib(st); }

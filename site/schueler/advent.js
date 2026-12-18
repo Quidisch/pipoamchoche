@@ -66,7 +66,7 @@ const EXTRA = { "2026-12-18": [[15 * 60, 24 * 60]], /* Pipo 18.12.: Ferien ab 15
 const extraHeute = d => EXTRA[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || [];
 /* Pipo 2.12.: Ab dem 20. Dezember (Ferien) gibt es keine Zeitsperren mehr: Türchen gehen um Mitternacht auf, bedienen jederzeit. */
 /* Pipo 18.12.: Ferien schon ab Fr 18.12. 15.00 (siehe EXTRA) bis und mit 2.1. */
-const ferien = d => (d.getMonth() === 11 && d.getDate() >= 19) || (d.getMonth() === 0 && d.getDate() <= 2);
+const ferien = d => window.istPipo?.() || (d.getMonth() === 11 && d.getDate() >= 19) || (d.getMonth() === 0 && d.getDate() <= 2);
 const hm = m => uhr([Math.floor(m / 60), m % 60]);
 function zeitfenster(d){
   if (ferien(d)) return { fenster: true, naechst: "", zeiten: "den ganzen Tag" };
