@@ -144,7 +144,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-fach{box-shadow:none;gap:6px;flex-wrap:wrap}
 .kh-chip{display:inline-flex;align-items:center;gap:5px;border:0;background:#5e3a22;color:#f8f0dc;padding:5px 9px;font-size:12px;font-weight:800;box-shadow:0 0 0 2px #2b1d14}
 .kh-chip.on{background:#2e5a2a}
-.kh-punkt{width:8px;height:8px;background:#6fe05a;box-shadow:0 0 0 1px #163a12}
+.kh-ondot{width:8px;height:8px;background:#6fe05a;box-shadow:0 0 0 1px #163a12}
 .kh-wic{width:12px;height:12px;display:inline-block}
 .kh-wic.sonne{background:#f8d040;box-shadow:0 0 0 2px #f0a020}
 .kh-wic.wolken{background:#e8e8f0;box-shadow:0 0 0 2px #a8a8b8}

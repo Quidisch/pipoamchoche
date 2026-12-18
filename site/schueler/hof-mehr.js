@@ -284,7 +284,7 @@
   function kopf(){
     const { S, leute } = I(); if (!S) return ""; pflegen(); verbinden();
     const w = wetterJetzt().art, on = leute().filter(l => l.ich || l.echt).length, q = Math.min(100, Math.round(S.woche.hab / S.woche.n * 100));
-    return `<button class="kh-chip" data-mehr="wetter"><i class="kh-wic ${w}"></i>${WETTER[w]}</button><button class="kh-chip" data-mehr="woche">Wochenziel ${S.woche.fertig ? "geschafft" : q + " %"}</button>${window.KlassenHofGlanz ? KlassenHofGlanz.chip() : ""}<button class="kh-chip on" data-mehr="online"><i class="kh-punkt"></i>${on} online</button>`;
+    return `<button class="kh-chip" data-mehr="wetter"><i class="kh-wic ${w}"></i>${WETTER[w]}</button><button class="kh-chip" data-mehr="woche">Wochenziel ${S.woche.fertig ? "geschafft" : q + " %"}</button>${window.KlassenHofGlanz ? KlassenHofGlanz.chip() : ""}<button class="kh-chip on" data-mehr="online"><i class="kh-ondot"></i>${on} online</button>`;
   }
   let verbundenMit = null;
   function verbinden(){
