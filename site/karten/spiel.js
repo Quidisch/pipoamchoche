@@ -117,9 +117,7 @@ function startdeckWahl(){
   zurueckZiel = null;
   ansicht.innerHTML = "";
   ansicht.append(h("div", { class: "fr-seite" },
-    h("div", { class: "fr-held" }, h("h1", {}, "Fünf Reiche"), h("p", {}, "Willkommen! Such dir ein Startdeck aus. Es gehört dir, und damit kannst du sofort spielen. Weitere Karten kaufst du im Laden mit deinen Sternen aus den Übungen."),
-      /* Pipo 18.12.: wer schon auf einem anderen Gerät gespielt hat, holt hier seinen Stand */
-      window.Mitnehmen ? h("div", { html: Mitnehmen.knopf(), on: { click: e => { if (e.target.closest("[data-mitnehmen]")) Mitnehmen.oeffnen(() => { if (!ansicht.querySelector(".fr-startdecks")) return; if (localStorage.getItem("tafel.fr.start")) menue(); else startdeckWahl(); }); } } }) : null),
+    h("div", { class: "fr-held" }, h("h1", {}, "Fünf Reiche"), h("p", {}, "Willkommen! Such dir ein Startdeck aus. Es gehört dir, und damit kannst du sofort spielen. Weitere Karten kaufst du im Laden mit deinen Sternen aus den Übungen.")),
     h("div", { class: "fr-startdecks" }, Object.entries(STARTDECKS).map(([k, d]) => {
       const zeig = d.karten.filter(id => !KARTEN[id].grund).map(id => KARTEN[id]).sort((a, b) => (b.sel === "s") - (a.sel === "s") || R.wertKosten(b.kosten) - R.wertKosten(a.kosten))[0];
       return h("button", { class: "fr-startdeck", on: { click: () => { if (confirmBox(`«${d.name}» als Startdeck nehmen? Du kannst nur eines gratis wählen.`)) { S.startWaehlen(k); menue(); } } } },
@@ -215,16 +213,10 @@ function menue(){
         eintrag("ueben", "Übemodus und Tutorials", "Lerne das Spiel Schritt für Schritt: für Anfänger, Fortgeschrittene und Profis", uebenStart, "fr-k-ueben")),
       h("div", { class: "fr-fuss" },
         h("button", { class: S.geschenkFrei() ? "fr-hat-punkt" : "", title: S.geschenkFrei() ? "Dein Tagesgeschenk wartet!" : "", on: { click: laden } }, ic("laden"), "Laden"), fuss("decks", "Decks", deckListe), fuss("sammlung", "Sammlung", sammlungAnsicht),
-        fuss("tauschen", "Tauschen", tauschen), fuss("regeln", "Regeln", regeln), fuss("profil", "Profil", profil), mitnehmKnopf()),
+        fuss("tauschen", "Tauschen", tauschen), fuss("regeln", "Regeln", regeln), fuss("profil", "Profil", profil)),
       h("p", { class: "fr-menue-text" }, "Ruf Wesen, wirke Zauber und bring die Lebenspunkte deines Gegners von 20 auf 0."))));
 }
 
-/* Pipo 18.12.: Spielstand mit Code auf ein anderes Gerät mitnehmen (../schueler/mitnehmen.js, nur im Schülerbereich) */
-function mitnehmKnopf(){
-  if (!window.Mitnehmen) return null;
-  const b = h("button", { on: { click: () => Mitnehmen.oeffnen(() => { if (ansicht.querySelector(".fr-start")) menue(); }) } });
-  b.innerHTML = Mitnehmen.icon; b.append("Mitnehmen"); return b;
-}
 
 /* Randlose Karten an/aus (Pipo 18.12.) */
 const randlos = () => { try{ return localStorage.getItem("tafel.fr.randlos") === "1"; }catch(e){ return false; } };

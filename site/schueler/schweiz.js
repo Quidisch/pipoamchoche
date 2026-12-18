@@ -356,7 +356,6 @@ function menu(){
     <h3>Ballonreise</h3><div class="sr-wl sr-wl4">${["r1", "r2", "r3", "r5"].map(karteS).join("")}</div>
     <h3>Puzzle und Nummern-Profi (Namen zur Nummer schreiben, wie in der Prüfung)</h3><div class="sr-wl">${["p1", "nk", "nh"].map(karteS).join("")}</div>
     <button class="sr-wahl sr-ent" data-spiel="ent" ${zu ? "disabled" : ""}><b>Entdecken</b><span>Tippe auf Kantone und Hauptorte und lerne die Namen und Nummern.</span></button>
-    ${window.Mitnehmen ? `<div class="sr-mit">${Mitnehmen.knopf()}</div>` : ""}
   </div>`;
   m.scrollTop = 0;
   heim();
@@ -368,8 +367,6 @@ function onClick(e){
   if (b.hasAttribute("data-zu")){ close(); return; }
   if (b.hasAttribute("data-ton")){ P.ton = !P.ton; save(); setTon(); return; }
   if (b.hasAttribute("data-menu")){ menu(); return; }
-  /* Pipo 18.12.: Spielstand mit Code mitnehmen (mitnehmen.js) */
-  if (b.hasAttribute("data-mitnehmen")){ Mitnehmen.oeffnen(() => { P = Object.assign({ best: {}, sterne: {}, ton: true }, LS.get(KEY, {}) || {}); if (ov && !G) menu(); }); return; }
   if (b.dataset.spiel){ const z = zeit(); if (!z.offen && !TEST){ menu(); return; }
     const id = b.dataset.spiel; /* Pipo 11.12.: eigenes Passwort «Schweiz», einmal pro Gerät */
     if (window.SpielPasswort?.gesperrt(PW)){ /* Pipo 17.12.: Passwort wieder, auch nach dem 18.12. */ SpielPasswort.fragen(ov, () => ov && starte(id), `<svg viewBox="-75 -124 150 130" aria-hidden="true">${muriSVG()}</svg>`, PW); return; }

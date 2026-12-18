@@ -250,3 +250,10 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .s-vergk:hover{filter:none;opacity:1}
 .s-vergsp #svergliste > *{margin:0}
 @media (max-width:340px){.s-online{display:none !important}.s-online+.s-sterne-wo{margin-left:auto}}
+/* Pipo 18.12.: EIN Knopf «Spielstand mitnehmen» unter Sternen und Online-Zahl, nimmt alles mit (mitnehmen.js). In den Spielen gibt es keinen mehr. */
+.s-mitwo{display:flex;justify-content:flex-end;margin-top:-2px;padding-bottom:0}
+.s-mit{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:5px 13px 5px 10px;border-radius:999px;border:1px solid rgba(243,237,228,.28);background:rgba(243,237,228,.08);color:#f3ede4;font:inherit;font-weight:700;font-size:.9rem;line-height:1;cursor:pointer}
+.s-mit:hover{background:rgba(243,237,228,.16)}
+.s-mit:focus-visible{outline:2px solid var(--gold,#f2b632);outline-offset:2px}
+.s-mit svg{width:18px;height:18px;flex:none}
+@media (max-width:420px){.s-mit{min-height:32px;padding:4px 11px 4px 8px;font-size:.84rem;gap:5px}.s-mit svg{width:16px;height:16px}.s-mitwo + .s-hello{padding-top:4px}}

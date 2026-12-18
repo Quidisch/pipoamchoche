@@ -15,7 +15,9 @@
     ["schueler.hof.vorschau.", "Klassenhof"], ["schueler.hof.lern", "Klassenhof"], ["schueler.hof.ton", "Klassenhof"],
     /* Pipo 18.12.: «die Sterne aus den Übungen kommen nicht an». Die ausgegebenen Sterne (tafel.schach.ausgegeben) kamen mit,
        die verdienten aus den Übungsprüfungen aber nicht: darum kommen Ergebnisse und Wiederhol-Sterne jetzt auch mit. */
-    ["tafel.pruefStand", "Übungsprüfungen"], ["tafel.pruefSterne", "Übungsprüfungen"], ["tafel.pruefSterneTag", "Übungsprüfungen"]];
+    ["tafel.pruefStand", "Übungsprüfungen"], ["tafel.pruefSterne", "Übungsprüfungen"], ["tafel.pruefSterneTag", "Übungsprüfungen"],
+    /* Pipo 18.12.: ein Knopf auf der Startseite nimmt ALLES mit, auch Karteikarten (Sterne für sichere Karten) und den Adventskalender */
+    ["tafel.karten", "Karteikarten"], ["tafel.kartenPub", "Karteikarten"], ["schueler.advent", "Adventskalender"]];
   const NIE = new Set(["tafel.fr.testSterne", "tafel.schach.lokal", "tafel.schach.bot"]); /* Teststerne und laufende Partien bleiben auf dem Gerät */
   const schluessel = () => { const a = []; for (const [k] of SPIELE){
     if (k.endsWith(".")){ for (let i = 0; i < localStorage.length; i++){ const x = localStorage.key(i); if (x && x.startsWith(k) && !NIE.has(x)) a.push(x); } }
@@ -65,6 +67,25 @@
         r[id] = !istObj(h) ? c : { ...h, b: anteil(c.b) > anteil(h.b) ? c.b : h.b }; }
       return r;
     }
+    /* Karteikarten: Stapel nach id zusammen, pro Karte die bessere Stufe (l) */
+    if (k === "tafel.karten" && Array.isArray(hier) && Array.isArray(code)){
+      const r = hier.map(d => d && typeof d === "object" ? { ...d } : d);
+      for (const c of code){ if (!istObj(c) || !Array.isArray(c.cards)) continue;
+        const h = r.find(d => istObj(d) && d.id === c.id);
+        if (!h){ r.push(c); continue; }
+        const lv = x => +x?.l || 0, alt = new Map((h.cards || []).map(x => [x && x.id, x]));
+        const karten = (h.cards || []).map(x => { const y = c.cards.find(z => z && x && z.id === x.id); return y && lv(y) > lv(x) ? { ...x, l: y.l } : x; });
+        for (const y of c.cards) if (y && !alt.has(y.id)) karten.push(y);
+        h.cards = karten; }
+      return r;
+    }
+    /* Adventskalender: wie advent.js mische(), ein Stand wird nur grösser */
+    if (k === "schueler.advent" && istObj(code)){
+      const a = istObj(hier) ? hier : {}, aa = istObj(a.a) ? a.a : {}, ca = istObj(code.a) ? code.a : {};
+      return { o: [...new Set([...(a.o || []), ...(code.o || [])].map(Number).filter(n => n >= 1 && n <= 24))].sort((x, y) => x - y),
+        a: Object.fromEntries(Object.keys({ ...aa, ...ca }).filter(d => aa[d] === "ok" || ca[d] === "ok").map(d => [d, "ok"])),
+        i: !!(a.i || code.i), k: { ...(a.k || {}), ...(code.k || {}) }, w: a.w === true || code.w === true };
+    }
     if (k === "tafel.pruefSterneTag") return istObj(code) && istObj(hier) && hier.tag === code.tag ? mische(hier, code, "") : (istObj(hier) && hier.tag > (code?.tag || "") ? hier : code);
     const r = mische(hier, code, teil(k));
     const z = ZEIT[k] === "alle" ? Object.keys({ ...(hier?.best || {}), ...(code?.best || {}) }) : ZEIT[k] || [];
@@ -111,9 +132,9 @@
     geraet: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="9" height="14" rx="2"/><rect x="15" y="7" width="7" height="12" rx="1.5"/><path d="M8 21h8M12 14h3m0 0-2-2m2 2-2 2"/></svg>',
     zu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>'
   };
-  let el = null, fertig = null;
+  let el = null, fertig = null, neu = false;
   function oeffnen(nachher){
-    if (el) return; fertig = nachher || null;
+    if (el) return; fertig = nachher || null; neu = false;
     el = document.createElement("div"); el.className = "mn"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Spielstand mitnehmen");
     document.body.append(el); zeichne();
     el.addEventListener("click", klick); el.addEventListener("submit", eingeben);
@@ -121,7 +142,7 @@
   }
   function schliessen(){
     if (!el) return; el.remove(); el = null; document.removeEventListener("keydown", taste, true);
-    const f = fertig; fertig = null; if (f) f();
+    const f = fertig; fertig = null; if (f) f(neu);
   }
   const taste = e => { if (e.key === "Escape"){ e.stopPropagation(); schliessen(); } };
   function zeichne(code, fehler){
@@ -130,10 +151,10 @@
       <button type="button" class="mn-zu" data-mnzu aria-label="Schliessen">${IC.zu}</button>
       <div class="mn-ic">${IC.geraet}</div>
       <h3>Spielstand mitnehmen</h3>
-      <p>Dein Spielstand ist nur auf diesem Gerät gespeichert. Mit einem Code kannst du auf einem anderen Gerät weiterspielen. Der Code nimmt <b>alle Spiele und deine Übungsprüfungen</b> auf einmal mit: Biber-Sprung, Kopfrechnen-Rennen, Schweiz-Reise, Schach, Kartenspiel und Klassenhof, mit allen Sternen, Talern, Karten und gekauften Sachen.</p>
+      <p>Dein Spielstand ist nur auf diesem Gerät gespeichert. Mit einem Code kannst du auf einem anderen Gerät weiterspielen. Der Code nimmt <b>alles</b> auf einmal mit: alle Spiele (Biber-Sprung, Kopfrechnen-Rennen, Schweiz-Reise, Schach, Kartenspiel, Klassenhof), deine Übungsprüfungen, Karteikarten und den Adventskalender, mit allen Sternen, Talern, Karten und gekauften Sachen.</p>
       <div class="mn-teil"><h4>1. Auf diesem Gerät: Code holen</h4>
         ${code ? `<div class="mn-code"><span>Dein Code</span><strong>${esc(schoen(code))}</strong></div>
-          <p class="mn-klein">Schreib den Code genau ab. Er gilt 30 Tage. Auf dem anderen Gerät öffnest du irgendein Spiel, tippst auf «Spielstand mitnehmen» und gibst ihn unten ein.</p>`
+          <p class="mn-klein">Schreib den Code genau ab. Er gilt 30 Tage. Auf dem anderen Gerät öffnest du den Schülerbereich, tippst oben auf «Spielstand mitnehmen» und gibst ihn unten ein.</p>`
         : leer(st) ? `<p class="mn-klein">Auf diesem Gerät hast du noch nichts gespielt.</p>`
         : `<button type="button" class="mn-b1" data-mnholen>Code holen</button>`}
       </div>
@@ -142,7 +163,7 @@
           <input placeholder="Code eingeben" spellcheck="false" autocapitalize="characters" autocorrect="off" maxlength="12"></label><button class="mn-b1">Übernehmen</button></form>
         <p class="mn-fehler" role="alert"${fehler ? "" : " hidden"}>${esc(fehler || "")}</p>
       </div>
-      <button type="button" class="mn-b2" data-mnzu>Zurück zum Spiel</button></div>`;
+      <button type="button" class="mn-b2" data-mnzu>Zurück</button></div>`;
   }
   async function klick(e){
     if (e.target === el || e.target.closest("[data-mnzu]")){ schliessen(); return; }
@@ -163,12 +184,16 @@
     knopf.disabled = false;
     if (!s){ falsch("Diesen Code gibt es nicht (oder er ist älter als 30 Tage). Schau nochmals genau, ob du ihn richtig abgeschrieben hast."); return; }
     const namen = new Set();
-    for (const [k, v] of Object.entries(s)){ const sp = spielVon(k); if (!sp || NIE.has(k)) continue; schreib(k, mischeSpiel(k, lies(k), v)); namen.add(sp[1]); }
+    for (const [k, v] of Object.entries(s)){ const sp = spielVon(k); if (!sp || NIE.has(k)) continue; schreib(k, mischeSpiel(k, lies(k), v)); namen.add(sp[1]); neu = true; }
     el.innerHTML = `<div class="mn-blatt mn-ok"><div class="mn-ic">${IC.geraet}</div><h3>Geschafft!</h3>
       <p>${namen.size ? `Dein Spielstand von ${[...namen].join(", ").replace(/, ([^,]*)$/, " und $1")} ist jetzt auch auf diesem Gerät.` : "Im Code war noch kein Spielstand."}</p>
       <button type="button" class="mn-b1" data-mnzu>Weiterspielen</button></div>`;
     el.querySelector("[data-mnzu]").focus({ preventScroll: true });
   }
   const knopf = (cls = "") => `<button type="button" class="mn-knopf ${cls}" data-mitnehmen>${IC.geraet}<span>Spielstand mitnehmen</span></button>`;
+  /* Pipo 18.12.: Knopf auf der Startseite des Schülerbereichs. Nach dem Übernehmen Seite neu laden, damit alle Spiele,
+     Sterne und der Adventskalender den neuen Stand zeigen. */
+  const start = () => { const b = document.getElementById("smit"); if (b) b.addEventListener("click", () => oeffnen(ok => { if (ok) location.reload(); })); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   window.Mitnehmen = { oeffnen, schliessen, knopf, icon: IC.geraet, offen: () => !!el, _mische: mischeSpiel, _sauber: sauber };
 })();
