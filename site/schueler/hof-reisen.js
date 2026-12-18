@@ -197,7 +197,7 @@
 
   /* ---------- Menü: Ziele ---------- */
   const bildC = {};
-  function zielBild(id){ return bildC[id] ||= (() => { const [c, gg] = I().leinwand(W, Hh), alt = g; g = gg; SZENE[id](0); g = alt; const [c2, g2] = I().leinwand(64, 36); g2.imageSmoothingEnabled = false; g2.drawImage(c, 0, 0, 64, 36); return c2.toDataURL(); })(); }
+  function zielBild(id){ if (window.ReiseBild && window.ReiseBild.hat(id)) return bildC[id] ||= window.ReiseBild.bildUrl(id, 128, 72); return bildC[id] ||= (() => { const [c, gg] = I().leinwand(W, Hh), alt = g; g = gg; SZENE[id](0); g = alt; const [c2, g2] = I().leinwand(64, 36); g2.imageSmoothingEnabled = false; g2.drawImage(c, 0, 0, 64, 36); return c2.toDataURL(); })(); }
   function menu(art){
     const R0 = REISEN[art]; if (!R0) return; const { S, menu: M, symbolUrl, lv } = I(), b = buchVon(art), stufe = lv();
     const kost = Object.entries(R0.kosten), fehlt = kost.filter(([k, v]) => (S.lager[k] || 0) < v);
@@ -271,15 +271,16 @@
   function zeichnen(t){
     g = F.g; const dt = t - F.t0, z = F.z, art = F.art;
     if (F.phase === "reise"){
-      const p = Math.min(1, dt / DAUER);
-      if (art === "hafen"){ himmel(["#8ac8f0", "#a8d8f4", "#c8e8f8"], 80); wolke((200 - dt / 30) % 300, 24, 1); wolke((80 - dt / 40 + 300) % 300, 40, .8); const ix = 260 - p * 70; ov(ix, 80, 10 + p * 30, 4 + p * 8, "#5a9a4a"); wellen(80, ["#3e7ad0", "#6a9ae0", "#2e5ab8"], t * 3); schiff(80 + p * 30, 104, t); }
+      const p = Math.min(1, dt / DAUER), RB = window.ReiseBild, FZ = { hafen: schiff, luft: luftschiff, zeit: kapsel, meer: uboot }[art];
+      if (RB){ RB.reise(g, art, dt, p, z, (gg, x, y, tt) => { const alt = g; g = gg; FZ(x, y, tt); g = alt; }); if (art === "zeit"){ const span = { dino: 66000000, stein: 12000, pfahl: 6000, aegypten: 4500, roemer: 2000, mittelalter: 750 }[z.id] || 1000, jahre = String(Math.round(eI(p) * span)).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); g.font = "bold 9px sans-serif"; g.fillStyle = "#f0c040"; g.textAlign = "center"; g.fillText(p < .02 ? "Heute" : `vor ${jahre} Jahren`, 128, 130); g.textAlign = "start"; } }
+      else if (art === "hafen"){ himmel(["#8ac8f0", "#a8d8f4", "#c8e8f8"], 80); wolke((200 - dt / 30) % 300, 24, 1); wolke((80 - dt / 40 + 300) % 300, 40, .8); const ix = 260 - p * 70; ov(ix, 80, 10 + p * 30, 4 + p * 8, "#5a9a4a"); wellen(80, ["#3e7ad0", "#6a9ae0", "#2e5ab8"], t * 3); schiff(80 + p * 30, 104, t); }
       else if (art === "luft"){ himmel(["#7ab8e8", "#98ccf0", "#b8dcf4"]); for (let k = 0; k < 4; k++) berge(144 - k * 2, ["#5a8a4a", "#4a7a3a", "#6a9a5a", "#3e6a3e"][k], k * 2 + dt / 900, 20 + k * 6); for (let k = 0; k < 5; k++) wolke(((k * 70 - dt / (12 + k * 3)) % 340 + 340) % 340 - 40, 20 + k * 18, .9 + (k % 2) * .4); luftschiff(128, 60, t); }
       else if (art === "zeit"){ r(0, 0, W, Hh, "#14082a"); for (let k = 12; k > 0; k--){ const rr = ((k * 14 + dt / 6) % 170); kr(128, 72, Math.round(rr), ["#2a1450", "#4a2a80", "#6a3ab0", "#8a5ad0", "#3a1a6a", "#1e0e3a"][k % 6]); } kapsel(128, 72, t); const span = { dino: 66000000, stein: 12000, pfahl: 6000, aegypten: 4500, roemer: 2000, mittelalter: 750 }[z.id] || 1000, jahre = String(Math.round(eI(p) * span)).replace(/\B(?=(\d{3})+(?!\d))/g, "'"); g.font = "bold 9px sans-serif"; g.fillStyle = "#f0c040"; g.textAlign = "center"; g.fillText(p < .02 ? "Heute" : `vor ${jahre} Jahren`, 128, 130); g.textAlign = "start"; }
       else { const tief = p; himmel([`rgb(${Math.round(60 - tief * 40)},${Math.round(140 - tief * 90)},${Math.round(190 - tief * 110)})`]); if (dt < 900){ r(0, 0, W, 20 - dt / 45, "#8ac8f0"); } blasen(t, 20); for (let k = 0; k < 6; k++) r((k * 47 + dt / 8) % W, (k * 29 + dt / 4) % Hh, 1, 6, "#ffffff30"); uboot(128, 64 + Math.sin(t / 500) * 3, t); }
       hinweisSetzen(F.R0.hin(z.name));
       if (dt >= DAUER){ F.phase = "da"; hinweisSetzen(F.R0.da(z.name)); knoepfe(); }
     } else {
-      SZENE[z.id](t);
+      if (!(window.ReiseBild && window.ReiseBild.zeichne(g, z.id, t))) SZENE[z.id](t);
       if (art === "hafen") schiff(30, 110, t); else if (art === "luft") luftschiff(36, 34, t); else if (art === "zeit") kapsel(30, 112, t); else uboot(40, 40, t);
       if (art === "hafen" || art === "zeit"){ const ich = I().leute().find(l => l.ich), aus = ich ? ich.aus : { h: "#5e3a22", s: "#f0c098", t: "#e88a30", p: "#34507e" }; const hx = 50 + Math.round((Math.sin(t / 1500) + 1) * 8); g.drawImage(I().kind(Math.floor(t / 250) % 2, aus, false), hx, 106); }
       ARTPUNKTE(art).forEach(([x, y], k) => { if (F.proben[k]){ r(x - 3, y - 1, 2, 2, "#4ae070"); r(x - 1, y + 1, 2, 2, "#4ae070"); r(x + 1, y - 1, 2, 2, "#4ae070"); r(x + 3, y - 3, 2, 2, "#4ae070"); return; }
