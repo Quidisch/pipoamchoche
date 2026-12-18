@@ -9,7 +9,7 @@
      dazu einmalig 250 Sterne für das richtige Lösungswort (schueler.advent.w, Pipo 17.12.),
    SPIELE (weniger Sterne)
    - Gemeinde-Jagd, Alpstein-Blick, Schweiz-Reise, Kopfrechnen-Rennen: ihre eigenen Sterne,
-   - Biber-Sprung: 1 Stern für je 40 gesammelte Äste (schueler.biber),
+   - Biber-Sprung: 1 Stern für je 40 gesammelte Äste (schueler.biber), dazu pro Stufe einmal bis 3 Sterne (schueler.biber.sterne),
    - Schach: Sieg online 3, Remis 1 (höchstens 15 pro Tag); Bot besiegt: Level 1–4 gibt 1, 2, 4, 10 Sterne.
    - Kopfrechnen-Rennen: im Laden mit Talern gekaufte Sterne (100 Taler = 1 Stern, schueler.rennen.kauf).
    Ausgegeben werden sie in den Läden. Alles pro Gerät (mit Website-Konto auf allen Geräten). */
@@ -53,7 +53,8 @@ export function aufstellung(){
   if (Array.isArray(kart)) for (const d of kart) if (d && Array.isArray(d.cards)) for (const c of d.cards) if (c && +c.l === 3) sicher++;
   const karten = hoch("karten", Math.min(sicher, 2000));
   const adv = roh("schueler.advent"), advent = adv && adv.a && typeof adv.a === "object" ? Object.values(adv.a).filter(x => x === "ok").length * 3 + (adv.w === true ? 250 : 0) : 0;
-  const bib = roh("schueler.biber"), biber = hoch("biber", Math.floor(Math.max(0, +(bib && bib.aeste) || 0) / 40));
+  const bib = roh("schueler.biber"), biber = hoch("biber", Math.floor(Math.max(0, +(bib && bib.aeste) || 0) / 40))
+    + Object.values(bib && bib.sterne && typeof bib.sterne === "object" ? bib.sterne : {}).reduce((s, n) => s + Math.max(0, Math.min(3, Math.round(+n) || 0)), 0); /* Pipo 18.12.: bis 3 Sterne pro Stufe */
   const spiele = ["schueler.gemeinden", "schueler.alpstein", "schueler.schweiz", "schueler.rennen"].reduce((s, k) => s + summe((get(k, {}) || {}).sterne), 0) + biber;
   const schach = Object.values(get("schach.sterne", {}) || {}).reduce((s, n) => s + (Number.isFinite(+n) ? Math.max(0, Math.min(10, +n)) : 0), 0);
   /* Kopfrechnen-Rennen: mit Talern gekaufte Sterne (Pipo 17.12.: 100 Taler = 1 Stern) */
