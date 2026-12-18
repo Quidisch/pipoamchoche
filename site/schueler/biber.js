@@ -494,6 +494,8 @@ function onClick(e){
   const b = e.target.closest("button"); if (!b) return;
   if (b.hasAttribute("data-zu")){ if (G && G.lauf && G.leben > 0 && !G.zuFrage){ frageZu(); return; } close(); return; }
   if (b.hasAttribute("data-ton")){ P.ton = !P.ton; save(); setTon(); return; }
+  /* Pipo 18.12.: Spielstand mit Code mitnehmen (mitnehmen.js); danach neu laden und Menü neu zeichnen */
+  if (b.hasAttribute("data-mitnehmen")){ Mitnehmen.oeffnen(() => { P = Object.assign({ best: {}, aeste: 0, stufe: 3, ton: true, an: {} }, LS.get(KEY, {}) || {}); if (ov && !G) start(); }); return; }
   if (b.dataset.stufe){ P.stufe = +b.dataset.stufe; save(); start(); return; }
   if (b.dataset.tier !== undefined){ P.tier = b.dataset.tier; save(); start(); return; }
   if (b.dataset.welt !== undefined){ KLEIDER.filter(k => k.slot === "welt").forEach(k => P.an[k.id] = k.id === b.dataset.welt); save(); start(); return; }
@@ -655,7 +657,8 @@ function start(){
       return `<div class="bb-kats">${KATEGORIEN.map(([name, slots]) => { const ks = da.filter(k => slots.includes(k.slot)); return ks.length ? `<div class="bb-kat"><p>${name}</p><div class="bb-kleider" role="group" aria-label="${esc(name)}">${ks.map(k => `<button data-kleid="${k.id}" aria-pressed="${!!P.an[k.id]}">${esc(k.n)}</button>`).join("")}</div></div>` : ""; }).join("")}</div>`; })()}
     ${z.offen ? `<div class="bb-uhr" aria-live="polite">${uhrHTML(z)}</div><button class="bb-b1 bb-los" data-los>Los geht's!</button>`
       : z.vorbei ? `<div class="bb-zu"><b>Das Spiel ist vorbei.</b><span>Viel Glück bei der Prüfung!</span></div>`
-      : `<div class="bb-zu"><b>Der Biber schläft gerade.</b>${z.naechst ? `<span>Nächstes Mal: heute um <b>${esc(z.naechst)} Uhr</b></span>` : ""}<span>Heute: ${esc(z.zeiten)}</span>${z.morgen ? `<span>Morgen: ${esc(z.morgen)}</span>` : ""}</div>`}</div>`);
+      : `<div class="bb-zu"><b>Der Biber schläft gerade.</b>${z.naechst ? `<span>Nächstes Mal: heute um <b>${esc(z.naechst)} Uhr</b></span>` : ""}<span>Heute: ${esc(z.zeiten)}</span>${z.morgen ? `<span>Morgen: ${esc(z.morgen)}</span>` : ""}</div>`}
+    ${window.Mitnehmen ? `<div class="bb-mit">${Mitnehmen.knopf()}</div>` : ""}</div>`);
   setTimeout(() => { if (ov && !$(".bb-pw")) $(".bb-los")?.focus({ preventScroll: true }); }, 50);
   /* Die Uhr läuft mit, solange die Startseite offen ist; geht das Fenster zu oder auf, wird die Startseite neu gezeichnet */
   clearInterval(uhrT); uhrT = setInterval(() => {
@@ -904,7 +907,7 @@ setInterval(() => { if (!ov || !G || RUHIG || document.hidden) return; const w =
   const d = document.createElement("i"); d.className = "bb-fisch"; d.style.left = c + rnd(.15, .9) * g.W + "px"; d.style.top = g.H * rnd(.7, .9) + "px"; w.append(d); setTimeout(() => d.remove(), 1300); }, 4200);
 
 /* Escape: Spiel beenden-Frage oder schliessen */
-addEventListener("keydown", e => { if (!ov || e.key !== "Escape") return; e.preventDefault(); $("[data-zu]").click(); }, true);
+addEventListener("keydown", e => { if (!ov || e.key !== "Escape" || window.Mitnehmen?.offen()) return; e.preventDefault(); $("[data-zu]").click(); }, true);
 /* Pipo 10.12.: iPad mit angeschlossener Tastatur – Safari gibt die Tasten nicht immer an das Feld weiter
    (Fokus ohne Antippen). Darum nimmt das Spiel Buchstaben, Löschen und Enter immer selber an (auch wenn das Feld keinen Fokus hat). */
 addEventListener("keydown", e => {
