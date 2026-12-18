@@ -792,6 +792,18 @@
   const STRAND_Y = 60, MEER_Y = 64;
   const STEG = (x, y) => ((x === 30 || x === 31) && y >= MEER_Y && y <= 69) || ((x === -11) && y >= MEER_Y && y <= 66);
   const SAND = (x, y) => y >= STRAND_Y && y < MEER_Y;
+  /* Pipo 18.12.: «den Übergang von Fluss und Meer viel besser machen» → der Bach wird zur Mündung breiter */
+  const MUND = (x, y) => y > STRAND_Y && y < MEER_Y && x >= 21 - (y - STRAND_Y - 1) && x <= 22 + (y - STRAND_Y - 1);
+  /* Flussmündung pixelgenau: Trichter weitet sich weich ins Meer (Pipo 18.12. «Fluss und Meer Übergang viel besser») */
+  const mundPx = (wx, wy, g) => {
+    const t = (wy + 1 - (STRAND_Y + 1) * T) / (3 * T); if (t < 0 || t > 1) return false;
+    const hw = T * (1 + 3.4 * t ** 1.8) + Math.sin(wy / 5) * 1.2, dx = Math.abs(wx + 1 - 22 * T), d = hw - dx;
+    if (d < -5) { if (MUND(Math.floor(wx / T), Math.floor(wy / T))){ const n = noise(wx / 11, wy / 11); R(g, wx, wy, 2, 2, n > .6 ? "#e8cc90" : "#f0d8a0"); return true; } return false; }
+    if (d < -1){ R(g, wx, wy, 2, 2, "#d4b880"); return true; }        /* nasser Sand */
+    if (d < 2){ R(g, wx, wy, 2, 2, (wy >> 1) % 3 ? "#eaf4f8" : "#cfe6f2"); return true; }   /* Schaumsaum */
+    const mitte = Math.max(0, 1 - dx / hw), tief = mitte * (1 - .275 * t);
+    const n = tief + (noise(wx / 9, wy / 9) - .5) * .3; R(g, wx, wy, 2, 2, n > .62 ? "#2f6eb0" : n > .32 ? "#3a84c8" : n > .12 ? "#4796d8" : "#5fb0e8"); return true;
+  };
   const BRUECKEN = [12, 22, 32, 43, -16, -8, 60], BRUECKE = y => BRUECKEN.includes(y);
   /* See am Seeufer (Landstück 4): der Bach fliesst hinein */
   const SEE = (x, y) => ((x - 27) * (x - 27)) / 18.5 + ((y - 29) * (y - 29)) / 6.8 <= 1;
@@ -799,7 +811,7 @@
   const WEG = (x, y) => (y === 12 && x > XA) || ((y === 22 || y === 32 || y === 43 || y === -16) && x > XA && x < MW - 1) || (x === 0 && y > YA && y <= STRAND_Y) || (x === 20 && y >= -16 && y <= 2) || (y === -8 && x >= 20 && x <= 23) || (x === 10 && y === 0) || (x === 48 && y > YA && y <= STRAND_Y) || (x === 10 && y >= 3 && y <= STRAND_Y) || (x === 32 && y > YA && y <= STRAND_Y && (y < 0 || y >= 4)) || (y === STRAND_Y && x > XA && x < MW - 1) || ((x === 30 || x === 31) && y > STRAND_Y && y < MEER_Y) || (((x === 14 && y <= 17) || (x === 17 && y <= 12)) && y >= 4 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
   const landVon = (x, y) => { if (BACH(x, y) || WEG(x, y)) return 0; for (let n = 1; n < LAND.length; n++){ const l = LAND[n]; if (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h) return n; } return 0; };
   const WEIDE = () => false;
-  const bodenTyp = (x, y) => y >= MEER_Y ? (STEG(x, y) ? "steg" : "wasser") : BACH(x, y) ? (BRUECKE(y) ? "bruecke" : "wasser") : SEE(x, y) ? "wasser" : WEG(x, y) ? "weg" : ALT(x, y) ? "alt" : SAND(x, y) ? "sand" : "gras";
+  const bodenTyp = (x, y) => y >= MEER_Y ? (STEG(x, y) ? "steg" : "wasser") : BACH(x, y) ? (BRUECKE(y) ? "bruecke" : "wasser") : SEE(x, y) ? "wasser" : WEG(x, y) ? "weg" : ALT(x, y) ? "alt" : MUND(x, y) ? "wasser" : SAND(x, y) ? "sand" : "gras";
   /* Bauplätze in den neuen Landstücken 13–23: 4 × 4 im Raster, nicht auf Wegen oder Bach */
   for (let n = LAND_REIHE + 1; n < LAND.length; n++){ const l = LAND[n]; let k = 0;
     for (let y = l.y; y + 4 <= l.y + l.h; y += 5) for (let x = l.x; x + 4 <= l.x + l.w; x += 5){ let frei = true; for (let yy = y; yy < y + 4; yy++) for (let xx = x; xx < x + 4; xx++) if (WEG(xx, yy) || BACH(xx, yy) || (xx === l.s[0] + 1 && Math.abs(yy - l.s[1]) < 2)) frei = false;
@@ -823,7 +835,7 @@
         if (li) R(g, px + 1, py + 6, 2, 4, "#5e3a22"); if (re) R(g, px + T - 3, py + 6, 2, 4, "#5e3a22");
       }
       else if (typ === "sand"){
-        for (let yy = 0; yy < T; yy += 2) for (let xx = 0; xx < T; xx += 2){ const wx = px + xx, wy = py + yy, n = noise(wx / 11, wy / 11) + (y === MEER_Y - 1 ? (yy / T) * .35 : 0); R(g, wx, wy, 2, 2, n > .78 ? "#d8b878" : n > .5 ? "#e8cc90" : n > .28 ? "#f0d8a0" : "#f6e2b0"); }
+        for (let yy = 0; yy < T; yy += 2) for (let xx = 0; xx < T; xx += 2){ const wx = px + xx, wy = py + yy; if (mundPx(wx, wy, g)) continue; const n = noise(wx / 11, wy / 11) + (y === MEER_Y - 1 ? (yy / T) * .35 : 0); R(g, wx, wy, 2, 2, n > .78 ? "#d8b878" : n > .5 ? "#e8cc90" : n > .28 ? "#f0d8a0" : "#f6e2b0"); }
         for (let k = 0; k < 4; k++) R(g, px + Math.floor(rnd() * 15), py + Math.floor(rnd() * 15), 1, 1, rnd() < .5 ? "#c8a468" : "#fff0c8");
         if (rnd() < .08){ const mx = px + 3 + Math.floor(rnd() * 9), my = py + 4 + Math.floor(rnd() * 8); R(g, mx, my, 3, 2, rnd() < .5 ? "#f8d8e0" : "#f8f0e8"); R(g, mx + 1, my, 1, 2, "#d8a8b0"); }
         if (y === STRAND_Y && rnd() < .5){ const gx = px + Math.floor(rnd() * 13); R(g, gx, py - 1, 1, 3, "#5a9a3a"); R(g, gx + 2, py, 1, 2, "#78b45a"); }
@@ -831,7 +843,10 @@
       else if (typ === "wasser" || typ === "bruecke"){
         /* Wasser: tiefer in der Mitte (Pipo 17.12.: «vom Hintergrund mehr Mühe») */
         for (let yy = 0; yy < T; yy += 2) for (let xx = 0; xx < T; xx += 2){ const wx = px + xx, wy = py + yy;
-          const tief = y >= MEER_Y ? Math.min(1, (wy / T - MEER_Y) / 6.5) : SEE(x, y) && !BACH(x, y) ? 1 - Math.min(1, (((wx / T - 27.5) ** 2) / 18.5 + ((wy / T - 29.5) ** 2) / 6.8)) : 1 - Math.abs(wx - 22 * T) / T;
+          if (MUND(x, y) && mundPx(wx, wy, g)) continue;
+          const fl = (b) => Math.max(0, 1 - Math.abs(wx + 1 - 22 * T) / (T * b)), mz = wy / T;
+          const tief = mz >= STRAND_Y && Math.abs(wx / T - 22) < 9 ? (() => { const a = Math.max(0, Math.min(1, (mz - STRAND_Y) / 8)), breit = 1 + Math.max(0, mz - STRAND_Y - .5) * .9, meer = Math.max(.12, Math.min(1, (mz - MEER_Y) / 6.5)); return Math.max(meer * a, fl(breit) * (1 - a * .55)); })()
+            : y >= MEER_Y ? Math.min(1, (wy / T - MEER_Y) / 6.5) : SEE(x, y) && !BACH(x, y) ? 1 - Math.min(1, (((wx / T - 27.5) ** 2) / 18.5 + ((wy / T - 29.5) ** 2) / 6.8)) : 1 - Math.abs(wx - 22 * T) / T;
           const n = tief + (noise(wx / 9, wy / 9) - .5) * .35; R(g, wx, wy, 2, 2, n > .62 ? "#2f6eb0" : n > .32 ? "#3a84c8" : n > .12 ? "#4796d8" : "#5fb0e8"); }
       }
       else if (typ === "weg"){
@@ -882,15 +897,18 @@
     /* Geschwungener Spazierweg durch den Zoo */
     if (false) for (let y = 6 * T; y < 22 * T; y++){ const x = 27.5 * T + Math.sin(y / 22) * 5; R(g, Math.round(x - 4), y, 8, 1, (y >> 2) % 3 ? "#c49a5c" : "#b48a50"); R(g, Math.round(x - 5), y, 1, 1, "#8a6a3a"); R(g, Math.round(x + 4), y, 1, 1, "#8a6a3a"); }
     /* Bachufer */
-    for (let y = YA; y < MEER_Y; y++){ R(g, 21 * T - 2, y * T, 2, T, "#7a5a3a"); if (!SEE(23, y)) R(g, 23 * T, y * T, 2, T, "#7a5a3a"); R(g, 21 * T - 3, y * T, 1, T, "#3f7a2e"); }
+    for (let y = YA; y <= STRAND_Y; y++){ R(g, 21 * T - 2, y * T, 2, T, "#7a5a3a"); if (!SEE(23, y)) R(g, 23 * T, y * T, 2, T, "#7a5a3a"); R(g, 21 * T - 3, y * T, 1, T, "#3f7a2e"); }
     /* Seeufer */
-    for (const [x, y] of WASSER){ if (BACH(x, y)) continue; if (y >= MEER_Y){ if (y === MEER_Y) for (let k = 0; k < T; k += 2) R(g, x * T + k, y * T + ((k + x * 3) % 6 < 3 ? 0 : 1), 2, 1, "#f8f8f0"); continue; } const nw = (a, b) => bodenTyp(a, b) !== "wasser";
+    for (const [x, y] of WASSER){ if (BACH(x, y)) continue; if (y >= MEER_Y){ if (y === MEER_Y && !MUND(x, y - 1)) for (let k = 0; k < T; k += 2) R(g, x * T + k, y * T + ((k + x * 3) % 6 < 3 ? 0 : 1), 2, 1, "#f8f8f0"); continue; }
+      if (MUND(x, y) || (BACH(x, y) && y > STRAND_Y)){ const sand = (a, b) => bodenTyp(a, b) === "sand" || bodenTyp(a, b) === "weg";
+        continue; }
+      const nw = (a, b) => bodenTyp(a, b) !== "wasser";
       if (nw(x, y - 1)) R(g, x * T, y * T, T, 2, "#7a5a3a"); if (nw(x, y + 1)) R(g, x * T, y * T + T - 2, T, 2, "#7a5a3a");
       if (nw(x - 1, y) && !BACH(x - 1, y)) R(g, x * T, y * T, 2, T, "#7a5a3a"); if (nw(x + 1, y)) R(g, x * T + T - 2, y * T, 2, T, "#7a5a3a");
       if ((x + y) % 4 === 0) { R(g, x * T + 5, y * T + 6, 4, 3, "#3f8a34"); R(g, x * T + 6, y * T + 6, 1, 1, "#f8c8d4"); } }
     /* Schilf an den Ufern, Seerosen im See */
     for (const [x, y] of WASSER){ seed = x * 11 + y * 17; if (BRUECKE(y) && BACH(x, y)) continue;
-      if (y >= MEER_Y) continue;
+      if (y >= STRAND_Y) continue;
       const ufer = [[x - 1, y], [x + 1, y]].find(([a, b]) => bodenTyp(a, b) === "gras");
       if (ufer && rnd() < .45){ const bx = ufer[0] < x ? x * T + 2 : x * T + T - 5; for (let k = 0; k < 3; k++){ const h = 6 + Math.floor(rnd() * 5), sx = bx + k; R(g, sx, y * T + 9 - h + (k % 2) * 3, 1, h, k % 2 ? "#4e9a3a" : "#3f8530"); if (k === 1) R(g, sx, y * T + 7 - h, 1, 3, "#6a4228"); } }
       if (SEE(x, y) && !BACH(x, y) && rnd() < .3){ const lx = x * T + 3 + Math.floor(rnd() * 8), ly = y * T + 4 + Math.floor(rnd() * 8); oval(g, lx, ly, 3, 2, "#3f8a34"); R(g, lx, ly - 1, 2, 2, "#2f6eb0"); if (rnd() < .4){ R(g, lx - 1, ly - 1, 2, 2, "#f8c8d4"); R(g, lx, ly - 1, 1, 1, "#f8f0f4"); } }
@@ -1506,7 +1524,7 @@
   const hindArt = (p, k) => { let h = 0; for (const c of p.id) h = h * 31 + c.charCodeAt(0); return (h + k * 7) % 3; };   /* 0 Baum, 1 Stein, 2 Busch */
   function hindernisMenu(p){
     const n = hindernis(p), art = hindArt(p, n - 1), was = ["einen Baum fällen", "einen Felsen wegräumen", "einen Busch ausgraben"][art], ware = art === 1 ? "stein" : "holz";
-    menu("Bauland freimachen", `<p>Hier stehen noch <b>${n}</b> ${n === 1 ? "Hindernis" : "Hindernisse"}: Bäume, Felsen und Büsche. Erst wenn der Platz frei ist, kann die Klasse hier bauen.</p><p class="kh-klein">Was ihr wegräumt, kommt ins Lager.</p>`,
+    menu("Bauland freimachen", `<p>Noch <b>${n}</b> ${n === 1 ? "Hindernis" : "Hindernisse"}. Räumt sie weg, dann könnt ihr bauen.</p>`,
       [{ t: was[0].toUpperCase() + was.slice(1), sub: `1 Aufgabe = +${art === 2 ? 1 : 2} ${art === 1 ? "Stein" : "Holz"}`, go: () => arbeit((p.x + p.w / 2) * T, (p.y + p.h) * T + 4, () => { S.hind[p.id] = Math.max(0, hindernis(p) - 1); gib(ware, art === 2 ? 1 : 2); S.rang[S.ich] = (S.rang[S.ich] || 0) + 1; if (!S.hind[p.id]){ log(S.ich, "hat einen Bauplatz freigemacht"); hinweis("Der Bauplatz ist frei! Jetzt kann die Klasse hier etwas bauen.", true); } }, 4, () => S.hind[p.id] ? hindernisMenu(p) : bauKatalog(p)) },
        { t: "Mit Sternen freimachen", sub: "5 ★: Der Bautrupp räumt alles weg", go: async () => { const M = window.KlassenHofMehr; if (!M || !(await M._ausgeben(5))){ hinweis("Zu wenig Sterne."); return; } const k = hindernis(p); S.hind[p.id] = 0; S.lager.holz = (S.lager.holz || 0) + k; S.rang[S.ich] = (S.rang[S.ich] || 0) + 2; log(S.ich, "hat mit Sternen einen Bauplatz freigemacht"); for (let i = 0; i < 4; i++) funken((p.x + Math.random() * p.w) * T, (p.y + Math.random() * p.h) * T, "#c8955a"); speichern(); oben(); bauKatalog(p); } }]);
   }
@@ -1566,7 +1584,7 @@
     if (vorschlagOffen(b)){
       const v = b.vorschlag, rest = Math.max(1, Math.ceil((v.t + 864e5 - jetzt()) / 36e5)), mein = v.von === S.ich;
       const ja = zahl0(v.ja), nein = zahl0(v.nein), gleich = Object.values(S.bau).filter(x => x.id === b.id && x !== b).length, ichJa = !!(v.ja || {})[S.ich], ichNein = !!(v.nein || {})[S.ich];
-      menu(`Abstimmung: ${def.name}`, `<div class="kh-tkopf"><img src="${gebUrl(def)}" alt=""><div><p><b>${E(v.von === S.ich ? "Du" : nameZeig(v.von))}</b> ${mein ? "schlägst" : "schlägt"} vor, hier ${E(def.name)} zu bauen. ${E(def.macht)}.${gleich ? ` Im Dorf gibt es schon ${gleich} davon.` : ""}</p><p>Die Klasse stimmt ab: Bei <b>${JA_NOETIG} Ja</b> wird gebaut, bei <b>${NEIN_NOETIG} Nein</b> wird der Platz wieder frei. Sonst entscheidet nach 24 Stunden die Mehrheit (noch etwa ${rest} Std.).</p><p>Stand: <b>${ja} Ja</b> und <b>${nein} Nein</b>.</p></div></div>`,
+      menu(`Abstimmung: ${def.name}`, `<div class="kh-tkopf"><img src="${gebUrl(def)}" alt=""><div><p>Vorschlag von <b>${E(v.von === S.ich ? "dir" : nameZeig(v.von))}</b>.${gleich ? ` Schon ${gleich} im Dorf.` : ""}</p><p><b>${ja} Ja</b> · <b>${nein} Nein</b> · noch ${rest} Std.</p><p class="kh-klein">${JA_NOETIG} Ja = bauen, ${NEIN_NOETIG} Nein = Platz frei.</p></div></div>`,
         mein ? [{ t: "Vorschlag zurückziehen", sub: "Der Bauplatz wird wieder frei", go: () => { delete S.bau[p.id]; log(S.ich, `hat den Vorschlag ${def.name} zurückgezogen`); speichern(); zu(); } }]
           : [{ t: ichJa ? "Du hast Ja gesagt" : "Ja, bauen wir!", sub: `${ja} von ${JA_NOETIG} Ja`, nein: ichJa ? "Du hast schon Ja gesagt" : "", go: () => { stimmen(p, S.ich, true); S.rang[S.ich] = (S.rang[S.ich] || 0) + 1; speichern(); platzMenu(p); } },
              { t: ichNein ? "Du hast Nein gesagt" : "Nein, lieber nicht", sub: `${nein} von ${NEIN_NOETIG} Nein`, nein: ichNein ? "Du hast schon Nein gesagt" : "", go: () => { stimmen(p, S.ich, false); if (S.bau[p.id]) platzMenu(p); else zu(); } }]);
@@ -1575,7 +1593,7 @@
     if (b.fertig && def.geh && !opt){ gehegeMenu(p.id); return; }
     if (!b.fertig){
       const need = kostenVon(def, b.stufe), fehlt = Object.keys(need).filter(k => (b.beitrag[k] || 0) < need[k] && (S.lager[k] || 0) > 0);
-      menu(`${def.name}${b.stufe > 1 ? ` · Stufe ${b.stufe}` : ""} wird gebaut`, `<p>Alle bringen Sachen aus dem Lager. Wer bringt, bekommt Baupunkte für die Rangliste.</p>${bedarfHtml(def, b)}`,
+      menu(`${def.name}${b.stufe > 1 ? ` · Stufe ${b.stufe}` : ""} wird gebaut`, `<p>Bring Sachen, dafür gibt es Baupunkte.</p>${bedarfHtml(def, b)}`,
         [{ t: "Sachen bringen", sub: "1 Aufgabe = bis zu 5 Stück", nein: !fehlt.length && "Im Lager fehlt, was noch gebraucht wird", go: () => arbeit(cx, cy, () => {
           let n = 5; for (const k of Object.keys(need)){ const m = Math.min(n, need[k] - (b.beitrag[k] || 0), S.lager[k] || 0); if (m > 0){ b.beitrag[k] = (b.beitrag[k] || 0) + m; S.lager[k] -= m; n -= m; S.rang[S.ich] = (S.rang[S.ich] || 0) + m; } if (!n) break; }
           log(S.ich, `hat ${5 - n} Sachen zur ${def.name} gebracht`);
@@ -1893,9 +1911,9 @@
       const nicht = zu ? `ab Level ${d.lv}` : !passt ? "Platz zu klein" : schon ? `schon ${MAX_GLEICH} Mal gebaut` : "";
       return `<button class="kh-geb${nicht ? " zu" : ""}" data-geb="${d.id}" ${nicht ? `data-nein="${E(nicht)}"` : ""}><img src="${gebUrl(d)}" alt=""><b>${E(d.name)}</b><small>${nicht || (anz ? `${anz} von ${MAX_GLEICH} gebaut` : E(d.macht))}</small>${d.geh ? `<span class="kh-zoo">Tierpark</span>` : ""}<span class="kh-kost">${Object.entries(d.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`;
     }).join("");
-    menu("Was baut die Klasse hier?", `<p>Bauplatz ${p.w} × ${p.h}. Du schlägst ein Gebäude vor, die Klasse stimmt ab: Bei 2 Ja bringen alle Sachen. Du kannst immer nur einen Vorschlag offen haben.</p>${tabs}<div class="kh-gebs">${liste}</div>`, [], true);
+    menu("Was baut die Klasse hier?", `<p>Platz ${p.w} × ${p.h}. Wähle ein Gebäude, die Klasse stimmt ab.</p>${tabs}<div class="kh-gebs">${liste}</div>`, [], true);
     ov.querySelectorAll("[data-kat]").forEach(b => b.onclick = () => bauKatalog(p, b.dataset.kat));
-    ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); const mv = meinVorschlag(); if (mv){ hinweis(`Du hast schon einen Vorschlag offen: ${gebDef(S.bau[mv.id].id).name}. Warte, bis die Klasse abgestimmt hat, oder ziehe ihn zurück.`, true); return; } S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
+    ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); const mv = meinVorschlag(); if (mv){ hinweis(`Du hast schon einen Vorschlag offen: ${gebDef(S.bau[mv.id].id).name}.`, true); return; } S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
   }
   function dekoMenu(x, y){
     /* Pipo 17.12.: «Deko soll man auch einlagern können» → Dekolager S.dekoLager {id: Anzahl} */
