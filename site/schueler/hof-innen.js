@@ -161,8 +161,9 @@
     return { t: `${art.name} kaufen`, sub: `${n} von ${platz} Plätzen · ${Object.entries(ko).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", ")} + 3 Aufgaben`,
       nein: n >= platz ? "Der Stall ist voll. Ausbauen gibt mehr Platz." : fehlt && `Zu wenig ${D().SACHEN[fehlt[0]].name}`,
       go: () => arbeit(cx, cy, () => { for (const [k, v] of Object.entries(ko)) S.lager[k] -= v; S.tiere = S.tiere || [];
-        S.tiere.push({ u: "z" + Date.now().toString(36), art: ts[0], geh: p.id, name: "", pate: "", glueck: 70, t: I().jetzt() });
-        S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ein Tier gekauft: ${art.name}`); hinweis(`Ein neues Tier zieht ein: ${art.name}!`, true); setTimeout(I().tiereNeu, 50); }, 6, danach, 3) };
+        const u = "z" + Date.now().toString(36); S.tiere.push({ u, art: ts[0], geh: p.id, name: "", pate: "", glueck: 70, t: I().jetzt() });
+        setTimeout(() => { if (I().tierMenu) I().tierMenu(u); }, 450);   /* Pipo 18.12.: «wenn man ein Tier kauft, direkt nach dem Namen fragen» */
+        S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ein Tier gekauft: ${art.name}`); setTimeout(I().tiereNeu, 50); }, 6, danach, 3) };
   }
   const symbolBilder = {};
   function blase(g, p, b, x, y, t){
