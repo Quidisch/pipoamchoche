@@ -35,6 +35,9 @@
     { name: "Mittel", bot: [7.2, 6, 5] },
     { name: "Schwer", bot: [5.6, 4.6, 3.8] }];
   const ETAPPE_TALER = [12, 8, 5, 3];
+  /* Pipo 18.12.2026: Online-Modus für den Moment ausgeschaltet, weil er zu viele Daten braucht (Firestore-Tageslimit).
+     Wieder einschalten: ONLINE_AUS = false. Solo, Laden und Tauschen laufen ohne Datenbank. */
+  const ONLINE_AUS = true, AUS_TEXT = "Online-Rennen und Rangliste sind im Moment pausiert, weil sie zu viele Daten brauchen.";
   const ONLINE_TALER = [20, 14, 10, 7, 5, 4, 3, 2];
   const TAUSCH = 25;                            /* 1 Stern = 25 Taler */
   const KAUF = 100;                             /* Pipo 17.12.: 100 Taler = 1 Stern (teurer als umgekehrt, sonst könnte man hin und her tauschen) */
@@ -87,6 +90,7 @@
     if (!ov) return;
     if (a !== "rennen" && a !== "warten" && a !== "etappe"){ if (G){ aufraeumen(); G = null; } }
     if (a !== "online" && listeAus){ listeAus(); listeAus = null; }
+    if (ONLINE_AUS && (a === "online" || a === "rang" || (a === "thema" && x === "online"))) a = "menu";
     ansicht = a; ov.dataset.ansicht = a;
     ov.style.setProperty("--welt", M().weltBild(P.a.welt));
     ({ menu, thema, laden: ladenZeigen, online, rang, ziel, tausch }[a] || menu)(x);
@@ -100,10 +104,11 @@
       <div class="kr-titel"><h2>Kopfrechnen-Rennen</h2><p>Rechne schnell und richtig, dann fährst du allen davon!</p></div>
       <div class="kr-knoepfe">
         <button class="kr-gross kr-solo" data-act="solo"><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg></span><b>Solo-Rennen</b><small>3 Etappen gegen die Tiere</small></button>
-        <button class="kr-gross kr-online" data-act="online"><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></svg></span><b>Online-Rennen</b><small>gegen deine Klasse</small></button>
+        <button class="kr-gross kr-online${ONLINE_AUS ? " kr-aus" : ""}" data-act="online"${ONLINE_AUS ? " disabled" : ""}><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></svg></span><b>Online-Rennen</b><small>${ONLINE_AUS ? "im Moment pausiert" : "gegen deine Klasse"}</small></button>
         <button class="kr-gross kr-laden" data-act="laden"><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"/> <path d="M3.103 6.034h17.794"/> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg></span><b>Laden</b><small>${M().SACHEN.filter(x => x.ab > 0 && x.slot !== "welt").length} Sachen und ${M().WELTEN.length} Welten</small></button>
-        <button class="kr-gross kr-rang" data-act="rang"><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/> <path d="M4 22h16"/> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg></span><b>Rangliste</b><small>die schnellsten Rechner</small></button>
+        <button class="kr-gross kr-rang${ONLINE_AUS ? " kr-aus" : ""}" data-act="rang"${ONLINE_AUS ? " disabled" : ""}><span class="kr-gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/> <path d="M4 22h16"/> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg></span><b>Rangliste</b><small>${ONLINE_AUS ? "im Moment pausiert" : "die schnellsten Rechner"}</small></button>
       </div>
+      ${ONLINE_AUS ? `<p class="kr-pause">${AUS_TEXT}</p>` : ""}
       <p class="kr-klein">Deine Rennsterne: ★ ${best} von ${von} · <button class="kr-link" data-act="tausch">Sterne und Taler tauschen</button></p>
       ${window.Mitnehmen ? `<div class="kr-mit">${Mitnehmen.knopf()}</div>` : ""}
     </div>`;
@@ -577,7 +582,7 @@
     if (b.dataset.anziehen != null){ P.a[ladenSlot] = b.dataset.anziehen; speichern(); ov.style.setProperty("--welt", M().weltBild(P.a.welt)); ladenZeigen(); return; }
     if (b.dataset.tausch){ tauschen(+b.dataset.tausch); return; }
     if (b.dataset.kauf){ sterneKaufen(+b.dataset.kauf); return; }
-    if (b.dataset.mit){ mitfahren(b.dataset.mit); return; }
+    if (b.dataset.mit){ if (!ONLINE_AUS) mitfahren(b.dataset.mit); return; }
     switch (b.dataset.act){
       case "zurueck": zurueck(); break;
       case "menu": zeige("menu"); break;

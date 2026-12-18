@@ -144,7 +144,7 @@ function renderRennen(){
   rennBox.hidden = false;
   rennBox.innerHTML = `<button class="s-biberk s-rennk" data-spiel="rennen" aria-label="Kopfrechnen-Rennen spielen">
     <span class="s-bk-bild" aria-hidden="true">${R.bild()}</span>
-    <span class="s-bk-text"><b>Kopfrechnen-Rennen</b><span>Mathe: Rechne schnell im Kopf und fahr allen davon, allein oder online gegen deine Klasse!</span>
+    <span class="s-bk-text"><b>Kopfrechnen-Rennen</b><span>Mathe: Rechne schnell im Kopf und fahr den Tieren davon! Online ist gerade pausiert.</span>
       <small>${v.sterne ? `Deine Rennsterne: ${v.sterne} · ` : ""}Taler: ${v.taler}</small></span>
     <span class="s-bk-go">Spielen</span></button>`;
 }
