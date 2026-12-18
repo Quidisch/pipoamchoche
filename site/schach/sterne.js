@@ -23,6 +23,10 @@
    - teuer 120: teuer (Kartenspiel: Alpha-Booster; Schach: besondere Skins)
    - top 200: das Teuerste (Schach: Goldschatz, Fantasie, Krone)
    Einzelkarten: gewöhnlich 1, ungewöhnlich 5, selten 15, mythisch 30, Alpha ×4. */
+/* Pipo 18.12.2026: «kannst du meinem account 10000 sterne geben» → Geschenk für Pipos Konten (angemeldet, konto.stand.mail) */
+const GESCHENK = { "ph.wetter@bluewin.ch": 10000, "ph.wetter@icloud.com": 10000 };
+const geschenk = () => { try{ const s = JSON.parse(localStorage.getItem("konto.stand")); return s && s.uid && GESCHENK[s.mail] || 0; }catch(e){ return 0; } };
+
 export const PREISE = { gratis: 0, mini: 5, klein: 15, normal: 30, gross: 60, teuer: 120, top: 200 };
 
 const K = k => k.startsWith("schach.") ? "tafel." + k : k;   /* mit dem Konto auf allen Geräten */
@@ -64,9 +68,10 @@ export function aufstellung(){
   /* Pipo 18.12.: «von den Übungsprüfungen werden die Sterne nicht gutgeschrieben». Stand «ausgegeben» höher als alles
      Verdiente (z. B. Spielstand-Code von einem anderen Gerät, gelöschte Ergebnisse), blieb das Guthaben bei 0 und neue
      Sterne verschwanden darin. Darum wird «ausgegeben» dann auf das Verdiente gekürzt: jeder neue Stern zählt sofort. */
-  const verdient = aufgaben + spiele + schach + kauf;
+  const gesch = geschenk();
+  const verdient = aufgaben + spiele + schach + kauf + gesch;
   if (ausgegeben > verdient){ ausgegeben = verdient; set("schach.ausgegeben", verdient); }
-  return { pruef, karten, advent, aufgaben, biber, spiele, schach, kauf, ausgegeben, guthaben: Math.max(0, aufgaben + spiele + schach + kauf - ausgegeben) };
+  return { pruef, karten, advent, aufgaben, biber, spiele, schach, kauf, geschenk: gesch, ausgegeben, guthaben: Math.max(0, verdient - ausgegeben) };
 }
 export const guthaben = () => aufstellung().guthaben;
 /* Schach-Sterne für eine Partie (einmal pro Partie). Online höchstens 15 Sterne pro Tag. */

@@ -41,7 +41,7 @@
   const ETAPPE_NAME = ["Start", "Mitte", "Finale"];
 
   let ov = null, inhalt = null, G = null, ansicht = "menu", netzMod = null, sterneMod = null;
-  const sterneM = () => sterneMod ||= import("../schach/sterne.js?v=10");
+  const sterneM = () => sterneMod ||= import("../schach/sterne.js?v=11");
   const $ = s => ov && ov.querySelector(s);
   const themen = () => (A() ? A().THEMEN : []).filter(t => !t.komma || true);
   const themaName = id => id === "gemischt" ? "Gemischt" : ((A()?.THEMEN || []).find(t => t.id === id) || {}).name || id;

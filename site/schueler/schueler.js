@@ -214,7 +214,7 @@ function renderSchach(){
 }
 function schachOeffnen(start){
   back = null;
-  import("../schach/schach.js?v=10").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
+  import("../schach/schach.js?v=11").then(m => m.oeffnenFenster({ start, vorher: (ov, weiter, abbruch) => {
     const Z = window.SpielPasswort?.ZUSATZ; /* Pipo 17.12.: Schach eigenes Passwort «Zusatz» */
     if (!Z || !SpielPasswort.gesperrt(Z)){ weiter(); return; }
     SpielPasswort.fragen(ov, weiter, `<img src="../schach/figuren/celtic/wN.svg" alt="" style="width:100%;height:100%">`, Z);
