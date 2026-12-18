@@ -438,3 +438,8 @@ body.kh-offen>:not(.kh){visibility:hidden}
 @media (max-width:480px){.kh-besuch{gap:3px}.kh-btag img,.kh-btaler{width:14px;height:14px}.kh-btag small{font-size:9px}}
 .kh .kh-chatgr{margin:8px 0 0;font-size:12px;font-weight:800;color:#5e3a22;text-transform:uppercase;letter-spacing:.04em}
 .kh .kh-chatgr.frage{color:#2a6a1e;text-transform:none;letter-spacing:0;font-size:13px}
+/* Sternenladen (Pipo 18.12.) */
+.kh-ic.ic-stern{display:inline-grid;place-items:center;font-size:22px;line-height:1;color:#f0c040;text-shadow:0 0 0 #2b1d14,1px 1px 0 #2b1d14,-1px -1px 0 #2b1d14,1px -1px 0 #2b1d14,-1px 1px 0 #2b1d14}
+.kh-ladenwaren{display:flex;justify-content:center;gap:3px;margin:8px auto;min-height:28px;align-items:center}
+.kh-ladenwaren img{width:26px;height:26px;image-rendering:pixelated}
+.kh-ladenwaren .kh-btaler{width:24px;height:24px;font-style:normal}

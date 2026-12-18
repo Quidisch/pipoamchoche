@@ -2156,6 +2156,7 @@
     buchZeigen();
   }
   function panel(art){
+    if (art === "sterne"){ if (window.KlassenHofMehr) KlassenHofMehr.sternenladen(); return; }   /* Pipo 18.12.: Sterne-Shop in der Leiste */
     if (art === "auftraege"){ if (window.KlassenHofAuftrag) KlassenHofAuftrag.menu(); return; }
     if (art === "buch"){ if (window.KlassenHofGlanz) KlassenHofGlanz.buchMenu(); return; }
     if (art === "lager"){
@@ -2201,7 +2202,7 @@
     ov = document.createElement("div"); ov.className = "kh"; ov.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-nein]"); if (!b) return; e.stopPropagation(); e.preventDefault(); hinweis(erklaer(b.dataset.nein), true); }, true); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Klassenhof Sonnweid");
     ov.innerHTML = `<div class="kh-kopf"><button class="kh-zu" data-act="schliessen">‹ Zurück</button><b class="kh-name">Klassenhof Sonnweid</b><button class="kh-spieler" data-act="spieler"></button><div class="kh-lv" data-act="level" role="button" tabindex="0" title="Was braucht es bis zum nächsten Level?"></div><div class="kh-gl"></div><div class="kh-fach"></div></div>
       <div class="kh-welt"><canvas></canvas><div class="kh-zoom"><button data-act="zoomrein" aria-label="Näher">+</button><button data-act="zoomraus" aria-label="Weiter weg">−</button><button data-act="chat" class="kh-chatknopf" aria-label="Chat">Chat</button></div><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
-      <div class="kh-leiste"><button data-p="bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="auftraege"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button></div>`;
+      <div class="kh-leiste"><button data-p="bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="sterne"><i class="kh-ic ic-stern">★</i>Sternenladen</button><button data-p="auftraege"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button></div>`;
     document.body.appendChild(ov); document.body.classList.add("kh-offen");
     cv = ov.querySelector("canvas"); g = cv.getContext("2d");
     /* Pipo 18.12. «1»: Bäume und Büsche wiegen sich im Wind. Oben stärker als unten, bei Sturm mehr. */

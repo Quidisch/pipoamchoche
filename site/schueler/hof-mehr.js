@@ -143,14 +143,19 @@
     { id: "putz", t: "Putztrupp", n: 15, sub: "Alle Gebäude glänzen wieder (100 %)", tun: S => { for (const b of Object.values(S.bau)) if (b.fertig){ b.glanz = 100; b.t = jetzt(); } } },
     { id: "futter", t: "Futterpaket für den Tierpark", n: 5, sub: "Alle Tiere +30 Glück", tun: S => { const { tierGlueck } = I(); for (const t of S.tiere || []){ t.glueck = Math.min(100, tierGlueck(t) + 30); t.t = jetzt(); } } },
     { id: "lieferung", t: "Lieferung Holz und Stein", n: 5, sub: "+25 Holz, +25 Stein", tun: S => { S.lager.holz = (S.lager.holz || 0) + 25; S.lager.stein = (S.lager.stein || 0) + 25; } },
+    /* Pipo 18.12.: «Sterne-Shop beim Bauernhof, um Taler und Ressourcen zu kaufen» */
+    ...[["taler1", "Taler für die Dorfkasse", 5, { taler: 30 }], ["taler2", "Grosser Talersack", 15, { taler: 100 }], ["taler3", "Talerkiste", 30, { taler: 220 }],
+      ["feld", "Feldkorb", 5, { weizen: 15, ruebli: 10, kartoffel: 10 }], ["hof", "Hofkorb", 15, { eier: 10, milch: 10, wolle: 8, honig: 6 }],
+      ["werk", "Werkstattkiste", 15, { bretter: 15, mehl: 10, brot: 6 }], ["gross", "Grosse Lieferung", 30, { holz: 100, stein: 100, bretter: 30 }]]
+      .map(([id, t, n, w]) => ({ id, t, n, w, sub: Object.entries(w).map(([k, v]) => `${v} ${k === "taler" ? "Taler" : name(k)}`).join(", "), tun: S => { for (const [k, v] of Object.entries(w)) S.lager[k] = (S.lager[k] || 0) + v; } })),
     { id: "sternbrunnen", t: "Sternenbrunnen", n: 30, sub: "Goldene Deko, nur für Sterne", deko: 1 },
     { id: "goldstatue", t: "Goldener Esel Fridolin", n: 60, sub: "Goldene Deko, nur für Sterne", deko: 1 },
     { id: "sternbogen", t: "Sternenbogen", n: 120, sub: "Goldene Deko, nur für Sterne", deko: 1 }
   ];
   async function sternenladen(){
     const { menu, S, speichern, oben, dekoBild } = I(); const g = await guthaben();
-    menu("Sternenladen", `<p>Hier setzt du <b>deine eigenen Sterne</b> aus den Übungsprüfungen, Karteikarten und Spielen für das ganze Dorf ein. Für jeden Stern gibt es 1 Baupunkt in der Rangliste.</p><p class="kh-sterne">Du hast <b>${g} ★</b></p>
-      <div class="kh-laden">${LADEN.map(l => `<button class="kh-geb${g < l.n ? " zu" : ""}" data-laden="${l.id}" ${g < l.n ? "disabled" : ""}>${l.deko ? `<img src="${dekoBild(l.id).toDataURL()}" alt="">` : `<span class="kh-ladenbild ${l.id}"></span>`}<b>${E(l.t)}</b><small>${E(l.sub)}</small><span class="kh-preis">${l.n} ★</span></button>`).join("")}</div>`, [], true);
+    menu("Sternenladen", `<p>Tausche deine Sterne gegen Taler und Waren für das ganze Dorf.</p><p class="kh-sterne">Du hast <b>${g} ★</b></p>
+      <div class="kh-laden">${LADEN.map(l => `<button class="kh-geb${g < l.n ? " zu" : ""}" data-laden="${l.id}" ${g < l.n ? `data-nein="Zu wenig Sterne: ${l.n} nötig, du hast ${g}"` : ""}>${l.deko ? `<img src="${dekoBild(l.id).toDataURL()}" alt="">` : l.w ? `<span class="kh-ladenwaren">${Object.keys(l.w).slice(0, 3).map(k => k === "taler" ? `<i class="kh-btaler">T</i>` : `<img src="${I().symbolUrl(k)}" alt="">`).join("")}</span>` : `<span class="kh-ladenbild ${l.id}"></span>`}<b>${E(l.t)}</b><small>${E(l.sub)}</small><span class="kh-preis">${l.n} ★</span></button>`).join("")}</div>`, [], true);
     I().ov().querySelectorAll("[data-laden]").forEach(b => b.onclick = async () => { const l = LADEN.find(x => x.id === b.dataset.laden);
       if (!(await ausgeben(l.n))){ I().hinweis("Zu wenig Sterne."); return; }
       if (l.deko) aufstellen(l.id); else l.tun(I().S);
