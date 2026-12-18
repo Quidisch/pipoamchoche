@@ -15,7 +15,11 @@
   /* Pipo 18.12.: Diese Konten (angemeldet) brauchen kein Spiel-Passwort, weder Biber- noch Zusatz-Passwort.
      Erkannt am gemerkten Konto (konto.stand: uid + Name bzw. E-Mail, gesetzt von konto/konto.js). Spielzeiten gelten weiter. */
   const FREI_NAMEN = ["lio47"], FREI_MAIL = ["ph.wetter@bluewin.ch", "ph.wetter@icloud.com"];
-  const kontoFrei = () => { try{ const k = JSON.parse(localStorage.getItem("konto.stand") || "null"); if (!k || !k.uid) return false;
+  /* Pipo 18.12. 19.34: Lio47 ist nur beim Klassenhof angemeldet → auch der Klassenhof-Spielername zählt (Namen sind in der Klasse eindeutig) */
+  const hofName = () => { try{ const a = localStorage.getItem("schueler.hof.vorschau.name"); if (a) return a;
+    return (JSON.parse(localStorage.getItem("schueler.hof.vorschau") || "null") || {}).ich || ""; }catch(e){ return ""; } };
+  const kontoFrei = () => { if (FREI_NAMEN.includes(String(hofName()).normalize("NFC").trim().toLowerCase())) return true;
+    try{ const k = JSON.parse(localStorage.getItem("konto.stand") || "null"); if (!k || !k.uid) return false;
     const m = String(k.mail || ""), n = String(k.name || "");
     return FREI_NAMEN.includes(n) || FREI_MAIL.includes(m) || FREI_NAMEN.includes(m.split("@")[0]); }catch(e){ return false; } };
   const gesperrt = (opt = {}) => !ohne() && !kontoFrei() && get(opt.key || PW_KEY) !== (opt.hash || PW_HASH);
