@@ -252,7 +252,7 @@ document.addEventListener("schach-zu", sterneZeigen);
 sterneZeigen();
 const spieleDa = () => !!window.BiberSprung && SPIELE_FREI; /* Pipo 7.12.: statt Reiter die Karte unter dem Adventskalender */
 const fromHash = () => { const h = location.hash.slice(1); if (h === "karten" || h === "pruefungen" || h === "spiele") tab = h;
-  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (!["biber", "gemeinden", "alpstein", "schweiz", "rennen"].includes(t[1])){ tab = "pruefungen"; testStart = t[1]; } } };
+  const t = h.match(/^test-([a-z0-9-]+)$/); if (t){ testIds.add(t[1]); if (!["biber", "gemeinden", "alpstein", "schweiz", "rennen", "pause"].includes(t[1])){ tab = "pruefungen"; testStart = t[1]; } } };
 fromHash();
 const main = document.getElementById("smain");
 
