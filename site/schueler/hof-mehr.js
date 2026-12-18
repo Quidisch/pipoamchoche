@@ -383,7 +383,7 @@
       if (b.dataset.buch){ ortZu(); buchMenu(art); }
       if (b.dataset.stern != null) truppKaufen(o.sterne[+b.dataset.stern]); });
     cv.addEventListener("pointerup", e => { const r = cv.getBoundingClientRect(), bl = O.blick, hw = 128 / bl.z, hh = 72 / bl.z, x = bl.x - hw + (e.clientX - r.left) / r.width * hw * 2, y = bl.y - hh + (e.clientY - r.top) / r.height * hh * 2; tippen(x, y); });
-    const loop = t => { if (!O) return; ortZeichnen(t); O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
+    const loop = t => { if (!O) return; try { ortZeichnen(t); } catch (e){ console.error(e); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
   }
   function ortZu(){ if (!O) return; cancelAnimationFrame(O.raf); O.box.remove(); O = null; I().oben(); }
   const steht = i => (I().S.ort[O.art][i] || 0) <= jetzt();
