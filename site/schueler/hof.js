@@ -59,16 +59,69 @@
     ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kkhhhhkk.", "..kttttk..", ".kttttttk.", "ksttttttsk", ".kttttttk.", ".kppppppk.", ".kppkkppk.", ".kpk..kpk.", ".kbk..kbk.", ".kkk..kkk."],
     ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kkhhhhkk.", "..kttttk..", ".kttttttk.", "ksttttttsk", ".kttttttk.", ".kppppppk.", "..kppppk..", "..kpkkpk..", "..kbkkbk..", "..kkkkkk.."]
   ];
+  /* Pipo 18.12.: «beim Avatar noch mehr Dinge, die man auswählen kann» → Frisur, Gesicht, Muster, Umhang/Rucksack, Ding in der Hand, Schuhe, mehr Hüte */
+  const HUETE = ["ohne", "Mütze", "Kappe", "Strohhut", "Kochmütze", "Zylinder", "Krone", "Bauhelm", "Stirnband", "Cowboyhut", "Blumenkranz", "Kopfhörer", "Hasenohren", "Piratentuch"];
+  const FRISUREN = ["kurz", "Stacheln", "lang", "Locken", "Dutt", "Seitenscheitel"];
+  const GESICHTER = ["normal", "Brille", "Sonnenbrille", "Sommersprossen", "rote Backen", "Pflaster"];
+  const MUSTER = ["uni", "Streifen", "Stern", "Latzhose", "Herz", "Knöpfe"];
+  const RUECKEN = ["nichts", "Schal", "Rucksack", "Umhang", "Halstuch", "Flügel"];
+  const HAND = ["nichts", "Giesskanne", "Schaufel", "Blume", "Korb", "Buch", "Angel", "Ball"];
   function kind(f, aus, hinten, zopf){
     zopf = zopf || aus.zopf; const hut = aus.hut || 0, hf = aus.hf || "#d83a2e";
-    return einmal(`kind${f}${hinten}${aus.h}${aus.t}${aus.p}${aus.s}${zopf}${hut}${hf}`, () => {
-      const [c, g] = leinwand(14, 17);
-      g.drawImage(spr((hinten ? KIND_HINTEN : KIND)[f], { k: K, h: aus.h, s: aus.s, t: aus.t, p: aus.p, b: "#3a2a22" }, false), 1, 2);
+    return einmal(`kind${f}${hinten}${zopf}${JSON.stringify(aus)}`, () => {
+      const [c, g] = leinwand(14, 17), fr = aus.fr || 0, ge = aus.ge || 0, mu = aus.mu || 0, ru = aus.ru || 0, ha = aus.ha || 0, zf = aus.zf || "#f0c040";
+      /* hinter dem Körper: Umhang, Flügel, Rucksack (von hinten sichtbar) */
+      if (ru === 3){ R(g, 2, 8, 8, 1, zf); R(g, 1, 9, 10, 6, zf); R(g, 1, 14, 10, 1, K); }
+      if (ru === 5){ R(g, 0, 8, 2, 4, "#f8f8f8"); R(g, 10, 8, 2, 4, "#f8f8f8"); R(g, 0, 12, 1, 1, "#d8e0e8"); R(g, 11, 12, 1, 1, "#d8e0e8"); }
+      if (fr === 2){ R(g, 2, 4, 1, 6, aus.h); R(g, 9, 4, 1, 6, aus.h); R(g, 1, 4, 1, 6, K); R(g, 10, 4, 1, 6, K); }
+      g.drawImage(spr((hinten ? KIND_HINTEN : KIND)[f], { k: K, h: aus.h, s: aus.s, t: aus.t, p: aus.p, b: aus.b || "#3a2a22" }, false), 1, 2);
+      /* Frisur */
+      if (fr === 1){ for (const x of [3, 5, 7]) { R(g, x, 1, 1, 1, K); R(g, x + 1, 1, 1, 1, aus.h); } R(g, 4, 0, 1, 1, K); R(g, 6, 0, 1, 1, K); }
+      if (fr === 3){ for (const x of [2, 4, 6, 8]) R(g, x, 2, 2, 2, aus.h); R(g, 2, 4, 1, 2, aus.h); R(g, 9, 4, 1, 2, aus.h); }
+      if (fr === 4){ R(g, 5, 0, 3, 2, aus.h); R(g, 5, 0, 3, 1, K); }
+      if (fr === 5 && !hinten){ R(g, 3, 4, 4, 1, aus.h); }
       if (zopf){ R(g, 10, 5, 1, 4, K); R(g, 11, 6, 1, 3, K); R(g, 10, 6, 1, 2, aus.h); }
+      /* Gesicht (nur von vorne) */
+      if (!hinten){
+        if (ge === 1){ R(g, 3, 5, 2, 1, K); R(g, 7, 5, 2, 1, K); R(g, 5, 6, 2, 1, K); R(g, 3, 6, 1, 1, "#9ad0f0"); R(g, 8, 6, 1, 1, "#9ad0f0"); }
+        if (ge === 2){ R(g, 3, 5, 6, 1, K); R(g, 3, 6, 2, 1, "#1a1a2a"); R(g, 7, 6, 2, 1, "#1a1a2a"); }
+        if (ge === 3){ for (const x of [3, 4, 7, 8]) R(g, x, 7, 1, 1, x % 2 ? "#b07050" : "#c89070"); }
+        if (ge === 4){ R(g, 3, 7, 1, 1, "#f08a8a"); R(g, 8, 7, 1, 1, "#f08a8a"); }
+        if (ge === 5){ R(g, 6, 7, 2, 1, "#f0d8b0"); }
+      }
+      /* Muster auf dem Pulli (Zeilen 8–11) */
+      const hell = "#f8f8f8";
+      if (mu === 1){ R(g, 3, 9, 6, 1, hell); R(g, 3, 11, 6, 1, hell); }
+      if (mu === 2 && !hinten){ R(g, 5, 9, 2, 2, "#f0c040"); R(g, 4, 10, 4, 1, "#f0c040"); }
+      if (mu === 3){ R(g, 3, 8, 1, 4, aus.p); R(g, 8, 8, 1, 4, aus.p); R(g, 3, 10, 6, 2, aus.p); }
+      if (mu === 4 && !hinten){ R(g, 4, 9, 1, 1, "#e0405a"); R(g, 6, 9, 1, 1, "#e0405a"); R(g, 4, 10, 3, 1, "#e0405a"); R(g, 5, 11, 1, 1, "#e0405a"); }
+      if (mu === 5 && !hinten){ for (const y of [9, 10, 11]) R(g, 5, y, 1, 1, K); }
+      /* vorne: Schal, Halstuch, Rucksackträger */
+      if (ru === 1){ R(g, 3, 8, 6, 1, zf); R(g, 7, 9, 1, 3, zf); }
+      if (ru === 4 && !hinten){ R(g, 4, 8, 4, 1, zf); R(g, 5, 9, 2, 1, zf); }
+      if (ru === 2){ if (hinten){ R(g, 3, 8, 6, 5, zf); R(g, 3, 8, 6, 1, K); R(g, 4, 10, 4, 1, K); } else { R(g, 3, 8, 1, 4, zf); R(g, 8, 8, 1, 4, zf); } }
+      /* Ding in der Hand (rechts) */
+      if (ha === 1){ R(g, 10, 10, 3, 3, "#5aa0d8"); R(g, 13, 10, 1, 1, "#5aa0d8"); R(g, 11, 9, 1, 1, K); }
+      if (ha === 2){ R(g, 11, 6, 1, 6, "#8a5a32"); R(g, 10, 12, 3, 2, "#a8a8b0"); }
+      if (ha === 3){ R(g, 11, 8, 1, 4, "#3f8a34"); R(g, 10, 6, 3, 2, "#e0405a"); R(g, 11, 6, 1, 1, "#f0c040"); }
+      if (ha === 4){ R(g, 10, 11, 4, 3, "#c08a4a"); R(g, 10, 10, 1, 1, "#8a5a32"); R(g, 13, 10, 1, 1, "#8a5a32"); R(g, 11, 10, 2, 1, "#d83a2e"); }
+      if (ha === 5){ R(g, 10, 9, 3, 4, "#3e5a8a"); R(g, 11, 10, 1, 2, hell); }
+      if (ha === 6){ R(g, 11, 0, 1, 12, "#8a5a32"); R(g, 12, 0, 1, 1, "#8a5a32"); R(g, 13, 1, 1, 5, "#c8c8c8"); }
+      if (ha === 7){ R(g, 10, 10, 3, 3, "#e0405a"); R(g, 11, 10, 1, 3, hell); }
+      /* Hüte */
       if (hut === 1){ R(g, 3, 1, 6, 1, K); R(g, 2, 2, 8, 2, hf); R(g, 3, 1, 6, 1, hf); R(g, 5, 0, 2, 1, "#f8f8f8"); }   /* Mütze */
       if (hut === 2){ R(g, 3, 1, 6, 2, hf); R(g, 1, 3, 5, 1, hf); R(g, 3, 0, 6, 1, K); }   /* Kappe */
       if (hut === 3){ R(g, 0, 3, 12, 1, "#e0c070"); R(g, 3, 1, 6, 2, "#e0c070"); R(g, 3, 2, 6, 1, hf); }   /* Strohhut */
       if (hut === 4){ R(g, 3, -0, 6, 3, "#f8f8f8"); R(g, 2, 3, 8, 1, "#e8e8e8"); }   /* Kochmütze */
+      if (hut === 5){ R(g, 4, 0, 4, 3, "#2a2a2a"); R(g, 4, 2, 4, 1, hf); R(g, 2, 3, 8, 1, "#2a2a2a"); }   /* Zylinder */
+      if (hut === 6){ R(g, 3, 1, 6, 2, "#f0c040"); R(g, 3, 0, 1, 1, "#f0c040"); R(g, 5, 0, 2, 1, "#f0c040"); R(g, 8, 0, 1, 1, "#f0c040"); R(g, 5, 2, 2, 1, hf); }   /* Krone */
+      if (hut === 7){ R(g, 3, 1, 6, 2, "#f0c040"); R(g, 2, 3, 8, 1, "#e0a020"); R(g, 5, 0, 2, 1, "#f0c040"); }   /* Bauhelm */
+      if (hut === 8){ R(g, 2, 4, 8, 1, hf); }   /* Stirnband */
+      if (hut === 9){ R(g, 0, 3, 12, 1, "#8a5a32"); R(g, 3, 1, 6, 2, "#8a5a32"); R(g, 3, 2, 6, 1, hf); R(g, 0, 2, 1, 1, "#8a5a32"); R(g, 11, 2, 1, 1, "#8a5a32"); }   /* Cowboyhut */
+      if (hut === 10){ for (const [x, fa] of [[2, "#e0405a"], [4, "#f0c040"], [6, hf], [8, "#f8f8f8"]]) R(g, x, 2, 2, 1, fa); R(g, 3, 2, 1, 1, "#3f8a34"); R(g, 7, 2, 1, 1, "#3f8a34"); }   /* Blumenkranz */
+      if (hut === 11){ R(g, 3, 1, 6, 1, "#2a2a2a"); R(g, 1, 4, 2, 3, hf); R(g, 9, 4, 2, 3, hf); }   /* Kopfhörer */
+      if (hut === 12){ R(g, 3, -1, 2, 4, "#f8f8f8"); R(g, 7, -1, 2, 4, "#f8f8f8"); R(g, 4, 0, 1, 2, "#f0a8b8"); R(g, 7, 0, 1, 2, "#f0a8b8"); }   /* Hasenohren */
+      if (hut === 13){ R(g, 2, 2, 8, 2, hf); R(g, 10, 3, 2, 1, hf); R(g, 11, 4, 1, 2, hf); R(g, 4, 2, 1, 1, "#f8f8f8"); R(g, 7, 3, 1, 1, "#f8f8f8"); }   /* Piratentuch */
       return c;
     });
   }
@@ -1387,19 +1440,24 @@
   const wechsel = () => { try{ return +localStorage.getItem(WECHSEL_KEY) || 0; }catch(e){ return 0; } };
   function nameMenu(){
     const aus = { ...meinAus() }, rest = Math.max(0, 2 - wechsel());
-    const FARBEN = { h: ["#2a1a12", "#5e3a22", "#a85a2a", "#e0b040", "#f0e0b0", "#c83a2a", "#3a5aa8", "#8a4ab0"], s: ["#f4d0b0", "#f0c098", "#e0a878", "#c88a5a", "#a86a44", "#6a4228"], t: ["#e88a30", "#d83a2e", "#3e5a8a", "#3f8a34", "#e890b0", "#8060a8", "#f0b830", "#f8f8f8", "#2a2a2a"], p: ["#34507e", "#5a4232", "#3a3a44", "#4a7a3a", "#a83a3a", "#c8c0b0"], hf: ["#d83a2e", "#3e5a8a", "#3f8a34", "#f0b830", "#2a2a2a", "#f8f8f8"] };
+    const FARBEN = { h: ["#2a1a12", "#5e3a22", "#a85a2a", "#e0b040", "#f0e0b0", "#c83a2a", "#3a5aa8", "#8a4ab0"], s: ["#f4d0b0", "#f0c098", "#e0a878", "#c88a5a", "#a86a44", "#6a4228"], t: ["#e88a30", "#d83a2e", "#3e5a8a", "#3f8a34", "#e890b0", "#8060a8", "#f0b830", "#f8f8f8", "#2a2a2a"], p: ["#34507e", "#5a4232", "#3a3a44", "#4a7a3a", "#a83a3a", "#c8c0b0"], hf: ["#d83a2e", "#3e5a8a", "#3f8a34", "#f0b830", "#2a2a2a", "#f8f8f8", "#e890b0", "#8060a8"], b: ["#3a2a22", "#2a2a2a", "#d83a2e", "#3e5a8a", "#f8f8f8", "#3f8a34", "#f0b830"], zf: ["#f0c040", "#d83a2e", "#3e5a8a", "#3f8a34", "#8060a8", "#e890b0", "#2a2a2a"] };
+    FARBEN.h.push("#e890b0", "#4a9a5a", "#a8a8a8"); FARBEN.t.push("#40b0b0", "#a86a3a", "#c8e070"); FARBEN.p.push("#2a2a2a", "#e890b0", "#8060a8");
+    const wahl = (k, titel, namen) => `<div class="kh-farb"><span>${titel}</span>${namen.map((n, i) => `<button data-w="${k}" data-i="${i}" class="txt">${n}</button>`).join("")}</div>`;
     const reihe = (k, titel) => `<div class="kh-farb"><span>${titel}</span>${FARBEN[k].map(f => `<button data-f="${k}" data-v="${f}" style="background:${f}" class="${aus[k] === f ? "an" : ""}" aria-label="${titel}"></button>`).join("")}</div>`;
     /* neues Gerät (noch kein Name): Mitnehmen gleich zuoberst, sonst unten */
     const mitBlock = window.Mitnehmen ? `<div class="kh-mit"><p>${S.ich === "Du" ? "Hast du schon auf einem anderen Gerät gespielt? Dann hol dir hier deinen Namen und deine Figur:" : "Spielst du auf einem anderen Gerät weiter? Nimm deinen Namen und deine Figur mit:"}</p>${Mitnehmen.knopf()}</div>` : "";
     menu("Deine Figur", `<p>So sehen dich die anderen im Dorf, im Dorfbuch und in der Rangliste. Wenn du online bist, läuft deine Figur auf dem Hof.</p>${S.ich === "Du" ? mitBlock : ""}
       <div class="kh-figur"><img class="kh-vorschau" alt=""><div>${reihe("h", "Haare")}${reihe("s", "Haut")}${reihe("t", "Pulli")}${reihe("p", "Hose")}
       <div class="kh-farb"><span>Zopf</span><button data-z="0" class="txt">ohne</button><button data-z="1" class="txt">mit</button></div>
-      <div class="kh-farb"><span>Hut</span>${["ohne", "Mütze", "Kappe", "Strohhut", "Kochmütze"].map((n, i) => `<button data-hut="${i}" class="txt">${n}</button>`).join("")}</div>${reihe("hf", "Hutfarbe")}</div></div>
+      ${wahl("fr", "Frisur", FRISUREN)}${wahl("ge", "Gesicht", GESICHTER)}${wahl("mu", "Muster", MUSTER)}${reihe("b", "Schuhe")}
+      <div class="kh-farb"><span>Hut</span>${HUETE.map((n, i) => `<button data-hut="${i}" class="txt">${n}</button>`).join("")}</div>${reihe("hf", "Hutfarbe")}
+      ${wahl("ru", "Dazu", RUECKEN)}${reihe("zf", "Farbe dazu")}${wahl("ha", "In der Hand", HAND)}</div></div>
       ${window.Mitnehmen && S.ich !== "Du" ? mitBlock : ""}
       <div class="kh-nein"><input maxlength="14" placeholder="Dein Name" aria-label="Spielername" value="${E(S.ich === "Du" ? "" : S.ich)}"><button class="kh-knopf klein" data-act="name"><b>Speichern</b></button></div>
       ${S.ich === "Du" ? "<p>Den Namen kannst du danach nur noch zweimal ändern.</p>" : rest > 0 ? `<p>Du kannst deinen Namen noch ${rest === 1 ? "einmal" : "zweimal"} ändern. Die Figur kannst du immer ändern.</p>` : `<p>Deinen Namen kannst du nicht mehr ändern. Herr Wetter kann ihn mit seinem Passwort ändern.</p><div class="kh-nein"><input type="password" class="kh-pw" placeholder="Passwort von Herrn Wetter" aria-label="Passwort von Herrn Wetter"></div>`}<p class="kh-warn" hidden></p>`, [], true);
     const m = ov.querySelector(".kh-menu"), ein = m.querySelector("input");
-    const zeig = () => { m.querySelector(".kh-vorschau").src = kind(0, aus, false).toDataURL(); m.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("an", aus[b.dataset.f] === b.dataset.v)); m.querySelectorAll("[data-z]").forEach(b => b.classList.toggle("an", +b.dataset.z === (aus.zopf ? 1 : 0))); m.querySelectorAll("[data-hut]").forEach(b => b.classList.toggle("an", +b.dataset.hut === (aus.hut || 0))); };
+    const zeig = () => { m.querySelector(".kh-vorschau").src = kind(0, aus, false).toDataURL(); m.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("an", aus[b.dataset.f] === b.dataset.v)); m.querySelectorAll("[data-z]").forEach(b => b.classList.toggle("an", +b.dataset.z === (aus.zopf ? 1 : 0))); m.querySelectorAll("[data-hut]").forEach(b => b.classList.toggle("an", +b.dataset.hut === (aus.hut || 0))); m.querySelectorAll("[data-w]").forEach(b => b.classList.toggle("an", +b.dataset.i === (aus[b.dataset.w] || 0))); };
+    m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { aus[b.dataset.w] = +b.dataset.i; zeig(); });
     m.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { aus[b.dataset.f] = b.dataset.v; zeig(); });
     m.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { aus.zopf = +b.dataset.z; zeig(); });
     m.querySelectorAll("[data-hut]").forEach(b => b.onclick = () => { aus.hut = +b.dataset.hut; zeig(); }); zeig();
