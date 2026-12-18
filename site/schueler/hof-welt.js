@@ -48,18 +48,33 @@
     if (jz === "herbst"){ g.fillStyle = "rgba(200,120,40,.06)"; g.fillRect(cam.x, cam.y, vw, vh); }
     /* Nacht */
     if (dk <= 0) return;
-    g.fillStyle = `rgba(14,18,52,${dk})`; g.fillRect(cam.x, cam.y, vw, vh);
-    const stark = dk / .6, flacker = t => .85 + Math.sin(t / 180) * .06 + Math.sin(t / 47) * .04;
+    /* Pipo 18.12.: «das Licht ist nicht passend» → Licht schneidet Löcher in die Dunkelheit (wird nie weiss),
+       dazu nur ein leiser warmer Schein. Nacht-Ebene in eigener Leinwand. */
+    const W = Math.ceil(vw), H = Math.ceil(vh);
+    if (!nachtC) nachtC = document.createElement("canvas");
+    if (nachtC.width !== W || nachtC.height !== H){ nachtC.width = W; nachtC.height = H; }
+    const n = nachtC.getContext("2d"); n.globalCompositeOperation = "source-over"; n.clearRect(0, 0, W, H);
+    n.fillStyle = `rgba(14,18,52,${dk})`; n.fillRect(0, 0, W, H);
+    const stark = dk / .6, flacker = t => .9 + Math.sin(t / 180) * .05 + Math.sin(t / 47) * .03;
+    const lichter = [];
+    for (const d of S.deko || []) if (LICHT.has(d.id) || /^la_/.test(d.id)) lichter.push([d.x * T + 8, d.y * T - 2, 34, flacker(t + d.x * 90)]);
+    for (const l of (I().lampen ? I().lampen() : [])) lichter.push([l.x * T + (l.seite ? 4 : 9), l.y * T - 7, 36, flacker(t + l.x * 70 + l.y * 13)]);
+    for (const [lx, ly] of ALT_LAMPEN) lichter.push([lx * T + 1, ly * T - 12, 36, flacker(t + lx * 50)]);
+    for (const p of I().PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig) continue; lichter.push([(p.x + p.w / 2) * T, (p.y + p.h) * T - 6, 18, .5]); }
+    const sicht = lichter.filter(([x, y, r]) => x > cam.x - r && x < cam.x + vw + r && y > cam.y - r && y < cam.y + vh + r);
+    /* Lichtmaske mit «lighten» (Maximum): viele Lampen nebeneinander machen es nicht heller als eine */
+    if (!maskeC) maskeC = document.createElement("canvas");
+    if (maskeC.width !== W || maskeC.height !== H){ maskeC.width = W; maskeC.height = H; }
+    const mk = maskeC.getContext("2d"); mk.globalCompositeOperation = "source-over"; mk.clearRect(0, 0, W, H); mk.globalCompositeOperation = "lighten";
+    for (const [x, y, r, f] of sicht){ const lx = x - cam.x, ly = y - cam.y, gr = mk.createRadialGradient(lx, ly, 0, lx, ly, r);
+      gr.addColorStop(0, `rgba(0,0,0,${.75 * f})`); gr.addColorStop(.35, `rgba(0,0,0,${.45 * f})`); gr.addColorStop(1, "rgba(0,0,0,0)"); mk.fillStyle = gr; mk.fillRect(lx - r, ly - r, r * 2, r * 2); }
+    n.globalCompositeOperation = "destination-out"; n.drawImage(maskeC, 0, 0);
+    g.drawImage(nachtC, cam.x, cam.y, W, H);
     g.save(); g.globalCompositeOperation = "lighter";
-    const glimm = (x, y, r, a) => { if (x < cam.x - r || x > cam.x + vw + r || y < cam.y - r || y > cam.y + vh + r) return;
-      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,214,120,${a})`); gr.addColorStop(1, "rgba(255,214,120,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
-    /* Pipo 18.12.: «mehr Laternen, die leuchten, und der Radius grösser» */
-    for (const d of S.deko || []) if (LICHT.has(d.id) || /^la_/.test(d.id)) glimm(d.x * T + 8, d.y * T - 2, 56, .5 * stark * flacker(t + d.x * 90));
-    for (const l of (I().lampen ? I().lampen() : [])) glimm(l.x * T + (l.seite ? 4 : 9), l.y * T - 7, 60, .5 * stark * flacker(t + l.x * 70 + l.y * 13));
-    for (const [lx, ly] of ALT_LAMPEN) glimm(lx * T + 1, ly * T - 12, 60, .5 * stark * flacker(t + lx * 50));
-    for (const p of I().PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig) continue; glimm((p.x + p.w / 2) * T, (p.y + p.h) * T - 10, 24, .32 * stark); }
+    for (const [x, y, r, f] of sicht){ const rr = r * .6, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(255,200,110,${.16 * stark * f})`); gr.addColorStop(1, "rgba(255,200,110,0)"); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
     g.restore();
   }
+  let nachtC = null, maskeC = null;
 
   /* ---------- Töne ---------- */
   const KEY = "schueler.hof.ton";
