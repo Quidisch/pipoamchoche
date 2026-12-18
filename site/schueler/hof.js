@@ -1554,11 +1554,24 @@
     const { p, b, def } = umzug; S.bau[q.id] = b; delete S.bau[p.id]; for (const t of S.tiere || []) if (t.geh === p.id) t.geh = q.id;
     log(S.ich, `hat ${def.name} versetzt`); speichern(); setTimeout(tiereNeu, 30); umzugEnde(); hinweis(`${def.name} steht jetzt am neuen Ort.`);
     for (let i = 0; i < 6; i++) funken((q.x + Math.random() * q.w) * T, (q.y + Math.random() * q.h) * T, "#f0c040"); }
+  /* Pipo 18.12.: «nicht nur ich, auch die Kinder sollen abreissen können, aber kein Griefing» → jedes Kind nur sein eigenes Gebäude (b.von = wer es vorgeschlagen hat),
+     die Hälfte der Sachen kommt zurück. Fremde Gebäude nur Herr Wetter mit Passwort. */
   function abreissen(p){
-    const b = S.bau[p.id], def = gebDef(b.id), tiereDa = (S.tiere || []).filter(t => t.geh === p.id).length;
-    menu(`${def.name} abreissen`, `<p>Nur Herr Wetter kann ein Gebäude abreissen. Die Sachen kommen nicht zurück.${tiereDa ? ` <b>Achtung:</b> ${tiereDa} Tiere wohnen hier. Versetzt das Gehege lieber.` : ""}</p><div class="kh-nein"><input type="password" placeholder="Passwort" aria-label="Passwort"><button class="kh-knopf klein" data-act="abriss"><b>Abreissen</b></button></div><p class="kh-warn" hidden></p>`, []);
+    const b = S.bau[p.id], def = gebDef(b.id), tiereDa = (S.tiere || []).filter(t => t.geh === p.id).length, mein = b.von === S.ich && b.fertig;
+    const zurueck = {}; for (let st = 1; st <= (b.stufe || 1); st++) for (const [k, v] of Object.entries(kostenVon(def, st))) zurueck[k] = (zurueck[k] || 0) + v;
+    for (const k of Object.keys(zurueck)) zurueck[k] = Math.floor(zurueck[k] / 2);
+    const warnTier = tiereDa ? `<p class="kh-warn">${tiereDa} Tiere wohnen hier. Zuerst versetzen.</p>` : "";
+    if (mein){
+      menu(`${def.name} abreissen`, `<p>Du hast es vorgeschlagen. Die Hälfte kommt ins Lager zurück:</p><div class="kh-kost gross">${Object.entries(zurueck).filter(([, v]) => v).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</div>${warnTier}`,
+        [{ t: "Ja, abreissen", sub: "Das geht nicht rückgängig", nein: tiereDa ? "Hier wohnen noch Tiere. Zuerst versetzen." : "", go: () => {
+          if (S.bau[p.id] !== b) { zu(); return; }
+          for (const [k, v] of Object.entries(zurueck)) S.lager[k] = (S.lager[k] || 0) + v;
+          delete S.bau[p.id]; log(S.ich, `hat ${def.name} abgerissen`); speichern(); oben(); zu();
+          for (let i = 0; i < 6; i++) funken((p.x + Math.random() * p.w) * T, (p.y + Math.random() * p.h) * T, "#c8955a"); } }]);
+      return; }
+    menu(`${def.name} abreissen`, `<p>${b.von ? `Nur ${E(nameZeig(b.von))} (hat es vorgeschlagen) oder Herr Wetter.` : "Nur Herr Wetter."} Die Sachen kommen nicht zurück.</p>${warnTier}<div class="kh-nein"><input type="password" placeholder="Passwort von Herrn Wetter" aria-label="Passwort"><button class="kh-knopf klein" data-act="abriss"><b>Abreissen</b></button></div><p class="kh-warn" hidden></p>`, []);
     const m = ov.querySelector(".kh-menu");
-    m.querySelector("[data-act=abriss]").onclick = async () => { const w = m.querySelector(".kh-warn");
+    m.querySelector("[data-act=abriss]").onclick = async () => { const w = m.querySelector(".kh-warn[hidden]") || m.querySelector(".kh-warn");
       if (tiereDa){ w.hidden = false; w.textContent = "Hier wohnen noch Tiere. Zuerst versetzen."; return; }
       if ((await sha(m.querySelector("input").value)) !== LEHRER_HASH){ w.hidden = false; w.textContent = "Falsches Passwort."; return; }
       delete S.bau[p.id]; log("Herr Wetter", `hat ${def.name} abgerissen`); speichern(); zu(); };
@@ -1570,7 +1583,7 @@
   function vorschlagOffen(b){
     if (!b || !b.vorschlag) return false;
     if (jetzt() - b.vorschlag.t >= 864e5){ const v = b.vorschlag, ja = zahl0(v.ja), nein = zahl0(v.nein), p = PLAETZE.find(q => S.bau[q.id] === b);
-      if (ja > 0 && ja > nein){ delete b.vorschlag; log("Die Klasse", `hat entschieden: ${gebDef(b.id).name} wird gebaut`); }
+      if (ja > 0 && ja > nein){ b.von = v.von; delete b.vorschlag; log("Die Klasse", `hat entschieden: ${gebDef(b.id).name} wird gebaut`); }
       else if (p){ delete S.bau[p.id]; log("Die Klasse", `hat entschieden: ${gebDef(b.id).name} wird nicht gebaut`); }
       return false; }
     return true;
@@ -1580,7 +1593,7 @@
     const b = S.bau[p.id]; if (!vorschlagOffen(b)) return; const v = b.vorschlag, def = gebDef(b.id);
     v.ja ||= {}; v.nein ||= {}; delete v.ja[wer]; delete v.nein[wer]; (ja ? v.ja : v.nein)[wer] = 1;
     log(wer, ja ? `stimmt für: ${def.name}` : `stimmt gegen: ${def.name}`);
-    if (zahl0(v.ja) >= JA_NOETIG){ delete b.vorschlag; log("Die Klasse", `hat Ja gesagt: ${def.name} wird gebaut`); }
+    if (zahl0(v.ja) >= JA_NOETIG){ b.von = v.von; delete b.vorschlag; log("Die Klasse", `hat Ja gesagt: ${def.name} wird gebaut`); }
     else if (zahl0(v.nein) >= NEIN_NOETIG){ delete S.bau[p.id]; log("Die Klasse", `hat Nein gesagt: ${def.name} wird nicht gebaut, der Platz ist wieder frei`); }
     speichern();
   }
@@ -1624,7 +1637,7 @@
     if (def.id === "rathaus") knopf.unshift(...rathausKnoepfe());
     if (REIN) knopf.unshift(REIN);
     /* Pipo 17.12.: Versetzen dürfen alle, Abreissen nur Herr Wetter (Passwort) */
-    if (!def.fest){ knopf.push({ t: "Versetzen", sub: "Auf einen anderen freien Bauplatz", go: () => versetzen(p) }); knopf.push({ t: "Abreissen", sub: "Nur mit dem Passwort von Herrn Wetter", go: () => abreissen(p) }); }
+    if (!def.fest){ knopf.push({ t: "Versetzen", sub: "Auf einen anderen freien Bauplatz", go: () => versetzen(p) }); knopf.push({ t: "Abreissen", sub: b.von === S.ich ? "Dein Vorschlag: die Hälfte kommt zurück" : "Nur wer es vorgeschlagen hat", go: () => abreissen(p) }); }
     if (naechst) knopf.push({ t: `Ausbauen auf Stufe ${b.stufe + 1}`, sub: Object.entries(naechst).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", "), nein: lv() < def.lv + b.stufe * 2 && `Erst ab Level ${def.lv + b.stufe * 2}`, go: () => { if (TEST()) return sofort(p.id, def.id, b.stufe + 1, b.aus); S.bau[p.id] = { id: def.id, stufe: b.stufe + 1, fertig: false, beitrag: {}, aus: b.aus }; log(S.ich, `hat den Ausbau von ${def.name} begonnen`); speichern(); zu(); } });
     if (def.id === "rathaus"){
       const GR = [["Aufgaben", /Bestelltafel|Wochenziel|Dorfmarkt|Sternenladen|Helfer|Bestellung/], ["Dorfleben", /Dorffest|Bote|Tierpark|Museum|Fischbuch|Fest/i], ["Erfolge", /Abzeichen|Pokal|Rangliste/], ["Gebäude", /Ausbauen|Putzen|Versetzen|Abreissen|Herrn Wetter/]];
@@ -1832,7 +1845,7 @@
     const umtaufen = (alt, n) => {
       S.rang[n] = (S.rang[n] || 0) + (S.rang[alt] || 0); delete S.rang[alt];
       for (const t of S.tiere || []) if (t.pate === alt) t.pate = n;
-      for (const e of S.log) if (e.n === alt) e.n = n;
+      for (const e of S.log) if (e.n === alt) e.n = n; for (const b of Object.values(S.bau)) if (b.von === alt) b.von = n;
       for (const e of Object.values(S.fischbuch || {})) if (e.wer === alt) e.wer = n;
       S.ich = n; const ich = leute.find(l => l.ich); if (ich) ich.n = n;
       try{ localStorage.setItem(KEY + ".name", n); }catch(e){}
