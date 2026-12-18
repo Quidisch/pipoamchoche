@@ -173,7 +173,15 @@ hammerhai|warme Meere|Fische, Rochen|bis 6 m|bis 30 Jahre|Seine Augen sitzen an 
 bartagame|Wüsten in Australien|Insekten, Pflanzen|bis 60 cm mit Schwanz|bis 12 Jahre|Bei Gefahr stellt sie einen stacheligen «Bart» auf.
 kornnatter|Nordamerika|Mäuse|bis 1,5 m|bis 20 Jahre|Sie ist nicht giftig und hat ein Muster wie Maiskörner.
 pfeilgiftfrosch|Regenwald in Südamerika|Ameisen, Milben|bis 5 cm|bis 10 Jahre|Seine bunte Farbe warnt: Seine Haut ist sehr giftig.
-waran|Afrika, Asien, Australien|Fleisch, Eier, Insekten|je nach Art 20 cm bis 3 m|bis 30 Jahre|Der Komodowaran ist die grösste Echse der Welt.`;
+waran|Afrika, Asien, Australien|Fleisch, Eier, Insekten|je nach Art 20 cm bis 3 m|bis 30 Jahre|Der Komodowaran ist die grösste Echse der Welt.
+koala|Eukalyptuswälder in Australien|nur Eukalyptusblätter|bis 85 cm, 14 kg|bis 18 Jahre|Ein Koala schläft bis zu 20 Stunden am Tag.
+axolotl_gold|Seen in Mexiko, gezüchtet|Würmer, kleine Krebse|bis 25 cm|bis 15 Jahre|Goldene Axolotl gibt es fast nur bei Züchtern.
+axolotl_wild|Seen bei Mexiko-Stadt|Würmer, Larven, kleine Fische|bis 25 cm|bis 15 Jahre|So sehen Axolotl in der Natur aus: dunkel mit Flecken.
+axolotl_weiss|Seen in Mexiko, gezüchtet|Würmer, kleine Krebse|bis 25 cm|bis 15 Jahre|Seine rosa Kiemen sehen aus wie kleine Federn.
+landschildkroete|trockene Wiesen in Südeuropa|Löwenzahn, Klee, Kräuter|bis 30 cm|bis 100 Jahre|Im Winter hält sie eine lange Winterstarre.
+sumpfschildkroete|Teiche und Sümpfe, auch in Europa|Würmer, Schnecken, kleine Fische|bis 20 cm|bis 60 Jahre|Sie sonnt sich gern auf einem Stamm im Wasser.
+riesenschildkroete|Galápagos und Seychellen|Gras, Blätter, Kakteen|bis 1,3 m, 250 kg|über 150 Jahre|Sie kann bis zu einem Jahr ohne Essen und Trinken auskommen.
+schnappschildkroete|Flüsse in Nordamerika|Fische, Frösche, Pflanzen|bis 50 cm|bis 50 Jahre|Sie hat sehr starke Kiefer und schnappt blitzschnell zu.`;
   const B = {};
   for (const z of T.trim().split("\n")){ const [id, wo, isst, gross, alt, extra] = z.split("|"); B[id] = { wo, isst, gross, alt, extra }; }
   window.HofSteckbrief = B;

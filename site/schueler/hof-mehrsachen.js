@@ -92,7 +92,16 @@
     T("bartagame", "Bartagame", "terrarium", "reptil", 25, "salat", { B: "#d8b070", L: "#f0d8a0", D: "#8a6a3a", N: "#d8b070", P: "#a8804a" }, "streifen"),
     T("kornnatter", "Kornnatter", "terrarium", "schlange", 26, "eier", { B: "#e0703a", L: "#f8c090", D: "#8a3a1e", N: "#e0703a", P: "#a8301e" }, "flecken"),
     T("pfeilgiftfrosch", "Pfeilgiftfrosch", "terrarium", "reptil", 27, "heidelbeere", { B: "#2a8ad8", L: "#6ab8f0", D: "#1a2a4a", N: "#2a8ad8", P: "#1a1a2a" }, "flecken"),
-    T("waran", "Waran", "terrarium", "reptil", 32, "eier", { B: "#5a5a3a", L: "#8a8a5a", D: "#2a2a1a", N: "#5a5a3a", P: "#c8c088" }, "flecken")
+    T("waran", "Waran", "terrarium", "reptil", 32, "eier", { B: "#5a5a3a", L: "#8a8a5a", D: "#2a2a1a", N: "#5a5a3a", P: "#c8c088" }, "flecken"),
+    /* Pipo 18.12.: «ich will auch noch Axolotl und Schildkröten als Tiere», «Koala auch noch» */
+    T("koala", "Koala", "dschungel", "baer", 11, "kraeuter", { B: "#9a9aa4", L: "#e8e8ec", D: "#3a3a42", N: "#2a2a2e", P: "#5a5a62" }),
+    T("axolotl_gold", "Gold-Axolotl", "aquarium", "reptil", 22, "salat", { B: "#f0c050", L: "#f8e098", D: "#c08a20", N: "#f0c050", P: "#e87a5a" }),
+    T("axolotl_wild", "Wildfarben-Axolotl", "aquarium", "reptil", 23, "salat", { B: "#6a6a4a", L: "#9a9a72", D: "#3a3a2a", N: "#6a6a4a", P: "#c86a7a" }, "flecken"),
+    T("axolotl_weiss", "Weisser Axolotl", "terrarium", "reptil", 24, "salat", { B: "#f8f4ee", L: "#ffffff", D: "#d8c8c0", N: "#f8f4ee", P: "#f07890" }),
+    T("landschildkroete", "Landschildkröte", "wald", "schild", 4, "salat", { B: "#b89a4a", L: "#e0c878", D: "#5a4a22", N: "#8a8a5a", P: "#e8d088" }),
+    T("sumpfschildkroete", "Sumpfschildkröte", "aquarium", "schild", 22, "salat", { B: "#3a4a3a", L: "#e8d048", D: "#1e2a1e", N: "#4a5a3a", P: "#e8d048" }, "flecken"),
+    T("riesenschildkroete", "Riesenschildkröte", "savanne", "schild", 14, "salat", { B: "#6a5a4a", L: "#9a8a72", D: "#3a2e22", N: "#6a6252", P: "#8a7a62" }),
+    T("schnappschildkroete", "Schnappschildkröte", "terrarium", "schild", 27, "fisch", { B: "#4a4a32", L: "#7a7a52", D: "#22221a", N: "#5a5a3a", P: "#3a3a2a" })
   );
 
   /* ---------- 40 neue Gebäude (jedes 10 Stufen) ---------- */

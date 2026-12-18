@@ -1053,6 +1053,7 @@
   let zoomPlus = 0, ov, cv, g, boden, Z = 2, cam = { x: 0, y: 0 }, letzt = 0, raf = 0, wahl = null, hover = null;
   function zeichnen(t){
     const dt = Math.min(60, t - (letzt || t)); letzt = t;
+    gleiten(dt);
     const vw = cv.width, vh = cv.height;
     g.setTransform(1, 0, 0, 1, 0, 0);
     const ox = Math.round(-cam.x), oy = Math.round(-cam.y);
@@ -1062,6 +1063,7 @@
     g.drawImage(boden, X0, Y0);
     /* Wasser glitzert */
     for (const [x, y] of WASSER){ const k = Math.floor(t / 400 + x * 3 + y * 5) % 4; R(g, x * T + 3 + k * 2, y * T + 4 + (k % 2) * 6, 4, 1, "#a8dcf8"); R(g, x * T + 9 - k, y * T + 11, 3, 1, "#5fb0e8"); }
+    if (window.KlassenHofGlanz) KlassenHofGlanz.boden(g, t, dt);
     const objekte = [];
     /* Wald + Steinbruch */
     for (let y = 0; y < 4; y++) for (let x = XA; x < 20; x++) if (WALD(x, y)){ seed = x * 7 + y; objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild(hash2(x, y) < .3 ? "tanne" : "laub", Math.floor(hash2(y, x + 9) * 5)), x * T - 4 + ((y % 2) * 6), y * T - 14) }); }
@@ -1187,7 +1189,8 @@
         const lehn = schw ? (wc < .45 ? -1 : wc < .7 ? 1 : 0) : 0, duck = schw && wc >= .55 && wc < .75 ? 1 : 0;
         const b = kind(fr, wz ? { ...l.aus, ha: 0 } : l.aus, l.hinten && l.ziel, l.zopf), bob = !wz && l.tun && Math.floor(t / 200) % 2 ? -1 : 0;
         R(g, Math.round(l.x - 5), Math.round(l.y), 10, 2, "rgba(0,0,0,.2)");
-        g.drawImage(b, Math.round(l.x - 7 + lehn), Math.round(l.y - 17 + bob + duck));
+        const schritt = l.ziel ? [0, -1, 0, -1][Math.floor(l.f / 80) % 4] : 0;   /* Pipo 18.12.: weichere Bewegungen */
+        g.drawImage(b, Math.round(l.x - 7 + lehn), Math.round(l.y - 17 + bob + duck + schritt));
         if (wz){ werkzeugArm(g, wz, l.x + 3 + lehn, l.y - 11 + duck, wzWinkel(wz, wc), l.aus);
           if (wc >= .6 && (l.hn || 0) <= wk && (schw || wz === "buerste")){ l.hn = wk + 1; const tf = WZ_TEIL[wz] || WZ_TEIL.hammer; for (let q = 0; q < 6; q++) teilchen.push({ x: l.x + 14, y: l.y - 4, vx: (Math.random() - .3) * .1, vy: -Math.random() * .09 - .02, t: 500 + Math.random() * 300, f: tf[q % 2] }); if (l.ich && window.KlassenHofWelt && KlassenHofWelt.ton) KlassenHofWelt.ton("klick"); }
           if (wz === "kanne" && Math.random() < .5) teilchen.push({ x: l.x + 14, y: l.y - 8, vx: .01, vy: .02, t: 400, f: "#6ac8f0" }); }
@@ -1198,10 +1201,12 @@
       } });
     }
     if (window.KlassenHofBahn) KlassenHofBahn.zeichnen(objekte, g, t, dt);
+    if (window.KlassenHofGlanz) KlassenHofGlanz.objekte(objekte, g, t, dt);
     objekte.sort((a, b) => a.y - b.y);
     for (const o of objekte){ o.d(); if (o.rauch) for (const r of o.rauch) if (Math.random() < dt / 260) teilchen.push({ x: r[0] + Math.random() * 2, y: r[1], vx: .004 + Math.random() * .006, vy: -.012, t: 1800, f: "rauch" }); }
     if (angelSpiel) angelTakt();
     if (window.KlassenHofMehr) KlassenHofMehr.takt(g, t, dt, cam, cv.width, cv.height);
+    if (window.KlassenHofGlanz) KlassenHofGlanz.vorne(g, t, dt, cam, cv.width, cv.height);
     if (window.KlassenHofWelt) KlassenHofWelt.zeichnen(g, t, dt, cam, cv.width, cv.height);
     if (window.KlassenHofFeste){ KlassenHofFeste.takt(); KlassenHofFeste.zeichnen(g, t); }
     if (window.KlassenHofLern) KlassenHofLern.zeichnen(g, t);
@@ -1254,6 +1259,7 @@
     /* Kiste und Fortschritt */
     R(g, gx - 6, gy + def.h * T - 8, 8, 7, K); R(g, gx - 5, gy + def.h * T - 7, 6, 5, "#b07a44");
     const bx = gx + 2, by = gy + def.h * T + 2, bw = def.w * T - 4;
+    if (window.KlassenHofGlanz) KlassenHofGlanz.bau(g, p, b, def, gx, gy, t, q, top);
     R(g, bx - 1, by - 1, bw + 2, 5, K); R(g, bx, by, bw, 3, "#5a4232"); R(g, bx, by, Math.round(bw * q), 3, "#f0c040"); if (Math.floor(t / 400) % 2) R(g, bx + Math.round(bw * q) - 1, by, 1, 3, "#fff8c0");
   }
 
@@ -1282,6 +1288,7 @@
     const [x, y, wx, wy] = tileAus(e);
     if (umzug){ umzugKlick(x, y); return; }
     if (window.KlassenHofBahn && KlassenHofBahn.klick(wx, wy, x, y)) return;
+    if (window.KlassenHofGlanz && KlassenHofGlanz.klick(wx, wy)) return;
     const nah = tiere.filter(a => a.art && Math.abs(a.x - wx) < 8 && wy < a.y + 3 && wy > a.y - 16).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (nah){ tierMenu(nah.u); return; }
     const echt = leute.find(l => l.echt && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
@@ -1304,7 +1311,7 @@
   }
 
   let serie = 0;
-  function gib(k, n){ if (serie >= 3) n *= 2; S.lager[k] = (S.lager[k] || 0) + n; if (window.KlassenHofMehr) setTimeout(() => KlassenHofMehr.fund(k), 700); const ich = leute.find(l => l.ich); zahl(ich.x, ich.y - 18, "+" + n, D().SACHEN[k].f); log(S.ich, `hat ${n} ${D().SACHEN[k].name} geholt`); }
+  function gib(k, n){ if (serie >= 3) n *= 2; if (window.KlassenHofGlanz){ n += KlassenHofGlanz.bonus(k, n); KlassenHofGlanz.merken(k); } S.lager[k] = (S.lager[k] || 0) + n; if (window.KlassenHofMehr) setTimeout(() => KlassenHofMehr.fund(k), 700); const ich = leute.find(l => l.ich); zahl(ich.x, ich.y - 18, "+" + n, D().SACHEN[k].f); log(S.ich, `hat ${n} ${D().SACHEN[k].name} geholt`); }
   /* Eine Arbeit = hinlaufen + Aufgabe lösen. Richtig = es passiert, Punkte fürs Dorf. */
   function arbeit(px, py, tun, punkte = 5, danach, anzahl = 1){
     zu();
@@ -1822,6 +1829,7 @@
   }
   function panel(art){
     if (art === "auftraege"){ if (window.KlassenHofAuftrag) KlassenHofAuftrag.menu(); return; }
+    if (art === "buch"){ if (window.KlassenHofGlanz) KlassenHofGlanz.buchMenu(); return; }
     if (art === "lager"){
       const sachen = Object.keys(D().SACHEN).filter(k => S.lager[k] > 0);
       menu("Lager der Klasse", `<p>Alles, was ihr geerntet und gemacht habt. Es gehört allen.</p><div class="kh-lager">${sachen.map(k => `<div><img src="${symbolUrl(k)}" alt=""><b>${S.lager[k]}</b><span>${E(D().SACHEN[k].name)}</span></div>`).join("") || "<p>Noch leer.</p>"}</div>${(S.lagerBuch || []).length ? `<div class="kh-titel2">Lagerbuch: wer was gebracht und gebraucht hat</div><div class="kh-lagerbuch">${S.lagerBuch.slice(0, 25).map(e => `<div><b>${E(e.n)}</b> <span>${E(e.w)}</span><span class="kh-lbd">${Object.entries(e.d).map(([k, v]) => `<i class="${v > 0 ? "plus" : "minus"}"><img src="${symbolUrl(k)}" alt="">${v > 0 ? "+" : "−"}${Math.abs(v)}</i>`).join("")}</span></div>`).join("")}</div>` : ""}${Object.values(S.dekoLager || {}).some(n => n > 0) ? `<div class="kh-titel2">Dekolager</div><div class="kh-lager">${Object.entries(S.dekoLager).filter(([, n]) => n > 0).map(([id, n]) => `<div><img src="${dekoUrl(id)}" alt=""><b>${n}</b><span>${E((D().DEKO.find(d => d.id === id) || { name: "Gold-Deko" }).name)}</span></div>`).join("")}</div><p class="kh-klein">Tippe auf freie Wiese, um eingelagerte Deko wieder aufzustellen.</p>` : ""}`, [], true);
@@ -1853,6 +1861,8 @@
   }
   let zoomZeit = 0;
   function zoomen(d){ const n = performance.now(); if (n - zoomZeit < 180) return; zoomZeit = n; const alt = Z; zoomPlus += d; groesse(); if (Z === alt) zoomPlus -= d; }
+  let schwung = null;   /* Pipo 18.12.: Kamera gleitet nach dem Ziehen sanft aus */
+  function gleiten(dt){ if (!schwung || !schwung.los) return; const f = Math.pow(.9, dt / 16); schwung.x *= f; schwung.y *= f; kamera(schwung.x * dt / 16, schwung.y * dt / 16); if (Math.abs(schwung.x) + Math.abs(schwung.y) < .05) schwung = null; }
   function kamera(dx, dy){
     const mx = WW - cv.width, my = WH - cv.height;
     cam.x = mx > 0 ? Math.max(X0, Math.min(X0 + mx, cam.x + dx)) : X0 + mx / 2; cam.y = my > 0 ? Math.max(Y0, Math.min(Y0 + my, cam.y + dy)) : Y0 + my / 2;
@@ -1863,12 +1873,12 @@
     ov = document.createElement("div"); ov.className = "kh"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Klassenhof Sonnweid");
     ov.innerHTML = `<div class="kh-kopf"><button class="kh-zu" data-act="schliessen">‹ Zurück</button><b class="kh-name">Klassenhof Sonnweid</b><button class="kh-spieler" data-act="spieler"></button><div class="kh-lv" data-act="level" role="button" tabindex="0" title="Was braucht es bis zum nächsten Level?"></div><div class="kh-gl"></div><div class="kh-fach"></div></div>
       <div class="kh-welt"><canvas></canvas><div class="kh-zoom"><button data-act="zoomrein" aria-label="Näher">+</button><button data-act="zoomraus" aria-label="Weiter weg">−</button><button data-act="chat" class="kh-chatknopf" aria-label="Chat">Chat</button></div><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
-      <div class="kh-leiste"><button data-p="bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="auftraege"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button></div>`;
+      <div class="kh-leiste"><button data-p="bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="auftraege"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button></div>`;
     document.body.appendChild(ov); document.body.classList.add("kh-offen");
     cv = ov.querySelector("canvas"); g = cv.getContext("2d");
     boden = bodenEbene(S.land); neueLeute(); groesse(); oben();
     /* Symbole der Leiste als Pixelbilder */
-    ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`;
+    ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`; if (window.KlassenHofGlanz) ov.querySelector(".ic-buch").style.backgroundImage = `url(${KlassenHofGlanz.buchIcon()})`;
     ov.addEventListener("click", e => {
       const a = e.target.closest("[data-act]"), p = e.target.closest("[data-p]"), f = e.target.closest("[data-fach]");
       if (a && a.dataset.act === "schliessen") close(); else if (a && a.dataset.act === "zu") zu();
@@ -1878,15 +1888,15 @@
     });
     /* Ziehen = Karte verschieben (Handy), Tippen = auswählen */
     let start = null, bewegt = false; const finger = new Map(); let pinch = null;
-    cv.addEventListener("pointerdown", e => { finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size === 2){ const [a, b] = [...finger.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); bewegt = true; } start = [e.clientX, e.clientY]; if (finger.size === 1) bewegt = false; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointerdown", e => { schwung = null; finger.set(e.pointerId, [e.clientX, e.clientY]); if (finger.size === 2){ const [a, b] = [...finger.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); bewegt = true; } start = [e.clientX, e.clientY]; if (finger.size === 1) bewegt = false; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener("pointercancel", e => { finger.delete(e.pointerId); if (finger.size < 2) pinch = null; });
     cv.addEventListener("pointermove", e => {
       if (finger.has(e.pointerId)) finger.set(e.pointerId, [e.clientX, e.clientY]);
       if (pinch && finger.size === 2){ const [a, b] = [...finger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > pinch * 1.35){ zoomen(1); pinch = d; } else if (d < pinch / 1.35){ zoomen(-1); pinch = d; } return; }
-      if (start){ const dx = e.clientX - start[0], dy = e.clientY - start[1]; if (bewegt || Math.hypot(dx, dy) > 6){ bewegt = true; kamera(-dx / Z, -dy / Z); start = [e.clientX, e.clientY]; } return; }
+      if (start){ const dx = e.clientX - start[0], dy = e.clientY - start[1]; if (bewegt || Math.hypot(dx, dy) > 6){ bewegt = true; kamera(-dx / Z, -dy / Z); schwung = { x: -dx / Z * .5 + (schwung && !schwung.los ? schwung.x * .5 : 0), y: -dy / Z * .5 + (schwung && !schwung.los ? schwung.y * .5 : 0), t: performance.now() }; start = [e.clientX, e.clientY]; } return; }
       const [x, y] = tileAus(e), w = wasDa(x, y); hover = w ? (w.art === "platz" ? { x: w.p.x, y: w.p.y, w: w.p.w, h: w.p.h } : { x, y }) : null; cv.style.cursor = w ? "pointer" : "default";
     });
-    cv.addEventListener("pointerup", e => { finger.delete(e.pointerId); if (finger.size < 2) pinch = null; if (start && !bewegt){ if (angelSpiel) ziehen(); else klickKarte(e); } start = null; });
+    cv.addEventListener("pointerup", e => { if (schwung) { if (bewegt && performance.now() - schwung.t < 90 && finger.size <= 1) schwung.los = true; else schwung = null; } finger.delete(e.pointerId); if (finger.size < 2) pinch = null; if (start && !bewegt){ if (angelSpiel) ziehen(); else klickKarte(e); } start = null; });
     /* Pipo 17.12.: «ich will scrollen können» → Mausrad/Trackpad (Shift = seitwärts) und Pfeiltasten */
     cv.addEventListener("wheel", e => { e.preventDefault(); if (e.ctrlKey || e.metaKey){ zoomen(e.deltaY < 0 ? 1 : -1); return; } const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? cv.height : 1; let dx = e.deltaX * k, dy = e.deltaY * k; if (e.shiftKey && !dx){ dx = dy; dy = 0; } kamera(dx / Z, dy / Z); }, { passive: false });
     addEventListener("keydown", tasten);
@@ -1921,7 +1931,7 @@
   function kindMenu(l){
     const pkt = (S.rang && S.rang[l.n]) || 0, platz = Object.entries(S.rang || {}).sort((a, b) => b[1] - a[1]).findIndex(e => e[0] === l.n) + 1;
     const tiere = (S.tiere || []).filter(t => t.pate === l.n).length;
-    menu(E(l.n || "Ein Kind"), `<p>${E(l.n || "Dieses Kind")} ist gerade online im Dorf.</p><p>Baupunkte: <b>${pkt}</b>${platz ? ` (Platz ${platz} der Rangliste)` : ""}${tiere ? `<br>Götti oder Gotti von ${tiere} ${tiere === 1 ? "Tier" : "Tieren"}` : ""}</p>`,
+    menu(E(l.n || "Ein Kind"), `<p>${E(l.n || "Dieses Kind")} ist gerade online im Dorf.</p><p>${window.KlassenHofGlanz && KlassenHofGlanz.rolleText(l.n) ? `Rolle: <b>${E(KlassenHofGlanz.rolleText(l.n))}</b><br>` : ""}Baupunkte: <b>${pkt}</b>${platz ? ` (Platz ${platz} der Rangliste)` : ""}${tiere ? `<br>Götti oder Gotti von ${tiere} ${tiere === 1 ? "Tier" : "Tieren"}` : ""}</p>`,
       [{ t: "Winken", sub: "deine Figur winkt", go: () => { zu(); const ich = leute.find(x => x.ich); if (ich){ ich.tun = 1200; ich.wz = ""; ich.tunT0 = performance.now(); setTimeout(() => { ich.tun = 0; }, 1200); funken(l.x, l.y - 20, "#f0c040"); }
           if (!gewinkt[l.id] || Date.now() - gewinkt[l.id] > 60000){ gewinkt[l.id] = Date.now(); log(S.ich, `hat ${l.n} zugewinkt`); speichern(); } hinweis(`Du winkst ${l.n} zu.`); } },
        { t: "Nachricht schicken", sub: "mit fertigen Sätzen", go: () => chatMenu(l.n) },
@@ -1967,6 +1977,6 @@
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
     _innen: () => ({ felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
-      XA, YA, ALT, WEG, BACH, hash2, noise, K,
+      XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();

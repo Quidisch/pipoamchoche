@@ -220,8 +220,9 @@
   }
 
   /* ---------- Wetter ---------- */
-  const WETTER = { sonne: "Sonne", wolken: "Wolken", regen: "Regen", sturm: "Sturm" };
-  function wetterJetzt(){ const slot = Math.floor(jetzt() / 18e5), r = ((slot * 2654435761) >>> 0) % 100; return { slot, art: r < 55 ? "sonne" : r < 75 ? "wolken" : r < 93 ? "regen" : "sturm" }; }
+  const WETTER = { sonne: "Sonne", wolken: "Wolken", regen: "Regen", sturm: "Gewitter", schnee: "Schnee", nebel: "Nebel" };
+  /* Pipo 18.12.: Wetter auf der Karte = echtes Wetter in St. Gallen (hof-glanz.js), sonst wie bisher erfunden */
+  function wetterJetzt(){ const slot = Math.floor(jetzt() / 18e5), r = ((slot * 2654435761) >>> 0) % 100, ew = window.KlassenHofGlanz && KlassenHofGlanz.echtWetter(); return { slot, art: ew || (r < 55 ? "sonne" : r < 75 ? "wolken" : r < 93 ? "regen" : "sturm") }; }
   function wetterWirkt(){
     const { S } = I(), w = wetterJetzt(); if (S.wetterSlot === w.slot) return; S.wetterSlot = w.slot;
     if (w.art === "regen"){ for (const f of Object.values(S.felder)) if (f.c){ f.nass = true; f.giess = (f.giess || 0) + 1; } I().log("Das Wetter", "Regen hat alle Felder gegossen"); }
@@ -283,7 +284,7 @@
   function kopf(){
     const { S, leute } = I(); if (!S) return ""; pflegen(); verbinden();
     const w = wetterJetzt().art, on = leute().filter(l => !l.npc).length, q = Math.min(100, Math.round(S.woche.hab / S.woche.n * 100));
-    return `<button class="kh-chip" data-mehr="wetter"><i class="kh-wic ${w}"></i>${WETTER[w]}</button><button class="kh-chip" data-mehr="woche">Wochenziel ${S.woche.fertig ? "geschafft" : q + " %"}</button><span class="kh-chip on"><i class="kh-punkt"></i>${on} online</span>`;
+    return `<button class="kh-chip" data-mehr="wetter"><i class="kh-wic ${w}"></i>${WETTER[w]}</button><button class="kh-chip" data-mehr="woche">Wochenziel ${S.woche.fertig ? "geschafft" : q + " %"}</button>${window.KlassenHofGlanz ? KlassenHofGlanz.chip() : ""}<span class="kh-chip on"><i class="kh-punkt"></i>${on} online</span>`;
   }
   let verbundenMit = null;
   function verbinden(){
@@ -520,5 +521,5 @@
     O.sicht.imageSmoothingEnabled = false; O.sicht.drawImage(O.buf, bl.x - hw, bl.y - hh, hw * 2, hh * 2, 0, 0, 256, 144);
   }
 
-  window.KlassenHofMehr = { hoehle, buchMenu, bestelltafel, wochenziel, markt, sternenladen, museum, ORTE_NEU: ["bergwerk", "bienen", "obst", "pilze", "schilf", "lehm", "voegel"], _ausgeben: ausgeben, bewohner, bewohnerMenu, rathaus, ort, takt, kopf, fund, _guthaben: guthaben, _FUNDE: FUNDE, _DORF: DORF };
+  window.KlassenHofMehr = { hoehle, buchMenu, bestelltafel, wochenziel, markt, sternenladen, museum, ORTE_NEU: ["bergwerk", "bienen", "obst", "pilze", "schilf", "lehm", "voegel"], _ausgeben: ausgeben, bewohner, bewohnerMenu, rathaus, ort, takt, kopf, fund, _guthaben: guthaben, _FUNDE: FUNDE, _DORF: DORF, _wetter: wetterJetzt };
 })();

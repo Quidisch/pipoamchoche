@@ -292,5 +292,5 @@
   }
 
   function tun(fx){ const [k, a] = fx.split(":"); ({ muehle, sterne, wetter, brief, kasten, alp, markt, vitrinen, baum, pflegen, kescher, weiherbuch, woche, tanzen, zuschauen: () => zuschauen(a) })[k]?.(); }
-  window.KlassenHofDorf = { tun, objekte, radZeit, markttag, STERNBILD, TIERE, _wetterArt: wetterArt };
+  window.KlassenHofDorf = { tun, objekte, radZeit, markttag, STERNBILD, TIERE, _wetterArt: wetterArt, _wetterHolen: wetterHolen };
 })();

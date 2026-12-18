@@ -393,3 +393,25 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh .kh-chat button:hover{background:#f0dcaa}
 .kh .kh-chatliste{margin:4px 0 0;padding-left:18px;font-size:13px;color:#2a2a32}
 .kh-zoom button.kh-chatknopf{font-size:12px;font-weight:800}
+/* hof-glanz.js (Pipo 18.12.): Klassenauftrag, Sammelbuch, neue Wetter, Knöpfe hüpfen */
+.kh-wic.schnee{background:#ffffff;box-shadow:0 0 0 2px #a8c8e8}
+.kh-wic.nebel{background:repeating-linear-gradient(#d8dce4 0 3px,#a8b0bc 3px 5px)}
+.kh-ka{display:flex;gap:10px;align-items:center;background:#fff8e8;box-shadow:0 0 0 2px #2b1d14;padding:8px;margin:4px 0 8px}
+.kh-ka img{width:40px;height:40px;image-rendering:pixelated}
+.kh-ka>div{flex:1;display:flex;flex-direction:column;gap:4px}
+.kh-ka small{color:#5a4232}
+.kh-buchreiter{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.kh-buchreiter button{font:inherit;font-size:13px;font-weight:700;color:#2b1d14;background:#f4dcaa;border:0;box-shadow:0 0 0 2px #2b1d14;padding:4px 9px;cursor:pointer}
+.kh-buchreiter button.an{background:#f0c040}
+.kh-buchgitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:2px}
+.kh-buchgitter>div{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff8e8;box-shadow:0 0 0 2px #2b1d14;padding:6px 4px;color:#2b1d14}
+.kh-buchgitter img,.kh-buchgitter .kh-fischbild{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
+.kh-buchgitter b{font-size:12px;margin-top:3px}
+.kh-buchgitter small{font-size:10px;color:#6a5a4a}
+.kh-buchgitter .nein img,.kh-buchgitter .nein .kh-fischbild{filter:brightness(0);opacity:.28}
+.kh-buchgitter .nein{background:#efe4cc}
+.kh-buchfrage{width:40px;height:40px;display:grid;place-items:center;font-size:24px;font-weight:900;color:#a8987a}
+@keyframes kh-hupf{0%{transform:scale(1)}40%{transform:scale(.92)}75%{transform:scale(1.05)}100%{transform:scale(1)}}
+.kh button:active:not(:disabled){animation:kh-hupf .22s ease-out}
+.kh-menu:not([hidden]){animation:kh-auf .18s ease-out}
+@keyframes kh-auf{from{transform:translateY(6px) scale(.98);opacity:.4}to{transform:none;opacity:1}}
