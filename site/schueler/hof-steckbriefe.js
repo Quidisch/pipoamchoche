@@ -49,6 +49,8 @@ schneeleopard|Hochgebirge in Asien|Wildschafe, Steinböcke|bis 1,3 m plus Schwan
 yak|Hochland von Tibet|Gras, Moos, Flechten|bis 1,8 m hoch, 500 kg|bis 20 Jahre|Sein Fell ist so dicht, dass ihm Kälte von minus 40 Grad nichts macht.
 alpendohle|Alpen|Insekten, Beeren, Reste|bis 38 cm|bis 20 Jahre|Sie hat einen gelben Schnabel und fliegt sehr geschickt im Wind.
 rotpanda|Bergwälder im Himalaya|Bambus, Früchte|bis 60 cm plus Schwanz, 5 kg|bis 14 Jahre|Er wickelt sich zum Schlafen in seinen buschigen Schwanz.
+panda|Bambuswälder in den Bergen Chinas|fast nur Bambus, bis 14 Stunden am Tag|bis 1,8 m, 120 kg|bis 30 Jahre|Er hat einen extra «Daumen» am Handgelenk, mit dem er den Bambus festhält.
+nebelparder|Regenwälder in Südostasien|Affen, Vögel, kleine Hirsche|bis 1 m plus fast so langer Schwanz, 20 kg|bis 17 Jahre|Er kann kopfüber an Ästen klettern und hat im Verhältnis die längsten Eckzähne aller Katzen.
 loewe|Savanne in Afrika|Zebras, Gnus, Antilopen|bis 1,2 m hoch, 190 kg|bis 15 Jahre|Löwen leben in Rudeln. Meist jagen die Weibchen.
 gepard|Savanne in Afrika|Gazellen, Antilopen|bis 80 cm hoch, 60 kg|bis 12 Jahre|Der Gepard ist das schnellste Landtier, bis etwa 100 km/h.
 leopard|Afrika und Asien|Antilopen, Affen|bis 70 cm hoch, 70 kg|bis 15 Jahre|Er schleppt seine Beute auf einen Baum, damit sie niemand stiehlt.
