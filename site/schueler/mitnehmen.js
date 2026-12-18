@@ -12,7 +12,10 @@
     ["schueler.gemeinden", "Gemeinde-Jagd"], ["schueler.alpstein", "Alpstein-Blick"], ["tafel.schach.", "Schach"], ["tafel.fr.", "Kartenspiel"],
     /* Pipo 18.12.: Klassenhof. Das Dorf selbst liegt online (für alle gleich), mit kommen nur Name, Figur, Namenswechsel,
        Lernschritte und Ton (schueler.hof.vorschau.* ohne den Dorf-Speicher schueler.hof.vorschau selbst) */
-    ["schueler.hof.vorschau.", "Klassenhof"], ["schueler.hof.lern", "Klassenhof"], ["schueler.hof.ton", "Klassenhof"]];
+    ["schueler.hof.vorschau.", "Klassenhof"], ["schueler.hof.lern", "Klassenhof"], ["schueler.hof.ton", "Klassenhof"],
+    /* Pipo 18.12.: «die Sterne aus den Übungen kommen nicht an». Die ausgegebenen Sterne (tafel.schach.ausgegeben) kamen mit,
+       die verdienten aus den Übungsprüfungen aber nicht: darum kommen Ergebnisse und Wiederhol-Sterne jetzt auch mit. */
+    ["tafel.pruefStand", "Übungsprüfungen"], ["tafel.pruefSterne", "Übungsprüfungen"], ["tafel.pruefSterneTag", "Übungsprüfungen"]];
   const NIE = new Set(["tafel.fr.testSterne", "tafel.schach.lokal", "tafel.schach.bot"]); /* Teststerne und laufende Partien bleiben auf dem Gerät */
   const schluessel = () => { const a = []; for (const [k] of SPIELE){
     if (k.endsWith(".")){ for (let i = 0; i < localStorage.length; i++){ const x = localStorage.key(i); if (x && x.startsWith(k) && !NIE.has(x)) a.push(x); } }
@@ -53,7 +56,16 @@
     if (istObj(hier) && istObj(code)){ const r = { ...hier }; for (const [k, v] of Object.entries(code)) r[k] = mische(hier[k], v, k); return r; }
     return code;
   }
+  const anteil = b => Array.isArray(b) && +b[1] > 0 ? +b[0] / +b[1] : -1;
   function mischeSpiel(k, hier, code){
+    /* Übungsprüfungen: pro Prüfung das bessere beste Ergebnis behalten */
+    if (k === "tafel.pruefStand" && istObj(hier) && istObj(code)){
+      const r = { ...hier };
+      for (const [id, c] of Object.entries(code)){ const h = hier[id]; if (!istObj(c)) continue;
+        r[id] = !istObj(h) ? c : { ...h, b: anteil(c.b) > anteil(h.b) ? c.b : h.b }; }
+      return r;
+    }
+    if (k === "tafel.pruefSterneTag") return istObj(code) && istObj(hier) && hier.tag === code.tag ? mische(hier, code, "") : (istObj(hier) && hier.tag > (code?.tag || "") ? hier : code);
     const r = mische(hier, code, teil(k));
     const z = ZEIT[k] === "alle" ? Object.keys({ ...(hier?.best || {}), ...(code?.best || {}) }) : ZEIT[k] || [];
     for (const id of z){
@@ -73,7 +85,7 @@
     if (d.length > 400000) throw new Error("gross");
     for (let versuch = 0; versuch < 4; versuch++){
       const code = neuerCode();
-      if (TEST){ schreib("schueler.mitnehmen.test." + code, d); return code; }
+      if (TEST){ try{ localStorage.setItem("schueler.mitnehmen.test." + code, d); }catch(e){} return code; }
       const r = await fetch(`${FS}:commit?key=${FS_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ writes: [{ update: { name: `${DOCS}/mitnehmen/${code}`, fields: { d: { stringValue: d } } },
           currentDocument: { exists: false }, updateTransforms: [{ fieldPath: "t", setToServerValue: "REQUEST_TIME" }] }] }) });
@@ -118,7 +130,7 @@
       <button type="button" class="mn-zu" data-mnzu aria-label="Schliessen">${IC.zu}</button>
       <div class="mn-ic">${IC.geraet}</div>
       <h3>Spielstand mitnehmen</h3>
-      <p>Dein Spielstand ist nur auf diesem Gerät gespeichert. Mit einem Code kannst du auf einem anderen Gerät weiterspielen. Der Code nimmt <b>alle Spiele</b> auf einmal mit: Biber-Sprung, Kopfrechnen-Rennen, Schweiz-Reise, Schach, Kartenspiel und Klassenhof, mit allen Sternen, Talern, Karten und gekauften Sachen.</p>
+      <p>Dein Spielstand ist nur auf diesem Gerät gespeichert. Mit einem Code kannst du auf einem anderen Gerät weiterspielen. Der Code nimmt <b>alle Spiele und deine Übungsprüfungen</b> auf einmal mit: Biber-Sprung, Kopfrechnen-Rennen, Schweiz-Reise, Schach, Kartenspiel und Klassenhof, mit allen Sternen, Talern, Karten und gekauften Sachen.</p>
       <div class="mn-teil"><h4>1. Auf diesem Gerät: Code holen</h4>
         ${code ? `<div class="mn-code"><span>Dein Code</span><strong>${esc(schoen(code))}</strong></div>
           <p class="mn-klein">Schreib den Code genau ab. Er gilt 30 Tage. Auf dem anderen Gerät öffnest du irgendein Spiel, tippst auf «Spielstand mitnehmen» und gibst ihn unten ein.</p>`
