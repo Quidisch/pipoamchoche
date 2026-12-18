@@ -294,7 +294,7 @@
       /* Pipo 18.12.: «wenn ich auf online klicke, will ich sehen, wer online ist» */
       if (c.dataset.mehr === "online"){ const J = I(), alle = J.leute().filter(l => l.ich || l.echt).sort((a, b) => (b.ich ? 1 : 0) - (a.ich ? 1 : 0) || String(a.n).localeCompare(String(b.n), "de")), E = J.E;
         J.menu(`Gerade online: ${alle.length}`, `<p>${alle.length > 1 ? "Diese Kinder sind gerade im Dorf. Tippe auf ein Kind, dann siehst du mehr und kannst winken oder hinlaufen." : "Im Moment bist nur du im Dorf. Sobald andere Kinder spielen, erscheinen sie hier."}</p>`,
-          alle.map(l => ({ t: l.ich ? `${l.n || "Du"} (du)` : (l.n || "Ein Kind"), sub: l.ich ? "Das bist du" : "Antippen für mehr", go: () => { if (l.ich) return J.zu(); J.kindMenu(l); } }))); }
+          alle.map(l => ({ t: l.ich ? `${J.nameZeig(l.n)} (du)` : J.nameZeig(l.n), sub: l.ich ? "Das bist du" : "Antippen für mehr", go: () => { if (l.ich) return J.zu(); J.kindMenu(l); } }))); }
       if (c.dataset.mehr === "wetter"){ const w = wetterJetzt().art; I().menu("Wetter", `<p>Jetzt: <b>${WETTER[w]}</b>. Das Wetter wechselt jede halbe Stunde.</p><ul class="kh-liste"><li><b>Regen</b> giesst alle Felder.</li><li><b>Sturm</b> macht die Häuser staubig: dann müsst ihr putzen.</li><li><b>Sonne</b> und <b>Wolken</b>: alles normal.</li></ul>`, []); }
     });
   }
