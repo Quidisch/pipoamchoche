@@ -145,6 +145,7 @@
     const kwTxt = w % 100;
     menu("Sonnweider Bote", `<div class="kh-zeitung">
       <div class="kh-zkopf"><b>Sonnweider Bote</b><small>Die Zeitung der Klasse · Woche ${kwTxt} · Dorf-Level ${lv()}</small></div>
+      ${S.auftrag && S.auftrag.t ? `<div class="kh-zauftrag"><b>Auftrag von Herrn Wetter:</b> ${e(S.auftrag.t)}</div>` : ""}
       <div class="kh-zspalten">
         <section><h4>Schlagzeile</h4><p class="kh-zgross">${gross ? `${e(gross.n)} ${e(gross.w)}!` : "Ein ruhiger Tag in Sonnweid."}</p>
           <h4>Dorffest</h4><p>Diese Woche ist <b>${e(fs.def.t)}</b>. ${fs.st.fertig ? "Es wird gefeiert!" : `Es fehlt noch etwas: ${festAnteil(fs)} % ist gesammelt.`}</p>
@@ -199,8 +200,65 @@
   /* alle 20 s prüfen, neue Abzeichen melden */
   let uhr = 0;
   function takt(){
+    festPruefen();
     const n = Date.now(); if (n - uhr < 20000) return; uhr = n;
     try { const neu = abzeichenPruefen(); if (neu.length){ I().hinweis(`Neues Abzeichen: «${neu[0].t}»! ${neu[0].x}.`, true); I().log("Das Dorf", `hat das Abzeichen «${neu[0].t}» bekommen`); I().speichern(); } } catch (e){}
+  }
+
+  /* ---------- Klassenfest mit Feuerwerk und Pokal (Pipo 17.12.: «Klassenfest mit Feuerwerk und Pokal») ---------- */
+  const FEST_LV = [5, 10, 20, 30, 40, 50, 60];
+  function pokalBild(gold = true){
+    const c = document.createElement("canvas"); c.width = 24; c.height = 28; const g = c.getContext("2d"), R = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
+    const f = gold ? ["#8a5a10", "#e0a020", "#f8d860", "#fff4b0"] : ["#5a5a64", "#a8a8b4", "#d8d8e0", "#ffffff"];
+    R(3, 2, 18, 2, "#2b1d14"); R(2, 4, 2, 6, "#2b1d14"); R(20, 4, 2, 6, "#2b1d14"); R(4, 4, 16, 9, f[1]); R(5, 4, 3, 8, f[2]); R(6, 5, 1, 5, f[3]);
+    R(4, 13, 16, 1, "#2b1d14"); R(5, 13, 14, 3, f[1]); R(9, 16, 6, 4, f[0]); R(10, 16, 2, 4, f[1]); R(6, 20, 12, 2, f[1]); R(5, 22, 14, 4, "#6a4228"); R(6, 23, 12, 2, "#8a5a32"); R(9, 23, 6, 1, f[2]);
+    R(0, 4, 4, 2, f[1]); R(0, 4, 2, 6, f[1]); R(0, 9, 5, 2, f[1]); R(20, 4, 4, 2, f[1]); R(22, 4, 2, 6, f[1]); R(19, 9, 5, 2, f[1]);
+    return c.toDataURL();
+  }
+  let fw = null;
+  function feuerwerk(sek = 12){
+    const ov = I().ov(), welt = ov && ov.querySelector(".kh-welt"); if (!welt) return;
+    if (fw) fw.c.remove();
+    const c = document.createElement("canvas"); c.className = "kh-feuerwerk"; welt.appendChild(c);
+    const W = c.width = Math.max(160, Math.round(welt.clientWidth / 3)), H = c.height = Math.max(100, Math.round(welt.clientHeight / 3)), g = c.getContext("2d");
+    const F = ["#f8d860", "#e85a8a", "#5ab8f0", "#7ad860", "#f08a30", "#c88af0", "#ffffff"];
+    const teile = [], raketen = []; let ende = performance.now() + sek * 1000, letzt = performance.now();
+    fw = { c };
+    const schritt = t => {
+      if (!c.isConnected) return; const dt = Math.min(50, t - letzt); letzt = t;
+      g.clearRect(0, 0, W, H);
+      if (t < ende && Math.random() < dt / 260) raketen.push({ x: W * (.15 + Math.random() * .7), y: H, vy: -(.09 + Math.random() * .05), bis: H * (.15 + Math.random() * .35), f: F[Math.floor(Math.random() * F.length)] });
+      for (let i = raketen.length - 1; i >= 0; i--){ const r = raketen[i]; r.y += r.vy * dt; g.fillStyle = "#fff4c0"; g.fillRect(Math.round(r.x), Math.round(r.y), 1, 2);
+        if (r.y <= r.bis){ raketen.splice(i, 1); const n = 26 + Math.floor(Math.random() * 14); for (let k = 0; k < n; k++){ const w = k / n * Math.PI * 2, v = .03 + Math.random() * .03; teile.push({ x: r.x, y: r.y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, t: 1400 + Math.random() * 500, f: Math.random() < .2 ? "#ffffff" : r.f }); } if (window.KlassenHofWelt) KlassenHofWelt.ton("pling"); } }
+      for (let i = teile.length - 1; i >= 0; i--){ const p = teile[i]; p.t -= dt; if (p.t <= 0){ teile.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .00004 * dt; p.vx *= .995;
+        if (p.t > 300 || Math.floor(p.t / 60) % 2){ g.fillStyle = p.f; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } }
+      if (t < ende || teile.length || raketen.length) requestAnimationFrame(schritt); else { c.remove(); if (fw && fw.c === c) fw = null; }
+    };
+    requestAnimationFrame(schritt);
+  }
+  function klassenfest(lvl, vonLehrer){
+    const { S, menu, E: e, log, speichern, hinweis } = I();
+    const top = Object.entries(S.rang || {}).filter(([n]) => n && n !== "Du").sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n);
+    S.pokale = S.pokale || []; S.pokale.push({ lv: lvl, top, d: new Date().toLocaleDateString("de-CH"), u: "k" + Date.now().toString(36) });
+    S.lager.taler = (S.lager.taler || 0) + 100;
+    log("Das Dorf", vonLehrer ? "feiert ein Klassenfest mit Herrn Wetter" : `feiert das Klassenfest für Level ${lvl}`); speichern();
+    feuerwerk(14);
+    menu("Klassenfest!", `<div class="kh-kfest"><img src="${pokalBild(lvl >= 30)}" alt="Pokal" class="kh-pokal"><div><b>${vonLehrer ? "Herr Wetter lädt zum Klassenfest ein!" : `Level ${lvl} geschafft!`}</b>
+      <p>Die ganze Klasse hat zusammen gearbeitet. Das Dorf feiert mit Feuerwerk, und ein neuer Pokal kommt in den Pokalschrank im Rathaus.</p>
+      ${top.length ? `<p>Am meisten mitgeholfen: <b>${top.map(e).join(", ")}</b></p>` : ""}<p class="kh-gut">+100 Taler für die Dorfkasse</p></div></div>`, [{ t: "Nochmals Feuerwerk", sub: "", go: () => feuerwerk(8) }], true);
+  }
+  let festUhr = 0;
+  function festPruefen(){
+    const n = Date.now(); if (n - festUhr < 5000) return; festUhr = n;
+    const S = I().S; if (!S) return; const l = I().lv();
+    if (!S.kfLv){ S.kfLv = FEST_LV.filter(x => x < l); I().speichern(); }   /* schon erreichte Levels nicht nachfeiern */
+    const neu = FEST_LV.filter(x => x <= l && !S.kfLv.includes(x));
+    if (!neu.length) return;
+    const x = Math.max(...neu); S.kfLv.push(...neu); klassenfest(x);
+  }
+  function pokalschrank(){
+    const { S, menu, E: e } = I(), p = S.pokale || [];
+    menu("Pokalschrank", p.length ? `<div class="kh-pokale">${p.map(x => `<div class="kh-pk"><img src="${pokalBild(x.lv >= 30)}" alt=""><b>${x.lv ? `Level ${x.lv}` : "Klassenfest"}</b><small>${e(x.d || "")}</small>${x.top && x.top.length ? `<small>${x.top.map(e).join(", ")}</small>` : ""}</div>`).join("")}</div>` : `<p>Noch kein Pokal. Bei Level ${FEST_LV.join(", ")} feiert die Klasse ein Klassenfest mit Feuerwerk und Pokal.</p>`, [], true);
   }
 
   /* ---------- Knöpfe im Rathaus ---------- */
@@ -210,9 +268,10 @@
       { t: "Dorffest-Kalender", sub: fs.st.fertig ? `${fs.def.t}: es wird gefeiert` : `${fs.def.t}: ${festAnteil(fs)} % gesammelt`, go: festMenu },
       { t: "Sonnweider Bote", sub: "Die Zeitung der Klasse lesen", go: zeitung },
       { t: "Tierpark-Bewertung", sub: b.geb ? `${String(b.sterne).replace(".", ",")} von 5 Sternen` : "Noch kein Tierpark", go: tierparkMenu },
-      { t: "Abzeichen", sub: `${Object.keys(S.abz).length} von ${ABZEICHEN.length}`, go: abzeichenMenu }
+      { t: "Abzeichen", sub: `${Object.keys(S.abz).length} von ${ABZEICHEN.length}`, go: abzeichenMenu },
+      { t: "Pokalschrank", sub: `${(S.pokale || []).length} Pokale vom Klassenfest`, go: pokalschrank }
     ];
   }
 
-  window.KlassenHofFeste = { knoepfe, zeichnen, takt, festMenu, zeitung, tierparkMenu, abzeichenMenu, bewertung, FESTE, ABZEICHEN, _kw: kw, _fest: festStand };
+  window.KlassenHofFeste = { klassenfest, feuerwerk, pokalschrank, knoepfe, zeichnen, takt, festMenu, zeitung, tierparkMenu, abzeichenMenu, bewertung, FESTE, ABZEICHEN, _kw: kw, _fest: festStand };
 })();

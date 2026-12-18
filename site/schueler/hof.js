@@ -1233,7 +1233,8 @@
   function rathausKnoepfe(){
     const k = [{ t: "Fischbuch", sub: `${Object.keys(S.fischbuch || {}).length} von ${D().FISCHE.filter(f => f.form !== "stiefel").length} Fischen gefangen`, go: fischbuch }];
     const alle = (window.KlassenHofMehr && window.KlassenHofMehr.rathaus) ? window.KlassenHofMehr.rathaus(k) : k;
-    return window.KlassenHofFeste ? [...KlassenHofFeste.knoepfe(), ...alle] : alle;
+    const mit = window.KlassenHofFeste ? [...KlassenHofFeste.knoepfe(), ...alle] : alle;
+    return window.KlassenHofLehrer ? [...mit, KlassenHofLehrer.knopf()] : mit;
   }
 
   /* ---------- Land kaufen (der Reihe nach) ---------- */
@@ -1526,14 +1527,15 @@
   function aufgabe(fertig, rh){
     if (window.KH_AUTO) return setTimeout(() => fertig(true), 10);   /* nur für automatische Tests */
     const a = ov.querySelector(".kh-aufgabe"); a.hidden = false;
-    const deutsch = Math.random() < .5;   /* Pipo 17.12.: keine Fachwahl, Mathe und Deutsch gemischt */
+    const deutsch = S.lehrerFach === "mathe" ? false : S.lehrerFach === "deutsch" ? true : Math.random() < .5;   /* Pipo 17.12.: Mathe und Deutsch gemischt; Herr Wetter kann ein Fach für alle wählen */
+    let info = { fach: "Mathe", thema: "Kopfrechnen" };
     if (deutsch && window.HofDeutsch && (!window.BIBER_WOERTER || Math.random() < .7)){   /* Grammatik + Gross/Klein (hof-deutsch.js) */
-      const d = window.HofDeutsch.neu();
+      const d = window.HofDeutsch.neu(); info = { fach: "Deutsch", thema: d.thema };
       a.innerHTML = `<div class="kh-ak"><div class="kh-at">${rh ? `Aufgabe ${rh.i} von ${rh.n} · ` : ""}Deutsch · ${E(d.thema)}</div><div class="kh-wort kh-satz">${E(d.vor)}${d.wort === "?" ? `<span class="kh-luecke">?</span>` : `<b>${E(d.wort)}</b>`}${E(d.nach)}</div><div class="kh-wahl">${d.opts.map((o, i) => `<button data-i="${i}">${E(o)}</button>`).join("")}</div><button class="kh-link" data-act="abbrechen">Abbrechen</button></div>`;
       a.querySelectorAll("[data-i]").forEach(b => b.onclick = () => ende(d.opts[+b.dataset.i] === d.richtig, d.loesung));
     } else if (deutsch && window.BIBER_WOERTER){
       const st = ["s1", "s2"][Math.floor(Math.random() * 2)], th = Object.keys(window.BIBER_WOERTER[st]), thema = th[Math.floor(Math.random() * th.length)], w = window.BIBER_WOERTER[st][thema], wort = w[Math.floor(Math.random() * w.length)].split("|");
-      const opt = thema.split(" oder ");
+      const opt = thema.split(" oder "); info = { fach: "Deutsch", thema };
       a.innerHTML = `<div class="kh-ak"><div class="kh-at">${rh ? `Aufgabe ${rh.i} von ${rh.n} · ` : ""}Deutsch · ${E(thema)}</div><div class="kh-wort">${E(wort[0])}<span class="kh-luecke">?</span>${E(wort[2] || "")}</div><div class="kh-wahl">${opt.map(o => `<button data-o="${E(o)}">${E(o)}</button>`).join("")}</div><button class="kh-link" data-act="abbrechen">Abbrechen</button></div>`;
       a.querySelectorAll("[data-o]").forEach(b => b.onclick = () => ende(b.dataset.o === wort[1], wort[0] + wort[1] + (wort[2] || "")));
     } else {
@@ -1550,6 +1552,9 @@
       tb.onclick = () => { if ((S.lager.taler || 0) < TALER_ARBEIT) return; S.lager.taler -= TALER_ARBEIT; log(S.ich, `hat eine Arbeit mit ${TALER_ARBEIT} Talern bezahlt`); speichern(); oben(); a.hidden = true; fertig(true); }; }
     function ende(ok, loesung){
       serie = ok ? serie + 1 : 0;
+      /* für die Lehrer-Ansicht: richtig/falsch pro Kind und die letzten Fehler */
+      const st = ((S.statistik ||= {})[S.ich] ||= { r: 0, f: 0, m: [0, 0], d: [0, 0] }), fi = info.fach === "Mathe" ? "m" : "d";
+      if (ok){ st.r++; st[fi][0]++; } else { st.f++; st[fi][1]++; S.fehler = [{ n: S.ich, fach: info.fach, thema: info.thema, l: String(loesung).slice(0, 80), t: Date.now() }, ...(S.fehler || [])].slice(0, 60); }
       const sTxt = ok && serie >= 3 ? `<p class="kh-serie">Serie: ${serie} richtig in Folge! Doppelte Ernte.</p>` : ok && serie === 2 ? `<p class="kh-serie klein">Noch eine richtig, dann gibt es doppelt!</p>` : "";
       a.innerHTML = `<div class="kh-ak ${ok ? "ok" : "falsch"}"><div class="kh-at">${ok ? "Richtig!" : "Leider falsch"}</div>${sTxt}<div class="kh-wort klein">${E(loesung)}</div>${ok ? "" : rh ? `<p>Schade! Du musst ${rh.n} Aufgaben hintereinander richtig lösen. Du beginnst wieder bei Aufgabe 1.</p>` : `<p>Probier es gleich nochmals mit einer neuen Aufgabe.</p>`}<button class="kh-los" data-act="weiter">${ok ? (rh && rh.i < rh.n ? "Nächste Aufgabe" : "Los an die Arbeit") : rh ? "Von vorne beginnen" : "Neue Aufgabe"}</button></div>`;
       a.querySelector("[data-act=weiter]").onclick = () => { a.hidden = true; if (ok) fertig(true); else if (rh) rh.neu(); else aufgabe(fertig); };
@@ -1662,6 +1667,7 @@
     addEventListener("resize", groesse);
     if (window.KlassenHofOnline) KlassenHofOnline.start();
     if (window.KlassenHofWelt) KlassenHofWelt.knopf(ov);
+    if (window.KlassenHofLehrer) setTimeout(() => ov && KlassenHofLehrer.auftragZeigen(), 4000);
     raf = requestAnimationFrame(zeichnen);
     if (!localStorage.getItem(KEY)) setTimeout(() => hinweis("Hoi! Ich bin Esel Fridolin. Das ist euer gemeinsamer Hof: alle aus der Klasse arbeiten hier zusammen.", true), 500);
     if (S.ich === "Du") setTimeout(() => { if (ov && S.ich === "Du") nameMenu(); }, 900);
@@ -1686,6 +1692,6 @@
     oben();
   }
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
-    _innen: () => ({ S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       baumBild, steinBild, buschBild, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
