@@ -1180,7 +1180,10 @@
     return c;
   }
   let zoomPlus = 0, ov, cv, g, boden, Z = 2, cam = { x: 0, y: 0 }, letzt = 0, raf = 0, wahl = null, hover = null;
-  function zeichnen(t){
+  /* Pipo 18.12. «es friert alles ein»: ein Fehler in einem Zusatzteil darf das Spiel nie anhalten → nächstes Bild immer zuerst bestellen */
+  let malFehler = 0;
+  function zeichnen(t){ if (!ov) return; raf = requestAnimationFrame(zeichnen); try { zeichnenBild(t); } catch (e){ if (malFehler++ < 3) console.error(e); } }
+  function zeichnenBild(t){
     const dt = Math.min(60, t - (letzt || t)); letzt = t;
     gleiten(dt);
     const vw = cv.width, vh = cv.height;
@@ -1400,7 +1403,7 @@
       const p = umzug.p; g.strokeStyle = "#f0a030"; g.lineWidth = 2; g.strokeRect(p.x * T + 1, p.y * T + 1, p.w * T - 2, p.h * T - 2); g.lineWidth = 1; }
     if (hover){ g.strokeStyle = "rgba(255,248,192,.9)"; g.lineWidth = 1; g.strokeRect(hover.x * T + .5, hover.y * T + .5, (hover.w || 1) * T - 1, (hover.h || 1) * T - 1); }
     if (t - wannZ > 30000){ wannZ = t; ov && ov.querySelectorAll(".kh-buch .kh-wann").forEach(w => w.textContent = wannText(+w.dataset.t)); }   /* «vor 3 Min.» bleibt aktuell */
-    raf = requestAnimationFrame(zeichnen);
+    /* nächstes Bild wird in zeichnen() bestellt */
   }
   function herz(x, y){ x = Math.round(x); y = Math.round(y); R(g, x - 2, y, 2, 1, "#e04a5a"); R(g, x + 1, y, 2, 1, "#e04a5a"); R(g, x - 2, y + 1, 5, 1, "#e04a5a"); R(g, x - 1, y + 2, 3, 1, "#e04a5a"); R(g, x, y + 3, 1, 1, "#e04a5a"); }
   function pixPunkte(x, y){ for (let k = 0; k < 3; k++) R(g, Math.round(x + k * 2), Math.round(y), 1, 1, "#f8f0dc"); }

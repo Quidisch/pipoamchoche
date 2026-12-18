@@ -255,6 +255,7 @@
       if (liste.length < 2 || (S.babyT[key] || 0) > jetzt() - 2 * 864e5) continue;
       const mutter = liste.find(t => tierGlueck(t) >= 85); if (!mutter || Math.random() > .25) continue;
       const [geh] = key.split("|"), b = S.bau[geh], typ = geh === "weide" ? "weide" : b && gebDef(b.id).geh, info = D().GEHEGE[typ];
+      if (typ !== "weide" && !info) continue;   /* Gehege gibt es nicht mehr (abgerissen/ausgebüxt) */
       const platz = typ === "weide" ? 30 : info.platz + (b.stufe - 1); if (S.tiere.filter(t => t.geh === geh).length >= platz) continue;
       const art = D().TIERARTEN.find(a => a.id === mutter.art);
       S.tiere.push({ u: "j" + jetzt().toString(36), art: mutter.art, geh, name: "", pate: "", glueck: 95, t: jetzt(), baby: jetzt() + 864e5, mutter: mutter.u });
