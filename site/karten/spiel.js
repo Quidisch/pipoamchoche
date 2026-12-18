@@ -2,7 +2,7 @@
    starten(el, { kinder }) baut alles in el auf. */
 import * as R from "./regeln.js";
 import { KARTEN, SAMMEL, STARTDECKS, SETS } from "./karten.js";
-import { botZug } from "./ki.js";
+import { botZug, botZugStufe, BOT_STUFEN } from "./ki.js";
 import { bild } from "./bilder.js";
 import { tipp, tippEinfach, botErklaert } from "./lehrer.js";
 import { STUFEN, LEKTIONEN } from "./tutorial.js";
@@ -377,7 +377,7 @@ async function partieOeffnen(code){
       o.ich = d.a === uid ? 0 : d.b === uid ? 1 : -1;
       if (o.ich < 0){ meldung("Du spielst in dieser Partie nicht mit."); menue(); return; }
       if (R.deckOk(d.da, KARTEN) || R.deckOk(d.db, KARTEN)){ meldung("Ein Deck dieser Partie ist ungültig."); menue(); return; }
-      ICH = o.ich; BOT = 1 - o.ich; ueben = false; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null;
+      ICH = o.ich; BOT = 1 - o.ich; ueben = false; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null; platz = {};
       z = R.neuesSpiel({ decks: [d.da, d.db], namen: [d.an, d.bn], seed: d.sd, start: d.sd % 2 });
       z.code = code; R.weiter(z); o.a = 0;
       zurueckZiel = () => { if (z.ende){ menue(); return; } if (confirmBox("Partie verlassen? Du gibst damit auf.")){ const gegner = ICH === 0 ? d.b : d.a, name = spitzname() || "Spieler";
@@ -493,24 +493,37 @@ function spielWahl(ueben){
   zeichnen();
   const gsel = h("select", { class: "fr-select", on: { change: e => gegner = e.target.value } },
     h("option", { value: "zufall" }, "Zufälliges Deck"), ...Object.entries(STARTDECKS).map(([k, d]) => h("option", { value: k }, d.name)));
+  /* Schwierigkeit des Bots */
+  const stufeListe = h("div", { class: "fr-deckwahl fr-botstufen" });
+  const stufenZeichnen = () => { stufeListe.innerHTML = ""; for (const [k, n, t] of BOT_STUFEN)
+    stufeListe.append(h("button", { class: "fr-deckknopf" + (k === botStufeHolen() ? " an" : ""), on: { click: () => { botStufeSetzen(k); stufenZeichnen(); } } }, h("b", {}, n), h("small", {}, t))); };
+  stufenZeichnen();
   ansicht.append(h("div", { class: "fr-seite" }, leiste(ueben ? "Übungspartie" : "Gegen den Bot", ueben ? uebenStart : menue),
+    h("h3", {}, "Wie stark ist der Bot?"), stufeListe,
     h("h3", {}, "Dein Deck"), liste, h("h3", {}, "Deck des Bots"), gsel,
     h("p", {}, h("button", { class: "fr-knopf fr-gross", on: { click: () => {
       const d = meine[wahl]; if (!d || R.deckOk(d.karten, KARTEN) || S.fehlend(d.karten).length) return;
       S.aktivSetzen(wahl);
       const gk = gegner === "zufall" ? Object.keys(STARTDECKS)[Math.floor(Math.random() * 5)] : gegner;
-      neuesSpiel(d.karten, STARTDECKS[gk].karten, ueben);
+      /* Profi-Bot: starkes Deck aus allen Karten in den Reichen des gewählten Decks */
+      const botDeck = botStufeHolen() === "profi" ? deckVorschlagen(() => 4, [...new Set(STARTDECKS[gk].karten.map(id => KARTEN[id].kraft_gibt || KARTEN[id].reich).join("").replace(/[^GFWLS]/g, ""))].slice(0, 2)).karten : STARTDECKS[gk].karten;
+      neuesSpiel(d.karten, botDeck, ueben);
     } } }, "Partie starten"))));
 }
 
 /* ---------- Die Partie ---------- */
 if (typeof location !== "undefined" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__fr = { get z(){ return z; }, get ich(){ return ICH; }, get warte(){ return online ? online.warte : false; }, tun: a => tun(a), botZug };
-let tippOffen = false, fxStand = null;
+let tippOffen = false, fxStand = null, platz = {}, botStufe = "mittel";
+const botStufeHolen = () => { try{ const v = localStorage.getItem("tafel.fr.botstufe"); return BOT_STUFEN.some(x => x[0] === v) ? v : "mittel"; }catch(e){ return "mittel"; } };
+const botStufeSetzen = v => { try{ localStorage.setItem("tafel.fr.botstufe", v); }catch(e){} };
+const teil = (el, k) => { el.dataset.teil = k; return el; };
+if (typeof addEventListener !== "undefined") addEventListener("resize", () => { platz = {}; });
 let z = null, ueben = false, verlauf = [], modus = null, auswahl = [], blockWahl = null, zielModus = null, botTimer = 0, letzterLog = 0, sprechblase = "", alleSchritte = false;
 function neuesSpiel(meinDeck, botDeck, mitLehrer){
-  ueben = mitLehrer; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null;
+  ueben = mitLehrer; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null; platz = {};
   onlineAus(); ICH = 0; BOT = 1;
-  z = R.neuesSpiel({ decks: [meinDeck, botDeck], namen: [spitzname() || "Du", "Bot"] });
+  botStufe = botStufeHolen();
+  z = R.neuesSpiel({ decks: [meinDeck, botDeck], namen: [spitzname() || "Du", "Bot " + BOT_STUFEN.find(x => x[0] === botStufe)[1]] });
   R.weiter(z);
   zurueckZiel = () => { if (z.ende || confirmBox("Partie verlassen? Sie zählt dann als verloren.")) menue(); };
   tischAufbauen();
@@ -533,7 +546,7 @@ function botSchritt(){
   if (!z || z.ende) return;
   const wer = z.wahl ? z.wahl.spieler : z.prio; if (wer !== BOT) return takt();
   const vor = z.log.length;
-  const a = botZug(z, BOT) || { art: "passen" };
+  const a = botZugStufe(z, BOT, botStufe) || { art: "passen" };
   const f = R.aktion(z, BOT, a);
   if (f) R.aktion(z, BOT, { art: "passen" });
   if (ueben){ const t = botErklaert(z, z.log.slice(vor), S.lehrerStufe() === "einfach"); if (t) sprechblase = t; }
@@ -762,7 +775,7 @@ function zeichneTisch(){
   const botHand = h("div", { class: "fr-bothand" }, z.spieler[BOT].hand.map(() => h("div", { class: "fr-rueckseite" })));
   const kette = h("div", { class: "fr-kette" }, z.kette.map((k, i) => {
     const d = k.art === "zauber" ? R.def(z.obj[k.id]) : KARTEN[k.karte];
-    const el = karte(d); el.classList.add("fr-kettenkarte", "fr-p" + k.kontrolle);
+    const el = karte(d); el.classList.add("fr-kettenkarte", "fr-p" + k.kontrolle); if (k.art === "zauber") el.dataset.oid = k.id;
     if (k.art !== "zauber") el.append(h("span", { class: "fr-fae" }, "Fähigkeit"));
     if (ziele && k.art === "zauber" && ziele.has(k.id)) { el.classList.add("ziel"); el.addEventListener("click", () => zielGewaehlt(k.id)); }
     else el.addEventListener("click", () => zoomDef(d));
@@ -772,7 +785,7 @@ function zeichneTisch(){
     h("span", { class: (z.schritt === s ? "an " : "") + (s === "erstschaden" ? "fr-klein" : ""), title: R.SCHRITT_NAME[s] }, KURZ[s])));
   const hand = h("div", { class: "fr-hand" }, z.spieler[ICH].hand.map(id => {
     const o = z.obj[id], el = karte(R.def(o));
-    el.classList.add("fr-handkarte");
+    el.classList.add("fr-handkarte"); el.dataset.oid = id;
     if (spielbar.has(id) && !w && !zielModus) el.classList.add("spielbar");
     if (auswahl.includes(id)) el.classList.add("gewaehlt");
     if (tippIds.has(id)) el.classList.add("tipp");
@@ -790,11 +803,17 @@ function zeichneTisch(){
       h("button", { class: "fr-knopf klein", on: { click: logZeigen } }, "Verlauf"),
       h("button", { class: "fr-knopf klein" + (alleSchritte ? " an" : ""), title: "In jedem Schritt anhalten (sonst gibt das Spiel die Priorität automatisch weiter, wenn du nichts Sinnvolles tun kannst)", on: { click: () => { alleSchritte = !alleSchritte; takt(); } } }, "Alle Schritte"),
       h("button", { class: "fr-knopf klein", on: { click: () => { if (confirmBox("Partie aufgeben?")) tun({ art: "aufgeben" }, true); } } }, "Aufgeben"))),
-    seite(BOT),
-    h("div", { class: "fr-mitte" }, schritte, kette, steuerung(lt)),
-    seite(ICH),
+    teil(seite(BOT), "bot"),
+    h("div", { class: "fr-mitte", "data-teil": "mitte" }, schritte, kette, steuerung(lt)),
+    teil(seite(ICH), "ich"),
     h("div", { class: "fr-unten" }, info(ICH)),
-    hand);
+    teil(hand, "hand"));
+  /* Platz halten: kein Bereich wird während der Partie wieder kleiner, damit darunter nichts hoch- und runterspringt */
+  for (const el of t.children){
+    const k = el.dataset.teil; if (!k) continue;
+    if (platz[k]) el.style.minHeight = platz[k] + "px";
+    platz[k] = Math.max(platz[k] || 0, el.offsetHeight);
+  }
   try{ FX.abspielen(altFx, z, t, { ich: ICH, karteEl: d => karte(d, { gross: true }), def: R.def, ebene: wurzel }); }catch(e){ console.warn(e); }
   fxStand = FX.merken(z, t);
 }

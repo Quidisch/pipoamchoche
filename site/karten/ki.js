@@ -236,3 +236,33 @@ function blocken(z, p){
   }
   return zuord;
 }
+
+/* ---------- Schwierigkeitsstufen (Pipo 18.12.: «beim Bot verschiedene Schwierigkeitsstufen») ----------
+   leicht: macht oft Fehler (lässt Karten auf der Hand, greift zaghaft an, blockt selten)
+   mittel: macht ab und zu Fehler
+   schwer: spielt so gut, wie er kann
+   profi: spielt so gut, wie er kann, und bekommt ein besonders starkes Deck (siehe spiel.js) */
+export const BOT_STUFEN = [
+  ["leicht", "Leicht", "Für den Anfang: Der Bot macht viele Fehler."],
+  ["mittel", "Mittel", "Der Bot macht ab und zu einen Fehler."],
+  ["schwer", "Schwer", "Der Bot spielt so gut, wie er kann."],
+  ["profi", "Profi", "Bester Bot mit einem besonders starken Deck."]
+];
+export function botZugStufe(z, p, stufe = "schwer", zufall = Math.random){
+  const a = botZug(z, p);
+  if (!a || stufe === "schwer" || stufe === "profi") return a;
+  const fehler = stufe === "leicht" ? 0.5 : 0.18;
+  if (a.art === "wahl" && z.wahl){
+    if (z.wahl.art === "angriff" && a.ids) return Object.assign({}, a, { ids: a.ids.filter(() => zufall() > fehler * 0.8) });
+    if (z.wahl.art === "block" && a.block && zufall() < fehler) return Object.assign({}, a, { block: {} });
+    return a;
+  }
+  if (a.art === "spielen"){
+    const d = def(z.obj[a.id]);
+    if (d.typ === "quelle") return a; /* Quellen legt er immer */
+    if (zufall() < fehler) return { art: "passen" };
+    return a;
+  }
+  if (a.art !== "passen" && zufall() < fehler) return { art: "passen" };
+  return a;
+}
