@@ -59,7 +59,7 @@
     gasthaus: { raum: "gaststube", wer: "Wirt Kurt", hallo: "Im Gasthaus «Zum Esel» essen die Gäste aus dem Zug.", a: [A("Zmittag kochen", { ein: { kartoffel: 3, kaese: 1 }, taler: 24, n: 2, xp: 10 }), A("Brot mit Käse servieren", { ein: { brot: 1, kaese: 1 }, taler: 16 })] },
     marktplatz: { raum: "laden", wer: "Händlerin Frieda", hallo: "Am Markt tauscht das Dorf Waren gegen Taler.", a: [A("Marktstand aufbauen", { ein: { kuerbis: 2, erdbeere: 3 }, taler: 26, xp: 8 }), A("Dorfmarkt", { fx: "markt" })] },
     bibliothek: { raum: "bibliothek", wer: "Bibliothekar Herr Brun", hallo: "Pssst. Hier stehen hunderte Bücher.", a: [A("In Ruhe lesen", { n: 2, xp: 30 }), A("Bücher einräumen", { fx: "glanz", cd: 12 })] },
-    kapelle: { raum: "saal", wer: "Sigristin Marie", hallo: "Die Glocke ruft alle ins Dorf zurück.", a: [A("Glocke läuten", { fx: "glanz", cd: 15, xp: 10 })] },
+    kapelle: { raum: "saal", wer: "Turmwartin Marie", hallo: "Die Glocke ruft alle ins Dorf zurück.", a: [A("Glocke läuten", { fx: "glanz", cd: 15, xp: 10 })] },
     eisdiele: { raum: "laden", wer: "Glacefrau Bea", hallo: "Erdbeerglace ist der Hit bei den Gästen!", a: [A("Glace machen", { ein: { milch: 2, erdbeere: 2 }, aus: { glace: 2 } }), A("Glace verkaufen", { ein: { glace: 2 }, taler: 18 })] },
     bahnhof: { raum: "post", wer: "Bahnhofvorstand Erwin", hallo: "Am Güterbahnhof lädt der Zug Waren ein.", a: [A("Güterwagen beladen", { ein: { bretter: 4, mehl: 2 }, taler: 34, n: 2, xp: 12 }), A("Pakete verladen", { ein: { pakete: 2 }, taler: 26 })] },
     museum: { raum: "museum", wer: "Museumsführerin Klara", hallo: "Hier zeigen wir, was die Klasse gefunden hat.", a: [A("Führung für Gäste", { n: 2, taler: 20, xp: 10 }), A("Funde ansehen", { fx: "museum" })] },

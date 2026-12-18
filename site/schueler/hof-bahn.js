@@ -39,10 +39,11 @@
   const rechnung = seed => { const r = rng(seed); return wahl(r, RECHNUNGEN)(r); };
 
   /* ---------- Fahrplan: nur die Uhrzeit zählt ---------- */
+  const X0 = () => (I().XA || 0) * T(), WEIT = () => HALT - X0() + 170;   /* der Zug kommt vom Westrand der Karte */
   function zugX(ph){
-    if (ph < 8000){ const e = 1 - ph / 8000; return HALT - 262 * e * e; }
+    if (ph < 8000){ const e = 1 - ph / 8000; return HALT - WEIT() * e * e; }
     if (ph < 38000) return HALT;
-    if (ph < 46000){ const e = (ph - 38000) / 8000; return HALT - 262 * e * e; }
+    if (ph < 46000){ const e = (ph - 38000) / 8000; return HALT - WEIT() * e * e; }
     return null;
   }
   const offen = () => { const { lv } = I(); return lv() >= BAHN_LV; };
@@ -146,28 +147,51 @@
   function symbolBild(k){ if (bilder["s" + k]) return bilder["s" + k]; const im = new Image(); im.src = I().symbolUrl(k); return bilder["s" + k] = im; }
 
   /* ---------- Zeichnen (aus hof.js zeichnen) ---------- */
+  /* Pipo 18.12.: «der Bahnhof ist ja noch nicht freigeschaltet, darum muss da eine Ruine hin» → bis Level 4 zerfallener Bahnhof, Gleis überwachsen */
+  function ruineBild(){
+    return cache("ruine", 64, 54, g => { const { R } = I(), r = (x, y, w, h, f) => R(g, x, y, w, h, f), h = (x, y) => { let v = (x * 374761393 + y * 668265263) | 0; v = (v ^ (v >>> 13)) * 1274126177 | 0; return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };
+      r(2, 34, 60, 18, "#7a7a84"); r(2, 34, 60, 2, "#94949e"); for (let y = 38; y < 52; y += 5) for (let x = 2 + (y % 2) * 4; x < 62; x += 9) r(x, y, 7, 1, "#62626c");   /* alter Sockel */
+      /* zerfallene Wand: oben gezackt, Löcher, verblasste Farbe */
+      for (let x = 4; x < 60; x++){ const top = 18 + Math.round(Math.abs(Math.sin(x / 5.3)) * 9 + h(x, 1) * 5) + (x > 24 && x < 40 ? 6 : 0); for (let y = top; y < 46; y++) r(x, y, 1, 1, h(x, y) < .12 ? "#b8a888" : y === top ? "#e0d4b4" : "#cfc0a0"); }
+      for (const [x, y, w, hh] of [[9, 30, 9, 9], [46, 30, 9, 9]]){ r(x, y, w, hh, "#2a2420"); r(x, y, w, 1, "#5e3a22"); r(x + 4, y + 1, 1, hh - 1, "#4a3020"); }   /* leere Fensterlöcher */
+      r(25, 32, 14, 18, "#1e1814"); r(25, 31, 14, 2, "#5e3a22"); r(27, 40, 9, 2, "#4a3020"); r(26, 36, 2, 6, "#6a4a2a");   /* Tür eingestürzt */
+      /* morsche Balken vom Dach */ I().linie(g, 6, 22, 22, 10, "#5e3a22"); I().linie(g, 7, 23, 23, 11, "#3e2618"); I().linie(g, 58, 20, 44, 13, "#5e3a22"); r(12, 16, 3, 8, "#4a3020");
+      /* Schild hängt schief */ I().linie(g, 14, 25, 30, 28, "#2e4a3e"); I().linie(g, 14, 26, 30, 29, "#3e5a4a"); r(18, 26, 2, 1, "#a89850");
+      /* Efeu und Unkraut */ for (let k = 0; k < 40; k++){ const x = 3 + Math.floor(h(k, 7) * 58), y = 20 + Math.floor(h(k, 8) * 30); r(x, y, 2, 2, k % 3 ? "#3e7a32" : "#5a9a3e"); }
+      for (let k = 0; k < 14; k++){ const x = 2 + k * 4 + Math.floor(h(k, 3) * 3); r(x, 48, 1, 5, "#4e8a3a"); r(x + 1, 47, 1, 6, "#6aa84a"); }
+      /* Schutt */ for (const [x, y, w] of [[20, 49, 6], [38, 50, 5], [52, 48, 7], [2, 50, 5]]){ r(x, y, w, 3, "#8a8a94"); r(x, y, w - 1, 1, "#b0b0b8"); r(x + 1, y - 1, 2, 1, "#a09080"); }
+    });
+  }
   function zeichnen(objekte, g, t, dt){
     const { R, kind, S, oval } = I(), TT = T(); if (!S) return;
     takt(dt);
     const auf = offen();
     /* Gleis + Perron liegen flach unter allem */
-    objekte.push({ y: -1, d: () => {
-      for (let x = 0; x < STATION_X * TT - 2; x += 4){ R(g, x, 22, 2, 10, "#6a4228"); R(g, x, 22, 2, 1, "#8a5a32"); }
-      R(g, 0, 24, STATION_X * TT - 2, 1, "#8a8a94"); R(g, 0, 25, STATION_X * TT - 2, 1, "#4a4a54"); R(g, 0, 29, STATION_X * TT - 2, 1, "#8a8a94"); R(g, 0, 30, STATION_X * TT - 2, 1, "#4a4a54");
+    if (!auf){   /* Ruine: rostiges, überwachsenes Gleis, kaputter Perron */
+      objekte.push({ y: -1, d: () => { const x0 = X0(); for (let x = x0; x < STATION_X * TT - 2; x += 4){ if ((x >> 2) % 7 === 3) continue; R(g, x, 22 + ((x >> 3) % 3 === 0 ? 1 : 0), 2, 9, "#5a4a3a"); }
+        for (let x = x0; x < STATION_X * TT - 2; x += 12){ const l = (x >> 2) % 5 === 1 ? 4 : 12; R(g, x, 24, l, 1, "#8a5a3a"); R(g, x + 2, 29, l - 2, 1, "#7a4a2e"); }
+        for (let x = x0 + 3; x < STATION_X * TT; x += 7){ R(g, x, 23 + (x % 5), 1, 4, "#4e8a3a"); R(g, x + 1, 22 + (x % 4), 1, 5, "#6aa84a"); }
+        const px = 6 * TT, pw = (STATION_X - 6) * TT; R(g, px, 33, pw, 14, "#94949e"); R(g, px, 46, pw, 1, "#64646e");
+        for (let x = px; x < px + pw; x += 9){ R(g, x + 2, 35 + (x % 7), 5, 1, "#5a5a64"); R(g, x + 4, 36 + (x % 7), 1, 3, "#5a5a64"); R(g, x, 33 + (x % 11), 2, 3, "#4e8a3a"); R(g, x + 6, 40 + (x % 5), 2, 2, "#6aa84a"); } } });
+      objekte.push({ y: 3 * TT - 2, d: () => g.drawImage(ruineBild(), STATION_X * TT, -6) });
+    } else objekte.push({ y: -1, d: () => {
+      const x0 = X0(), lang = STATION_X * TT - 2 - x0;
+      for (let x = x0; x < STATION_X * TT - 2; x += 4){ R(g, x, 22, 2, 10, "#6a4228"); R(g, x, 22, 2, 1, "#8a5a32"); }
+      R(g, x0, 24, lang, 1, "#8a8a94"); R(g, x0, 25, lang, 1, "#4a4a54"); R(g, x0, 29, lang, 1, "#8a8a94"); R(g, x0, 30, lang, 1, "#4a4a54");
       R(g, STATION_X * TT - 6, 21, 4, 11, "#d83a2e"); R(g, STATION_X * TT - 6, 23, 4, 2, "#f8f8f8");   /* Prellbock */
       const px = 6 * TT, pw = (STATION_X - 6) * TT;
       R(g, px, 33, pw, 14, "#a4a4ae"); R(g, px, 33, pw, 2, "#f0d040"); R(g, px, 46, pw, 1, "#74747e");
       for (let x = px + 6; x < px + pw; x += 12) R(g, x, 37, 1, 9, "#8a8a94");
       for (let x = px + 2; x < px + pw; x += 32){ R(g, x + 6, 41, 12, 2, "#8a5a32"); R(g, x + 7, 43, 1, 2, "#5e3a22"); R(g, x + 16, 43, 1, 2, "#5e3a22"); }   /* Bänke */
     } });
-    objekte.push({ y: 3 * TT - 2, d: () => g.drawImage(bahnhofBild(), STATION_X * TT, -6) });
+    if (auf) objekte.push({ y: 3 * TT - 2, d: () => g.drawImage(bahnhofBild(), STATION_X * TT, -6) });
     /* Laterne + Uhr auf dem Perron */
-    objekte.push({ y: 2 * TT + 14, d: () => { const x = 6 * TT + 6; R(g, x, 18, 2, 28, "#3a3a44"); R(g, x - 4, 14, 10, 7, "#3a3a44"); R(g, x - 3, 15, 8, 5, "#f8f0dc"); R(g, x - 1, 16, 1, 3, K); R(g, x, 17, 2, 1, K); } });
+    if (auf) objekte.push({ y: 2 * TT + 14, d: () => { const x = 6 * TT + 6; R(g, x, 18, 2, 28, "#3a3a44"); R(g, x - 4, 14, 10, 7, "#3a3a44"); R(g, x - 3, 15, 8, 5, "#f8f0dc"); R(g, x - 1, 16, 1, 3, K); R(g, x, 17, 2, 1, K); } });
     if (!auf) objekte.push({ y: 2 * TT + 15, d: () => { const x = 8 * TT; R(g, x, 34, 2, 12, "#5e3a22"); R(g, x - 8, 30, 18, 8, K); R(g, x - 7, 31, 16, 6, "#e0c08a"); I().pixText(g, "L" + BAHN_LV, x - 2, 32, "#d83a2e"); } });
     /* Zug */
     const ph = I().jetzt() % P, zx = auf ? zugX(ph) : null;
     if (zx != null) objekte.push({ y: 2 * TT, d: () => {
-      g.save(); g.beginPath(); g.rect(0, -40, 9999, 80); g.clip();
+      g.save(); g.beginPath(); g.rect(X0(), -40, 99999, 80); g.clip();
       const x = Math.round(zx), y = 8, faehrt = ph < 8000 || ph >= 38000;
       g.drawImage(wagenBild(1, 1), x - 6, y); g.drawImage(wagenBild(0, 0), x + 35, y); g.drawImage(wagenBild(0, 0), x + 75, y); g.drawImage(wagenBild(1, 0), x + 115, y);
       /* Fahrleitung-Bügel */
@@ -196,7 +220,7 @@
     const TT = T();
     const gst = gaeste.filter(g => Math.abs(g.x - wx) < 8 && wy < g.y + 3 && wy > g.y - 36).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (gst){ gastMenu(gst); return true; }
-    if ((y >= 1 && y <= 2 && x >= 0 && x < STATION_X) || (x >= STATION_X && x < STATION_X + 4 && y >= 0 && y <= 2)){ bahnhofMenu(); return true; }
+    if ((y >= 1 && y <= 2 && x >= 1 && x < STATION_X) || (x >= STATION_X && x < STATION_X + 4 && y >= 0 && y <= 2)){ bahnhofMenu(); return true; }
     return false;
   }
   function bahnhofMenu(){
