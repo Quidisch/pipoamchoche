@@ -591,7 +591,7 @@
     cv.addEventListener("pointerup", e => { const rr = cv.getBoundingClientRect(), x = (e.clientX - rr.left) / rr.width * W, y = (e.clientY - rr.top) / rr.height * H; tippen(x, y); });
     const passen = () => { if (!O) return; const bb = O.box.querySelector(".kh-ortbild"), w = bb.clientWidth - 8, h = bb.clientHeight - 8, z = Math.max(1, Math.min(w / W, h / H)), zz = z >= 2 ? Math.floor(z * 2) / 2 : z; cv.style.width = Math.floor(W * zz) + "px"; cv.style.height = Math.floor(H * zz) + "px"; };
     O.passen = passen; requestAnimationFrame(passen); addEventListener("resize", passen);
-    const loop = t => { if (!O) return; zeichnen(t); if (t - (O.kt || 0) > 1000){ O.kt = t; if (reihe(O.p.id).length) knoepfe(); passen(); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
+    const loop = t => { if (!O) return; zeichnen(t); if (!O) return; if (t - (O.kt || 0) > 1000){ O.kt = t; if (reihe(O.p.id).length) knoepfe(); passen(); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
   }
   function raus(){ if (!O) return; cancelAnimationFrame(O.raf); removeEventListener("resize", O.passen); O.box.remove(); O = null; I().oben(); }
   function hinweis(t){ const h = O && O.box.querySelector(".kh-orthinweis"); if (h){ h.textContent = `${O.z.wer}: «${t}»`; } }
@@ -610,9 +610,9 @@
     const n = k => (D().SACHEN[k] || {}).name || k, f = faktor(O.b);
     const ein = Object.entries(a.ein).map(([k, v]) => `${v} ${n(k)}`).join(", "), aus = Object.entries(a.aus).map(([k, v]) => `${v * f} ${n(k)}`);
     if (a.taler) aus.push(`${a.taler * f} Taler`);
-    const fx = { rakete: "Die Rakete Stufe für Stufe bauen", flug: "Zum Mond und zu den Planeten", weltbuch: "Was die Klasse im Weltall entdeckt hat", tiere: "Tiere werden glücklicher", glanz: "Gebäude glänzen wieder", felder: "Alle Felder sind gegossen", bestell: "Bestellungen der Leute", woche: "Ziel der ganzen Klasse", markt: "Waren für Taler kaufen", sternen: "Sachen für Sterne", museum: "Alle Funde der Klasse" }[a.fx];
+    const fx = a.fx && a.fx.startsWith("reise:") ? "Ziel auswählen und losreisen" : a.fx && a.fx.startsWith("reisebuch:") ? "Was die Klasse schon entdeckt hat" : { rakete: "Die Rakete Stufe für Stufe bauen", flug: "Zum Mond und zu den Planeten", weltbuch: "Was die Klasse im Weltall entdeckt hat", tiere: "Tiere werden glücklicher", glanz: "Gebäude glänzen wieder", felder: "Alle Felder sind gegossen", bestell: "Bestellungen der Leute", woche: "Ziel der ganzen Klasse", markt: "Waren für Taler kaufen", sternen: "Sachen für Sterne", museum: "Alle Funde der Klasse" }[a.fx];
     if (fx) aus.push(fx); if (!a.fx && !aus.length && a.xp) aus.push(`${a.xp} Dorfpunkte`);
-    const aufg = a.n > 1 ? `${a.n} Aufgaben` : a.fx && ["bestell", "woche", "markt", "sternen", "museum", "rakete", "flug", "weltbuch"].includes(a.fx) ? "" : "1 Aufgabe";
+    const aufg = a.n > 1 ? `${a.n} Aufgaben` : a.fx && (["bestell", "woche", "markt", "sternen", "museum", "rakete", "flug", "weltbuch"].includes(a.fx) || /^reise/.test(a.fx)) ? "" : "1 Aufgabe";
     const zeit = braucht(a) ? ` (${Math.round(dauer(a) / 60000 * 10) / 10} Min.)` : "";
     return [aufg, (ein ? ein + " → " + aus.join(", ") : aus.join(", ")) + zeit].filter(Boolean).join(": ");
   }
@@ -644,6 +644,7 @@
   }
   function tun(i){
     const a = O.z.a[i], M = window.KlassenHofMehr;
+    if (a.fx && /^reise(buch)?:/.test(a.fx)){ raus(); const [k, art] = a.fx.split(":"); if (window.KlassenHofReise) KlassenHofReise[k === "reise" ? "menu" : "buch"](art); return; }
     if (a.fx && /^(rakete|flug|weltbuch)$/.test(a.fx)){ raus(); if (window.KlassenHofAll) KlassenHofAll[a.fx === "rakete" ? "raketeMenu" : a.fx === "flug" ? "flugMenu" : "buch"](); return; }
     if (a.fx === "bestell" || a.fx === "woche" || a.fx === "markt" || a.fx === "sternen" || a.fx === "museum"){
       raus(); if (!M) return; if (a.fx === "bestell") M.bestelltafel ? M.bestelltafel() : I().platzMenu(O && O.p); else if (a.fx === "woche") M.wochenziel && M.wochenziel(); else if (a.fx === "markt") M.markt && M.markt(); else if (a.fx === "sternen") M.sternenladen && M.sternenladen(); else if (a.fx === "museum") M.museum && M.museum(); return; }
@@ -690,7 +691,7 @@
     /* Figuren laufen */
     const ich = O.ich;
     if (ich.ziel){ const dx = ich.ziel[0] - ich.x, dy = ich.ziel[1] - ich.y, d = Math.hypot(dx, dy);
-      if (d < 1){ ich.ziel = null; const f = ich.danach; ich.danach = null; if (f) f(); }
+      if (d < 1){ ich.ziel = null; const f = ich.danach; ich.danach = null; if (f) f(); if (!O) return; }
       else { const s = Math.min(d, .06 * dt); ich.x += dx / d * s; ich.y += dy / d * s; ich.f += dt; ich.hinten = dy < -Math.abs(dx); } }
     O.wer.f += dt;
     const liste = O.auf.L.map((l, li) => ({ y: l.y, d: () => { const rr = MOEBEL[l.f](l.x, l.y, t, l.o); if (l.st != null){ O.boxen[l.st] = { st: l.st, r: rr }; } else if (rr) O.dinge[li] = { f: l.f, r: rr }; } }));

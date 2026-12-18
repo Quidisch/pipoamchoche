@@ -371,3 +371,4 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-wseite ul{margin:4px 0 0 16px;padding:0}
 .kh-wseite.zu{opacity:.65}
 @media (max-width:700px){.kh-rstufen{grid-template-columns:repeat(2,1fr)}}
+.kh-rziel img,.kh-wseite img.kh-rbild{width:96px;height:54px;image-rendering:pixelated}
