@@ -391,12 +391,9 @@ function zurueck(){
 }
 addEventListener("popstate", () => {
   /* Ein Testlink im schon offenen Schülerbereich (#test-…) ist auch ein popstate: nicht überschreiben, sondern anzeigen */
-  const h = location.hash; if (/^#test-/.test(h)){ fromHash(); history.pushState({ schueler: 1 }, "", h); render(); startTest();
-    if (h === "#test-hof") setTimeout(() => { if (window.KlassenHof && !KlassenHof.offen()) KlassenHof.open(); }, 300);   /* Testlink ohne Passwort (Pipo 18.12.) */
-    return; }
+  const h = location.hash; if (/^#test-/.test(h)){ fromHash(); history.pushState({ schueler: 1 }, "", h); render(); startTest(); return; }
   history.pushState({ schueler: 1 }, "", "#" + tab); zurueck(); });
 
 window.Schueler = { render };
 render(); startTest();
-if (location.hash === "#test-hof") setTimeout(() => { if (window.KlassenHof && !KlassenHof.offen()) KlassenHof.open(); }, 300);   /* Testlink Klassenhof, voller Zugriff ohne Passwort, ohne Online-Stand (Pipo 18.12.) */
 })();
