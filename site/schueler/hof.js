@@ -990,7 +990,15 @@
   let lagerVorher = null;
   /* Pipo 18.12.: «Spieler ohne Namen nicht «Du» nennen, sondern «Kein Name»» */
   const nameZeig = n => !n || n === "Du" ? "Kein Name" : n;
-  function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); S.log.unshift({ n, w }); S.log = S.log.slice(0, 30);
+  /* Pipo 18.12.: «zeige unten, wann etwas passiert ist» (Ausnahme zur Regel «keine Zeitangaben») */
+  function wannText(t){
+    const d = new Date(t), h = new Date(), uhr = `${d.getHours()}.${String(d.getMinutes()).padStart(2, "0")}`, tagNr = x => Math.floor((x.getTime() - x.getTimezoneOffset() * 6e4) / 864e5), diff = tagNr(h) - tagNr(d), min = Math.round((h - d) / 6e4);
+    if (min < 1) return "gerade eben"; if (min < 60) return `vor ${min} Min.`;
+    if (diff === 0) return `heute ${uhr}`; if (diff === 1) return `gestern ${uhr}`;
+    if (diff < 7) return `${["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getDay()]} ${uhr}`;
+    return `${d.getDate()}.${d.getMonth() + 1}. ${uhr}`;
+  }
+  function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); S.log.unshift({ n, w, t: Date.now() }); S.log = S.log.slice(0, 30);
     const d = {}; if (lagerVorher) for (const k of new Set([...Object.keys(S.lager), ...Object.keys(lagerVorher)])){ const v = (S.lager[k] || 0) - (lagerVorher[k] || 0); if (v) d[k] = v; }
     if (Object.keys(d).length){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || [])].slice(0, 60); }
     lagerVorher = { ...S.lager }; }
@@ -1340,6 +1348,7 @@
       for (const q of umzug.ziele){ g.fillRect(q.x * T, q.y * T, q.w * T, q.h * T); g.strokeRect(q.x * T + .5, q.y * T + .5, q.w * T - 1, q.h * T - 1); }
       const p = umzug.p; g.strokeStyle = "#f0a030"; g.lineWidth = 2; g.strokeRect(p.x * T + 1, p.y * T + 1, p.w * T - 2, p.h * T - 2); g.lineWidth = 1; }
     if (hover){ g.strokeStyle = "rgba(255,248,192,.9)"; g.lineWidth = 1; g.strokeRect(hover.x * T + .5, hover.y * T + .5, (hover.w || 1) * T - 1, (hover.h || 1) * T - 1); }
+    if (t - wannZ > 30000){ wannZ = t; ov && ov.querySelectorAll(".kh-buch .kh-wann").forEach(w => w.textContent = wannText(+w.dataset.t)); }   /* «vor 3 Min.» bleibt aktuell */
     raf = requestAnimationFrame(zeichnen);
   }
   function herz(x, y){ x = Math.round(x); y = Math.round(y); R(g, x - 2, y, 2, 1, "#e04a5a"); R(g, x + 1, y, 2, 1, "#e04a5a"); R(g, x - 2, y + 1, 5, 1, "#e04a5a"); R(g, x - 1, y + 2, 3, 1, "#e04a5a"); R(g, x, y + 3, 1, 1, "#e04a5a"); }
@@ -2065,6 +2074,8 @@
   function kindUrl(aus, zopf){ return urlCache["k" + JSON.stringify(aus) + zopf] ||= kind(0, aus, false, zopf).toDataURL(); }
   const npcUrl = aus => urlCache["n" + JSON.stringify(aus)] ||= kind(0, aus, false).toDataURL();
 
+  let wannZ = 0;
+  function buchZeigen(){ const buch = ov && ov.querySelector(".kh-buch"); if (!buch) return; buch.innerHTML = S.log.slice(0, 4).map(e => `<div>${e.t ? `<small class="kh-wann" data-t="${+e.t}">${E(wannText(e.t))}</small>` : ""}<b>${E(nameZeig(e.n))}</b> ${E(e.w)}</div>`).join(""); }
   function oben(){
     if (!ov) return;
     const l = lv(), a = D().xpFuer(l), b = D().xpFuer(l + 1), q = l >= D().LEVEL ? 100 : Math.round((S.xp - a) / (b - a) * 100), gl = dorfGlanz();
@@ -2073,7 +2084,7 @@
     ov.querySelector(".kh-gl").innerHTML = `<span>Dorfglanz</span><span class="kh-bar ${gl < 30 ? "rot" : gl < 60 ? "gelb" : ""}"><i style="width:${gl}%"></i></span><b>${gl} %</b>`;
     const fach = ov.querySelector(".kh-fach"); fach.innerHTML = window.KlassenHofMehr ? KlassenHofMehr.kopf() : "";
     ov.querySelector(".kh-spieler").innerHTML = `<img src="${kind(0, meinAus(), false).toDataURL()}" alt=""><span>${E(S.ich === "Du" ? "Name eingeben" : S.ich)}</span>`;
-    const buch = ov.querySelector(".kh-buch"); buch.innerHTML = S.log.slice(0, 4).map(e => `<div><b>${E(nameZeig(e.n))}</b> ${E(e.w)}</div>`).join("");
+    buchZeigen();
   }
   function panel(art){
     if (art === "auftraege"){ if (window.KlassenHofAuftrag) KlassenHofAuftrag.menu(); return; }
