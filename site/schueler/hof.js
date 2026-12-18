@@ -1505,7 +1505,7 @@
   }
   function versetzen(p){
     const b = S.bau[p.id], def = gebDef(b.id);
-    const ziele = PLAETZE.filter(q => q.id !== p.id && !!hat(q.land) && !S.bau[q.id] && !hindernis(q) && q.w >= def.w && q.h >= def.h);
+    const ziele = PLAETZE.filter(q => q.id !== p.id && !!hat(q.land) && !S.bau[q.id] && !hindernis(q) && q.w >= def.w && q.h >= def.h && !q.strand === !def.strand);
     if (!ziele.length){ menu(`${def.name} versetzen`, `<p>Es gibt keinen freien Bauplatz, der gross genug ist (${def.w} × ${def.h}). Macht zuerst Bauland frei oder kauft neues Land.</p>`, []); return; }
     /* Pipo 17.12.: «beim Versetzen ist nicht klar, wohin es kommt» → direkt auf der Karte wählen, freie Plätze leuchten */
     zu(); umzug = { p, b, def, ziele };
@@ -1857,8 +1857,10 @@
   const MAX_GLEICH = 4;
   function bauKatalog(p, kat){
     const l = lv(); if (kat) katWahl = kat;
-    const tabs = `<div class="kh-kats">${KATEGORIEN.map(([id, n]) => `<button class="${id === katWahl ? "an" : ""}" data-kat="${id}">${n} <small>${D().GEBAEUDE.filter(d => !d.fest && katVon(d) === id).length}</small></button>`).join("")}</div>`;
-    const liste = D().GEBAEUDE.filter(d => !d.fest && katVon(d) === katWahl).map(d => {
+    /* Pipo 18.12.: «beim Strand darf man nur Gebäude bauen, die dort hinpassen, also keine Stallungen» → Strandplätze nur Strandgebäude, Strandgebäude nur am Strand */
+    const hier = d => !d.fest && !p.strand === !d.strand;
+    const tabs = p.strand ? `<p class="kh-klein">Am Strand passen nur Strandgebäude.</p>` : `<div class="kh-kats">${KATEGORIEN.map(([id, n]) => `<button class="${id === katWahl ? "an" : ""}" data-kat="${id}">${n} <small>${D().GEBAEUDE.filter(d => hier(d) && katVon(d) === id).length}</small></button>`).join("")}</div>`;
+    const liste = D().GEBAEUDE.filter(d => hier(d) && (p.strand || katVon(d) === katWahl)).map(d => {
       const passt = d.w <= p.w && d.h <= p.h, zu = l < d.lv, anz = Object.values(S.bau).filter(b => b.id === d.id).length, schon = anz >= MAX_GLEICH;   /* Pipo 17.12.: «jedes Gebäude min. 4 Mal bauen können» */
       const nicht = zu ? `ab Level ${d.lv}` : !passt ? "Platz zu klein" : schon ? `schon ${MAX_GLEICH} Mal gebaut` : "";
       return `<button class="kh-geb${nicht ? " zu" : ""}" data-geb="${d.id}" ${nicht ? `data-nein="${E(nicht)}"` : ""}><img src="${gebUrl(d)}" alt=""><b>${E(d.name)}</b><small>${nicht || (anz ? `${anz} von ${MAX_GLEICH} gebaut` : E(d.macht))}</small>${d.geh ? `<span class="kh-zoo">Tierpark</span>` : ""}<span class="kh-kost">${Object.entries(d.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`;
