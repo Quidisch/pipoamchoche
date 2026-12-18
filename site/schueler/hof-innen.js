@@ -147,10 +147,22 @@
   function zaunKnopf(p, b, def, cx, cy, danach){
     const ts = TIERSTALL[def.id]; if (!ts || b.zaun) return null; const { S, arbeit, log, hinweis } = I();
     const fehlt = Object.entries(ZAUN_KOSTEN).find(([k, v]) => (S.lager[k] || 0) < v);
-    return { t: "Zuerst einen Zaun bauen", sub: fehlt ? `Zu wenig ${D().SACHEN[fehlt[0]].name} (${ZAUN_KOSTEN[fehlt[0]]} nötig)` : `10 Holz + 2 Aufgaben: dann ziehen ${ts[1]} ${ts[2]} ein`, nein: fehlt && `Zu wenig ${D().SACHEN[fehlt[0]].name}: ${ZAUN_KOSTEN[fehlt[0]]} nötig`,
+    return { t: "Zuerst einen Zaun bauen", sub: fehlt ? `Zu wenig ${D().SACHEN[fehlt[0]].name} (${ZAUN_KOSTEN[fehlt[0]]} nötig)` : `10 Holz + 2 Aufgaben: danach könnt ihr ${ts[2]} kaufen`, nein: fehlt && `Zu wenig ${D().SACHEN[fehlt[0]].name}: ${ZAUN_KOSTEN[fehlt[0]]} nötig`,
       go: () => arbeit(cx, cy, () => { for (const [k, v] of Object.entries(ZAUN_KOSTEN)) S.lager[k] -= v; b.zaun = true; S.tiere = S.tiere || [];
-        for (let k = 0; k < ts[1]; k++) S.tiere.push({ u: "z" + Date.now().toString(36) + k, art: ts[0], geh: p.id, name: "", pate: "", glueck: 70, t: I().jetzt() });
-        S.rang[S.ich] = (S.rang[S.ich] || 0) + 4; log(S.ich, `hat einen Zaun um ${def.name} gebaut`); hinweis(`Der Zaun steht! ${ts[1]} ${ts[2]} ziehen ein.`, true); setTimeout(I().tiereNeu, 50); }, 8, danach, 2) };
+        S.rang[S.ich] = (S.rang[S.ich] || 0) + 4; log(S.ich, `hat einen Zaun um ${def.name} gebaut`); hinweis(`Der Zaun steht! Jetzt könnt ihr ${ts[2]} kaufen.`, true); }, 8, danach, 2) };
+  }
+  /* Pipo 18.12.: «in den Häusern sollen erst Tiere sein, wenn ich Tiere kaufe» */
+  const stallTiere = pid => (I().S.tiere || []).filter(t => t.geh === pid);
+  const stallPlatz = (b, ts) => ts[1] + (b.stufe || 1) - 1;
+  function kaufKnopf(p, b, def, cx, cy, danach){
+    const ts = TIERSTALL[def.id]; if (!ts || !b.zaun || !b.fertig) return null; const { S, arbeit, log, hinweis, tierArt } = I();
+    const art = tierArt(ts[0]) || { name: ts[0], futter: "weizen", lv: 1 }, ko = { [art.futter]: 4, holz: 4 }, n = stallTiere(p.id).length, platz = stallPlatz(b, ts);
+    const fehlt = Object.entries(ko).find(([k, v]) => (S.lager[k] || 0) < v);
+    return { t: `${art.name} kaufen`, sub: `${n} von ${platz} Plätzen · ${Object.entries(ko).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", ")} + 3 Aufgaben`,
+      nein: n >= platz ? "Der Stall ist voll. Ausbauen gibt mehr Platz." : fehlt && `Zu wenig ${D().SACHEN[fehlt[0]].name}`,
+      go: () => arbeit(cx, cy, () => { for (const [k, v] of Object.entries(ko)) S.lager[k] -= v; S.tiere = S.tiere || [];
+        S.tiere.push({ u: "z" + Date.now().toString(36), art: ts[0], geh: p.id, name: "", pate: "", glueck: 70, t: I().jetzt() });
+        S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ein Tier gekauft: ${art.name}`); hinweis(`Ein neues Tier zieht ein: ${art.name}!`, true); setTimeout(I().tiereNeu, 50); }, 6, danach, 3) };
   }
   const symbolBilder = {};
   function blase(g, p, b, x, y, t){
@@ -291,7 +303,7 @@
     pflanze: (x, y, t) => { r(x + 2, y - 8, 10, 8, "#c8703a"); r(x + 1, y - 9, 12, 2, "#a85a2a"); const w = Math.round(Math.sin(t / 900 + x) * 1); for (const [dx, dy, f] of [[0, -16, "#4a9a3a"], [6, -20, "#5aaa4a"], [3, -13, "#3e8a30"], [8, -14, "#4a9a3a"]]) r(x + dx + w, y + dy, 6, 6, f); return [x, y - 22, 14, 22]; },
     beet: (x, y, t, o) => { r(x, y - 8, 52, 8, "#6a4228"); r(x + 2, y - 7, 48, 5, "#4a3020"); for (let k = 0; k < 6; k++){ const px = x + 4 + k * 8, sw = Math.round(Math.sin(t / 800 + k) * 1); r(px + 2, y - 14, 1, 7, "#4a9a3a"); r(px + sw, y - 16, 5, 4, (o && o.f) || ["#d83a2e", "#f0c040", "#9a6ac8"][k % 3]); r(px + 4, y - 11, 3, 2, "#5aaa4a"); } return [x, y - 18, 52, 18]; },
     teleskop: (x, y, t) => { r(x + 6, y - 4, 14, 4, "#5a5a64"); r(x + 12, y - 16, 2, 12, "#5a5a64"); G.save(); G.translate(x + 13, y - 18); G.rotate(-.6 + Math.sin(t / 3000) * .1); r(-4, -3, 26, 6, "#3e6ab0"); r(-4, -3, 26, 1, "#6a9ae0"); r(20, -4, 4, 8, "#f0c040"); G.restore(); return [x, y - 34, 34, 34]; },
-    box: (x, y, t, o) => { r(x, y - 24, 44, 2, "#8a5a32"); r(x, y - 14, 44, 2, "#8a5a32"); r(x, y - 26, 3, 26, "#6a4228"); r(x + 41, y - 26, 3, 26, "#6a4228"); r(x + 3, y - 4, 38, 4, "#e0c070"); for (let k = 0; k < 10; k++) r(x + 4 + k * 4, y - 6, 3, 1, "#c8a048"); tierZeichnen(o.tier, x + 22, y - 3, t, o.i || 0); return [x, y - 30, 44, 30]; },
+    box: (x, y, t, o) => { r(x, y - 24, 44, 2, "#8a5a32"); r(x, y - 14, 44, 2, "#8a5a32"); r(x, y - 26, 3, 26, "#6a4228"); r(x + 41, y - 26, 3, 26, "#6a4228"); r(x + 3, y - 4, 38, 4, "#e0c070"); for (let k = 0; k < 10; k++) r(x + 4 + k * 4, y - 6, 3, 1, "#c8a048"); if (!O || !TIERSTALL[O.def.id] || stallTiere(O.p.id).length > (o.i || 0)) tierZeichnen(o.tier, x + 22, y - 3, t, o.i || 0); return [x, y - 30, 44, 30]; },
     trog: (x, y) => { r(x, y - 8, 34, 8, "#8a5a32"); r(x + 2, y - 7, 30, 3, "#e0c070"); r(x + 3, y - 8, 28, 1, "#f0d890"); r(x + 2, y - 2, 3, 2, "#5e3a22"); r(x + 29, y - 2, 3, 2, "#5e3a22"); return [x, y - 10, 34, 10]; },
     heu: (x, y) => { ov(x + 14, y - 8, 14, 9, "#d8b850"); ov(x + 12, y - 12, 10, 6, "#e8c860"); for (let k = 0; k < 10; k++) r(x + 4 + Math.floor(hsh(k, x) * 22), y - 14 + Math.floor(hsh(x, k) * 12), 3, 1, "#f0d890"); return [x, y - 18, 28, 18]; },
     bienenkasten: (x, y, t) => { r(x, y - 22, 24, 22, "#f0c040"); r(x, y - 22, 24, 2, "#f8e080"); r(x - 2, y - 24, 28, 3, "#8a5a32"); r(x, y - 15, 24, 1, "#c89020"); r(x, y - 8, 24, 1, "#c89020"); r(x + 9, y - 4, 6, 2, "#2a1a12"); for (let k = 0; k < 3; k++){ const a = t / 300 + k * 2; r(x + 12 + Math.round(Math.cos(a) * 14), y - 26 + Math.round(Math.sin(a * 1.3) * 6), 2, 1, "#2a2a2a"); } return [x - 2, y - 30, 28, 30]; },
@@ -404,6 +416,7 @@
     const { S, glanz } = I();
     if (glanz(O.b) < 30) return "Zu staubig: zuerst draussen putzen";
     if (TIERSTALL[O.def.id] && !O.b.zaun) return "Zuerst draussen einen Zaun bauen";
+    if (TIERSTALL[O.def.id] && !stallTiere(O.p.id).length) return "Zuerst draussen Tiere kaufen";
     const rest = cdRest(i); if (rest > 0) return `Wieder bereit in ${Math.ceil(rest / 60000)} Min.`;
     for (const [k, v] of Object.entries(a.ein)) if ((S.lager[k] || 0) < v) return `Zu wenig ${D().SACHEN[k].name}`;
     if (braucht(a) && reihe(O.p.id).length >= plaetze(O.b)) return `Alle ${plaetze(O.b)} Plätze belegt: zuerst abholen`;
@@ -509,5 +522,5 @@
   }
 
   const kurz = id => { const z = ZWECK[id]; return z && z.a ? z.a.map(a => a.t).slice(0, 2).join(", ") : "Schau dich drinnen um"; };
-  window.KlassenHofInnen = { rein, raus, symbol, kurz, zweck, blase, abholKnopf, zaunKnopf, TIERSTALL, offen: () => !!O, NEU, _ZWECK: ZWECK, _station: i => station(i), _O: () => O, PREIS_NEU: { butter: 6, saft: 7, most: 7, kuchen: 12, pizza: 14, topf: 9, korb: 9, eisen: 12, werkzeug: 10, strauss: 8, glace: 6, pakete: 8 } };
+  window.KlassenHofInnen = { kaufKnopf, rein, raus, symbol, kurz, zweck, blase, abholKnopf, zaunKnopf, TIERSTALL, offen: () => !!O, NEU, _ZWECK: ZWECK, _station: i => station(i), _O: () => O, PREIS_NEU: { butter: 6, saft: 7, most: 7, kuchen: 12, pizza: 14, topf: 9, korb: 9, eisen: 12, werkzeug: 10, strauss: 8, glace: 6, pakete: 8 } };
 })();

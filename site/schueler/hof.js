@@ -1219,7 +1219,7 @@
     const ZW = window.KlassenHofInnen && KlassenHofInnen.zweck(def);
     if (ZW && ZW.raum) knopf.push({ t: "Hineingehen", sub: KlassenHofInnen.kurz(def.id), go: () => KlassenHofInnen.rein(p) });
     const AB = window.KlassenHofInnen && KlassenHofInnen.abholKnopf(p, () => platzMenu(p, 1)); if (AB) knopf.unshift(AB);
-    const ZK = window.KlassenHofInnen && KlassenHofInnen.zaunKnopf(p, b, def, cx, cy, () => platzMenu(p, 1)); if (ZK) knopf.unshift(ZK);
+    const ZK = window.KlassenHofInnen && KlassenHofInnen.zaunKnopf(p, b, def, cx, cy, () => platzMenu(p, 1)); if (ZK) knopf.unshift(ZK); const KK = window.KlassenHofInnen && KlassenHofInnen.kaufKnopf && KlassenHofInnen.kaufKnopf(p, b, def, cx, cy, () => platzMenu(p, 1)); if (KK) knopf.unshift(KK);
     if (gl < 100) knopf.push({ t: "Putzen und flicken", sub: "1 Aufgabe = +35 Glanz", go: () => arbeit(cx, cy, () => { b.glanz = Math.min(100, gl + 35); b.t = jetzt(); S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ${def.name} geputzt`); }, 5, () => platzMenu(p, 1)) });
     const rez = { muehle: ["weizen", 3, "mehl", 1], baeckerei: ["mehl", 2, "brot", 1], kaeserei: ["milch", 3, "kaese", 1], schreinerei: ["holz", 3, "bretter", 2], bienenhaus: ["sonnenblume", 1, "honig", 2] }[def.id];
     if (rez) knopf.push({ t: `${D().SACHEN[rez[2]].name} machen`, sub: `${rez[1]} ${D().SACHEN[rez[0]].name} → ${rez[3]} ${D().SACHEN[rez[2]].name}`, nein: gl < 30 ? "Zu staubig: zuerst putzen" : (S.lager[rez[0]] || 0) < rez[1] && `Zu wenig ${D().SACHEN[rez[0]].name}`, go: () => arbeit(cx, cy, () => { S.lager[rez[0]] -= rez[1]; gib(rez[2], rez[3]); }, 5, () => platzMenu(p, 1)) });

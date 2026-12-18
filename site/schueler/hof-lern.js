@@ -11,16 +11,25 @@
   const leer = () => feld(f => !f || (!f.c && !f.unkraut));
   const gesaet = () => feld((f, st) => f && f.c && st(f) < 3);
   const reif = () => feld((f, st) => f && f.c && st(f) >= 3);
+  /* Pipo 18.12.: «jedes neue Gerät bekommt eine Einweisung, auch wenn jemand das schon gemacht hat»
+     → jeder Schritt zählt nur, wenn das Kind auf diesem Gerät ihn selbst macht (eigener Eintrag im Dorfbuch).
+     Was die Klasse schon gebaut hat (Zaun), schaut man sich an: Hühnerhaus antippen genügt. */
+  const zaunDa = () => !!(I().S.bau.p0 && I().S.bau.p0.zaun);
+  const stallVoll = () => (I().S.tiere || []).filter(t => t.geh === "p0").length >= 3 + ((I().S.bau.p0 || {}).stufe || 1) - 1;
+  const menuOffen = titel => { const m = I().ov() && I().ov().querySelector(".kh-menu"); return !!(m && !m.hidden && m.querySelector(".kh-mk b") && m.querySelector(".kh-mk b").textContent.includes(titel)); };
+  const drinnen = () => !!(window.KlassenHofInnen && KlassenHofInnen.offen() && KlassenHofInnen._O() && KlassenHofInnen._O().p.id === "p0");
   const SCHRITTE = [
     { t: "Säe Weizen", x: "Tippe auf ein leeres braunes Feld (der gelbe Pfeil zeigt eins) und säe Weizen. Für jede Arbeit löst du eine kleine Aufgabe.", ziel: leer, wort: /gesät/ },
     { t: "Giess das Feld", x: "Pflanzen wachsen schneller mit Wasser. Tippe nochmals auf dein Feld und giess es.", ziel: gesaet, wort: /gegossen/ },
-    { t: "Hol Holz im Wald", x: "Oben im Wald gibt es Holz. Tippe auf einen Baum. Holz brauchst du für Zäune und Häuser.", ziel: [6, 3], merk: "holz", ok: m => (I().S.lager.holz || 0) > m },
-    { t: "Bau einen Zaun", x: "Beim Hühnerhaus fehlt noch ein Zaun. Tippe auf das Hühnerhaus und wähle «Zuerst einen Zaun bauen». Dann ziehen die Hühner ein.", ziel: [2, 15], ok: () => !!(I().S.bau.p0 && I().S.bau.p0.zaun) },
-    { t: "Geh ins Hühnerhaus", x: "Tippe auf das Hühnerhaus und wähle «Hineingehen». Drinnen sammelst du die Eier ein.", ziel: [2, 15], ok: () => !!((I().S.innen || {}).p0) },
-    { t: "Ernte den Weizen", x: "Ist dein Weizen gelb und reif? Dann tippe darauf und ernte ihn. Reife Felder funkeln.", ziel: reif, merk: "weizen", ok: m => (I().S.lager.weizen || 0) > m },
-    { t: "Liefere eine Bestellung", x: "Im Rathaus hängt die Bestelltafel. Die Leute aus dem Dorf brauchen Waren. Liefere eine Bestellung und verdiene Taler.", ziel: [15, 10], ok: () => (I().S.log || []).some(l => l.n === I().S.ich && /Bestellung geliefert/.test(l.w)) },
-    { t: "Schlag ein Gebäude vor", x: "Tippe auf einen leeren Bauplatz mit Schild und schlag ein Gebäude vor. Ein anderes Kind muss Ja sagen, dann baut die Klasse es gemeinsam.", ziel: [12, 5], ok: () => Object.values(I().S.bau).some(b => b && b.id !== "rathaus" && b.id !== "huehnerhaus") }
+    { t: "Hol Holz im Wald", x: "Oben im Wald gibt es Holz. Tippe auf einen Baum. Holz brauchst du für Zäune und Häuser.", ziel: [6, 3], wort: /Holz geholt/ },
+    { t: "Bau einen Zaun", x: () => zaunDa() ? "Beim Hühnerhaus hat die Klasse schon einen Zaun gebaut. Tippe auf das Hühnerhaus und schau ihn dir an." : "Beim Hühnerhaus fehlt noch ein Zaun. Tippe auf das Hühnerhaus und wähle «Zuerst einen Zaun bauen». Danach kannst du Hühner kaufen.", ziel: [2, 15], wort: /Zaun um/, auch: () => zaunDa() && menuOffen("Hühnerhaus") },
+    { t: "Kauf ein Huhn", x: () => stallVoll() ? "Das Hühnerhaus ist schon voll. Tippe darauf und schau, wie viele Hühner dort wohnen." : "Tippe auf das Hühnerhaus und wähle «Huhn kaufen». Dafür braucht es 4 Weizen und 4 Holz. Fehlt etwas, hol es zuerst.", ziel: [2, 15], wort: /Tier gekauft: Huhn/, auch: () => stallVoll() && menuOffen("Hühnerhaus") },
+    { t: "Geh ins Hühnerhaus", x: "Tippe auf das Hühnerhaus und wähle «Hineingehen». Drinnen siehst du die Hühner und sammelst Eier.", ziel: [2, 15], wort: /^$/, auch: drinnen },
+    { t: "Ernte den Weizen", x: "Ist dein Weizen gelb und reif? Dann tippe darauf und ernte ihn. Reife Felder funkeln.", ziel: reif, wort: /geerntet/ },
+    { t: "Liefere eine Bestellung", x: "Im Rathaus hängt die Bestelltafel. Die Leute aus dem Dorf brauchen Waren. Liefere eine Bestellung und verdiene Taler.", ziel: [15, 10], wort: /Bestellung geliefert/ },
+    { t: "Schlag ein Gebäude vor", x: "Tippe auf einen leeren Bauplatz mit Schild und schlag ein Gebäude vor. Ein anderes Kind muss Ja sagen, dann baut die Klasse es gemeinsam.", ziel: [12, 5], wort: /schlägt vor|hat Ja gesagt/ }
   ];
+
   let zCache = null, zT = 0;
   const zielVon = s => { if (typeof s.ziel !== "function") return s.ziel; const n = performance.now(); if (!zCache || zCache.s !== s || n - zT > 1000){ zCache = { s, z: s.ziel() }; zT = n; } return zCache.z; };
   const LOHN = { xp: 25, taler: 10 };
@@ -43,12 +52,12 @@
     const s = SCHRITTE[L.n];
     karte.className = "kh-lern" + (klein ? " klein" : "");
     karte.innerHTML = klein ? `<button class="kh-lernkopf" data-lern="klein">Erste Schritte ${L.n + 1}/${SCHRITTE.length}: <b>${E(s.t)}</b></button>`
-      : `<button class="kh-lernkopf" data-lern="klein">Erste Schritte · ${L.n + 1} von ${SCHRITTE.length}<span>kleiner</span></button><div class="kh-lernbalken"><i style="width:${Math.round(L.n / SCHRITTE.length * 100)}%"></i></div><b>${E(s.t)}</b><p>${E(s.x)}</p><div class="kh-lernfuss"><button class="kh-knopf klein" data-lern="zeig"><b>Zeig mir wo</b></button><small>Belohnung: ${LOHN.xp} Dorfpunkte und ${LOHN.taler} Taler</small></div>`;
+      : `<button class="kh-lernkopf" data-lern="klein">Erste Schritte · ${L.n + 1} von ${SCHRITTE.length}<span>kleiner</span></button><div class="kh-lernbalken"><i style="width:${Math.round(L.n / SCHRITTE.length * 100)}%"></i></div><b>${E(s.t)}</b><p>${E(typeof s.x === "function" ? s.x() : s.x)}</p><div class="kh-lernfuss"><button class="kh-knopf klein" data-lern="zeig"><b>Zeig mir wo</b></button><small>Belohnung: ${LOHN.xp} Dorfpunkte und ${LOHN.taler} Taler</small></div>`;
   }
   function pruefen(){
     const S = I().S; if (!S) return; const L = stand(); if (L.n >= SCHRITTE.length) return;
     const s = SCHRITTE[L.n];
-    if (s.wort ? L.tat : s.ok(L.merk)){ L.tat = false; S.xp += LOHN.xp; S.lager.taler = (S.lager.taler || 0) + LOHN.taler; I().log(S.ich, `hat den Schritt «${s.t}» geschafft`);
+    if (L.tat || (s.auch && s.auch())){ L.tat = false; S.xp += LOHN.xp; S.lager.taler = (S.lager.taler || 0) + LOHN.taler; I().log(S.ich, `hat den Schritt «${s.t}» geschafft`);
       I().hinweis(`Geschafft: ${s.t}! +${LOHN.xp} Dorfpunkte und +${LOHN.taler} Taler.`, true);
       L.n++; L.merk = null; stand(); merken(); I().speichern(); I().oben(); I().levelPruefen(); zeigen(); }
   }
