@@ -8,7 +8,7 @@ import { tipp, tippEinfach, botErklaert } from "./lehrer.js";
 import { STUFEN, LEKTIONEN } from "./tutorial.js";
 import * as FX from "./effekte.js";
 import { deckVorschlagen } from "./deckhelfer.js";
-import * as S from "./sammlung.js";
+import * as S from "./sammlung.js?v=2";
 import * as O from "./online.js";
 
 R.kartenSetzen(KARTEN);
@@ -514,12 +514,14 @@ function spielWahl(ueben){
     h("h3", {}, "Dein Deck"), liste, h("h3", {}, "Deck des Bots"), gsel,
     h("p", {}, h("button", { class: "fr-knopf fr-gross", on: { click: () => {
       const d = meine[wahl]; if (!d || R.deckOk(d.karten, KARTEN) || S.fehlend(d.karten).length) return;
+      if (!S.botPartieZahlen()){ meldung(`Eine Partie gegen den Bot kostet ${S.BOT_PREIS} Stern. Sammle zuerst Sterne mit den Übungen.`); return; }
       S.aktivSetzen(wahl);
       const gk = gegner === "zufall" ? Object.keys(STARTDECKS)[Math.floor(Math.random() * 5)] : gegner;
       /* Profi-Bot: starkes Deck aus allen Karten in den Reichen des gewählten Decks */
       const botDeck = botStufeHolen() === "profi" ? deckVorschlagen(() => 4, [...new Set(STARTDECKS[gk].karten.map(id => KARTEN[id].kraft_gibt || KARTEN[id].reich).join("").replace(/[^GFWLS]/g, ""))].slice(0, 2)).karten : STARTDECKS[gk].karten;
       neuesSpiel(d.karten, botDeck, ueben);
-    } } }, "Partie starten"))));
+    } } }, "Partie starten (kostet ", ic("stern"), String(S.BOT_PREIS), ")")),
+    h("p", { class: "fr-klein" }, `Eine Partie gegen den Bot kostet ${S.BOT_PREIS} Stern.`)));
 }
 
 /* ---------- Die Partie ---------- */

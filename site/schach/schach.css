@@ -309,3 +309,7 @@ body.sch-ov-offen>:not(.sch-ov):not(.sch-geist){visibility:hidden}
 .sch-elo{font-style:normal;font-weight:600;font-size:12px;color:var(--sch-muted);margin-left:4px}
 .sch-woher{margin-top:14px}.sch-woher b{display:block;color:var(--sch-text,#eee);margin-bottom:4px}
 .sch-woher ul{margin:0;padding-left:18px}.sch-woher li{margin:2px 0}
+
+/* Pipo 18.12.: Bot-Partie kostet 1 Stern */
+.sch-preis{display:inline-flex;align-items:center;gap:.15em;margin-left:.45em;font-size:.9em;opacity:.9}
+.sch-preis .sch-ic{width:1em;height:1em}
