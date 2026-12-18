@@ -41,6 +41,8 @@ const ENDE = {
 };
 const WERT = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const BOT_STERNE = [1, 2, 4, 10];
+/* Pipo 18.12.2026: «spielen gegen den Bot soll immer 1 Stern kosten» (jede neue Partie, auch «Nochmals»; «Weiter» nicht) */
+const BOT_PREIS = 1;
 const BOT_FIG = ["p", "n", "r", "q"];
 const BOT_TEXT = ["Zieht oft einfach irgendwas. Perfekt zum Anfangen.", "Schlägt gerne Figuren, übersieht aber manches.", "Spielt mit der Schach-Engine Stockfish, macht aber absichtlich Fehler.", "Stockfish mit voller Kraft. Stärker als jeder Grossmeister!"];
 const P = (d, s = "") => `<svg viewBox="0 0 24 24" ${s}>${d}</svg>`;
@@ -341,8 +343,8 @@ export function starten(root, opt = {}){
         <span class="sch-bot-fig">${fig("b", BOT_FIG[i])}</span><span class="sch-bot-t"><b>Level ${L.n}: ${L.name} <em class="sch-elo">ca. ${L.elo}</em></b><small>${BOT_TEXT[i]}</small></span>
         <span class="sch-bot-st">${ic("stern")}${BOT_STERNE[i]}</span></button>`).join("")}</div>
       ${farbWahl()}
-      <button type="button" class="sch-gross" id="schBotLos">${ic("bot")}Spielen</button>
-      <p class="sch-klein">Wenn du den Bot besiegst, bekommst du Sterne für den Laden. Mit «Zug zurück» gibt es keine Sterne.</p>`;
+      <button type="button" class="sch-gross" id="schBotLos">${ic("bot")}Spielen <span class="sch-preis">kostet ${ic("stern")}${BOT_PREIS}</span></button>
+      <p class="sch-klein">Eine Partie gegen den Bot kostet ${BOT_PREIS} Stern. Wenn du den Bot besiegst, bekommst du Sterne für den Laden. Mit «Zug zurück» gibt es keine Sterne.</p>`;
     panel.querySelector(".sch-bots").addEventListener("click", e => {
       const b = e.target.closest("[data-lvl]"); if (!b) return;
       panel.querySelectorAll("[data-lvl]").forEach(x => x.setAttribute("aria-checked", x === b)); LS.set("schach.botLevel", +b.dataset.lvl);
@@ -414,7 +416,7 @@ export function starten(root, opt = {}){
         <li>Karteikarten: 1 Stern für jede Karte, die sicher sitzt</li>
         <li>Adventskalender: 3 Sterne für jedes gelöste Türchen</li>
         <li>Spiele im Schülerbereich: ihre Sterne, Biber-Sprung 1 Stern für 40 Äste</li>
-        <li>Schach: Sieg online 3, Remis 1, Bot besiegt 1, 2, 4 oder 10</li></ul></div>
+        <li>Schach: Sieg online 3, Remis 1, Bot besiegt 1, 2, 4 oder 10 (eine Partie gegen den Bot kostet 1 Stern)</li></ul></div>
       <p class="sch-klein sch-lizenz">Figuren: freie Figurensätze von Maurizio Monge (MIT), Colin M.L. Burnett und Armando Hernandez Marroquin (GPL), Alexis Luengas (Apache), Nikolay Anzarov und Kosal Sen (CC BY 4.0), RhosGFX (CC0). Bot Level 3 und 4: Stockfish (GPLv3).</p>`;
     panel.querySelector(".sch-tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b){ LS.set("schach.ladenTab", b.dataset.tab); zeigeLaden(b.dataset.tab); } });
     panel.querySelector(".sch-skins").addEventListener("click", e => {
@@ -524,9 +526,12 @@ export function starten(root, opt = {}){
 
   /* ======================= Bot und zu zweit an einem Gerät ======================= */
   function lokalePartie(art, weiter){
-    aufraeumen(); setzeHash("");
     const key = art === "bot" ? "schach.bot" : "schach.lokal";
     const alt = LS.get(key, null);
+    if (art === "bot" && !(weiter && alt && Array.isArray(alt.z) && alt.s === "laeuft") && !sterne.ausgeben(BOT_PREIS)){
+      hinweis(`Eine Partie gegen den Bot kostet ${BOT_PREIS} Stern. Sammle zuerst Sterne mit den Übungen.`, "f"); return;
+    }
+    aufraeumen(); setzeHash("");
     sp = neuePartie(art);
     if (weiter && alt && Array.isArray(alt.z) && alt.s === "laeuft") sp.d = alt;
     else if (art === "bot"){

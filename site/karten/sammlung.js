@@ -17,6 +17,9 @@ function zahlen(n){
   return Sterne.ausgeben(n);
 }
 
+/* Pipo 18.12.2026: «spielen gegen den Bot soll immer 1 Stern kosten» (auch die Übungspartie; Tutorial-Lektionen nicht) */
+export const BOT_PREIS = 1;
+export const botPartieZahlen = () => zahlen(BOT_PREIS);
 export const PREIS = { g: 1, u: 5, s: 15, m: 30 };
 export const ALPHA_FAKTOR = 4;
 const R5 = { G: "Glut", F: "Flut", W: "Wald", L: "Licht", S: "Schatten" };
