@@ -495,3 +495,27 @@ body.kh-offen>:not(.kh){visibility:hidden}
   .kh-zoom{flex-direction:row;flex-wrap:wrap-reverse;justify-content:flex-end;max-width:70%;align-items:flex-end}
   .kh-menu,.kh-menu.breit{left:auto;right:calc(8px + env(safe-area-inset-right,0px));top:6px;bottom:6px;width:min(400px,60%);max-height:none}
 }
+/* Pipo 18.12. «unten ein aufklappbares Menü, nur beim Handy» */
+.kh-leisteauf{display:none!important}
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+  .kh-leiste{grid-template-columns:repeat(3,1fr)}
+  .kh-leiste>button:not(.kh-leisteauf){display:none}
+  .kh-leiste.auf>button:not(.kh-leisteauf){display:flex}
+  .kh-leiste .kh-leisteauf{display:flex!important;grid-column:1/-1;order:9;flex-direction:row;gap:8px;height:34px;font-size:14px;background:#5e3a22;color:#f8f0dc;box-shadow:0 0 0 2px #2b1d14,inset 0 -3px 0 #3e2618}
+  .kh-leiste .kh-leisteauf::after{content:none}
+  .kh-leiste.auf .kh-leisteauf{background:#3e2618}
+  .kh-strich{display:inline-block;width:16px;height:12px;background:linear-gradient(#f8f0dc 0 2px,transparent 2px 5px,#f8f0dc 5px 7px,transparent 7px 10px,#f8f0dc 10px 12px)}
+  .kh-leiste.auf .kh-strich{background:linear-gradient(135deg,transparent 45%,#f8f0dc 45% 58%,transparent 58%),linear-gradient(45deg,transparent 45%,#f8f0dc 45% 58%,transparent 58%)}
+  /* rotes Abzeichen (neue Aufgabe) auch am zugeklappten Knopf */
+  .kh-leiste:not(.auf):has(.kh-punkt:not([hidden])) .kh-leisteauf::before{content:"";position:absolute;top:-4px;right:-3px;width:12px;height:12px;background:#d83a2e;box-shadow:0 0 0 2px #2b1d14}
+  .kh-leiste .kh-leisteauf{position:relative}
+  .kh-leiste.auf>button:not(.kh-leisteauf){flex-direction:row;gap:6px;height:40px}
+  .kh-leiste.auf>button::after{font-size:13px}
+}
+@media (max-height:500px) and (pointer:coarse){
+  .kh-leiste{grid-template-columns:repeat(6,1fr)}
+  .kh-leiste .kh-leisteauf{height:28px;font-size:12px}
+  .kh-leiste.auf>button:not(.kh-leisteauf){height:32px}
+}
+/* Pipo 18.12. «Zoom ganz rechts an den Rand» (Handy) */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){.kh-zoom{right:calc(2px + env(safe-area-inset-right,0px))}}
