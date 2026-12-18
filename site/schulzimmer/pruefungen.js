@@ -135,6 +135,7 @@ function endView(){
     <div class="pring" style="--v:${pct}"><b>${pct} %</b></div>
     <h2>${pct >= 90 ? "Hervorragend!" : pct >= 70 ? "Gut gemacht!" : pct >= 50 ? "Schon recht gut!" : "Weiter üben!"}</h2>
     <p class="pscore"><b>${pts(PA.half(tot))}</b> von ${pts(max)} Punkten${P.full ? ` · Note <b>${pts(nt)}</b>` : ""}</p>
+    ${P.full ? lohnHTML(P.lohn) : ""}
     <ol class="plist">${P.tasks.map((a, i) => { const r = P.res[i]; return `<li class="${r.p >= r.max ? "ok" : r.p > 0 ? "half" : "bad"}"><span>${md(a.auftrag || T[a.typ].auftrag)}</span><b>${pts(r.p)} / ${pts(r.max)}</b></li>`; }).join("")}</ol>
     <div class="pendb">${wrong.length ? `<button class="pxbtn pgo" data-p="wrong">${IC.again}Fehler nochmals üben</button>` : ""}<button class="pxbtn${wrong.length ? "" : " pgo"}" data-p="again">${IC.again}Ganze Übungsprüfung nochmals</button><button class="pxbtn" data-p="quitnow">Fertig</button></div>
   </div></div>`;
@@ -146,11 +147,35 @@ function finishTask(){
   P.leer[P.i] = isEmpty(P.st[P.i]);
   const a = P.tasks[P.i]; P.res[P.i] = PA.score(a, P.st[P.i]); P.done[P.i] = true; draw();
 }
+/* Sterne für die Läden (Schach, Kartenspiel, Rennen; Zählung in schach/sterne.js).
+   Erster Durchgang: das beste Ergebnis gibt Sterne (tafel.pruefStand). Pipo 17.12.: auch beim WIEDERHOLEN gibt es
+   jedes Mal Sterne, je besser, desto mehr: ab 50 % 2, ab 70 % 4, ab 90 % 6, 100 % 8 (gleiche Stufen wie beim ersten Mal).
+   Gespeichert in tafel.pruefSterne {id: Summe} (geht mit dem Konto mit). Damit niemand eine kurze Prüfung endlos
+   durchklickt, zählen pro Prüfung höchstens 3 Wiederholungen am Tag (tafel.pruefSterneTag). Nur veröffentlichte Prüfungen. */
+const RKEY = "tafel.pruefSterne", RTKEY = "tafel.pruefSterneTag", PRO_TAG = 3;
+const sterneFuer = q => q >= 1 ? 8 : q >= 0.9 ? 6 : q >= 0.7 ? 4 : q >= 0.5 ? 2 : 0;
+function lohn(id, q, wiederholt){
+  const n = sterneFuer(q);
+  if (!P.p.pub || P.p.test) return null;
+  if (!wiederholt) return { n, erst: true };
+  const tag = new Date().toISOString().slice(0, 10), t = LS.get(RTKEY, {}) || {}, h = t.tag === tag && t.z && typeof t.z === "object" ? t.z : {};
+  if ((+h[id] || 0) >= PRO_TAG) return { n: 0, voll: true }; /* (ein neuer Bestwert zählt trotzdem, siehe toEnd) */
+  if (!n) return { n: 0 };
+  h[id] = (+h[id] || 0) + 1; LS.set(RTKEY, { tag, z: h });
+  const r = LS.get(RKEY, {}) || {}; r[id] = Math.min(100000, (+r[id] || 0) + n); LS.set(RKEY, r);
+  return { n };
+}
+const lohnHTML = l => !l ? "" : l.voll && !l.n ? `<p class="plohn aus">Heute hast du diese Übungsprüfung schon 3-mal wiederholt. Morgen gibt es wieder Sterne dafür.</p>`
+  : l.n ? `<p class="plohn"><b>+${l.n} ★</b> ${l.erst ? "Sterne für dein Ergebnis" : "Sterne fürs Wiederholen"}. Je besser du bist, desto mehr Sterne gibt es.</p>`
+  : `<p class="plohn aus">Ab 50 % gibt es Sterne. Versuch es nochmals!</p>`;
 function toEnd(){
   P.end = true;
-  if (P.full){ const tot = P.res.reduce((s, r) => s + r.p, 0), max = P.res.reduce((s, r) => s + r.max, 0), s = stand(), o = s[P.id] || {};
+  if (P.full){ const tot = P.res.reduce((s, r) => s + r.p, 0), max = P.res.reduce((s, r) => s + r.max, 0), s = stand(), o = s[P.id] || {}, wiederholt = !!(o.b && o.b[1] > 0), vorher = wiederholt ? sterneFuer(o.b[0] / o.b[1]) : 0;
     o.l = [PA.half(tot), max]; if (!o.b || tot / max > o.b[0] / o.b[1]) o.b = [PA.half(tot), max]; s[P.id] = o; LS.set(SKEY, s); 
-    if (P.p.pub && !P.p.test && max) window.PruefSchnitt?.eintragen(P.id, tot / max * 100); }
+    if (P.p.pub && !P.p.test && max) window.PruefSchnitt?.eintragen(P.id, tot / max * 100);
+    P.lohn = max ? lohn(P.id, tot / max, wiederholt) : null;
+    /* neuer Bestwert gibt zusätzlich die Differenz der Best-Sterne */
+    if (P.lohn && wiederholt) P.lohn.n += Math.max(0, sterneFuer(o.b[0] / o.b[1]) - vorher); }
   draw(); ov.querySelector(".pbody")?.scrollTo(0, 0);
 }
 /* Bild-Lupe (Pipo 8.12.: «vergrössern geht nicht» auf dem Handy): Vollbild, Zoomen mit +/−, Doppeltipp, zwei Fingern

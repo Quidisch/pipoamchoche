@@ -3,6 +3,7 @@
    aber nicht so viele wie in den Aufgaben». Verdient werden Sterne
    AUFGABEN (viele Sterne)
    - Übungsprüfungen: bestes Ergebnis jeder Prüfung: ab 50 % 2 Sterne, ab 70 % 4, ab 90 % 6, 100 % 8 (tafel.pruefStand),
+     dazu jedes Wiederholen nochmals nach denselben Stufen (tafel.pruefSterne, höchstens 3-mal pro Prüfung und Tag),
    - Karteikarten: 1 Stern für jede Karte, die «sicher» sitzt (tafel.karten, Lernstand 3; der höchste Stand zählt),
    - Adventskalender: 3 Sterne für jedes richtig gelöste Türchen (schueler.advent),
      dazu einmalig 250 Sterne für das richtige Lösungswort (schueler.advent.w, Pipo 17.12.),
@@ -44,6 +45,9 @@ export function aufstellung(){
     const b = v && Array.isArray(v.b) ? v.b : null; if (!b || !(b[1] > 0)) continue;
     const q = b[0] / b[1]; pruef += q >= 1 ? 8 : q >= 0.9 ? 6 : q >= 0.7 ? 4 : q >= 0.5 ? 2 : 0;
   }
+  /* Pipo 17.12.: Sterne fürs Wiederholen (pruefungen.js, tafel.pruefSterne {id: Summe}) */
+  const wied = get("tafel.pruefSterne", {}) || {};
+  if (wied && typeof wied === "object") for (const n of Object.values(wied)) if (Number.isFinite(+n)) pruef += Math.max(0, Math.min(100000, Math.round(+n)));
   let sicher = 0;
   const kart = roh("tafel.karten");
   if (Array.isArray(kart)) for (const d of kart) if (d && Array.isArray(d.cards)) for (const c of d.cards) if (c && +c.l === 3) sicher++;
