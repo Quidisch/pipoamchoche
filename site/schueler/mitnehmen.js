@@ -9,7 +9,10 @@
   /* Pipo 18.12.: ein Code für ALLE Spiele, auch Schach und Kartenspiel. Gemeinde-Jagd und Alpstein-Blick sind zurzeit
      offline (Pipo 17.12.), kommen aber mit, falls sie wieder online gehen. Passwort-Freischaltungen kommen NICHT mit. */
   const SPIELE = [["schueler.biber", "Biber-Sprung"], ["schueler.rennen", "Kopfrechnen-Rennen"], ["schueler.schweiz", "Schweiz-Reise"],
-    ["schueler.gemeinden", "Gemeinde-Jagd"], ["schueler.alpstein", "Alpstein-Blick"], ["tafel.schach.", "Schach"], ["tafel.fr.", "Kartenspiel"]];
+    ["schueler.gemeinden", "Gemeinde-Jagd"], ["schueler.alpstein", "Alpstein-Blick"], ["tafel.schach.", "Schach"], ["tafel.fr.", "Kartenspiel"],
+    /* Pipo 18.12.: Klassenhof. Das Dorf selbst liegt online (für alle gleich), mit kommen nur Name, Figur, Namenswechsel,
+       Lernschritte und Ton (schueler.hof.vorschau.* ohne den Dorf-Speicher schueler.hof.vorschau selbst) */
+    ["schueler.hof.vorschau.", "Klassenhof"], ["schueler.hof.lern", "Klassenhof"], ["schueler.hof.ton", "Klassenhof"]];
   const NIE = new Set(["tafel.fr.testSterne", "tafel.schach.lokal", "tafel.schach.bot"]); /* Teststerne und laufende Partien bleiben auf dem Gerät */
   const schluessel = () => { const a = []; for (const [k] of SPIELE){
     if (k.endsWith(".")){ for (let i = 0; i < localStorage.length; i++){ const x = localStorage.key(i); if (x && x.startsWith(k) && !NIE.has(x)) a.push(x); } }
@@ -26,8 +29,10 @@
   const ZEICHEN = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; /* ohne I, L, O, 0, 1: gut abzuschreiben */
   const TEST = /[?&#]mitnehmen-test/.test(location.href); /* nur zum Ausprobieren ohne Internet: Ablage im Gerät */
 
-  const lies = k => { try{ const v = localStorage.getItem(k); return v == null ? undefined : JSON.parse(v); }catch(e){ return undefined; } };
-  const schreib = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  /* Manche Werte stehen als blosser Text im Speicher (z. B. Klassenhof-Name): die kommen als { __roh: "…" } in den Code */
+  const lies = k => { let v; try{ v = localStorage.getItem(k); }catch(e){ return undefined; } if (v == null) return undefined;
+    try{ return JSON.parse(v); }catch(e){ return { __roh: v }; } };
+  const schreib = (k, v) => { try{ localStorage.setItem(k, istObj(v) && typeof v.__roh === "string" ? v.__roh : JSON.stringify(v)); }catch(e){} };
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const istObj = v => v && typeof v === "object" && !Array.isArray(v);
 
@@ -38,6 +43,7 @@
     if (code === undefined) return hier;
     if (hier === undefined || hier === null) return code;
     if (name && WIE_IM_CODE.has(name)) return code;
+    if (istObj(code) && "__roh" in code) return code;
     if (typeof hier === "number" && typeof code === "number") return Math.max(hier, code);
     if (typeof hier === "boolean" && typeof code === "boolean") return hier || code;
     if (Array.isArray(hier) && Array.isArray(code)){
@@ -112,7 +118,7 @@
       <button type="button" class="mn-zu" data-mnzu aria-label="Schliessen">${IC.zu}</button>
       <div class="mn-ic">${IC.geraet}</div>
       <h3>Spielstand mitnehmen</h3>
-      <p>Dein Spielstand ist nur auf diesem Gerät gespeichert. Mit einem Code kannst du auf einem anderen Gerät weiterspielen. Der Code nimmt <b>alle Spiele</b> auf einmal mit: Biber-Sprung, Kopfrechnen-Rennen, Schweiz-Reise, Schach und Kartenspiel, mit allen Sternen, Talern, Karten und gekauften Sachen.</p>
+      <p>Dein Spielstand ist nur auf diesem Gerät gespeichert. Mit einem Code kannst du auf einem anderen Gerät weiterspielen. Der Code nimmt <b>alle Spiele</b> auf einmal mit: Biber-Sprung, Kopfrechnen-Rennen, Schweiz-Reise, Schach, Kartenspiel und Klassenhof, mit allen Sternen, Talern, Karten und gekauften Sachen.</p>
       <div class="mn-teil"><h4>1. Auf diesem Gerät: Code holen</h4>
         ${code ? `<div class="mn-code"><span>Dein Code</span><strong>${esc(schoen(code))}</strong></div>
           <p class="mn-klein">Schreib den Code genau ab. Er gilt 30 Tage. Auf dem anderen Gerät öffnest du irgendein Spiel, tippst auf «Spielstand mitnehmen» und gibst ihn unten ein.</p>`
