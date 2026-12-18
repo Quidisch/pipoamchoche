@@ -489,7 +489,7 @@
         for (const x of [7, 17, W - 22, W - 12]){ fenster(g, x, y0 + 20, stufe >= 3); if (stufe >= 2) blumenkasten(g, x, y0 + 26); }
         tuer(g, W / 2 - 7, y0 + H - 17, 14, 15, true); R(g, W / 2 - 10, y0 + H - 3, 20, 3, FARBE.stein[2]); R(g, W / 2 - 9, y0 + H - 2, 18, 1, FARBE.stein[0]);
         for (const x of [6, W - 9]) R(g, x, y0 + 36, 3, H - 38, "#f8f0dc");
-        R(g, W / 2 - 19, y0 + 36, 38, 9, "#5e3a22"); R(g, W / 2 - 18, y0 + 37, 36, 7, "#f0dcaa"); pixText(g, "5. KLASSE", W / 2 - 16, y0 + 39, "#d83a2e");
+        R(g, W / 2 - 20, y0 + 35, 40, 10, "#3e2618"); R(g, W / 2 - 19, y0 + 36, 38, 8, "#fff4d8"); pixFlach(g, "RATHAUS", W / 2 - 14, y0 + 37, "#7a1410");   /* Pipo 18.12.: «Rathaus statt 5. Klasse, es spielen auch Kinder aus der 6. Klasse», gut lesbar: dunkle Schrift, heller Grund */
         info.fahne = [W / 2, y0 - 25];
       } else if (form === "kapelle"){
         wand(g, 3, y0 + 18, W - 6, H - 20, FARBE.weiss, "weiss"); dach(g, 1, y0 + 6, W - 2, 12, FARBE.braun);
@@ -1145,7 +1145,9 @@
   function funken(x, y, f){ for (let i = 0; i < 10; i++) teilchen.push({ x, y, vx: (Math.random() - .5) * .08, vy: -Math.random() * .1 - .02, t: 700 + Math.random() * 400, f }); }
   function zahl(x, y, txt, f){ zahlen.push({ x, y, txt, f, t: 1400 }); }
   /* Mini-Pixelschrift für Zahlen auf der Karte */
-  const ZIFF = { "Z": "111001010100111", "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101101110101101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111", B: "110101110101110", H: "101101111101101", N: "111101101101101", O: "111101101101111", F: "111100110100100", "?": "111001011000010" };
+  const ZIFF = { "Z": "111001010100111", "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101110100110101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111", B: "110101110101110", H: "101101111101101", N: "111101101101101", O: "111101101101111", F: "111100110100100", "?": "111001011000010" };
+  Object.assign(ZIFF, { R: "110101110101101", T: "111010010010010", U: "101101101101111" });
+  function pixFlach(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m) for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, f); cx += 4; } }
   function pixText(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m){ for (let i = 0; i < 15; i++) if (m[i] === "1"){ R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, K); } for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3) - 1, y + Math.floor(i / 3) - 1, 1, 1, f); } cx += 4; } }
 
   /* ================= Zeichnen ================= */
@@ -1174,6 +1176,20 @@
     const objekte = [];
     /* Wald + Steinbruch */
     for (let y = 0; y < 4; y++) for (let x = XA; x < 20; x++) if (WALD(x, y)){ seed = x * 7 + y; objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild(hash2(x, y) < .3 ? "tanne" : "laub", Math.floor(hash2(y, x + 9) * 5)), x * T - 4 + ((y % 2) * 6), y * T - 14) }); }
+    /* Pipo 18.12.: «beim Steinbruch und bei anderen Dingen, die man nicht kennt, so eine Sprechblase» → schwebende Blase mit Bild, was man dort tun kann */
+    const tunBlase = (qx, qy, icon) => { qy += Math.round(Math.sin(performance.now() / 350 + qx) * 2);
+      kreis(g, qx, qy, 9, K); kreis(g, qx, qy, 8, "#fff8e8"); R(g, qx - 2, qy + 8, 4, 3, "#fff8e8"); R(g, qx - 1, qy + 10, 2, 2, K);
+      const L = (a, b, c, d, f) => linie(g, qx + a, qy + b, qx + c, qy + d, f), Q = (a, b, w, h, f) => R(g, qx + a, qy + b, w, h, f);
+      if (icon === "pickel"){ L(-4, 5, 3, -2, "#6a4228"); L(-3, 5, 4, -2, "#8a5a32"); L(-1, -5, 6, 1, "#84848e"); L(-1, -4, 6, 2, "#5a5a64"); Q(1, -4, 2, 2, "#d0d0d8"); }
+      else if (icon === "apfel"){ kreis(g, qx, qy + 1, 4, "#d83a2e"); Q(-2, -1, 2, 2, "#f8a090"); Q(0, -5, 1, 3, "#6a4228"); Q(1, -5, 3, 2, "#4e9a3a"); }
+      else if (icon === "schaufel"){ L(0, -6, 0, 2, "#8a5a32"); Q(-2, -7, 5, 1, "#6a4228"); Q(-3, 2, 7, 4, "#84848e"); Q(-2, 6, 5, 1, "#84848e"); Q(-3, 2, 7, 1, "#d0d0d8"); }
+      else if (icon === "fernglas"){ for (const dx of [-4, 1]){ Q(dx, -3, 4, 6, "#3a3a44"); Q(dx, 3, 4, 2, "#5a8ac8"); Q(dx + 1, -3, 1, 6, "#6a6a74"); } Q(-1, -1, 3, 2, "#3a3a44"); }
+      else if (icon === "schatz"){ Q(-5, -1, 10, 6, "#8a5a32"); Q(-5, -3, 10, 2, "#a8743f"); Q(-5, 0, 10, 1, "#e0b040"); Q(-1, 0, 2, 3, "#f0d060"); Q(-3, -5, 2, 2, "#f0d060"); Q(2, -6, 1, 1, "#fff0a0"); }
+      else if (icon === "honig"){ Q(-3, -2, 6, 7, "#e0a020"); Q(-3, -4, 6, 2, "#c8c0b0"); Q(-2, -1, 2, 3, "#f8d870"); Q(-4, -5, 8, 1, "#a89c88"); }
+      else if (icon === "pilz"){ oval(g, qx, qy - 1, 5, 3, "#d83a2e"); Q(-1, 1, 3, 4, "#f0e8d8"); Q(-3, -2, 1, 1, "#fff8f0"); Q(1, -3, 1, 1, "#fff8f0"); Q(3, -1, 1, 1, "#fff8f0"); }
+      else if (icon === "schilf"){ for (const [dx, h] of [[-3, 9], [0, 11], [3, 8]]){ Q(dx, 5 - h, 1, h, "#5a9a3a"); Q(dx, 4 - h, 1, 3, "#8a5a32"); } }
+      else if (icon === "angel"){ L(-5, 6, 4, -5, "#8a5a32"); L(4, -5, 4, 3, "#e8e8f0"); Q(3, 3, 2, 2, "#d83a2e"); Q(-5, 4, 2, 2, "#3a3a44"); }
+    };
     /* Holzplatz (Pipo 18.12.: «den Wald deutlicher, dass man sieht, dass man dort Holz hacken kann»): Lichtung mit Hackklotz, Axt, Holzstapel, Strünken und Schild */
     objekte.push({ y: 3 * T + 15, d: () => { const x0 = 5 * T, y0 = 3 * T;
       g.globalAlpha = .25; oval(g, x0 + 32, y0 + 13, 30, 4, "#101010"); g.globalAlpha = 1;
@@ -1196,7 +1212,8 @@
         R(g, cx + rx * .2, cy - ry * .1, 1, ry * .8, "#5a5864"); R(g, cx + rx * .2, cy + ry * .5, rx * .3, 1, "#5a5864"); };
       [[x0 + 14, 10, 16, 12], [x0 + 40, 7, 20, 13], [x0 + 68, 11, 17, 12], [x0 + 26, 22, 14, 9], [x0 + 56, 24, 15, 9], [x0 + 80, 26, 9, 7]].forEach(([cx, cy, rx, ry], k) => fels(cx, cy, rx, ry, k));
       /* kleine Tanne und Grasbüschel auf dem Felsen */ g.drawImage(baumBild("tanne", 3), x0 + 60, -14);
-      for (const [gx, gy] of [[x0 + 30, 4], [x0 + 50, 1], [x0 + 74, 6]]){ R(g, gx, gy, 1, 3, "#3f8a34"); R(g, gx + 2, gy - 1, 1, 4, "#4e9a3a"); R(g, gx + 4, gy + 1, 1, 2, "#3f8a34"); } } });
+      for (const [gx, gy] of [[x0 + 30, 4], [x0 + 50, 1], [x0 + 74, 6]]){ R(g, gx, gy, 1, 3, "#3f8a34"); R(g, gx + 2, gy - 1, 1, 4, "#4e9a3a"); R(g, gx + 4, gy + 1, 1, 2, "#3f8a34"); }
+      tunBlase(x0 + 40, -16, "pickel"); } });
     /* Geröllfeld mit weichem Rand */
     objekte.push({ y: 2 * T, d: () => { const cx = 29.5 * T, cy = 3.2 * T, rx = 44, ry = 13;
       for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++){ const d = (x / rx) ** 2 + (y / ry) ** 2 + (hash2(x + 99, y + 7) - .5) * .35; if (d > 1 || cy + y < 2.4 * T) continue; const h = hash2(x, y); R(g, cx + x, cy + y, 1, 1, d > .8 ? (h < .5 ? "#8a9a5a" : "#a89c88") : h < .15 ? "#8a7e6a" : h < .3 ? "#c8bca8" : "#b0a490"); } } });
@@ -1216,7 +1233,10 @@
     for (let n = 1; n < LAND.length; n++){ if (hat(n)) continue; const l = LAND[n], e = D().ERWEITERUNG[n - 1], z = String(e.lv);
       objekte.push({ y: (l.s[1] + 1) * T, d: () => { const sx = l.s[0] * T, sy = l.s[1] * T; R(g, sx + 9, sy + 14, 3, 12, "#5e3a22"); R(g, sx - 1, sy - 1, 23 + (z.length - 1) * 4, 16, K); R(g, sx, sy, 21 + (z.length - 1) * 4, 14, "#e0c08a"); R(g, sx + 4, sy + 5, 7, 5, "#84848e"); R(g, sx + 5, sy + 3, 5, 3, K); R(g, sx + 6, sy + 4, 3, 2, "#e0c08a"); pixText(g, z, sx + 14, sy + 4, "#f0c040"); } });
       for (let y = l.y; y < l.y + l.h; y += 2) for (let x = l.x + 1; x < l.x + l.w; x += 3) if (!BACH(x, y) && !WEG(x, y) && !SEE(x, y) && !(x === l.s[0] + 1 && Math.abs(y - l.s[1]) < 2)) objekte.push({ y: y * T + 12, d: () => g.drawImage(buschBild((x * 3 + y) % 6), x * T + (y % 4) * 2, y * T) }); }
-    for (const sp of SPEZIAL) if (hat(sp.land)) objekte.push({ y: sp.y * T + 15, d: () => { const b = spezialBild(sp.art); g.drawImage(b, sp.x * T - 4, sp.y * T - 8); if (Math.floor(t / 600) % 4 === 0) R(g, sp.x * T + 6, sp.y * T - 12, 2, 2, "#fff8c0"); } });
+    for (const sp of SPEZIAL) if (hat(sp.land)) objekte.push({ y: sp.y * T + 15, d: () => { const b = spezialBild(sp.art); g.drawImage(b, sp.x * T - 4, sp.y * T - 8); if (Math.floor(t / 600) % 4 === 0) R(g, sp.x * T + 6, sp.y * T - 12, 2, 2, "#fff8c0");
+      tunBlase(sp.x * T + 8, sp.y * T - 20, { obst: "apfel", lehm: "schaufel", voegel: "fernglas", hoehle: "schatz", bienen: "honig", pilze: "pilz", schilf: "schilf", bergwerk: "pickel" }[sp.art]); } });
+    /* Angelplatz am See */
+    if (hat(4)) objekte.push({ y: 26 * T, d: () => tunBlase(25 * T, 25 * T + 8, "angel") });
     for (const [n, art, x, y] of LANDDEKO) if (hat(n)) objekte.push({ y: y * T + 14, d: () => {
       if (art === "obst") g.drawImage(baumBild((x + y) % 2 ? "apfel" : "kirsche", 1), x * T - 4, y * T - 14);
       else if (art === "tanne") g.drawImage(baumBild("tanne", (x + y) % 5), x * T - 4, y * T - 14);
@@ -1961,7 +1981,7 @@
     const m = ov.querySelector(".kh-menu");
     m.className = "kh-menu" + (breit ? " breit" : ""); m.hidden = false;
     const gr = [...new Set(knoepfe.filter(k => k.gruppe).map(k => k.gruppe))], wahl = gr.includes(menuReiter[titel]) ? menuReiter[titel] : gr[0];
-    const kn = (k, i) => `<button class="kh-knopf${k.cls ? " " + k.cls : ""}" data-k="${i}" ${k.gruppe ? `data-gr="${E(k.gruppe)}"` : ""} ${k.gruppe && k.gruppe !== wahl ? "hidden" : ""} ${k.nein ? `data-nein="${E(k.nein)}"` : ""}><b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`;
+    const kn = (k, i) => `<button class="kh-knopf${k.cls ? " " + k.cls : ""}${k.bild ? " kh-mitbild" : ""}" data-k="${i}" ${k.gruppe ? `data-gr="${E(k.gruppe)}"` : ""} ${k.gruppe && k.gruppe !== wahl ? "hidden" : ""} ${k.nein ? `data-nein="${E(k.nein)}"` : ""}>${k.bild ? `<img class="kh-kbild" src="${k.bild}" alt="">` : ""}<b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`;
     const reiter = gr.length > 1 ? `<div class="kh-buchreiter kh-mreiter">${gr.map(g => `<button data-reiter="${E(g)}" class="${g === wahl ? "an" : ""}">${E(g)}</button>`).join("")}</div>` : "";
     const oben = knoepfe.map((k, i) => k.gruppe ? "" : kn(k, i)).join(""), unten = knoepfe.map((k, i) => k.gruppe ? kn(k, i) : "").join("");
     m.innerHTML = `<div class="kh-mk"><b>${E(titel)}</b><button class="kh-x" data-act="zu" aria-label="Schliessen">×</button></div><div class="kh-mi">${html}</div>${knoepfe.length ? `<div class="kh-mknoepfe">${oben}${reiter}${unten}</div>` : ""}`;

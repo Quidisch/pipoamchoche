@@ -204,7 +204,7 @@
     FI("stiefel", "Alter Stiefel", "beide", 1, 1, [0, 0], {}, null, "stiefel")
   ];
   /* Rathaus der 5. Klasse (Pipo 17.12.: «in der Mitte ist das Rathaus der 5. Klasse»): steht schon, kann ausgebaut werden */
-  GEBAEUDE.push({ ...G("rathaus", "Rathaus der 5. Klasse", 1, 4, 4, { holz: 40, stein: 40, bretter: 6 }, { form: "rathaus" }, "Hier trifft sich die Klasse: Bestelltafel, Wochenziel und Sternenladen"), fest: true });
+  GEBAEUDE.push({ ...G("rathaus", "Rathaus", 1, 4, 4, { holz: 40, stein: 40, bretter: 6 }, { form: "rathaus" }, "Hier trifft sich die Klasse: Bestelltafel, Wochenziel und Sternenladen"), fest: true });
   window.HofDaten = { SACHEN, PFLANZEN, GEBAEUDE, DEKO, LEVEL, xpFuer, levelAus, ERWEITERUNG, FISCHE };
 })();
 /* Pipo 17.12. 22.41: 100 Tiere, «ein bisschen Richtung Zoo», besonders Schneeleopard und Lemuren.
