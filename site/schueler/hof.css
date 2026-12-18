@@ -448,3 +448,50 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh .kh-tipp b{font-size:14px}
 .kh .kh-tipp[hidden]{display:none}
 .kh .kh-chatreiter{margin:8px 0 4px;flex-wrap:wrap}
+/* Pipo 18.12. «die Handy-Version ist nicht angenehm»: Handy hoch und quer = Kopf in einer Zeile, Rest hinter «Mehr», kleine Kartenknöpfe, Leiste ohne Abschneiden. PC unverändert. */
+.kh-kopfmehr{display:none}
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+  .kh-kopf{position:relative;z-index:8;flex-wrap:nowrap;gap:6px;padding:calc(5px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) 5px calc(8px + env(safe-area-inset-left,0px))}
+  .kh-name{display:none}
+  .kh-zu{flex:none;font-size:0;padding:0;width:34px;height:34px}
+  .kh-zu::before{content:"‹";font-size:24px;line-height:1}
+  .kh-spieler{flex:none;padding:2px}
+  .kh-spieler span{display:none}
+  .kh-spieler img{width:24px;height:29px}
+  .kh-lv{flex:1 1 auto;min-width:0;gap:5px}
+  .kh-lvz{flex:none;width:28px;height:28px;font-size:15px}
+  .kh-lvt{flex:1 1 auto;min-width:0;gap:3px}
+  .kh-lvt b{font-size:0;line-height:1;white-space:nowrap}
+  .kh-lvt b .kh-lvst{font-size:10px;color:#f0c040}
+  .kh-lvt .kh-bar{width:100%;max-width:90px;height:8px}
+  .kh-gl{flex:none;gap:4px;font-size:11px}
+  .kh-gl span:first-child{display:none}
+  .kh-gl .kh-bar{width:40px;height:8px}
+  .kh-kopfmehr{display:block;flex:none;border:0;background:#f0c040;color:#3e2618;font-weight:900;font-size:12px;padding:0 9px;height:30px;box-shadow:0 0 0 2px #2b1d14,inset -2px -2px 0 #d8a020}
+  .kh-kopf .kh-fach{display:none}
+  .kh-kopf.mehr-auf .kh-fach{display:flex;position:absolute;left:0;right:0;top:100%;margin-top:4px;padding:8px calc(8px + env(safe-area-inset-right,0px)) 8px calc(8px + env(safe-area-inset-left,0px));gap:6px;flex-wrap:wrap;background:#3e2618;border-bottom:4px solid #2b1d14;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+  .kh-kopf.mehr-auf .kh-chip{padding:7px 10px;font-size:13px}
+  /* Kartenknöpfe klein und rechts angelehnt */
+  .kh-zoom{right:calc(8px + env(safe-area-inset-right,0px));bottom:8px;gap:5px;align-items:flex-end}
+  .kh-zoom button{width:34px;height:34px;font-size:22px;box-shadow:0 0 0 2px #2b1d14,inset -2px -2px 0 #c8a870}
+  .kh-zoom button:active{box-shadow:0 0 0 2px #2b1d14,inset 2px 2px 0 #c8a870}
+  .kh-zoom .kh-tonknopf{width:auto;height:24px;padding:0 6px;font-size:10px}
+  .kh-zoom button.kh-chatknopf{font-size:11px}
+  .kh-jahreszeit{font-size:10px;padding:2px 6px}
+  /* Leiste: alle 6 Knöpfe nebeneinander, Bild oben, kurzes Wort darunter */
+  .kh-leiste{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:5px calc(6px + env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) calc(6px + env(safe-area-inset-left,0px));border-top-width:3px}
+  .kh-leiste button{position:relative;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:4px 2px;font-size:0;box-shadow:0 0 0 2px #2b1d14,inset -2px -2px 0 #b8946a,inset 2px 2px 0 #f8e4b8}
+  .kh-leiste button::after{content:attr(data-k);font-size:11px;line-height:1.1;white-space:nowrap}
+  .kh-leiste .kh-ic{width:22px;height:22px;font-size:18px;line-height:22px;text-align:center}
+  .kh-leiste .kh-punkt{top:-5px;right:-3px;font-size:10px;min-width:16px;height:16px}
+  .kh-menu{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:72%}
+  .kh-menu.breit{width:auto}
+  .kh-buch{display:none}
+}
+/* Handy quer: wenig Höhe → Leiste noch flacher, Bild neben dem Wort */
+@media (max-height:500px) and (pointer:coarse){
+  .kh-leiste button{flex-direction:row;gap:5px;padding:3px 2px}
+  .kh-leiste .kh-ic{width:18px;height:18px;font-size:15px;line-height:18px}
+  .kh-zoom{flex-direction:row;flex-wrap:wrap-reverse;justify-content:flex-end;max-width:70%;align-items:flex-end}
+  .kh-menu,.kh-menu.breit{left:auto;right:calc(8px + env(safe-area-inset-right,0px));top:6px;bottom:6px;width:min(400px,60%);max-height:none}
+}
