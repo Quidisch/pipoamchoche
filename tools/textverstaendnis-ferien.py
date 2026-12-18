@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Textverständnis-Ferienübungen 5. Klasse (Pipo 18.12.2026): 20 längere Lesetexte mit Fragen.
+"""Textverständnis-Ferienübungen 5. Klasse (Pipo 18.12.2026): je 20 längere Lesetexte mit Fragen für die 5. und 6. Klasse.
+6. Klasse: Texte in tools/textverstaendnis-ferien-6-texte.py, ids pub-lesen-ferien6-1..20.
 Fach «Ferien-Lesen» (rot), Text 1–7 ★, 8–14 ★★, 15–20 ★★★, lohn: 2 = doppelte Shop-Sterne.
 Schreibt die Prüfungen pub-lesen-ferien-1..20 in site/schulzimmer/pruefungen-oeffentlich.js
 (alte Einträge mit dieser id werden ersetzt). Aufruf: python3 tools/textverstaendnis-ferien.py"""
@@ -25,9 +26,10 @@ def R(teile, auftrag="Was geschieht zuerst? Bring die Ereignisse in die richtige
 def P(paare, auftrag="Ordne zu, was zusammengehört."):
     return {"typ": "paare", "auftrag": auftrag, "paare": paare.strip()}
 
-TEXTE = []
+TEXTE, TEXTE6 = [], []
+CUR = TEXTE
 def text(titel, lesetext, *tasks):
-    TEXTE.append((titel, "**" + titel + "**\n" + re.sub(r"\n[ \t]+", "\n", lesetext.strip()), list(tasks)))
+    CUR.append((titel, "**" + titel + "**\n" + re.sub(r"\n[ \t]+", "\n", lesetext.strip()), list(tasks)))
 
 # ───────────── ★ ─────────────
 text("Gut eingepackt: Der Winterschlaf der Murmeltiere", """
@@ -1384,6 +1386,9 @@ Frau Brunner findet die leere Vitrine.
 L("""Der [Hauswart] hatte die Gämse am Morgen aus [Versehen] umgestossen. Dabei brach ein Stück vom [Horn] ab. Zoe fand goldenen [Staub] und einen feuchten [Abdruck]. Weil es erst am Morgen zu [regnen] begann, wusste Malik, dass jemand am [Morgen] an der Vitrine war.""", "Sammler, Absicht, Kopf, Abend, schneien"),
 )
 
+CUR = TEXTE6
+exec(open(pathlib.Path(__file__).with_name('textverstaendnis-ferien-6-texte.py'), encoding='utf-8').read())
+
 # ───────────── Ausgabe ─────────────
 def sterne(nr): return 1 if nr <= 7 else 2 if nr <= 14 else 3
 
@@ -1412,31 +1417,28 @@ def pruefe(p):
     return fehler
 
 def main():
-    assert len(TEXTE) == 20, len(TEXTE)
+    assert len(TEXTE) == 20 and len(TEXTE6) == 20, (len(TEXTE), len(TEXTE6))
     out, alle_fehler = [], []
-    for i, (titel, lese, tasks) in enumerate(TEXTE, 1):
-        ts = []
-        for t in tasks:
-            t = dict(t); t["lesetext"] = lese
-            # lesetext direkt nach typ/auftrag (Reihenfolge der Schlüssel egal für die Seite)
-            ts.append(t)
-        p = {"id": f"pub-lesen-ferien-{i}", "name": "Textverständnis", "fach": FACH, "stufe": "5. Klasse",
-             "sterne": sterne(i), "lohn": 2, "thema": f"Text {i}: {titel}", "tasks": ts}
-        f = pruefe(p)
-        if f: alle_fehler += [f"Text {i}: {x}" for x in f]
-        woerter = len(re.findall(r"\w+", lese))
-        print(f"{i:2d} {'★' * sterne(i):3s} {woerter:4d} Wörter  {len(ts)} Aufgaben  {titel}")
-        out.append(p)
+    for satz, prefix, klasse in [(TEXTE, "pub-lesen-ferien-", "5. Klasse"), (TEXTE6, "pub-lesen-ferien6-", "6. Klasse")]:
+        teil = []
+        for i, (titel, lese, tasks) in enumerate(satz, 1):
+            ts = [dict(t, lesetext=lese) for t in tasks]
+            p = {"id": f"{prefix}{i}", "name": "Textverständnis", "fach": FACH, "stufe": klasse,
+                 "sterne": sterne(i), "lohn": 2, "thema": f"Text {i}: {titel}", "tasks": ts}
+            f = pruefe(p)
+            if f: alle_fehler += [f"{klasse} Text {i}: {x}" for x in f]
+            woerter = len(re.findall(r"\w+", lese))
+            print(f"{klasse[0]} {i:2d} {'★' * sterne(i):3s} {woerter:4d} Wörter  {len(ts)} Aufgaben  {titel}")
+            teil.append(p)
+        out += reversed(teil)  # neueste = weiter hinten: Text 1 kommt zuletzt, damit die Kinder ihn zuerst sehen
     if alle_fehler:
         print("\n".join(alle_fehler)); sys.exit(1)
     src = ZIEL.read_text(encoding="utf-8")
-    zeilen = [z for z in src.split("\n") if '"id": "pub-lesen-ferien-' not in z]
-    src = "\n".join(zeilen)
+    src = "\n".join(z for z in src.split("\n") if not re.search(r'"id": "pub-lesen-ferien6?-', z))
     ende = src.rstrip().rfind("];")
     vor = src[:ende].rstrip()
     if not vor.endswith(","): vor += ","
-    # neueste = weiter hinten im Array: Text 1 (leicht) kommt zuletzt, damit die Kinder ihn zuerst sehen
-    neu = "\n".join(" " + json.dumps(p, ensure_ascii=False) + "," for p in reversed(out)).rstrip(",")
+    neu = ",\n".join(" " + json.dumps(p, ensure_ascii=False) for p in out)
     ZIEL.write_text(vor + "\n" + neu + "\n];\n", encoding="utf-8")
     print("geschrieben:", ZIEL)
 
