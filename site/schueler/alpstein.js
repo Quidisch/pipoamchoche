@@ -77,6 +77,9 @@ function zeit(d = new Date()){
   return { offen: !!jetzt, bis: jetzt ? (jetzt[1] >= 24 * 60 ? "Mitternacht" : hm(jetzt[1]) + " Uhr") : "", naechst: n ? hm(n[0]) : "" };
 }
 let TEST = false;
+/* Pipo 18.12.: vergangene Spiele bleiben spielbar, aber man kann nichts mehr verdienen (keine Sterne, keine Rangliste) */
+let VERG = false;
+const VERG_TEXT = "Vergangenes Spiel: Du kannst weiter üben, aber hier gibt es keine Sterne mehr zu verdienen.";
 /* ---------- Alle Kinder (Pipo 10.12. «mit Highscore»): «Bester von allen» und Durchschnitt pro Spiel ----------
    Firestore alpsteinRekord/{f1,f2,f3,w,p} = { n: Anzahl Spiele, s: Summe, b: Bestwert }, ohne Namen und Zeiten.
    Fernrohr: Punkte (höher = besser, zählt auch verloren). Wegweiser + Profi: Sekunden (tiefer = besser, nur fertig). Regeln: firestore.rules (alpsteinRekord). */
@@ -341,6 +344,7 @@ function menu(){
   m.innerHTML = `<div class="ab-karte">
     <div class="ab-kopf"><span class="ab-ksepp">${SEPP_KLEIN}</span><div><h2>Alpstein-Blick</h2>
       <p>Steinbock Sepp kennt jeden Gipfel im Alpstein. Kennst du sie auch? Zeig ihm die Orte vom Blatt «Blick zum Säntis».</p></div></div>
+    ${VERG ? `<p class="ab-verg">${VERG_TEXT}</p>` : ""}
     ${offen ? "" : `<p class="ab-schlaf">Sepp schläft gerade${z.naechst ? `, wieder wach ab ${esc(z.naechst)} Uhr` : ""}. Du kannst das Bild trotzdem entdecken.</p>`}
     <button class="ab-wahl ab-entdecken" data-start="e"><b>Zum Anfangen</b><strong>Entdecken</strong><span>Tippe auf die Nummern und lerne die 14 Orte kennen.</span>
       <small>${P.gesehen.length ? `${Math.min(14, P.gesehen.length)} von 14 entdeckt` : ""}</small></button>
@@ -415,7 +419,7 @@ function entdecke(n){
   seppHuepf(o.x, o.y); ton("klick");
   $(".ab-bar").innerHTML = `<div class="ab-info"><span class="ab-inr">${o.n}</span><div><b>${esc(o.name)}</b> <span class="ab-art">${esc(o.art)}</span><p>${esc(o.info)}</p></div>
     <button class="ab-knopf" data-weiter>Weiter</button></div>`;
-  if (P.gesehen.length === 14 && !P.sterne.e){ P.sterne.e = 1; save(); setTimeout(() => meldung("Du hast alle 14 Orte entdeckt!", "gut"), 400); ton("sieg"); }
+  if (P.gesehen.length === 14 && !P.sterne.e && !VERG){ P.sterne.e = 1; save(); setTimeout(() => meldung("Du hast alle 14 Orte entdeckt!", "gut"), 400); ton("sieg"); }
 }
 
 /* ---------- Fernrohr-Suche ---------- */
@@ -543,10 +547,10 @@ function ende(geschafft){
   const sek = (performance.now() - g.start) / 1000; hud();
   const st = geschafft ? sterneVon(g.fehler) : 0;
   let rekord = false;
-  if (st > (P.sterne[g.id] || 0)) P.sterne[g.id] = st;
+  if (!VERG && st > (P.sterne[g.id] || 0)) P.sterne[g.id] = st;
   if (geschafft && g.typ === "such" && g.punkte > (P.best[g.id] || 0)){ P.best[g.id] = g.punkte; rekord = true; }
   if (geschafft && istZeit(g.id) && (!P.best[g.id] || sek < P.best[g.id])){ P.best[g.id] = Math.round(sek); rekord = true; }
-  if (g.typ === "such") alleMelden(g.id, g.punkte); else if (geschafft) alleMelden(g.id, sek);
+  if (VERG); else if (g.typ === "such") alleMelden(g.id, g.punkte); else if (geschafft) alleMelden(g.id, sek);
   save();
   ton(geschafft ? "sieg" : "falsch"); if (geschafft) setTimeout(() => ton("meck"), 900);
   if (geschafft) seppHuepf(565, 59);
@@ -560,7 +564,8 @@ function ende(geschafft){
     <div class="ab-knoepfe"><button class="ab-knopf" data-nochmal="${g.id}">Nochmals</button>
       ${geschafft && nachste ? `<button class="ab-knopf gelb" data-start="${nachste}">Weiter: ${esc(SPIELE[nachste].name)}</button>` : ""}
       <button class="ab-knopf hell" data-menu>Andere Spiele</button></div>
-    ${alleText(g.id) ? `<p class="ab-alle2">${esc(alleText(g.id))}</p>` : ""}</div>`;
+    ${alleText(g.id) ? `<p class="ab-alle2">${esc(alleText(g.id))}</p>` : ""}
+    ${VERG ? `<p class="ab-verg">${VERG_TEXT}</p>` : ""}</div>`;
   $(".ab-bar").innerHTML = "";
   G = Object.assign(g, { fertig: true });
 }
@@ -568,5 +573,5 @@ function ende(geschafft){
 /* ---------- Für den Schülerbereich ---------- */
 function stand(){ const ids = Object.keys(SPIELE); return { sterne: ids.reduce((s, k) => s + (P.sterne[k] || 0), 0), von: ids.length * 3 }; }
 document.addEventListener("keydown", e => { if (ov && e.key === "Escape" && !window.Mitnehmen?.offen()){ if (G) menu(); else close(); } });
-window.AlpsteinBlick = { open, close, offen: () => !!ov, stand, bild, zeit, test(t){ TEST = !!t; } };
+window.AlpsteinBlick = { open, close, offen: () => !!ov, stand, bild, zeit, test(t){ TEST = !!t; }, vergangen(v){ VERG = !!v; } };
 })();

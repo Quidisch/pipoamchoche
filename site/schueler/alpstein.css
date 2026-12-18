@@ -228,3 +228,4 @@ body.ab-open>:not(.ab){visibility:hidden}
 .ab-map.nacht .ab-nebel ellipse{fill:#1b2748;opacity:.7}
 @keyframes ab-blitz{0%,61%,64%,67%,100%{opacity:.94}62%,65.5%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.ab-map.nacht .ab-nebel rect{animation:none}}
+.ab-verg{background:#fff3d6;color:#5a3a12;border:2px dashed #c98a2b;border-radius:12px;padding:10px 12px;margin-top:12px!important;font-weight:700}

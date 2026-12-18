@@ -272,3 +272,4 @@ body.gj-open>:not(.gj){visibility:hidden}
   .gj-mk{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){.gj *{animation:none!important;transition:none!important}}
+.gj-verg{background:#fff3d6;color:#5a3a12!important;border:2px dashed #c98a2b;border-radius:14px;padding:10px 14px;margin-top:12px!important;font-weight:700}

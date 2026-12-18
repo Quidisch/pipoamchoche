@@ -79,18 +79,37 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) rend
    Erst sichtbar, wenn Pipo es freigibt (GEMEINDEN_FREI); bis dahin nur mit #test-gemeinden. */
 const GEMEINDEN_FREI = false; /* Pipo 17.12. 14.56: «im Moment offline, nichts löschen» (vorher true seit 8.12.) */ /* Pipo 8.12. 16.23: «live stellen» → für alle Kinder sichtbar */
 const gemBox = document.getElementById("sgemeinden");
+/* Pipo 18.12.: «auch vergangene Spiele auflisten, aber bei diesen kann man nichts mehr verdienen».
+   Ein Spiel, das nicht mehr frei ist (…_FREI = false), steht unten im Reiter «Vergangene Spiele»: spielbar zum Üben,
+   aber ohne Sterne und ohne Rangliste (vergangen(true) im Spiel). */
+const vergSp = document.getElementById("svergsp"), vergKnopf = document.getElementById("svergknopf"), vergInhalt = document.getElementById("svergbox"), vergListe = document.getElementById("svergliste");
+let vergAuf = LS.get("schueler.vergSpieleAuf", false);
+const VERG_KLEIN = "Vergangenes Spiel: nur noch zum Üben, hier gibt es keine Sterne mehr.";
+function spielPlatz(box, verg){
+  if (!box || !vergListe) return;
+  if (verg){ if (box.parentNode !== vergListe) vergListe.append(box); }
+  else if (box.parentNode === vergListe) spielInhalt.insertBefore(box, vergSp);
+}
+function renderVergangene(){
+  if (!vergSp) return;
+  const n = [...vergListe.children].filter(b => !b.hidden).length;
+  vergSp.hidden = !n; vergInhalt.hidden = !vergAuf;
+  vergKnopf.setAttribute("aria-expanded", vergAuf);
+  vergKnopf.querySelector("small").textContent = n;
+}
+vergKnopf?.addEventListener("click", () => { vergAuf = !vergAuf; LS.set("schueler.vergSpieleAuf", vergAuf); renderVergangene(); });
 function renderGemeinden(){
-  const J = window.GemeindeJagd, test = testIds.has("gemeinden"), da = !!J && (GEMEINDEN_FREI || test);
+  const J = window.GemeindeJagd, test = testIds.has("gemeinden"), verg = !(GEMEINDEN_FREI || test), da = !!J;
   if (!gemBox) return;
   if (!da){ gemBox.hidden = true; gemBox.innerHTML = ""; return; }
-  J.test(test);
+  J.test(test); J.vergangen?.(verg); spielPlatz(gemBox, verg);
   const v = J.stand(), z = J.zeit(), offen = z.offen || test;
   gemBox.hidden = false;
-  gemBox.innerHTML = `<button class="s-biberk s-gemk" data-spiel="gemeinden" aria-label="Gemeinde-Jagd spielen">
+  gemBox.innerHTML = `<button class="s-biberk s-gemk${verg ? " s-vergk" : ""}" data-spiel="gemeinden" aria-label="Gemeinde-Jagd ${verg ? "üben (vergangenes Spiel)" : "spielen"}">
     <span class="s-bk-bild" aria-hidden="true">${J.bild()}</span>
     <span class="s-bk-text"><b>Gemeinde-Jagd</b><span>NMG: Die Geissen sind ausgebüxt! Hilf Bläss, sie in den Appenzeller Gemeinden zu fangen.</span>
-      <small>${offen ? (v.sterne ? `Deine Sterne: ${v.sterne} von ${v.von}` : "Geissen-Jagd und Puzzle mit allen 20 Gemeinden und 5 Bezirken") : `Bläss schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
-    <span class="s-bk-go">${offen ? "Spielen" : "Anschauen"}</span></button>`;
+      <small>${verg ? VERG_KLEIN : offen ? (v.sterne ? `Deine Sterne: ${v.sterne} von ${v.von}` : "Geissen-Jagd und Puzzle mit allen 20 Gemeinden und 5 Bezirken") : `Bläss schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
+    <span class="s-bk-go">${!offen ? "Anschauen" : verg ? "Üben" : "Spielen"}</span></button>`;
 }
 gemBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.GemeindeJagd.open(); } });
 setInterval(() => { if (!document.hidden){ renderGemeinden(); renderSpielKnopf(); } }, 60000);
@@ -99,17 +118,17 @@ setInterval(() => { if (!document.hidden){ renderGemeinden(); renderSpielKnopf()
 const ALPSTEIN_FREI = false; /* Pipo 17.12. 14.56: «im Moment offline, nichts löschen» (vorher true seit 10.12.) */ /* Pipo 10.12. 9.46: «gut hochladen» → für alle Kinder sichtbar */
 const alpBox = document.getElementById("salpstein");
 function renderAlpstein(){
-  const A = window.AlpsteinBlick, test = testIds.has("alpstein"), da = !!A && (ALPSTEIN_FREI || test);
+  const A = window.AlpsteinBlick, test = testIds.has("alpstein"), verg = !(ALPSTEIN_FREI || test), da = !!A;
   if (!alpBox) return;
   if (!da){ alpBox.hidden = true; alpBox.innerHTML = ""; return; }
-  A.test(test);
+  A.test(test); A.vergangen?.(verg); spielPlatz(alpBox, verg);
   const v = A.stand(), z = A.zeit(), offen = z.offen || test;
   alpBox.hidden = false;
-  alpBox.innerHTML = `<button class="s-biberk s-alpk" data-spiel="alpstein" aria-label="Alpstein-Blick spielen">
+  alpBox.innerHTML = `<button class="s-biberk s-alpk${verg ? " s-vergk" : ""}" data-spiel="alpstein" aria-label="Alpstein-Blick ${verg ? "üben (vergangenes Spiel)" : "spielen"}">
     <span class="s-bk-bild" aria-hidden="true">${A.bild()}</span>
     <span class="s-bk-text"><b>Alpstein-Blick</b><span>NMG: Steinbock Sepp zeigt dir den Alpstein. Finde Säntis, Seealpsee und Co. mit dem Fernrohr!</span>
-      <small>${offen ? (v.sterne ? `Deine Sterne: ${v.sterne} von ${v.von}` : "Fernrohr-Suche, Wegweiser und Nummern-Profi mit allen 14 Orten") : `Sepp schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
-    <span class="s-bk-go">${offen ? "Spielen" : "Anschauen"}</span></button>`;
+      <small>${verg ? VERG_KLEIN : offen ? (v.sterne ? `Deine Sterne: ${v.sterne} von ${v.von}` : "Fernrohr-Suche, Wegweiser und Nummern-Profi mit allen 14 Orten") : `Sepp schläft gerade${z.naechst ? `, wieder ab ${E(z.naechst)} Uhr` : ""}.`}</small></span>
+    <span class="s-bk-go">${!offen ? "Anschauen" : verg ? "Üben" : "Spielen"}</span></button>`;
 }
 alpBox?.addEventListener("click", e => { if (e.target.closest("[data-spiel]")){ back = null; window.AlpsteinBlick.open(); } });
 setInterval(() => { if (!document.hidden) renderAlpstein(); }, 60000);
@@ -141,11 +160,12 @@ const spielBox = document.getElementById("sspiele"), spielKnopf = document.getEl
 let spieleAuf = LS.get("schueler.spieleAuf", false);
 function renderSpielKnopf(){
   if (!spielBox) return;
-  const n = [biberBox, gemBox, alpBox, rennBox].filter(b => b && !b.hidden).length;
-  spielBox.hidden = !n || stufe === "6. Klasse";
+  const jetzt = [biberBox, gemBox, alpBox, rennBox].filter(b => b && !b.hidden && b.parentNode !== vergListe), n = jetzt.length;
+  renderVergangene();
+  spielBox.hidden = (!n && (!vergSp || vergSp.hidden)) || stufe === "6. Klasse";
   spielInhalt.hidden = !spieleAuf;
   spielKnopf.setAttribute("aria-expanded", spieleAuf);
-  spielKnopf.innerHTML = `<span class="s-sk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span><span class="s-sk-text"><b>Spiele 5. Klasse</b><small>${n === 1 ? "1 Spiel" : `${n} Spiele`}: ${[!biberBox.hidden && "Biber-Sprung", !gemBox.hidden && "Gemeinde-Jagd", alpBox && !alpBox.hidden && "Alpstein-Blick", rennBox && !rennBox.hidden && "Kopfrechnen-Rennen"].filter(Boolean).join(", ").replace(/, ([^,]*)$/, " und $1")}</small></span><span class="s-sk-pfeil" aria-hidden="true"></span>`;
+  spielKnopf.innerHTML = `<span class="s-sk-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span><span class="s-sk-text"><b>Spiele 5. Klasse</b><small>${n ? `${n === 1 ? "1 Spiel" : `${n} Spiele`}: ${jetzt.map(x => ({ sbiber: "Biber-Sprung", sgemeinden: "Gemeinde-Jagd", salpstein: "Alpstein-Blick", srennen: "Kopfrechnen-Rennen" })[x.id]).join(", ").replace(/, ([^,]*)$/, " und $1")}` : "Vergangene Spiele zum Üben"}</small></span><span class="s-sk-pfeil" aria-hidden="true"></span>`;
 }
 spielKnopf?.addEventListener("click", () => { spieleAuf = !spieleAuf; LS.set("schueler.spieleAuf", spieleAuf); renderSpielKnopf(); });
 /* Pipo 11.12.: NMG-Spiel «Schweiz-Reise» (Kantone und Hauptorte) für die 6. Klasse, eigener Knopf «Spiele 6. Klasse».
