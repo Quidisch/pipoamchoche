@@ -315,3 +315,5 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-lwahl{display:flex;gap:6px;flex-wrap:wrap}
 .kh-ltab{width:100%;border-collapse:collapse;font-size:.85rem}.kh-ltab th,.kh-ltab td{padding:5px 6px;border-bottom:1px solid #e8dcc4;text-align:left}.kh-ltab th{font-size:.75rem;color:#6a5a48}
 .kh-lfehler{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid #e8dcc4}.kh-lfehler small{grid-column:1/-1;color:#6a5a48}.kh-lzahl{font-weight:800;color:#b03a2a}
+.kh-lern.rechts{left:auto;right:12px}.kh-lern.unten{top:auto;bottom:44px}
+@media (max-width:700px){.kh-lern.rechts{left:auto;right:8px}}

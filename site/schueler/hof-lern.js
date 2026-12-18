@@ -6,18 +6,25 @@
   const I = () => window.KlassenHof._innen();
   const E = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const feldOffen = () => Object.values(I().S.felder || {}).filter(Boolean);
+  /* Pipo 18.12.: «erste Schritte geht nicht weiter» → Ziel ist immer ein passendes Feld (leer zum Säen, gesät zum Giessen, reif zum Ernten) */
+  const feld = pruef => { const { S, FELDER, lv, feldStufe } = I(); const f = FELDER.find(f => lv() >= f.ab && pruef(S.felder[f.x + "," + f.y], feldStufe)); return f ? [f.x, f.y] : [1, 5]; };
+  const leer = () => feld(f => !f || (!f.c && !f.unkraut));
+  const gesaet = () => feld((f, st) => f && f.c && st(f) < 3);
+  const reif = () => feld((f, st) => f && f.c && st(f) >= 3);
   const SCHRITTE = [
-    { t: "Säe Weizen", x: "Tippe auf ein braunes Feld oben links und säe Weizen. Für jede Arbeit löst du eine kleine Aufgabe.", ziel: [1, 5], wort: /gesät/ },
-    { t: "Giess das Feld", x: "Pflanzen wachsen schneller mit Wasser. Tippe nochmals auf dein Feld und giess es.", ziel: [1, 5], wort: /gegossen/ },
+    { t: "Säe Weizen", x: "Tippe auf ein leeres braunes Feld (der gelbe Pfeil zeigt eins) und säe Weizen. Für jede Arbeit löst du eine kleine Aufgabe.", ziel: leer, wort: /gesät/ },
+    { t: "Giess das Feld", x: "Pflanzen wachsen schneller mit Wasser. Tippe nochmals auf dein Feld und giess es.", ziel: gesaet, wort: /gegossen/ },
     { t: "Hol Holz im Wald", x: "Oben im Wald gibt es Holz. Tippe auf einen Baum. Holz brauchst du für Zäune und Häuser.", ziel: [6, 3], merk: "holz", ok: m => (I().S.lager.holz || 0) > m },
     { t: "Bau einen Zaun", x: "Beim Hühnerhaus fehlt noch ein Zaun. Tippe auf das Hühnerhaus und wähle «Zuerst einen Zaun bauen». Dann ziehen die Hühner ein.", ziel: [2, 15], ok: () => !!(I().S.bau.p0 && I().S.bau.p0.zaun) },
     { t: "Geh ins Hühnerhaus", x: "Tippe auf das Hühnerhaus und wähle «Hineingehen». Drinnen sammelst du die Eier ein.", ziel: [2, 15], ok: () => !!((I().S.innen || {}).p0) },
-    { t: "Ernte den Weizen", x: "Ist dein Weizen gelb und reif? Dann tippe darauf und ernte ihn. Reife Felder funkeln.", ziel: [1, 5], merk: "weizen", ok: m => (I().S.lager.weizen || 0) > m },
+    { t: "Ernte den Weizen", x: "Ist dein Weizen gelb und reif? Dann tippe darauf und ernte ihn. Reife Felder funkeln.", ziel: reif, merk: "weizen", ok: m => (I().S.lager.weizen || 0) > m },
     { t: "Liefere eine Bestellung", x: "Im Rathaus hängt die Bestelltafel. Die Leute aus dem Dorf brauchen Waren. Liefere eine Bestellung und verdiene Taler.", ziel: [15, 10], ok: () => (I().S.log || []).some(l => l.n === I().S.ich && /Bestellung geliefert/.test(l.w)) },
     { t: "Schlag ein Gebäude vor", x: "Tippe auf einen leeren Bauplatz mit Schild und schlag ein Gebäude vor. Ein anderes Kind muss Ja sagen, dann baut die Klasse es gemeinsam.", ziel: [12, 5], ok: () => Object.values(I().S.bau).some(b => b && b.id !== "rathaus" && b.id !== "huehnerhaus") }
   ];
+  let zCache = null, zT = 0;
+  const zielVon = s => { if (typeof s.ziel !== "function") return s.ziel; const n = performance.now(); if (!zCache || zCache.s !== s || n - zT > 1000){ zCache = { s, z: s.ziel() }; zT = n; } return zCache.z; };
   const LOHN = { xp: 25, taler: 10 };
-  let karte = null, zuletzt = 0, klein = false;
+  let karte = null, zuletzt = 0, klein = false, blink = 0;
 
   /* Fortschritt pro Kind (Gerät), nicht im gemeinsamen Dorf */
   const LKEY = "schueler.hof.lern"; let LS = null;
@@ -28,7 +35,7 @@
     const L = stand();
     if (!karte || !welt.contains(karte)){ karte = document.createElement("div"); karte.className = "kh-lern"; welt.appendChild(karte);
       karte.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-        if (b.dataset.lern === "zeig"){ const s = SCHRITTE[stand().n]; if (s){ const { T } = I(), c = window.KlassenHof._cam(), cv = ov.querySelector("canvas"); KlassenHof._schau(s.ziel[0] * T - cv.width / 2, s.ziel[1] * T - cv.height / 2); } }
+        if (b.dataset.lern === "zeig"){ const s = SCHRITTE[stand().n]; if (s){ const { T } = I(), cv = ov.querySelector("canvas"), z = zielVon(s); KlassenHof._schau(z[0] * T - cv.width / 2, z[1] * T - cv.height / 2); blink = performance.now() + 4000; seite(); } }
         if (b.dataset.lern === "klein"){ klein = !klein; zeigen(); }
         if (b.dataset.lern === "fertig"){ const S = I().S; S.lern.n = SCHRITTE.length + 1; merken(); karte.remove(); karte = null; } }); }
     if (L.n > SCHRITTE.length){ karte.remove(); karte = null; return; }
@@ -46,14 +53,22 @@
       L.n++; L.merk = null; stand(); merken(); I().speichern(); I().oben(); I().levelPruefen(); zeigen(); }
   }
   /* Aus hof.js zeichnen: Pfeil auf das Ziel + jede Sekunde prüfen */
+  /* Pipo 18.12.: «es wird verdeckt» → die Karte geht auf die Seite, wo das Ziel nicht ist */
+  function seite(){
+    const L = stand(), s = SCHRITTE[L.n], ov = I().ov(); if (!karte || !s || !ov) return;
+    const cv = ov.querySelector("canvas"), c = KlassenHof._cam(), { T } = I();
+    const z = zielVon(s), sx = (z[0] * T + 8 - c.x) / cv.width, sy = (z[1] * T - c.y) / cv.height;
+    karte.classList.toggle("rechts", sx < .5); karte.classList.toggle("unten", sy < .45 && sx >= .5);
+  }
   function zeichnen(g, t){
     const S = I().S; if (!S) return; const L = stand();
-    if (t - zuletzt > 1000){ zuletzt = t; pruefen(); if (!karte && L.n <= SCHRITTE.length) zeigen(); }
+    if (t - zuletzt > 1000){ zuletzt = t; pruefen(); if (!karte && L.n <= SCHRITTE.length) zeigen(); seite(); }
     if (L.n >= SCHRITTE.length) return;
-    const s = SCHRITTE[L.n], { R, T } = I(), x = s.ziel[0] * T + 8, y = s.ziel[1] * T - 14 - Math.round(Math.abs(Math.sin(t / 250)) * 6), K = "#2b1d14";
+    const s = SCHRITTE[L.n], { R, T } = I(), z = zielVon(s), x = z[0] * T + 8, y = z[1] * T - 14 - Math.round(Math.abs(Math.sin(t / 250)) * 6), K = "#2b1d14";
     R(g, x - 5, y - 9, 10, 7, K); R(g, x - 4, y - 8, 8, 5, "#f0c040"); R(g, x - 7, y - 3, 14, 2, K); R(g, x - 5, y - 1, 10, 2, K); R(g, x - 3, y + 1, 6, 2, K); R(g, x - 1, y + 3, 2, 2, K);
     R(g, x - 6, y - 3, 12, 1, "#f0c040"); R(g, x - 4, y - 1, 8, 1, "#f0c040"); R(g, x - 2, y + 1, 4, 1, "#f0c040");
-    g.save(); g.globalAlpha = .35 + Math.sin(t / 200) * .15; g.strokeStyle = "#f8e070"; g.lineWidth = 2; g.strokeRect(s.ziel[0] * T + 1, s.ziel[1] * T + 1, T - 2, T - 2); g.restore();
+    g.save(); g.globalAlpha = .35 + Math.sin(t / 200) * .15; g.strokeStyle = "#f8e070"; g.lineWidth = 2; g.strokeRect(z[0] * T + 1, z[1] * T + 1, T - 2, T - 2); g.restore();
+    if (performance.now() < blink){ const k = (performance.now() % 800) / 800, r = 6 + k * 22; g.save(); g.globalAlpha = 1 - k; g.strokeStyle = "#fff4a0"; g.lineWidth = 2; g.strokeRect(z[0] * T + 8 - r, z[1] * T + 8 - r, r * 2, r * 2); g.restore(); }
   }
   function neu(){ karte = null; LS = null; }
   function tat(n, w){ const S = I().S; if (!S || n !== S.ich) return; const L = stand(), st = SCHRITTE[L.n]; if (st && st.wort && st.wort.test(w)){ L.tat = true; merken(); } }
