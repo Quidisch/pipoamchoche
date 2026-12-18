@@ -1214,7 +1214,12 @@
         continue; }
       if (!b){ objekte.push({ y: py + 2, d: () => platzLeer(p, t) }); continue; }
       const def = gebDef(b.id), gx = px + Math.floor((p.w - def.w) * T / 2), gy = py + (p.h - def.h) * T;
-      if (vorschlagOffen(b)){ objekte.push({ y: py + 2, d: () => { platzLeer(p, t); const sx = px + p.w * T / 2 - 4, sy = py + 3, k = Math.floor(t / 500) % 2; R(g, sx - 1, sy - 1, 10, 9, K); R(g, sx, sy, 8, 7, "#f0c040"); R(g, sx + 2, sy + 1, 4, 1, K); R(g, sx + 5, sy + 2, 1, 1, K); R(g, sx + 3, sy + 3, 2, 1, K); R(g, sx + 3, sy + 5, 2, 1, K); if (k){ g.save(); g.globalAlpha = .3; g.drawImage(gebaeudeBild(def, 1, 0).c, gx, gy - 14); g.restore(); } } }); continue; }
+      if (vorschlagOffen(b)){ objekte.push({ y: py + 2, d: () => { platzLeer(p, t); const k = Math.floor(t / 500) % 2; if (k){ g.save(); g.globalAlpha = .3; g.drawImage(gebaeudeBild(def, 1, 0).c, gx, gy - 14); g.restore(); }
+        /* Pipo 18.12.: «das Fragezeichen bei den Anfragen für den Bau grösser» → grosses Schild mit Fragezeichen, wippt leicht */
+        const sx = Math.round(px + p.w * T / 2 - 9), sy = Math.round(py - 6 + Math.sin(t / 300) * 1.5);
+        R(g, sx - 1, sy - 1, 20, 22, K); R(g, sx, sy, 18, 20, "#f0c040"); R(g, sx, sy, 18, 2, "#f8e070"); R(g, sx, sy + 18, 18, 2, "#c89a20"); R(g, sx + 8, sy + 21, 2, 4, K);
+        [".###.", "#...#", "....#", "..##.", "..#..", ".....", "..#.."].forEach((z, r) => [...z].forEach((c, q) => { if (c === "#") R(g, sx + 4 + q * 2, sy + 3 + r * 2, 2, 2, K); }));
+      } }); continue; }
       if (!b.fertig){ objekte.push({ y: py + p.h * T - 2, d: () => baustelle(p, b, def, gx, gy, t) }); continue; }
       const gl = glanz(b), sm = gl < 30 ? 2 : gl < 60 ? 1 : 0, info = gebaeudeBild(def, b.stufe, sm, b.aus);
       objekte.push({ y: def.aussehen.form === "gehege" ? gy + 2 : gy + def.h * T - 2, d: () => {
