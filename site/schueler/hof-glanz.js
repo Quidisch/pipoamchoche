@@ -434,5 +434,7 @@
   }
   function rolleText(n){ const r = rolleVon(n); return r ? r.n : ""; }
 
-  window.KlassenHofGlanz = { boden, objekte, vorne, bau, klick: evKlick, bonus, merken, buchMenu, chip, echtWetter, rolleText, auftragMenu, rolleMenu, _auftrag: auftrag, _ereignis: ereignis, _staub: staubwolke, buchIcon, _evNeu: () => { evCache = null; return evDinge(); } };
+  /* Pipo 18.12.: «wenn ein Tier ausbüxt, muss es nicht mehr im Gehege sein» → Nummer des ausgebüxten Tiers (oder null) */
+  function ausgebuext(){ try { const e = ereignis(), ev = evDinge(); return ev && ev.art === "tier" && ev.tier && !(e.weg && e.weg.tier) ? ev.tier.u : null; } catch (x){ return null; } }
+  window.KlassenHofGlanz = { ausgebuext, boden, objekte, vorne, bau, klick: evKlick, bonus, merken, buchMenu, chip, echtWetter, rolleText, auftragMenu, rolleMenu, _auftrag: auftrag, _ereignis: ereignis, _staub: staubwolke, buchIcon, _evNeu: () => { evCache = null; return evDinge(); } };
 })();
