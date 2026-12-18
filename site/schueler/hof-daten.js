@@ -173,6 +173,8 @@
     T("yak", "Yak", "berg", "gross", 13, "weizen", { B: "#3a2a22", L: "#5a4232", D: "#1a1210", N: "#8a7a6a", H: "#f0e8dc" }, 0, 1),
     T("alpendohle", "Alpendohle", "berg", "vogel", 7, "heidelbeere", { B: "#2a2a30", L: "#3a3a42", D: "#c8402e", N: "#f0d040" }),
     T("rotpanda", "Roter Panda", "berg", "klein", 14, "heidelbeere", { B: "#c8502a", L: "#f8f0dc", D: "#2a1a12", N: "#2a1a12", T: "#c8502a" }, "ring"),
+    /* Pipo 18.12.: «Nebelparder und Panda dazufügen» */
+    T("panda", "Grosser Panda", "berg", "baer", 16, "salat", { B: "#f4f2ec", L: "#ffffff", D: "#1e1e22", N: "#1e1e22", P: "#1e1e22" }, "panda"),
     /* Savanne */
     T("loewe", "Löwe", "savanne", "katze", 12, "eier", { B: "#d8a050", L: "#f0d8a0", D: "#6a4a22", N: "#8a5a3a", H: "#8a4a1a" }, 0, 3),
     T("gepard", "Gepard", "savanne", "katze", 13, "eier", { B: "#e8c060", L: "#f8ecc8", D: "#5a4222", N: "#2a1a12", P: "#2a1a12" }, "flecken"),
@@ -206,6 +208,7 @@
     T("papagei", "Papagei", "dschungel", "vogel", 10, "mais", { B: "#d8302a", L: "#f0c040", D: "#3e5a8a", N: "#f8f0dc", T: "#3e5aa8" }),
     T("tukan", "Tukan", "dschungel", "vogel", 13, "erdbeere", { B: "#2a2a2a", L: "#f8f0dc", D: "#3a3a3a", N: "#f08a20" }),
     T("chamaeleon", "Chamäleon", "dschungel", "reptil", 14, "salat", { B: "#5ab84a", L: "#a8e070", D: "#2e6a2a", N: "#5ab84a", P: "#f0d040" }, "streifen"),
+    T("nebelparder", "Nebelparder", "dschungel", "katze", 17, "eier", { B: "#d8b47c", L: "#f4e8cc", D: "#3a2a1a", N: "#c89080", P: "#2e2216", M: "#8a6a44", T: "#d8b47c" }, "wolken"),
     T("panther", "Schwarzer Panther", "dschungel", "katze", 22, "eier", { B: "#2a2a32", L: "#3a3a44", D: "#1a1a22", N: "#4a4a54" }),
     /* Polarwelt */
     T("eisbaer", "Eisbär", "polar", "baer", 18, "fisch", { B: "#f4f4ee", L: "#ffffff", D: "#c8c8c0", N: "#2a2a2a" }),

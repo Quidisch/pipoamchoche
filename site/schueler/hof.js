@@ -170,6 +170,17 @@
         if ((ch === "B" || (ch === "T" && a.m === "flecken")) && c.P){
           if (a.m === "flecken" && (x * 7 + y * 5) % 6 === 0) col = c.P;
           if (a.m === "streifen" && x % 3 === 1 && y > 1) col = c.P;
+          /* Nebelparder: grosse Wolkenflecken mit dunklem Rand */
+          if (a.m === "wolken" && y > 1 && ((x / 3 | 0) + (y / 2 | 0)) % 2 === 0) col = (x % 3 === 0 || y % 2 === 0) ? c.P : c.M || c.P;
+        }
+        if (ch === "T" && a.m === "wolken" && x % 2 === 0) col = c.P;
+        /* Grosser Panda: schwarze Ohren, Augenflecken (Auge hell), Schulterband */
+        if (a.m === "panda"){
+          if (ch === "B" && y === 0) col = c.P;
+          if (ch === "B" && y === 2 && x <= 3) col = c.P;
+          if (ch === "E") col = "#f8f8f8";
+          if (ch === "B" && y >= 3 && y <= 5 && (x === 5 || x === 6)) col = c.P;
+          if (ch === "B" && y >= 7) col = c.P;
         }
         if (ch === "T" && a.m === "ring" && y % 2 === 0) col = c.P || c.D;
         if (ch === "P") col = (x + y) % 3 === 0 ? c.D : c.P || c.B;
