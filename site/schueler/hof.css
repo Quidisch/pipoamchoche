@@ -447,3 +447,4 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh .kh-tipp{position:absolute;z-index:60;display:flex;flex-direction:column;gap:2px;background:#fffaf0;color:#2b1d14;padding:8px 10px;box-shadow:0 0 0 2px #2b1d14,4px 4px 0 rgba(0,0,0,.25);font-size:13px;line-height:1.3;pointer-events:none}
 .kh .kh-tipp b{font-size:14px}
 .kh .kh-tipp[hidden]{display:none}
+.kh .kh-chatreiter{margin:8px 0 4px;flex-wrap:wrap}

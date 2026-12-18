@@ -2306,11 +2306,23 @@
     /* Pipo 18.12.: «Was sollen wir bauen» muss eine Antwort haben → Antworten (neue Sätze immer HINTEN anhängen, der Chat speichert die Nummer) */
     "Einen Stall für Tiere!", "Ein Gehege für den Tierpark!", "Ein neues Haus!", "Eine Werkstatt!", "Mehr Felder!", "Etwas am Strand!", "Deko für das Dorf!", "Ich weiss es noch nicht.",
     "Was machst du gerade?", "Wo bist du?", "Ich bin im Dorf.", "Ich bin in einem Haus.", "Ich bin am Strand.", "Was brauchen wir?", "Wie geht es dir?", "Mir geht es gut!",
-    "Ich muss jetzt gehen.", "Später vielleicht.", "Ich helfe dir!"];
+    "Ich muss jetzt gehen.", "Später vielleicht.", "Ich helfe dir!",
+    /* Pipo 18.12.: «noch viel mehr Chat-Nachrichten, aber schlau ordnen» (ab Nummer 43) */
+    "Guten Morgen!", "Guten Abend!", "Willkommen im Dorf!", "Schön, dass du da bist!", "Bis später!", "Gute Nacht!", "Hast du Zeit?", "Wer hilft mir?", "Was ist dein Lieblingstier?", "Wie heisst dein Tier?", "Wo finde ich Holz?", "Wo finde ich Steine?", "Wer giesst die Felder?", "Kommst du mit zum See?", "Wollen wir angeln gehen?", "Wollen wir zum Bahnhof gehen?", "Welches Level haben wir?", "Was machen wir zuerst?", "Ja, klar!", "Nein, leider nicht.", "Vielleicht.", "Ich habe gerade keine Zeit.", "Ich komme gleich.", "Einen Moment, bitte.", "Das weiss ich nicht.", "Ich mache das!", "Gute Frage!", "Der Schneeleopard!", "Die Lemuren!", "Der Panda!", "Die Kühe!", "Die Hühner!", "Die Pferde!", "Schau im Gehege nach!", "Im Wald.", "Im Steinbruch.", "Ich bin am See.", "Ich bin beim Bahnhof.", "Ich bin in der Altstadt.", "Ich bin im Rathaus.", "Ich säe Weizen.", "Ich angle.", "Ich putze die Häuser.", "Ich backe Brot.", "Ich mache Mehl.", "Ich stimme beim Bauen ab.", "Ich verkaufe Waren.", "Wir brauchen Weizen.", "Wir brauchen Mehl.", "Wir brauchen Bretter.", "Ich bringe Holz ins Lager.", "Zuerst die Felder!", "Zuerst bauen wir!", "Stimmst du mit Ja?", "Ich stimme mit Ja!", "Ich stimme mit Nein.", "Eine Windmühle!", "Eine Bäckerei!", "Lass uns ein Haus ausbauen!", "Toll!", "Wow, ist das schön!", "Das hast du gut gemacht!", "Danke für deine Hilfe!", "Gern geschehen!", "Das macht Spass!", "Wir sind ein gutes Team!", "Entschuldigung!", "Kein Problem!", "Mir ist langweilig.", "Ich bin müde.", "Mir geht es nicht so gut.", "Warte auf mich!", "Folge mir!", "Treffen wir uns beim Rathaus?", "Treffen wir uns beim Brunnen?", "Schau oben nach!"];
   /* Zu jeder Frage passende Antworten; sie stehen im Chat zuoberst, wenn jemand die Frage gestellt hat */
-  const CHAT_ANTWORT = { 4: [6, 7, 41], 5: [42, 6, 41, 7], 18: [24, 25, 26, 27, 28, 29, 30, 19, 31], 32: [10, 11, 12, 13, 14], 33: [34, 35, 36, 8], 37: [15, 16, 17, 28, 31], 38: [39, 6] };
-  const CHAT_GRUPPEN = [["Grüssen", [0, 1, 22, 38, 39, 40]], ["Fragen", [4, 5, 18, 32, 33, 37]], ["Antworten", [6, 7, 2, 23, 41, 42, 31]],
-    ["Bauen", [24, 25, 26, 27, 28, 29, 30, 19]], ["Arbeiten", [10, 11, 12, 13, 14, 15, 16, 17]], ["Treffen", [8, 9, 34, 35, 36]], ["Loben", [3, 20, 21]]];
+  const CHAT_ANTWORT = { 4: [6, 61, 7, 41, 64], 5: [42, 61, 65, 7, 64], 18: [24, 25, 26, 27, 28, 29, 30, 99, 100, 19, 101, 31], 32: [10, 11, 12, 13, 14, 83, 84, 85, 86, 87, 89],
+    33: [34, 35, 36, 77, 78, 79, 80, 81, 82], 37: [15, 16, 17, 90, 91, 92, 28, 31], 38: [39, 113, 112, 111], 49: [61, 65, 66, 64, 41], 50: [42, 68, 65], 51: [70, 71, 72, 73, 74, 75, 76],
+    52: [76, 67], 53: [77, 67], 54: [78, 67], 55: [68, 10, 64], 56: [61, 65, 62, 41], 57: [61, 6, 62, 41], 58: [61, 6, 62, 41], 59: [118, 67], 60: [94, 95, 15, 16, 67],
+    96: [97, 98, 63], 116: [61, 65, 62, 9], 117: [61, 65, 62, 9] };
+  const CHAT_GRUPPEN = [["Grüssen", [0, 43, 44, 45, 46, 1, 22, 47, 48, 40]],
+    ["Fragen", [4, 5, 49, 50, 18, 60, 32, 33, 37, 38, 51, 52, 53, 54, 55, 56, 57, 58, 59, 96, 116, 117]],
+    ["Antworten", [6, 61, 7, 62, 63, 41, 65, 66, 64, 2, 106, 110, 67, 31, 68, 42, 23, 69, 118]],
+    ["Arbeiten", [10, 11, 12, 13, 14, 83, 84, 85, 86, 87, 88, 89, 93, 15, 16, 17, 90, 91, 92, 94]],
+    ["Bauen", [24, 25, 26, 27, 28, 29, 30, 99, 100, 19, 101, 95, 97, 98]],
+    ["Tiere", [20, 70, 71, 72, 73, 74, 75, 76]],
+    ["Treffen", [8, 9, 114, 115, 116, 117, 34, 35, 36, 77, 78, 79, 80, 81, 82]],
+    ["Gefühle", [3, 102, 103, 104, 105, 21, 107, 108, 39, 113, 112, 111, 109]]];
+  let chatReiter = "Fragen";
   let chatGesehen = 0;
   /* Pipo 18.12.: «eine Chatfunktion nur für mich» → Herr Wetter (Pipos Konto oder Lehrer-Passwort) darf eigenen Text schreiben, Kinder nur feste Sätze */
   const chatText = c => c.x || CHAT[c.s] || "";
@@ -2327,7 +2339,9 @@
     const knopf = i => `<button type="button" data-chat="${i}">${E(CHAT[i])}</button>`;
     const frage = (S.chat || []).filter(c => c.n !== S.ich && (!c.an || c.an === S.ich) && (!an || c.n === an) && CHAT_ANTWORT[c.s] && c.z > jetzt() - 600000).pop();
     const oben = frage ? `<p class="kh-chatgr frage">Antwort an ${E(nameZeig(frage.n))} auf «${E(CHAT[frage.s])}»</p><div class="kh-chat">${CHAT_ANTWORT[frage.s].map(knopf).join("")}</div>` : "";
-    return oben + CHAT_GRUPPEN.map(([n, l]) => `<p class="kh-chatgr">${n}</p><div class="kh-chat">${l.map(knopf).join("")}</div>`).join("");
+    /* Reiter: nur eine Gruppe auf einmal, damit die vielen Sätze übersichtlich bleiben */
+    const gr = CHAT_GRUPPEN.find(([n]) => n === chatReiter) || CHAT_GRUPPEN[0];
+    return oben + `<div class="kh-kats kh-chatreiter">${CHAT_GRUPPEN.map(([n]) => `<button type="button" class="${n === gr[0] ? "an" : ""}" data-chatreiter="${n}">${n}</button>`).join("")}</div><div class="kh-chat">${gr[1].map(knopf).join("")}</div>`;
   }
   function chatMenu(an){
     const alt = (S.chat || []).filter(c => !an || c.an === an || c.n === an || !c.an).slice(-8).reverse()
@@ -2339,6 +2353,7 @@
       ${chatAuswahl(an)}${alt ? `<p><b>Zuletzt</b></p><ul class="kh-chatliste">${alt}</ul>` : ""}`, [], true);
     const box = m || ov;
     box.querySelectorAll("[data-chat]").forEach(b => b.onclick = () => chatSenden(an, +b.dataset.chat));
+    box.querySelectorAll("[data-chatreiter]").forEach(b => b.onclick = () => { chatReiter = b.dataset.chatreiter; chatMenu(an); });
     const fb = box.querySelector("[data-chatfrei]"); if (fb){ const inp = fb.parentNode.querySelector("input"); const los = () => { const t = String(inp.value).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 140); if (t) chatSenden(an, -1, t); };
       fb.onclick = los; inp.onkeydown = e => { if (e.key === "Enter") los(); }; }
     const pb = box.querySelector("[data-chatpw]"); if (pb) pb.onclick = async () => { const ok = (await sha(String(pb.parentNode.querySelector("input").value).trim())) === LEHRER_HASH; if (ok){ lehrerChat = true; chatMenu(an); } else hinweis("Das Passwort stimmt nicht."); };
