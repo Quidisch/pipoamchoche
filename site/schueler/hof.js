@@ -1053,7 +1053,7 @@
   function kiTun(l){
     if (l.echt){ if (l.dort){ pfadZu(l, l.dort[0], l.dort[1]); l.dort = null; } else l.warte = 1500; return; }   /* echte Kinder: laufen dorthin, wo sie auf ihrem Gerät sind */
     const vs = PLAETZE.find(p => vorschlagOffen(S.bau[p.id]) && S.bau[p.id].vorschlag.von !== l.n && jetzt() - S.bau[p.id].vorschlag.t > 45000);
-    if (vs && !l.npc && Math.random() < .3){ const b = S.bau[vs.id]; delete b.vorschlag; log(l.n, `hat Ja gesagt: ${gebDef(b.id).name} wird gebaut`); speichern(); }
+    if (vs && !l.npc && Math.random() < .3) stimmen(vs, l.n, true);
     if (l.helfer){ if (!helferAktiv(l.helfer)){ leute.splice(leute.indexOf(l), 1); log(l.n, "hat Feierabend"); speichern(); return; } HELFER[l.helfer].tun(l); return; }
     if (l.angler){ if (!anglerAktiv()){ leute.splice(leute.indexOf(l), 1); log("Fischer Ruedi", "hat Feierabend"); speichern(); return; }
       const y = 4 + Math.floor(Math.random() * 7) * 2 + (Math.random() < .5 ? 0 : 1), yy = y === 12 ? 13 : y; pfadZu(l, 20 * T + 10, yy * T + 12); l.arbeit = { art: "angeln", bx: 21.6 * T, by: yy * T + 9, profi: 1 }; return; }
@@ -1534,7 +1534,27 @@
       if ((await sha(m.querySelector("input").value)) !== LEHRER_HASH){ w.hidden = false; w.textContent = "Falsches Passwort."; return; }
       delete S.bau[p.id]; log("Herr Wetter", `hat ${def.name} abgerissen`); speichern(); zu(); };
   }
-  const vorschlagOffen = b => { if (!b || !b.vorschlag) return false; if (jetzt() - b.vorschlag.t >= 864e5){ delete b.vorschlag; return false; } return true; };
+  /* Pipo 18.12.: «ein Kind will 4 Hühnerställe bauen, dann ist der Bauplatz weg» → die Klasse stimmt ab: 2 Ja von anderen Kindern = bauen,
+     2 Nein = Platz wieder frei; nach 24 Std. entscheidet die Mehrheit (ohne Ja wird nicht gebaut). Jedes Kind hat höchstens 1 offenen Vorschlag. */
+  const JA_NOETIG = 2, NEIN_NOETIG = 2;
+  const zahl0 = o => Object.keys(o || {}).length;
+  function vorschlagOffen(b){
+    if (!b || !b.vorschlag) return false;
+    if (jetzt() - b.vorschlag.t >= 864e5){ const v = b.vorschlag, ja = zahl0(v.ja), nein = zahl0(v.nein), p = PLAETZE.find(q => S.bau[q.id] === b);
+      if (ja > 0 && ja > nein){ delete b.vorschlag; log("Die Klasse", `hat entschieden: ${gebDef(b.id).name} wird gebaut`); }
+      else if (p){ delete S.bau[p.id]; log("Die Klasse", `hat entschieden: ${gebDef(b.id).name} wird nicht gebaut`); }
+      return false; }
+    return true;
+  }
+  const meinVorschlag = () => PLAETZE.find(q => vorschlagOffen(S.bau[q.id]) && S.bau[q.id].vorschlag.von === S.ich);
+  function stimmen(p, wer, ja){
+    const b = S.bau[p.id]; if (!vorschlagOffen(b)) return; const v = b.vorschlag, def = gebDef(b.id);
+    v.ja ||= {}; v.nein ||= {}; delete v.ja[wer]; delete v.nein[wer]; (ja ? v.ja : v.nein)[wer] = 1;
+    log(wer, ja ? `stimmt für: ${def.name}` : `stimmt gegen: ${def.name}`);
+    if (zahl0(v.ja) >= JA_NOETIG){ delete b.vorschlag; log("Die Klasse", `hat Ja gesagt: ${def.name} wird gebaut`); }
+    else if (zahl0(v.nein) >= NEIN_NOETIG){ delete S.bau[p.id]; log("Die Klasse", `hat Nein gesagt: ${def.name} wird nicht gebaut, der Platz ist wieder frei`); }
+    speichern();
+  }
   function platzMenu(p, opt){
     const b = S.bau[p.id], cx = (p.x + p.w / 2) * T, cy = (p.y + p.h) * T + 6;
     if (!b && hindernis(p) > 0){ hindernisMenu(p); return; }
@@ -1543,10 +1563,11 @@
     /* Pipo 17.12.: «um etwas Neues zu bauen, muss ein anderes Kind Ja sagen, oder wenn niemand 24 h Ja sagt, wird es auch gebaut» */
     if (vorschlagOffen(b)){
       const v = b.vorschlag, rest = Math.max(1, Math.ceil((v.t + 864e5 - jetzt()) / 36e5)), mein = v.von === S.ich;
-      menu(`Vorschlag: ${def.name}`, `<div class="kh-tkopf"><img src="${gebUrl(def)}" alt=""><div><p><b>${E(v.von === S.ich ? "Du" : v.von)}</b> ${mein ? "schlägst" : "schlägt"} vor, hier ${E(def.name)} zu bauen. ${E(def.macht)}.</p><p>Ein anderes Kind muss <b>Ja</b> sagen. Sagt in 24 Stunden niemand Ja, wird es trotzdem gebaut (noch etwa ${rest} Std.).</p></div></div>`,
+      const ja = zahl0(v.ja), nein = zahl0(v.nein), gleich = Object.values(S.bau).filter(x => x.id === b.id && x !== b).length, ichJa = !!(v.ja || {})[S.ich], ichNein = !!(v.nein || {})[S.ich];
+      menu(`Abstimmung: ${def.name}`, `<div class="kh-tkopf"><img src="${gebUrl(def)}" alt=""><div><p><b>${E(v.von === S.ich ? "Du" : v.von)}</b> ${mein ? "schlägst" : "schlägt"} vor, hier ${E(def.name)} zu bauen. ${E(def.macht)}.${gleich ? ` Im Dorf gibt es schon ${gleich} davon.` : ""}</p><p>Die Klasse stimmt ab: Bei <b>${JA_NOETIG} Ja</b> wird gebaut, bei <b>${NEIN_NOETIG} Nein</b> wird der Platz wieder frei. Sonst entscheidet nach 24 Stunden die Mehrheit (noch etwa ${rest} Std.).</p><p>Stand: <b>${ja} Ja</b> und <b>${nein} Nein</b>.</p></div></div>`,
         mein ? [{ t: "Vorschlag zurückziehen", sub: "Der Bauplatz wird wieder frei", go: () => { delete S.bau[p.id]; log(S.ich, `hat den Vorschlag ${def.name} zurückgezogen`); speichern(); zu(); } }]
-          : [{ t: "Ja, bauen wir!", sub: "Dann können alle Sachen bringen", go: () => { delete b.vorschlag; log(S.ich, `hat Ja gesagt: ${def.name} wird gebaut`); S.rang[S.ich] = (S.rang[S.ich] || 0) + 1; speichern(); platzMenu(p); } },
-             { t: "Lieber etwas anderes", sub: "Anderes Gebäude vorschlagen", go: () => { delete S.bau[p.id]; log(S.ich, `möchte statt ${def.name} etwas anderes`); speichern(); bauKatalog(p); } }]);
+          : [{ t: ichJa ? "Du hast Ja gesagt" : "Ja, bauen wir!", sub: `${ja} von ${JA_NOETIG} Ja`, nein: ichJa ? "Du hast schon Ja gesagt" : "", go: () => { stimmen(p, S.ich, true); S.rang[S.ich] = (S.rang[S.ich] || 0) + 1; speichern(); platzMenu(p); } },
+             { t: ichNein ? "Du hast Nein gesagt" : "Nein, lieber nicht", sub: `${nein} von ${NEIN_NOETIG} Nein`, nein: ichNein ? "Du hast schon Nein gesagt" : "", go: () => { stimmen(p, S.ich, false); if (S.bau[p.id]) platzMenu(p); else zu(); } }]);
       return;
     }
     if (b.fertig && def.geh && !opt){ gehegeMenu(p.id); return; }
@@ -1870,9 +1891,9 @@
       const nicht = zu ? `ab Level ${d.lv}` : !passt ? "Platz zu klein" : schon ? `schon ${MAX_GLEICH} Mal gebaut` : "";
       return `<button class="kh-geb${nicht ? " zu" : ""}" data-geb="${d.id}" ${nicht ? `data-nein="${E(nicht)}"` : ""}><img src="${gebUrl(d)}" alt=""><b>${E(d.name)}</b><small>${nicht || (anz ? `${anz} von ${MAX_GLEICH} gebaut` : E(d.macht))}</small>${d.geh ? `<span class="kh-zoo">Tierpark</span>` : ""}<span class="kh-kost">${Object.entries(d.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`;
     }).join("");
-    menu("Was baut die Klasse hier?", `<p>Bauplatz ${p.w} × ${p.h}. Du schlägst ein Gebäude vor, ein anderes Kind sagt Ja, dann bringen alle Sachen.</p>${tabs}<div class="kh-gebs">${liste}</div>`, [], true);
+    menu("Was baut die Klasse hier?", `<p>Bauplatz ${p.w} × ${p.h}. Du schlägst ein Gebäude vor, die Klasse stimmt ab: Bei 2 Ja bringen alle Sachen. Du kannst immer nur einen Vorschlag offen haben.</p>${tabs}<div class="kh-gebs">${liste}</div>`, [], true);
     ov.querySelectorAll("[data-kat]").forEach(b => b.onclick = () => bauKatalog(p, b.dataset.kat));
-    ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
+    ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); const mv = meinVorschlag(); if (mv){ hinweis(`Du hast schon einen Vorschlag offen: ${gebDef(S.bau[mv.id].id).name}. Warte, bis die Klasse abgestimmt hat, oder ziehe ihn zurück.`, true); return; } S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
   }
   function dekoMenu(x, y){
     /* Pipo 17.12.: «Deko soll man auch einlagern können» → Dekolager S.dekoLager {id: Anzahl} */

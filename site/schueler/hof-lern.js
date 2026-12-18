@@ -27,7 +27,7 @@
     { t: "Geh ins Hühnerhaus", x: "Tippe auf das Hühnerhaus und wähle «Hineingehen». Drinnen siehst du die Hühner und sammelst Eier.", ziel: [2, 15], wort: /^$/, auch: drinnen },
     { t: "Ernte den Weizen", x: "Ist dein Weizen gelb und reif? Dann tippe darauf und ernte ihn. Reife Felder funkeln.", ziel: reif, wort: /geerntet/ },
     { t: "Liefere eine Bestellung", x: "Im Rathaus hängt die Bestelltafel. Die Leute aus dem Dorf brauchen Waren. Liefere eine Bestellung und verdiene Taler.", ziel: [15, 10], wort: /Bestellung geliefert/ },
-    { t: "Schlag ein Gebäude vor", x: "Tippe auf einen leeren Bauplatz mit Schild und schlag ein Gebäude vor. Ein anderes Kind muss Ja sagen, dann baut die Klasse es gemeinsam.", ziel: [12, 5], wort: /schlägt vor|hat Ja gesagt/ }
+    { t: "Schlag ein Gebäude vor", x: "Tippe auf einen leeren Bauplatz mit Schild und schlag ein Gebäude vor. Zwei andere Kinder müssen Ja sagen, dann baut die Klasse es gemeinsam.", ziel: [12, 5], wort: /schlägt vor|hat Ja gesagt/ }
   ];
 
   let zCache = null, zT = 0;
