@@ -54,11 +54,15 @@
   /* ================= Figuren ================= */
   const KIND = [
     ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kttttk..", ".kttttttk.", "ksttttttsk", ".kttttttk.", ".kppppppk.", ".kppkkppk.", ".kpk..kpk.", ".kbk..kbk.", ".kkk..kkk."],
-    ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kttttk..", ".kttttttk.", "ksttttttsk", ".kttttttk.", ".kppppppk.", "..kppppk..", "..kpkkpk..", "..kbkkbk..", "..kkkkkk.."]
+    ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kttttk..", ".kttttttk.", "ksttttttsk", ".kttttttk.", ".kppppppk.", "..kppppk..", "..kpkkpk..", "..kbkkbk..", "..kkkkkk.."],
+    ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kttttk..", ".kttttttk.", "ksttttttk.", ".kttttttsk", ".kppppppk.", ".kppkkppk.", ".kpk..kpk.", ".kbk..kkk.", ".kkk......"],
+    ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khsssshk.", ".kskssksk.", ".kssssssk.", "..kttttk..", ".kttttttk.", ".kttttttsk", "ksttttttk.", ".kppppppk.", ".kppkkppk.", ".kpk..kpk.", ".kkk..kbk.", "......kkk."]
   ];
   const KIND_HINTEN = [
     ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kkhhhhkk.", "..kttttk..", ".kttttttk.", "ksttttttsk", ".kttttttk.", ".kppppppk.", ".kppkkppk.", ".kpk..kpk.", ".kbk..kbk.", ".kkk..kkk."],
-    ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kkhhhhkk.", "..kttttk..", ".kttttttk.", "ksttttttsk", ".kttttttk.", ".kppppppk.", "..kppppk..", "..kpkkpk..", "..kbkkbk..", "..kkkkkk.."]
+    ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kkhhhhkk.", "..kttttk..", ".kttttttk.", "ksttttttsk", ".kttttttk.", ".kppppppk.", "..kppppk..", "..kpkkpk..", "..kbkkbk..", "..kkkkkk.."],
+    ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kkhhhhkk.", "..kttttk..", ".kttttttk.", "ksttttttk.", ".kttttttsk", ".kppppppk.", ".kppkkppk.", ".kpk..kpk.", ".kbk..kkk.", ".kkk......"],
+    ["...kkkk...", "..khhhhk..", ".khhhhhhk.", ".khhhhhhk.", ".khhhhhhk.", ".kkhhhhkk.", "..kttttk..", ".kttttttk.", ".kttttttsk", "ksttttttk.", ".kppppppk.", ".kppkkppk.", ".kpk..kpk.", ".kkk..kbk.", "......kkk."]
   ];
   /* Pipo 18.12.: «beim Avatar noch mehr Dinge, die man auswählen kann» → Frisur, Gesicht, Muster, Umhang/Rucksack, Ding in der Hand, Schuhe, mehr Hüte */
   const HUETE = ["ohne", "Mütze", "Kappe", "Strohhut", "Kochmütze", "Zylinder", "Krone", "Bauhelm", "Stirnband", "Cowboyhut", "Blumenkranz", "Kopfhörer", "Hasenohren", "Piratentuch"];
@@ -67,6 +71,8 @@
   const MUSTER = ["uni", "Streifen", "Stern", "Latzhose", "Herz", "Knöpfe"];
   const RUECKEN = ["nichts", "Schal", "Rucksack", "Umhang", "Halstuch", "Flügel"];
   const HAND = ["nichts", "Giesskanne", "Schaufel", "Blume", "Korb", "Buch", "Angel", "Ball"];
+  /* Pipo 18.12.: schönere Laufbewegung mit 4 Bildern (Schritt links, Mitte, Schritt rechts, Mitte) */
+  const lauf = f => [2, 1, 3, 1][Math.floor(f / 110) % 4];
   function kind(f, aus, hinten, zopf){
     zopf = zopf || aus.zopf; const hut = aus.hut || 0, hf = aus.hf || "#d83a2e";
     return einmal(`kind${f}${hinten}${zopf}${JSON.stringify(aus)}`, () => {
@@ -349,9 +355,11 @@
     else if (art === "stein") for (let r = 1; r < h; r += 3) for (let k = (r % 6 === 1 ? 1 : 4); k < w - 1; k += 6) R(g, x + k, y + r, 4, 1, f[0]);
     else { R(g, x, y + h - 2, w, 2, f[0]); }
   }
-  function fenster(g, x, y, s3){ R(g, x - 1, y - 1, 7, 7, "#4a3020"); R(g, x, y, 5, 5, "#8ac8e8"); R(g, x, y, 2, 2, "#d0f0ff"); R(g, x + 2, y, 1, 5, "#4a3020"); R(g, x, y + 2, 5, 1, "#4a3020"); if (s3) R(g, x - 1, y - 1, 7, 1, "#f0c040"); }
+  let sammeln = null;   /* merkt sich Fenster und Türen jedes Gebäudebilds (für Licht und offene Türen, hof-glanz.js) */
+  function fenster(g, x, y, s3){ if (sammeln && sammeln.g === g) sammeln.f.push([x, y]); R(g, x - 1, y - 1, 7, 7, "#4a3020"); R(g, x, y, 5, 5, "#8ac8e8"); R(g, x, y, 2, 2, "#d0f0ff"); R(g, x + 2, y, 1, 5, "#4a3020"); R(g, x, y + 2, 5, 1, "#4a3020"); if (s3) R(g, x - 1, y - 1, 7, 1, "#f0c040"); }
   function blumenkasten(g, x, y){ R(g, x - 1, y, 7, 2, "#8a5a32"); for (let k = 0; k < 3; k++) R(g, x + k * 2, y - 1, 1, 1, ["#e04a3a", "#f8d040", "#e890b0"][k]); }
   function tuer(g, x, y, w, h, gross){
+    if (sammeln && sammeln.g === g) sammeln.t.push([x, y, w, h, !!gross]);
     R(g, x, y, w, h, "#4a2c18"); R(g, x + 1, y + 1, w - 2, h - 1, "#7a4a26");
     if (gross){ linie(g, x + 1, y + 1, x + w - 2, y + h - 1, "#4a2c18"); linie(g, x + w - 2, y + 1, x + 1, y + h - 1, "#4a2c18"); R(g, x + Math.floor(w / 2), y, 1, h, "#4a2c18"); }
     else { R(g, x + w - 3, y + Math.floor(h / 2), 1, 1, "#f0c040"); R(g, x + 1, y + 1, 1, h - 1, "#9a6a3a"); }
@@ -387,7 +395,7 @@
     return einmal(`g${def.id}${stufe}${schmutz}${(aus || []).join(",")}${def.aussehen && def.aussehen.form === "raumhafen" ? "r" + ((S && S.rakete) || 1) : ""}`, () => {
       const a = def.aussehen, W = def.w * T, H = def.h * T, UEB = a.form === "rathaus" ? 30 : 14 + (stufe >= 4 ? 6 : 0) + (stufe >= 7 ? 6 : 0);
       const [c, g] = leinwand(W, H + UEB);
-      const info = { rauch: [], ox: 0, oy: -UEB };
+      const info = { rauch: [], ox: 0, oy: -UEB, fenster: [], tueren: [] }; sammeln = { g, f: info.fenster, t: info.tueren };
       /* Pipo 17.12.: «beim Ausbauen soll es einen signifikanten Unterschied geben» → 4 Bau-Zeitalter:
          1–3 Holz, 4–6 Stein (Sockel, Ziegeldach, Türmchen), 7–9 Fachwerk + Schieferdach + Banner, 10 Golddach */
       const zeit = stufe >= 10 ? 3 : stufe >= 7 ? 2 : stufe >= 4 ? 1 : 0;
@@ -1181,7 +1189,7 @@
       if (!l.ich && !l.ziel && l.warte <= 0 && !l.tun){ kiTun(l); }
       if (bewegen(l, dt, l.ich ? .055 : .028)){ if (l.ich){ if (l.danach){ const f = l.danach; l.danach = null; f(); } } else { l.tun = l.arbeit && l.arbeit.art === "angeln" ? 6000 : 1800; } }
       if (l.tun){ l.tun -= dt; if (l.tun <= 0){ l.tun = 0; kiFertig(l); l.warte = 2000 + Math.random() * 6000; } }
-      const fr = l.ziel ? Math.floor(l.f / 160) % 2 : 0;
+      const fr = l.ziel ? lauf(l.f) : 0;
       objekte.push({ y: l.y, d: () => {
         const npcWz = !l.ich && l.tun && l.arbeit ? ({ holz: "axt", feld: "hacke", gfeld: "hacke", bau: "hammer" })[l.arbeit.art] : "", wz = l.tun ? (l.wz || npcWz) : "";
         if (l.tun && !l.tunT0){ l.tunT0 = t; l.hn = 0; } if (!l.tun) l.tunT0 = 0;
@@ -1189,7 +1197,7 @@
         const lehn = schw ? (wc < .45 ? -1 : wc < .7 ? 1 : 0) : 0, duck = schw && wc >= .55 && wc < .75 ? 1 : 0;
         const b = kind(fr, wz ? { ...l.aus, ha: 0 } : l.aus, l.hinten && l.ziel, l.zopf), bob = !wz && l.tun && Math.floor(t / 200) % 2 ? -1 : 0;
         R(g, Math.round(l.x - 5), Math.round(l.y), 10, 2, "rgba(0,0,0,.2)");
-        const schritt = l.ziel ? [0, -1, 0, -1][Math.floor(l.f / 80) % 4] : 0;   /* Pipo 18.12.: weichere Bewegungen */
+        const schritt = l.ziel ? [0, -1, 0, -1][Math.floor(l.f / 110) % 4] : 0;   /* Pipo 18.12.: weichere Bewegungen */
         g.drawImage(b, Math.round(l.x - 7 + lehn), Math.round(l.y - 17 + bob + duck + schritt));
         if (wz){ werkzeugArm(g, wz, l.x + 3 + lehn, l.y - 11 + duck, wzWinkel(wz, wc), l.aus);
           if (wc >= .6 && (l.hn || 0) <= wk && (schw || wz === "buerste")){ l.hn = wk + 1; const tf = WZ_TEIL[wz] || WZ_TEIL.hammer; for (let q = 0; q < 6; q++) teilchen.push({ x: l.x + 14, y: l.y - 4, vx: (Math.random() - .3) * .1, vy: -Math.random() * .09 - .02, t: 500 + Math.random() * 300, f: tf[q % 2] }); if (l.ich && window.KlassenHofWelt && KlassenHofWelt.ton) KlassenHofWelt.ton("klick"); }
@@ -1296,7 +1304,8 @@
     const npc = leute.find(l => l.npc && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
     if (npc && window.KlassenHofMehr){ KlassenHofMehr.bewohnerMenu(npc); return; }
     const w = wasDa(x, y);
-    if (!w){ zu(); return; }
+    /* Pipo 18.12.: «mit dem Klicken bewegt sich die Spielfigur nicht» → Tippen auf Weg oder Wiese = hinlaufen */
+    if (!w){ zu(); hinLaufen(wx, wy, null); return; }
     if (w.art === "feld") feldMenu(w.f);
     else if ((w.art === "wald" || w.art === "stein") && window.KlassenHofMehr) KlassenHofMehr.ort(w.art);
     else if (w.art === "altstadt"){ if (window.KlassenHofAltstadt) KlassenHofAltstadt.klick(x, y, wx, wy); }
@@ -1307,7 +1316,11 @@
     else if (w.art === "land") landMenu(w.n);
     else if (w.art === "wasser") wasserMenu(w);
     else if (w.art === "platz") platzMenu(w.p);
-    else if (w.art === "frei") dekoMenu(x, y);
+    else if (w.art === "frei"){
+      /* Leere Wiese: zuerst hinlaufen; wer schon dort steht, bekommt «Dorf schmücken» */
+      const ich = leute.find(l => l.ich), dort = ich && Math.abs(ich.x - (x * T + 8)) < 12 && Math.abs(ich.y - (y * T + 10)) < 12 && !ich.ziel;
+      if (S.deko.some(d => d.x === x && d.y === y) || dort) dekoMenu(x, y); else { zu(); hinLaufen(wx, wy, null); }
+    }
   }
 
   let serie = 0;
@@ -1428,13 +1441,15 @@
     const knopf = [];
     /* Pipo 18.12.: «ich will in die Häuser reingehen können» (hof-innen.js) */
     const ZW = window.KlassenHofInnen && KlassenHofInnen.zweck(def);
-    if (ZW && ZW.raum) knopf.push({ t: "Hineingehen", sub: KlassenHofInnen.kurz(def.id), go: () => KlassenHofInnen.rein(p) });
+    /* Pipo 18.12.: «Hineingehen soll immer zuoberst stehen und in einer anderen Farbe sein» → wird unten als erster Knopf eingesetzt */
+    const REIN = ZW && ZW.raum ? { t: "Hineingehen", sub: KlassenHofInnen.kurz(def.id), cls: "kh-rein", go: () => KlassenHofInnen.rein(p) } : null;
     const AB = window.KlassenHofInnen && KlassenHofInnen.abholKnopf(p, () => platzMenu(p, 1)); if (AB) knopf.unshift(AB);
     const ZK = window.KlassenHofInnen && KlassenHofInnen.zaunKnopf(p, b, def, cx, cy, () => platzMenu(p, 1)); if (ZK) knopf.unshift(ZK); const KK = window.KlassenHofInnen && KlassenHofInnen.kaufKnopf && KlassenHofInnen.kaufKnopf(p, b, def, cx, cy, () => platzMenu(p, 1)); if (KK) knopf.unshift(KK);
     if (gl < 100) knopf.push({ t: "Putzen und flicken", sub: "1 Aufgabe = +35 Glanz", go: () => arbeit(cx, cy, () => { b.glanz = Math.min(100, gl + 35); b.t = jetzt(); S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ${def.name} geputzt`); }, 5, () => platzMenu(p, 1)) });
     const rez = { muehle: ["weizen", 3, "mehl", 1], baeckerei: ["mehl", 2, "brot", 1], kaeserei: ["milch", 3, "kaese", 1], schreinerei: ["holz", 3, "bretter", 2], bienenhaus: ["sonnenblume", 1, "honig", 2] }[def.id];
     if (rez) knopf.push({ t: `${D().SACHEN[rez[2]].name} machen`, sub: `${rez[1]} ${D().SACHEN[rez[0]].name} → ${rez[3]} ${D().SACHEN[rez[2]].name}`, nein: gl < 30 ? "Zu staubig: zuerst putzen" : (S.lager[rez[0]] || 0) < rez[1] && `Zu wenig ${D().SACHEN[rez[0]].name}`, go: () => arbeit(cx, cy, () => { S.lager[rez[0]] -= rez[1]; gib(rez[2], rez[3]); }, 5, () => platzMenu(p, 1)) });
     if (def.id === "rathaus") knopf.unshift(...rathausKnoepfe());
+    if (REIN) knopf.unshift(REIN);
     /* Pipo 17.12.: Versetzen dürfen alle, Abreissen nur Herr Wetter (Passwort) */
     if (!def.fest){ knopf.push({ t: "Versetzen", sub: "Auf einen anderen freien Bauplatz", go: () => versetzen(p) }); knopf.push({ t: "Abreissen", sub: "Nur mit dem Passwort von Herrn Wetter", go: () => abreissen(p) }); }
     if (naechst) knopf.push({ t: `Ausbauen auf Stufe ${b.stufe + 1}`, sub: Object.entries(naechst).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", "), nein: lv() < def.lv + b.stufe * 2 && `Erst ab Level ${def.lv + b.stufe * 2}`, go: () => { if (TEST()) return sofort(p.id, def.id, b.stufe + 1, b.aus); S.bau[p.id] = { id: def.id, stufe: b.stufe + 1, fertig: false, beitrag: {}, aus: b.aus }; log(S.ich, `hat den Ausbau von ${def.name} begonnen`); speichern(); zu(); } });
@@ -1744,7 +1759,7 @@
   function menu(titel, html, knoepfe, breit){
     const m = ov.querySelector(".kh-menu");
     m.className = "kh-menu" + (breit ? " breit" : ""); m.hidden = false;
-    m.innerHTML = `<div class="kh-mk"><b>${E(titel)}</b><button class="kh-x" data-act="zu" aria-label="Schliessen">×</button></div><div class="kh-mi">${html}</div>${knoepfe.length ? `<div class="kh-mknoepfe">${knoepfe.map((k, i) => `<button class="kh-knopf" data-k="${i}" ${k.nein ? "disabled" : ""}><b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`).join("")}</div>` : ""}`;
+    m.innerHTML = `<div class="kh-mk"><b>${E(titel)}</b><button class="kh-x" data-act="zu" aria-label="Schliessen">×</button></div><div class="kh-mi">${html}</div>${knoepfe.length ? `<div class="kh-mknoepfe">${knoepfe.map((k, i) => `<button class="kh-knopf${k.cls ? " " + k.cls : ""}" data-k="${i}" ${k.nein ? "disabled" : ""}><b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`).join("")}</div>` : ""}`;
     knoepfe.forEach((k, i) => { const b = m.querySelector(`[data-k="${i}"]`); if (b) b.onclick = e => { letzteArbeit = k.t || ""; return k.go(e); }; });
   }
   function zu(){ const m = ov && ov.querySelector(".kh-menu"); if (m){ m.hidden = true; m.innerHTML = ""; } }
@@ -1977,6 +1992,6 @@
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
     _innen: () => ({ felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
-      XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER,
+      XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();

@@ -268,7 +268,7 @@
     for (const b of besucher){
       if (!b.ziel){ b.warte -= dt; if (b.warte <= 0){ b.ziel = Math.random() < .5 ? [(23.5 + Math.random() * 8) * T, 12.8 * T] : [27.5 * T, (7 + Math.random() * 14) * T]; } }
       else { const dx = b.ziel[0] - b.x, dy = b.ziel[1] - b.y, d = Math.hypot(dx, dy); if (d < 1){ b.ziel = null; b.warte = 1500 + Math.random() * 4000; } else { const s = Math.min(d, .02 * dt); if (Math.abs(dx) > .5){ b.x += Math.sign(dx) * Math.min(Math.abs(dx), s); b.hinten = false; } else { b.y += Math.sign(dy) * Math.min(Math.abs(dy), s); b.hinten = dy < 0; } b.f += dt; } }
-      const bild = kind(b.ziel ? Math.floor(b.f / 160) % 2 : 0, b.aus, b.hinten && b.ziel);
+      const bild = kind(b.ziel ? I().lauf(b.f) : 0, b.aus, b.hinten && b.ziel);
       R(g, Math.round(b.x - 5), Math.round(b.y), 10, 2, "rgba(0,0,0,.2)"); g.drawImage(bild, Math.round(b.x - 7), Math.round(b.y - 17));
     }
     /* Wetter */
