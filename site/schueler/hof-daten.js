@@ -91,7 +91,19 @@
     { lv: 40, name: "Birkenwald", kosten: { holz: 480, stein: 360, bretter: 90, kaese: 25 } },
     { lv: 45, name: "Schilfried", kosten: { holz: 540, stein: 400, bretter: 100, fisch: 30 } },
     { lv: 50, name: "Felsental", kosten: { holz: 600, stein: 460, bretter: 110, brot: 40 } },
-    { lv: 55, name: "Sonnweid-Höhe", kosten: { holz: 700, stein: 520, bretter: 130, honig: 40 } }
+    { lv: 55, name: "Sonnweid-Höhe", kosten: { holz: 700, stein: 520, bretter: 130, honig: 40 } },
+    /* Pipo 18.12.: «mehr Bauland, etwa 25 Kinder» → frei wählbar, ab tieferem Level */
+    { lv: 4, name: "Ostwiese", kosten: { holz: 30, stein: 15 } },
+    { lv: 8, name: "Apfelhang", kosten: { holz: 60, stein: 30 } },
+    { lv: 12, name: "Sonnenfeld", kosten: { holz: 90, stein: 50, bretter: 10 } },
+    { lv: 16, name: "Kirschenweg", kosten: { holz: 130, stein: 80, bretter: 20 } },
+    { lv: 20, name: "Bachmatte", kosten: { holz: 180, stein: 120, bretter: 30 } },
+    { lv: 24, name: "Südwiese", kosten: { holz: 230, stein: 160, bretter: 40 } },
+    { lv: 28, name: "Langacker", kosten: { holz: 280, stein: 200, bretter: 50 } },
+    { lv: 32, name: "Lindenplatz", kosten: { holz: 340, stein: 240, bretter: 60 } },
+    { lv: 36, name: "Hasenmatt", kosten: { holz: 400, stein: 290, bretter: 70 } },
+    { lv: 40, name: "Fuchsrain", kosten: { holz: 460, stein: 340, bretter: 80 } },
+    { lv: 44, name: "Grenzhof", kosten: { holz: 520, stein: 390, bretter: 90 } }
   ];
   /* Fische (Pipo 17.12.: «ich will auch angeln können»). ort: bach, see oder beide. selten 1 (oft) bis 4 (ganz selten).
      cm = [klein, gross]. f: B Körper, L Bauch, D Rücken/Flossen, P Muster */

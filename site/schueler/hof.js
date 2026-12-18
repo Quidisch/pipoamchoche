@@ -10,7 +10,7 @@
 "use strict";
 (function(){
   const D = () => window.HofDaten;
-  const T = 16, MW = 48, MH = 60, WW = MW * T, WH = MH * T;
+  const T = 16, MW = 72, MH = 84, WW = MW * T, WH = MH * T;
   const KEY = "schueler.hof.vorschau";
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -709,7 +709,13 @@
   const LAND = [null, { x: 23, y: 6, w: 9, h: 16, s: [26, 8] }, { x: 1, y: 23, w: 9, h: 9, s: [4, 26] }, { x: 11, y: 23, w: 10, h: 9, s: [14, 26] },
     { x: 23, y: 23, w: 9, h: 9, s: [24, 24] }, { x: 1, y: 33, w: 9, h: 10, s: [4, 36] }, { x: 11, y: 33, w: 21, h: 10, s: [16, 36] },
     { x: 33, y: 3, w: 15, h: 9, s: [38, 7] }, { x: 33, y: 13, w: 15, h: 9, s: [38, 17] }, { x: 33, y: 23, w: 15, h: 9, s: [38, 27] },
-    { x: 33, y: 33, w: 15, h: 10, s: [38, 37] }, { x: 1, y: 44, w: 20, h: 15, s: [8, 49] }, { x: 23, y: 44, w: 25, h: 15, s: [32, 49] }];
+    { x: 33, y: 33, w: 15, h: 10, s: [38, 37] }, { x: 1, y: 44, w: 20, h: 15, s: [8, 49] }, { x: 23, y: 44, w: 25, h: 15, s: [32, 49] },
+    /* Pipo 18.12.: «mehr Bauland, es spielen etwa 25 Kinder» → 11 weitere Landstücke im Osten und Süden, frei wählbar (nicht der Reihe nach) */
+    { x: 49, y: 3, w: 23, h: 9, s: [58, 6] }, { x: 49, y: 13, w: 23, h: 9, s: [58, 16] }, { x: 49, y: 23, w: 23, h: 9, s: [58, 26] }, { x: 49, y: 33, w: 23, h: 10, s: [58, 36] }, { x: 49, y: 44, w: 23, h: 15, s: [58, 49] },
+    { x: 1, y: 60, w: 20, h: 11, s: [14, 64] }, { x: 23, y: 60, w: 25, h: 11, s: [36, 64] }, { x: 49, y: 60, w: 23, h: 11, s: [58, 64] },
+    { x: 1, y: 72, w: 20, h: 11, s: [14, 76] }, { x: 23, y: 72, w: 25, h: 11, s: [36, 76] }, { x: 49, y: 72, w: 23, h: 11, s: [58, 76] }];
+  const LAND_REIHE = 12;   /* Landstücke 1–12 der Reihe nach (S.land), ab 13 frei (S.landX) */
+  const hat = n => !n || (n <= LAND_REIHE ? (S.land || 0) >= n : !!(S.landX || {})[n]);
   /* Besondere Orte (Pipo 17.12. «alles umsetzen»): antippen → eigene Szene (hof-mehr.js) */
   const SPEZIAL = [{ art: "obst", x: 8, y: 27, land: 2, n: "Obstgarten" }, { art: "lehm", x: 12, y: 31, land: 3, n: "Lehmgrube" }, { art: "voegel", x: 31, y: 26, land: 4, n: "Vogelbeobachtung" },
     { art: "hoehle", x: 8, y: 36, land: 5, n: "Schatzhöhle" }, { art: "bienen", x: 38, y: 17, land: 8, n: "Bienenwiese" }, { art: "pilze", x: 38, y: 27, land: 9, n: "Pilzwald" },
@@ -733,13 +739,17 @@
   const WALD = (x, y) => (y === 0 && x <= 19) || (y === 2 && x <= 4) || (x <= 9 && y === 3 && x % 3 !== 1);   /* Pipo 18.12.: Platz für Gleis und Bahnhof (hof-bahn.js) */
   const STEINBRUCH = (x, y) => x >= 27 && x <= 31 && y <= 3 && !(x === 27 && y === 3);   /* Pipo 17.12.: kleiner und schöner */
   const BACH = (x, y) => x === 21 || x === 22;
-  const BRUECKE = y => y === 12 || y === 22 || y === 32 || y === 43;
+  const BRUECKE = y => y === 12 || y === 22 || y === 32 || y === 43 || y === 59 || y === 71;
   /* See am Seeufer (Landstück 4): der Bach fliesst hinein */
   const SEE = (x, y) => ((x - 27) * (x - 27)) / 18.5 + ((y - 29) * (y - 29)) / 6.8 <= 1;
-  const WEG = (x, y) => y === 12 || ((y === 22 || y === 32 || y === 43) && x >= 1) || (x === 10 && y >= 3 && y <= MH - 2) || (x === 32 && y >= 4 && y <= MH - 2) || ((x === 14 || x === 17) && y >= 4 && y <= 21 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
+  const WEG = (x, y) => y === 12 || ((y === 22 || y === 32 || y === 43 || y === 59 || y === 71) && x >= 1) || (x === 48 && y >= 3 && y <= MH - 2) || (x === 10 && y >= 3 && y <= MH - 2) || (x === 32 && y >= 4 && y <= MH - 2) || ((x === 14 || x === 17) && y >= 4 && y <= 21 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
   const landVon = (x, y) => { if (BACH(x, y) || WEG(x, y)) return 0; for (let n = 1; n < LAND.length; n++){ const l = LAND[n]; if (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h) return n; } return 0; };
   const WEIDE = () => false;
   const bodenTyp = (x, y) => BACH(x, y) ? (BRUECKE(y) ? "bruecke" : "wasser") : SEE(x, y) ? "wasser" : WEG(x, y) ? "weg" : "gras";
+  /* Bauplätze in den neuen Landstücken 13–23: 4 × 4 im Raster, nicht auf Wegen oder Bach */
+  for (let n = LAND_REIHE + 1; n < LAND.length; n++){ const l = LAND[n]; let k = 0;
+    for (let y = l.y; y + 4 <= l.y + l.h; y += 5) for (let x = l.x; x + 4 <= l.x + l.w; x += 5){ let frei = true; for (let yy = y; yy < y + 4; yy++) for (let xx = x; xx < x + 4; xx++) if (WEG(xx, yy) || BACH(xx, yy) || (xx === l.s[0] + 1 && Math.abs(yy - l.s[1]) < 2)) frei = false;
+      if (!frei){ x -= 4; continue; } PLAETZE.push({ id: "n" + n + "_" + k++, x, y, w: 4, h: 4, land: n }); } }
   const WASSER = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (bodenTyp(x, y) === "wasser") WASSER.push([x, y]);
 
   /* Wert-Rauschen für weiche Flecken im Boden */
@@ -822,13 +832,13 @@
     const steg = (x, y, w, h) => { R(g, x - 1, y - 1, w + 2, h + 2, "#3e2618"); for (let k = 0; k < (w > h ? w : h); k += 3) w > h ? R(g, x + k, y, 2, h, "#b07a44") : R(g, x, y + k, w, 2, "#b07a44"); R(g, x, y + h, 2, 3, "#5e3a22"); R(g, x + w - 2, y + h, 2, 3, "#5e3a22"); };
     steg(20 * T + 6, 18 * T + 5, 22, 7); if (land >= 4) steg(27 * T + 3, 26 * T + 8, 10, 30);
     /* Brücke */
-    for (const by of [12, 22, 32, 43]){ R(g, 21 * T - 2, by * T - 1, 2 * T + 4, T + 2, "#5e3a22"); for (let k = 0; k < 2 * T + 2; k += 3) R(g, 21 * T - 1 + k, by * T, 2, T, "#b07a44"); R(g, 21 * T - 2, by * T - 1, 2 * T + 4, 2, "#3e2618"); R(g, 21 * T - 2, (by + 1) * T - 1, 2 * T + 4, 2, "#3e2618"); }
+    for (const by of [12, 22, 32, 43, 59, 71]){ R(g, 21 * T - 2, by * T - 1, 2 * T + 4, T + 2, "#5e3a22"); for (let k = 0; k < 2 * T + 2; k += 3) R(g, 21 * T - 1 + k, by * T, 2, T, "#b07a44"); R(g, 21 * T - 2, by * T - 1, 2 * T + 4, 2, "#3e2618"); R(g, 21 * T - 2, (by + 1) * T - 1, 2 * T + 4, 2, "#3e2618"); }
     /* Weide: Zaun */
     const zaun = (x0, y0, x1, y1) => { for (let x = x0; x <= x1; x += 4){ R(g, x, y0 - 6, 2, 8, "#6a4228"); R(g, x, y0 - 6, 1, 8, "#a8743f"); } R(g, x0, y0 - 4, x1 - x0 + 2, 2, "#b07a44"); R(g, x0, y0 - 1, x1 - x0 + 2, 1, "#6a4228"); };
     /* Pipo 18.12.: «das Gehege links macht nicht viel Sinn» → keine feste Weide mehr, Zäune baut man bei den Tiergebäuden */
     /* Gesperrtes Land: dunkler, mit Gestrüpp */
     g.fillStyle = "rgba(30,40,20,.42)";
-    for (let n = land + 1; n < LAND.length; n++){ const l = LAND[n]; for (let y = l.y; y < l.y + l.h; y++) for (let x = l.x; x < l.x + l.w; x++) if (!BACH(x, y) && !WEG(x, y)) g.fillRect(x * T + (x === 23 ? 2 : 0), y * T, T - (x === 23 ? 2 : 0), T); }
+    for (let n = 1; n < LAND.length; n++){ if (hat(n)) continue; const l = LAND[n]; for (let y = l.y; y < l.y + l.h; y++) for (let x = l.x; x < l.x + l.w; x++) if (!BACH(x, y) && !WEG(x, y)) g.fillRect(x * T + (x === 23 ? 2 : 0), y * T, T - (x === 23 ? 2 : 0), T); }
     return c;
   }
 
@@ -1021,11 +1031,11 @@
     /* Rand: Bäume und Büsche (wie ein Rahmen) */
     for (let y = 4; y < MH; y++){ if (y % 2 === 0) objekte.push({ y: y * T + 14, d: () => g.drawImage(buschBild((y * 5) % 6), 0, y * T + 4) }); }
     for (let x = 0; x < MW; x++) if (x % 3 === 0 && !BACH(x, MH - 1)) objekte.push({ y: MH * T + 8, d: () => g.drawImage(buschBild((x * 7) % 6), x * T, (MH - 1) * T + 8) });
-    for (let n = S.land + 1; n < LAND.length; n++){ const l = LAND[n], e = D().ERWEITERUNG[n - 1], z = String(e.lv);
+    for (let n = 1; n < LAND.length; n++){ if (hat(n)) continue; const l = LAND[n], e = D().ERWEITERUNG[n - 1], z = String(e.lv);
       objekte.push({ y: (l.s[1] + 1) * T, d: () => { const sx = l.s[0] * T, sy = l.s[1] * T; R(g, sx + 9, sy + 14, 3, 12, "#5e3a22"); R(g, sx - 1, sy - 1, 23 + (z.length - 1) * 4, 16, K); R(g, sx, sy, 21 + (z.length - 1) * 4, 14, "#e0c08a"); R(g, sx + 4, sy + 5, 7, 5, "#84848e"); R(g, sx + 5, sy + 3, 5, 3, K); R(g, sx + 6, sy + 4, 3, 2, "#e0c08a"); pixText(g, z, sx + 14, sy + 4, "#f0c040"); } });
       for (let y = l.y; y < l.y + l.h; y += 2) for (let x = l.x + 1; x < l.x + l.w; x += 3) if (!BACH(x, y) && !WEG(x, y) && !SEE(x, y) && !(x === l.s[0] + 1 && Math.abs(y - l.s[1]) < 2)) objekte.push({ y: y * T + 12, d: () => g.drawImage(buschBild((x * 3 + y) % 6), x * T + (y % 4) * 2, y * T) }); }
-    for (const sp of SPEZIAL) if (S.land >= sp.land) objekte.push({ y: sp.y * T + 15, d: () => { const b = spezialBild(sp.art); g.drawImage(b, sp.x * T - 4, sp.y * T - 8); if (Math.floor(t / 600) % 4 === 0) R(g, sp.x * T + 6, sp.y * T - 12, 2, 2, "#fff8c0"); } });
-    for (const [n, art, x, y] of LANDDEKO) if (S.land >= n) objekte.push({ y: y * T + 14, d: () => {
+    for (const sp of SPEZIAL) if (hat(sp.land)) objekte.push({ y: sp.y * T + 15, d: () => { const b = spezialBild(sp.art); g.drawImage(b, sp.x * T - 4, sp.y * T - 8); if (Math.floor(t / 600) % 4 === 0) R(g, sp.x * T + 6, sp.y * T - 12, 2, 2, "#fff8c0"); } });
+    for (const [n, art, x, y] of LANDDEKO) if (hat(n)) objekte.push({ y: y * T + 14, d: () => {
       if (art === "obst") g.drawImage(baumBild((x + y) % 2 ? "apfel" : "kirsche", 1), x * T - 4, y * T - 14);
       else if (art === "tanne") g.drawImage(baumBild("tanne", (x + y) % 5), x * T - 4, y * T - 14);
       else if (art === "stein") g.drawImage(steinBild((x + y) % 2), x * T + 1, y * T + 3);
@@ -1033,7 +1043,7 @@
     /* Felder */
     const wind = Math.floor(t / 700) % 2 === 0;
     for (const f of FELDER){
-      if (f.land && S.land < f.land) continue;
+      if (!hat(f.land)) continue;
       const k = f.x + "," + f.y, st = S.felder[k], offen = lv() >= f.ab;
       if (!offen){ objekte.push({ y: f.y * T, d: () => { R(g, f.x * T + 1, f.y * T + 1, T - 2, T - 2, "rgba(60,40,20,.28)"); } }); continue; }
       const s = feldStufe(st), b = feldBild(st && st.c, Math.max(0, s), st && st.nass, st && st.unkraut, wind);
@@ -1041,7 +1051,7 @@
     }
     /* Gebäude und Baustellen */
     for (const p of PLAETZE){
-      if (p.land && S.land < p.land) continue;
+      if (!hat(p.land)) continue;
       const b = S.bau[p.id], px = p.x * T, py = p.y * T;
       if (!b && hindernis(p) > 0){ const n = hindernis(p);
         objekte.push({ y: py + 2, d: () => { g.fillStyle = "rgba(120,80,40,.16)"; g.fillRect(px + 2, py + 2, p.w * T - 4, p.h * T - 4); } });
@@ -1067,12 +1077,12 @@
       }, rauch: sm === 2 ? [] : info.rauch.map(r => [gx + info.ox + r[0], gy + info.oy + r[1]]) });
     }
     /* Pipo 18.12.: Zaun um Tiergebäude (gebaut mit «Zaun bauen») */
-    for (const p of PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig || !b.zaun || (p.land && S.land < p.land)) continue;
+    for (const p of PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig || !b.zaun || !hat(p.land)) continue;
       const x0 = p.x * T + 1, y0 = p.y * T + 2, x1 = (p.x + p.w) * T - 2, y1 = (p.y + p.h) * T - 1, pf = (x, y) => { R(g, x, y - 7, 2, 8, "#6a4228"); R(g, x, y - 7, 1, 8, "#a8743f"); R(g, x, y - 8, 2, 1, "#c8955a"); };
       objekte.push({ y: y0, d: () => { for (let x = x0; x <= x1; x += 5) pf(x, y0); R(g, x0, y0 - 5, x1 - x0 + 2, 2, "#b07a44"); R(g, x0, y0 - 2, x1 - x0 + 2, 1, "#8a5a32"); for (let y = y0; y < y1; y += 5){ pf(x0, y); pf(x1, y); } } });
       const tor = (p.x + p.w / 2) * T; objekte.push({ y: y1 + 1, d: () => { for (let x = x0; x <= x1; x += 5) if (Math.abs(x - tor) > 7) pf(x, y1); R(g, x0, y1 - 5, tor - 8 - x0, 2, "#b07a44"); R(g, tor + 8, y1 - 5, x1 - tor - 6, 2, "#b07a44"); R(g, x0, y1 - 2, tor - 8 - x0, 1, "#8a5a32"); R(g, tor + 8, y1 - 2, x1 - tor - 6, 1, "#8a5a32"); R(g, tor - 7, y1 - 6, 14, 1, "#e0c08a"); R(g, tor - 7, y1 - 3, 14, 1, "#e0c08a"); R(g, tor - 1, y1 - 6, 2, 4, "#c8955a"); } }); }
     /* Zaun vorne bei Gehegen (Tiere laufen dahinter) */
-    for (const p of PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig || (p.land && S.land < p.land)) continue; const def = gebDef(b.id); if (def.aussehen.form !== "gehege") continue; const info = gebaeudeBild(def, b.stufe, 0); if (!info.vorne) continue;
+    for (const p of PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig || !hat(p.land)) continue; const def = gebDef(b.id); if (def.aussehen.form !== "gehege") continue; const info = gebaeudeBild(def, b.stufe, 0); if (!info.vorne) continue;
       const gx = p.x * T + Math.floor((p.w - def.w) * T / 2), gy = p.y * T + (p.h - def.h) * T; objekte.push({ y: gy + def.h * T + 1, d: () => g.drawImage(info.vorne, gx, gy + def.h * T - 9) }); }
     /* Weide-Einrichtung */
     (S.weideAus || []).forEach((id, i) => { const [x, y] = [[1.3, 15], [6.6, 15], [1.3, 18.8], [6.6, 18.8], [4, 15], [4, 19]][i % 6]; objekte.push({ y: y * T + 10, d: () => g.drawImage(ausBild(id), x * T, y * T) }); });
@@ -1164,10 +1174,10 @@
   /* ================= Bedienung ================= */
   function tileAus(e){ const r = cv.getBoundingClientRect(); const x = (e.clientX - r.left) / Z + cam.x, y = (e.clientY - r.top) / Z + cam.y; return [Math.floor(x / T), Math.floor(y / T), x, y]; }
   function wasDa(x, y){
-    for (const p of PLAETZE){ if (p.land && S.land < p.land) continue; const b = S.bau[p.id], def = b && gebDef(b.id);
+    for (const p of PLAETZE){ if (!hat(p.land)) continue; const b = S.bau[p.id], def = b && gebDef(b.id);
       if (x >= p.x && x < p.x + p.w && y >= p.y - (def ? 1 : 0) && y < p.y + p.h) return { art: "platz", p }; }
-    const sp = SPEZIAL.find(o => S.land >= o.land && (x === o.x || x === o.x + 1) && (y === o.y || y === o.y - 1)); if (sp) return { art: "ort", sp };
-    const f = FELDER.find(f => f.x === x && f.y === y && !(f.land && S.land < f.land)); if (f) return { art: "feld", f };
+    const sp = SPEZIAL.find(o => hat(o.land) && (x === o.x || x === o.x + 1) && (y === o.y || y === o.y - 1)); if (sp) return { art: "ort", sp };
+    const f = FELDER.find(f => f.x === x && f.y === y && !!hat(f.land)); if (f) return { art: "feld", f };
     if (x < 0 || y < 0 || x >= MW || y >= MH) return null;
     const ln = landVon(x, y);
     if (bodenTyp(x, y) === "wasser" && (!SEE(x, y) || S.land >= 4)) return { art: "wasser", x, y, see: SEE(x, y) };
@@ -1175,7 +1185,7 @@
     if (STEINBRUCH(x, y) || (x >= 27 && y <= 4)) return { art: "stein", x, y };
     if ((x >= 23 && x <= 26 && y <= 4) || (x >= 32 && y <= 2)) return { art: "wald", x, y };
     if (WEIDE(x, y)) return { art: "weide", x, y };
-    if (ln && S.land < ln) return { art: "land", n: ln, x, y };
+    if (ln && !hat(ln)) return { art: "land", n: ln, x, y };
     if ((x >= 10 && x <= 20 && y >= 3 && y <= 21 && !WEG(x, y)) || (ln && bodenTyp(x, y) === "gras" && !LANDDEKO.some(d => d[2] === x && d[3] === y))) return { art: "frei", x, y };
     return null;
   }
@@ -1229,7 +1239,7 @@
       [[5, 30, "30 Minuten"], [15, 120, "2 Stunden"], [30, 480, "8 Stunden"]].map(([st, min, txt]) => ({ t: `${txt} für ${st} ★`, sub: "aus deinen Sternen", go: async () => { if (!M || !(await M._ausgeben(st))){ hinweis("Du hast zu wenig Sterne."); return; }
         S.gaertner = { bis: Math.max(jetzt(), (S.gaertner && S.gaertner.bis) || 0) + min * 60000, von: S.ich }; S.rang[S.ich] = (S.rang[S.ich] || 0) + st; log(S.ich, `hat die Gärtnerin für ${txt} angestellt`); gaertnerDa(); speichern(); zu(); hinweis(`Gärtnerin Lotti arbeitet jetzt ${txt} für das Dorf.`, true); } }))) }]; }
   function gaertnerFeld(){
-    const frei = FELDER.filter(f => lv() >= f.ab && !(f.land && S.land < f.land)), k = f => f.x + "," + f.y;
+    const frei = FELDER.filter(f => lv() >= f.ab && !!hat(f.land)), k = f => f.x + "," + f.y;
     return frei.find(f => { const st = S.felder[k(f)]; return st && st.c && feldStufe(st) >= 3; }) || frei.find(f => { const st = S.felder[k(f)]; return !st || !st.c; }) || frei.find(f => { const st = S.felder[k(f)]; return st && st.c && !st.nass; });
   }
   function feldMenu(f){
@@ -1266,7 +1276,7 @@
   }
   function versetzen(p){
     const b = S.bau[p.id], def = gebDef(b.id);
-    const ziele = PLAETZE.filter(q => q.id !== p.id && !(q.land && S.land < q.land) && !S.bau[q.id] && !hindernis(q) && q.w >= def.w && q.h >= def.h);
+    const ziele = PLAETZE.filter(q => q.id !== p.id && !!hat(q.land) && !S.bau[q.id] && !hindernis(q) && q.w >= def.w && q.h >= def.h);
     if (!ziele.length){ menu(`${def.name} versetzen`, `<p>Es gibt keinen freien Bauplatz, der gross genug ist (${def.w} × ${def.h}). Macht zuerst Bauland frei oder kauft neues Land.</p>`, []); return; }
     /* Pipo 17.12.: «beim Versetzen ist nicht klar, wohin es kommt» → direkt auf der Karte wählen, freie Plätze leuchten */
     zu(); umzug = { p, b, def, ziele };
@@ -1345,8 +1355,8 @@
     const e = D().ERWEITERUNG[n - 1], plaetze = PLAETZE.filter(p => p.land === n).length, vorher = n > 1 ? D().ERWEITERUNG[n - 2] : null;
     const ok = Object.entries(e.kosten).every(([k, v]) => (S.lager[k] || 0) >= v), kost = Object.entries(e.kosten).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", ");
     menu(e.name, `<p>Dieses Land kann das Dorf kaufen: ab <b>Level ${e.lv}</b>. Dort gibt es <b>${plaetze ? plaetze + " neue Bauplätze" : FELDER.filter(f => f.land === n).length + " neue Felder"}</b>${n === 4 ? " und einen See zum Angeln" : ""}.</p><div class="kh-kost gross">${Object.entries(e.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</div>`,
-      [{ t: "Land kaufen", sub: kost, nein: S.land < n - 1 ? `Zuerst «${vorher.name}» kaufen` : lv() < e.lv ? `Erst ab Level ${e.lv}` : !ok && "Zu wenig im Lager",
-        go: () => { for (const [k, v] of Object.entries(e.kosten)) S.lager[k] -= v; S.land = n; boden = bodenEbene(S.land); rand = null; S.xp += 30; log(S.ich, `hat ${e.name} für das Dorf gekauft`); hinweis(`${e.name} gehört jetzt dem Dorf! ${plaetze ? plaetze + " neue Bauplätze" : FELDER.filter(f => f.land === n).length + " neue Felder"}.`, true); speichern(); zu(); oben(); } }]);
+      [{ t: "Land kaufen", sub: kost, nein: hat(n) ? "Gehört schon dem Dorf" : n <= LAND_REIHE && S.land < n - 1 ? `Zuerst «${vorher.name}» kaufen` : lv() < e.lv ? `Erst ab Level ${e.lv}` : !ok && "Zu wenig im Lager",
+        go: () => { for (const [k, v] of Object.entries(e.kosten)) S.lager[k] -= v; if (n <= LAND_REIHE) S.land = n; else { S.landX = S.landX || {}; S.landX[n] = true; } boden = bodenEbene(S.land); rand = null; S.xp += 30; log(S.ich, `hat ${e.name} für das Dorf gekauft`); hinweis(`${e.name} gehört jetzt dem Dorf! ${plaetze ? plaetze + " neue Bauplätze" : FELDER.filter(f => f.land === n).length + " neue Felder"}.`, true); speichern(); zu(); oben(); } }]);
   }
 
   /* ---------- Angeln (Pipo 17.12.: «ich will auch angeln können») ---------- */
@@ -1730,7 +1740,7 @@
       menu("Baumeister-Rangliste", `<p>Wer am meisten am Dorf gebaut hat: gebrachte Sachen, Deko, Putzen und fertige Gebäude.</p><ol class="kh-rang">${r.map(([n, p], i) => `<li class="${n === S.ich ? "ich" : ""}"><span class="kh-platz p${i + 1}">${i + 1}</span><img src="${kindUrl(aus(n), zopf(n))}" alt=""><b>${E(n)}${n === S.ich && n !== "Du" ? " (du)" : ""}</b><span>${p} Baupunkte</span></li>`).join("")}</ol>`, [], true);
     }
     if (art === "bauen"){
-      const frei = PLAETZE.filter(p => !(p.land && S.land < p.land) && !S.bau[p.id] && !hindernis(p)).length, l = lv();
+      const frei = PLAETZE.filter(p => !!hat(p.land) && !S.bau[p.id] && !hindernis(p)).length, l = lv();
       /* Pipo 18.12.: «zeige alle Gebäude, die man bauen kann, auch wenn das Level noch nicht reicht» */
       const alle = D().GEBAEUDE.filter(d => !d.fest).slice().sort((x, y) => x.lv - y.lv || x.name.localeCompare(y.name));
       const naechste = KATEGORIEN.map(([id, n]) => { const li = alle.filter(d => katVon(d) === id); return li.length ? `<div class="kh-titel2">${n} <small>${li.filter(d => d.lv <= l).length} von ${li.length} frei</small></div><div class="kh-balds">${li.map(d => `<div class="kh-bald${d.lv > l ? "" : " frei"}"><img src="${gebUrl(d)}" alt=""><b>${E(d.name)}</b><small>${d.lv > l ? `ab Level ${d.lv}` : "jetzt baubar"}</small><i>${E(d.macht || "")}</i></div>`).join("")}</div>` : ""; }).join("");
