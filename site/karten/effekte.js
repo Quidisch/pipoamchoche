@@ -71,8 +71,22 @@ export function abspielen(alt, z, wurzel, { ich, karteEl, def, istWesen, ebene }
   const fx = ebene || document.body;
   let ton = null; const wahlTon = (t, p) => { if (!ton || p > ton[1]) ton = [t, p]; };
   /* neue Karten auf dem Feld */
+  /* Gleiten statt Springen (Pipo 18.12.: «bei den Zügen spickt alles so komisch durch»):
+     jede Karte, die es vorher schon gab, rutscht weich von ihrem alten Platz an den neuen (auch von der Hand aufs Feld). */
+  const ruhig = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const [id, el] of Object.entries(neu.knoten)){
+    const a = alt.rects && alt.rects[id], b = neu.rects[id]; if (!a || !b || ruhig || !el.animate) continue;
+    const dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height / 2) - (b.top + b.height / 2), sx = a.width / (b.width || 1);
+    const altEl = alt.knoten && alt.knoten[id];
+    const warGetappt = altEl && altEl.parentElement && altEl.parentElement.classList.contains("getappt"), istGetappt = el.parentElement && el.parentElement.classList.contains("getappt");
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1 || Math.abs(sx - 1) > 0.03){
+      el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sx})` }, { transform: "translate(0, 0) scale(1)" }],
+        { duration: Math.min(420, 220 + Math.hypot(dx, dy) * 0.25), easing: "cubic-bezier(.22,.8,.3,1)", composite: "add" });
+    }
+    if (warGetappt !== istGetappt && el.parentElement) el.animate([{ filter: warGetappt ? "brightness(.62) saturate(.55)" : "none" }, { filter: istGetappt ? "brightness(.62) saturate(.55)" : "none" }], { duration: 280, easing: "ease-out" });
+  }
   for (const id of z.feld) if (!(id in alt.feld)){
-    const el = neu.knoten[id]; if (el){ el.classList.add("fr-fx-auftritt"); }
+    const el = neu.knoten[id]; if (el && !(alt.rects && alt.rects[id])){ el.classList.add("fr-fx-auftritt"); }
     wahlTon(def(z.obj[id]).typ === "quelle" ? "quelle" : "wesen", 2);
   }
   /* Schaden an Wesen */
