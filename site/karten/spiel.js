@@ -1227,7 +1227,7 @@ function laden(){
 
 /* Was sind Alpha-Karten? (Pipo 18.12.: «erkläre irgendwo auch noch, was Alpha-Karten sind») */
 function alphaHinweis(){
-  return h("div", { class: "fr-alphahinweis" }, h("span", { class: "fr-alphamark fr-alphamark-gross" }, "α"), h("p", {}, h("b", {}, "Alpha-Karten: "), S.ALPHA_ERKLAERUNG));
+  return h("div", { class: "fr-alphahinweis" }, h("span", { class: "fr-alphamark fr-alphamark-gross" }, "α"), h("p", {}, S.ALPHA_ERKLAERUNG));
 }
 /* ---------- Sammlung ---------- */
 function sammlungAnsicht(){
