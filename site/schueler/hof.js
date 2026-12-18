@@ -2154,7 +2154,7 @@
       /* Pipo 18.12.: «zeige alle Gebäude, die man bauen kann, auch wenn das Level noch nicht reicht» */
       const alle = D().GEBAEUDE.filter(d => !d.fest).slice().sort((x, y) => x.lv - y.lv || x.name.localeCompare(y.name));
       const naechste = KATEGORIEN.map(([id, n]) => { const li = alle.filter(d => katVon(d) === id); return li.length ? `<div class="kh-titel2">${n} <small>${li.filter(d => d.lv <= l).length} von ${li.length} frei</small></div><div class="kh-balds">${li.map(d => `<div class="kh-bald${d.lv > l ? "" : " frei"}"><img src="${gebUrl(d)}" alt=""><b>${E(d.name)}</b><small>${d.lv > l ? `ab Level ${d.lv}` : "jetzt baubar"}</small><i>${E(d.macht || "")}</i></div>`).join("")}</div>` : ""; }).join("");
-      menu("Bauen", `<p>Tippe auf einen <b>Bauplatz</b> (Schild mit Hammer), um ein Gebäude zu wählen, oder auf freie Wiese im Dorf für Deko. Freie Bauplätze: <b>${frei}</b>.</p><p><b>${D().GEBAEUDE.length} Gebäude</b> mit je 10 Stufen (davon ${D().GEBAEUDE.filter(g => g.geh).length} Tierpark-Gehege für ${D().TIERARTEN.length} Tiere), <b>${D().DEKO.length} Deko-Sachen</b>, ${D().PFLANZEN.length} Pflanzen und ${D().ERWEITERUNG.length} Landstücke bis Level ${D().LEVEL}.</p><p>Hier siehst du <b>alle Gebäude</b>. Die grauen kommen mit einem höheren Dorf-Level.</p>${naechste}`, [], true);
+      menu("Bauen", `<p>Tippe im Dorf auf ein Schild mit Hammer. Frei: <b>${frei}</b> Plätze.</p>${naechste}`, [], true);
     }
   }
 
