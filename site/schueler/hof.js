@@ -1969,7 +1969,7 @@
     }).join("");
     menu("Was baut die Klasse hier?", `<p>Platz ${p.w} × ${p.h}. Wähle ein Gebäude, die Klasse stimmt ab.</p>${tabs}<div class="kh-gebs">${liste}</div>`, [], true);
     ov.querySelectorAll("[data-kat]").forEach(b => b.onclick = () => bauKatalog(p, b.dataset.kat));
-    ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); const mv = meinVorschlag(); if (mv){ hinweis(`Du hast schon einen Vorschlag offen: ${gebDef(S.bau[mv.id].id).name}.`, true); return; } S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
+    ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); if (Object.values(S.bau).filter(x => x.id === b.dataset.geb).length >= MAX_GLEICH){ hinweis(`${gebDef(b.dataset.geb).name} gibt es schon ${MAX_GLEICH} Mal (mit Vorschlägen).`, true); return; } const mv = meinVorschlag(); if (mv){ hinweis(`Du hast schon einen Vorschlag offen: ${gebDef(S.bau[mv.id].id).name}.`, true); return; } S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
   }
   function dekoMenu(x, y){
     /* Pipo 17.12.: «Deko soll man auch einlagern können» → Dekolager S.dekoLager {id: Anzahl} */
@@ -2258,7 +2258,15 @@
   /* Pipo 18.12.: «Chatfunktion … nur mit vorgefertigten Chats möglich» → nur feste Sätze, kein freier Text */
   const CHAT = ["Hallo!", "Tschüss!", "Danke!", "Super gemacht!", "Wollen wir zusammen arbeiten?", "Hilfst du mir?", "Ja, gerne!", "Nein, danke.", "Komm zu mir!", "Ich komme!",
     "Ich giesse die Felder.", "Ich ernte die Felder.", "Ich hacke Holz.", "Ich hole Steine.", "Ich füttere die Tiere.", "Wir brauchen Holz.", "Wir brauchen Steine.", "Wir brauchen Taler.",
-    "Was sollen wir bauen?", "Lass uns das Rathaus ausbauen!", "Schau dir mein Tier an!", "Das Dorf sieht toll aus!", "Bis morgen!", "Gute Idee!"];
+    "Was sollen wir bauen?", "Lass uns das Rathaus ausbauen!", "Schau dir mein Tier an!", "Das Dorf sieht toll aus!", "Bis morgen!", "Gute Idee!",
+    /* Pipo 18.12.: «Was sollen wir bauen» muss eine Antwort haben → Antworten (neue Sätze immer HINTEN anhängen, der Chat speichert die Nummer) */
+    "Einen Stall für Tiere!", "Ein Gehege für den Tierpark!", "Ein neues Haus!", "Eine Werkstatt!", "Mehr Felder!", "Etwas am Strand!", "Deko für das Dorf!", "Ich weiss es noch nicht.",
+    "Was machst du gerade?", "Wo bist du?", "Ich bin im Dorf.", "Ich bin in einem Haus.", "Ich bin am Strand.", "Was brauchen wir?", "Wie geht es dir?", "Mir geht es gut!",
+    "Ich muss jetzt gehen.", "Später vielleicht.", "Ich helfe dir!"];
+  /* Zu jeder Frage passende Antworten; sie stehen im Chat zuoberst, wenn jemand die Frage gestellt hat */
+  const CHAT_ANTWORT = { 4: [6, 7, 41], 5: [42, 6, 41, 7], 18: [24, 25, 26, 27, 28, 29, 30, 19, 31], 32: [10, 11, 12, 13, 14], 33: [34, 35, 36, 8], 37: [15, 16, 17, 28, 31], 38: [39, 6] };
+  const CHAT_GRUPPEN = [["Grüssen", [0, 1, 22, 38, 39, 40]], ["Fragen", [4, 5, 18, 32, 33, 37]], ["Antworten", [6, 7, 2, 23, 41, 42, 31]],
+    ["Bauen", [24, 25, 26, 27, 28, 29, 30, 19]], ["Arbeiten", [10, 11, 12, 13, 14, 15, 16, 17]], ["Treffen", [8, 9, 34, 35, 36]], ["Loben", [3, 20, 21]]];
   let chatGesehen = 0;
   function chatSenden(an, i){
     S.chat = (S.chat || []).concat([{ n: S.ich, an: an || "", s: i, z: jetzt() }]).slice(-30);
@@ -2266,11 +2274,17 @@
     const ich = leute.find(x => x.ich); if (ich){ ich.sagt = CHAT[i]; ich.sagtBis = performance.now() + 6000; }
     speichern(); zu(); hinweis(an ? `Nachricht an ${an} geschickt.` : "Nachricht an alle geschickt.");
   }
+  function chatAuswahl(an){
+    const knopf = i => `<button type="button" data-chat="${i}">${E(CHAT[i])}</button>`;
+    const frage = (S.chat || []).filter(c => c.n !== S.ich && (!c.an || c.an === S.ich) && (!an || c.n === an) && CHAT_ANTWORT[c.s] && c.z > jetzt() - 600000).pop();
+    const oben = frage ? `<p class="kh-chatgr frage">Antwort an ${E(nameZeig(frage.n))} auf «${E(CHAT[frage.s])}»</p><div class="kh-chat">${CHAT_ANTWORT[frage.s].map(knopf).join("")}</div>` : "";
+    return oben + CHAT_GRUPPEN.map(([n, l]) => `<p class="kh-chatgr">${n}</p><div class="kh-chat">${l.map(knopf).join("")}</div>`).join("");
+  }
   function chatMenu(an){
     const alt = (S.chat || []).filter(c => !an || c.an === an || c.n === an || !c.an).slice(-8).reverse()
       .map(c => `<li><b>${E(c.n)}</b>${c.an ? " an " + E(c.an === S.ich ? "dich" : c.an) : ""}: ${E(CHAT[c.s] || "")}</li>`).join("");
     const m = menu(an ? "Nachricht an " + E(an) : "Chat mit allen", `<p>Wähle einen Satz. Eigene Texte gibt es nicht.</p>
-      <div class="kh-chat">${CHAT.map((t, i) => `<button type="button" data-chat="${i}">${E(t)}</button>`).join("")}</div>${alt ? `<p><b>Zuletzt</b></p><ul class="kh-chatliste">${alt}</ul>` : ""}`, [], true);
+      ${chatAuswahl(an)}${alt ? `<p><b>Zuletzt</b></p><ul class="kh-chatliste">${alt}</ul>` : ""}`, [], true);
     (m || ov).querySelectorAll("[data-chat]").forEach(b => b.onclick = () => chatSenden(an, +b.dataset.chat));
   }
   function chatPruefen(){
