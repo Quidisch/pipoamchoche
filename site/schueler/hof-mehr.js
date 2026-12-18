@@ -222,7 +222,9 @@
   /* ---------- Wetter ---------- */
   const WETTER = { sonne: "Sonne", wolken: "Wolken", regen: "Regen", sturm: "Gewitter", schnee: "Schnee", nebel: "Nebel" };
   /* Pipo 18.12.: Wetter auf der Karte = echtes Wetter in St. Gallen (hof-glanz.js), sonst wie bisher erfunden */
-  function wetterJetzt(){ const slot = Math.floor(jetzt() / 18e5), r = ((slot * 2654435761) >>> 0) % 100, ew = window.KlassenHofGlanz && KlassenHofGlanz.echtWetter(); return { slot, art: ew || (r < 55 ? "sonne" : r < 75 ? "wolken" : r < 93 ? "regen" : "sturm") }; }
+  function wetterJetzt(){ const slot = Math.floor(jetzt() / 18e5), r = ((slot * 2654435761) >>> 0) % 100, ew = window.KlassenHofGlanz && KlassenHofGlanz.echtWetter(); /* Pipo 18.12.: «es soll auch mal schneien» → im Winter (Nov.–März) schneit es in etwa jeder vierten halben Stunde, auch wenn draussen nur Wolken sind */
+    const mo = new Date().getMonth() + 1, winter = mo >= 11 || mo <= 3, s2 = ((slot * 40503 + 977) >>> 0) % 100, schnee = winter && s2 < 25 && (!ew || ["sonne", "wolken", "nebel"].includes(ew));
+    return { slot, art: schnee ? "schnee" : ew || (r < 55 ? "sonne" : r < 75 ? "wolken" : r < 93 ? "regen" : "sturm") }; }
   function wetterWirkt(){
     const { S } = I(), w = wetterJetzt(); if (S.wetterSlot === w.slot) return; S.wetterSlot = w.slot;
     if (w.art === "regen"){ for (const f of Object.values(S.felder)) if (f.c){ f.nass = true; f.giess = (f.giess || 0) + 1; } I().log("Das Wetter", "Regen hat alle Felder gegossen"); }

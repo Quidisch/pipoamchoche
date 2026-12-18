@@ -84,8 +84,34 @@
       if (nass){ const ph = ((t / 700) + hh * 10) % 1; const rr = Math.round(1 + ph * (rw - 1)); g.globalAlpha = 1 - ph; R(g, px - rr, py, 1, 1, "#d8ecff"); R(g, px + rr, py, 1, 1, "#d8ecff"); g.globalAlpha = 1; }
     }
   }
+  /* Pipo 18.12.: «wenn es schneit, auf der ganzen Map Schnee» → Schneedecke wächst beim Schneien (ca. 4 Min.) und schmilzt danach langsam (ca. 30 Min.) */
+  let decke = -1, deckeBild = null;
+  function deckeStand(dt){
+    const schneit = wetterNun() === "schnee";
+    if (decke < 0) decke = schneit ? .85 : 0;
+    decke = Math.max(0, Math.min(1, decke + (schneit ? dt / 240000 : -dt / 1800000)));
+    return decke;
+  }
+  function deckeMalen(){
+    const { bodenTyp, T } = I(), XA = -28, YA = -37, MW = 50, MH = 72, W = (MW - XA) * T, H = (MH - YA) * T, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d"), id = g.createImageData(W, H), px = id.data, F = [[223, 232, 244], [242, 246, 251], [251, 253, 255]];
+    for (let y = YA; y < MH; y++) for (let x = XA; x < MW; x++){
+      const typ = bodenTyp(x, y); if (typ === "wasser") continue;
+      const dicht = typ === "weg" ? .5 : typ === "steg" || typ === "bruecke" ? .7 : typ === "alt" ? .75 : .95;
+      for (let yy = 0; yy < T; yy += 2) for (let xx = 0; xx < T; xx += 2){ const wx = (x - XA) * T + xx, wy = (y - YA) * T + yy, n = h32(wx * 7919 + wy * 104729);
+        if (n > dicht) continue; const f = F[n < .12 ? 0 : n < .5 ? 1 : 2];
+        for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]){ const i = ((wy + b) * W + wx + a) * 4; px[i] = f[0]; px[i + 1] = f[1]; px[i + 2] = f[2]; px[i + 3] = 255; } }
+    }
+    g.putImageData(id, 0, 0);
+    return { c, ox: XA * T, oy: YA * T };
+  }
+  function schneeDecke(g, dt){
+    const d = deckeStand(dt); if (d <= 0.01) return;
+    if (!deckeBild) deckeBild = deckeMalen();
+    g.save(); g.globalAlpha = Math.min(.92, d); g.drawImage(deckeBild.c, deckeBild.ox, deckeBild.oy); g.restore();
+  }
   function dachSchnee(g){
-    if (wetterNun() !== "schnee") return; const { R } = I();
+    if (decke < .3 && wetterNun() !== "schnee") return; const { R } = I();
     for (const o of gebaeudeListe()){ const d = dach(o.info, o.key), ox = o.gx + o.info.ox, oy = o.gy + o.info.oy;
       for (let x = 0; x < d.top.length; x++){ const y = d.top[x]; if (y < 0) continue; R(g, ox + x, oy + y - 1, 1, 2 + ((x * 7) % 3 === 0 ? 1 : 0), "#ffffff"); } }
   }
@@ -360,7 +386,7 @@
   let verbunden = null;
   function verbinden(){ const ov = I().ov(); if (!ov || verbunden === ov) return; verbunden = ov; fertigGesehen = null; evGemeldet = null;
     ov.addEventListener("click", e => { const c = e.target.closest("[data-glanz]"); if (!c) return; if (c.dataset.glanz === "auftrag") auftragMenu(); if (c.dataset.glanz === "rolle") rolleMenu(); }); }
-  function boden(g, t, dt){ const c = window.KlassenHof._cam(), cv = I().ov() && I().ov().querySelector(".kh-welt canvas"); if (!cv) return; verbinden(); wasserBoden(g, t, c, cv.width, cv.height); pfuetzen(g, t, c, cv.width, cv.height); grasWind(g, t, c, cv.width, cv.height); }
+  function boden(g, t, dt){ const c = window.KlassenHof._cam(), cv = I().ov() && I().ov().querySelector(".kh-welt canvas"); if (!cv) return; verbinden(); wasserBoden(g, t, c, cv.width, cv.height); pfuetzen(g, t, c, cv.width, cv.height); schneeDecke(g, dt || 16); if (decke < .5) grasWind(g, t, c, cv.width, cv.height); }
   /* Pipo 18.12. «1»: Grasbüschel wiegen sich im Wind (nur auf freier Wiese, Liste alle 5 s neu) */
   let gras = null, grasT = 0;
   function grasWind(g, t, cam, vw, vh){
