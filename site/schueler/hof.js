@@ -12,11 +12,7 @@
   const D = () => window.HofDaten;
   /* Pipo 18.12.: «den Anfang in der Mitte, also den Dorfkern» → die Karte wächst nach Westen (x < 0) und Norden (y < 0), der Dorfkern bleibt bei x 0–48, y 0–60 und liegt so in der Mitte */
   const T = 16, XA = -28, YA = -37, MW = 50, MH = 60, WW = (MW - XA) * T, WH = (MH - YA) * T, X0 = XA * T, Y0 = YA * T;
-  /* Pipo 18.12.: «Testlink mit vollem Zugriff, um das Spiel den Kindern zu erklären» → /schueler/#test-hof:
-     eigener Speicher auf dem Gerät, alles offen, KEIN Online-Stand (das Dorf der Klasse bleibt unberührt) */
-  const DEMO = /^#test-hof/.test(location.hash);
-  if (DEMO){ window.KH_DEMO = true; window.KH_TEST = true; }
-  const KEY = DEMO ? "schueler.hof.demo" : "schueler.hof.vorschau";
+  const KEY = "schueler.hof.vorschau";
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ================= Farben ================= */
@@ -913,15 +909,13 @@
     };
   }
   let S = null;
-  const laden = () => { let s; try{ s = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){} if (!s || !s.lager){ s = startStand(); if (DEMO){ demoVoll(s); s.ich = "Herr Wetter"; } }
+  const laden = () => { let s; try{ s = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){} if (!s || !s.lager) s = startStand();
     if (!s.bau.rat) s.bau.rat = { id: "rathaus", stufe: 1, fertig: true, glanz: 100, t: jetzt() }; s.fischbuch = s.fischbuch || {};
     s.tiere = (s.tiere || []).filter(t => t.geh !== "weide"); s.weideAus = [];   /* alte Weide-Tiere */
     if (!s.lvFrei) s.lvFrei = D().levelAus(s.xp || 0); s.lvSterne = s.lvSterne || 0; s.lvGeber = s.lvGeber || {};
     try{ const n = localStorage.getItem(KEY + ".name"); if (n && n !== s.ich){ s.rang[n] = (s.rang[n] || 0) + (s.rang[s.ich] || 0); delete s.rang[s.ich]; s.ich = n; } }catch(e){}
     return s; };
-  const speichern = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if (window.KlassenHofOnline && !DEMO) KlassenHofOnline.geaendert(); };
-  function demoVoll(s){ const H = D(); s.xp = H.xpFuer(H.LEVEL); s.lvFrei = H.LEVEL; s.land = LAND_REIHE; s.landX = {}; for (let n = 13; n <= 40; n++) s.landX[n] = true;
-    for (const k of Object.keys(H.SACHEN)) s.lager[k] = 9999; s.lager.taler = 99999; s.demo = 1; return s; }
+  const speichern = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if (window.KlassenHofOnline) KlassenHofOnline.geaendert(); };
   /* Pipo 17.12.: «ein Level kann man nur weiter kommen, wenn man Sterne einsetzt» → Dorfpunkte voll + Sterne der Klasse */
   const lv = () => Math.min(D().levelAus(S.xp), S.lvFrei || 1);
   const sterneFuer = n => Math.round(3 + (n - 2) * 1.5);   /* Level 2: 3, Level 3: 5, Level 10: 15 … */
@@ -1897,9 +1891,7 @@
     cv.addEventListener("wheel", e => { e.preventDefault(); if (e.ctrlKey || e.metaKey){ zoomen(e.deltaY < 0 ? 1 : -1); return; } const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? cv.height : 1; let dx = e.deltaX * k, dy = e.deltaY * k; if (e.shiftKey && !dx){ dx = dy; dy = 0; } kamera(dx / Z, dy / Z); }, { passive: false });
     addEventListener("keydown", tasten);
     addEventListener("resize", groesse);
-    if (window.KlassenHofOnline && !DEMO) KlassenHofOnline.start();
-    if (DEMO){ const b = document.createElement("div"); b.className = "kh-demo"; b.innerHTML = `<b>Testmodus</b> Alles ist offen. Nichts davon kommt ins Dorf der Klasse. <button type="button">Neu starten</button>`;
-      b.querySelector("button").onclick = () => { S = demoVoll(startStand()); S.ich = "Herr Wetter"; speichern(); close(); open(); }; ov.querySelector(".kh-welt").appendChild(b); }
+    if (window.KlassenHofOnline) KlassenHofOnline.start();
     if (window.KlassenHofWelt) KlassenHofWelt.knopf(ov);
     if (window.KlassenHofLehrer) setTimeout(() => ov && KlassenHofLehrer.auftragZeigen(), 4000);
     raf = requestAnimationFrame(zeichnen);

@@ -393,7 +393,3 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh .kh-chat button:hover{background:#f0dcaa}
 .kh .kh-chatliste{margin:4px 0 0;padding-left:18px;font-size:13px;color:#2a2a32}
 .kh-zoom button.kh-chatknopf{font-size:12px;font-weight:800}
-/* Testmodus #test-hof */
-.kh-demo{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;display:flex;gap:8px;align-items:center;background:#fff3c4;color:#2b1d14;box-shadow:0 0 0 3px #2b1d14;padding:6px 10px;font-size:13px;white-space:nowrap}
-.kh-demo button{font:inherit;font-weight:700;color:#2b1d14;background:#f0c040;border:0;box-shadow:0 0 0 2px #2b1d14;padding:3px 8px;cursor:pointer}
-@media (max-width:600px){.kh-demo{white-space:normal;width:86%;font-size:12px}}
