@@ -737,7 +737,7 @@
   const FELDER = []; for (let y = 5; y <= 11; y += 2) for (let x = 1; x <= 8; x++) FELDER.push({ x, y, ab: y === 5 ? 1 : y === 7 ? 3 : y === 9 ? 8 : 12 });
   /* Pipo 17.12.: «sind das nicht zu wenig Felder für Level 60?» → Sonnenhang (Landstück 7) wird ein grosses Ackerland mit 52 Feldern */
   for (let y = 4; y <= 10; y += 2) for (let x = 34; x <= 46; x++) FELDER.push({ x, y, ab: [30, 33, 37, 42][(y - 4) / 2], land: 7 });
-  const WALD = (x, y) => (x < 0 && x > XA && (y === 0 || y === 3) && x % 4 !== 2) || (y === 0 && x >= 1 && x <= 19 && (x < 9 || x > 11)) || (y === 2 && x <= 4) || (x <= 9 && y === 3 && x % 3 !== 1);   /* Pipo 18.12.: Platz für Gleis und Bahnhof (hof-bahn.js) */
+  const WALD = (x, y) => (x < 0 && x > XA && (y === 0 || y === 3) && x % 4 !== 2) || (y === 0 && x >= 1 && x <= 19 && (x < 9 || x > 11)) || (y === 2 && x <= 4) || (x <= 9 && y === 3 && x % 3 !== 1 && (x < 5 || x > 8));   /* Pipo 18.12.: Platz für Gleis und Bahnhof (hof-bahn.js) */
   const STEINBRUCH = (x, y) => x >= 27 && x <= 31 && y >= 0 && y <= 3 && !(x === 27 && y === 3);   /* Pipo 17.12.: kleiner und schöner */
   const BACH = (x, y) => x === 21 || x === 22;
   const BRUECKEN = [12, 22, 32, 43, -16, -8], BRUECKE = y => BRUECKEN.includes(y);
@@ -1013,7 +1013,7 @@
   function funken(x, y, f){ for (let i = 0; i < 10; i++) teilchen.push({ x, y, vx: (Math.random() - .5) * .08, vy: -Math.random() * .1 - .02, t: 700 + Math.random() * 400, f }); }
   function zahl(x, y, txt, f){ zahlen.push({ x, y, txt, f, t: 1400 }); }
   /* Mini-Pixelschrift für Zahlen auf der Karte */
-  const ZIFF = { "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101101110101101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111", B: "110101110101110", H: "101101111101101", N: "111101101101101", O: "111101101101111", F: "111100110100100", "?": "111001011000010" };
+  const ZIFF = { "Z": "111001010100111", "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101101110101101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111", B: "110101110101110", H: "101101111101101", N: "111101101101101", O: "111101101101111", F: "111100110100100", "?": "111001011000010" };
   function pixText(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m){ for (let i = 0; i < 15; i++) if (m[i] === "1"){ R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, K); } for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3) - 1, y + Math.floor(i / 3) - 1, 1, 1, f); } cx += 4; } }
 
   /* ================= Zeichnen ================= */
@@ -1039,6 +1039,20 @@
     const objekte = [];
     /* Wald + Steinbruch */
     for (let y = 0; y < 4; y++) for (let x = XA; x < 20; x++) if (WALD(x, y)){ seed = x * 7 + y; objekte.push({ y: y * T + 16, d: () => g.drawImage(baumBild(hash2(x, y) < .3 ? "tanne" : "laub", Math.floor(hash2(y, x + 9) * 5)), x * T - 4 + ((y % 2) * 6), y * T - 14) }); }
+    /* Holzplatz (Pipo 18.12.: «den Wald deutlicher, dass man sieht, dass man dort Holz hacken kann»): Lichtung mit Hackklotz, Axt, Holzstapel, Strünken und Schild */
+    objekte.push({ y: 3 * T + 15, d: () => { const x0 = 5 * T, y0 = 3 * T;
+      g.globalAlpha = .25; oval(g, x0 + 32, y0 + 13, 30, 4, "#101010"); g.globalAlpha = 1;
+      /* Holzstapel */ for (let r2 = 0; r2 < 3; r2++) for (let k = 0; k < 4 - r2; k++){ const lx = x0 + 3 + k * 7 + r2 * 3.5, ly = y0 + 10 - r2 * 6; kreis(g, lx, ly, 3, "#6a4228"); kreis(g, lx, ly, 2, "#d8a868"); R(g, lx, ly, 1, 1, "#a8743f"); }
+      /* Strünke */ for (const [sx, sy] of [[x0 + 50, y0 + 12], [x0 + 60, y0 + 6]]){ R(g, sx - 3, sy - 3, 7, 4, "#7a4a2a"); oval(g, sx, sy - 3, 3, 1, "#d8a868"); R(g, sx, sy - 3, 1, 1, "#a8743f"); }
+      /* Hackklotz mit Axt */ const hx = x0 + 38, hy = y0 + 12; R(g, hx - 5, hy - 6, 11, 7, "#7a4a2a"); R(g, hx - 5, hy - 6, 2, 7, "#9a6a3a"); oval(g, hx, hy - 6, 5, 2, "#d8a868"); oval(g, hx, hy - 6, 2, 1, "#a8743f");
+      linie(g, hx + 1, hy - 7, hx + 7, hy - 17, "#8a5a32"); linie(g, hx + 2, hy - 7, hx + 8, hy - 17, "#a8743f"); R(g, hx - 2, hy - 9, 5, 4, "#9a9aa4"); R(g, hx - 2, hy - 9, 5, 1, "#d0d0d8");
+      for (const [sx, sy] of [[hx - 10, hy], [hx + 8, hy - 1], [hx - 7, hy + 2]]) R(g, sx, sy, 3, 1, "#d8a868");
+      /* Schild «HOLZ» mit Axt */ const bx = x0 + 14, by = y0 - 4; R(g, bx + 11, by + 10, 2, 10, "#5e3a22"); R(g, bx - 1, by - 1, 26, 12, K); R(g, bx, by, 24, 10, "#e0c08a"); pixText(g, "HOLZ", bx + 2, by + 3, "#6a2a1a");
+      linie(g, bx + 18, by + 8, bx + 22, by + 2, "#6a4228"); R(g, bx + 20, by + 1, 3, 3, "#84848e");
+      /* schwebende Blase mit Axt: hier kann man Holz hacken */ const qx = x0 + 44, qy = y0 - 22 + Math.round(Math.sin(performance.now() / 350) * 2);
+      kreis(g, qx, qy, 9, K); kreis(g, qx, qy, 8, "#fff8e8"); R(g, qx - 2, qy + 8, 4, 3, "#fff8e8"); R(g, qx - 1, qy + 10, 2, 2, K);
+      linie(g, qx - 4, qy + 5, qx + 3, qy - 3, "#6a4228"); linie(g, qx - 3, qy + 5, qx + 4, qy - 3, "#8a5a32"); R(g, qx + 1, qy - 6, 5, 5, "#84848e"); R(g, qx + 1, qy - 6, 5, 1, "#d0d0d8"); R(g, qx + 5, qy - 5, 1, 4, "#e8e8f0");
+    } });
     /* Steinbruch (Pipo 17.12.: «optisch immer noch sehr hässlich») → natürlicher Felshügel mit Moos, Geröllfeld, Holzkran und Lore */
     objekte.push({ y: 0.5 * T, d: () => { const x0 = 27 * T - 6, w = 5 * T + 10;
       /* Felsbrocken, hinten gross, vorne kleiner, je drei Töne + Moos */
