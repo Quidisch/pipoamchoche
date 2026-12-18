@@ -218,11 +218,37 @@
         if (reif){ const f = { kuerbis: ["#d86a18", "#f08a30"], melone: ["#2e7a2e", "#5aa84a"], kohl: ["#6aa890", "#9ad0b8"], salat: ["#6ab84a", "#a0e070"] }[id];
           R(g, x - 1, y - 3, 5, 4, f[0]); R(g, x, y - 3, 2, 1, f[1]); if (id === "melone") R(g, x + 1, y - 3, 1, 4, "#a8d880"); }
         break; }
-      default: { /* ruebli, kartoffel, erdbeere, heidelbeere, kraeuter */
+      default: {
+        const bild = (pflanzeDef(id) || {}).bild;
+        if (bild){ pflanzeArt(g, bild, x, y, w, reif, hoch, gr, gr2); break; }
+        /* ruebli, kartoffel, erdbeere, heidelbeere, kraeuter */
         R(g, x, y - 3, 1, 3, gr); R(g, x + 2, y - 4 - w, 1, 4 + w, gr); R(g, x + 1, y - 2, 1, 2, gr2);
         if (reif){ const f = { ruebli: "#e8802a", kartoffel: "#c8955a", erdbeere: "#e0403a", heidelbeere: "#4050b0", kraeuter: "#2e8a3a" }[id] || "#e0403a";
           if (id === "ruebli"){ R(g, x, y, 3, 2, f); R(g, x + 1, y + 2, 1, 1, f); } else { R(g, x - 1, y - 1, 2, 2, f); R(g, x + 3, y - 2, 2, 2, f); } }
       }
+    }
+  }
+  /* neue Sorten (Pipo 18.12.): Wuchsform + zwei Farben aus PFLANZEN[].bild */
+  function pflanzeArt(g, [typ, f1, f2], x, y, w, reif, hoch, gr, gr2){
+    switch (typ){
+      case "aehre": R(g, x + 1, y - hoch + 2, 1, hoch, reif ? "#a88a30" : gr); R(g, x + 3, y - hoch + 3, 1, hoch - 1, reif ? "#a88a30" : gr); R(g, x + 2, y - hoch + 4, 1, hoch - 2, reif ? "#b89a40" : gr2);
+        if (reif){ for (const [dx, dy] of [[0, -1], [2, 0], [1, -2]]){ R(g, x + dx + w, y - hoch + dy, 1, 3, f1); R(g, x + dx + w + 1, y - hoch + dy + 1, 1, 2, f2); } } break;
+      case "ranke": R(g, x + 2, y - hoch - 3, 1, hoch + 4, "#8a6a3a"); R(g, x + 1, y - hoch + 1, 1, hoch, gr); R(g, x + 3, y - hoch, 1, hoch - 1, gr); R(g, x, y - 3, 2, 1, gr2); R(g, x + 3, y - 5, 2, 1, gr2);
+        if (reif){ R(g, x + w, y - 4, 1, 3, f1); R(g, x + 3 + w, y - 6, 1, 3, f1); R(g, x + 1, y - hoch, 1, 2, f2); } break;
+      case "liegend": R(g, x - 1, y - 1, 6, 1, gr2); R(g, x, y - 2, 2, 1, gr); R(g, x + 3, y - 3, 2, 2, gr);
+        if (reif){ R(g, x - 1, y - 1, 4, 2, f1); R(g, x, y - 1, 2, 1, f2); R(g, x + 3, y, 3, 1, f1); } break;
+      case "busch": R(g, x, y - 4, 4, 4, gr2); R(g, x + 1, y - 5, 2, 1, gr); R(g, x - 1, y - 3, 1, 2, gr); R(g, x + 4, y - 3, 1, 2, gr);
+        if (reif){ R(g, x, y - 3, 1, 1, f1); R(g, x + 3, y - 4, 1, 1, f1); R(g, x + 2, y - 2, 1, 1, f1); R(g, x - 1, y - 2, 1, 1, f2); R(g, x + 4, y - 2, 1, 1, f1); } break;
+      case "knolle": R(g, x + 1, y - 4 - w, 1, 4 + w, gr); R(g, x + 2, y - 3, 1, 3, gr2); R(g, x, y - 3, 1, 2, gr);
+        if (reif){ R(g, x, y - 1, 3, 2, f1); R(g, x + 1, y - 1, 1, 1, f2); } break;
+      case "blatt": R(g, x - 1, y - 2, 2, 2, f1); R(g, x + 2, y - 3, 2, 3, f2); R(g, x + 1, y - 1, 2, 1, gr2); if (reif){ R(g, x - 1, y - 4, 2, 2, f2); R(g, x + 3, y - 4, 2, 1, f1); } break;
+      case "stange": R(g, x + 1, y - hoch, 1, hoch, f1); R(g, x + 3, y - hoch + 1, 1, hoch - 1, f1); R(g, x + 1, y - 2, 1, 2, f2); R(g, x + 3, y - 2, 1, 2, f2);
+        if (reif){ R(g, x, y - hoch - 1, 2, 2, f1); R(g, x + 3 + w, y - hoch, 2, 1, f1); } break;
+      case "blume": R(g, x + 1, y - hoch, 1, hoch, gr); R(g, x + 3, y - hoch + 2, 1, hoch - 2, gr); R(g, x, y - 2, 1, 1, gr2); R(g, x + 4, y - 3, 1, 1, gr2);
+        if (reif){ R(g, x + w, y - hoch - 2, 3, 2, f1); R(g, x + 1 + w, y - hoch - 2, 1, 1, f2); R(g, x + 2 + w, y - hoch, 3, 2, f1); R(g, x + 3 + w, y - hoch, 1, 1, f2); } break;
+      case "krone": R(g, x + 1, y - 2, 3, 2, reif ? f1 : gr2); if (reif) R(g, x + 2, y - 2, 1, 1, f2);
+        R(g, x + 1, y - 4, 1, 2, gr); R(g, x + 3, y - 4, 1, 2, gr); R(g, x + 2, y - 5 - w, 1, 3, gr); break;
+      default: R(g, x + 1, y - 3, 1, 3, gr); if (reif) R(g, x, y - 4, 3, 2, f1);
     }
   }
   function feldBild(c, s, nass, unkraut, wind){
@@ -1076,6 +1102,7 @@
     /* Rand: Bäume und Büsche (wie ein Rahmen) */
     for (let y = YA + 1; y < MH; y++){ if (y % 2 === 0) objekte.push({ y: y * T + 14, d: () => g.drawImage(buschBild((y * 5) % 6), X0, y * T + 4) }); }
     if (window.KlassenHofAltstadt) KlassenHofAltstadt.objekte(objekte, g, t);
+    if (window.KlassenHofDorf) KlassenHofDorf.objekte(objekte, g, t);
     for (let x = XA; x < MW; x++) if (x % 3 === 0 && !BACH(x, MH - 1)) objekte.push({ y: MH * T + 8, d: () => g.drawImage(buschBild((x * 7) % 6), x * T, (MH - 1) * T + 8) });
     for (let n = 1; n < LAND.length; n++){ if (hat(n)) continue; const l = LAND[n], e = D().ERWEITERUNG[n - 1], z = String(e.lv);
       objekte.push({ y: (l.s[1] + 1) * T, d: () => { const sx = l.s[0] * T, sy = l.s[1] * T; R(g, sx + 9, sy + 14, 3, 12, "#5e3a22"); R(g, sx - 1, sy - 1, 23 + (z.length - 1) * 4, 16, K); R(g, sx, sy, 21 + (z.length - 1) * 4, 14, "#e0c08a"); R(g, sx + 4, sy + 5, 7, 5, "#84848e"); R(g, sx + 5, sy + 3, 5, 3, K); R(g, sx + 6, sy + 4, 3, 2, "#e0c08a"); pixText(g, z, sx + 14, sy + 4, "#f0c040"); } });
@@ -1115,7 +1142,7 @@
         if (info.wasser){ const k = Math.floor(t / 250) % 3; R(g, gx + info.wasser[0] - 4 + k * 3, gy + info.oy + info.wasser[1] - 1, 2, 1, "#a8dcf8"); }
         if (info.fahne) fahne(gx + info.ox + info.fahne[0], gy + info.oy + info.fahne[1], t);
         if (info.bienen) for (let k = 0; k < 3; k++){ const a = t / 400 + k * 2; R(g, gx + info.bienen[0] + Math.cos(a) * 12, gy + info.oy + info.bienen[1] + Math.sin(a * 1.3) * 5, 2, 1, "#f0c040"); }
-        if (info.rad) rad(gx + info.rad[0], gy + info.rad[1], t);
+        if (info.rad) rad(gx + info.rad[0], gy + info.rad[1], b.id === "wassermuehle" && window.KlassenHofDorf ? KlassenHofDorf.radZeit(t) : t);
         if (info.gold && sm < 2) for (let k = 0; k < 3; k++){ const ph = (t / 900 + k * 2.1) % 3; if (ph < 1){ const sx = gx + ((k * 37 + Math.floor(t / 2700) * 13) % (def.w * T)), sy = gy - 4 + ((k * 23) % (def.h * T)); R(g, sx, sy - 1, 1, 3, "#fff8c0"); R(g, sx - 1, sy, 3, 1, "#fff8c0"); } }
         if (sm === 2) for (let k = 0; k < 2; k++){ const a = t / 160 + k * 3; R(g, gx + def.w * 8 + Math.cos(a) * 9, gy + 6 + Math.sin(a * 1.7) * 5, 1, 1, K); } /* Fliegen */
         if (sm) for (let k = 0; k < 5; k++){ seed = k + 3; R(g, gx + 2 + rnd() * (def.w * T - 4), gy + def.h * T - 2 + rnd() * 3, 2, 2, "#6a8a2a"); } /* Unkraut */

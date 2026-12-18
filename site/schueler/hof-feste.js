@@ -170,7 +170,7 @@
     { id: "land6", t: "Grossgrundbesitz", x: "6 Landstücke gekauft", s: "mais", ok: S => (S.land || 0) + Object.keys(S.landX || {}).length >= 6 },
     { id: "lv10", t: "Level 10", x: "Das Dorf hat Level 10", s: "sonnenblume", ok: () => I().lv() >= 10 },
     { id: "lv30", t: "Level 30", x: "Das Dorf hat Level 30", s: "kuerbis", ok: () => I().lv() >= 30 },
-    { id: "lv60", t: "Level 60", x: "Das höchste Level", s: "honig", ok: () => I().lv() >= 60 },
+    { id: "lv60", t: "Level 60", x: "Level 60 erreicht", s: "honig", ok: () => I().lv() >= 60 }, { id: "lv100", t: "Level 100", x: "Level 100 erreicht", s: "honig", ok: () => I().lv() >= 100 }, { id: "lv150", t: "Level 150", x: "Level 150 erreicht", s: "honig", ok: () => I().lv() >= 150 }, { id: "lv200", t: "Level 200", x: "Das höchste Level", s: "honig", ok: () => I().lv() >= 200 },
     { id: "tier1", t: "Erstes Tier", x: "Ein Tier wohnt im Dorf", s: "eier", ok: S => (S.tiere || []).length >= 1 },
     { id: "tier20", t: "Tierfreunde", x: "20 Tiere im Dorf", s: "milch", ok: S => (S.tiere || []).length >= 20 },
     { id: "arten10", t: "Kleiner Zoo", x: "10 verschiedene Tierarten", s: "wolle", ok: S => new Set((S.tiere || []).map(t => t.art)).size >= 10 },
@@ -206,7 +206,7 @@
   }
 
   /* ---------- Klassenfest mit Feuerwerk und Pokal (Pipo 17.12.: «Klassenfest mit Feuerwerk und Pokal») ---------- */
-  const FEST_LV = [5, 10, 20, 30, 40, 50, 60];
+  const FEST_LV = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200];
   function pokalBild(gold = true){
     const c = document.createElement("canvas"); c.width = 24; c.height = 28; const g = c.getContext("2d"), R = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
     const f = gold ? ["#8a5a10", "#e0a020", "#f8d860", "#fff4b0"] : ["#5a5a64", "#a8a8b4", "#d8d8e0", "#ffffff"];

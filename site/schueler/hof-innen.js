@@ -536,7 +536,7 @@
   function benutzen(ding, still){
     if (!O) return; const G0 = (ding.wand ? WAND : GERAET)[ding.f] || GA("Anschauen", "glanz", "Interessant!"), t = performance.now();
     O.ich.tut = { bis: t + 2600, fx: G0.fx, r: ding.r, t0: t };
-    if (still) return;
+    if (still) return; fokus(ding.r, false, 3400);
     let satz = G0.sag[Math.floor(Math.random() * G0.sag.length)] || "";
     if (ding.f === "uhr"){ const d = new Date(); satz = `Es ist ${d.getHours()}.${String(d.getMinutes()).padStart(2, "0")} Uhr.`; }
     O.sprech = { txt: satz, bis: t + 3200 };
@@ -581,14 +581,14 @@
     box.innerHTML = `<div class="kh-ortkopf"><button class="kh-zu" data-innen="zu">‹ Hinaus ins Dorf</button><b>${E(def.name)} <small>Stufe ${b.stufe}</small></b><span class="kh-ortlager"></span></div>
       <div class="kh-ortbild"><canvas width="${W}" height="${H}"></canvas><div class="kh-orthinweis"></div></div><div class="kh-ortsterne kh-innenknoepfe"></div>`;
     ovf().querySelector(".kh-welt").appendChild(box);
-    const cv = box.querySelector("canvas"), g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+    const cv = box.querySelector("canvas"), sicht = cv.getContext("2d"), [buf, g] = I().leinwand(W, H); sicht.imageSmoothingEnabled = false; g.imageSmoothingEnabled = false;
     const auf = aufbau(z, def), ich = I().leute().find(l => l.ich);
-    O = { p, b, def, z, box, cv, g, auf, ich: { x: 128, y: H - 12, ziel: null, f: 0, aus: ich ? ich.aus : I().ICH_AUS }, wer: { x: 0, y: 0, f: 0 }, texte: [], funken: [], partikel: [], dinge: [], sprech: null, raf: 0, hg: null, boxen: [], t0: performance.now() };
+    O = { p, b, def, z, box, cv, g, sicht, buf, blick: { x: W / 2, y: H / 2, z: 1 }, fokus: null, auf, ich: { x: 128, y: H - 12, ziel: null, f: 0, aus: ich ? ich.aus : I().ICH_AUS }, wer: { x: 0, y: 0, f: 0 }, texte: [], funken: [], partikel: [], dinge: [], sprech: null, raf: 0, hg: null, boxen: [], t0: performance.now() };
     const s0 = auf.L.find(l => l.st === 0); O.wer.x = s0 ? s0.x + 30 : 200; O.wer.y = s0 ? Math.min(H - 14, s0.y + 10) : 120;
     hinweis(z.hallo);
     knoepfe();
     box.addEventListener("click", e => { const k = e.target.closest("button"); if (!k) return; if (k.dataset.innen === "zu") raus(); if (k.dataset.st != null) station(+k.dataset.st); if (k.dataset.abholen){ const s = abholen(O.p, O.b); if (s) for (const [kk, v] of Object.entries(s)) text(O.ich.x, O.ich.y - 26, `+${v} ${D().SACHEN[kk].name}`, "#fff8c0"); knoepfe(); } });
-    cv.addEventListener("pointerup", e => { const rr = cv.getBoundingClientRect(), x = (e.clientX - rr.left) / rr.width * W, y = (e.clientY - rr.top) / rr.height * H; tippen(x, y); });
+    cv.addEventListener("pointerup", e => { const rr = cv.getBoundingClientRect(), x = (e.clientX - rr.left) / rr.width * W, y = (e.clientY - rr.top) / rr.height * H; const bl = O.blick; tippen(bl.x + (x - W / 2) / bl.z, bl.y + (y - H / 2) / bl.z); });
     const passen = () => { if (!O) return; const bb = O.box.querySelector(".kh-ortbild"), w = bb.clientWidth - 8, h = bb.clientHeight - 8, z = Math.max(1, Math.min(w / W, h / H)), zz = z >= 2 ? Math.floor(z * 2) / 2 : z; cv.style.width = Math.floor(W * zz) + "px"; cv.style.height = Math.floor(H * zz) + "px"; };
     O.passen = passen; requestAnimationFrame(passen); addEventListener("resize", passen);
     const loop = t => { if (!O) return; zeichnen(t); if (!O) return; if (t - (O.kt || 0) > 1000){ O.kt = t; if (reihe(O.p.id).length) knoepfe(); passen(); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
@@ -610,7 +610,7 @@
     const n = k => (D().SACHEN[k] || {}).name || k, f = faktor(O.b);
     const ein = Object.entries(a.ein).map(([k, v]) => `${v} ${n(k)}`).join(", "), aus = Object.entries(a.aus).map(([k, v]) => `${v * f} ${n(k)}`);
     if (a.taler) aus.push(`${a.taler * f} Taler`);
-    const fx = a.fx && a.fx.startsWith("reise:") ? "Ziel auswählen und losreisen" : a.fx && a.fx.startsWith("reisebuch:") ? "Was die Klasse schon entdeckt hat" : { rakete: "Die Rakete Stufe für Stufe bauen", flug: "Zum Mond und zu den Planeten", weltbuch: "Was die Klasse im Weltall entdeckt hat", tiere: "Tiere werden glücklicher", glanz: "Gebäude glänzen wieder", felder: "Alle Felder sind gegossen", bestell: "Bestellungen der Leute", woche: "Ziel der ganzen Klasse", markt: "Waren für Taler kaufen", sternen: "Sachen für Sterne", museum: "Alle Funde der Klasse" }[a.fx];
+    const fx = a.fx && a.fx.startsWith("dl:") ? (a.was || "Öffnen") : a.fx && a.fx.startsWith("reise:") ? "Ziel auswählen und losreisen" : a.fx && a.fx.startsWith("reisebuch:") ? "Was die Klasse schon entdeckt hat" : { rakete: "Die Rakete Stufe für Stufe bauen", flug: "Zum Mond und zu den Planeten", weltbuch: "Was die Klasse im Weltall entdeckt hat", tiere: "Tiere werden glücklicher", glanz: "Gebäude glänzen wieder", felder: "Alle Felder sind gegossen", bestell: "Bestellungen der Leute", woche: "Ziel der ganzen Klasse", markt: "Waren für Taler kaufen", sternen: "Sachen für Sterne", museum: "Alle Funde der Klasse" }[a.fx];
     if (fx) aus.push(fx); if (!a.fx && !aus.length && a.xp) aus.push(`${a.xp} Dorfpunkte`);
     const aufg = a.n > 1 ? `${a.n} Aufgaben` : a.fx && (["bestell", "woche", "markt", "sternen", "museum", "rakete", "flug", "weltbuch"].includes(a.fx) || /^reise/.test(a.fx)) ? "" : "1 Aufgabe";
     const zeit = braucht(a) ? ` (${Math.round(dauer(a) / 60000 * 10) / 10} Min.)` : "";
@@ -644,6 +644,8 @@
   }
   function tun(i){
     const a = O.z.a[i], M = window.KlassenHofMehr;
+    { const bx = O.boxen[i]; if (bx) fokus(bx.r, true, 1500); }
+    if (a.fx && a.fx.startsWith("dl:")){ if (window.KlassenHofDorf) KlassenHofDorf.tun(a.fx.slice(3)); return; }
     if (a.fx && /^reise(buch)?:/.test(a.fx)){ raus(); const [k, art] = a.fx.split(":"); if (window.KlassenHofReise) KlassenHofReise[k === "reise" ? "menu" : "buch"](art); return; }
     if (a.fx && /^(rakete|flug|weltbuch)$/.test(a.fx)){ raus(); if (window.KlassenHofAll) KlassenHofAll[a.fx === "rakete" ? "raketeMenu" : a.fx === "flug" ? "flugMenu" : "buch"](); return; }
     if (a.fx === "bestell" || a.fx === "woche" || a.fx === "markt" || a.fx === "sternen" || a.fx === "museum"){
@@ -707,13 +709,23 @@
     for (let k = 0; k < 10; k++){ const px = (k * 37 + t / 40) % W, py = BODEN_Y + 10 + ((k * 53 + t / 70) % 80); r(Math.round(px), Math.round(py), 1, 1, "rgba(255,248,210,.35)"); }
     O.funken = O.funken.filter(p => (p.t -= dt) > 0); for (const p of O.funken){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .0003 * dt; r(Math.round(p.x), Math.round(p.y), 2, 2, "#f0c040"); }
     tutZeichnen(t); partikelZeichnen(dt);
-    if (O.sprech && t < O.sprech.bis && O.sprech.txt){ g.font = "bold 7px sans-serif"; const tw = Math.ceil(g.measureText(O.sprech.txt).width) + 8, bx = Math.round(Math.max(2, Math.min(W - tw - 2, O.ich.x - tw / 2))), by = Math.round(Math.max(2, O.ich.y - 40));
-      r(bx, by, tw, 12, K); r(bx + 1, by + 1, tw - 2, 10, "#fff8e8"); r(Math.round(O.ich.x) - 1, by + 12, 3, 2, K); r(Math.round(O.ich.x), by + 11, 1, 2, "#fff8e8"); g.fillStyle = K; g.fillText(O.sprech.txt, bx + 4, by + 9); }
-    O.texte = O.texte.filter(x => (x.t -= dt) > 0);
-    g.font = "bold 8px sans-serif"; g.textAlign = "center";
-    for (const x of O.texte){ const yy = x.y - (1600 - x.t) / 60; g.fillStyle = "#2b1d14"; g.fillText(x.txt, x.x + 1, yy + 1); g.fillStyle = x.f; g.fillText(x.txt, x.x, yy); }
-    g.textAlign = "start";
+    /* Pipo 18.12.: «wenn ich zu einem Gegenstand im Haus gehe, will ich einen weiteren Zoom» → Nahansicht, solange man dort etwas tut */
+    const ov = I().ov(), offen = ov && (!ov.querySelector(".kh-aufgabe")?.hidden || !ov.querySelector(".kh-menu")?.hidden), f = O.fokus, an = f && (t < f.bis || (f.halten && offen) || (O.ich.tut && t < O.ich.tut.bis));
+    if (f && !an) O.fokus = null;
+    const ziel = an ? { x: f.x, y: f.y, z: f.z } : { x: W / 2, y: H / 2, z: 1 }, bl = O.blick, k = Math.min(1, dt / 220);
+    bl.z += (ziel.z - bl.z) * k; bl.x += (ziel.x - bl.x) * k; bl.y += (ziel.y - bl.y) * k;
+    const hw = W / 2 / bl.z, hh = H / 2 / bl.z; bl.x = Math.max(hw, Math.min(W - hw, bl.x)); bl.y = Math.max(hh, Math.min(H - hh, bl.y));
+    O.sicht.imageSmoothingEnabled = false; O.sicht.clearRect(0, 0, W, H); O.sicht.drawImage(O.buf, bl.x - hw, bl.y - hh, hw * 2, hh * 2, 0, 0, W, H);
+    /* Sprechblase und Zahlen erst nach dem Zoom zeichnen, damit die Schrift scharf bleibt */
+    { const c = O.sicht, ox = bl.x - hw, oy = bl.y - hh, z = bl.z, P = (x, y) => [(x - ox) * z, (y - oy) * z], q = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(Math.round(x), Math.round(y), w, h); };
+      if (O.sprech && t < O.sprech.bis && O.sprech.txt){ c.font = "bold 7px sans-serif"; const [sx, sy] = P(O.ich.x, O.ich.y - 22 * Math.min(z, 1.6) / z), tw = Math.ceil(c.measureText(O.sprech.txt).width) + 8, bx = Math.round(Math.max(2, Math.min(W - tw - 2, sx - tw / 2))), by = Math.round(Math.max(2, sy - 18));
+        q(bx, by, tw, 12, K); q(bx + 1, by + 1, tw - 2, 10, "#fff8e8"); q(sx - 1, by + 12, 3, 2, K); q(sx, by + 11, 1, 2, "#fff8e8"); c.fillStyle = K; c.fillText(O.sprech.txt, bx + 4, by + 9); }
+      O.texte = O.texte.filter(x => (x.t -= dt) > 0);
+      c.font = "bold 8px sans-serif"; c.textAlign = "center";
+      for (const x of O.texte){ const [sx, sy] = P(x.x, x.y); const yy = sy - (1600 - x.t) / 60; c.fillStyle = "#2b1d14"; c.fillText(x.txt, sx + 1, yy + 1); c.fillStyle = x.f; c.fillText(x.txt, sx, yy); }
+      c.textAlign = "start"; }
   }
+  function fokus(r, halten, ms){ if (!O || !r) return; const [x, y, w, h] = r; O.fokus = { x: x + w / 2, y: Math.max(y + h / 2 - 6, BODEN_Y), z: Math.max(1.8, Math.min(3, 90 / Math.max(w, h * 1.4, 24))), bis: performance.now() + (ms || 3200), halten }; }
 
   const kurz = id => { const z = ZWECK[id]; return z && z.a ? z.a.map(a => a.t).slice(0, 2).join(", ") : "Schau dich drinnen um"; };
   window.KlassenHofInnen = { kaufKnopf, rein, raus, symbol, kurz, zweck, blase, abholKnopf, zaunKnopf, TIERSTALL, offen: () => !!O, NEU, _ZWECK: ZWECK, _station: i => station(i), _O: () => O, PREIS_NEU: { butter: 6, saft: 7, most: 7, kuchen: 12, pizza: 14, topf: 9, korb: 9, eisen: 12, werkzeug: 10, strauss: 8, glace: 6, pakete: 8 } };

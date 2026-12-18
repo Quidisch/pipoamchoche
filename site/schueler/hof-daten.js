@@ -11,6 +11,7 @@
     tomate: { name: "Tomaten", f: "#d83a2e" }, sonnenblume: { name: "Sonnenblumen", f: "#f8c830" }, kuerbis: { name: "Kürbisse", f: "#e87a20" },
     kohl: { name: "Kohl", f: "#7ab89a" }, lavendel: { name: "Lavendel", f: "#9a6ac8" }, heidelbeere: { name: "Heidelbeeren", f: "#4a5ab0" },
     raps: { name: "Raps", f: "#f0e040" }, kraeuter: { name: "Kräuter", f: "#5aa04a" }, melone: { name: "Melonen", f: "#4a9a3a" },
+    zwiebel: { name: "Zwiebeln", f: "#d89a50" }, bohne: { name: "Bohnen", f: "#4a8a2a" }, erbse: { name: "Erbsen", f: "#6ab83a" }, gurke: { name: "Gurken", f: "#3a7a2a" }, himbeere: { name: "Himbeeren", f: "#d8305a" }, zucchetti: { name: "Zucchetti", f: "#2e6a2a" }, knoblauch: { name: "Knoblauch", f: "#d8d4c8" }, spinat: { name: "Spinat", f: "#2e7a34" }, randen: { name: "Randen", f: "#8a1e3a" }, hafer: { name: "Hafer", f: "#d8c890" }, paprika: { name: "Peperoni", f: "#e0502a" }, roggen: { name: "Roggen", f: "#b89a5a" }, gerste: { name: "Gerste", f: "#d0a848" }, lauch: { name: "Lauch", f: "#4a8a4a" }, johannisbeere: { name: "Johannisbeeren", f: "#c8202a" }, chili: { name: "Chili", f: "#d81e1e" }, aubergine: { name: "Auberginen", f: "#4a2a6a" }, spargel: { name: "Spargel", f: "#7a9a4a" }, flachs: { name: "Flachs", f: "#5a8ad8" }, reis: { name: "Reis", f: "#c8c070" }, baumwolle: { name: "Baumwolle", f: "#d8d4c8" }, hopfen: { name: "Hopfen", f: "#8ac04a" }, artischocke: { name: "Artischocken", f: "#6a8a7a" }, safran: { name: "Safran", f: "#8a4ac8" }, ananas: { name: "Ananas", f: "#e0a830" }, teestrauch: { name: "Teeblätter", f: "#2e6a2e" }, vanille: { name: "Vanille", f: "#f0e8b0" }, kaffee: { name: "Kaffeebohnen", f: "#a82a1e" }, kakao: { name: "Kakao", f: "#a85a2a" }, drachenfrucht: { name: "Drachenfrucht", f: "#e03a8a" }, goldweizen: { name: "Goldweizen", f: "#e8b818" }, sonnenstern: { name: "Sonnenstern-Blume", f: "#f8c020" },
     eier: { name: "Eier", f: "#f8f0dc" }, milch: { name: "Milch", f: "#ffffff" }, wolle: { name: "Wolle", f: "#e8e0d0" }, honig: { name: "Honig", f: "#f0a820" },
     mehl: { name: "Mehl", f: "#f0ead8" }, brot: { name: "Brot", f: "#c8853a" }, kaese: { name: "Käse", f: "#f8d050" }, bretter: { name: "Bretter", f: "#c8955a" },
     fisch: { name: "Fische", f: "#6a9ac0" }
@@ -21,8 +22,41 @@
     { id: "salat", lv: 3, min: 3, ertrag: 2 }, { id: "mais", lv: 4, min: 5, ertrag: 3 }, { id: "erdbeere", lv: 6, min: 6, ertrag: 3 },
     { id: "tomate", lv: 8, min: 6, ertrag: 3 }, { id: "sonnenblume", lv: 10, min: 7, ertrag: 2 }, { id: "kuerbis", lv: 12, min: 9, ertrag: 2 },
     { id: "kohl", lv: 14, min: 8, ertrag: 3 }, { id: "lavendel", lv: 17, min: 10, ertrag: 2 }, { id: "heidelbeere", lv: 20, min: 10, ertrag: 3 },
-    { id: "raps", lv: 24, min: 12, ertrag: 3 }, { id: "kraeuter", lv: 28, min: 12, ertrag: 3 }, { id: "melone", lv: 33, min: 15, ertrag: 2 }
-  ];
+    { id: "raps", lv: 24, min: 12, ertrag: 3 }, { id: "kraeuter", lv: 28, min: 12, ertrag: 3 }, { id: "melone", lv: 33, min: 15, ertrag: 2 },
+    /* Pipo 18.12.: «baue mehr Sorten zum Pflanzen ein» */
+    { id: "zwiebel", lv: 3, min: 4, ertrag: 3, bild: ["knolle", "#d89a50", "#f0c080"] },
+    { id: "bohne", lv: 5, min: 5, ertrag: 3, bild: ["ranke", "#4a8a2a", "#7ab84a"] },
+    { id: "erbse", lv: 7, min: 5, ertrag: 3, bild: ["ranke", "#6ab83a", "#a0e070"] },
+    { id: "gurke", lv: 9, min: 6, ertrag: 3, bild: ["liegend", "#3a7a2a", "#6aa84a"] },
+    { id: "himbeere", lv: 11, min: 7, ertrag: 3, bild: ["busch", "#d8305a", "#f07090"] },
+    { id: "zucchetti", lv: 13, min: 7, ertrag: 3, bild: ["liegend", "#2e6a2a", "#5a9a3a"] },
+    { id: "knoblauch", lv: 15, min: 8, ertrag: 3, bild: ["knolle", "#ece4d8", "#ffffff"] },
+    { id: "spinat", lv: 16, min: 6, ertrag: 3, bild: ["blatt", "#2e7a34", "#4aa04a"] },
+    { id: "randen", lv: 18, min: 8, ertrag: 3, bild: ["knolle", "#8a1e3a", "#b83a5a"] },
+    { id: "hafer", lv: 19, min: 8, ertrag: 3, bild: ["aehre", "#d8c890", "#f0e4b0"] },
+    { id: "paprika", lv: 21, min: 9, ertrag: 3, bild: ["busch", "#e0502a", "#f0c030"] },
+    { id: "roggen", lv: 22, min: 9, ertrag: 3, bild: ["aehre", "#b89a5a", "#d8bc7a"] },
+    { id: "gerste", lv: 23, min: 9, ertrag: 3, bild: ["aehre", "#d0a848", "#ecd078"] },
+    { id: "lauch", lv: 25, min: 9, ertrag: 3, bild: ["stange", "#4a8a4a", "#e8f0d8"] },
+    { id: "johannisbeere", lv: 27, min: 10, ertrag: 3, bild: ["busch", "#c8202a", "#f05050"] },
+    { id: "chili", lv: 30, min: 11, ertrag: 2, bild: ["busch", "#d81e1e", "#f05a3a"] },
+    { id: "aubergine", lv: 32, min: 12, ertrag: 2, bild: ["busch", "#4a2a6a", "#7a4a9a"] },
+    { id: "spargel", lv: 36, min: 13, ertrag: 2, bild: ["stange", "#7a9a4a", "#d8e0a0"] },
+    { id: "flachs", lv: 40, min: 14, ertrag: 3, bild: ["blume", "#5a8ad8", "#a0c0f0"] },
+    { id: "reis", lv: 45, min: 14, ertrag: 3, bild: ["aehre", "#c8c070", "#e8e4b0"] },
+    { id: "baumwolle", lv: 50, min: 15, ertrag: 2, bild: ["blume", "#f8f8f4", "#ffffff"] },
+    { id: "hopfen", lv: 55, min: 16, ertrag: 2, bild: ["ranke", "#8ac04a", "#c0e080"] },
+    { id: "artischocke", lv: 60, min: 17, ertrag: 2, bild: ["blume", "#6a8a7a", "#a888c8"] },
+    { id: "safran", lv: 70, min: 18, ertrag: 2, bild: ["blume", "#8a4ac8", "#e04a2a"] },
+    { id: "ananas", lv: 80, min: 20, ertrag: 2, bild: ["krone", "#e0a830", "#3a8a3a"] },
+    { id: "teestrauch", lv: 90, min: 20, ertrag: 3, bild: ["busch", "#2e6a2e", "#5aa04a"] },
+    { id: "vanille", lv: 100, min: 24, ertrag: 2, bild: ["ranke", "#f0e8b0", "#5a3a1a"] },
+    { id: "kaffee", lv: 115, min: 24, ertrag: 2, bild: ["busch", "#a82a1e", "#d84a2a"] },
+    { id: "kakao", lv: 130, min: 26, ertrag: 2, bild: ["krone", "#a85a2a", "#d8903a"] },
+    { id: "drachenfrucht", lv: 150, min: 28, ertrag: 2, bild: ["krone", "#e03a8a", "#f080b8"] },
+    { id: "goldweizen", lv: 170, min: 30, ertrag: 3, bild: ["aehre", "#e8b818", "#fff080"] },
+    { id: "sonnenstern", lv: 200, min: 36, ertrag: 3, bild: ["blume", "#f8c020", "#f04a8a"] }
+  ].sort((a, b) => a.lv - b.lv);
   /* Gebäude: w×h Felder, lv, kosten (Stufe 1; jede weitere Stufe ×1,6), aussehen (hof.js), macht = was es bringt.
      Jedes Gebäude hat 10 Stufen (Pipo 17.12.), sieht jedes Mal schöner aus. */
   const G = (id, name, lv, w, h, kosten, aussehen, macht) => ({ id, name, lv, w, h, kosten, aussehen, macht });
@@ -73,7 +107,7 @@
     D("springbrunnen", "Springbrunnen", 35, { stein: 60 }), D("goldkuh", "Goldene Kuh", 45, { stein: 80, honig: 20 }), D("regenbogen", "Regenbogen-Tor", 50, { bretter: 80, lavendel: 20 })
   ];
   /* 60 Dorf-Levels. Jede gelöste Aufgabe gibt Punkte (Erfahrung) fürs ganze Dorf. */
-  const LEVEL = 60;
+  const LEVEL = 200;   /* Pipo 18.12.: «mache bis Level 200» */
   const xpFuer = lv => Math.round(150 * Math.pow(lv - 1, 1.8));   /* Punkte für Level lv. Pipo 17.12.: «die Levels gehen sehr schnell» → etwa 5× langsamer */
   const levelAus = xp => { let l = 1; while (l < LEVEL && xp >= xpFuer(l + 1)) l++; return l; };
   /* Land: das Dorf wird grösser (Pipo: sehr viel zum Bauen) */
