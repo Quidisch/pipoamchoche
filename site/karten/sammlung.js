@@ -4,7 +4,7 @@
   Pipo 17.12.2026 (spät): Preise in Schach, Kartenspiel und Klassenhof angleichen → Preisleiter PREISE in ../schach/sterne.js.
    Grund-Quellen sind gratis und unbegrenzt (wie im grossen Vorbild). Alles pro Gerät (mit Konto auf allen Geräten: Schlüssel tafel.*). */
 import { KARTEN, SAMMEL, STARTDECKS } from "./karten.js";
-import * as Sterne from "../schach/sterne.js?v=9";
+import * as Sterne from "../schach/sterne.js?v=10";
 
 const get = (k, d) => { try{ const v = localStorage.getItem("tafel.fr." + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
 const set = (k, v) => { try{ localStorage.setItem("tafel.fr." + k, JSON.stringify(v)); }catch(e){} };
@@ -20,6 +20,17 @@ function zahlen(n){
 /* Pipo 18.12.2026: «spielen gegen den Bot soll immer 1 Stern kosten» (auch die Übungspartie; Tutorial-Lektionen nicht) */
 export const BOT_PREIS = 1;
 export const botPartieZahlen = () => zahlen(BOT_PREIS);
+/* Pipo 18.12.2026: «gegen Bot gibt auch wenig Sterne»: ein Sieg gegen den Bot bringt ein paar Sterne zurück.
+   Je stärker der Bot, desto mehr. Übungspartie 1 Stern. Höchstens 20 Sterne pro Tag aus Bot-Partien. */
+export const SIEG_STERNE = { leicht: 1, mittel: 2, schwer: 3, profi: 5, ueben: 1 };
+export const SIEG_MAX_TAG = 20;
+export function siegSterne(stufe){
+  if (TEST) return 0;
+  const tag = new Date().toISOString().slice(0, 10), t = get("sterneTag", {}) || {}, heute = t.tag === tag ? +t.n || 0 : 0;
+  const n = Math.max(0, Math.min(SIEG_STERNE[stufe] || 0, SIEG_MAX_TAG - heute)); if (!n) return 0;
+  const gut = Sterne.gutschreiben("fr-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n, false);
+  set("sterneTag", { tag, n: heute + gut }); return gut;
+}
 export const PREIS = { g: 1, u: 5, s: 15, m: 30 };
 export const ALPHA_FAKTOR = 4;
 const R5 = { G: "Glut", F: "Flut", W: "Wald", L: "Licht", S: "Schatten" };

@@ -530,3 +530,5 @@ label.fr-tut-lehrer{display:block}
 
 /* Pipo 18.12.: Bot-Partie kostet 1 Stern */
 .fr-klein{font-size:.85em;opacity:.75;margin-top:.3em}
+.fr-sieg-sterne{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:20px;color:var(--gold)}
+.fr-sieg-sterne .fr-ic svg{width:22px;height:22px}

@@ -8,7 +8,7 @@
   if (!knopf) return;
   const zahl = knopf.querySelector("b");
   let mod = null, letzte = null, pop = null;
-  const laden = () => mod ||= import("../schach/sterne.js?v=9").catch(() => null);
+  const laden = () => mod ||= import("../schach/sterne.js?v=10").catch(() => null);
 
   async function auffrischen(){
     const m = await laden(); if (!m) return;
