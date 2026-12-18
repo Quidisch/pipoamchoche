@@ -2108,7 +2108,11 @@
   const npcUrl = aus => urlCache["n" + JSON.stringify(aus)] ||= kind(0, aus, false).toDataURL();
 
   let wannZ = 0;
-  function buchZeigen(){ const buch = ov && ov.querySelector(".kh-buch"); if (!buch) return; buch.innerHTML = S.log.slice(0, 4).map(e => `<div>${e.t ? `<small class="kh-wann" data-t="${+e.t}">${E(wannText(e.t))}</small>` : ""}<b>${E(nameZeig(e.n))}</b> ${E(e.w)}</div>`).join(""); }
+  /* Pipo 18.12.: «die Meldungen buggen immer wieder rein» → nur neu zeichnen, wenn sich etwas geändert hat; nur eine wirklich neue Meldung gleitet herein */
+  let buchAlt = "", buchErste = "";
+  function buchZeigen(){ const buch = ov && ov.querySelector(".kh-buch"); if (!buch) return; const L = S.log.slice(0, 4), key = JSON.stringify(L.map(e => [e.n, e.w, e.t]));
+    if (key === buchAlt && buch.childElementCount) return; buchAlt = key; const erste = L[0] ? JSON.stringify([L[0].n, L[0].w, L[0].t]) : "", neu = buchErste && erste !== buchErste; buchErste = erste;
+    buch.innerHTML = L.map((e, i) => `<div${i === 0 && neu ? ' class="neu"' : ""}>${e.t ? `<small class="kh-wann" data-t="${+e.t}">${E(wannText(e.t))}</small>` : ""}<b>${E(nameZeig(e.n))}</b> ${E(e.w)}</div>`).join(""); }
   function oben(){
     if (!ov) return;
     const l = lv(), a = D().xpFuer(l), b = D().xpFuer(l + 1), q = l >= D().LEVEL ? 100 : Math.round((S.xp - a) / (b - a) * 100), gl = dorfGlanz();
