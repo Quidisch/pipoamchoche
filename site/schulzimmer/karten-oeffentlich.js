@@ -348,7 +348,7 @@ window.KARTEN_OEFFENTLICH = [
  },
  {
   "id": "pub-disdonc-u2",
-  "v": 1,
+  "v": 2,
   "name": "Dis donc! Unité 2",
   "fach": "Französisch",
   "stufe": "6. Klasse",
@@ -586,7 +586,7 @@ window.KARTEN_OEFFENTLICH = [
    {
     "id": "u2-47",
     "f": "Qui habite avec toi?",
-    "b": "Wer wohnt mit dir?"
+    "b": "Wer wohnt mit dir zusammen?"
    },
    {
     "id": "u2-48",

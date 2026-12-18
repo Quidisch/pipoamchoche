@@ -80,7 +80,7 @@
           : s === 2 ? [[r(1001, 8999), r(101, 999)], [r(101, 899) * 1000, r(101, 899) * 1000], [r(11, 99) / 10, r(11, 99) / 10]]
           : [[r(1001, 9999), r(1001, 9999)], [r(101, 999) * 10000, r(11, 99) * 10000], [r(101, 999) / 100, r(11, 99) / 10]]);
         return [`${z(x)} + ${z(y)}`, x + y]; } },
-    minus: { name: "Minus", training: true, tipp: "Ziehe in Schritten ab: 7230 − 2480 = 7230 − 2000 − 400 − 80. Oder ergänze von der kleineren Zahl.",
+    minus: { name: "Minus", training: true, tipp: "Ziehe in Schritten ab: 7230 − 2480 = 7230 − 2000 − 400 − 80. Oder ergänze von der kleineren zur grösseren Zahl.",
       f(s){ const q = T.plus.f(s), [x, y] = q[0].split(" + "); return [`${z(q[1])} − ${y}`, rund(q[1] - +y.replace(/'/g, "").replace(",", "."))]; } },
     mal: { name: "Mal", training: true, tipp: "Zerlege: 8 · 245 = 8 · 200 + 8 · 45. Bei Nullen rechnest du ohne sie und hängst sie am Schluss an.",
       f(s){ const [x, y] = pick(s === 1 ? [[r(3, 9), r(101, 499)], [r(11, 19), r(11, 19)], [r(2, 9) * 100, r(2, 9) * 10]]
