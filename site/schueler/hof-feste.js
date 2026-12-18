@@ -167,7 +167,7 @@
     { id: "stufe5", t: "Baumeister", x: "Ein Gebäude auf Stufe 5", s: "bretter", ok: S => Object.values(S.bau).some(b => b && b.stufe >= 5) },
     { id: "gold", t: "Goldenes Dach", x: "Ein Gebäude auf Stufe 10", s: "erz", ok: S => Object.values(S.bau).some(b => b && b.stufe >= 10) },
     { id: "land1", t: "Neues Land", x: "Das erste Landstück gekauft", s: "kartoffel", ok: S => (S.land || 0) >= 1 },
-    { id: "land6", t: "Grossgrundbesitz", x: "6 Landstücke gekauft", s: "mais", ok: S => (S.land || 0) >= 6 },
+    { id: "land6", t: "Grossgrundbesitz", x: "6 Landstücke gekauft", s: "mais", ok: S => (S.land || 0) + Object.keys(S.landX || {}).length >= 6 },
     { id: "lv10", t: "Level 10", x: "Das Dorf hat Level 10", s: "sonnenblume", ok: () => I().lv() >= 10 },
     { id: "lv30", t: "Level 30", x: "Das Dorf hat Level 30", s: "kuerbis", ok: () => I().lv() >= 30 },
     { id: "lv60", t: "Level 60", x: "Das höchste Level", s: "honig", ok: () => I().lv() >= 60 },

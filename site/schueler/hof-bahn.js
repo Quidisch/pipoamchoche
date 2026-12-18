@@ -65,7 +65,7 @@
   /* ---------- Gäste bewegen ---------- */
   let gaeste = [], bilder = {}, letzteRechnung = null;
   const T = () => I().T;
-  function laeden(){ const { S, PLAETZE, gebDef } = I(); return PLAETZE.filter(p => { const b = S.bau[p.id]; return b && b.fertig && !(p.land && S.land < p.land); }).map(p => ({ p, def: gebDef(S.bau[p.id].id) })); }
+  function laeden(){ const { S, PLAETZE, gebDef } = I(); return PLAETZE.filter(p => { const b = S.bau[p.id]; return b && b.fertig && !(p.land && (p.land <= 12 ? S.land < p.land : !(S.landX || {})[p.land])); }).map(p => ({ p, def: gebDef(S.bau[p.id].id) })); }
   function hinZu(g, x, y){ const t = T(), x0 = 10 * t + 8, y0 = 12 * t + 12;
     g.pfad = [[x0, g.y], [x0, y0], [x, y0], [x, y]]; g.ziel = g.pfad.shift(); }
   function zurueck(g){ const t = T(), x0 = 10 * t + 8, y0 = 12 * t + 12, py = 2 * t + 8, ax = (6.5 + g.k * 1.6) * t;
