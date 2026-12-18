@@ -75,7 +75,7 @@
   }
 
   /* ---------- Verbindung ---------- */
-  const ABHOLEN = 10000, SAMMELN = 10000, DA_TAKT = 10000, DA_FENSTER = 40000, PAUSE = 5 * 60000;   /* Pipo 18.12. 20.13: «eine Abfrage alle 10 Sekunden» (Blaze-Tarif) */
+  const ABHOLEN = 10000, SAMMELN = 10000, DA_TAKT = 30000, DA_FENSTER = 75000, PAUSE = 5 * 60000;   /* Pipo 18.12. 20.13: Spielstand alle 10 s (Blaze-Tarif), Online-Liste alle 30 s («gut mach das») */
   let ruhtBis = 0, abholUhr = 0, daLaeuft = false;
   const ruht = () => Date.now() < ruhtBis;
   const fehlerPruefen = e => { if (e && (e.code === "resource-exhausted" || /quota/i.test(e.message || ""))) ruhtBis = Date.now() + PAUSE; };
@@ -159,8 +159,8 @@
   /* ---------- Wer ist online ---------- */
   async function daTakt(){
     if (!F || !db || document.hidden || ruht() || daLaeuft) return;
-    daLaeuft = true;
     const { S, leute } = I(); if (!S) return;
+    daLaeuft = true;
     const ich = leute().find(l => l.ich); let aus = "";
     try { aus = localStorage.getItem("schueler.hof.vorschau.aus") || ""; } catch (e){}
     try {
