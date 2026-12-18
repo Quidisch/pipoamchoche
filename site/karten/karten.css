@@ -497,3 +497,33 @@ label.fr-tut-lehrer{display:block}
 .fr-sb-deck{flex:1;min-width:0}
 .fr-sb-stat{color:var(--muted);font-size:14px;gap:14px;flex-wrap:wrap}
 .fr-sb-link{margin-left:auto;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+
+/* ---------- Gefährten (Pipo 18.12.) ---------- */
+.fr-gefkarte .fr-rahmen{background-image:linear-gradient(160deg,rgba(242,182,50,.18),transparent 40%)}
+.fr-gefkarte{box-shadow:0 0 0 2px rgba(242,182,50,.55),0 6px 14px -6px rgba(0,0,0,.6)}
+.fr-treue{background:#f2b632;color:#211e1b;border-radius:.5em .5em 1em 1em;min-width:1.6em;text-align:center;box-shadow:0 0 0 2px #211e1b}
+.fr-tr{margin:.15em 0;line-height:1.25}
+.fr-tr b{display:inline-block;min-width:1.8em;padding:0 .25em;margin-right:.25em;border-radius:.3em;background:#211e1b;color:#f2b632;text-align:center;font-size:.95em}
+.fr-faehigwahl{display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.fr-faehigknopf{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;line-height:1.35}
+.fr-faehigknopf b{flex:none;min-width:2.4em;padding:2px 6px;border-radius:6px;background:#f2b632;color:#211e1b;text-align:center}
+.fr-gef-genutzt{filter:saturate(.6)}
+.fr-angriffziel{margin:2px 0}
+
+/* ---------- Randlose Karten (Pipo 18.12.: «Option für randlose Karten») ----------
+   Das Bild füllt die ganze Karte, Name und Text liegen halb durchsichtig darüber. Feldkarten bleiben klein und normal. */
+.fr-randlos .fr-karte:not(.fr-feldkarte):not(.fr-rueckseite){padding:0;background:color-mix(in srgb,var(--r) 38%,#f6efe2)}
+.fr-randlos .fr-karte:not(.fr-feldkarte) .fr-rahmen{border:0;border-radius:inherit;background:transparent}
+.fr-randlos .fr-karte:not(.fr-feldkarte) .fr-bild{position:absolute;left:0;right:0;top:0;height:74%;aspect-ratio:auto;border:0;z-index:0;
+  -webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}
+.fr-randlos .fr-karte:not(.fr-feldkarte) .fr-kopf{position:relative;z-index:1;margin:.3em .3em 0;border:1px solid rgba(29,26,23,.55);border-radius:.45em;
+  background:color-mix(in srgb,color-mix(in srgb,var(--r) 30%,#f6efe2) 86%,transparent);backdrop-filter:blur(2px)}
+.fr-randlos .fr-karte:not(.fr-feldkarte) .fr-typ{position:relative;z-index:1;margin:auto .3em 0;border:1px solid rgba(29,26,23,.55);border-radius:.45em .45em 0 0;
+  background:color-mix(in srgb,color-mix(in srgb,var(--r) 18%,#f6efe2) 88%,transparent)}
+.fr-randlos .fr-karte:not(.fr-feldkarte) .fr-text{position:relative;z-index:1;flex:0 1 auto;max-height:44%;margin:0 .3em .3em;border:1px solid rgba(29,26,23,.55);border-top:0;border-radius:0 0 .45em .45em;
+  background:rgba(246,239,226,.88);backdrop-filter:blur(2px)}
+.fr-randlos .fr-karte:not(.fr-feldkarte) .fr-pt{z-index:2;right:.45em;bottom:.45em}
+.fr-randlos .fr-karte:not(.fr-feldkarte) .fr-alphamark,.fr-randlos .fr-karte:not(.fr-feldkarte) .fr-plus{z-index:2}
+.fr-randlos-schalter{display:flex;align-items:center;gap:10px;background:var(--p);border-radius:12px;padding:12px 14px;margin:12px 0;cursor:pointer;font-weight:700}
+.fr-randlos-schalter input{width:22px;height:22px;accent-color:var(--akz)}
+.fr-randlos-schalter small{display:block;font-weight:400;color:var(--muted)}
