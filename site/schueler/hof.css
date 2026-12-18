@@ -371,3 +371,25 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-wseite ul{margin:4px 0 0 16px;padding:0}
 .kh-wseite.zu{opacity:.65}
 @media (max-width:700px){.kh-rstufen{grid-template-columns:repeat(2,1fr)}}
+.kh-rziel img,.kh-wseite img.kh-rbild{width:96px;height:54px;image-rendering:pixelated}
+
+/* Dorfleben (hof-dorfleben.js) */
+.kh-dlbild{display:block;width:100%;max-width:320px;margin:6px auto;image-rendering:pixelated;box-shadow:0 0 0 2px #2b1d14}
+.kh-dlbox{display:flex;justify-content:center}
+.kh-dltipp canvas{cursor:crosshair}
+.kh-dlsel{font:inherit;font-weight:700;color:#2b1d14;background:#fff8e8;border:2px solid #2b1d14;padding:4px 6px;max-width:100%}
+.kh-dlpw{font:inherit;color:#2b1d14;background:#fff8e8;border:2px solid #2b1d14;padding:6px}
+.kh-dlbrief{background:#fff8e8;box-shadow:0 0 0 2px #2b1d14;padding:6px 8px;margin:8px 0}
+.kh-dlbrief p{margin:4px 0 0}
+.kh-dlwetter{display:flex;flex-wrap:wrap;gap:6px 14px;background:#e8f4fc;box-shadow:0 0 0 2px #2b1d14;padding:8px}
+.kh-dlwetter b{font-size:18px;width:100%}
+.kh-dlliste{margin:6px 0;padding-left:18px}
+.kh-dlvitr{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.kh-dlvitr div{display:flex;flex-direction:column;background:#e8f0f4;box-shadow:0 0 0 2px #2b1d14,inset 0 0 0 3px #fff;padding:6px}
+.kh-dlvitr small{opacity:.8}
+/* Chat mit festen Sätzen (Pipo 18.12.) */
+.kh .kh-chat{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.kh .kh-chat button{font:inherit;font-size:13px;padding:6px 10px;border-radius:14px;border:2px solid #5e3a22;background:#fff8e6;color:#2a2a32;cursor:pointer}
+.kh .kh-chat button:hover{background:#f0dcaa}
+.kh .kh-chatliste{margin:4px 0 0;padding-left:18px;font-size:13px;color:#2a2a32}
+.kh-zoom button.kh-chatknopf{font-size:12px;font-weight:800}

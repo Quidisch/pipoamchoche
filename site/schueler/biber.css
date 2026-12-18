@@ -393,7 +393,8 @@ body.bb-open>:not(.bb){visibility:hidden}
 @keyframes bb-prop{from{transform:scaleY(1)}to{transform:scaleY(.2)}}
 @media (prefers-reduced-motion:reduce){.bb-ufisch,.bb-blase,.bb-tang,.bb-strahl,.bb-ublase,.bb-propeller{animation:none}.bb-blase,.bb-ublase{opacity:0}}
 /* Symbole statt Emojis (Pipo 17.12.) */
-.bb-zu,.bb-flamme{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bb .bb-zuic,.bb-zuic,.bb-flamme{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bb .bb-zuic{display:inline-block;margin-right:3px}
 .bb-flamme{color:#ff8a4a}
 
 /* Pipo 18.12.: Sterne verdienen */

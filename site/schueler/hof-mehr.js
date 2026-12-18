@@ -13,7 +13,7 @@
 
   /* ---------- Sterne (gleiche Kasse wie Schach, Rennen, Kartenspiel) ---------- */
   let modP = null;
-  const mod = () => modP ||= import("../schach/sterne.js?v=9").catch(() => null);
+  const mod = () => modP ||= import("../schach/sterne.js?v=10").catch(() => null);
   const PROBE = "schueler.hof.probeSterne";   /* nur in der Vorschau ohne sterne.js */
   async function guthaben(){ const m = await mod(); if (m) return m.guthaben(); const v = localStorage.getItem(PROBE); return v == null ? 120 : +v; }
   async function ausgeben(n){ const m = await mod(); if (m) return m.ausgeben(n); const g = await guthaben(); if (g < n) return false; localStorage.setItem(PROBE, g - n); return true; }
@@ -359,8 +359,9 @@
     box.innerHTML = `<div class="kh-ortkopf"><button class="kh-zu" data-ort="zu">‹ Zurück ins Dorf</button><b>${o.titel}</b>${BUCH[art] ? `<button class="kh-zu" data-buch="1">${BUCH[art].titel}</button>` : ""}<span class="kh-ortlager"></span></div><div class="kh-ortbild"><canvas width="256" height="144"></canvas><div class="kh-orthinweis">Tippe auf ${({ wald: "einen Baum", stein: "einen Felsen", bergwerk: "einen Erzbrocken", bienen: "einen Bienenstock", obst: "einen Apfelbaum", pilze: "einen Pilz", schilf: "ein Schilfbüschel", lehm: "einen Lehmhaufen", voegel: "einen Vogel" })[art] || "ein Feld"}. Für jede gelöste Übung gibt es ${o.pro} ${name(o.ware)}.</div></div>
       <div class="kh-ortsterne">${o.sterne.map((s, i) => `<button class="kh-knopf" data-stern="${i}"><b>${E(s.t)}</b><small>${s.n} ★ = ${s.menge} ${name(o.ware)} automatisch</small></button>`).join("")}<span class="kh-ortguthaben"></span></div>`;
     I().ov().querySelector(".kh-welt").appendChild(box);
-    const cv = box.querySelector("canvas"), g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
-    O = { art, o, box, cv, g, ich: { x: 128, y: 130 }, hieb: null, teile: [], texte: [], brocken: [], liegt: null, beben: null, trupp: null, raf: 0 };
+    const cv = box.querySelector("canvas"), sicht = cv.getContext("2d"), [buf, g] = I().leinwand(256, 144); sicht.imageSmoothingEnabled = false; g.imageSmoothingEnabled = false;
+    /* Pipo 18.12.: «die Animation vom Holzhacken und vom Steinbruch ist nicht gut» → bei der Arbeit nah heranzoomen, Baum zerfällt in Stämme, Fels bricht in Hälften */
+    O = { art, o, box, cv, g, buf, sicht, blick: { x: 128, y: 72, z: 1 }, nah: null, stuecke: [], halb: [], ich: { x: 128, y: 130 }, hieb: null, teile: [], texte: [], brocken: [], liegt: null, beben: null, trupp: null, raf: 0 };
     const lagerZeigen = () => { box.querySelector(".kh-ortlager").innerHTML = `<img src="${I().symbolUrl(o.ware)}" alt="">${I().S.lager[o.ware] || 0}`; };
     O.lagerZeigen = lagerZeigen; lagerZeigen();
     guthaben().then(n => { const s = box.querySelector(".kh-ortguthaben"); if (s) s.textContent = `Du hast ${n} ★`; });
@@ -368,7 +369,7 @@
       if (b.dataset.ort === "zu") ortZu();
       if (b.dataset.buch){ ortZu(); buchMenu(art); }
       if (b.dataset.stern != null) truppKaufen(o.sterne[+b.dataset.stern]); });
-    cv.addEventListener("pointerup", e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 256, y = (e.clientY - r.top) / r.height * 144; tippen(x, y); });
+    cv.addEventListener("pointerup", e => { const r = cv.getBoundingClientRect(), bl = O.blick, hw = 128 / bl.z, hh = 72 / bl.z, x = bl.x - hw + (e.clientX - r.left) / r.width * hw * 2, y = bl.y - hh + (e.clientY - r.top) / r.height * hh * 2; tippen(x, y); });
     const loop = t => { if (!O) return; ortZeichnen(t); O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
   }
   function ortZu(){ if (!O) return; cancelAnimationFrame(O.raf); O.box.remove(); O = null; I().oben(); }
@@ -378,13 +379,14 @@
     const i = O.o.stueck.findIndex(([sx, sy]) => Math.abs(x - sx) < 13 && y < sy + 4 && y > sy - (O.o.hoehe || (O.art === "wald" || O.art === "voegel" ? 30 : 18)));
     if (i < 0) return;
     if (!steht(i)){ text(O.o.stueck[i][0], O.o.stueck[i][1] - 20, "wächst nach", "#f8f0dc"); return; }
-    I().aufgabe(ok => { if (!ok || !O) return; const [sx, sy] = O.o.stueck[i]; O.ich = { x: sx - 15, y: sy + 2 }; O.hieb = { i, t0: performance.now(), n: 0, bruch: false }; });
+    I().aufgabe(ok => { if (!ok || !O) return; const [sx, sy] = O.o.stueck[i]; O.ich = { x: sx - 15, y: sy + 2 }; O.hieb = { i, t0: performance.now(), n: 0, bruch: false }; O.nah = { x: sx - 4, y: sy - 12, bis: Infinity }; });
   }
   function text(x, y, txt, f){ O.texte.push({ x, y, txt, f, t: 1300 }); }
   function hiebFertig(i){
     const { S, gib, speichern, oben, levelPruefen } = I(), [sx, sy] = O.o.stueck[i];
     const vorher = S.lager[O.o.ware] || 0; gib(O.o.ware, O.o.pro); const n = (S.lager[O.o.ware] || 0) - vorher;
     S.xp += 4; S.ort[O.art][i] = jetzt() + O.o.wieder; text(sx, sy - 26, "+" + n, "#f0c040");
+    if (O.nah) O.nah.bis = performance.now() + 1500;
     if (O.art !== "wald" && WERKZEUG[O.art] !== "pickel") for (let k = 0; k < 14; k++) O.teile.push({ x: sx, y: sy - 8, vx: (Math.random() - .5) * .12, vy: -Math.random() * .12, t: 700, f: O.o.stil ? O.o.stil.teil : "#a4a4ae" });
     if (window.KlassenHofWelt && KlassenHofWelt.ton) KlassenHofWelt.ton("ernte");
     if (BUCH[O.art]) buchFund(O.art);
@@ -428,6 +430,9 @@
     for (let k = 0; k < 7; k++){ const w = 3 + (k % 3), h = 2 + (k % 2); O.brocken.push({ b: I().felsBild(300 + i * 17 + k * 7, w, h, pal), x: sx - 8 + (k % 4) * 5, y: sy - 12 + (k / 4 | 0) * 6, vx: (k % 4 - 1.5) * .035 + (Math.random() - .5) * .02, vy: -.06 - Math.random() * .08, r: 0, vr: (Math.random() - .5) * .02, t: 1500, boden: sy + 2 + (k % 3) }); }
     for (let k = 0; k < 14; k++) O.teile.push({ x: sx, y: sy - 8, vx: (Math.random() - .5) * .1, vy: -Math.random() * .05, t: 900, f: k % 2 ? "#d8d0c0" : "#c0b8a8", gr: .00002 });
     O.beben = { bis: performance.now() + 260, s: 2 };
+    if (art === "stein"){ const tt = performance.now(), b = I().steinBild(i % 2), [hb, hg] = I().leinwand(28, 20); hg.imageSmoothingEnabled = false; hg.drawImage(b, 0, 0, 28, 20);
+      O.halb.push({ b: hb, sx: 0, x: sx, y: sy, dx: -7, t0: tt }, { b: hb, sx: 14, x: sx, y: sy, dx: 7, t0: tt });
+      for (let q = 0; q < 3; q++) O.stuecke.push({ art: "stein", b: I().felsBild(900 + i * 7 + q, 4, 3, "grau"), x: sx - 5 + q * 5, y: sy + 1, t0: tt + 350 + q * 80, ziel: [O.ich.x + 2, O.ich.y - 2 - q * 3] }); }
     if (window.KlassenHofWelt && KlassenHofWelt.ton) KlassenHofWelt.ton("fehler");
   }
   /* Risse im Fels (pro Schlag mehr) und Kerbe im Baum */
@@ -462,7 +467,23 @@
       }
     }
     /* liegender Baum nach dem Fällen, verblasst */
-    if (O.liegt){ const L = O.liegt, a = 1 - (t - L.t0) / 900; if (a <= 0) O.liegt = null; else { g.save(); g.globalAlpha = Math.min(1, a * 1.6); g.translate(L.x + 1, L.y - 3); g.rotate(1.52); g.drawImage(L.b, -13, -26); g.restore(); } }
+    if (O.liegt){ const L = O.liegt, d = t - L.t0;
+      if (d < 450){ g.save(); g.translate(L.x + 1, L.y - 3 + (d < 120 ? -Math.round(Math.sin(d / 120 * Math.PI) * 2) : 0)); g.rotate(1.52); g.drawImage(L.b, -13, -26); g.restore(); }
+      else if (!L.zerlegt){ L.zerlegt = true; for (let q = 0; q < 16; q++) O.teile.push({ x: L.x + 4 + Math.random() * 22, y: L.y - 4 - Math.random() * 6, vx: (Math.random() - .5) * .05, vy: -Math.random() * .06, t: 800, f: q % 2 ? "#4e9a3a" : "#3f7a30", gr: .00003 });
+        for (let q = 0; q < 3; q++) O.stuecke.push({ art: "stamm", x: L.x + 6 + q * 8, y: L.y - 1, t0: t + q * 90, ziel: [O.ich.x + 2, O.ich.y - 2 - q * 3] }); O.liegt = null; } }
+    /* Stämme / Steine: kurz liegen, dann zum Kind springen (ins Lager) */
+    O.stuecke = O.stuecke.filter(st => t - st.t0 < 1500);
+    for (const st of O.stuecke){ const d = t - st.t0; if (d < 0) continue; let x = st.x, y = st.y;
+      if (d > 700){ const k = Math.min(1, (d - 700) / 500); x = st.x + (st.ziel[0] - st.x) * k; y = st.y + (st.ziel[1] - st.y) * k - Math.sin(k * Math.PI) * 10; }
+      else if (d < 160) y -= Math.round(Math.sin(d / 160 * Math.PI) * 3);
+      x = Math.round(x); y = Math.round(y); g.globalAlpha = d > 1100 ? Math.max(0, 1 - (d - 1100) / 400) : 1;
+      if (st.art === "stamm"){ R(x - 4, y - 3, 9, 4, "#6a4228"); R(x - 4, y - 3, 9, 1, "#8a5a32"); R(x + 4, y - 3, 2, 4, "#e0c08a"); R(x + 5, y - 2, 1, 2, "#c8955a"); R(x - 4, y, 9, 1, "#4a2c18"); }
+      else g.drawImage(st.b, x - st.b.width, y - st.b.height * 2, st.b.width * 2, st.b.height * 2);
+      g.globalAlpha = 1; }
+    /* Fels in zwei Hälften */
+    O.halb = O.halb.filter(h => t - h.t0 < 1100);
+    for (const h of O.halb){ const d = t - h.t0, k = eAus(Math.min(1, d / 350)); g.globalAlpha = d > 750 ? Math.max(0, 1 - (d - 750) / 350) : 1;
+      g.save(); g.translate(Math.round(h.x + h.dx * k), Math.round(h.y + (k > .9 ? 0 : -Math.sin(k * Math.PI) * 3))); g.rotate(h.dx * .02 * k); g.drawImage(h.b, h.sx, 0, 14, 20, h.sx === 0 ? -14 : 0, -18, 14, 20); g.restore(); g.globalAlpha = 1; }
     /* Ich mit Werkzeug */
     const ich = I().leute().find(l => l.ich), aus = ich ? ich.aus : { h: "#5e3a22", s: "#f0c098", t: "#e88a30", p: "#34507e" };
     if (hb){
@@ -471,9 +492,9 @@
       if (wz === "pickel" && !hb.bruch && hdt >= ZYK * HIEBE){ hb.bruch = true; zerspringen(art, sx, sy, hb.i); }
       if (wz === "axt" && !hb.fiel && hdt >= ZYK * HIEBE + NACH.axt){ hb.fiel = true; O.beben = { bis: t + 300, s: 2 }; for (let q = 0; q < 18; q++) O.teile.push({ x: sx + 6 + Math.random() * 22, y: sy - 2, vx: (Math.random() - .5) * .06, vy: -Math.random() * .05, t: 900, f: q % 3 ? "#d8c8a0" : "#4e9a3a", gr: .00002 }); O.liegt = { b: I().baumBild(hb.i % 3 === 0 ? "tanne" : "laub", hb.i % 5), x: sx, y: sy, t0: t }; }
       const a = k < HIEBE ? winkel(c) : .4, lehn = k < HIEBE ? (c < .45 ? -1 : c < .7 ? 1 : 0) : 0;
-      g.drawImage(I().kind(0, aus, false), Math.round(O.ich.x - 7 + lehn), Math.round(O.ich.y - 17));
+      g.drawImage(I().kind(0, wz === "korb" ? aus : { ...aus, ha: 0 }, false), Math.round(O.ich.x - 7 + lehn), Math.round(O.ich.y - 17 + (k < HIEBE && c >= .55 && c < .75 && wz !== "korb" ? 1 : 0)));
       if (wz === "korb") werkzeugMalen(g, wz, Math.round(O.ich.x + 4), Math.round(O.ich.y - 8 - (c > .45 && c < .7 ? 2 : 0)), 0);
-      else werkzeugMalen(g, wz, O.ich.x + 4 + lehn, O.ich.y - 9, a);
+      else if (I().werkzeugArm) I().werkzeugArm(g, wz, O.ich.x + 3 + lehn, O.ich.y - 11 + (k < HIEBE && c >= .55 && c < .75 ? 1 : 0), a, aus); else werkzeugMalen(g, wz, O.ich.x + 4 + lehn, O.ich.y - 9, a);
       if (hdt >= dauer(wz)){ const i = hb.i; O.hieb = null; hiebFertig(i); }
     } else g.drawImage(I().kind(0, aus, false), Math.round(O.ich.x - 7), Math.round(O.ich.y - 17));
     /* Felsbrocken fliegen, prallen auf, bleiben kurz liegen */
@@ -491,6 +512,12 @@
     O.texte = O.texte.filter(x => (x.t -= dtv) > 0);
     for (const x of O.texte){ if (/^\+\d+$/.test(x.txt)) I().pixText(g, x.txt, Math.round(x.x - 6), Math.round(x.y - (1300 - x.t) / 50), x.f); else { g.font = "8px sans-serif"; g.fillStyle = "#000"; g.fillText(x.txt, x.x - 20 + 1, x.y + 1); g.fillStyle = x.f; g.fillText(x.txt, x.x - 20, x.y); } }
     g.restore();
+    /* Nahansicht bei der Arbeit, sanft hinein und wieder hinaus */
+    if (O.nah && t > O.nah.bis) O.nah = null;
+    const zl = O.nah ? { x: O.nah.x, y: O.nah.y, z: 2.6 } : { x: 128, y: 72, z: 1 }, bl = O.blick, kk = .09;
+    bl.z += (zl.z - bl.z) * kk; bl.x += (zl.x - bl.x) * kk; bl.y += (zl.y - bl.y) * kk;
+    const hw = 128 / bl.z, hh = 72 / bl.z; bl.x = Math.max(hw, Math.min(256 - hw, bl.x)); bl.y = Math.max(hh, Math.min(144 - hh, bl.y));
+    O.sicht.imageSmoothingEnabled = false; O.sicht.drawImage(O.buf, bl.x - hw, bl.y - hh, hw * 2, hh * 2, 0, 0, 256, 144);
   }
 
   window.KlassenHofMehr = { hoehle, buchMenu, bestelltafel, wochenziel, markt, sternenladen, museum, ORTE_NEU: ["bergwerk", "bienen", "obst", "pilze", "schilf", "lehm", "voegel"], _ausgeben: ausgeben, bewohner, bewohnerMenu, rathaus, ort, takt, kopf, fund, _guthaben: guthaben, _FUNDE: FUNDE, _DORF: DORF };

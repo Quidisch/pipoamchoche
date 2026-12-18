@@ -59,7 +59,7 @@
     gasthaus: { raum: "gaststube", wer: "Wirt Kurt", hallo: "Im Gasthaus «Zum Esel» essen die Gäste aus dem Zug.", a: [A("Zmittag kochen", { ein: { kartoffel: 3, kaese: 1 }, taler: 24, n: 2, xp: 10 }), A("Brot mit Käse servieren", { ein: { brot: 1, kaese: 1 }, taler: 16 })] },
     marktplatz: { raum: "laden", wer: "Händlerin Frieda", hallo: "Am Markt tauscht das Dorf Waren gegen Taler.", a: [A("Marktstand aufbauen", { ein: { kuerbis: 2, erdbeere: 3 }, taler: 26, xp: 8 }), A("Dorfmarkt", { fx: "markt" })] },
     bibliothek: { raum: "bibliothek", wer: "Bibliothekar Herr Brun", hallo: "Pssst. Hier stehen hunderte Bücher.", a: [A("In Ruhe lesen", { n: 2, xp: 30 }), A("Bücher einräumen", { fx: "glanz", cd: 12 })] },
-    kapelle: { raum: "saal", wer: "Sigristin Marie", hallo: "Die Glocke ruft alle ins Dorf zurück.", a: [A("Glocke läuten", { fx: "glanz", cd: 15, xp: 10 })] },
+    kapelle: { raum: "saal", wer: "Turmwartin Marie", hallo: "Die Glocke ruft alle ins Dorf zurück.", a: [A("Glocke läuten", { fx: "glanz", cd: 15, xp: 10 })] },
     eisdiele: { raum: "laden", wer: "Glacefrau Bea", hallo: "Erdbeerglace ist der Hit bei den Gästen!", a: [A("Glace machen", { ein: { milch: 2, erdbeere: 2 }, aus: { glace: 2 } }), A("Glace verkaufen", { ein: { glace: 2 }, taler: 18 })] },
     bahnhof: { raum: "post", wer: "Bahnhofvorstand Erwin", hallo: "Am Güterbahnhof lädt der Zug Waren ein.", a: [A("Güterwagen beladen", { ein: { bretter: 4, mehl: 2 }, taler: 34, n: 2, xp: 12 }), A("Pakete verladen", { ein: { pakete: 2 }, taler: 26 })] },
     museum: { raum: "museum", wer: "Museumsführerin Klara", hallo: "Hier zeigen wir, was die Klasse gefunden hat.", a: [A("Führung für Gäste", { n: 2, taler: 20, xp: 10 }), A("Funde ansehen", { fx: "museum" })] },
@@ -489,6 +489,88 @@
     return { L, wand };
   }
 
+
+  /* ---------- Geräte benutzen: jedes Möbelstück antippen, hingehen, etwas damit machen ---------- */
+  const GA = (t, fx, ...sag) => ({ t, fx, sag });
+  const GERAET = {
+    ofen: GA("Feuer im Ofen schüren", "feuer", "Das Brot wird schön knusprig.", "Puh, ist das heiss!"), esse: GA("Blasebalg pumpen", "feuer", "Die Kohle glüht ganz hell.", "Fauch, fauch!"),
+    kamin: GA("Holz nachlegen", "feuer", "Jetzt ist es gemütlich warm.", "Das Feuer knistert."), ziegelofen: GA("Ofentür prüfen", "feuer", "Die Ziegel werden hart wie Stein."),
+    glasofen: GA("Glas blasen", "feuer", "Eine Glaskugel entsteht!", "Ganz vorsichtig blasen ..."), kerzenkessel: GA("Wachs umrühren", "dampf", "Das Wachs riecht nach Honig."),
+    einmachherd: GA("Konfi umrühren", "dampf", "Mmh, Erdbeerduft!", "Nicht anbrennen lassen!"), kessi: GA("Milch umrühren", "dampf", "Die Milch wird langsam zu Käse."),
+    kaffeemaschine: GA("Kakao machen", "dampf", "Ein heisser Kakao, mit Schaum!"), labor: GA("Experiment machen", "blasen", "Blubb! Es schäumt grün.", "Die Flüssigkeit wechselt die Farbe."),
+    tank: GA("Druck prüfen", "funken", "Alles im grünen Bereich."), futtermischer: GA("Kurbel drehen", "spaene", "Das Futter ist gut gemischt."),
+    werkbank: GA("Brett hobeln", "spaene", "Ritsch, ratsch, schön glatt.", "Die Späne fliegen."), holzstapel: GA("Holz aufschichten", "spaene", "Ordentlich gestapelt!"),
+    schnitzbank: GA("Figur schnitzen", "spaene", "Es wird ein kleines Pferd."), seilrad: GA("Seil drehen", "faden", "Das Seil wird immer länger."),
+    rad: GA("Velo flicken", "funken", "Der Platten ist geflickt!"), korbstapel: GA("Korb flechten", "faden", "Drüber, drunter, drüber ..."), scheibe: GA("Topf drehen", "spaene", "Die Töpferscheibe surrt."),
+    spinnrad: GA("Wolle spinnen", "faden", "Aus Wolle wird Garn."), webstuhl: GA("Weben", "faden", "Klack, klack, ein Muster entsteht."), naehtisch: GA("Nähen", "faden", "Ein Knopf ist angenäht."),
+    puppe: GA("Kleid anprobieren", "glanz", "Das sieht schick aus!"), amboss: GA("Hufeisen schmieden", "funken", "Kling, klang, kling!", "Die Funken sprühen."),
+    konsole: GA("Knöpfe drücken", "funken", "Piep! Alle Systeme bereit.", "Countdown-Probe läuft."), messgeraet: GA("Wetter messen", "funken", "Heute bleibt es trocken."),
+    raketenmodell: GA("Modell ansehen", "glanz", "Eines Tages fliegt die echte Rakete!"), teleskop: GA("Durchs Fernrohr schauen", "glanz", "Ich sehe einen Krater auf dem Mond!", "Dort blinkt ein Stern."),
+    klavier: GA("Klavier spielen", "noten", "Pling, plong, eine Melodie!"), trommel: GA("Trommeln", "noten", "Bum, bum, ba-dum!"),
+    sessel: GA("Im Sessel ausruhen", "sitzen", "Ahh, das tut gut."), bett: GA("Probeliegen", "sitzen", "So weich! Fast eingeschlafen."), liege: GA("Hinlegen", "sitzen", "Kurz die Augen zu."),
+    stuhlreihe: GA("Hinsetzen und zuschauen", "sitzen", "Wann geht die Vorstellung los?"), bistro: GA("Am Tischchen sitzen", "sitzen", "Ein Kuchen wäre jetzt fein."), thron: GA("Auf den Thron sitzen", "glanz", "Ich bin König oder Königin für einen Tag!"),
+    matte: GA("Purzelbaum machen", "glanz", "Hopp, geschafft!"), buecherregal: GA("Ein Buch lesen", "lesen", "Eine spannende Geschichte!", "Noch ein Kapitel ..."),
+    pult: GA("Am Pult schreiben", "lesen", "Ich schreibe eine Geschichte."), tafel: GA("An die Tafel schreiben", "lesen", "3 mal 7 ist 21!"), globus: GA("Globus drehen", "glanz", "Wo liegt eigentlich die Schweiz?"),
+    tisch: GA("Am Tisch arbeiten", "lesen", "Alles schön aufgeräumt."), fass: GA("Ans Fass klopfen", "glanz", "Tock, tock: noch halb voll."), pflanze: GA("Pflanze giessen", "wasser", "Sie wächst und wächst."),
+    beet: GA("Unkraut jäten", "erde", "Das Beet ist sauber."), box: GA("Box ausmisten", "erde", "Frisches Stroh für die Tiere."), trog: GA("Wasser auffüllen", "wasser", "Frisches Wasser!"),
+    heu: GA("Heu verteilen", "spaene", "Hatschi! Heu kitzelt in der Nase."), bienenkasten: GA("Bienen beobachten", "glanz", "Summ, summ, fleissige Bienen."), schleuder: GA("Schleuder drehen", "dampf", "Der Honig läuft!"),
+    netz: GA("Netz flicken", "faden", "Kein Fisch entwischt mehr."), presse: GA("Presse drehen", "wasser", "Frischer Saft tropft heraus."), oelpresse: GA("Presse drehen", "wasser", "Goldenes Öl tropft heraus."),
+    vitrine: GA("Fund anschauen", "glanz", "Das ist ja uralt!"), becken: GA("Mit den Füssen plantschen", "wasser", "Platsch!"), buehne: GA("Auf der Bühne tanzen", "noten", "Applaus, Applaus!"),
+    leinwand: GA("Film schauen", "glanz", "Psst, es wird spannend."), manege: GA("Jonglieren", "glanz", "Drei Bälle in der Luft!"), kisten: GA("Kisten sortieren", "glanz", "Alles am richtigen Platz."),
+    pakete: GA("Pakete stapeln", "glanz", "Dieses geht nach Appenzell."), schalter: GA("Briefmarke stempeln", "glanz", "Stempel drauf, fertig!"), tresor: GA("Tresor prüfen", "glanz", "Alles noch da."),
+    spielkiste: GA("Spielen", "glanz", "Ich baue einen Turm aus Klötzen."), treppe: GA("Treppe hochschauen", "glanz", "Ganz schön hoch!"), glacetheke: GA("Glace probieren", "glanz", "Mmh, Erdbeere!"),
+    theke: GA("Theke putzen", "wasser", "Blitzblank!"), sack: GA("Sack zubinden", "spaene", "Gut verschnürt."), muehlstein: GA("Mühlstein anschieben", "spaene", "Das Mehl staubt."),
+    kaeselaibe: GA("Käse wenden", "glanz", "Der Käse muss jeden Tag gewendet werden."), ziegelstapel: GA("Ziegel zählen", "glanz", "Zehn, elf, zwölf ..."), kerzenstaender: GA("Kerze anzünden", "feuer", "Ein warmes Licht."),
+    kraeuterschrank: GA("Kräuter riechen", "glanz", "Pfefferminze und Kamille."), moerser: GA("Kräuter zerstossen", "spaene", "Tock, tock, tock."), staffelei: GA("Malen", "farbe", "Ein Bild vom Säntis!"), palette: GA("Farben mischen", "farbe", "Blau und Gelb gibt Grün!")
+  };
+  const WAND = { fenster: GA("Aus dem Fenster schauen", "glanz", "Draussen ist viel los im Dorf."), regal: GA("Regal aufräumen", "glanz", "Jetzt ist alles ordentlich."), bild: GA("Bild anschauen", "glanz", "Ein schönes Bild!"), uhr: GA("Auf die Uhr schauen", "glanz", "") };
+  const GKEY = "schueler.hof.vorschau.geraete";
+  function geraetLohn(schluessel){
+    const heute = new Date().toISOString().slice(0, 10); let m = {}; try { m = JSON.parse(localStorage.getItem(GKEY) || "{}"); } catch {}
+    if (m.d !== heute) m = { d: heute, a: [] }; if (m.a.includes(schluessel) || m.a.length >= 30) return false;
+    m.a.push(schluessel); try { localStorage.setItem(GKEY, JSON.stringify(m)); } catch {} return true; }
+  function geraetGehen(ding){
+    const [x, y, w, h] = ding.r, zx = Math.max(10, Math.min(W - 10, x + w / 2 + (ding.wand ? 0 : (x + w / 2 > O.ich.x ? -Math.min(12, w / 2) : Math.min(12, w / 2))))), zy = ding.wand ? BODEN_Y + 16 : Math.min(H - 8, Math.max(BODEN_Y + 14, y + h + 4));
+    O.ich.ziel = [zx, zy]; O.ich.danach = () => benutzen(ding);
+  }
+  function benutzen(ding, still){
+    if (!O) return; const G0 = (ding.wand ? WAND : GERAET)[ding.f] || GA("Anschauen", "glanz", "Interessant!"), t = performance.now();
+    O.ich.tut = { bis: t + 2600, fx: G0.fx, r: ding.r, t0: t };
+    if (still) return; fokus(ding.r, false, 3400);
+    let satz = G0.sag[Math.floor(Math.random() * G0.sag.length)] || "";
+    if (ding.f === "uhr"){ const d = new Date(); satz = `Es ist ${d.getHours()}.${String(d.getMinutes()).padStart(2, "0")} Uhr.`; }
+    O.sprech = { txt: satz, bis: t + 3200 };
+    const k = O.p.id + ":" + ding.f + ":" + ding.r[0];
+    if (geraetLohn(k)){ const { S, speichern, oben } = I(); S.lager.taler = (S.lager.taler || 0) + 2; S.xp += 1; text(O.ich.x, O.ich.y - 26, "+2 Taler", "#f0c040"); speichern(); oben(); knoepfe(); }
+  }
+  function tutZeichnen(t){
+    const u = O.ich.tut; if (!u) return; if (t > u.bis){ O.ich.tut = null; return; }
+    const [x, y, w] = u.r, cx = x + w / 2, top = y + 2, R1 = (a, b, c, d, f) => r(Math.round(a), Math.round(b), c, d, f), q = Math.random;
+    if (Math.floor(t / 90) % 2) switch (u.fx){
+      case "feuer": O.partikel.push({ x: cx + (q() - .5) * w * .5, y: top + 8, vx: (q() - .5) * .02, vy: -.03 - q() * .03, t: 700, f: q() < .5 ? "#f8a020" : "#f8d040", g: -.00002 }); break;
+      case "dampf": case "blasen": O.partikel.push({ x: cx + (q() - .5) * 8, y: top, vx: (q() - .5) * .01, vy: -.02, t: 1100, f: u.fx === "blasen" ? (q() < .5 ? "#8ae08a" : "#c8f8c8") : "#f8f8f8", g: 0, gr: 3 }); break;
+      case "spaene": O.partikel.push({ x: cx, y: top + 6, vx: (q() - .5) * .1, vy: -.05 - q() * .04, t: 700, f: q() < .5 ? "#e8c890" : "#c8955a", g: .0003 }); break;
+      case "funken": O.partikel.push({ x: cx, y: top + 4, vx: (q() - .5) * .14, vy: -.04 - q() * .06, t: 400, f: q() < .5 ? "#fff4c0" : "#f8d040", g: .0003, gr: 1 }); break;
+      case "faden": O.partikel.push({ x: cx + (q() - .5) * w * .6, y: top + 4, vx: 0, vy: -.012, t: 900, f: ["#e86aa0", "#4a9ad8", "#f0c040"][Math.floor(q() * 3)], g: 0, gr: 1 }); break;
+      case "wasser": O.partikel.push({ x: cx + (q() - .5) * 8, y: top, vx: (q() - .5) * .05, vy: -.04, t: 700, f: q() < .5 ? "#6ac8f0" : "#b8e8f8", g: .0003 }); break;
+      case "erde": O.partikel.push({ x: cx + (q() - .5) * w * .5, y: y + u.r[3] - 2, vx: (q() - .5) * .06, vy: -.04, t: 600, f: q() < .5 ? "#7a5a32" : "#5aa040", g: .0003 }); break;
+      case "farbe": O.partikel.push({ x: cx, y: top + 6, vx: (q() - .5) * .06, vy: -.03, t: 900, f: ["#d83a2e", "#3e6ab0", "#f0c040", "#4a9a3a", "#e86aa0"][Math.floor(q() * 5)], g: .0001, gr: 2 }); break;
+      case "noten": if (Math.floor(t / 90) % 6 === 1) O.partikel.push({ x: cx + (q() - .5) * w * .4, y: top, vx: (q() - .5) * .02, vy: -.025, t: 1400, f: "#2b1d14", g: 0, note: 1 }); break;
+      case "sitzen": if (Math.floor(t / 90) % 8 === 1) O.partikel.push({ x: cx + 4, y: top - 2, vx: .01, vy: -.018, t: 1500, f: "#f8f0dc", g: 0, zz: 1 }); break;
+      case "lesen": if (Math.floor(t / 90) % 4 === 1) O.partikel.push({ x: cx, y: top - 2, vx: (q() - .5) * .03, vy: -.02, t: 900, f: "#ffffff", g: 0, gr: 2 }); break;
+      default: if (Math.floor(t / 90) % 3 === 1) O.partikel.push({ x: cx + (q() - .5) * w, y: top + q() * 10, vx: 0, vy: -.01, t: 700, f: "#fff8c0", g: 0, stern: 1 });
+    }
+    void R1;
+  }
+  function partikelZeichnen(dt){
+    O.partikel = O.partikel.filter(p => (p.t -= dt) > 0);
+    for (const p of O.partikel){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; const x = Math.round(p.x), y = Math.round(p.y);
+      if (p.note){ r(x, y, 1, 5, p.f); r(x - 2, y + 4, 3, 2, p.f); r(x + 1, y, 2, 1, p.f); }
+      else if (p.zz){ G.font = "bold 7px sans-serif"; G.fillStyle = "#2b1d14"; G.fillText("z", x + 1, y + 1); G.fillStyle = p.f; G.fillText("z", x, y); }
+      else if (p.stern){ r(x, y - 1, 1, 3, p.f); r(x - 1, y, 3, 1, p.f); }
+      else r(x, y, p.gr || 2, p.gr || 2, p.f); }
+  }
+
   /* ---------- Szene ---------- */
   let O = null;
   function rein(p){
@@ -499,17 +581,17 @@
     box.innerHTML = `<div class="kh-ortkopf"><button class="kh-zu" data-innen="zu">‹ Hinaus ins Dorf</button><b>${E(def.name)} <small>Stufe ${b.stufe}</small></b><span class="kh-ortlager"></span></div>
       <div class="kh-ortbild"><canvas width="${W}" height="${H}"></canvas><div class="kh-orthinweis"></div></div><div class="kh-ortsterne kh-innenknoepfe"></div>`;
     ovf().querySelector(".kh-welt").appendChild(box);
-    const cv = box.querySelector("canvas"), g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+    const cv = box.querySelector("canvas"), sicht = cv.getContext("2d"), [buf, g] = I().leinwand(W, H); sicht.imageSmoothingEnabled = false; g.imageSmoothingEnabled = false;
     const auf = aufbau(z, def), ich = I().leute().find(l => l.ich);
-    O = { p, b, def, z, box, cv, g, auf, ich: { x: 128, y: H - 12, ziel: null, f: 0, aus: ich ? ich.aus : I().ICH_AUS }, wer: { x: 0, y: 0, f: 0 }, texte: [], funken: [], raf: 0, hg: null, boxen: [], t0: performance.now() };
+    O = { p, b, def, z, box, cv, g, sicht, buf, blick: { x: W / 2, y: H / 2, z: 1 }, fokus: null, auf, ich: { x: 128, y: H - 12, ziel: null, f: 0, aus: ich ? ich.aus : I().ICH_AUS }, wer: { x: 0, y: 0, f: 0 }, texte: [], funken: [], partikel: [], dinge: [], sprech: null, raf: 0, hg: null, boxen: [], t0: performance.now() };
     const s0 = auf.L.find(l => l.st === 0); O.wer.x = s0 ? s0.x + 30 : 200; O.wer.y = s0 ? Math.min(H - 14, s0.y + 10) : 120;
     hinweis(z.hallo);
     knoepfe();
     box.addEventListener("click", e => { const k = e.target.closest("button"); if (!k) return; if (k.dataset.innen === "zu") raus(); if (k.dataset.st != null) station(+k.dataset.st); if (k.dataset.abholen){ const s = abholen(O.p, O.b); if (s) for (const [kk, v] of Object.entries(s)) text(O.ich.x, O.ich.y - 26, `+${v} ${D().SACHEN[kk].name}`, "#fff8c0"); knoepfe(); } });
-    cv.addEventListener("pointerup", e => { const rr = cv.getBoundingClientRect(), x = (e.clientX - rr.left) / rr.width * W, y = (e.clientY - rr.top) / rr.height * H; tippen(x, y); });
+    cv.addEventListener("pointerup", e => { const rr = cv.getBoundingClientRect(), x = (e.clientX - rr.left) / rr.width * W, y = (e.clientY - rr.top) / rr.height * H; const bl = O.blick; tippen(bl.x + (x - W / 2) / bl.z, bl.y + (y - H / 2) / bl.z); });
     const passen = () => { if (!O) return; const bb = O.box.querySelector(".kh-ortbild"), w = bb.clientWidth - 8, h = bb.clientHeight - 8, z = Math.max(1, Math.min(w / W, h / H)), zz = z >= 2 ? Math.floor(z * 2) / 2 : z; cv.style.width = Math.floor(W * zz) + "px"; cv.style.height = Math.floor(H * zz) + "px"; };
     O.passen = passen; requestAnimationFrame(passen); addEventListener("resize", passen);
-    const loop = t => { if (!O) return; zeichnen(t); if (t - (O.kt || 0) > 1000){ O.kt = t; if (reihe(O.p.id).length) knoepfe(); passen(); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
+    const loop = t => { if (!O) return; zeichnen(t); if (!O) return; if (t - (O.kt || 0) > 1000){ O.kt = t; if (reihe(O.p.id).length) knoepfe(); passen(); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
   }
   function raus(){ if (!O) return; cancelAnimationFrame(O.raf); removeEventListener("resize", O.passen); O.box.remove(); O = null; I().oben(); }
   function hinweis(t){ const h = O && O.box.querySelector(".kh-orthinweis"); if (h){ h.textContent = `${O.z.wer}: «${t}»`; } }
@@ -528,9 +610,9 @@
     const n = k => (D().SACHEN[k] || {}).name || k, f = faktor(O.b);
     const ein = Object.entries(a.ein).map(([k, v]) => `${v} ${n(k)}`).join(", "), aus = Object.entries(a.aus).map(([k, v]) => `${v * f} ${n(k)}`);
     if (a.taler) aus.push(`${a.taler * f} Taler`);
-    const fx = { rakete: "Die Rakete Stufe für Stufe bauen", flug: "Zum Mond und zu den Planeten", weltbuch: "Was die Klasse im Weltall entdeckt hat", tiere: "Tiere werden glücklicher", glanz: "Gebäude glänzen wieder", felder: "Alle Felder sind gegossen", bestell: "Bestellungen der Leute", woche: "Ziel der ganzen Klasse", markt: "Waren für Taler kaufen", sternen: "Sachen für Sterne", museum: "Alle Funde der Klasse" }[a.fx];
+    const fx = a.fx && a.fx.startsWith("dl:") ? (a.was || "Öffnen") : a.fx && a.fx.startsWith("reise:") ? "Ziel auswählen und losreisen" : a.fx && a.fx.startsWith("reisebuch:") ? "Was die Klasse schon entdeckt hat" : { rakete: "Die Rakete Stufe für Stufe bauen", flug: "Zum Mond und zu den Planeten", weltbuch: "Was die Klasse im Weltall entdeckt hat", tiere: "Tiere werden glücklicher", glanz: "Gebäude glänzen wieder", felder: "Alle Felder sind gegossen", bestell: "Bestellungen der Leute", woche: "Ziel der ganzen Klasse", markt: "Waren für Taler kaufen", sternen: "Sachen für Sterne", museum: "Alle Funde der Klasse" }[a.fx];
     if (fx) aus.push(fx); if (!a.fx && !aus.length && a.xp) aus.push(`${a.xp} Dorfpunkte`);
-    const aufg = a.n > 1 ? `${a.n} Aufgaben` : a.fx && ["bestell", "woche", "markt", "sternen", "museum", "rakete", "flug", "weltbuch"].includes(a.fx) ? "" : "1 Aufgabe";
+    const aufg = a.n > 1 ? `${a.n} Aufgaben` : a.fx && (["bestell", "woche", "markt", "sternen", "museum", "rakete", "flug", "weltbuch"].includes(a.fx) || /^reise/.test(a.fx)) ? "" : "1 Aufgabe";
     const zeit = braucht(a) ? ` (${Math.round(dauer(a) / 60000 * 10) / 10} Min.)` : "";
     return [aufg, (ein ? ein + " → " + aus.join(", ") : aus.join(", ")) + zeit].filter(Boolean).join(": ");
   }
@@ -547,8 +629,12 @@
     const st = O.boxen.find(bx => bx.st != null && x >= bx.r[0] && x < bx.r[0] + bx.r[2] && y >= bx.r[1] && y < bx.r[1] + bx.r[3] + 4);
     if (st){ station(st.st); return; }
     if (Math.abs(x - O.wer.x) < 8 && y < O.wer.y + 2 && y > O.wer.y - 18){ hinweis(O.z.hallo); return; }
+    const im = (bx, pad = 2) => x >= bx.r[0] - pad && x < bx.r[0] + bx.r[2] + pad && y >= bx.r[1] - pad && y < bx.r[1] + bx.r[3] + pad;
+    const ding = [...O.dinge].filter(Boolean).reverse().find(d => im(d)) || O.auf.wand.map(([f, wx, wy, ww]) => ({ f, wand: 1, r: f === "fenster" ? [wx - 2, wy - 2, 28, 26] : f === "regal" ? [wx, wy - 12, ww, 20] : f === "bild" ? [wx - 1, wy - 1, 18, 14] : f === "uhr" ? [wx - 7, wy - 7, 14, 14] : null })).filter(d => d.r).find(d => im(d));
+    if (ding){ geraetGehen(ding); return; }
+    if (Math.abs(x - O.wer.x) < 8 && y < O.wer.y + 2 && y > O.wer.y - 18){ hinweis(O.z.hallo); return; }
     if (y > H - 6 && x > 110 && x < 146){ raus(); return; }
-    O.ich.ziel = [Math.max(10, Math.min(W - 10, x)), Math.max(BODEN_Y + 14, Math.min(H - 8, y))]; O.ich.danach = null;
+    /* Pipo 18.12.: «mein Avatar geht immer dorthin, wo ich klicke» → leerer Boden tut nichts */
   }
   function station(i){
     const a = O.z.a[i]; if (!a) return;
@@ -558,6 +644,9 @@
   }
   function tun(i){
     const a = O.z.a[i], M = window.KlassenHofMehr;
+    { const bx = O.boxen[i]; if (bx) fokus(bx.r, true, 1500); }
+    if (a.fx && a.fx.startsWith("dl:")){ if (window.KlassenHofDorf) KlassenHofDorf.tun(a.fx.slice(3)); return; }
+    if (a.fx && /^reise(buch)?:/.test(a.fx)){ raus(); const [k, art] = a.fx.split(":"); if (window.KlassenHofReise) KlassenHofReise[k === "reise" ? "menu" : "buch"](art); return; }
     if (a.fx && /^(rakete|flug|weltbuch)$/.test(a.fx)){ raus(); if (window.KlassenHofAll) KlassenHofAll[a.fx === "rakete" ? "raketeMenu" : a.fx === "flug" ? "flugMenu" : "buch"](); return; }
     if (a.fx === "bestell" || a.fx === "woche" || a.fx === "markt" || a.fx === "sternen" || a.fx === "museum"){
       raus(); if (!M) return; if (a.fx === "bestell") M.bestelltafel ? M.bestelltafel() : I().platzMenu(O && O.p); else if (a.fx === "woche") M.wochenziel && M.wochenziel(); else if (a.fx === "markt") M.markt && M.markt(); else if (a.fx === "sternen") M.sternenladen && M.sternenladen(); else if (a.fx === "museum") M.museum && M.museum(); return; }
@@ -580,6 +669,7 @@
     if (a.cd){ S.innen = S.innen || {}; S.innen[O.p.id] = S.innen[O.p.id] || {}; S.innen[O.p.id][i] = I().jetzt() + a.cd * 60000; }
     if (a.fund && window.KlassenHofMehr && Math.random() < .35) setTimeout(() => KlassenHofMehr.fund("holz"), 600);
     log(S.ich, `hat in ${O.def.name} gearbeitet: ${a.t}`);
+    { const bx = O.boxen[i], lf = O.auf.L.find(l => l.st === i); if (bx && lf) benutzen({ f: lf.f, r: bx.r }, true); }
     for (let k = 0; k < 12; k++) O.funken.push({ x: O.ich.x, y: O.ich.y - 10, vx: (Math.random() - .5) * .12, vy: -Math.random() * .12, t: 800 });
     hinweis(["Super gemacht!", "Merci vielmal!", "Das hast du toll gemacht!", "Genau so!"][Math.floor(Math.random() * 4)]);
     I().levelPruefen(); speichern(); oben(); knoepfe();
@@ -603,11 +693,11 @@
     /* Figuren laufen */
     const ich = O.ich;
     if (ich.ziel){ const dx = ich.ziel[0] - ich.x, dy = ich.ziel[1] - ich.y, d = Math.hypot(dx, dy);
-      if (d < 1){ ich.ziel = null; const f = ich.danach; ich.danach = null; if (f) f(); }
+      if (d < 1){ ich.ziel = null; const f = ich.danach; ich.danach = null; if (f) f(); if (!O) return; }
       else { const s = Math.min(d, .06 * dt); ich.x += dx / d * s; ich.y += dy / d * s; ich.f += dt; ich.hinten = dy < -Math.abs(dx); } }
     O.wer.f += dt;
-    const liste = O.auf.L.map(l => ({ y: l.y, d: () => { const rr = MOEBEL[l.f](l.x, l.y, t, l.o); if (l.st != null){ O.boxen[l.st] = { st: l.st, r: rr }; } } }));
-    liste.push({ y: ich.y, d: () => { const b = I().kind(ich.ziel ? Math.floor(ich.f / 140) % 2 : 0, ich.aus, ich.hinten && ich.ziel); r(Math.round(ich.x - 5), Math.round(ich.y), 10, 2, "rgba(0,0,0,.25)"); g.drawImage(b, Math.round(ich.x - 7), Math.round(ich.y - 17)); const k = Math.floor(t / 300) % 2; r(ich.x - 2, ich.y - 22 - k, 5, 2, "#f0c040"); r(ich.x - 1, ich.y - 20 - k, 3, 1, "#f0c040"); } });
+    const liste = O.auf.L.map((l, li) => ({ y: l.y, d: () => { const rr = MOEBEL[l.f](l.x, l.y, t, l.o); if (l.st != null){ O.boxen[l.st] = { st: l.st, r: rr }; } else if (rr) O.dinge[li] = { f: l.f, r: rr }; } }));
+    liste.push({ y: ich.y, d: () => { const b = I().kind(ich.ziel ? Math.floor(ich.f / 140) % 2 : 0, ich.aus, ich.hinten && ich.ziel); r(Math.round(ich.x - 5), Math.round(ich.y), 10, 2, "rgba(0,0,0,.25)"); const tu = ich.tut, arm = tu ? Math.floor((t - tu.t0) / 160) % 2 : 0, hop = tu && tu.fx === "glanz" && ich.danachHop ? 0 : 0; g.drawImage(b, Math.round(ich.x - 7), Math.round(ich.y - 17 - (tu && tu.fx !== "sitzen" ? arm : 0) + hop)); if (tu && tu.fx !== "sitzen"){ const sx = tu.r[0] + tu.r[2] / 2 > ich.x ? 1 : -1; r(Math.round(ich.x + sx * 5), Math.round(ich.y - 11 - arm * 2), 2, 2, ich.aus.s || "#f0c098"); } const k = Math.floor(t / 300) % 2; r(ich.x - 2, ich.y - 22 - k, 5, 2, "#f0c040"); r(ich.x - 1, ich.y - 20 - k, 3, 1, "#f0c040"); } });
     const wer = O.wer, wa = { h: "#5e3a22", s: "#f0c098", t: "#f8f8f0", p: "#3a3a44", hut: O.z.raum === "backstube" ? 4 : O.z.raum === "stall" || O.z.raum === "glas" ? 3 : 0, hf: "#d83a2e" };
     liste.push({ y: wer.y, d: () => { const bob = Math.floor(wer.f / 700) % 2; r(Math.round(wer.x - 5), Math.round(wer.y), 10, 2, "rgba(0,0,0,.25)"); g.drawImage(I().kind(0, wa, false), Math.round(wer.x - 7), Math.round(wer.y - 17 + bob)); r(wer.x - 4, wer.y - 9 + bob, 8, 5, O.z.raum === "backstube" || O.z.raum === "kaeserei" ? "#f8f8f8" : "#a8743f"); } });
     liste.sort((a, b) => a.y - b.y); for (const o of liste) o.d();
@@ -618,11 +708,24 @@
     /* Staub im Licht */
     for (let k = 0; k < 10; k++){ const px = (k * 37 + t / 40) % W, py = BODEN_Y + 10 + ((k * 53 + t / 70) % 80); r(Math.round(px), Math.round(py), 1, 1, "rgba(255,248,210,.35)"); }
     O.funken = O.funken.filter(p => (p.t -= dt) > 0); for (const p of O.funken){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .0003 * dt; r(Math.round(p.x), Math.round(p.y), 2, 2, "#f0c040"); }
-    O.texte = O.texte.filter(x => (x.t -= dt) > 0);
-    g.font = "bold 8px sans-serif"; g.textAlign = "center";
-    for (const x of O.texte){ const yy = x.y - (1600 - x.t) / 60; g.fillStyle = "#2b1d14"; g.fillText(x.txt, x.x + 1, yy + 1); g.fillStyle = x.f; g.fillText(x.txt, x.x, yy); }
-    g.textAlign = "start";
+    tutZeichnen(t); partikelZeichnen(dt);
+    /* Pipo 18.12.: «wenn ich zu einem Gegenstand im Haus gehe, will ich einen weiteren Zoom» → Nahansicht, solange man dort etwas tut */
+    const ov = I().ov(), offen = ov && (!ov.querySelector(".kh-aufgabe")?.hidden || !ov.querySelector(".kh-menu")?.hidden), f = O.fokus, an = f && (t < f.bis || (f.halten && offen) || (O.ich.tut && t < O.ich.tut.bis));
+    if (f && !an) O.fokus = null;
+    const ziel = an ? { x: f.x, y: f.y, z: f.z } : { x: W / 2, y: H / 2, z: 1 }, bl = O.blick, k = Math.min(1, dt / 220);
+    bl.z += (ziel.z - bl.z) * k; bl.x += (ziel.x - bl.x) * k; bl.y += (ziel.y - bl.y) * k;
+    const hw = W / 2 / bl.z, hh = H / 2 / bl.z; bl.x = Math.max(hw, Math.min(W - hw, bl.x)); bl.y = Math.max(hh, Math.min(H - hh, bl.y));
+    O.sicht.imageSmoothingEnabled = false; O.sicht.clearRect(0, 0, W, H); O.sicht.drawImage(O.buf, bl.x - hw, bl.y - hh, hw * 2, hh * 2, 0, 0, W, H);
+    /* Sprechblase und Zahlen erst nach dem Zoom zeichnen, damit die Schrift scharf bleibt */
+    { const c = O.sicht, ox = bl.x - hw, oy = bl.y - hh, z = bl.z, P = (x, y) => [(x - ox) * z, (y - oy) * z], q = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(Math.round(x), Math.round(y), w, h); };
+      if (O.sprech && t < O.sprech.bis && O.sprech.txt){ c.font = "bold 7px sans-serif"; const [sx, sy] = P(O.ich.x, O.ich.y - 22 * Math.min(z, 1.6) / z), tw = Math.ceil(c.measureText(O.sprech.txt).width) + 8, bx = Math.round(Math.max(2, Math.min(W - tw - 2, sx - tw / 2))), by = Math.round(Math.max(2, sy - 18));
+        q(bx, by, tw, 12, K); q(bx + 1, by + 1, tw - 2, 10, "#fff8e8"); q(sx - 1, by + 12, 3, 2, K); q(sx, by + 11, 1, 2, "#fff8e8"); c.fillStyle = K; c.fillText(O.sprech.txt, bx + 4, by + 9); }
+      O.texte = O.texte.filter(x => (x.t -= dt) > 0);
+      c.font = "bold 8px sans-serif"; c.textAlign = "center";
+      for (const x of O.texte){ const [sx, sy] = P(x.x, x.y); const yy = sy - (1600 - x.t) / 60; c.fillStyle = "#2b1d14"; c.fillText(x.txt, sx + 1, yy + 1); c.fillStyle = x.f; c.fillText(x.txt, sx, yy); }
+      c.textAlign = "start"; }
   }
+  function fokus(r, halten, ms){ if (!O || !r) return; const [x, y, w, h] = r; O.fokus = { x: x + w / 2, y: Math.max(y + h / 2 - 6, BODEN_Y), z: Math.max(1.8, Math.min(3, 90 / Math.max(w, h * 1.4, 24))), bis: performance.now() + (ms || 3200), halten }; }
 
   const kurz = id => { const z = ZWECK[id]; return z && z.a ? z.a.map(a => a.t).slice(0, 2).join(", ") : "Schau dich drinnen um"; };
   window.KlassenHofInnen = { kaufKnopf, rein, raus, symbol, kurz, zweck, blase, abholKnopf, zaunKnopf, TIERSTALL, offen: () => !!O, NEU, _ZWECK: ZWECK, _station: i => station(i), _O: () => O, PREIS_NEU: { butter: 6, saft: 7, most: 7, kuchen: 12, pizza: 14, topf: 9, korb: 9, eisen: 12, werkzeug: 10, strauss: 8, glace: 6, pakete: 8 } };

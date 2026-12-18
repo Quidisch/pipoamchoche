@@ -76,11 +76,11 @@
   const tag = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; };
 
   function uebernehmen(m){
-    const { S } = I(), altLand = S.land;
+    const { S } = I(), altLand = S.land + JSON.stringify(S.landX || {});
     if (gleich(geteilt(S), m)) return;
     einspielen(S, klon(m));   /* Kopie: der Server-Stand (base) darf nie mit S geteilt werden */
     try { localStorage.setItem("schueler.hof.vorschau", JSON.stringify(S)); } catch (e){}
-    if (window.KlassenHof._neuGeladen) KlassenHof._neuGeladen(altLand !== S.land);
+    if (window.KlassenHof._neuGeladen) KlassenHof._neuGeladen(altLand !== S.land + JSON.stringify(S.landX || {}));
   }
 
   async function start(){
