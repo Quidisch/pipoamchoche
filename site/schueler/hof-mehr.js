@@ -14,9 +14,9 @@
   /* ---------- Sterne (gleiche Kasse wie Schach, Rennen, Kartenspiel) ---------- */
   let modP = null;
   const mod = () => modP ||= import("../schach/sterne.js?v=9").catch(() => null);
-  const PROBE = "schueler.hof.probeSterne";   /* nur in der Vorschau ohne sterne.js */
-  async function guthaben(){ const m = await mod(); if (m) return m.guthaben(); const v = localStorage.getItem(PROBE); return v == null ? 120 : +v; }
-  async function ausgeben(n){ const m = await mod(); if (m) return m.ausgeben(n); const g = await guthaben(); if (g < n) return false; localStorage.setItem(PROBE, g - n); return true; }
+  const PROBE = window.KH_DEMO ? "schueler.hof.demo.sterne" : "schueler.hof.probeSterne";   /* nur in der Vorschau ohne sterne.js */
+  async function guthaben(){ const m = window.KH_DEMO ? null : await mod(); if (m) return m.guthaben(); const v = localStorage.getItem(PROBE); return v == null ? (window.KH_DEMO ? 99999 : 120) : +v; }
+  async function ausgeben(n){ const m = window.KH_DEMO ? null : await mod(); if (m) return m.ausgeben(n); const g = await guthaben(); if (g < n) return false; localStorage.setItem(PROBE, g - n); return true; }
   function sterneDank(n, was){ const { S, log, speichern, oben } = I(); S.rang[S.ich] = (S.rang[S.ich] || 0) + n; log(S.ich, `hat ${n} Sterne für ${was} eingesetzt`); speichern(); oben(); }
 
   /* ---------- 17 Dorfbewohner (Pipo 17.12.: «es soll nur 17 Dorfbewohner geben») ---------- */
