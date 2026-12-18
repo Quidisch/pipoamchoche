@@ -35,12 +35,17 @@ export function siegSterne(stufe){
 }
 export const PREIS = { g: 1, u: 5, s: 15, m: 30 };
 export const ALPHA_FAKTOR = 4;
+/* Pipo 18.12.2026: «Alpha-Karten will ich nicht, dass man sie kaufen kann, man kann sie nur ziehen».
+   Kein Alpha-Booster und keine Alpha-Einzelkarten mehr im Laden. Jede Karte aus einem Booster
+   (auch Tagesgeschenk, Tutorial, Verdienst) ist mit 1 zu 20 eine Alpha-Karte. Wer schon Alpha-Karten hat, behält sie. */
+export const ALPHA_CHANCE = 1 / 20;
+export const ALPHA_ERKLAERUNG = "Alpha-Karten sind die erste Auflage. Sie haben einen α-Stempel. Man kann sie nicht kaufen. Man bekommt sie nur selten aus einem Booster: etwa jede 20. Karte. Sie sind 4-mal so viel wert. Im Spiel sind sie gleich stark.";
 const R5 = { G: "Glut", F: "Flut", W: "Wald", L: "Licht", S: "Schatten" };
 export const BOOSTER = {
-  normal: { name: "Booster", preis: 30, text: "8 Karten aus allen Reichen: 5 gewöhnliche, 2 ungewöhnliche, 1 seltene (manchmal mythisch)" },
+  normal: { name: "Booster", preis: 30, text: "8 Karten aus allen Reichen: 5 gewöhnliche, 2 ungewöhnliche, 1 seltene (manchmal mythisch). Mit Glück ist eine Alpha-Karte dabei." },
   ...Object.fromEntries(Object.entries(R5).map(([f, n]) => [f, { name: n + "-Booster", preis: 30, reich: f, text: `8 Karten nur aus dem Reich ${n} (5 gewöhnliche, 2 ungewöhnliche, 1 seltene oder mythische)` }])),
   gross: { name: "Grosser Booster", preis: 60, text: "15 Karten: 9 gewöhnliche, 4 ungewöhnliche, 2 seltene (manchmal mythisch)" },
-  alpha: { name: "Alpha-Booster", preis: 120, text: "8 Karten der ersten Auflage mit Alpha-Stempel: 4 ungewöhnliche, 3 seltene, 1 mythische" },
+  alpha: { name: "Alpha-Booster", preis: null, text: "8 Karten der ersten Auflage mit Alpha-Stempel: 4 ungewöhnliche, 3 seltene, 1 mythische" },
   verdienst: { name: "Verdienst-Booster", preis: null, text: "Nur mit einem Gutscheincode: 8 Karten, 3 ungewöhnliche, 3 seltene, 2 mythische" },
   tag: { name: "Tagesgeschenk", preis: null, text: "Jeden Tag gratis 3 gewöhnliche Karten. Jeder 7. Tag in Folge: 1 ungewöhnliche dazu." },
   gold: { name: "Goldener Verdienst-Booster", preis: null, text: "Nur mit einem Gutscheincode: 8 Alpha-Karten, 2 ungewöhnliche, 3 seltene, 3 mythische" } };
@@ -49,6 +54,12 @@ export const SEL_NAME = { g: "gewöhnlich", u: "ungewöhnlich", s: "selten", m: 
 export const sammlung = () => get("sammlung", {});
 export const alpha = () => get("alpha", {});
 export function anzahl(id){ const k = KARTEN[id]; if (k && k.grund) return Infinity; return (sammlung()[id] || 0) + (alpha()[id] || 0); }
+/* Karten aus einer Packung einlegen. Gibt die Ids zurück, mit ids.alpha = [true/false pro Karte]. */
+function einlegen(ids, art){
+  const fl = alphaBooster(art) ? ids.map(() => true) : ids.map(() => Math.random() < ALPHA_CHANCE);
+  dazu(ids.filter((_, i) => !fl[i]), false); dazu(ids.filter((_, i) => fl[i]), true);
+  ids.alpha = fl; return ids;
+}
 function dazu(ids, istAlpha){
   const s = istAlpha ? alpha() : sammlung();
   for (const id of ids) s[id] = (s[id] || 0) + 1;
@@ -91,9 +102,7 @@ function packen(art){
 }
 export function boosterKaufen(art){
   const b = BOOSTER[art]; if (!b || b.preis == null || !zahlen(b.preis)) return null;
-  const ids = packen(art).map(k => k.id);
-  dazu(ids, alphaBooster(art));
-  return ids;
+  return einlegen(packen(art).map(k => k.id), art);
 }
 
 /* Tagesgeschenk (Pipo 17.12.: «im Shop etwas, das nicht viel wert hat, pro Tag gratis») */
@@ -106,8 +115,7 @@ export function geschenkHolen(){
   const serie = geschenkSerie() + 1;
   set("geschenk", { tag: tagNr(), serie });
   const karten = packen("tag").concat(serie % 7 === 0 ? zieh(1, "u") : []);
-  const ids = karten.map(k => k.id);
-  dazu(ids, false);
+  const ids = einlegen(karten.map(k => k.id), "tag");
   return { ids, serie };
 }
 
@@ -133,14 +141,14 @@ export async function codeEinloesen(eingabe){
     }
   }
   lokal.push(h2); set("codes", lokal);
-  const ids = packen(art).map(k => k.id);
-  dazu(ids, alphaBooster(art));
+  const ids = einlegen(packen(art).map(k => k.id), art);
   return { art, ids };
 }
 export function einzelPreis(id, istAlpha){ const k = KARTEN[id]; return (PREIS[k.sel] || 1) * (istAlpha ? ALPHA_FAKTOR : 1); }
 export function einzelKaufen(id, istAlpha){
   const k = KARTEN[id]; if (!k || k.grund || k.stein) return false;
-  if (!zahlen(einzelPreis(id, istAlpha))) return false;
+  if (istAlpha) return false;   /* Alpha-Karten kann man nicht kaufen */
+  if (!zahlen(einzelPreis(id, false))) return false;
   dazu([id], istAlpha); return true;
 }
 
@@ -218,5 +226,5 @@ export const belohnungGeholt = stufe => !!get("tutBel", {})[stufe];
 export function belohnungHolen(stufe){
   const b = get("tutBel", {}); if (b[stufe]) return null;
   b[stufe] = 1; set("tutBel", b);
-  const ids = packen("normal").map(k => k.id); dazu(ids, false); return ids;
+  return einlegen(packen("normal").map(k => k.id), "normal");
 }

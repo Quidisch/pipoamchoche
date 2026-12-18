@@ -8,7 +8,7 @@ import { tipp, tippEinfach, botErklaert } from "./lehrer.js";
 import { STUFEN, LEKTIONEN } from "./tutorial.js";
 import * as FX from "./effekte.js";
 import { deckVorschlagen } from "./deckhelfer.js";
-import * as S from "./sammlung.js?v=6";
+import * as S from "./sammlung.js?v=7";
 import * as O from "./online.js";
 
 R.kartenSetzen(KARTEN);
@@ -189,18 +189,44 @@ function spielerBox(){
     h("div", { class: "fr-sb-zeile fr-sb-stat" }, h("span", {}, `${st.s} Siege`), h("span", {}, `${st.n} Niederlagen`),
       h("button", { class: "fr-sb-link", on: { click: () => rangliste() } }, "Rangliste ›")));
 }
+const vitrine = () => { try{ const v = JSON.parse(localStorage.getItem("tafel.fr.vitrine") || "[]"); return Array.isArray(v) ? v : []; }catch(e){ return []; } };
+function vitrineWaehlen(platzNr){
+  const s = S.sammlung(), a = S.alpha();
+  const meine = SAMMEL.filter(k => !k.grund && ((s[k.id] || 0) + (a[k.id] || 0)) > 0)
+    .sort((x, y) => ("msug".indexOf(x.sel) - "msug".indexOf(y.sel)) || x.name.localeCompare(y.name));
+  const r = h("div", { class: "fr-raster fr-vitrine-raster" });
+  let such = "", grenze = 60;
+  const zeig = () => { r.innerHTML = "";
+    const l = meine.filter(k => !such || k.name.toLowerCase().includes(such));
+    if (!l.length) r.append(h("p", {}, meine.length ? "Keine Karte gefunden." : "Du hast noch keine Karten. Öffne zuerst einen Booster."));
+    for (const k of l.slice(0, grenze)){ const el = karte(k, { alpha: !!a[k.id] });
+      el.addEventListener("click", () => { const v = vitrine(); v[platzNr] = k.id; try{ localStorage.setItem("tafel.fr.vitrine", JSON.stringify(v.slice(0, 3))); }catch(e){} ov.remove(); menue(); });
+      r.append(el); }
+    if (l.length > grenze) r.append(h("button", { class: "fr-knopf", on: { click: () => { grenze += 60; zeig(); } } }, `Mehr anzeigen (${l.length - grenze} weitere)`));
+  };
+  const feld = h("input", { class: "fr-eingabe", type: "search", placeholder: "Karte suchen", "aria-label": "Karte suchen", on: { input: e => { such = e.target.value.trim().toLowerCase(); grenze = 60; zeig(); } } });
+  const platzKnoepfe = h("div", { class: "fr-chips" }, ["Links", "Mitte", "Rechts"].map((t, i) => h("button", { class: "fr-chip" + (i === platzNr ? " an" : ""),
+    on: { click: e => { platzNr = i; platzKnoepfe.querySelectorAll(".fr-chip").forEach(c => c.classList.toggle("an", c === e.currentTarget)); } } }, t)),
+    h("button", { class: "fr-chip", on: { click: () => { try{ localStorage.removeItem("tafel.fr.vitrine"); }catch(e){} ov.remove(); menue(); } } }, "Wie vorher (aus dem Deck)"));
+  const ov = dialog("Deine Vitrine", h("div", {}, h("p", { class: "fr-hinweis" }, "Wähle, wo die Karte hinkommt. Tippe dann auf eine Karte aus deiner Sammlung."), platzKnoepfe, feld, r));
+  zeig();
+}
 function menue(){
   onlineAus();
   zurueckZiel = null;
   ansicht.innerHTML = "";
   const deck = S.decks()[S.aktivesDeck()] || S.decks()[0];
-  const zeig = deck ? [...new Set(deck.karten)].map(id => KARTEN[id]).filter(k => k && !k.grund && k.typ !== "quelle")
+  const auto = deck ? [...new Set(deck.karten)].map(id => KARTEN[id]).filter(k => k && !k.grund && k.typ !== "quelle")
     .sort((a, b) => ("msug".indexOf(a.sel) - "msug".indexOf(b.sel)) || R.wertKosten(b.kosten) - R.wertKosten(a.kosten)).slice(0, 3) : [];
+  /* Pipo 18.12.2026: «hier will ich, dass man eigene Karten von seiner Sammlung einfügen kann»: eigene Vitrine (tafel.fr.vitrine) */
+  const vit = vitrine(), zeig = [0, 1, 2].map(i => vit[i] && KARTEN[vit[i]] && S.anzahl(vit[i]) > 0 ? KARTEN[vit[i]] : auto[i]).filter(Boolean);
   const eintrag = (icon, t, s, f, kl = "") => h("button", { class: "fr-menue " + kl, on: { click: f } }, ic(icon), h("span", {}, h("b", {}, t), h("small", {}, s)));
   const fuss = (icon, t, f) => h("button", { on: { click: f } }, ic(icon), t);
   ansicht.append(h("div", { class: "fr-start" },
     h("div", { class: "fr-buehne" },
-      h("div", { class: "fr-faecher" }, zeig.map(k => karte(k))),
+      h("div", { class: "fr-faecher" }, zeig.map((k, i) => { const el = karte(k, { alpha: !!S.alpha()[k.id] }); el.classList.add("fr-vitrinekarte"); el.title = "Antippen: eine Karte aus deiner Sammlung hierhin legen";
+        el.addEventListener("click", () => vitrineWaehlen(i)); return el; })),
+      h("button", { class: "fr-sb-link fr-vitrine-link", on: { click: () => vitrineWaehlen(1) } }, "Eigene Karten zeigen: tippe auf eine Karte"),
       spielerBox()),
     h("div", { class: "fr-panel" },
       h("div", { class: "fr-pkopf" }, h("img", { src: new URL("logo.svg", import.meta.url).href, alt: "" }), h("h2", {}, "Spiele Fünf Reiche"),
@@ -855,7 +881,7 @@ function zeichneTisch(){
   }));
   const schritte = h("div", { class: "fr-schritte" }, R.SCHRITTE.filter(s => s !== "enttappen" && s !== "aufraeumen").map(s =>
     h("span", { class: (z.schritt === s ? "an " : "") + (s === "erstschaden" ? "fr-klein" : ""), title: R.SCHRITT_NAME[s] }, KURZ[s])));
-  const hand = h("div", { class: "fr-hand" }, z.spieler[ICH].hand.map(id => {
+  const hand = h("div", { class: "fr-hand", style: `--n:${z.spieler[ICH].hand.length}` }, z.spieler[ICH].hand.map(id => {
     const o = z.obj[id], el = karte(R.def(o));
     el.classList.add("fr-handkarte"); el.dataset.oid = id;
     if (spielbar.has(id) && !w && !zielModus) el.classList.add("spielbar");
@@ -883,6 +909,8 @@ function zeichneTisch(){
     teil(seite(ICH), "ich"),
     h("div", { class: "fr-unten" }, info(ICH)),
     teil(hand, "hand"));
+  /* Handy: Phasenleiste ist eine Zeile zum Wischen, die aktuelle Phase steht in der Mitte (nur die Leiste scrollt, nie die Seite) */
+  { const sa = schritte.querySelector(".an"); if (sa && schritte.scrollWidth > schritte.clientWidth) schritte.scrollLeft = sa.offsetLeft - (schritte.clientWidth - sa.offsetWidth) / 2; }
   /* Platz halten: kein Bereich wird während der Partie wieder kleiner, damit darunter nichts hoch- und runterspringt */
   for (const el of t.children){
     const k = el.dataset.teil; if (!k) continue;
@@ -1067,6 +1095,7 @@ function zoomDef(d, o){
   const wert = d.stein ? null : h("div", { class: "fr-wertbox fr-sel-" + (d.sel || "g") },
     h("span", {}, h("i", { class: "fr-selmark" }, d.grund ? "" : ({ g: "G", u: "U", s: "S", m: "M" }[d.sel] || "")), " ", h("b", {}, d.grund ? "Grund-Quelle" : SEL_GROSS[d.sel] || "")),
     h("span", {}, "Wert: ", h("b", {}, d.grund ? "gratis" : `★ ${S.einzelPreis(d.id, false)}`), d.grund ? null : h("small", {}, ` · Alpha ★ ${S.einzelPreis(d.id, true)}`)),
+    !d.grund && S.alpha()[d.id] ? h("span", { class: "fr-wert-alpha" }, `Du hast ${S.alpha()[d.id]} als Alpha-Karte. ${S.ALPHA_ERKLAERUNG}`) : null,
     h("span", {}, "Du hast: ", h("b", {}, d.grund ? "∞" : String(S.anzahl(d.id)))),
     !d.grund && S.anzahl(d.id) > 0 && !o ? h("button", { class: "fr-knopf klein fr-schenk", on: { click: e => { e.stopPropagation(); verschenkenFragen(d); } } }, ic("geschenk"), " Verschenken") : null);
   zoomEl.append(h("div", { class: "fr-zoominhalt" }, karte(d, { gross: true, o: o && o.zone === "feld" ? o : null, z }), h("div", { class: "fr-zoomseite" }, wert,
@@ -1110,7 +1139,8 @@ function geschenkBox(){
 function oeffnen(ids, istAlpha, titel, art = "normal"){
   const vorher = {}; for (const id of ids) vorher[id] = (vorher[id] || 0) + 1;
   const neu = id => S.anzahl(id) <= vorher[id];
-  const reihenfolge = ids.map((id, i) => ({ id, i, r: "gusm".indexOf(KARTEN[id].sel) })).sort((a, b) => a.r - b.r || a.i - b.i);
+  const af = Array.isArray(ids.alpha) ? ids.alpha : null;
+  const reihenfolge = ids.map((id, i) => ({ id, i, al: af ? af[i] : istAlpha, r: "gusm".indexOf(KARTEN[id].sel) })).sort((a, b) => a.r - b.r || a.i - b.i);
   const pack = packung(art, true);
   const hinweis = h("p", { class: "fr-auf-hinweis" }, "Tippe auf die Packung, um sie aufzureissen!");
   const buehne = h("div", { class: "fr-auf-buehne" }, pack);
@@ -1126,10 +1156,11 @@ function oeffnen(ids, istAlpha, titel, art = "normal"){
     buehne.append(h("div", { class: "fr-funken" }, [...Array(14)].map((_, k) => h("i", { style: `--w:${k * 360 / 14}deg;--d:${40 + (k % 3) * 25}px` }))));
     setTimeout(() => {
       pack.classList.add("leer");
-      reihenfolge.forEach(({ id }, k) => {
+      reihenfolge.forEach(({ id, al }, k) => {
         const d = KARTEN[id], sel = d.sel;
         const el = h("div", { class: "fr-dreh fr-auf-karte sel-" + sel, style: `--v:${k * 0.12}s;--f:${0.5 + reihenfolge.length * 0.12 + k * 0.22}s` },
-          h("div", { class: "fr-rueckseite gross" }), karte(d, { alpha: istAlpha }),
+          h("div", { class: "fr-rueckseite gross" }), karte(d, { alpha: al }),
+          al && af ? h("span", { class: "fr-alpha-glueck" }, "Alpha!") : null,
           neu(id) ? h("span", { class: "fr-neu" }, "Neu!") : null,
           sel === "m" || sel === "s" ? h("span", { class: "fr-schein" }) : null);
         raster.append(el);
@@ -1173,18 +1204,23 @@ function laden(){
   let grenze = 60;
   const chips = h("div", { class: "fr-chips" }, [["alle", "Alle"], ["G", "Glut"], ["F", "Flut"], ["W", "Wald"], ["L", "Licht"], ["S", "Schatten"], ["N", "Farblos"]].map(([k, t]) =>
     h("button", { class: "fr-chip" + (k === filter ? " an" : ""), on: { click: e => { filter = k; grenze = 60; chips.querySelectorAll(".fr-chip").forEach(c => c.classList.toggle("an", c === e.target)); zeigen(); } } }, t)),
-    h("label", { class: "fr-chip" }, h("input", { type: "checkbox", on: { change: e => { istAlpha = e.target.checked; zeigen(); } } }), " Alpha-Set (×" + S.ALPHA_FAKTOR + ")"));
+    null);
   zeigen();
   ansicht.append(h("div", { class: "fr-seite" }, leiste("Laden", menue),
     h("p", { class: "fr-hinweis" }, "Sterne bekommst du in den Übungsprüfungen und Spielen im Schülerbereich. Es sind die gleichen Sterne wie im Schach."),
     geschenkBox(),
     codeBox,
     h("h3", {}, "Booster"),
-    h("div", { class: "fr-boosterreihe" }, ["normal", "gross", "G", "F", "W", "L", "S", "alpha"].map(booster)),
+    h("div", { class: "fr-boosterreihe" }, ["normal", "gross", "G", "F", "W", "L", "S"].map(booster)),
+    alphaHinweis(),
     h("h3", {}, "Einzelkarten"), h("p", { class: "fr-hinweis" }, `Preise: gewöhnlich ★${S.PREIS.g}, ungewöhnlich ★${S.PREIS.u}, selten ★${S.PREIS.s}, mythisch ★${S.PREIS.m}. Grund-Quellen sind gratis.`),
     chips, einzel));
 }
 
+/* Was sind Alpha-Karten? (Pipo 18.12.: «erkläre irgendwo auch noch, was Alpha-Karten sind») */
+function alphaHinweis(){
+  return h("div", { class: "fr-alphahinweis" }, h("span", { class: "fr-alphamark fr-alphamark-gross" }, "α"), h("p", {}, S.ALPHA_ERKLAERUNG));
+}
 /* ---------- Sammlung ---------- */
 function sammlungAnsicht(){
   ansicht.innerHTML = "";
@@ -1208,7 +1244,7 @@ function sammlungAnsicht(){
   const chips = h("div", { class: "fr-chips" }, h("select", { class: "fr-select fr-setwahl", "aria-label": "Set wählen", on: { change: e => { filter = e.target.value; grenze = 60; zeig(); } } },
     ...SETNAMEN.map(([k, t]) => h("option", { value: k, selected: k === filter }, t))));
   const besitz = SAMMEL.filter(k => !k.grund && ((s[k.id] || 0) + (a[k.id] || 0) > 0)).length, alle = SAMMEL.filter(k => !k.grund).length;
-  ansicht.append(h("div", { class: "fr-seite" }, leiste("Sammlung", menue), h("p", { class: "fr-hinweis" }, `Du besitzt ${besitz} von ${alle} verschiedenen Karten.`), randlosSchalter(() => document.querySelectorAll(".fr-karte").forEach(textEinpassen)), chips, selChips, r));
+  ansicht.append(h("div", { class: "fr-seite" }, leiste("Sammlung", menue), h("p", { class: "fr-hinweis" }, `Du besitzt ${besitz} von ${alle} verschiedenen Karten. Davon ${Object.values(a).filter(x => x > 0).length} als Alpha-Karte.`), alphaHinweis(), randlosSchalter(() => document.querySelectorAll(".fr-karte").forEach(textEinpassen)), chips, selChips, r));
 }
 
 /* ---------- Deckbau ---------- */
@@ -1314,6 +1350,7 @@ function regeln(){
       "Ungeblockte Angreifer machen dem Gegner Schaden. Geblockte Wesen und ihre Blocker machen einander gleichzeitig Schaden. Ein Wesen mit Schaden in Höhe seiner Ausdauer wird zerstört."),
     abschnitt("Gefährten", "Ein <b>Gefährte</b> hilft dir. Er bleibt im Spiel und hat <b>Treue</b> (die gelbe Zahl unten rechts). Einmal pro Zug darfst du in deiner Hauptphase eine seiner Fähigkeiten nutzen. «+1» gibt ihm Treue dazu, «−2» kostet ihn Treue. Die stärkste Fähigkeit kostet viel Treue: Du musst also ein paar Züge sparen. Der Gegner kann deinen Gefährten mit Wesen angreifen. Jeder Schaden nimmt ihm Treue weg. Bei 0 Treue geht er in die Ablage. Du kannst ihn mit deinen Wesen schützen, indem du blockst."),
     abschnitt("Mulligan", "Gefällt dir deine Starthand nicht, mischst du sie zurück und ziehst 7 neue. Für jeden Mulligan legst du danach eine Karte unter dein Deck."),
+    abschnitt("Alpha-Karten", S.ALPHA_ERKLAERUNG),
     abschnitt("Deckbau", "Ein Deck hat mindestens 60 Karten, höchstens 4 gleiche (ausser Grund-Quellen). Etwa 24 Quellen sind gut."),
     abschnitt("Schlüsselwörter", h("dl", {}, Object.entries(R.KW_TEXT).map(([k, t]) => [h("dt", {}, R.KW_NAME[k]), h("dd", {}, t)]).flat())),
     abschnitt("Bedienung", "Karte antippen = spielen oder Fähigkeit nutzen. Lange drücken (oder Rechtsklick) = Karte gross anzeigen. Das Spiel gibt die Priorität automatisch weiter, wenn du nichts tun kannst; mit «Alle Schritte» hält es überall an.")));
