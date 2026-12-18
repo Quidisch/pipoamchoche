@@ -360,8 +360,47 @@
   let verbunden = null;
   function verbinden(){ const ov = I().ov(); if (!ov || verbunden === ov) return; verbunden = ov; fertigGesehen = null; evGemeldet = null;
     ov.addEventListener("click", e => { const c = e.target.closest("[data-glanz]"); if (!c) return; if (c.dataset.glanz === "auftrag") auftragMenu(); if (c.dataset.glanz === "rolle") rolleMenu(); }); }
-  function boden(g, t, dt){ const c = window.KlassenHof._cam(), cv = I().ov() && I().ov().querySelector(".kh-welt canvas"); if (!cv) return; verbinden(); wasserBoden(g, t, c, cv.width, cv.height); pfuetzen(g, t, c, cv.width, cv.height); }
-  function objekte(o, g, t, dt){ lebenObjekte(o, g, t); kueken(o, g, t); weiherSchildkroete(o, g, t); evObjekte(o, g, t); }
+  function boden(g, t, dt){ const c = window.KlassenHof._cam(), cv = I().ov() && I().ov().querySelector(".kh-welt canvas"); if (!cv) return; verbinden(); wasserBoden(g, t, c, cv.width, cv.height); pfuetzen(g, t, c, cv.width, cv.height); grasWind(g, t, c, cv.width, cv.height); }
+  /* Pipo 18.12. «1»: Grasbüschel wiegen sich im Wind (nur auf freier Wiese, Liste alle 5 s neu) */
+  let gras = null, grasT = 0;
+  function grasWind(g, t, cam, vw, vh){
+    const J = I(); if (!J.bodenTyp || !J.wasDa) return;
+    if (!gras || t - grasT > 5000){ grasT = t; gras = [];
+      for (let y = -37; y < 60; y++) for (let x = -28; x < 50; x++){ const r = h32(x * 7919 + y * 104729); if (r > .16) continue;
+        if (J.bodenTyp(x, y) !== "gras") continue; if (window.KlassenHofAltstadt && KlassenHofAltstadt.hier(x, y)) continue; const w = J.wasDa(x, y); if (w && w.art !== "frei") continue;
+        gras.push([x * 16 + 2 + Math.floor(r * 70) % 11, y * 16 + 6 + Math.floor(r * 300) % 9, r]); } }
+    const { R } = J, sturm = wetterNun() === "sturm", amp = sturm ? 2.2 : 1.2, sp = sturm ? 420 : 900;
+    for (const [px, py, r] of gras){ if (px < cam.x - 8 || px > cam.x + vw + 8 || py < cam.y - 8 || py > cam.y + vh + 8) continue;
+      const s = Math.round(Math.sin(t / sp + px * .07 + py * .05) * amp), f1 = "#2f6e28", f2 = r < .08 ? "#8ad860" : "#6fbe4a";
+      R(g, px, py - 2, 1, 3, f1); R(g, px + 2, py - 3, 1, 4, f1); R(g, px + 4, py - 2, 1, 3, f1);
+      R(g, px + Math.round(s / 2), py - 4, 1, 2, f2); R(g, px + 2 + s, py - 6, 1, 3, f2); R(g, px + 4 + Math.round(s / 2), py - 4, 1, 2, f2);
+      if (r < .03) R(g, px + 2 + s, py - 7, 1, 1, "#f8e070"); }
+  }
+  /* ================= Häuser mit Leben (Pipo 18.12. «5»): Licht geht am Abend an und aus, Türen gehen auf ================= */
+  function hausLeben(objekte, g, t){
+    const { R, leute } = I(), dk = window.KlassenHofWelt && KlassenHofWelt.dunkel ? KlassenHofWelt.dunkel() : 0, alle = leute ? leute() : [];
+    const slot = Math.floor(Date.now() / 1200000);   /* alle 20 Minuten ändern einige Fenster */
+    for (const o of gebaeudeListe()){
+      const { info, gx, gy, def, key } = o; if (!info.fenster || (!info.fenster.length && !info.tueren.length)) continue;
+      const ox = gx + info.ox + 1, oy = gy + info.oy + 1, k0 = sid(key + o.p.id);
+      objekte.push({ y: gy + def.h * 16 - 1.9, d: () => {
+        if (dk > .05) info.fenster.forEach(([x, y], i) => { if (h32(k0 + i * 977 + slot * 31) > .68) return;
+          g.globalAlpha = Math.min(1, dk * 1.6); R(g, ox + x, oy + y, 5, 5, "#f8d878"); R(g, ox + x, oy + y, 2, 2, "#fff4c0"); R(g, ox + x + 2, oy + y, 1, 5, "#6a4020"); R(g, ox + x, oy + y + 2, 5, 1, "#6a4020");
+          g.globalAlpha = Math.min(.35, dk * .5); R(g, ox + x - 2, oy + y - 2, 9, 9, "#f8d878"); g.globalAlpha = 1; });
+        info.tueren.forEach(([x, y, w, h], i) => {
+          const tx = ox + x + w / 2, ty = oy + y + h;
+          const nah = alle.some(l => Math.abs(l.x - tx) < 10 && Math.abs(l.y - ty) < 9);
+          const z = 41000 + (k0 % 9) * 3000, jemand = h32(k0 + i + Math.floor(t / z) * 13) < .35 && (t % z) < 2600;
+          if (!nah && !jemand) return;
+          R(g, ox + x + 1, oy + y + 1, w - 2, h - 1, dk > .05 ? "#f0c060" : "#1e1410");
+          if (dk > .05){ R(g, ox + x + 1, oy + y + 1, w - 2, 1, "#f8e8a0"); g.globalAlpha = .3; R(g, ox + x - 1, oy + y + h, w + 2, 3, "#f8d878"); g.globalAlpha = 1; }
+          R(g, ox + x + 1, oy + y + 1, Math.max(1, Math.floor((w - 2) / 3)), h - 1, "#7a4a26"); R(g, ox + x + 1, oy + y + 1, 1, h - 1, "#4a2c18");
+          if (jemand && !nah && h >= 9){ const px = ox + x + Math.floor(w / 2), py = oy + y + h; R(g, px - 1, py - 8, 3, 3, "#f0c8a0"); R(g, px - 2, py - 5, 5, 4, ["#4a7ac8", "#c84a4a", "#4a9a5a"][k0 & 1 ? 0 : (k0 >>> 3) % 3]); R(g, px - 1, py - 9, 3, 1, "#5a3a22"); }
+        });
+      } });
+    }
+  }
+  function objekte(o, g, t, dt){ hausLeben(o, g, t); lebenObjekte(o, g, t); kueken(o, g, t); weiherSchildkroete(o, g, t); evObjekte(o, g, t); }
   function vorne(g, t, dt, cam, vw, vh){
     dachSchnee(g); wetterVorne(g, t, dt, cam, vw, vh); stimmung(g, t, dt, cam, vw, vh); bauFertigPruefen();
     const { R } = I(); teile = teile.filter(p => (p.t -= dt) > 0);
