@@ -42,7 +42,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-knopf{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;background:#6fbe4a;color:#163a12;padding:9px 12px;box-shadow:0 0 0 2px #2b1d14,inset -3px -3px 0 #4a9a34,inset 3px 3px 0 #9ae070}
 .kh-knopf b{font-size:15px}
 .kh-knopf small{font-size:12px;font-weight:700;opacity:.85}
-.kh-knopf:disabled{background:#c8bca8;color:#5a4a3a;box-shadow:0 0 0 2px #2b1d14,inset -3px -3px 0 #a89c88;cursor:default}
+.kh-knopf:disabled,.kh-knopf[data-nein]{background:#c8bca8;color:#5a4a3a;box-shadow:0 0 0 2px #2b1d14,inset -3px -3px 0 #a89c88;cursor:default}
 .kh-saaten{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding-bottom:10px}
 .kh-saat,.kh-geb{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:#f8f0dc;padding:7px 5px;box-shadow:0 0 0 2px #2b1d14,inset -2px -2px 0 #e0c08a;text-align:center}
 .kh-saat img{width:36px;height:36px;image-rendering:pixelated}
@@ -234,7 +234,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-innen .kh-ortbild canvas{width:auto;height:auto;max-width:none}
 .kh-innen .kh-ortlager span{display:inline-flex;align-items:center;gap:3px;margin-left:8px}
 .kh-taler{color:#f0c040}
-.kh-innenknoepfe .kh-knopf:disabled{opacity:.6}
+.kh-innenknoepfe .kh-knopf:disabled,.kh-innenknoepfe .kh-knopf[data-nein]{opacity:.6}
 .kh-zoom{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;flex-direction:column;gap:6px}
 .kh-zoom button{width:40px;height:40px;font-size:26px;font-weight:900;line-height:1;font-family:inherit;background:#f4dcaa;color:#2b1d14;border:0;box-shadow:0 0 0 3px #2b1d14,inset -3px -3px 0 #c8a870;cursor:pointer}
 .kh-zoom button:active{box-shadow:0 0 0 3px #2b1d14,inset 3px 3px 0 #c8a870}
@@ -419,3 +419,4 @@ body.kh-offen>:not(.kh){visibility:hidden}
 /* Pipo 18.12.: «Hineingehen» zuoberst, eigene Farbe */
 .kh-knopf.kh-rein{background:#4a8ad8;color:#fff;box-shadow:0 0 0 2px #2b1d14,inset -3px -3px 0 #2e64a8,inset 3px 3px 0 #8ab8f0}
 .kh-knopf.kh-rein small{opacity:.95}
+.kh-mreiter{margin:4px 0 2px}

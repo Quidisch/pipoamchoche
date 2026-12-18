@@ -82,7 +82,7 @@
     for (let k = 0; k < 26; k++){ const ww = Math.max(1, Math.round((tw + 2) * (1 - k / 26) / 2)); R(g, tx + tw / 2 - ww, base - 71 - k, ww, 1, "#4a7a6a"); R(g, tx + tw / 2, base - 71 - k, ww, 1, "#2e5a4a"); }
     R(g, tx + 10, base - 103, 1, 7, "#3a3a44"); R(g, tx + 11, base - 102, 6, 3, "#e8c040"); R(g, tx + 6, base - 100, 4, 1, "#3a3a44");   /* Wetterfahne */
   }); }
-  function uhr(g, cx, cy, r){ I().kreis(g, cx, cy, r + 1, K); I().kreis(g, cx, cy, r, "#f8f4e8"); const d = new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2, m = d.getMinutes() / 60 * Math.PI * 2;
+  function uhr(g, cx, cy, r){ I().kreis(g, cx, cy, r + 1, K); I().kreis(g, cx, cy, r, "#f8f4e8"); const d = window.KlassenHofWelt && KlassenHofWelt.uhr ? { getHours: () => KlassenHofWelt.uhr().h, getMinutes: () => KlassenHofWelt.uhr().m } : new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2, m = d.getMinutes() / 60 * Math.PI * 2;
     I().linie(g, cx, cy, cx + Math.round(Math.sin(h) * r * .5), cy - Math.round(Math.cos(h) * r * .5), K); I().linie(g, cx, cy, cx + Math.round(Math.sin(m) * r * .8), cy - Math.round(Math.cos(m) * r * .8), "#8a2a1e"); R(g, cx, cy, 1, 1, "#e8c040"); }
 
   /* ---------- Boden: Pflaster, Platz, Gärten ---------- */
@@ -194,7 +194,7 @@
     const { menu, E } = I(), H = hausBei(x, y), tor = TORE.find(o => Math.abs(o.x - x) <= (o.uhr ? 0 : 0) && Math.abs(o.y - y) <= 1 && o.x === x);
     if (H){ const z = window.KlassenHofInnen && RAUM[H.n];
       menu(H.n, `<p>${E(H.txt)}</p><p class="kh-klein">Altstadt Sonnweid</p>`, z ? [{ t: "Hineingehen", sub: `${z.wer} wartet drinnen`, cls: "kh-rein", go: () => reinAlt(H, z) }] : []); return; }
-    if (tor){ const d = new Date(); menu(tor.n, `<p>${E(tor.txt)}</p>${tor.uhr ? `<p>Es ist jetzt <b>${d.getHours()}.${String(d.getMinutes()).padStart(2, "0")} Uhr</b>.</p>` : ""}`, []); return; }
+    if (tor){ const d = new Date(); menu(tor.n, `<p>${E(tor.txt)}</p>${tor.uhr ? `<p>Im Dorf ist es jetzt <b>${window.KlassenHofWelt && KlassenHofWelt.uhrText ? KlassenHofWelt.uhrText() : d.getHours() + "." + String(d.getMinutes()).padStart(2, "0") + " Uhr"}</b>. Ein Dorftag dauert eine Stunde.</p>` : ""}`, []); return; }
     if (PLATZ(x, y)) { menu("Marktplatz", `<p>Mitten in der Altstadt plätschert der Brunnen. Am Markttag verkaufen die Bauern hier Gemüse, Käse und Blumen. Die Tauben fliegen auf, wenn jemand rennt.</p>`, []); return; }
     menu("Altstadt Sonnweid", `<p>Hier hat das Dorf vor langer Zeit angefangen. Eine Mauer mit drei Toren schützt die engen Gassen, die Fachwerkhäuser und den Marktplatz.</p><p>Tippe auf ein Haus, dann erfährst du seine Geschichte und kannst hineingehen.</p>`, []);
   }

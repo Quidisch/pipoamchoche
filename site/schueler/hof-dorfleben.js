@@ -189,7 +189,7 @@
       if (k < 3) for (const [x, y, rr, sp] of [[88, 40, 9, 1], [110, 50, 7, -1.3], [100, 30, 5, 2]]){ const a = t / 400 * sp; kreis(g, x, y, rr, "#d8b048"); for (let i = 0; i < 8; i++) r(x + Math.cos(a + i * .785) * rr, y + Math.sin(a + i * .785) * rr, 2, 2, "#a88030"); kreis(g, x, y, 2, "#5a4a20"); }
       if (k === 1) for (let i = 0; i < 14; i++){ const a = i / 2 + t / 600; r(100 + Math.cos(a) * (2 + i), 46 + Math.sin(a) * (2 + i), 1, 1, "#e8e8f0"); }
       if (k === 2){ const a = Math.sin(t / 200) * .8; linie(g, 112, 36, 112 + Math.round(Math.sin(a) * 10), 36 + Math.round(Math.cos(a) * 10), "#e8e8f0"); }
-      if (k === 3){ const d = new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * 6.283, m = d.getMinutes() / 60 * 6.283; linie(g, 100, 46, 100 + Math.round(Math.sin(h) * 14), 46 - Math.round(Math.cos(h) * 14), K); linie(g, 100, 46, 100 + Math.round(Math.sin(m) * 22), 46 - Math.round(Math.cos(m) * 22), "#8a2a1e"); for (let i = 0; i < 12; i++) r(100 + Math.sin(i * .5236) * 23, 46 - Math.cos(i * .5236) * 23, 2, 2, K); }
+      if (k === 3){ const d = window.KlassenHofWelt && KlassenHofWelt.uhr ? { getHours: () => KlassenHofWelt.uhr().h, getMinutes: () => KlassenHofWelt.uhr().m } : new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * 6.283, m = d.getMinutes() / 60 * 6.283; linie(g, 100, 46, 100 + Math.round(Math.sin(h) * 14), 46 - Math.round(Math.cos(h) * 14), K); linie(g, 100, 46, 100 + Math.round(Math.sin(m) * 22), 46 - Math.round(Math.cos(m) * 22), "#8a2a1e"); for (let i = 0; i < 12; i++) r(100 + Math.sin(i * .5236) * 23, 46 - Math.cos(i * .5236) * 23, 2, 2, K); }
       r(64, 72, 24, 6, "#5a5a64"); r(72, 64, 3, 8, "#9a9aa4"); } }
 
   /* ================= 8 Museum: Vitrinen ================= */

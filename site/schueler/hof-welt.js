@@ -9,8 +9,13 @@
   const LICHT = new Set(["laterne", "lampe", "mondlampe", "fackel", "lichterkette", "leuchtturm"]);
 
   /* ---------- Tageszeit ---------- */
-  function dunkel(d = new Date()){
-    const h = d.getHours() + d.getMinutes() / 60;
+  /* Pipo 18.12.: «mache, dass ein Tag 1 h geht» → Dorfuhr: 24 Dorfstunden in einer echten Stunde (alle Geräte gleich) */
+  const TAG_MS = 3600000;
+  function stunde(){ return (Date.now() % TAG_MS) / TAG_MS * 24; }
+  function uhr(){ const h = stunde(); return { h: Math.floor(h), m: Math.floor(h % 1 * 60) }; }
+  function uhrText(){ const u = uhr(); return `${u.h}.${String(u.m).padStart(2, "0")} Uhr`; }
+  function dunkel(){
+    const h = stunde();
     if (h >= 7.5 && h < 17) return 0;
     if (h >= 17 && h < 19) return (h - 17) / 2 * .6;
     if (h >= 6 && h < 7.5) return (7.5 - h) / 1.5 * .6;
@@ -78,9 +83,9 @@
     const zeig = () => { b.textContent = an() ? "Ton an" : "Ton aus"; b.setAttribute("aria-label", an() ? "Töne ausschalten" : "Töne einschalten"); b.className = "kh-tonknopf" + (an() ? "" : " aus"); };
     b.onclick = e => { e.stopPropagation(); try { localStorage.setItem(KEY, an() ? "aus" : "an"); } catch (x){} zeig(); ton("klick"); };
     zeig(); z.prepend(b);
-    const jz = document.createElement("span"); jz.className = "kh-jahreszeit"; jz.textContent = NAMEN[jahreszeit()] + (dunkel() >= .4 ? ", Nacht" : dunkel() > 0 ? ", Abend" : ""); z.prepend(jz);
+    const jz = document.createElement("span"); jz.className = "kh-jahreszeit"; const jzZeig = () => { if (!jz.isConnected && jz.dataset.weg) return clearInterval(jzT); jz.dataset.weg = 1; const h = stunde(); jz.textContent = `${NAMEN[jahreszeit()]}, ${uhrText()}`; jz.title = h >= 19.5 || h < 6 ? "Nacht im Dorf" : h >= 17 ? "Abend im Dorf" : h < 7.5 ? "Morgen im Dorf" : "Tag im Dorf"; }, jzT = setInterval(jzZeig, 2500); jzZeig(); z.prepend(jz);
     ov.addEventListener("click", e => { if (e.target.closest(".kh-knopf, .kh-geb, .kh-leiste button")) ton("klick"); });
   }
 
-  window.KlassenHofWelt = { zeichnen, ton, tat, knopf, dunkel, jahreszeit, _test: o => { test = o; teile = []; } };
+  window.KlassenHofWelt = { zeichnen, ton, tat, knopf, dunkel, jahreszeit, stunde, uhr, uhrText, _test: o => { test = o; teile = []; } };
 })();
