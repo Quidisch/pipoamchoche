@@ -31,7 +31,7 @@
   /* kleines bewegtes Bild in einem Menü */
   let anim = 0;
   function leinwandIn(sel, w, h, zeichne){ cancelAnimationFrame(anim); const ov = I().ov(), box = ov && ov.querySelector(sel); if (!box) return; const [c, g] = I().leinwand(w, h); c.className = "kh-dlbild"; box.appendChild(c); g.imageSmoothingEnabled = false;
-    const t0 = performance.now(), lauf = t => { if (!c.isConnected) return; zeichne(g, t - t0); anim = requestAnimationFrame(lauf); }; anim = requestAnimationFrame(lauf); return c; }
+    const t0 = performance.now(), lauf = t => { if (!c.isConnected) return; try { zeichne(g, t - t0); } catch (e){ console.error(e); } anim = requestAnimationFrame(lauf); }; anim = requestAnimationFrame(lauf); return c; }
 
   /* ================= neue Gebäude ================= */
   const G0 = (id, name, lv, w, h, kosten, aussehen, macht) => ({ id, name, lv, w, h, kosten, aussehen, macht });

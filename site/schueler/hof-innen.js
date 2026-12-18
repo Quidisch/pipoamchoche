@@ -605,7 +605,7 @@
     cv.addEventListener("pointerup", e => { const rr = cv.getBoundingClientRect(), x = (e.clientX - rr.left) / rr.width * W, y = (e.clientY - rr.top) / rr.height * H; const bl = O.blick; tippen(bl.x + (x - W / 2) / bl.z, bl.y + (y - H / 2) / bl.z); });
     const passen = () => { if (!O) return; const bb = O.box.querySelector(".kh-ortbild"), w = bb.clientWidth - 8, h = bb.clientHeight - 8, z = Math.max(1, Math.min(w / W, h / H)), zz = z >= 2 ? Math.floor(z * 2) / 2 : z; cv.style.width = Math.floor(W * zz) + "px"; cv.style.height = Math.floor(H * zz) + "px"; };
     O.passen = passen; requestAnimationFrame(passen); addEventListener("resize", passen);
-    const loop = t => { if (!O) return; zeichnen(t); if (!O) return; if (t - (O.kt || 0) > 1000){ O.kt = t; if (reihe(O.p.id).length) knoepfe(); passen(); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
+    const loop = t => { if (!O) return; try { zeichnen(t); } catch (e){ console.error(e); } if (!O) return; if (t - (O.kt || 0) > 1000){ O.kt = t; if (reihe(O.p.id).length) knoepfe(); passen(); } O.raf = requestAnimationFrame(loop); }; O.raf = requestAnimationFrame(loop);
   }
   function raus(){ if (!O) return; cancelAnimationFrame(O.raf); removeEventListener("resize", O.passen); O.box.remove(); O = null; I().oben(); }
   function hinweis(t){ const h = O && O.box.querySelector(".kh-orthinweis"); if (h){ h.textContent = `${O.z.wer}: «${t}»`; } }
