@@ -30,7 +30,7 @@
     else if (k === "strauss"){ r(5, 6, 2, 5, "#4a9a3a"); for (const [x, y, f] of [[3, 2, "#e86aa0"], [7, 2, "#f0c040"], [5, 0, "#d83a2e"], [2, 5, "#9a6ac8"], [8, 5, "#e86aa0"]]) r(x, y, 3, 3, f); r(4, 8, 4, 2, "#f8f0dc"); }
     else if (k === "glace"){ r(4, 6, 4, 5, "#d8a060"); r(5, 10, 2, 1, "#d8a060"); kreis(g, 6, 4, 3, "#f8d0e0"); r(4, 2, 2, 1, "#fff"); }
     else if (k === "pakete"){ r(1, 3, 10, 8, "#c8955a"); r(1, 3, 10, 1, "#e0b078"); r(5, 3, 2, 8, "#8a5a32"); r(1, 6, 10, 1, "#8a5a32"); }
-    else return false;
+    else return window.HofGewerbe ? HofGewerbe.symbol(g, k, I()) : false;
     return true;
   }
 
@@ -212,6 +212,21 @@
     zirkus: { wand: "#d83a2e", w2: "#f0e0c0", muster: "zelt", sockel: "#3e2618", boden: "sand", b1: "#e0c890", b2: "#d0b47a", vorhang: null },
     burg: { wand: "#a4a4ae", w2: "#8a8a94", muster: "stein", sockel: "#4a4a54", boden: "stein", b1: "#8a8a94", b2: "#74747e", teppich: "#a83a2e", vorhang: "#a83a2e" },
     wohn: { wand: "#e8d8b0", w2: "#d8c498", muster: "punkte", sockel: "#8a5a32", boden: "dielen", b1: "#b07a44", b2: "#9a6a3a", teppich: "#4a8a5a", vorhang: "#4a8a5a" },
+    oelmuehle: { wand: "#d8c8a0", w2: "#c8b488", muster: "stein", sockel: "#6a5a3a", boden: "stein", b1: "#a49c8c", b2: "#8a8274", vorhang: "#e0c040" },
+    spinnerei: { wand: "#e8d8c0", w2: "#d8c4a8", muster: "bretter", sockel: "#8a5a32", boden: "dielen", b1: "#b08050", b2: "#9a7046", teppich: "#7a5aa8", vorhang: "#7a5aa8" },
+    schneiderei: { wand: "#f0d0dc", w2: "#e0b8c8", muster: "streifen", sockel: "#8a3a5a", boden: "parkett", b1: "#c08a50", b2: "#a87444", teppich: "#3e6ab0", vorhang: "#e86aa0" },
+    ziegelei: { wand: "#c87a5a", w2: "#b0664a", muster: "stein", sockel: "#5a2a1e", boden: "erde", b1: "#9a6a4a", b2: "#7a5236", vorhang: null },
+    kerzen: { wand: "#f4e8c8", w2: "#e8d8b0", muster: "punkte", sockel: "#8a5a32", boden: "dielen", b1: "#b07a44", b2: "#9a6a3a", vorhang: "#d83a2e" },
+    einmach: { wand: "#f8f0e0", w2: "#e8dcc4", muster: "kacheln", sockel: "#c83a5a", boden: "fliesen", b1: "#e8d8c8", b2: "#c83a5a", vorhang: "#c83a5a" },
+    seilerei: { wand: "#b8a070", w2: "#a08a5a", muster: "bretter", sockel: "#5e3a22", boden: "dielen", b1: "#9a7a58", b2: "#86684a", vorhang: null },
+    schnitzerei: { wand: "#c8955a", w2: "#b07a44", muster: "bretter", sockel: "#5e3a22", boden: "dielen", b1: "#a8743f", b2: "#8a5a32", vorhang: "#4a8a5a" },
+    apotheke: { wand: "#e8f0e0", w2: "#d4e0c8", muster: "kacheln", sockel: "#3e6a3a", boden: "fliesen", b1: "#e0e8d8", b2: "#a8c098", vorhang: "#4a9a3a" },
+    cafe: { wand: "#f0dcc0", w2: "#e4c8a4", muster: "streifen", sockel: "#5e3a22", boden: "fliesen", b1: "#f0e8dc", b2: "#5e3a22", teppich: null, vorhang: "#d83a2e" },
+    futter: { wand: "#b8885a", w2: "#9a6a3a", muster: "bretter", sockel: "#3e6a3a", boden: "stroh", b1: "#d8b860", b2: "#c8a048", vorhang: null },
+    atelier: { wand: "#f8f8f0", w2: "#e8e8e0", muster: "punkte", sockel: "#3e6ab0", boden: "dielen", b1: "#c8a878", b2: "#b09060", teppich: "#e86aa0", vorhang: "#f0c040" },
+    glaserei: { wand: "#8ab0b8", w2: "#7aa0a8", muster: "stein", sockel: "#3a4a54", boden: "stein", b1: "#8a8a94", b2: "#74747e", vorhang: null },
+    labor: { wand: "#e8eef4", w2: "#d4dce8", muster: "kacheln", sockel: "#2a4a8a", boden: "fliesen", b1: "#e8ecf0", b2: "#b8c4d4", vorhang: null },
+    kontrolle: { wand: "#2a3a5a", w2: "#22304c", muster: "sterne", sockel: "#141c3a", boden: "beton", b1: "#5a5a64", b2: "#4a4a54", teppich: "#3e6ab0", vorhang: null },
     fischer: { wand: "#8ab0c8", w2: "#7aa0b8", muster: "bretter", sockel: "#3e5a7a", boden: "dielen", b1: "#9a7a58", b2: "#86684a", vorhang: "#d83a2e" }
   };
 
@@ -278,6 +293,9 @@
   function lampe(x, y){ r(x, 0, 1, y, "#3a3a44"); r(x - 5, y, 11, 4, "#5e3a22"); r(x - 4, y + 4, 9, 2, "#f8e070"); }
 
   /* Möbel auf dem Boden (Fuss bei y). Jede Funktion zeichnet, gibt Trefferbox zurück. */
+  const kreis2 = (x, y, rr, f) => I().kreis(G, x, y, rr, f);
+  /* Rakete «Sonnweid» (auch für hof-weltraum.js): Fuss bei x,y, Stufe 1–4 */
+  function R0rakete(x, y, st, t){ if (window.KlassenHofAll) KlassenHofAll.rakete(G, x, y, st, t); }
   const MOEBEL = {
     theke: (x, y, t, o) => { const w = o.w || 60; r(x, y - 18, w, 18, "#8a5a32"); r(x, y - 20, w, 3, "#c8955a"); r(x, y - 20, w, 1, "#e0b078"); for (let k = 4; k < w - 4; k += 14) r(x + k, y - 15, 10, 11, "#74482a"); r(x + w - 16, y - 28, 12, 8, "#3a3a44"); r(x + w - 15, y - 27, 10, 4, "#8ac8a0"); r(x + w - 14, y - 22, 8, 2, "#5a5a64"); return [x, y - 28, w, 28]; },
     ofen: (x, y, t) => { r(x, y - 34, 40, 34, "#a8503a"); for (let yy = y - 34; yy < y; yy += 5) for (let xx = x + ((yy / 5) % 2) * 4; xx < x + 40; xx += 8) r(xx, yy, 7, 4, "#c0603e"); r(x + 18, y - 48, 8, 14, "#8a4030"); ov(x + 20, y - 12, 11, 9, "#2a1a12"); r(x + 9, y - 12, 22, 10, "#2a1a12");
@@ -331,7 +349,76 @@
     messgeraet: (x, y, t) => { r(x + 8, y - 30, 2, 30, "#5a5a64"); const a = t / 200; for (let k = 0; k < 3; k++){ const dx = Math.round(Math.cos(a + k * 2.1) * 6), dy = Math.round(Math.sin(a + k * 2.1) * 2); r(x + 9 + dx, y - 32 + dy, 3, 2, "#d83a2e"); } r(x + 16, y - 20, 16, 20, "#e8e8f0"); r(x + 18, y - 18, 12, 6, "#2a3a6a"); r(x + 19, y - 15 + Math.round(Math.sin(t / 400) * 2), 10, 1, "#8ae0a0"); return [x, y - 34, 34, 34]; },
     rad: (x, y, t) => { const a = t / 400; for (const cx of [x + 8, x + 34]){ I().kreis(G, cx, y - 8, 7, K); I().kreis(G, cx, y - 8, 6, "#d8d8e0"); I().kreis(G, cx, y - 8, 5, "#5a5a64"); r(cx + Math.round(Math.cos(a) * 4), y - 8 + Math.round(Math.sin(a) * 4), 1, 1, "#d8d8e0"); } I().linie(G, x + 8, y - 8, x + 20, y - 18, "#d83a2e"); I().linie(G, x + 20, y - 18, x + 34, y - 8, "#d83a2e"); I().linie(G, x + 20, y - 18, x + 28, y - 18, "#d83a2e"); r(x + 18, y - 21, 6, 2, "#3a3a44"); return [x, y - 22, 44, 22]; },
     korbstapel: (x, y) => { for (let k = 0; k < 3; k++){ const cx = x + k * 11; r(cx, y - 10, 10, 10, "#c8a060"); for (let j = 1; j < 10; j += 2) r(cx + j, y - 10, 1, 10, "#a8803a"); r(cx, y - 6, 10, 1, "#a8803a"); } r(x + 4, y - 16, 22, 6, "#c8b070"); return [x, y - 16, 34, 16]; },
-    glacetheke: (x, y, t) => { r(x, y - 18, 60, 18, "#f8f0f0"); r(x, y - 26, 60, 8, "#c8e8f0"); r(x, y - 26, 60, 1, "#e8f8ff"); for (let k = 0; k < 6; k++) ov(x + 6 + k * 9, y - 20, 4, 2, ["#f8d0e0", "#f8e070", "#8a5a32", "#a8e0a0", "#f8f8f0", "#c83a5a"][k]); r(x, y - 10, 60, 2, "#e890b0"); return [x, y - 26, 60, 26]; }
+    glacetheke: (x, y, t) => { r(x, y - 18, 60, 18, "#f8f0f0"); r(x, y - 26, 60, 8, "#c8e8f0"); r(x, y - 26, 60, 1, "#e8f8ff"); for (let k = 0; k < 6; k++) ov(x + 6 + k * 9, y - 20, 4, 2, ["#f8d0e0", "#f8e070", "#8a5a32", "#a8e0a0", "#f8f8f0", "#c83a5a"][k]); r(x, y - 10, 60, 2, "#e890b0"); return [x, y - 26, 60, 26]; },
+    /* ---------- Pipo 18.12.: «mehr Gebäude, gehe ins Detail» → eigene Möbel für die neuen Werkstätten ---------- */
+    oelpresse: (x, y, t) => { r(x, y - 44, 4, 44, "#6a4228"); r(x + 36, y - 44, 4, 44, "#6a4228"); r(x, y - 46, 40, 5, "#8a5a32"); r(x, y - 46, 40, 1, "#b07a44");
+      const d = Math.round(Math.sin(t / 500) * 3); r(x + 18, y - 41, 4, 14 + d, "#a4a4ae"); for (let k = 0; k < 14 + d; k += 3) r(x + 18, y - 41 + k, 4, 1, "#7e7e88"); r(x + 6, y - 27 + d, 28, 5, "#a8743f"); r(x + 4 + Math.round(Math.cos(t / 300) * 6), y - 44, 32 - Math.round(Math.cos(t / 300) * 12), 2, "#5e3a22");
+      r(x + 6, y - 18, 28, 10, "#8a5a32"); r(x + 8, y - 17, 24, 3, "#e8c040"); r(x + 30, y - 10, 3, 3, "#8a5a32"); const tr = (t / 120) % 12; r(x + 31, y - 7 + tr, 1, 2, "#e8c040"); r(x + 27, y - 4, 8, 4, "#e8f4f8"); r(x + 28, y - 3, 6, 2, "#e8c040"); return [x, y - 46, 40, 46]; },
+    spinnrad: (x, y, t) => { const a = t / 300; I().kreis(G, x + 16, y - 24, 13, "#6a4228"); I().kreis(G, x + 16, y - 24, 11, "#c8955a"); I().kreis(G, x + 16, y - 24, 10, "#f0e0c0");
+      for (let k = 0; k < 6; k++){ const w = a + k * Math.PI / 3; I().linie(G, x + 16, y - 24, x + 16 + Math.round(Math.cos(w) * 10), y - 24 + Math.round(Math.sin(w) * 10), "#8a5a32"); } I().kreis(G, x + 16, y - 24, 2, "#5e3a22");
+      r(x + 4, y - 10, 30, 3, "#8a5a32"); r(x + 6, y - 7, 2, 7, "#6a4228"); r(x + 30, y - 7, 2, 7, "#6a4228"); r(x + 32, y - 30, 2, 22, "#6a4228"); ov(x + 33, y - 32, 4, 3, "#f4f0e6"); I().linie(G, x + 30, y - 31, x + 18, y - 26, "#e8e0d0"); return [x, y - 38, 40, 38]; },
+    webstuhl: (x, y, t) => { r(x, y - 42, 3, 42, "#6a4228"); r(x + 45, y - 42, 3, 42, "#6a4228"); r(x, y - 42, 48, 3, "#8a5a32"); r(x, y - 16, 48, 3, "#8a5a32");
+      for (let k = 4; k < 44; k += 2) r(x + k, y - 39, 1, 23, "#e8e0d0"); const n = Math.floor(t / 900) % 8; for (let k = 0; k < 8; k++) r(x + 4, y - 19 - k * 2, 40, 2, k <= n ? ["#d83a2e", "#f0c040", "#3e6ab0", "#4a9a3a"][k % 4] : "#00000000");
+      const sx = x + 4 + Math.round((Math.sin(t / 400) + 1) * 17); r(sx, y - 21 - n * 2, 6, 2, "#a8743f"); r(x + 3, y - 13, 42, 4, "#c8955a"); r(x + 6, y - 9, 2, 9, "#6a4228"); r(x + 40, y - 9, 2, 9, "#6a4228"); return [x, y - 42, 48, 42]; },
+    naehtisch: (x, y, t) => { r(x, y - 14, 44, 4, "#a8743f"); r(x, y - 14, 44, 1, "#c8955a"); r(x + 2, y - 10, 2, 10, "#6a4228"); r(x + 40, y - 10, 2, 10, "#6a4228");
+      r(x + 8, y - 28, 22, 6, "#3a3a44"); r(x + 8, y - 28, 22, 1, "#5a5a64"); r(x + 26, y - 28, 5, 14, "#3a3a44"); r(x + 9, y - 22, 4, 8, "#3a3a44"); r(x + 13, y - 27, 10, 2, "#f0c040"); const h = Math.floor(t / 90) % 2; r(x + 10, y - 22 + h, 1, 4, "#c8c8d0");
+      r(x + 2, y - 16, 28, 2, "#e86aa0"); for (let k = 2; k < 28; k += 4) r(x + k, y - 16, 2, 2, "#f8c8d8"); kreis2(x + 38, y - 18, 3, "#3e6ab0"); r(x + 37, y - 22, 2, 2, "#c8c8d0"); return [x, y - 30, 44, 30]; },
+    puppe: (x, y, t, o) => { const f = (o && o.f) || "#d83a2e"; r(x + 9, y - 4, 2, 4, "#5e3a22"); r(x + 4, y - 2, 12, 2, "#5e3a22"); r(x + 9, y - 10, 2, 6, "#5e3a22");
+      r(x + 3, y - 32, 14, 6, f); r(x + 2, y - 26, 16, 16, f); r(x + 1, y - 14, 18, 4, f); r(x + 5, y - 32, 10, 2, "#f8f0dc"); r(x + 9, y - 36, 2, 4, "#c8955a"); ov(x + 10, y - 37, 3, 2, "#c8955a"); for (let k = 0; k < 3; k++) r(x + 9, y - 28 + k * 5, 2, 2, "#f0c040"); return [x, y - 40, 20, 40]; },
+    ziegelofen: (x, y, t) => { ov(x + 22, y - 14, 22, 18, "#8a3a2a"); for (let k = 0; k < 6; k++) for (let j = 0; j < 7; j++) r(x + 4 + j * 6 + (k % 2) * 3, y - 28 + k * 4, 5, 3, "#b04a32"); r(x, y - 10, 44, 10, "#8a3a2a");
+      r(x + 30, y - 48, 8, 20, "#6a2a1e"); const fl = Math.floor(t / 110) % 3; ov(x + 22, y - 6, 9, 7, "#2a1a12"); ov(x + 22, y - 4, 7, 4 + fl, ["#f0a020", "#f8d040", "#e06020"][fl]); ov(x + 22, y - 3, 4, 2, "#fff4c0");
+      if (fl === 0) r(x + 33, y - 52, 3, 3, "#c8c8c890"); return [x, y - 48, 44, 48]; },
+    ziegelstapel: (x, y) => { for (let k = 0; k < 5; k++) for (let j = 0; j < 4 - (k > 2 ? 1 : 0); j++) { r(x + j * 9 + (k % 2) * 4, y - 5 - k * 5, 8, 4, k % 2 ? "#b84a32" : "#c85a3a"); r(x + j * 9 + (k % 2) * 4, y - 5 - k * 5, 8, 1, "#e07a5a"); } r(x, y - 1, 38, 1, "#6a4228"); return [x, y - 30, 40, 30]; },
+    kerzenkessel: (x, y, t) => { r(x + 4, y - 4, 30, 4, "#5a5a64"); const fl = Math.floor(t / 100) % 3; for (let k = 0; k < 4; k++) r(x + 8 + k * 6, y - 8 - (fl + k) % 3, 3, 4, ["#f0a020", "#f8d040", "#e06020"][(fl + k) % 3]);
+      ov(x + 19, y - 16, 15, 7, "#3a3a44"); r(x + 4, y - 22, 30, 8, "#3a3a44"); r(x + 6, y - 22, 26, 3, "#f8f0c8"); r(x + 2, y - 50, 2, 30, "#6a4228"); r(x + 34, y - 50, 2, 30, "#6a4228"); r(x + 2, y - 50, 34, 2, "#8a5a32");
+      const d = Math.round((Math.sin(t / 700) + 1) * 5); for (let k = 0; k < 5; k++){ r(x + 8 + k * 5, y - 48, 1, 6 + d, "#e8e0d0"); r(x + 7 + k * 5, y - 42 + d, 3, 10, ["#f8f0c8", "#e86aa0", "#f0c040", "#8ac8f0", "#f8f0c8"][k]); } return [x, y - 52, 38, 52]; },
+    kerzenstaender: (x, y, t) => { r(x, y - 6, 30, 6, "#8a5a32"); for (let k = 0; k < 4; k++){ const h = 10 + (k * 5) % 8, fl = Math.floor(t / 130 + k) % 2; r(x + 3 + k * 7, y - 6 - h, 4, h, ["#f8f0c8", "#d83a2e", "#f0c040", "#3e6ab0"][k]); r(x + 4 + k * 7, y - 9 - h - fl, 2, 3 + fl, "#f8d040"); r(x + 4 + k * 7, y - 7 - h, 2, 1, "#f0a020"); } return [x, y - 26, 30, 26]; },
+    einmachherd: (x, y, t) => { r(x, y - 26, 40, 26, "#e8e8f0"); r(x, y - 26, 40, 3, "#3a3a44"); r(x + 4, y - 18, 32, 14, "#c8c8d0"); r(x + 6, y - 16, 28, 10, "#3a3a44"); r(x + 8, y - 14, 24, 2, "#e06020");
+      ov(x + 20, y - 30, 12, 4, "#a4a4ae"); r(x + 8, y - 38, 24, 9, "#c8c8d0"); r(x + 10, y - 36, 20, 3, "#c83a5a"); r(x + 6, y - 38, 28, 2, "#84848e"); const s = (t / 500) % 1; for (let k = 0; k < 3; k++) r(x + 12 + k * 7 + Math.round(Math.sin(t / 300 + k) * 2), y - 42 - Math.round(((s + k / 3) % 1) * 10), 2, 2, "#ffffff90");
+      for (let k = 0; k < 3; k++){ r(x + 42 + k * 7, y - 8, 6, 8, "#e8f4f8"); r(x + 43 + k * 7, y - 6, 4, 5, k % 2 ? "#5a3a8a" : "#c83a5a"); r(x + 42 + k * 7, y - 10, 6, 2, "#f8f0dc"); r(x + 42 + k * 7, y - 10, 6, 1, "#d83a2e"); } return [x, y - 44, 62, 44]; },
+    seilrad: (x, y, t) => { r(x, y - 30, 4, 30, "#6a4228"); const a = t / 200; I().kreis(G, x + 2, y - 30, 7, "#8a5a32"); for (let k = 0; k < 3; k++){ const w = a + k * 2.09; r(x + 2 + Math.round(Math.cos(w) * 5), y - 30 + Math.round(Math.sin(w) * 5), 2, 2, "#c8c8d0"); }
+      for (let k = 0; k < 60; k += 2) r(x + 8 + k, y - 30 + Math.round(Math.sin((k + t / 60) / 3)), 2, 2, k % 4 ? "#c8b070" : "#a89050"); r(x + 66, y - 32, 4, 32, "#6a4228"); r(x + 64, y - 34, 8, 3, "#8a5a32");
+      for (let k = 0; k < 3; k++){ ov(x + 22 + k * 14, y - 4, 6, 3, "#c8b070"); ov(x + 22 + k * 14, y - 5, 3, 1, "#a89050"); } return [x, y - 36, 72, 36]; },
+    schnitzbank: (x, y, t) => { r(x, y - 14, 46, 4, "#a8743f"); r(x + 2, y - 10, 3, 10, "#6a4228"); r(x + 41, y - 10, 3, 10, "#6a4228"); r(x + 36, y - 20, 8, 6, "#5e3a22");
+      const n = Math.floor(t / 1200) % 4; r(x + 14, y - 30, 10, 16, "#c8955a"); if (n > 0){ r(x + 14, y - 30, 3, 4, "#00000000"); r(x + 16, y - 33, 6, 4, "#c8955a"); r(x + 17, y - 31, 1, 1, K); } if (n > 1){ r(x + 12, y - 22, 3, 6, "#c8955a"); r(x + 23, y - 22, 3, 6, "#c8955a"); } if (n > 2) r(x + 15, y - 26, 8, 2, "#d83a2e");
+      if (Math.floor(t / 150) % 3 === 0) r(x + 26 + Math.floor(t / 50) % 6, y - 18 + Math.floor(t / 70) % 4, 2, 1, "#e0c08a"); for (let k = 0; k < 5; k++) r(x + 4 + k * 8, y - 15, 3, 1, "#e0c08a"); r(x + 30, y - 18, 1, 6, "#84848e"); r(x + 29, y - 13, 3, 3, "#6a4228"); return [x, y - 34, 46, 34]; },
+    kraeuterschrank: (x, y) => { r(x, y - 50, 40, 50, "#6a4228"); r(x + 1, y - 49, 38, 1, "#8a5a32"); for (let k = 0; k < 5; k++) for (let j = 0; j < 4; j++){ r(x + 2 + j * 9, y - 46 + k * 9, 8, 8, "#a8743f"); r(x + 3 + j * 9, y - 44 + k * 9, 6, 2, "#f8f0dc"); r(x + 5 + j * 9, y - 41 + k * 9, 2, 1, "#f0c040"); }
+      for (let k = 0; k < 4; k++){ r(x + 4 + k * 9, y - 56, 5, 6, "#c8703a"); r(x + 3 + k * 9, y - 60, 3, 4, "#4a9a3a"); r(x + 6 + k * 9, y - 61, 3, 5, k % 2 ? "#9a6ac8" : "#5aaa4a"); } return [x, y - 62, 40, 62]; },
+    moerser: (x, y, t) => { r(x, y - 12, 40, 4, "#a8743f"); r(x + 2, y - 8, 2, 8, "#6a4228"); r(x + 36, y - 8, 2, 8, "#6a4228"); ov(x + 12, y - 15, 6, 3, "#a4a4ae"); r(x + 7, y - 18, 10, 4, "#c8c8d0"); r(x + 8, y - 17, 8, 1, "#4a9a3a");
+      const a = Math.sin(t / 200) * 3; I().linie(G, x + 12 + Math.round(a), y - 17, x + 18 + Math.round(a), y - 28, "#e8e8f0"); for (let k = 0; k < 3; k++){ r(x + 24 + k * 5, y - 22, 4, 10, "#e8f4f8"); r(x + 25 + k * 5, y - 18, 2, 5, ["#4a9a3a", "#9a6ac8", "#f0c040"][k]); }
+      for (let k = 0; k < 4; k++){ r(x + 4 + k * 9, y - 50, 1, 8, "#8a5a32"); r(x + 2 + k * 9, y - 44, 5, 6, ["#5aaa4a", "#9a6ac8", "#4a9a3a", "#e0c040"][k]); } r(x, y - 51, 40, 2, "#6a4228"); return [x, y - 52, 40, 52]; },
+    kaffeemaschine: (x, y, t) => { r(x, y - 18, 60, 18, "#5e3a22"); r(x, y - 20, 60, 3, "#c8955a"); r(x + 4, y - 38, 20, 18, "#c8c8d0"); r(x + 4, y - 38, 20, 3, "#e8e8f0"); r(x + 8, y - 32, 12, 6, "#3a3a44"); r(x + 9, y - 31, 4, 2, "#d83a2e"); r(x + 15, y - 31, 4, 2, "#4a9a3a");
+      r(x + 10, y - 26, 2, 3, "#84848e"); r(x + 9, y - 23, 5, 3, "#f8f8f8"); for (let k = 0; k < 3; k++) r(x + 10 + Math.round(Math.sin(t / 250 + k) * 2), y - 42 - ((t / 40 + k * 6) % 14), 2, 2, "#ffffff80");
+      ov(x + 44, y - 26, 10, 6, "#e8f4f880"); r(x + 36, y - 26, 16, 5, "#c8853a"); r(x + 36, y - 27, 16, 2, "#f8f0f0"); r(x + 43, y - 30, 2, 3, "#d83a2e"); r(x + 34, y - 21, 20, 1, "#e8e8f0"); return [x, y - 44, 60, 44]; },
+    bistro: (x, y) => { r(x + 10, y - 16, 2, 16, "#3a3a44"); ov(x + 11, y - 17, 10, 2, "#f8f0dc"); r(x + 5, y - 1, 12, 1, "#3a3a44"); r(x + 8, y - 21, 6, 4, "#f8f8f8"); r(x + 9, y - 20, 4, 2, "#8a5a32");
+      for (const dx of [-8, 26]){ r(x + dx, y - 10, 8, 2, "#d83a2e"); r(x + dx + (dx < 0 ? 0 : 6), y - 20, 2, 10, "#3a3a44"); r(x + dx, y - 8, 1, 8, "#3a3a44"); r(x + dx + 7, y - 8, 1, 8, "#3a3a44"); } return [x - 8, y - 22, 42, 22]; },
+    futtermischer: (x, y, t) => { r(x + 4, y - 30, 30, 30, "#3e6a3a"); r(x + 4, y - 30, 30, 3, "#5a8a4a"); for (let k = 0; k < 30; k += 6) r(x + 4, y - 24 + k * .8, 30, 1, "#2e5a2a"); ov(x + 19, y - 31, 14, 3, "#c8a048");
+      const a = t / 250; I().linie(G, x + 19, y - 50, x + 19, y - 31, "#84848e"); I().linie(G, x + 19 - Math.round(Math.cos(a) * 10), y - 32, x + 19 + Math.round(Math.cos(a) * 10), y - 32, "#a4a4ae"); r(x + 14, y - 54, 10, 6, "#d83a2e");
+      for (const [dx, f] of [[2, "#e0b030"], [8, "#e88a30"], [14, "#4a9a3a"]]) r(x + 36 + (dx / 2), y - 4 - dx / 2, 4, 4 + dx / 2, f); return [x, y - 54, 48, 54]; },
+    staffelei: (x, y, t, o) => { I().linie(G, x + 4, y, x + 14, y - 46, "#8a5a32"); I().linie(G, x + 26, y, x + 16, y - 46, "#8a5a32"); I().linie(G, x + 15, y - 46, x + 15, y, "#6a4228"); r(x + 2, y - 16, 26, 2, "#8a5a32");
+      r(x + 1, y - 42, 28, 24, "#f8f8f0"); r(x + 1, y - 42, 28, 1, "#c8c8c0"); const n = (o && o.i) || 0, b = Math.floor(t / 2000 + n) % 3;
+      if (b === 0){ r(x + 3, y - 40, 24, 10, "#8ac8f0"); kreis2(x + 22, y - 36, 3, "#f8d040"); r(x + 3, y - 30, 24, 10, "#5aa843"); ov(x + 11, y - 30, 7, 4, "#3f8530"); r(x + 18, y - 28, 4, 4, "#d83a2e"); }
+      else if (b === 1){ r(x + 3, y - 40, 24, 20, "#1e2c54"); kreis2(x + 15, y - 30, 6, "#e88a30"); r(x + 9, y - 31, 12, 2, "#c8a878"); for (let k = 0; k < 6; k++) r(x + 4 + k * 4, y - 39 + (k * 5) % 7, 1, 1, "#f8f0dc"); }
+      else { r(x + 3, y - 40, 24, 20, "#f0e0c0"); for (let k = 0; k < 5; k++) kreis2(x + 7 + k * 4, y - 30 + (k % 2) * 4, 2, ["#e86aa0", "#f0c040", "#9a6ac8", "#d83a2e", "#e86aa0"][k]); r(x + 5, y - 24, 20, 2, "#4a9a3a"); } return [x, y - 46, 30, 46]; },
+    palette: (x, y) => { r(x, y - 12, 40, 4, "#a8743f"); r(x + 2, y - 8, 2, 8, "#6a4228"); r(x + 36, y - 8, 2, 8, "#6a4228"); ov(x + 14, y - 15, 10, 3, "#e0c08a"); for (let k = 0; k < 5; k++) r(x + 7 + k * 3, y - 16 + (k % 2), 2, 2, ["#d83a2e", "#f0c040", "#3e6ab0", "#4a9a3a", "#f8f8f8"][k]);
+      for (let k = 0; k < 3; k++){ r(x + 28 + k * 3, y - 24, 2, 10, "#e8f4f8"); r(x + 28 + k * 3, y - 26, 2, 3, ["#8a5a32", "#c8955a", "#6a4228"][k]); } return [x, y - 26, 40, 26]; },
+    glasofen: (x, y, t) => { r(x, y - 40, 40, 40, "#6a6a74"); for (let k = 0; k < 8; k++) for (let j = 0; j < 5; j++) r(x + 2 + j * 8 + (k % 2) * 4, y - 38 + k * 5, 6, 3, "#7e7e88"); r(x + 14, y - 56, 12, 16, "#5a5a64");
+      const fl = Math.floor(t / 90) % 3; ov(x + 20, y - 18, 10, 8, "#2a1a12"); ov(x + 20, y - 17, 8, 6, ["#f8a020", "#f8d040", "#f07020"][fl]); ov(x + 20, y - 17, 4, 3, "#fff8d0");
+      const p = (Math.sin(t / 600) + 1) / 2; I().linie(G, x + 30, y - 18, x + 54, y - 26, "#84848e"); I().kreis(G, x + 56, y - 27, 3 + Math.round(p * 2), "#f8a050"); I().kreis(G, x + 56, y - 27, 1 + Math.round(p), "#fff0b0"); return [x, y - 56, 62, 56]; },
+    labor: (x, y, t) => { r(x, y - 14, 56, 4, "#e8e8f0"); r(x, y - 10, 56, 10, "#c8c8d0"); r(x + 4, y - 8, 22, 6, "#a4a4ae"); r(x + 30, y - 8, 22, 6, "#a4a4ae");
+      for (let k = 0; k < 4; k++){ const fx = x + 4 + k * 13, f = ["#4ae070", "#e04a8a", "#4ab0f0", "#f0c040"][k]; ov(fx + 4, y - 18, 5, 4, "#e8f4f8"); r(fx + 2, y - 28, 4, 10, "#e8f4f8"); ov(fx + 4, y - 17, 4, 2, f);
+        if ((t / 300 + k) % 3 < 2) r(fx + 3 + Math.floor(t / 100) % 2, y - 22 - Math.floor((t / 80 + k * 4) % 8), 1, 1, f); }
+      I().linie(G, x + 8, y - 28, x + 8, y - 34, "#c8c8d0"); I().linie(G, x + 8, y - 34, x + 34, y - 34, "#c8c8d0"); I().linie(G, x + 34, y - 34, x + 34, y - 28, "#c8c8d0"); return [x, y - 36, 56, 36]; },
+    tank: (x, y, t) => { r(x + 2, y - 50, 32, 50, "#c8c8d0"); r(x + 2, y - 50, 4, 50, "#e8e8f0"); r(x + 30, y - 50, 4, 50, "#a4a4ae"); ov(x + 18, y - 50, 16, 4, "#e8e8f0"); for (let k = 0; k < 4; k++) r(x + 2, y - 42 + k * 10, 32, 1, "#a4a4ae");
+      r(x + 10, y - 40, 16, 30, "#3a3a44"); const f = Math.round(((Math.sin(t / 2000) + 1) / 2) * 20) + 6; r(x + 12, y - 12 - f, 12, f, "#4ae0c0"); r(x + 12, y - 12 - f, 12, 1, "#b0fff0"); I().kreis(G, x + 18, y - 46, 3, "#f8f8f8"); r(x + 18, y - 48, 1, 2, "#d83a2e");
+      r(x + 34, y - 20, 12, 3, "#84848e"); r(x + 44, y - 20, 3, 20, "#84848e"); return [x, y - 54, 48, 54]; },
+    konsole: (x, y, t, o) => { r(x, y - 16, 70, 16, "#3a3a44"); r(x, y - 18, 70, 3, "#5a5a64"); for (let k = 0; k < 10; k++) r(x + 4 + k * 6, y - 12, 3, 2, (Math.floor(t / 200) + k) % 4 === 0 ? "#f04a4a" : (k % 3 ? "#4ae070" : "#f0c040"));
+      for (let k = 0; k < 3; k++){ const sx = x + 2 + k * 23; r(sx, y - 38, 20, 18, "#22222e"); r(sx + 1, y - 37, 18, 16, "#0e1a2e");
+        if (k === 0){ I().kreis(G, sx + 10, y - 29, 3, "#4ab0f0"); const a = t / 700; r(sx + 10 + Math.round(Math.cos(a) * 7), y - 29 + Math.round(Math.sin(a) * 5), 2, 2, "#f8f8f8"); }
+        else if (k === 1){ for (let j = 0; j < 16; j++) r(sx + 2 + j, y - 26 - Math.round(Math.sin(j / 2 + t / 300) * 4), 1, 1, "#4ae070"); }
+        else { const n = 3 - (Math.floor(t / 1000) % 4); I().pixText(G, n ? String(n) : "GO", sx + 6, y - 32, "#f0c040"); } }
+      return [x, y - 40, 70, 40]; },
+    raketenmodell: (x, y, t, o) => { r(x + 2, y - 6, 24, 6, "#5a5a64"); const st = (o && o.s) || 1; R0rakete(x + 8, y - 6, st, t); return [x, y - 52, 28, 52]; }
   };
 
   /* Tiere im Stall (eigene kleine Pixelbilder) */
@@ -381,6 +468,21 @@
     else if (raum === "burg"){ S0("thron", 114, 100); if (st > 1) S0("tresor", 196, 140); D0("tisch", 40, 140, { decke: 1 }); D0("fass", 40, 102); wand.push(["fenster", 40, 8], ["fenster", 190, 8], ["bild", 120, 14, 0]); }
     else if (raum === "fischer"){ S0("netz", 40, 108); if (st > 1) S0("fass", 180, 108); D0("trog", 110, 144); D0("fass", 200, 108); wand.push(["fenster", 120, 8], ["regal", 180, 30, 50, "kiste"]); }
     else if (raum === "lager"){ S0("heu", 40, 108); if (st > 1) S0("kisten", 180, 108); D0("kisten", 200, 146); D0("sack", 120, 106); D0("fass", 100, 146); wand.push(["fenster", 120, 8], ["regal", 30, 32, 50, "kiste"]); }
+    else if (raum === "oelmuehle"){ S0("oelpresse", 40, 108); S0("sack", 150, 138); if (st > 2) S0("fass", 200, 108); D0("sack", 166, 140); D0("fass", 220, 140); D0("tisch", 110, 146); wand.push(["regal", 100, 30, 60, "glas"], ["fenster", 30, 8], ["fenster", 200, 8]); }
+    else if (raum === "spinnerei"){ S0("spinnrad", 30, 110); S0("webstuhl", 110, 112); if (st > 2) S0("korbstapel", 190, 140); D0("korbstapel", 196, 106); D0("sessel", 40, 146, { f: "#7a5aa8" }); wand.push(["regal", 170, 30, 60, "kiste"], ["fenster", 40, 8], ["bild", 120, 14, 1]); }
+    else if (raum === "schneiderei"){ S0("naehtisch", 30, 110); S0("puppe", 180, 110, { f: "#3e6ab0" }); if (st > 2) S0("theke", 100, 146, { w: 60 }); D0("puppe", 206, 110, { f: "#e86aa0" }); D0("puppe", 150, 112, { f: "#4a9a3a" }); wand.push(["regal", 40, 30, 60, "kiste"], ["fenster", 120, 8], ["uhr", 200, 18]); }
+    else if (raum === "ziegelei"){ S0("ziegelofen", 30, 110); S0("ziegelstapel", 170, 110); D0("ziegelstapel", 120, 146); D0("holzstapel", 200, 146); D0("sack", 30, 146); wand.push(["fenster", 120, 8], ["regal", 160, 30, 60, "werkzeug"]); }
+    else if (raum === "kerzen"){ S0("kerzenkessel", 30, 110); S0("kerzenstaender", 120, 106); if (st > 2) S0("theke", 170, 146, { w: 60 }); D0("kerzenstaender", 190, 106); D0("tisch", 110, 146, { decke: 1 }); wand.push(["regal", 150, 30, 70, "glas"], ["fenster", 90, 8], ["lampe", 60, 20]); }
+    else if (raum === "einmach"){ S0("einmachherd", 20, 110); S0("theke", 140, 110, { w: 70 }); if (st > 2) S0("tisch", 100, 146, { decke: 1 }); D0("sack", 220, 144); wand.push(["regal", 100, 24, 70, "glas"], ["regal", 100, 42, 70, "glas"], ["fenster", 200, 8], ["uhr", 40, 18]); }
+    else if (raum === "seilerei"){ S0("seilrad", 20, 112); S0("korbstapel", 170, 146); D0("kisten", 120, 146); D0("fass", 210, 108); wand.push(["regal", 120, 30, 60, "werkzeug"], ["fenster", 40, 8], ["fenster", 200, 8]); }
+    else if (raum === "schnitzerei"){ S0("schnitzbank", 30, 112); S0("holzstapel", 170, 108); D0("tisch", 110, 146); D0("puppe", 210, 146, { f: "#c8955a" }); wand.push(["regal", 100, 30, 70, "werkzeug"], ["regal", 160, 40, 60, "kiste"], ["fenster", 40, 8]); }
+    else if (raum === "apotheke"){ S0("moerser", 20, 112); S0("kraeuterschrank", 100, 108); if (st > 2) S0("theke", 160, 146, { w: 70 }); if (st > 3) S0("liege", 180, 106); D0("pflanze", 220, 108); wand.push(["regal", 160, 30, 60, "glas"], ["fenster", 40, 8]); }
+    else if (raum === "cafe"){ S0("kaffeemaschine", 20, 108); S0("bistro", 120, 146); if (st > 2) S0("bistro", 190, 146); D0("bistro", 160, 108); D0("pflanze", 226, 108); wand.push(["bild", 110, 14, 0], ["fenster", 160, 8], ["lampe", 140, 26], ["lampe", 200, 26]); }
+    else if (raum === "futter"){ S0("futtermischer", 30, 110); S0("trog", 140, 140); D0("sack", 180, 108); D0("sack", 196, 110); D0("heu", 200, 146); wand.push(["regal", 120, 30, 60, "kiste"], ["fenster", 180, 8]); }
+    else if (raum === "atelier"){ S0("staffelei", 30, 112, { i: 0 }); S0("palette", 100, 140); D0("staffelei", 170, 112, { i: 1 }); D0("staffelei", 210, 146, { i: 2 }); wand.push(["bild", 60, 14, 0], ["bild", 110, 14, 1], ["bild", 160, 14, 0], ["fenster", 210, 8]); }
+    else if (raum === "glaserei"){ S0("glasofen", 20, 110); S0("theke", 150, 110, { w: 70 }); D0("fass", 100, 146); D0("kisten", 200, 146); wand.push(["regal", 150, 26, 70, "glas"], ["regal", 150, 44, 70, "glas"], ["fenster", 100, 8]); }
+    else if (raum === "labor"){ S0("labor", 20, 110); S0("tank", 170, 112); D0("tisch", 100, 146); D0("kisten", 40, 146); wand.push(["regal", 100, 30, 50, "glas"], ["uhr", 150, 18], ["fenster", 30, 8]); }
+    else if (raum === "kontrolle"){ S0("raketenmodell", 20, 112, { s: (I().S.rakete || 0) }); S0("konsole", 80, 112); S0("konsole", 160, 146); D0("sessel", 110, 146, { f: "#3e6ab0" }); D0("sessel", 60, 146, { f: "#3e6ab0" }); wand.push(["fenster", 40, 8], ["fenster", 110, 8], ["fenster", 180, 8]); }
     else { /* saal, wohn, Rathaus */ for (let k = 0; k < st; k++) S0(["tisch", "theke", "buecherregal", "pult"][k % 4], 26 + k * 56, k % 2 ? 140 : 108, { decke: 1, w: 50 }); D0("pflanze", 230, 100); D0("sessel", 200, 146); wand.push(["fenster", 40, 8], ["bild", 116, 14, 0], ["fenster", 190, 8], ["lampe", 128, 30]); }
     /* gemütliche Ecken: Pflanzen und Hocker, wo Platz ist */
     if (!["stall", "zirkus", "theater", "kino", "bad", "turnhalle", "glas"].includes(raum)){ D0("pflanze", 10, 150); if (!L.some(l => l.x > 200 && l.y > 135)) D0("pflanze", 232, 152); }
@@ -426,9 +528,9 @@
     const n = k => (D().SACHEN[k] || {}).name || k, f = faktor(O.b);
     const ein = Object.entries(a.ein).map(([k, v]) => `${v} ${n(k)}`).join(", "), aus = Object.entries(a.aus).map(([k, v]) => `${v * f} ${n(k)}`);
     if (a.taler) aus.push(`${a.taler * f} Taler`);
-    const fx = { tiere: "Tiere werden glücklicher", glanz: "Gebäude glänzen wieder", felder: "Alle Felder sind gegossen", bestell: "Bestellungen der Leute", woche: "Ziel der ganzen Klasse", markt: "Waren für Taler kaufen", sternen: "Sachen für Sterne", museum: "Alle Funde der Klasse" }[a.fx];
+    const fx = { rakete: "Die Rakete Stufe für Stufe bauen", flug: "Zum Mond und zu den Planeten", weltbuch: "Was die Klasse im Weltall entdeckt hat", tiere: "Tiere werden glücklicher", glanz: "Gebäude glänzen wieder", felder: "Alle Felder sind gegossen", bestell: "Bestellungen der Leute", woche: "Ziel der ganzen Klasse", markt: "Waren für Taler kaufen", sternen: "Sachen für Sterne", museum: "Alle Funde der Klasse" }[a.fx];
     if (fx) aus.push(fx); if (!a.fx && !aus.length && a.xp) aus.push(`${a.xp} Dorfpunkte`);
-    const aufg = a.n > 1 ? `${a.n} Aufgaben` : a.fx && ["bestell", "woche", "markt", "sternen", "museum"].includes(a.fx) ? "" : "1 Aufgabe";
+    const aufg = a.n > 1 ? `${a.n} Aufgaben` : a.fx && ["bestell", "woche", "markt", "sternen", "museum", "rakete", "flug", "weltbuch"].includes(a.fx) ? "" : "1 Aufgabe";
     const zeit = braucht(a) ? ` (${Math.round(dauer(a) / 60000 * 10) / 10} Min.)` : "";
     return [aufg, (ein ? ein + " → " + aus.join(", ") : aus.join(", ")) + zeit].filter(Boolean).join(": ");
   }
@@ -456,6 +558,7 @@
   }
   function tun(i){
     const a = O.z.a[i], M = window.KlassenHofMehr;
+    if (a.fx && /^(rakete|flug|weltbuch)$/.test(a.fx)){ raus(); if (window.KlassenHofAll) KlassenHofAll[a.fx === "rakete" ? "raketeMenu" : a.fx === "flug" ? "flugMenu" : "buch"](); return; }
     if (a.fx === "bestell" || a.fx === "woche" || a.fx === "markt" || a.fx === "sternen" || a.fx === "museum"){
       raus(); if (!M) return; if (a.fx === "bestell") M.bestelltafel ? M.bestelltafel() : I().platzMenu(O && O.p); else if (a.fx === "woche") M.wochenziel && M.wochenziel(); else if (a.fx === "markt") M.markt && M.markt(); else if (a.fx === "sternen") M.sternenladen && M.sternenladen(); else if (a.fx === "museum") M.museum && M.museum(); return; }
     const n = a.n || 1, lauf = (k) => I().aufgabe(ok => { if (!O) return; if (!ok) return; if (k < n) return lauf(k + 1); fertig(i); }, n > 1 ? { i: k, n, neu: () => lauf(1) } : undefined);
