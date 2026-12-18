@@ -90,6 +90,7 @@
     const zeig = () => { b.textContent = an() ? "Ton an" : "Ton aus"; b.setAttribute("aria-label", an() ? "Töne ausschalten" : "Töne einschalten"); b.className = "kh-tonknopf" + (an() ? "" : " aus"); };
     b.onclick = e => { e.stopPropagation(); try { localStorage.setItem(KEY, an() ? "aus" : "an"); } catch (x){} zeig(); ton("klick"); };
     zeig(); z.prepend(b);
+    if (window.KlassenHofMusik) KlassenHofMusik.knopf(ov);
     const jz = document.createElement("span"); jz.className = "kh-jahreszeit"; const jzZeig = () => { if (!jz.isConnected && jz.dataset.weg) return clearInterval(jzT); jz.dataset.weg = 1; const h = stunde(); jz.textContent = `${NAMEN[jahreszeit()]}, ${uhrText()}`; jz.title = h >= 19.5 || h < 6 ? "Nacht im Dorf" : h >= 17 ? "Abend im Dorf" : h < 7.5 ? "Morgen im Dorf" : "Tag im Dorf"; }, jzT = setInterval(jzZeig, 2500); jzZeig(); z.prepend(jz);
     ov.addEventListener("click", e => { if (e.target.closest(".kh-knopf, .kh-geb, .kh-leiste button")) ton("klick"); });
   }
