@@ -130,6 +130,7 @@ function startdeckWahl(){
 function confirmBox(t){ return window.confirm(t); }
 
 const IC = {
+  lupe: '<circle cx="11" cy="11" r="8"/> <path d="m21 21-4.3-4.3"/>',
   geschenk: '<path d="M12 7v14"/> <path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/> <path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/> <rect x="3" y="7" width="18" height="4" rx="1"/>',
   flamme: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
   herz: '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/>',
@@ -869,6 +870,9 @@ function zeichneTisch(){
     if (auswahl.includes(id)) el.classList.add("gewaehlt");
     if (tippIds.has(id)) el.classList.add("tipp");
     el.addEventListener("click", () => klick(id));
+    /* Pipo 18.12.2026: «hier will ich die Karte vor dem Weglegen noch ansehen können»: Lupe auf jeder Handkarte = gross ansehen */
+    el.append(h("button", { class: "fr-lupe", type: "button", title: "Karte gross ansehen", "aria-label": "Karte gross ansehen",
+      on: { click: e => { e.stopPropagation(); e.preventDefault(); zoom(id); }, pointerdown: e => e.stopPropagation() } }, ic("lupe")));
     return el;
   }));
   /* Animationen: alten Stand (mit Positionen der alten Karten) merken */
@@ -918,7 +922,7 @@ function steuerung(lt){
     if (w.art === "mulligan"){ text = `Deine Starthand (${z.spieler[ICH].hand.length} Karten). Behalten oder Mulligan (neu ziehen, dafür später eine Karte weniger)?`;
       knoepfe.push(h("button", { class: "fr-knopf haupt", on: { click: () => tun({ art: "wahl", mulligan: false }) } }, "Behalten"),
         h("button", { class: "fr-knopf", on: { click: () => tun({ art: "wahl", mulligan: true }) } }, "Mulligan")); }
-    else if (w.art === "unterlegen" || w.art === "abwerfen"){ text = w.art === "unterlegen" ? `Wähle ${w.n} Karte(n) aus deiner Hand, die unter dein Deck kommen.` : `Zu viele Karten auf der Hand: wirf ${w.n} ab.`;
+    else if (w.art === "unterlegen" || w.art === "abwerfen"){ text = w.art === "unterlegen" ? `Wähle ${w.n} Karte(n) aus deiner Hand, die unter dein Deck kommen. Mit der Lupe siehst du eine Karte gross.` : `Zu viele Karten auf der Hand: wirf ${w.n} ab. Mit der Lupe siehst du eine Karte gross.`;
       knoepfe.push(h("button", { class: "fr-knopf haupt", disabled: auswahl.length !== w.n, on: { click: () => tun({ art: "wahl", ids: auswahl }) } }, `Bestätigen (${auswahl.length}/${w.n})`)); }
     else if (w.art === "angriff"){
       const gef = z.feld.filter(id => R.istGefaehrte(z, id) && z.obj[id].kontrolle !== ICH);
