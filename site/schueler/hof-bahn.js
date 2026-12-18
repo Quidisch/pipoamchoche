@@ -93,7 +93,7 @@
     const nun = jetzt(), s = Math.floor(nun / P), ph = nun % P, t = T();
     const soll = [];
     if (ph >= 9000) for (const d of gaesteVon(s)) if (ph >= 9000 + d.k * 1300) soll.push(d);
-    if (ph < 36000) for (const d of gaesteVon(s - 1)) soll.push(d);
+    if (ph < 34000) for (const d of gaesteVon(s - 1)) soll.push(d);   /* Pipo 18.12.: «wenn der Zug abfährt, buggen alle Passagiere umher»: zwischen 34 und 36 s wurden abgereiste Gäste jedes Bild neu ins Dorf gesetzt */
     const ids = new Set(soll.map(d => d.id));
     gaeste = gaeste.filter(g => ids.has(g.def.id) && !(g.def.s < s && ph >= 34000));
     for (const d of soll) if (!gaeste.some(g => g.def.id === d.id)){
