@@ -196,7 +196,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--side,#2b2724);z-index:2147483000;pointer-events:none}
 
 /* ---------- Sterne-Anzeige oben rechts (Pipo 18.12.2026, sterne-oben.js) ---------- */
-.s-sterne-wo{position:relative;flex:none;margin-left:auto}
+.s-sterne-wo{position:relative;flex:none}
+/* Pipo 18.12.: wie viele gerade online sind, links neben den Sternen (online-oben.js) */
+.s-online{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 13px 6px 11px;border-radius:999px;border:1px solid rgba(110,201,120,.45);background:rgba(110,201,120,.13);color:#f3ede4;font-weight:800;font-size:1.05rem;line-height:1;font-variant-numeric:tabular-nums;cursor:default}
+.s-online[hidden]{display:none}
+.s-online i{width:10px;height:10px;border-radius:50%;background:#6ec978;box-shadow:0 0 0 0 rgba(110,201,120,.6);animation:s-online-puls 2.4s ease-out infinite}
+.s-online-wort{font-weight:600;font-size:.88em;opacity:.85}
+.s-online[hidden]+.s-sterne-wo{margin-left:auto}
+@keyframes s-online-puls{0%{box-shadow:0 0 0 0 rgba(110,201,120,.6)}70%{box-shadow:0 0 0 7px rgba(110,201,120,0)}100%{box-shadow:0 0 0 0 rgba(110,201,120,0)}}
 .s-sterne{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid rgba(245,183,49,.45);background:rgba(245,183,49,.14);color:#f3ede4;font:inherit;font-weight:800;font-size:1.05rem;line-height:1;cursor:pointer;transition:background .15s,transform .15s;font-variant-numeric:tabular-nums}
 .s-sterne[hidden]{display:none}
 .s-sterne:hover{background:rgba(245,183,49,.24);transform:translateY(-1px)}
@@ -216,6 +223,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
   .s-bar{gap:8px}
   .s-sterne{min-height:38px;padding:5px 11px 5px 8px;font-size:.98rem;gap:5px}
   .s-sterne svg{width:19px;height:19px}
+  .s-online{min-height:38px;padding:5px 10px 5px 9px;font-size:.98rem;gap:5px}
+  .s-online-wort{display:none}
 }
 @media (max-width:420px){
   .s-bar{gap:6px}
@@ -227,12 +236,17 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
   .s-hof-ic svg,.s-karten-ic svg{width:22px;height:22px}
   .s-sterne{min-height:34px;padding:4px 9px 4px 7px;font-size:.92rem;gap:4px}
   .s-sterne svg{width:17px;height:17px}
+  .s-online{min-height:34px;padding:4px 7px 4px 6px;font-size:.92rem;gap:4px}
+  .s-online i{width:8px;height:8px}
+  .s-online+.s-sterne-wo{margin-left:-2px}
+  .s-bar:has(.s-online:not([hidden])) .s-brand>img{display:none}
 }
-@media (max-width:365px){.s-brand img{display:none}}
-@media (prefers-reduced-motion:reduce){.s-sterne-neu svg,.s-sterne-pop{animation:none}}
+@media (max-width:365px){.s-brand>img{display:none}.s-brand b{font-size:.88rem}.s-bar{gap:4px}.s-sterne{padding:4px 7px 4px 6px}.s-schach-ic,.s-karten-ic,.s-hof-ic{width:30px;height:30px}}
+@media (prefers-reduced-motion:reduce){.s-sterne-neu svg,.s-sterne-pop,.s-online i{animation:none}}
 /* Pipo 18.12.: Reiter «Vergangene Spiele» (spielbar, aber nichts mehr verdienen) */
 .s-vergsp #svergliste{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .s-vergtext{margin:12px 4px 0;font-size:.92rem;font-weight:700;background:#fff3d6;color:#5a3a12;border:2px dashed #c98a2b;border-radius:14px;padding:10px 14px}
 .s-vergk{filter:saturate(.55);opacity:.92}
 .s-vergk:hover{filter:none;opacity:1}
 .s-vergsp #svergliste > *{margin:0}
+@media (max-width:340px){.s-online{display:none !important}.s-online+.s-sterne-wo{margin-left:auto}}

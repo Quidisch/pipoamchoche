@@ -608,6 +608,16 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Schülerbereich: wie viele gerade online sind (Pipo 18.12.2026, site/schueler/online-oben.js).
+    // Nur ein Zeitstempel pro Gerät, kein Name. Lesen nur als Zählung bzw. Liste für angemeldete (anonyme) Geräte.
+    match /schuelerDa/{uid} {
+      allow list: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(["t"])
+                    && request.resource.data.t == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
