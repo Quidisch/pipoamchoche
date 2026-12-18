@@ -634,7 +634,7 @@
     if (ding){ geraetGehen(ding); return; }
     if (Math.abs(x - O.wer.x) < 8 && y < O.wer.y + 2 && y > O.wer.y - 18){ hinweis(O.z.hallo); return; }
     if (y > H - 6 && x > 110 && x < 146){ raus(); return; }
-    O.ich.ziel = [Math.max(10, Math.min(W - 10, x)), Math.max(BODEN_Y + 14, Math.min(H - 8, y))]; O.ich.danach = null;
+    /* Pipo 18.12.: «mein Avatar geht immer dorthin, wo ich klicke» → leerer Boden tut nichts */
   }
   function station(i){
     const a = O.z.a[i]; if (!a) return;
