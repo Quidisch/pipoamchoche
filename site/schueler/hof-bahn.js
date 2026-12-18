@@ -77,13 +77,17 @@
     const o = l[Math.floor(Math.random() * l.length)], t = T();
     hinZu(g, (o.p.x + o.p.w / 2) * t, (o.p.y + o.p.h) * t + 6); g.laden = o;
   }
+  const GAST_MAX_TAG = 30;
   function ankommen(g){
     const { S, zahl, speichern } = I();
     if (g.heim){ g.wartetZug = true; return; }
     if (g.laden){ g.besucht = (g.besucht || 0) + 1;
       /* Gäste kaufen im Laden ein: ein paar Taler für die Dorfkasse */
-      const k = 1 + Math.floor(Math.random() * 3); S.lager.taler = (S.lager.taler || 0) + k; S.bahn.verdient = (S.bahn.verdient || 0) + k;
-      zahl(g.x, g.y - 22, "+" + k, "#f0c040"); speichern(); g.laden = null; g.warte = 2500 + Math.random() * 3000; return; }
+      /* Pipo 18.12.: «die Besucher dürfen nicht so viel Geld liegen lassen» → nur manchmal 1 Taler, höchstens 30 Taler pro Tag */
+      const tag = new Date().toDateString(); if (S.bahn.tag !== tag){ S.bahn.tag = tag; S.bahn.heute = 0; }
+      if (Math.random() < .3 && (S.bahn.heute || 0) < GAST_MAX_TAG){ S.lager.taler = (S.lager.taler || 0) + 1; S.bahn.verdient = (S.bahn.verdient || 0) + 1; S.bahn.heute = (S.bahn.heute || 0) + 1;
+        zahl(g.x, g.y - 22, "+1", "#f0c040"); speichern(); }
+      g.laden = null; g.warte = 2500 + Math.random() * 3000; return; }
     g.warte = 2000 + Math.random() * 4000;
   }
   function takt(dt){
