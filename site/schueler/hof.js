@@ -979,6 +979,33 @@
     S.xp += 2; speichern(); oben();
   }
 
+  /* Werkzeug mit Arm schwingen (Pipo 18.12.: «Holzhacken noch überhaupt nicht natürlich animiert mit Werkzeug»):
+     Drehpunkt an der Schulter, Arm + Hand + Stiel + Kopf drehen gemeinsam: ausholen, zuschlagen, zurück. */
+  const WZ_ZYK = 600, WZ_HIEBE = 3;
+  const eA = x => 1 - (1 - x) * (1 - x), eI = x => x * x;
+  function wzWinkel(w, c){
+    if (w === "kanne") return .9 + Math.sin(c * Math.PI * 2) * .12;
+    if (w === "buerste") return .5 + Math.sin(c * Math.PI * 2) * .55;
+    if (w === "sichel") return c < .4 ? .9 - 1.3 * eA(c / .4) : c < .55 ? -.4 + 2.1 * eI((c - .4) / .15) : 1.7 - 1.3 * ((c - .55) / .45) * .9;
+    return c < .45 ? .4 + (-1.9 - .4) * eA(c / .45) : c < .6 ? -1.9 + 3.15 * eI((c - .45) / .15) : 1.25 - .85 * ((c - .6) / .4);
+  }
+  function werkzeugArm(g, w, x, y, a, aus){
+    g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(a); const F = (xx, yy, ww, hh, f) => { g.fillStyle = f; g.fillRect(xx, yy, ww, hh); };
+    F(-1, -5, 3, 6, (aus && aus.t) || "#e88a30"); F(-1, -5, 1, 6, "#00000030"); F(-1, -8, 3, 3, (aus && aus.s) || "#f0c098");
+    if (w === "kanne"){ F(-4, -12, 9, 7, "#5a8ac0"); F(-4, -12, 9, 2, "#8ab4e8"); F(5, -11, 5, 2, "#5a8ac0"); F(9, -12, 2, 2, "#8ab4e8"); F(-2, -15, 5, 3, "#3e6aa0"); g.restore(); return; }
+    F(-1, -16, 2, 9, "#6a4228"); F(-1, -16, 1, 9, "#8a5a32");
+    if (w === "axt"){ F(-1, -18, 3, 4, "#5a5a64"); F(2, -19, 3, 7, "#a4a4ae"); F(4, -19, 1, 7, "#e8e8f0"); }
+    else if (w === "pickel"){ F(-7, -18, 14, 2, "#7a7a84"); F(-7, -18, 14, 1, "#a4a4ae"); F(6, -17, 2, 2, "#c8c8d0"); F(-8, -17, 2, 1, "#c8c8d0"); }
+    else if (w === "hacke"){ F(-1, -17, 7, 2, "#7a7a84"); F(4, -17, 2, 5, "#a4a4ae"); }
+    else if (w === "sichel"){ F(0, -17, 6, 1, "#d8d8e0"); F(5, -16, 1, 4, "#d8d8e0"); F(4, -13, 1, 1, "#a4a4ae"); F(0, -16, 5, 1, "#a4a4ae"); }
+    else if (w === "schaufel"){ F(-3, -23, 6, 7, "#8a8a94"); F(-3, -23, 6, 1, "#c8c8d0"); }
+    else if (w === "buerste"){ F(-3, -19, 7, 3, "#c8955a"); F(-3, -16, 7, 2, "#e8d8a0"); }
+    else { F(-3, -19, 7, 4, "#6a6a74"); F(-3, -19, 7, 1, "#a4a4ae"); F(4, -18, 1, 2, "#a4a4ae"); }
+    g.restore(); }
+  function wzVonText(t){ t = String(t || "");
+    return /Holz|Baum|fällen|Bäume/i.test(t) ? "axt" : /Stein|Fels|Erz/i.test(t) ? "pickel" : /Jäten|Unkraut|Busch|ausgraben/i.test(t) ? "hacke" : /Ernte|ernten/i.test(t) ? "sichel" : /Giess/i.test(t) ? "kanne" : /Putz/i.test(t) ? "buerste" : /Füttern|Futter|holen|streicheln/i.test(t) ? "" : "hammer"; }
+  const WZ_TEIL = { axt: ["#e8c890", "#c8955a"], pickel: ["#fff4c0", "#b0b0ba"], hacke: ["#7a5a32", "#5aa040"], sichel: ["#5aa040", "#e0c040"], kanne: ["#6ac8f0", "#b8e8f8"], buerste: ["#f8f8f0", "#d8d0c0"], hammer: ["#fff4c0", "#c8955a"] };
+  let letzteArbeit = "";
   function funken(x, y, f){ for (let i = 0; i < 10; i++) teilchen.push({ x, y, vx: (Math.random() - .5) * .08, vy: -Math.random() * .1 - .02, t: 700 + Math.random() * 400, f }); }
   function zahl(x, y, txt, f){ zahlen.push({ x, y, txt, f, t: 1400 }); }
   /* Mini-Pixelschrift für Zahlen auf der Karte */
@@ -1108,12 +1135,19 @@
       if (l.tun){ l.tun -= dt; if (l.tun <= 0){ l.tun = 0; kiFertig(l); l.warte = 2000 + Math.random() * 6000; } }
       const fr = l.ziel ? Math.floor(l.f / 160) % 2 : 0;
       objekte.push({ y: l.y, d: () => {
-        const b = kind(fr, l.aus, l.hinten && l.ziel, l.zopf), bob = l.tun && Math.floor(t / 200) % 2 ? -1 : 0;
+        const npcWz = !l.ich && l.tun && l.arbeit ? ({ holz: "axt", feld: "hacke", gfeld: "hacke", bau: "hammer" })[l.arbeit.art] : "", wz = l.tun ? (l.wz || npcWz) : "";
+        if (l.tun && !l.tunT0){ l.tunT0 = t; l.hn = 0; } if (!l.tun) l.tunT0 = 0;
+        const wdt = wz ? t - l.tunT0 : 0, wc = (wdt % WZ_ZYK) / WZ_ZYK, wk = Math.floor(wdt / WZ_ZYK), schw = wz && wz !== "kanne" && wz !== "buerste";
+        const lehn = schw ? (wc < .45 ? -1 : wc < .7 ? 1 : 0) : 0, duck = schw && wc >= .55 && wc < .75 ? 1 : 0;
+        const b = kind(fr, wz ? { ...l.aus, ha: 0 } : l.aus, l.hinten && l.ziel, l.zopf), bob = !wz && l.tun && Math.floor(t / 200) % 2 ? -1 : 0;
         R(g, Math.round(l.x - 5), Math.round(l.y), 10, 2, "rgba(0,0,0,.2)");
-        g.drawImage(b, Math.round(l.x - 7), Math.round(l.y - 17 + bob));
+        g.drawImage(b, Math.round(l.x - 7 + lehn), Math.round(l.y - 17 + bob + duck));
+        if (wz){ werkzeugArm(g, wz, l.x + 3 + lehn, l.y - 11 + duck, wzWinkel(wz, wc), l.aus);
+          if (wc >= .6 && (l.hn || 0) <= wk && (schw || wz === "buerste")){ l.hn = wk + 1; const tf = WZ_TEIL[wz] || WZ_TEIL.hammer; for (let q = 0; q < 6; q++) teilchen.push({ x: l.x + 14, y: l.y - 4, vx: (Math.random() - .3) * .1, vy: -Math.random() * .09 - .02, t: 500 + Math.random() * 300, f: tf[q % 2] }); if (l.ich && window.KlassenHofWelt && KlassenHofWelt.ton) KlassenHofWelt.ton("klick"); }
+          if (wz === "kanne" && Math.random() < .5) teilchen.push({ x: l.x + 14, y: l.y - 8, vx: .01, vy: .02, t: 400, f: "#6ac8f0" }); }
         const angel = l.angel || (l.tun && l.arbeit && l.arbeit.art === "angeln" ? { bx: l.arbeit.bx, by: l.arbeit.by, phase: "warten" } : null);
         if (angel) angelZeichnen(l, angel, t);
-        else if (l.tun){ R(g, l.x + 5, l.y - 10 + (Math.floor(t / 150) % 2) * 2, 3, 2, "#84848e"); R(g, l.x + 6, l.y - 8, 1, 4, "#6a4228"); }
+        else if (l.tun && !wz){ R(g, l.x + 5, l.y - 10 + (Math.floor(t / 150) % 2) * 2, 3, 2, "#84848e"); R(g, l.x + 6, l.y - 8, 1, 4, "#6a4228"); }
         if (l.ich){ const k = Math.floor(t / 300) % 2; R(g, l.x - 2, l.y - 22 - k, 5, 2, "#f0c040"); R(g, l.x - 1, l.y - 20 - k, 3, 1, "#f0c040"); R(g, l.x, l.y - 19 - k, 1, 1, "#f0c040"); }
       } });
     }
@@ -1220,7 +1254,8 @@
     zu();
     reihe(anzahl, ok => {
       if (!ok) return;
-      hinLaufen(px, py, () => { const ich = leute.find(l => l.ich); ich.tun = 900; setTimeout(() => { ich.tun = 0; tun(); S.xp += punkte; funken(ich.x, ich.y - 8, "#f0c040"); levelPruefen(); speichern(); oben(); if (danach) danach(); }, 900); });
+      const wz = wzVonText(letzteArbeit), dauer = wz ? WZ_ZYK * WZ_HIEBE : 900;
+      hinLaufen(px, py, () => { const ich = leute.find(l => l.ich); ich.tun = dauer; ich.wz = wz; ich.tunT0 = performance.now(); ich.hn = 0; ich.zielX = px; setTimeout(() => { ich.tun = 0; ich.wz = ""; tun(); S.xp += punkte; funken(ich.x, ich.y - 8, "#f0c040"); levelPruefen(); speichern(); oben(); if (danach) danach(); }, dauer); });
     });
   }
   let altLv = 0;
@@ -1607,6 +1642,7 @@
   const KATEGORIEN = [["hof", "Bauernhof", ["scheune", "huehnerhaus", "kuhstall", "schafstall", "pferdestall", "bienenhaus", "silo", "gewaechshaus", "alphuette"]],
     ["werk", "Werkstätten", ["muehle", "wassermuehle", "baeckerei", "schreinerei", "kaeserei", "schmiede", "molkerei", "sennerei", "obstpresse", "apfelpresse", "toepferei", "korbflechterei", "erzschmelze",
       "oelmuehle", "spinnerei", "schneiderei", "ziegelei", "kerzenzieherei", "einmachkueche", "seilerei", "schnitzerei", "apotheke", "futterkueche", "malatelier", "glaserei"]],
+    ["reisen", "Reisen", ["hafen", "luftschiffhalle", "zeitlabor", "forschungsstation"]],
     ["weltall", "Weltall", ["sternwarte", "planetarium", "raumfahrtschule", "treibstofflabor", "weltraumbahnhof"]],
     ["park", "Tierpark", null], ["dorf", "Dorf", null]];
   const katVon = d => d.geh ? "park" : (KATEGORIEN.find(k => k[2] && k[2].includes(d.id)) || ["dorf"])[0];
@@ -1646,7 +1682,7 @@
     const m = ov.querySelector(".kh-menu");
     m.className = "kh-menu" + (breit ? " breit" : ""); m.hidden = false;
     m.innerHTML = `<div class="kh-mk"><b>${E(titel)}</b><button class="kh-x" data-act="zu" aria-label="Schliessen">×</button></div><div class="kh-mi">${html}</div>${knoepfe.length ? `<div class="kh-mknoepfe">${knoepfe.map((k, i) => `<button class="kh-knopf" data-k="${i}" ${k.nein ? "disabled" : ""}><b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`).join("")}</div>` : ""}`;
-    knoepfe.forEach((k, i) => { const b = m.querySelector(`[data-k="${i}"]`); if (b) b.onclick = k.go; });
+    knoepfe.forEach((k, i) => { const b = m.querySelector(`[data-k="${i}"]`); if (b) b.onclick = e => { letzteArbeit = k.t || ""; return k.go(e); }; });
   }
   function zu(){ const m = ov && ov.querySelector(".kh-menu"); if (m){ m.hidden = true; m.innerHTML = ""; } }
   function hinweis(t, gross){ const h = document.createElement("div"); h.className = "kh-hinweis" + (gross ? " gross" : ""); h.innerHTML = `<img src="${eselUrl()}" alt=""><span>${E(t)}</span>`; ov.appendChild(h); setTimeout(() => h.remove(), gross ? 4200 : 2600); }
@@ -1835,6 +1871,7 @@
     oben();
   }
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
+    _cam: () => ({ ...cam, Z }),
     _innen: () => ({ felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
-      baumBild, steinBild, buschBild, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
+      baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();

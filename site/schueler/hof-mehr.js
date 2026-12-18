@@ -471,9 +471,9 @@
       if (wz === "pickel" && !hb.bruch && hdt >= ZYK * HIEBE){ hb.bruch = true; zerspringen(art, sx, sy, hb.i); }
       if (wz === "axt" && !hb.fiel && hdt >= ZYK * HIEBE + NACH.axt){ hb.fiel = true; O.beben = { bis: t + 300, s: 2 }; for (let q = 0; q < 18; q++) O.teile.push({ x: sx + 6 + Math.random() * 22, y: sy - 2, vx: (Math.random() - .5) * .06, vy: -Math.random() * .05, t: 900, f: q % 3 ? "#d8c8a0" : "#4e9a3a", gr: .00002 }); O.liegt = { b: I().baumBild(hb.i % 3 === 0 ? "tanne" : "laub", hb.i % 5), x: sx, y: sy, t0: t }; }
       const a = k < HIEBE ? winkel(c) : .4, lehn = k < HIEBE ? (c < .45 ? -1 : c < .7 ? 1 : 0) : 0;
-      g.drawImage(I().kind(0, aus, false), Math.round(O.ich.x - 7 + lehn), Math.round(O.ich.y - 17));
+      g.drawImage(I().kind(0, wz === "korb" ? aus : { ...aus, ha: 0 }, false), Math.round(O.ich.x - 7 + lehn), Math.round(O.ich.y - 17 + (k < HIEBE && c >= .55 && c < .75 && wz !== "korb" ? 1 : 0)));
       if (wz === "korb") werkzeugMalen(g, wz, Math.round(O.ich.x + 4), Math.round(O.ich.y - 8 - (c > .45 && c < .7 ? 2 : 0)), 0);
-      else werkzeugMalen(g, wz, O.ich.x + 4 + lehn, O.ich.y - 9, a);
+      else if (I().werkzeugArm) I().werkzeugArm(g, wz, O.ich.x + 3 + lehn, O.ich.y - 11 + (k < HIEBE && c >= .55 && c < .75 ? 1 : 0), a, aus); else werkzeugMalen(g, wz, O.ich.x + 4 + lehn, O.ich.y - 9, a);
       if (hdt >= dauer(wz)){ const i = hb.i; O.hieb = null; hiebFertig(i); }
     } else g.drawImage(I().kind(0, aus, false), Math.round(O.ich.x - 7), Math.round(O.ich.y - 17));
     /* Felsbrocken fliegen, prallen auf, bleiben kurz liegen */
