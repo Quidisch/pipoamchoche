@@ -47,7 +47,7 @@
     G("gasthaus", "Gasthaus «Zum Esel»", 16, 3, 3, { bretter: 40, brot: 12, kaese: 10 }, { wand: "creme", dach: "braun", kamin: 1, schild: "krug" }, "Gäste bringen Aufträge"),
     G("marktplatz", "Marktplatz", 18, 3, 2, { bretter: 30, kuerbis: 10, erdbeere: 10 }, { form: "markt" }, "Händler mit seltenen Samen"),
     G("bibliothek", "Bibliothek", 19, 3, 2, { bretter: 50, stein: 40 }, { wand: "lila", dach: "dunkel" }, "Neue Rezepte für die Bäckerei"),
-    G("kapelle", "Kapelle", 20, 2, 3, { stein: 80, bretter: 20 }, { form: "kapelle" }, "Glocke ruft alle ins Dorf"),
+    G("kapelle", "Glockenturm", 20, 2, 3, { stein: 80, bretter: 20 }, { form: "kapelle" }, "Glocke ruft alle ins Dorf"),
     G("eisdiele", "Glacestand", 21, 2, 2, { milch: 20, erdbeere: 14, honig: 6 }, { wand: "rosa", dach: "weiss", markise: 1 }, "Kinder im Dorf sind fröhlich"),
     G("bahnhof", "Bahnhof", 23, 4, 2, { bretter: 70, stein: 70 }, { wand: "rot", dach: "dunkel", uhr: 1 }, "Ein Zug holt Waren ab"),
     G("museum", "Dorfmuseum", 25, 3, 3, { stein: 90, bretter: 40, wolle: 20 }, { wand: "weiss", dach: "grau", saeulen: 1 }, "Zeigt alles, was ihr gebaut habt"),

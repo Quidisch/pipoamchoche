@@ -1,6 +1,6 @@
 /* Klassenhof Sonnweid: die kleine Altstadt nördlich vom Dorfkern (Pipo 18.12.2026: «den Anfang in der Mitte, also den Dorfkern,
    und er soll viel schöner gestaltet werden, mit einer kleinen Altstadt»).
-   Stadtmauer mit drei Toren und Ecktürmen, Kirche, Fachwerkhäuser in Zeilen, Pflastergassen, Marktplatz mit Brunnen und Ständen,
+   Stadtmauer mit drei Toren und Ecktürmen, altes Schulhaus mit Turm (Pipo: keine christlichen Symbole), Fachwerkhäuser in Zeilen, Pflastergassen, Marktplatz mit Brunnen und Ständen,
    Uhrturm mit echter Uhrzeit, Gärten. Jedes Haus antippen: Name und kurze Geschichte. Dazu ein schönerer Dorfplatz im Kern.
    Eigene Zeichnungen, keine Emojis. Benutzt KlassenHof._innen(). */
 "use strict";
@@ -16,8 +16,8 @@
 
   /* Häuser: x = linke Kachel, yb = unterste Kachelreihe, w = Breite in Kacheln, st = Stockwerke, g = Giebel vorne */
   const HAEUSER = [
-    { x: 2, yb: -12, w: 5, kirche: 1, n: "Kirche Sonnweid", txt: "Die Kirche ist das älteste Haus der Altstadt. Ihre Glocke läutet jede Stunde. Im Turm wohnen zwei Turmfalken." },
-    { x: 7, yb: -12, w: 3, st: 2, g: 1, wand: "#f2e6cc", dach: "#9a3a2a", n: "Pfarrhaus", txt: "Im Pfarrhaus gibt es eine kleine Bibliothek. Hier liegt auch das alte Dorfbuch mit allen Namen." },
+    { x: 2, yb: -12, w: 5, kirche: 1, n: "Altes Schulhaus", txt: "Das alte Schulhaus ist das älteste Haus der Altstadt. Hier lernten schon die Urgrosseltern lesen und rechnen. Im Turm wohnen zwei Turmfalken." },
+    { x: 7, yb: -12, w: 3, st: 2, g: 1, wand: "#f2e6cc", dach: "#9a3a2a", n: "Haus zum Bücherwurm", txt: "Im Haus zum Bücherwurm gibt es eine kleine Bibliothek. Hier liegt auch das alte Dorfbuch mit allen Namen." },
     { x: 11, yb: -12, w: 3, st: 3, wand: "#f4dcb0", dach: "#7a3424", n: "Zunfthaus der Zimmerleute", txt: "Hier trafen sich früher die Zimmerleute. Sie haben das Fachwerk der ganzen Altstadt gebaut." },
     { x: 14, yb: -12, w: 2, st: 3, g: 1, wand: "#e8d8c0", dach: "#8a4a2a", n: "Haus zum Igel", txt: "Das schmalste Haus der Altstadt. Im Garten dahinter wohnt seit Jahren eine Igelfamilie." },
     { x: 16, yb: -12, w: 3, st: 2, wand: "#f8e8a8", dach: "#9a3a2a", n: "Haus zur Sonne", txt: "Die gelbe Wand leuchtet am Morgen, wenn die Sonne über die Mauer scheint." },
@@ -73,14 +73,14 @@
   function kircheBild(){ return bild("kirche", 5 * T + 2, 104, g => {
     const wand = "#f0e8d8", dach = "#6a3a2e", base = 103;
     /* Schiff */ R(g, 26, base - 34, 54, 34, wand); R(g, 26, base - 34, 2, 34, "#ffffff"); R(g, 78, base - 34, 2, 34, "#c8c0b0"); R(g, 26, base - 4, 54, 4, "#9a9aa4");
-    for (let k = 0; k < 3; k++){ const fx = 32 + k * 16; R(g, fx, base - 28, 7, 16, "#5a4a3a"); R(g, fx + 1, base - 27, 5, 14, "#4a78b0"); R(g, fx + 1, base - 27, 5, 1, "#e8c040"); R(g, fx + 3, base - 27, 1, 14, "#8a6a3a"); R(g, fx + 1, base - 21, 5, 1, "#8a6a3a"); R(g, fx + 1, base - 26, 2, 3, "#c84a4a"); R(g, fx + 3, base - 18, 2, 3, "#e8c040"); }
+    for (let k = 0; k < 3; k++){ const fx = 32 + k * 16; R(g, fx, base - 26, 8, 12, "#5a3a22"); R(g, fx + 1, base - 25, 6, 10, "#3e5878"); R(g, fx + 1, base - 25, 2, 3, "#7aa0c8"); R(g, fx + 4, base - 25, 1, 10, "#5a3a22"); R(g, fx + 1, base - 20, 6, 1, "#5a3a22"); R(g, fx, base - 14, 8, 2, "#6a4228"); R(g, fx + 1, base - 15, 2, 1, "#d83a4a"); R(g, fx + 5, base - 15, 2, 1, "#f0c040"); }
     dachZiegel(g, 24, base - 50, 58, 16, dach); R(g, 24, base - 35, 58, 2, dunkler(dach, .4));
     /* Turm */ const tx = 4, tw = 22; R(g, tx, base - 70, tw, 70, "#e8e0d0"); R(g, tx, base - 70, 2, 70, "#ffffff"); R(g, tx + tw - 2, base - 70, 2, 70, "#c0b8a8");
     for (let y = base - 66; y < base - 4; y += 6) for (let x = tx + ((y / 6) % 2 ? 0 : 4); x < tx + tw; x += 8) R(g, x, y, 6, 1, "#d4ccbc");
-    R(g, tx + 7, base - 64, 8, 10, "#2a2a32"); R(g, tx + 8, base - 63, 6, 1, "#4a4a52"); R(g, tx + 10, base - 60, 2, 4, "#c8a040");   /* Glocke */
+    I().kreis(g, tx + 11, base - 58, 7, K); I().kreis(g, tx + 11, base - 58, 6, "#f8f4e8");   /* Turmuhr (Zeiger kommen beim Zeichnen) */
     R(g, tx + 7, base - 16, 8, 16, "#4a3020"); R(g, tx + 8, base - 15, 6, 15, "#7a4a2a"); R(g, tx + 7, base - 17, 8, 1, "#8a8a94");
     for (let k = 0; k < 26; k++){ const ww = Math.max(1, Math.round((tw + 2) * (1 - k / 26) / 2)); R(g, tx + tw / 2 - ww, base - 71 - k, ww, 1, "#4a7a6a"); R(g, tx + tw / 2, base - 71 - k, ww, 1, "#2e5a4a"); }
-    R(g, tx + 10, base - 103, 2, 7, "#e8c040"); R(g, tx + 8, base - 100, 6, 1, "#e8c040");
+    R(g, tx + 10, base - 103, 1, 7, "#3a3a44"); R(g, tx + 11, base - 102, 6, 3, "#e8c040"); R(g, tx + 6, base - 100, 4, 1, "#3a3a44");   /* Wetterfahne */
   }); }
   function uhr(g, cx, cy, r){ I().kreis(g, cx, cy, r + 1, K); I().kreis(g, cx, cy, r, "#f8f4e8"); const d = new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) / 12 * Math.PI * 2, m = d.getMinutes() / 60 * Math.PI * 2;
     I().linie(g, cx, cy, cx + Math.round(Math.sin(h) * r * .5), cy - Math.round(Math.cos(h) * r * .5), K); I().linie(g, cx, cy, cx + Math.round(Math.sin(m) * r * .8), cy - Math.round(Math.cos(m) * r * .8), "#8a2a1e"); R(g, cx, cy, 1, 1, "#e8c040"); }
@@ -130,7 +130,7 @@
       else { for (let k = 0; k < w; k += 6){ R(g, cx - w / 2 + k, by - h - 4, 4, 4, "#9a94a4"); R(g, cx - w / 2 + k, by - h - 4, 4, 1, "#c0bcc8"); } R(g, cx - 4, by - h + 5, 8, 7, "#3e6ab0"); R(g, cx - 4, by - h + 5, 8, 1, "#e8c040"); R(g, cx - 4, by - h + 11, 8, 1, "#e8c040"); I().kreis(g, cx, by - h + 8, 2, "#f0c040"); for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3]]) R(g, cx + dx, by - h + 8 + dy, 1, 1, "#f0c040");   /* Wappen: Sonne (Sonnweid) */ } } });
     /* Häuser */
     for (const H of HAEUSER){ const px = H.x * T, by = (H.yb + 1) * T;
-      if (H.kirche){ const c = kircheBild(); O.push({ y: by - 2, d: () => { g.globalAlpha = .25; oval(g, px + 44, by - 1, 40, 3, "#101010"); g.globalAlpha = 1; g.drawImage(c, px - 1, by - c.height); const sw = Math.sin(t / 500) * 1; R(g, px + 14 + sw, by - 41, 2, 3, "#c8a040"); } }); continue; }
+      if (H.kirche){ const c = kircheBild(); O.push({ y: by - 2, d: () => { g.globalAlpha = .25; oval(g, px + 44, by - 1, 40, 3, "#101010"); g.globalAlpha = 1; g.drawImage(c, px - 1, by - c.height); uhr(g, px + 14, by - c.height + 45, 5); } }); continue; }
       const c = hausBild(H); O.push({ y: by - 2, d: () => { g.globalAlpha = .22; R(g, px + 3, by - 2, H.w * T, 3, "#101010"); g.globalAlpha = 1; g.drawImage(c, px - 1, by - c.height);
         if (H.wirt){ const a = t / 700; R(g, px + H.w * T - 15, by - c.height + c.height - (H.st * 12 + 2) + 9, 1, 1, K); const cx = px + H.w * T - 14, cy = by - (H.st * 12) + 14; kreis(g, cx, cy, 4, "#d8b030"); linie(g, cx - Math.round(Math.cos(a) * 3), cy - Math.round(Math.sin(a) * 3), cx + Math.round(Math.cos(a) * 3), cy + Math.round(Math.sin(a) * 3), "#8a6a20"); linie(g, cx - Math.round(Math.sin(a) * 3), cy + Math.round(Math.cos(a) * 3), cx + Math.round(Math.sin(a) * 3), cy - Math.round(Math.cos(a) * 3), "#8a6a20"); }
         if (!H.g || H.w > 2){ const kx = px + H.w * T - 8, ky = by - c.height; for (let k = 0; k < 3; k++){ const p = (t / 1800 + k / 3 + H.x * .13) % 1; g.globalAlpha = .45 * (1 - p); oval(g, kx + p * 6 + Math.sin(t / 600 + k) * 1.5, ky - 2 - p * 14, 1 + p * 3, 1 + p * 2, "#e8e4dc"); } g.globalAlpha = 1; } } }); }
