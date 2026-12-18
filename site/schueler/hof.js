@@ -489,7 +489,7 @@
         for (const x of [7, 17, W - 22, W - 12]){ fenster(g, x, y0 + 20, stufe >= 3); if (stufe >= 2) blumenkasten(g, x, y0 + 26); }
         tuer(g, W / 2 - 7, y0 + H - 17, 14, 15, true); R(g, W / 2 - 10, y0 + H - 3, 20, 3, FARBE.stein[2]); R(g, W / 2 - 9, y0 + H - 2, 18, 1, FARBE.stein[0]);
         for (const x of [6, W - 9]) R(g, x, y0 + 36, 3, H - 38, "#f8f0dc");
-        R(g, W / 2 - 19, y0 + 36, 38, 9, "#5e3a22"); R(g, W / 2 - 18, y0 + 37, 36, 7, "#f0dcaa"); pixText(g, "5. KLASSE", W / 2 - 16, y0 + 39, "#d83a2e");
+        R(g, W / 2 - 20, y0 + 35, 40, 10, "#3e2618"); R(g, W / 2 - 19, y0 + 36, 38, 8, "#fff4d8"); pixFlach(g, "RATHAUS", W / 2 - 14, y0 + 37, "#7a1410");   /* Pipo 18.12.: «Rathaus statt 5. Klasse, es spielen auch Kinder aus der 6. Klasse», gut lesbar: dunkle Schrift, heller Grund */
         info.fahne = [W / 2, y0 - 25];
       } else if (form === "kapelle"){
         wand(g, 3, y0 + 18, W - 6, H - 20, FARBE.weiss, "weiss"); dach(g, 1, y0 + 6, W - 2, 12, FARBE.braun);
@@ -1145,7 +1145,9 @@
   function funken(x, y, f){ for (let i = 0; i < 10; i++) teilchen.push({ x, y, vx: (Math.random() - .5) * .08, vy: -Math.random() * .1 - .02, t: 700 + Math.random() * 400, f }); }
   function zahl(x, y, txt, f){ zahlen.push({ x, y, txt, f, t: 1400 }); }
   /* Mini-Pixelschrift für Zahlen auf der Karte */
-  const ZIFF = { "Z": "111001010100111", "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101101110101101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111", B: "110101110101110", H: "101101111101101", N: "111101101101101", O: "111101101101111", F: "111100110100100", "?": "111001011000010" };
+  const ZIFF = { "Z": "111001010100111", "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111", "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001", "8": "111101111101111", "9": "111101111001111", "+": "000010111010000", ".": "000000000000010", K: "101110100110101", L: "100100100100111", A: "010101111101101", S: "011100010001110", E: "111100110100111", B: "110101110101110", H: "101101111101101", N: "111101101101101", O: "111101101101111", F: "111100110100100", "?": "111001011000010" };
+  Object.assign(ZIFF, { R: "110101110101101", T: "111010010010010", U: "101101101101111" });
+  function pixFlach(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m) for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, f); cx += 4; } }
   function pixText(g, txt, x, y, f){ let cx = x; for (const ch of txt){ const m = ZIFF[ch]; if (m){ for (let i = 0; i < 15; i++) if (m[i] === "1"){ R(g, cx + (i % 3), y + Math.floor(i / 3), 1, 1, K); } for (let i = 0; i < 15; i++) if (m[i] === "1") R(g, cx + (i % 3) - 1, y + Math.floor(i / 3) - 1, 1, 1, f); } cx += 4; } }
 
   /* ================= Zeichnen ================= */
@@ -1979,7 +1981,7 @@
     const m = ov.querySelector(".kh-menu");
     m.className = "kh-menu" + (breit ? " breit" : ""); m.hidden = false;
     const gr = [...new Set(knoepfe.filter(k => k.gruppe).map(k => k.gruppe))], wahl = gr.includes(menuReiter[titel]) ? menuReiter[titel] : gr[0];
-    const kn = (k, i) => `<button class="kh-knopf${k.cls ? " " + k.cls : ""}" data-k="${i}" ${k.gruppe ? `data-gr="${E(k.gruppe)}"` : ""} ${k.gruppe && k.gruppe !== wahl ? "hidden" : ""} ${k.nein ? `data-nein="${E(k.nein)}"` : ""}><b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`;
+    const kn = (k, i) => `<button class="kh-knopf${k.cls ? " " + k.cls : ""}${k.bild ? " kh-mitbild" : ""}" data-k="${i}" ${k.gruppe ? `data-gr="${E(k.gruppe)}"` : ""} ${k.gruppe && k.gruppe !== wahl ? "hidden" : ""} ${k.nein ? `data-nein="${E(k.nein)}"` : ""}>${k.bild ? `<img class="kh-kbild" src="${k.bild}" alt="">` : ""}<b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`;
     const reiter = gr.length > 1 ? `<div class="kh-buchreiter kh-mreiter">${gr.map(g => `<button data-reiter="${E(g)}" class="${g === wahl ? "an" : ""}">${E(g)}</button>`).join("")}</div>` : "";
     const oben = knoepfe.map((k, i) => k.gruppe ? "" : kn(k, i)).join(""), unten = knoepfe.map((k, i) => k.gruppe ? kn(k, i) : "").join("");
     m.innerHTML = `<div class="kh-mk"><b>${E(titel)}</b><button class="kh-x" data-act="zu" aria-label="Schliessen">×</button></div><div class="kh-mi">${html}</div>${knoepfe.length ? `<div class="kh-mknoepfe">${oben}${reiter}${unten}</div>` : ""}`;

@@ -421,3 +421,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-knopf.kh-rein{background:#4a8ad8;color:#fff;box-shadow:0 0 0 2px #2b1d14,inset -3px -3px 0 #2e64a8,inset 3px 3px 0 #8ab8f0}
 .kh-knopf.kh-rein small{opacity:.95}
 .kh-mreiter{margin:4px 0 2px}
+
+/* Pipo 18.12.: «bei online zeigen, wie der Avatar aussieht» */
+.kh-knopf.kh-mitbild{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.kh-knopf .kh-kbild{grid-row:span 2;width:28px;height:34px;image-rendering:pixelated}
