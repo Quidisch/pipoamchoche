@@ -13,7 +13,7 @@
 
   /* ---------- Sterne (gleiche Kasse wie Schach, Rennen, Kartenspiel) ---------- */
   let modP = null;
-  const mod = () => modP ||= import("../schach/sterne.js?v=8").catch(() => null);
+  const mod = () => modP ||= import("../schach/sterne.js?v=9").catch(() => null);
   const PROBE = "schueler.hof.probeSterne";   /* nur in der Vorschau ohne sterne.js */
   async function guthaben(){ const m = await mod(); if (m) return m.guthaben(); const v = localStorage.getItem(PROBE); return v == null ? 120 : +v; }
   async function ausgeben(n){ const m = await mod(); if (m) return m.ausgeben(n); const g = await guthaben(); if (g < n) return false; localStorage.setItem(PROBE, g - n); return true; }

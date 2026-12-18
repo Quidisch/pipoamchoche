@@ -395,3 +395,19 @@ body.bb-open>:not(.bb){visibility:hidden}
 /* Symbole statt Emojis (Pipo 17.12.) */
 .bb-zu,.bb-flamme{width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .bb-flamme{color:#ff8a4a}
+
+/* Pipo 18.12.: Sterne verdienen */
+.bb-sternic{width:1.05em;height:1.05em;fill:currentColor;vertical-align:-.15em}
+.bb-stern{display:inline-flex;align-items:center;gap:4px;background:#f2b705;color:#3b2a00;font-weight:800;border-radius:99px;padding:2px 12px}
+.bb-stst{display:block;margin-top:4px;font-size:.92rem}
+.bb-stst em{font-style:normal;color:#c8452c;font-weight:800}
+.bb-streihe{display:inline-flex;gap:2px;vertical-align:-.2em}
+.bb-streihe i{display:inline-flex;color:#d8cfc2}.bb-streihe i.an{color:#f2b705}
+.bb-streihe svg{width:1.15em;height:1.15em;fill:currentColor;stroke:#8a6a00;stroke-width:.8}
+.bb-streihe i:not(.an) svg{stroke:#b9ae9f}
+.bb-sternplus{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#fff4d6;border-radius:14px;padding:8px 12px;margin:0 0 10px;color:#5c4a1c;font-weight:700}
+.bb-sternplus .bb-stern{font-size:1.3rem}
+.bb-sternplus:not(.leer) .bb-stern{animation:bb-sternpop .7s ease-out}
+.bb-sternplus.leer{font-weight:400}.bb-sternplus.leer .bb-stern{background:#eee6d8;color:#7a6e60}
+@keyframes bb-sternpop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.bb-sternplus .bb-stern{animation:none!important}}

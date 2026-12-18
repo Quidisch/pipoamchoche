@@ -11,7 +11,15 @@ const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v === nul
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 const KEY = "schueler.biber";
 const save = () => LS.set(KEY, P);
-let P = Object.assign({ best: {}, aeste: 0, stufe: 3, ton: true, an: {} }, LS.get(KEY, {}) || {});
+let P = Object.assign({ best: {}, aeste: 0, stufe: 3, ton: true, an: {}, sterne: {} }, LS.get(KEY, {}) || {});
+/* Pipo 18.12.: Sterne verdienen (Währung für die Läden, gezählt in ../schach/sterne.js):
+   1 Stern für je 40 Äste (ASTSTERN) und pro Stufe einmal bis 3 Sterne (P.sterne {stufe: 0–3}):
+   Bach 2 erreicht = 1, alle drei Bäche geschafft = 2, ohne ein Leben zu verlieren = 3. */
+const ASTSTERN = 40;
+const STERN = `<svg class="bb-sternic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`;
+const stufenSterne = () => Object.values(P.sterne && typeof P.sterne === "object" ? P.sterne : {}).reduce((a, n) => a + Math.max(0, Math.min(3, Math.round(+n) || 0)), 0);
+const meineSterne = () => Math.floor(Math.max(0, +P.aeste || 0) / ASTSTERN) + stufenSterne();
+const sterneReihe = n => `<span class="bb-streihe" role="img" aria-label="${n} von 3 Sternen">${[1, 2, 3].map(i => `<i class="${i <= n ? "an" : ""}">${STERN}</i>`).join("")}</span>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -495,7 +503,7 @@ function onClick(e){
   if (b.hasAttribute("data-zu")){ if (G && G.lauf && G.leben > 0 && !G.zuFrage){ frageZu(); return; } close(); return; }
   if (b.hasAttribute("data-ton")){ P.ton = !P.ton; save(); setTon(); return; }
   /* Pipo 18.12.: Spielstand mit Code mitnehmen (mitnehmen.js); danach neu laden und Menü neu zeichnen */
-  if (b.hasAttribute("data-mitnehmen")){ Mitnehmen.oeffnen(() => { P = Object.assign({ best: {}, aeste: 0, stufe: 3, ton: true, an: {} }, LS.get(KEY, {}) || {}); if (ov && !G) start(); }); return; }
+  if (b.hasAttribute("data-mitnehmen")){ Mitnehmen.oeffnen(() => { P = Object.assign({ best: {}, aeste: 0, stufe: 3, ton: true, an: {}, sterne: {} }, LS.get(KEY, {}) || {}); if (ov && !G) start(); }); return; }
   if (b.dataset.stufe){ P.stufe = +b.dataset.stufe; save(); start(); return; }
   if (b.dataset.tier !== undefined){ P.tier = b.dataset.tier; save(); start(); return; }
   if (b.dataset.welt !== undefined){ KLEIDER.filter(k => k.slot === "welt").forEach(k => P.an[k.id] = k.id === b.dataset.welt); save(); start(); return; }
@@ -643,7 +651,9 @@ function start(){
     <h2>Biber-Sprung</h2>
     <p class="bb-regel">Hilf dem Biber über drei Bäche zu seinem Bau. Tippe die fehlenden Buchstaben, dann springt er von selbst. Aber Achtung: Die Stämme treiben ab, und ab dem zweiten Bach lauert der Hecht!</p>
     <div class="bb-stufen" role="group" aria-label="Stufe">${[1, 2, 3, 4, 5, 6].map(s => `<button data-stufe="${s}" aria-pressed="${P.stufe === s}"${s === 6 ? ' class="bb-meister"' : ""}><b>${s === 6 ? '<svg class="bb-flamme" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>★★★★★' : "★".repeat(s)}<i>${"★".repeat(Math.max(0, 5 - s))}</i></b><span>${STUFEN[s].name}</span><small>${STUFEN[s].info}</small></button>`).join("")}</div>
-    <p class="bb-rekord">${rekordText(P.stufe)}</p>
+    <p class="bb-rekord">${rekordText(P.stufe)}<span class="bb-stst">Sterne auf ${STUFEN[P.stufe].name}: ${sterneReihe(+P.sterne?.[P.stufe] || 0)}</span></p>
+    <div class="bb-schatz bb-sternschatz"><span class="bb-stern">${STERN}${meineSterne()}</span><span>Sterne verdient · noch ${ASTSTERN - P.aeste % ASTSTERN} Äste bis zum nächsten Stern</span></div>
+    <p class="bb-klein">Für je ${ASTSTERN} Äste gibt es 1 Stern. Dazu pro Stufe bis 3 Sterne: Bach 2 erreicht, alle Bäche geschafft, ohne ein Leben zu verlieren. Mit Sternen kaufst du in den Läden ein, zum Beispiel im Schach.</p>
     <div class="bb-schatz"><span class="bb-ast">${n}</span><span>Äste gesammelt${nx ? ` · noch ${nx.ab - n} bis: <b>${esc(nx.was)}</b>` : " · alles freigespielt!"}</span></div>
     <p class="bb-klein">Je schneller du tippst, desto mehr Äste: bis ${aesteMax(P.stufe)} pro Spiel.${STUFEN[P.stufe].mal ? ` Auf ${STUFEN[P.stufe].name} gibt es ${STUFEN[P.stufe].mal}-mal so viele Äste!` : ""}</p>
     ${(() => { /* Pipo 10.12.: die Kinder wählen die Welt selbst (Bach, Skiwelt, Weltraum); gesperrte zeigen, ab wie vielen Ästen */
@@ -853,7 +863,12 @@ async function ufer(){
 function ende(sieg){
   G.lauf = false; cancelAnimationFrame(raf); const s = G.stufe, alt = P.best[s] || 0, rekord = G.pkt > alt;
   const altAlle = Math.max(ALLE[s], alt), rekordAlle = G.pkt > altAlle && G.pkt > 0;
+  const sternVorher = meineSterne(), stAlt = +P.sterne?.[s] || 0;
+  const stNeu = sieg ? (G.leben >= (STUFEN[s].leben || 3) ? 3 : 2) : G.bach >= 1 ? 1 : 0;
+  if (!P.sterne || typeof P.sterne !== "object") P.sterne = {};
+  if (stNeu > stAlt) P.sterne[s] = stNeu;
   const vorher = P.aeste; P.aeste += G.aeste; if (rekord) P.best[s] = G.pkt; save(); alleMelden(s, G.pkt);
+  const sternPlus = meineSterne() - sternVorher;
   const neu = KLEIDER.filter(k => vorher < k.ab && P.aeste >= k.ab), bauNeu = bauStufe(P.aeste) > bauStufe(vorher);
   if (sieg) ton("sieg");
   const zu = !zeit().offen;
@@ -865,7 +880,8 @@ function ende(sieg){
     <div class="bb-held"><div class="bb-bau0">${bauSVG(bauStufe(P.aeste))}</div><div class="bb-biber0 ${sieg ? "bb-tanz" : "bb-traurig"}">${biberSVG(traegt())}</div></div>
     <h2>${sieg ? "Geschafft! Der Biber ist zu Hause." : "Platsch! Keine Leben mehr."}</h2>
     <div class="bb-zahlen"><span><b>${G.pkt}</b>Punkte${rekordAlle ? `<em>Bester von allen!</em>` : rekord ? `<em>Neuer Rekord!</em>` : ""}</span><span><b>${G.richtig}</b>richtig</span><span><b>+${G.aeste}</b>Äste</span></div>
-    <p class="bb-rekord">${STUFEN[s].name}: ${rekordText(s)}</p>
+    <div class="bb-sternplus${sternPlus ? "" : " leer"}"><span class="bb-stern">${STERN}+${sternPlus}</span><span>${sternPlus ? `${sternPlus === 1 ? "Stern" : "Sterne"} verdient! Du hast jetzt ${meineSterne()} Sterne.` : `Noch ${ASTSTERN - P.aeste % ASTSTERN} Äste bis zum nächsten Stern.`}</span></div>
+    <p class="bb-rekord">${STUFEN[s].name}: ${rekordText(s)}<span class="bb-stst">Sterne auf ${STUFEN[s].name}: ${sterneReihe(+P.sterne[s] || 0)}${stNeu > stAlt ? " <em>neu!</em>" : ""}</span></p>
     ${neu.length ? `<p class="bb-neu">Neu für deinen Biber: <b>${neu.map(k => esc(k.n)).join(", ")}</b>. Zieh es auf der Startseite an!</p>` : ""}
     ${bauNeu ? `<p class="bb-neu">Dein Biberbau ist grösser geworden!</p>` : ""}
     ${nx ? `<p class="bb-klein">Noch ${nx.ab - P.aeste} Äste bis: ${esc(nx.was)}</p>` : ""}
@@ -923,7 +939,7 @@ addEventListener("keydown", e => {
   try{ i.focus({ preventScroll: true }); }catch(x){}
 });
 
-const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); alleLaden(); return { rekord: Math.max(0, ...Object.values(P.best || {})), alle: Math.max(0, ...Object.values(ALLE), ...Object.values(P.best || {})), aeste: P.aeste }; };
+const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); alleLaden(); return { rekord: Math.max(0, ...Object.values(P.best || {})), alle: Math.max(0, ...Object.values(ALLE), ...Object.values(P.best || {})), aeste: P.aeste, sterne: meineSterne() }; };
 const bild = () => `<span class="bb-mini"><span class="bb-mbau">${bauSVG(bauStufe(P.aeste))}</span><span class="bb-mbiber">${biberSVG(traegt())}</span></span>`;
 window.BiberSprung = { open, close, offen: () => !!ov, stand, bild, zeit, ende: d => { ENDE = d || null; } };
 })();
