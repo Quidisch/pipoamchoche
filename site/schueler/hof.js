@@ -810,6 +810,15 @@
   const ALT = (x, y) => x >= 1 && x <= 19 && y >= -15 && y <= -1;   /* Altstadt (hof-altstadt.js) */
   const WEG = (x, y) => (y === 12 && x > XA) || ((y === 22 || y === 32 || y === 43 || y === -16) && x > XA && x < MW - 1) || (x === 0 && y > YA && y <= STRAND_Y) || (x === 20 && y >= -16 && y <= 2) || (y === -8 && x >= 20 && x <= 23) || (x === 10 && y === 0) || (x === 48 && y > YA && y <= STRAND_Y) || (x === 10 && y >= 3 && y <= STRAND_Y) || (x === 32 && y > YA && y <= STRAND_Y && (y < 0 || y >= 4)) || (y === STRAND_Y && x > XA && x < MW - 1) || ((x === 30 || x === 31) && y > STRAND_Y && y < MEER_Y) || (((x === 14 && y <= 17) || (x === 17 && y <= 12)) && y >= 4 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
   const landVon = (x, y) => { if (BACH(x, y) || WEG(x, y)) return 0; for (let n = 1; n < LAND.length; n++){ const l = LAND[n]; if (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h) return n; } return 0; };
+  /* Pipo 18.12.: «in der Nacht mehr Laternen, die leuchten» → Strassenlaternen an den Hauptwegen (oberer Wegrand, auf Wiese, nicht auf Bauplätzen) */
+  let LAMPEN = null;
+  const lampenAlle = () => LAMPEN ||= (() => { const out = [];
+    const frei = (x, y) => bodenTyp(x, y) === "gras" && !PLAETZE.some(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h) && !ALT(x, y);
+    for (const wy of [12, 22, 32, 43]) for (let x = XA + 3; x < MW - 2; x += 6) if (WEG(x, wy) && frei(x, wy - 1)) out.push({ x, y: wy - 1 });
+    for (const wx of [0, 48]) for (let y = YA + 4; y < STRAND_Y; y += 6) if (WEG(wx, y) && frei(wx + 1, y)) out.push({ x: wx + 1, y, seite: 1 });
+    for (let x = XA + 4; x < MW - 2; x += 7) if (frei(x, STRAND_Y - 1)) out.push({ x, y: STRAND_Y - 1 });
+    return out; })();
+  const lampen = () => lampenAlle().filter(l => hat(landVon(l.x, l.y)));
   const WEIDE = () => false;
   const bodenTyp = (x, y) => y >= MEER_Y ? (STEG(x, y) ? "steg" : "wasser") : BACH(x, y) ? (BRUECKE(y) ? "bruecke" : "wasser") : SEE(x, y) ? "wasser" : WEG(x, y) ? "weg" : ALT(x, y) ? "alt" : MUND(x, y) ? "wasser" : SAND(x, y) ? "sand" : "gras";
   /* Bauplätze in den neuen Landstücken 13–23: 4 × 4 im Raster, nicht auf Wegen oder Bach */
@@ -1233,6 +1242,8 @@
     for (let n = 1; n < LAND.length; n++){ if (hat(n)) continue; const l = LAND[n], e = D().ERWEITERUNG[n - 1], z = String(e.lv);
       objekte.push({ y: (l.s[1] + 1) * T, d: () => { const sx = l.s[0] * T, sy = l.s[1] * T; R(g, sx + 9, sy + 14, 3, 12, "#5e3a22"); R(g, sx - 1, sy - 1, 23 + (z.length - 1) * 4, 16, K); R(g, sx, sy, 21 + (z.length - 1) * 4, 14, "#e0c08a"); R(g, sx + 4, sy + 5, 7, 5, "#84848e"); R(g, sx + 5, sy + 3, 5, 3, K); R(g, sx + 6, sy + 4, 3, 2, "#e0c08a"); pixText(g, z, sx + 14, sy + 4, "#f0c040"); } });
       for (let y = l.y; y < l.y + l.h; y += 2) for (let x = l.x + 1; x < l.x + l.w; x += 3) if (!BACH(x, y) && !WEG(x, y) && !SEE(x, y) && !(x === l.s[0] + 1 && Math.abs(y - l.s[1]) < 2)) objekte.push({ y: y * T + 12, d: () => g.drawImage(buschBild((x * 3 + y) % 6), x * T + (y % 4) * 2, y * T) }); }
+    for (const l of lampen()) objekte.push({ y: l.y * T + 15, d: () => { const x = l.x * T + (l.seite ? 3 : 8), y = l.y * T + 15, an = window.KlassenHofWelt && KlassenHofWelt.dunkel() > .1;
+      R(g, x - 2, y - 1, 6, 2, "#2a2a32"); R(g, x, y - 20, 2, 20, "#2a2a32"); R(g, x - 2, y - 25, 6, 6, "#2a2a32"); R(g, x - 1, y - 24, 4, 4, an ? "#fff4b0" : "#c8c0a0"); R(g, x - 1, y - 26, 4, 1, "#2a2a32"); } });
     for (const sp of SPEZIAL) if (hat(sp.land)) objekte.push({ y: sp.y * T + 15, d: () => { const b = spezialBild(sp.art); g.drawImage(b, sp.x * T - 4, sp.y * T - 8); if (Math.floor(t / 600) % 4 === 0) R(g, sp.x * T + 6, sp.y * T - 12, 2, 2, "#fff8c0");
       tunBlase(sp.x * T + 8, sp.y * T - 20, { obst: "apfel", lehm: "schaufel", voegel: "fernglas", hoehle: "schatz", bienen: "honig", pilze: "pilz", schilf: "schilf", bergwerk: "pickel" }[sp.art]); } });
     /* Angelplatz am See */
@@ -2279,7 +2290,7 @@
   }
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
-    _innen: () => ({ nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ lampen, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
