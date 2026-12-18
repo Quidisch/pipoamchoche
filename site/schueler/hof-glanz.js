@@ -312,7 +312,7 @@
   /* ================= Noch mehr Optik (Pipo 18.12.: «optisch noch mehr») ================= */
   let gluehen = [], libellen = [], spurT = 0;
   function stimmung(g, t, dt, cam, vw, vh){
-    const { R } = I(), W = window.KlassenHofWelt, dk = W ? W.dunkel() : 0, w = wetterNun(), h = new Date().getHours() + new Date().getMinutes() / 60;
+    const { R } = I(), W = window.KlassenHofWelt, dk = W ? W.dunkel() : 0, w = wetterNun(), h = W && W.stunde ? W.stunde() : new Date().getHours() + new Date().getMinutes() / 60;
     /* Licht je nach Tageszeit: Morgen golden, Abend orange */
     const farbe = h >= 6 && h < 9 ? [255, 210, 140, .10 * (1 - Math.abs(h - 7.5) / 1.5)] : h >= 16 && h < 19.5 ? [255, 150, 80, .14 * (1 - Math.abs(h - 18) / 2)] : null;
     if (farbe && farbe[3] > 0){ g.save(); g.globalCompositeOperation = "soft-light"; g.fillStyle = `rgba(${farbe[0]},${farbe[1]},${farbe[2]},${Math.min(.5, farbe[3] * 4)})`; g.fillRect(cam.x, cam.y, vw, vh); g.restore(); }

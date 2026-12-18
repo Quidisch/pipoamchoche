@@ -550,7 +550,7 @@
     O.ich.tut = { bis: t + 2600, fx: G0.fx, r: ding.r, t0: t };
     if (still) return; fokus(ding.r, false, 3400);
     let satz = G0.sag[Math.floor(Math.random() * G0.sag.length)] || "";
-    if (ding.f === "uhr"){ const d = new Date(); satz = `Es ist ${d.getHours()}.${String(d.getMinutes()).padStart(2, "0")} Uhr.`; }
+    if (ding.f === "uhr"){ satz = window.KlassenHofWelt && KlassenHofWelt.uhrText ? `Im Dorf ist es ${KlassenHofWelt.uhrText()}.` : ""; }
     O.sprech = { txt: satz, bis: t + 3200 };
     const k = O.p.id + ":" + ding.f + ":" + ding.r[0];
     if (geraetLohn(k)){ const { S, speichern, oben } = I(); S.lager.taler = (S.lager.taler || 0) + 2; S.xp += 1; text(O.ich.x, O.ich.y - 26, "+2 Taler", "#f0c040"); speichern(); oben(); knoepfe(); }
@@ -633,7 +633,7 @@
     if (!O) return;
     const r0 = reihe(O.p.id), fertigN = bereit(O.p.id).length, n = I().jetzt();
     const schlange = r0.length || O.z.a.some(braucht) ? `<div class="kh-schlange"><b>Plätze ${r0.length}/${plaetze(O.b)}</b>${r0.map(j => { const a = O.z.a[j.i], k = a && Object.keys(a.aus)[0], rest = Math.max(0, j.bis - n); return k ? `<span class="${rest ? "" : "ok"}"><img src="${I().symbolUrl(k)}" alt="">${rest ? Math.floor(rest / 60000) + ":" + String(Math.floor(rest % 60000 / 1000)).padStart(2, "0") : "fertig"}</span>` : ""; }).join("")}${fertigN ? `<button class="kh-knopf klein" data-abholen="1"><b>Abholen</b></button>` : ""}</div>` : "";
-    O.box.querySelector(".kh-innenknoepfe").innerHTML = schlange + O.z.a.map((a, i) => { const w = warum(a, i); return `<button class="kh-knopf" data-st="${i}" ${w ? "disabled" : ""}><b>${E(a.t)}</b><small>${E(w || subText(a))}</small></button>`; }).join("");
+    O.box.querySelector(".kh-innenknoepfe").innerHTML = schlange + O.z.a.map((a, i) => { const w = warum(a, i); return `<button class="kh-knopf" data-st="${i}" ${w ? `data-nein="${E(w)}"` : ""}><b>${E(a.t)}</b><small>${E(w || subText(a))}</small></button>`; }).join("");
     const L = Object.keys(O.z.a.reduce((m, a) => ({ ...m, ...a.ein, ...a.aus }), {})).slice(0, 4);
     O.box.querySelector(".kh-ortlager").innerHTML = L.map(k => `<span><img src="${I().symbolUrl(k)}" alt="">${I().S.lager[k] || 0}</span>`).join("") + `<span class="kh-taler">${I().S.lager.taler || 0} Taler</span>`;
   }
@@ -651,7 +651,7 @@
   }
   function station(i){
     const a = O.z.a[i]; if (!a) return;
-    const w = warum(a, i); if (w){ text(128, 80, w, "#f8e070"); return; }
+    const w = warum(a, i); if (w){ text(128, 80, w, "#f8e070"); I().hinweis(I().erklaer(w), true); return; }
     const bx = O.boxen.find(b => b.st === i), zx = bx ? bx.r[0] + bx.r[2] / 2 : 128, zy = bx ? Math.min(H - 8, bx.r[1] + bx.r[3] + 6) : 120;
     O.ich.ziel = [zx, zy]; O.ich.danach = () => tun(i);
   }

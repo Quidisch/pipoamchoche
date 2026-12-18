@@ -648,7 +648,7 @@
   function einrichten(geh){
     const typ = gehegeTyp(geh), liste = (D().EINRICHTUNG || {})[typ] || [], hat = (geh === "weide" ? (S.weideAus ||= []) : (S.bau[geh].aus ||= []));
     menu("Gehege einrichten", `<p>Mit diesen Sachen fühlen sich die Tiere wohl: jede Sache gibt <b>+3 Glück</b>, und das Glück sinkt langsamer. Kaufen kostet Waren aus dem Lager und eine Aufgabe.</p><div class="kh-gebs">${liste.map(e => { const schon = hat.includes(e.id), ok = Object.entries(e.kosten).every(([k, v]) => (S.lager[k] || 0) >= v);
-      return `<button class="kh-geb kh-deko${schon || !ok ? " zu" : ""}" data-ein="${e.id}" ${schon || !ok ? "disabled" : ""}><img src="${ausUrl(e.id)}" alt=""><b>${E(e.name)}</b><small>${schon ? "schon da" : !ok ? "zu wenig im Lager" : "1 Aufgabe"}</small>${schon ? "" : `<span class="kh-kost">${Object.entries(e.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span>`}</button>`; }).join("")}</div><p class="kh-klein">${hat.length} von ${liste.length} Sachen eingerichtet.</p>`, [], true);
+      return `<button class="kh-geb kh-deko${schon || !ok ? " zu" : ""}" data-ein="${e.id}" ${schon ? `data-nein="Diese Sache hat das Gehege schon."` : !ok ? `data-nein="${E(fehltText(e.kosten))}"` : ""}><img src="${ausUrl(e.id)}" alt=""><b>${E(e.name)}</b><small>${schon ? "schon da" : !ok ? "zu wenig im Lager" : "1 Aufgabe"}</small>${schon ? "" : `<span class="kh-kost">${Object.entries(e.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span>`}</button>`; }).join("")}</div><p class="kh-klein">${hat.length} von ${liste.length} Sachen eingerichtet.</p>`, [], true);
     ov.querySelectorAll("[data-ein]").forEach(x => x.onclick = () => { const e = liste.find(e => e.id === x.dataset.ein), r = bereich(geh) || [5 * T, 16 * T, 0, 0];
       arbeit(r[0] + r[2] / 2, r[1] + r[3], () => { for (const [k, v] of Object.entries(e.kosten)) S.lager[k] -= v; const jetztHat = geh === "weide" ? (S.weideAus ||= []) : (S.bau[geh].aus ||= []); if (!jetztHat.includes(e.id)) jetztHat.push(e.id); S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ${e.name} ins Gehege gestellt`); setTimeout(tiereNeu, 30); }, 5, () => einrichten(geh)); });
   }
@@ -792,7 +792,7 @@
   /* See am Seeufer (Landstück 4): der Bach fliesst hinein */
   const SEE = (x, y) => ((x - 27) * (x - 27)) / 18.5 + ((y - 29) * (y - 29)) / 6.8 <= 1;
   const ALT = (x, y) => x >= 1 && x <= 19 && y >= -15 && y <= -1;   /* Altstadt (hof-altstadt.js) */
-  const WEG = (x, y) => (y === 12 && x > XA) || ((y === 22 || y === 32 || y === 43 || y === -16) && x > XA && x < MW - 1) || (x === 0 && y > YA && y <= MH - 2) || (x === 20 && y >= -16 && y <= 2) || (y === -8 && x >= 20 && x <= 23) || (x === 10 && y === 0) || (x === 48 && y > YA && y <= MH - 2) || (x === 10 && y >= 3 && y <= MH - 2) || (x === 32 && y > YA && y <= MH - 2 && (y < 0 || y >= 4)) || ((x === 14 || x === 17) && y >= 4 && y <= 21 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
+  const WEG = (x, y) => (y === 12 && x > XA) || ((y === 22 || y === 32 || y === 43 || y === -16) && x > XA && x < MW - 1) || (x === 0 && y > YA && y <= MH - 2) || (x === 20 && y >= -16 && y <= 2) || (y === -8 && x >= 20 && x <= 23) || (x === 10 && y === 0) || (x === 48 && y > YA && y <= MH - 2) || (x === 10 && y >= 3 && y <= MH - 2) || (x === 32 && y > YA && y <= MH - 2 && (y < 0 || y >= 4)) || (((x === 14 && y <= 17) || (x === 17 && y <= 12)) && y >= 4 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
   const landVon = (x, y) => { if (BACH(x, y) || WEG(x, y)) return 0; for (let n = 1; n < LAND.length; n++){ const l = LAND[n]; if (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h) return n; } return 0; };
   const WEIDE = () => false;
   const bodenTyp = (x, y) => BACH(x, y) ? (BRUECKE(y) ? "bruecke" : "wasser") : SEE(x, y) ? "wasser" : WEG(x, y) ? "weg" : ALT(x, y) ? "alt" : "gras";
@@ -998,7 +998,37 @@
     else { l.y += Math.sign(dy) * Math.min(Math.abs(dy), s); l.hinten = dy < 0; }
     l.f += dt; return false;
   }
-  function pfadZu(l, x, y){ l.pfad = [[x, y]]; l.ziel = [x, l.y]; }
+  /* Pipo 18.12.: «durch Gebäude hindurch können keine Avatare gehen» → Weg suchen (A*) um Häuser, Gehege und Wasser herum, Wege sind bevorzugt */
+  let sperre = null, sperreT = 0;
+  function sperreBauen(){
+    const W0 = MW - XA, H0 = MH - YA, g0 = new Uint8Array(W0 * H0), setz = (x, y, v) => { if (x >= XA && y >= YA && x < MW && y < MH) g0[(y - YA) * W0 + (x - XA)] = v; };
+    for (let y = YA; y < MH; y++) for (let x = XA; x < MW; x++){ const t = bodenTyp(x, y); setz(x, y, t === "wasser" ? 2 : t === "weg" || t === "bruecke" ? 0 : 1); }
+    for (const p of PLAETZE){ const b = S.bau[p.id]; if (!b || !hat(p.land)) continue; for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++) setz(x, y, 2); }
+    const A = window.KlassenHofAltstadt; if (A && A.HAEUSER) for (const h of A.HAEUSER) for (let y = h.yb - (h.kirche ? 5 : 3); y <= h.yb; y++) for (let x = h.x; x < h.x + h.w; x++) setz(x, y, 2);
+    return { g0, W0, H0 };
+  }
+  function wegSuchen(sx, sy, zx, zy){
+    if (!sperre || jetzt() - sperreT > 2000){ sperre = sperreBauen(); sperreT = jetzt(); }
+    const { g0, W0, H0 } = sperre, id = (x, y) => (y - YA) * W0 + (x - XA), ok = (x, y) => x >= XA && y >= YA && x < MW && y < MH;
+    if (!ok(sx, sy) || !ok(zx, zy)) return null; if (sx === zx && sy === zy) return [];
+    const N = W0 * H0, kost = new Float32Array(N).fill(1e9), von = new Int32Array(N).fill(-1), zu = new Uint8Array(N), heap = [];
+    const push = (n, f) => { heap.push([f, n]); let i = heap.length - 1; while (i > 0){ const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length){ heap[0] = last; let i = 0; for (;;){ const a = 2 * i + 1, b = a + 1; let m = i; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    const s0 = id(sx, sy), z0 = id(zx, zy); kost[s0] = 0; push(s0, 0); let n = 0;
+    while (heap.length && n++ < 9000){ const [, c] = pop(); if (c === z0) break; if (zu[c]) continue; zu[c] = 1; const cx = c % W0 + XA, cy = Math.floor(c / W0) + YA;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const x = cx + dx, y = cy + dy; if (!ok(x, y)) continue; const k = id(x, y), v = g0[k];
+        if (v === 2 && k !== z0) continue; const neu = kost[c] + (v === 0 ? 1 : 2.2); if (neu < kost[k]){ kost[k] = neu; von[k] = c; push(k, neu + (Math.abs(zx - x) + Math.abs(zy - y))); } } }
+    if (von[z0] < 0) return null;
+    const liste = []; for (let k = z0; k !== s0; k = von[k]) liste.push([k % W0 + XA, Math.floor(k / W0) + YA]); liste.reverse();
+    /* nur die Ecken behalten */
+    const ecken = []; for (let i = 0; i < liste.length; i++){ const a = liste[i - 1] || [sx, sy], b = liste[i + 1]; if (!b || (a[0] - liste[i][0]) * (b[1] - liste[i][1]) - (a[1] - liste[i][1]) * (b[0] - liste[i][0]) !== 0) ecken.push(liste[i]); }
+    return ecken;
+  }
+  function pfadZu(l, x, y){
+    const sx = Math.floor(l.x / T), sy = Math.floor((l.y - 4) / T), zx = Math.floor(x / T), zy = Math.floor((y - 4) / T), w = wegSuchen(sx, sy, zx, zy);
+    if (!w || !w.length){ l.pfad = [[x, y]]; l.ziel = [x, l.y]; return; }
+    l.pfad = [...w.slice(0, -1).map(([tx, ty]) => [tx * T + 8, ty * T + 12]), [x, y]]; l.ziel = l.pfad.shift();
+  }
 
   /* andere Kinder arbeiten mit (im Entwurf gespielt) */
   function kiTun(l){
@@ -1208,7 +1238,12 @@
     /* Kinder */
     for (const l of leute){
       if (!l.ich && !l.ziel && l.warte <= 0 && !l.tun){ kiTun(l); }
-      if (bewegen(l, dt, l.ich ? .055 : .028)){ if (l.ich){ if (l.danach){ const f = l.danach; l.danach = null; f(); } } else { l.tun = l.arbeit && l.arbeit.art === "angeln" ? (l.arbeit.profi ? 25000 : 6000) : l.arbeit && l.arbeit.profi ? 9000 : 1800; } }
+      /* Pipo 18.12.: «zwei dürfen nie aufeinander stehen» und «nicht so schnell umhergehen, damit die Kinder sie antippen können» */
+      if (!l.ich && !l.ziel && !l.tun){ const m = leute.find(m => m !== l && Math.abs(m.x - l.x) < 9 && Math.abs(m.y - l.y) < 6); if (m) l.ziel = [l.x + (l.x > m.x || (l.x === m.x && leute.indexOf(l) > leute.indexOf(m)) ? 12 : -12), l.y]; }
+      const nah = l.ziel && !l.ich && leute.find(m => m !== l && (Math.abs(m.x - l.x) < 6 && Math.abs(m.y - l.y) < 4 ? leute.indexOf(m) < leute.indexOf(l) && m.ziel : true) && Math.abs(m.x - l.x) < 11 && Math.abs(m.y - l.y) < 7 && (l.ziel[0] - l.x) * (m.x - l.x) + (l.ziel[1] - l.y) * (m.y - l.y) > 0);
+      if (nah){ l.stau = (l.stau || 0) + dt; if (l.stau > 2200){ l.stau = 0; const quer = Math.abs(l.ziel[0] - l.x) > Math.abs(l.ziel[1] - l.y), sg = (leute.indexOf(l) % 2 ? 1 : -1); (l.pfad ||= []).unshift(l.ziel); l.ziel = quer ? [l.x, l.y + sg * 10] : [l.x + sg * 12, l.y]; } }
+      else { l.stau = 0; }
+      if (!nah && bewegen(l, dt, l.ich ? .055 : .016) && !(() => { const m = leute.find(m => m !== l && Math.abs(m.x - l.x) < 9 && Math.abs(m.y - l.y) < 6); if (!m || (l.ausw || 0) >= 3) { l.ausw = 0; return false; } l.ausw = (l.ausw || 0) + 1; l.ziel = [l.x + (l.x >= m.x ? 11 : -11), l.y]; return true; })()){ if (l.ich){ if (l.danach){ const f = l.danach; l.danach = null; f(); } } else { l.tun = l.arbeit && l.arbeit.art === "angeln" ? (l.arbeit.profi ? 25000 : 6000) : l.arbeit && l.arbeit.profi ? 9000 : 1800; } }
       if (l.tun){ l.tun -= dt; if (l.tun <= 0){ l.tun = 0; kiFertig(l); l.warte = 2000 + Math.random() * 6000; } }
       const fr = l.ziel ? lauf(l.f) : 0;
       objekte.push({ y: l.y, d: () => {
@@ -1397,7 +1432,7 @@
   };
   function helferBummeln(l){ const [x, y] = zufallWeg(); pfadZu(l, x, y); l.arbeit = 0; }
   const helferAktiv = id => S.helfer && S.helfer[id] && S.helfer[id].bis > jetzt();
-  function helferDa(){ for (const id of Object.keys(HELFER)) if (helferAktiv(id) && !leute.some(l => l.helfer === id)) leute.push({ n: HELFER[id].n, aus: HELFER[id].aus, zopf: HELFER[id].zopf, helfer: id, npc: true, x: 12 * T, y: 12 * T + 8, ziel: null, warte: 500, f: 0 }); }
+  function helferDa(){ for (const id of Object.keys(HELFER)) if (helferAktiv(id) && !leute.some(l => l.helfer === id)) leute.push({ n: HELFER[id].n, aus: HELFER[id].aus, zopf: HELFER[id].zopf, helfer: id, npc: true, x: (12 + 2 * Object.keys(HELFER).indexOf(id)) * T, y: 12 * T + 8, ziel: null, warte: 500 + 1500 * Object.keys(HELFER).indexOf(id), f: 0 }); }
   function helferKnopf(id){ const H0 = HELFER[id], M = window.KlassenHofMehr;
     if (helferAktiv(id)) return { t: `${H0.n} arbeitet`, sub: `noch ${Math.ceil((S.helfer[id].bis - jetzt()) / 60000)} Min (angestellt von ${S.helfer[id].von})`, nein: "", go: () => {} };
     return { t: `${H0.n} anstellen`, sub: `für Sterne: ${H0.txt}`, go: () => menu(`${H0.n} anstellen`, `<p>${E(H0.n)} ${E(H0.txt)}. Alles, was dabei herauskommt, gehört dem ganzen Dorf.</p>`,
@@ -1418,7 +1453,7 @@
     const px = f.x * T + 8, py = f.y * T + 4;
     if (!st || !st.c){
       if (st && st.unkraut){ menu("Feld voller Unkraut", `<p>Hier wächst nur Unkraut. Jätet es, dann kann man wieder säen.</p>`, [{ t: "Jäten", sub: "1 Aufgabe", go: () => arbeit(px, py, () => { S.felder[k] = {}; log(S.ich, "hat ein Feld gejätet"); }) }, ...gk()]); return; }
-      const liste = D().PFLANZEN.map(p => { const zu = lv() < p.lv; return `<button class="kh-saat${zu ? " zu" : ""}" data-saat="${p.id}" ${zu ? "disabled" : ""}><img src="${symbolUrl(p.id)}" alt=""><b>${E(D().SACHEN[p.id].name)}</b><small>${zu ? `ab Level ${p.lv}` : `${p.min * 3} Min, +${p.ertrag}`}</small></button>`; }).join("");
+      const liste = D().PFLANZEN.map(p => { const zu = lv() < p.lv; return `<button class="kh-saat${zu ? " zu" : ""}" data-saat="${p.id}" ${zu ? `data-nein="Erst ab Level ${p.lv}"` : ""}><img src="${symbolUrl(p.id)}" alt=""><b>${E(D().SACHEN[p.id].name)}</b><small>${zu ? `ab Level ${p.lv}` : `${p.min * 3} Min, +${p.ertrag}`}</small></button>`; }).join("");
       menu("Was säen wir?", `<div class="kh-saaten">${liste}</div>`, gk());
       ov.querySelectorAll("[data-saat]").forEach(b => b.onclick = () => { const c = b.dataset.saat; zu(); hinLaufen(px, py, () => { S.felder[k] = { c, t0: jetzt() }; log(S.ich, `hat ${D().SACHEN[c].name} gesät`); speichern(); }); });
       return;
@@ -1512,6 +1547,11 @@
     /* Pipo 17.12.: Versetzen dürfen alle, Abreissen nur Herr Wetter (Passwort) */
     if (!def.fest){ knopf.push({ t: "Versetzen", sub: "Auf einen anderen freien Bauplatz", go: () => versetzen(p) }); knopf.push({ t: "Abreissen", sub: "Nur mit dem Passwort von Herrn Wetter", go: () => abreissen(p) }); }
     if (naechst) knopf.push({ t: `Ausbauen auf Stufe ${b.stufe + 1}`, sub: Object.entries(naechst).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", "), nein: lv() < def.lv + b.stufe * 2 && `Erst ab Level ${def.lv + b.stufe * 2}`, go: () => { if (TEST()) return sofort(p.id, def.id, b.stufe + 1, b.aus); S.bau[p.id] = { id: def.id, stufe: b.stufe + 1, fertig: false, beitrag: {}, aus: b.aus }; log(S.ich, `hat den Ausbau von ${def.name} begonnen`); speichern(); zu(); } });
+    if (def.id === "rathaus"){
+      const GR = [["Aufgaben", /Bestelltafel|Wochenziel|Dorfmarkt|Sternenladen|Helfer|Bestellung/], ["Dorfleben", /Dorffest|Bote|Tierpark|Museum|Fischbuch|Fest/i], ["Erfolge", /Abzeichen|Pokal|Rangliste/], ["Gebäude", /Ausbauen|Putzen|Versetzen|Abreissen|Herrn Wetter/]];
+      for (const k of knopf) if (k !== REIN){ const g = GR.find(([, re]) => re.test(k.t)); k.gruppe = g ? g[0] : "Weiteres"; }
+      const ord = g => { const n = GR.findIndex(x => x[0] === g); return n < 0 ? 9 : n; }; knopf.sort((a, b) => (a.gruppe ? ord(a.gruppe) : -1) - (b.gruppe ? ord(b.gruppe) : -1));
+    }
     menu(`${def.name} · Stufe ${b.stufe} von ${MAXSTUFE}`, `<p>${E(def.macht)}.${b.stufe > 1 ? ` Stufe ${b.stufe}: ${b.stufe}× so stark.` : ""}</p><div class="kh-wachs">${Array.from({ length: MAXSTUFE }, (_, i) => `<i class="${i < b.stufe ? "an" : ""}"></i>`).join("")}</div><div class="kh-glanz"><span>Glanz</span><span class="kh-bar ${gl < 30 ? "rot" : gl < 60 ? "gelb" : ""}"><i style="width:${gl}%"></i></span><b>${gl} %</b></div>${gl < 60 ? `<p class="kh-warn">${gl < 30 ? "Ganz verstaubt! Es macht nichts mehr, bis jemand putzt." : "Es wird staubig. Wenn niemand hilft, verwahrlost es."}</p>` : ""}`, knopf);
   }
   /* Rathaus: hier hängt alles, was die ganze Klasse betrifft (weitere Knöpfe kommen aus hof-mehr) */
@@ -1653,7 +1693,7 @@
       <div class="kh-titel2">So gibt es Dorfpunkte</div><ul class="kh-liste"><li>Ernten, Holz hacken, Steine klopfen, Angeln: 3 bis 5 pro Aufgabe</li><li>Bestellungen liefern: 10 bis 40</li><li>Gebäude fertig bauen: 40 pro Stufe</li><li>Wochenziel schaffen: 150</li><li>Seltene Fische fangen: bis 20</li></ul>
       <div class="kh-titel2">Neu ab Level ${n}</div>${neu.length ? `<ul class="kh-liste">${neu.map(x => `<li>${E(x)}</li>`).join("")}</ul>` : `<p class="kh-klein">Auf Level ${n} wird nichts Neues frei, aber das nächste Level kommt bestimmt.</p>`}`, knoepfe);
     if (warte && window.KlassenHofMehr) window.KlassenHofMehr._guthaben().then(g => { const x = ov && ov.querySelector(".kh-meine"); if (x) x.textContent = g;
-      ov.querySelectorAll(".kh-mknoepfe .kh-knopf").forEach((k, i) => { const z = Math.min([1, 3][i], rest); if (g < z){ k.disabled = true; k.querySelector("small").textContent = "Du hast zu wenig Sterne"; } }); });
+      ov.querySelectorAll(".kh-mknoepfe .kh-knopf").forEach((k, i) => { const z = Math.min([1, 3][i], rest); if (g < z){ k.dataset.nein = "Du hast zu wenig Sterne"; k.querySelector("small").textContent = "Du hast zu wenig Sterne"; } }); });
   }
   async function sterneEinzahlen(z){
     if (!wartetAufSterne() || z <= 0) return;
@@ -1743,7 +1783,7 @@
     const arten = D().TIERARTEN.filter(a => a.geh === typ);
     const kosten = a => ({ [a.futter]: 6, holz: 4 + Math.round(a.lv / 2) });
     menu("Welches Tier holen wir?", `<p>${arten.length} Tiere passen in dieses Gehege. Insgesamt gibt es ${D().TIERARTEN.length} Tiere.</p><div class="kh-gebs">${arten.map(a => { const zu = l < a.lv, ko = kosten(a), ok = Object.entries(ko).every(([k, v]) => (S.lager[k] || 0) >= v);
-      return `<button class="kh-geb kh-deko${zu || !ok ? " zu" : ""}" data-art="${a.id}" ${zu || !ok ? "disabled" : ""}><img src="${tierUrl(a.id)}" alt=""><b>${E(a.name)}</b><small>${zu ? `ab Level ${a.lv}` : !ok ? "zu wenig im Lager" : "5 Aufgaben in Folge"}</small><span class="kh-kost">${Object.entries(ko).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`; }).join("")}</div>`, [], true);
+      return `<button class="kh-geb kh-deko${zu || !ok ? " zu" : ""}" data-art="${a.id}" ${zu ? `data-nein="Erst ab Level ${a.lv}"` : !ok ? `data-nein="${E(fehltText(ko))}"` : ""}><img src="${tierUrl(a.id)}" alt=""><b>${E(a.name)}</b><small>${zu ? `ab Level ${a.lv}` : !ok ? "zu wenig im Lager" : "5 Aufgaben in Folge"}</small><span class="kh-kost">${Object.entries(ko).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`; }).join("")}</div>`, [], true);
     ov.querySelectorAll("[data-art]").forEach(x => x.onclick = () => { const a = tierArt(x.dataset.art), ko = kosten(a); const r = bereich(geh) || [0, 0, 0, 0];
       arbeit(r[0] + r[2] / 2, r[1] + r[3], () => { for (const [k, v] of Object.entries(ko)) S.lager[k] -= v; const u = "t" + Date.now().toString(36); S.tiere.push({ u, art: a.id, geh, name: "", pate: "", glueck: 70, t: jetzt() }); S.rang[S.ich] = (S.rang[S.ich] || 0) + 5; log(S.ich, `hat ein neues Tier geholt: ${a.name}`); tiereNeu(); setTimeout(() => tierMenu(u), 400); }, 8, null, 5); });
   }
@@ -1791,7 +1831,7 @@
     const liste = D().GEBAEUDE.filter(d => !d.fest && katVon(d) === katWahl).map(d => {
       const passt = d.w <= p.w && d.h <= p.h, zu = l < d.lv, anz = Object.values(S.bau).filter(b => b.id === d.id).length, schon = anz >= MAX_GLEICH;   /* Pipo 17.12.: «jedes Gebäude min. 4 Mal bauen können» */
       const nicht = zu ? `ab Level ${d.lv}` : !passt ? "Platz zu klein" : schon ? `schon ${MAX_GLEICH} Mal gebaut` : "";
-      return `<button class="kh-geb${nicht ? " zu" : ""}" data-geb="${d.id}" ${nicht ? "disabled" : ""}><img src="${gebUrl(d)}" alt=""><b>${E(d.name)}</b><small>${nicht || (anz ? `${anz} von ${MAX_GLEICH} gebaut` : E(d.macht))}</small>${d.geh ? `<span class="kh-zoo">Tierpark</span>` : ""}<span class="kh-kost">${Object.entries(d.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`;
+      return `<button class="kh-geb${nicht ? " zu" : ""}" data-geb="${d.id}" ${nicht ? `data-nein="${E(nicht)}"` : ""}><img src="${gebUrl(d)}" alt=""><b>${E(d.name)}</b><small>${nicht || (anz ? `${anz} von ${MAX_GLEICH} gebaut` : E(d.macht))}</small>${d.geh ? `<span class="kh-zoo">Tierpark</span>` : ""}<span class="kh-kost">${Object.entries(d.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`;
     }).join("");
     menu("Was baut die Klasse hier?", `<p>Bauplatz ${p.w} × ${p.h}. Du schlägst ein Gebäude vor, ein anderes Kind sagt Ja, dann bringen alle Sachen.</p>${tabs}<div class="kh-gebs">${liste}</div>`, [], true);
     ov.querySelectorAll("[data-kat]").forEach(b => b.onclick = () => bauKatalog(p, b.dataset.kat));
@@ -1808,20 +1848,61 @@
     const gelagert = Object.entries(S.dekoLager).filter(([, n]) => n > 0);
     const lagerHtml = gelagert.length ? `<div class="kh-titel2">Aus dem Dekolager (gratis)</div><div class="kh-gebs">${gelagert.map(([id, n]) => `<button class="kh-geb kh-deko" data-ausl="${id}"><img src="${dekoUrl(id)}" alt=""><b>${E((D().DEKO.find(d => d.id === id) || { name: { sternbrunnen: "Sternenbrunnen", goldstatue: "Goldener Esel", sternbogen: "Sternenbogen", wochenpokal: "Wochenpokal" }[id] || id }).name)}</b><small>${n}× im Lager</small></button>`).join("")}</div><div class="kh-titel2">Neu machen</div>` : "";
     const liste = D().DEKO.filter(d => !d.stern).map(d => { const zu = l < d.lv, ok = Object.entries(d.kosten).every(([k, v]) => (S.lager[k] || 0) >= v);
-      return `<button class="kh-geb kh-deko${zu || !ok ? " zu" : ""}" data-deko="${d.id}" ${zu || !ok ? "disabled" : ""}><img src="${dekoUrl(d.id)}" alt=""><b>${E(d.name)}</b><small>${zu ? `ab Level ${d.lv}` : !ok ? "zu wenig im Lager" : ""}</small><span class="kh-kost">${Object.entries(d.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`; }).join("");
+      return `<button class="kh-geb kh-deko${zu || !ok ? " zu" : ""}" data-deko="${d.id}" ${zu ? `data-nein="Erst ab Level ${d.lv}"` : !ok ? `data-nein="${E(fehltText(d.kosten))}"` : ""}><img src="${dekoUrl(d.id)}" alt=""><b>${E(d.name)}</b><small>${zu ? `ab Level ${d.lv}` : !ok ? "zu wenig im Lager" : ""}</small><span class="kh-kost">${Object.entries(d.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`; }).join("");
     menu("Dorf schmücken", `${lagerHtml}<div class="kh-gebs">${liste}</div>`, [], true);
     ov.querySelectorAll("[data-ausl]").forEach(b => b.onclick = () => { const id = b.dataset.ausl; S.dekoLager[id]--; S.deko.push({ id, x, y }); log(S.ich, "hat Deko aus dem Lager aufgestellt"); speichern(); zu(); funken(x * T + 8, y * T, "#f0c040"); });
     ov.querySelectorAll("[data-deko]").forEach(b => b.onclick = () => { const d = D().DEKO.find(d => d.id === b.dataset.deko); for (const [k, v] of Object.entries(d.kosten)) S.lager[k] -= v; S.deko.push({ id: d.id, x, y }); S.rang[S.ich] = (S.rang[S.ich] || 0) + 2; S.xp += 3; log(S.ich, `hat ${d.name} aufgestellt`); speichern(); zu(); oben(); funken(x * T + 8, y * T, "#f0c040"); });
   }
 
   /* ================= Fenster ================= */
+  /* Pipo 18.12.: «beim Rathaus mehr Ordnung ins Menü» → Knöpfe mit gruppe erscheinen unter Reitern, Knöpfe ohne gruppe stehen immer oben */
+  const menuReiter = {};
   function menu(titel, html, knoepfe, breit){
     const m = ov.querySelector(".kh-menu");
     m.className = "kh-menu" + (breit ? " breit" : ""); m.hidden = false;
-    m.innerHTML = `<div class="kh-mk"><b>${E(titel)}</b><button class="kh-x" data-act="zu" aria-label="Schliessen">×</button></div><div class="kh-mi">${html}</div>${knoepfe.length ? `<div class="kh-mknoepfe">${knoepfe.map((k, i) => `<button class="kh-knopf${k.cls ? " " + k.cls : ""}" data-k="${i}" ${k.nein ? "disabled" : ""}><b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`).join("")}</div>` : ""}`;
+    const gr = [...new Set(knoepfe.filter(k => k.gruppe).map(k => k.gruppe))], wahl = gr.includes(menuReiter[titel]) ? menuReiter[titel] : gr[0];
+    const kn = (k, i) => `<button class="kh-knopf${k.cls ? " " + k.cls : ""}" data-k="${i}" ${k.gruppe ? `data-gr="${E(k.gruppe)}"` : ""} ${k.gruppe && k.gruppe !== wahl ? "hidden" : ""} ${k.nein ? `data-nein="${E(k.nein)}"` : ""}><b>${E(k.t)}</b><small>${E(k.nein || k.sub || "")}</small></button>`;
+    const reiter = gr.length > 1 ? `<div class="kh-buchreiter kh-mreiter">${gr.map(g => `<button data-reiter="${E(g)}" class="${g === wahl ? "an" : ""}">${E(g)}</button>`).join("")}</div>` : "";
+    const oben = knoepfe.map((k, i) => k.gruppe ? "" : kn(k, i)).join(""), unten = knoepfe.map((k, i) => k.gruppe ? kn(k, i) : "").join("");
+    m.innerHTML = `<div class="kh-mk"><b>${E(titel)}</b><button class="kh-x" data-act="zu" aria-label="Schliessen">×</button></div><div class="kh-mi">${html}</div>${knoepfe.length ? `<div class="kh-mknoepfe">${oben}${reiter}${unten}</div>` : ""}`;
     knoepfe.forEach((k, i) => { const b = m.querySelector(`[data-k="${i}"]`); if (b) b.onclick = e => { letzteArbeit = k.t || ""; return k.go(e); }; });
+    m.querySelectorAll("[data-reiter]").forEach(b => b.onclick = () => { const g = b.dataset.reiter; menuReiter[titel] = g;
+      m.querySelectorAll("[data-reiter]").forEach(x => x.classList.toggle("an", x === b)); m.querySelectorAll("[data-gr]").forEach(x => x.hidden = x.dataset.gr !== g); });
   }
   function zu(){ const m = ov && ov.querySelector(".kh-menu"); if (m){ m.hidden = true; m.innerHTML = ""; } }
+  /* Pipo 18.12.: «wenn etwas nicht geht, gib dem Spieler einen Hinweis» → gesperrte Knöpfe lassen sich antippen und sagen, was fehlt und wo man es bekommt */
+  function fehltText(kosten){
+    const f = Object.entries(kosten || {}).find(([k, v]) => (S.lager[k] || 0) < v);
+    return f ? `Zu wenig ${(D().SACHEN[f[0]] || { name: f[0] }).name}: ${f[1]} nötig, im Lager ${S.lager[f[0]] || 0}` : "Zu wenig im Lager";
+  }
+  function woHer(k){
+    const SA = D().SACHEN, n = (SA[k] || { name: k }).name;
+    if (pflanzeDef(k)) return `${n} wächst auf den Feldern: säen, giessen und ernten.`;
+    if (k === "holz") return "Holz gibt es im Wald: Bäume fällen. Holzfäller Sepp hilft auch.";
+    if (k === "stein") return "Stein gibt es im Steinbruch. Steinmetz Toni hilft auch.";
+    if (k === "taler") return "Taler verdient ihr mit dem Zug am Bahnhof, auf dem Dorfmarkt und mit Bestellungen.";
+    if (fischDef(k)) return `${n} fängt man beim Angeln am Bach oder am See.`;
+    const Z = (window.KlassenHofInnen || {})._ZWECK || {}, ort = Object.keys(Z).filter(id => (Z[id].a || []).some(a => a.aus && a.aus[k]) && gebDef(id)).map(gebDef).sort((a, b) => a.lv - b.lv)[0];
+    if (!ort) return "";
+    const da = Object.values(S.bau).some(b => b.id === ort.id && b.fertig);
+    return da ? `${n} macht man in: ${ort.name}. Geh hinein und stelle es dort her.` : `${n} macht man in: ${ort.name}. Das habt ihr noch nicht: baut das Gebäude zuerst${lv() < ort.lv ? ` (ab Level ${ort.lv})` : ""}.`;
+  }
+  function erklaer(t){
+    t = String(t || ""); const SA = D().SACHEN;
+    if (/staubig/i.test(t)) return t + ". Tippe draussen auf das Gebäude und wähle «Putzen und flicken».";
+    if (/Sterne/.test(t)) return t + ". Sterne verdient ihr mit den Übungen und Spielen im Schülerbereich.";
+    const lvM = t.match(/level (\d+)/i);
+    if (lvM) return `Das geht erst ab Level ${lvM[1]} (jetzt Level ${lv()}). Das Dorf steigt auf, wenn ihr arbeitet, baut und die Klasse Sterne sammelt.`;
+    if (/Platz zu klein/.test(t)) return "Dieses Gebäude ist zu gross für diesen Bauplatz. Wähle einen grösseren Bauplatz.";
+    if (/schon \d+ Mal/.test(t)) return t + ". Mehr davon geht nicht: baut lieber etwas anderes.";
+    if (/Zaun/.test(t)) return t + ". Tippe draussen auf das Gehege und wähle «Zaun bauen».";
+    if (/Tiere kaufen/.test(t)) return t + ". Tippe draussen auf das Gebäude und wähle «Tier kaufen».";
+    if (/Plätze belegt/.test(t)) return t + ". Wenn etwas fertig ist, tippe auf «Abholen».";
+    const ids = Object.keys(SA).filter(k => SA[k] && SA[k].name && t.includes(SA[k].name)).sort((a, b) => SA[b].name.length - SA[a].name.length);
+    if (ids.length){ const w = woHer(ids[0]); if (w) return `${t}. ${w}`; }
+    if (/im Lager/.test(t)) return t + ". Schau unten im Lager, was fehlt.";
+    return t;
+  }
   function hinweis(t, gross){ const h = document.createElement("div"); h.className = "kh-hinweis" + (gross ? " gross" : ""); h.innerHTML = `<img src="${eselUrl()}" alt=""><span>${E(t)}</span>`; ov.appendChild(h); setTimeout(() => h.remove(), gross ? 4200 : 2600); }
 
   /* Aufgaben: Mathe (Kopfrechnen, wie die Übungsprüfungen) oder Deutsch (Wörter aus dem Biber-Sprung) */
@@ -1833,7 +1914,20 @@
     const a = ov.querySelector(".kh-aufgabe"); a.hidden = false;
     const deutsch = S.lehrerFach === "mathe" ? false : S.lehrerFach === "deutsch" ? true : Math.random() < .5;   /* Pipo 17.12.: Mathe und Deutsch gemischt; Herr Wetter kann ein Fach für alle wählen */
     let info = { fach: "Mathe", thema: "Kopfrechnen" };
-    if (deutsch && window.HofDeutsch && (!window.BIBER_WOERTER || Math.random() < .7)){   /* Grammatik + Gross/Klein (hof-deutsch.js) */
+    const U = window.HofUebungen, wurf = Math.random();
+    if (U && (deutsch ? wurf < .45 : wurf < .7)){   /* Pipo 18.12.: «tausende verschiedene Mathe- und Deutsch-Übungen im Hintergrund» (hof-uebungen.js) */
+      const u = deutsch ? U.deutsch() : U.mathe(); info = { fach: deutsch ? "Deutsch" : "Mathe", thema: u.thema };
+      const kopf = `<div class="kh-at">${rh ? `Aufgabe ${rh.i} von ${rh.n} · ` : ""}${info.fach} · ${E(u.thema)}</div>`;
+      if (u.opts){
+        a.innerHTML = `<div class="kh-ak">${kopf}<div class="kh-wort kh-satz">${E(u.frage)}</div><div class="kh-wahl">${u.opts.map((o, i) => `<button data-i="${i}">${E(o)}</button>`).join("")}</div><button class="kh-link" data-act="abbrechen">Abbrechen</button></div>`;
+        a.querySelectorAll("[data-i]").forEach(b => b.onclick = () => ende(u.opts[+b.dataset.i] === u.richtig, u.loesung));
+      } else {
+        a.innerHTML = `<div class="kh-ak">${kopf}<div class="kh-wort kh-satz">${E(u.frage)}</div><div class="kh-wort"><input inputmode="${/^[\d.]+$/.test(u.richtig) ? "decimal" : "text"}" autocomplete="off" aria-label="Antwort" class="kh-ein"></div><button class="kh-los" data-act="pruefen">Fertig</button><button class="kh-link" data-act="abbrechen">Abbrechen</button></div>`;
+        const ein = a.querySelector("input"); setTimeout(() => ein.focus(), 30);
+        const go = () => ende(U.pruefen(ein.value, u.richtig), u.loesung);
+        ein.onkeydown = e => { if (e.key === "Enter") go(); }; a.querySelector("[data-act=pruefen]").onclick = go;
+      }
+    } else if (deutsch && window.HofDeutsch && (!window.BIBER_WOERTER || Math.random() < .64)){   /* Grammatik + Gross/Klein (hof-deutsch.js) */
       const d = window.HofDeutsch.neu(); info = { fach: "Deutsch", thema: d.thema };
       a.innerHTML = `<div class="kh-ak"><div class="kh-at">${rh ? `Aufgabe ${rh.i} von ${rh.n} · ` : ""}Deutsch · ${E(d.thema)}</div><div class="kh-wort kh-satz">${E(d.vor)}${d.wort === "?" ? `<span class="kh-luecke">?</span>` : `<b>${E(d.wort)}</b>`}${E(d.nach)}</div><div class="kh-wahl">${d.opts.map((o, i) => `<button data-i="${i}">${E(o)}</button>`).join("")}</div><button class="kh-link" data-act="abbrechen">Abbrechen</button></div>`;
       a.querySelectorAll("[data-i]").forEach(b => b.onclick = () => ende(d.opts[+b.dataset.i] === d.richtig, d.loesung));
@@ -1944,7 +2038,7 @@
   function open(opt = {}){
     if (ov) return;
     S = laden(); altLv = lv(); lagerVorher = { ...S.lager };
-    ov = document.createElement("div"); ov.className = "kh"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Klassenhof Sonnweid");
+    ov = document.createElement("div"); ov.className = "kh"; ov.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-nein]"); if (!b) return; e.stopPropagation(); e.preventDefault(); hinweis(erklaer(b.dataset.nein), true); }, true); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Klassenhof Sonnweid");
     ov.innerHTML = `<div class="kh-kopf"><button class="kh-zu" data-act="schliessen">‹ Zurück</button><b class="kh-name">Klassenhof Sonnweid</b><button class="kh-spieler" data-act="spieler"></button><div class="kh-lv" data-act="level" role="button" tabindex="0" title="Was braucht es bis zum nächsten Level?"></div><div class="kh-gl"></div><div class="kh-fach"></div></div>
       <div class="kh-welt"><canvas></canvas><div class="kh-zoom"><button data-act="zoomrein" aria-label="Näher">+</button><button data-act="zoomraus" aria-label="Weiter weg">−</button><button data-act="chat" class="kh-chatknopf" aria-label="Chat">Chat</button></div><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
       <div class="kh-leiste"><button data-p="bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="auftraege"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button></div>`;
@@ -2057,7 +2151,7 @@
   }
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
-    _innen: () => ({ tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
