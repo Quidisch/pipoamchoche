@@ -1,7 +1,11 @@
 /* Klassenhof Sonnweid: gemeinsamer Online-Spielstand (Pipo 17.12.2026: «Spielstand bei allen immer gleich, alle arbeiten daran»;
    Pipo 18.12.: «Erst online-Spielstand bauen»).
    - Ein Dorf für die ganze Klasse: Firestore klassenhof/sonnweid { s: Spielstand als JSON-Text, v: Version, t: Serverzeit, n: Name }.
-   - Jede Änderung wird nach 1,5 s geschrieben. Ändern zwei Kinder gleichzeitig, werden die Änderungen zusammengeführt
+   - Pipo 18.12. abends: Tageslimit der Gratis-Datenbank erreicht («Quota exceeded»). Darum seit dann sparsam:
+     kein Dauer-Zuhören mehr (jede Änderung eines Kindes kostete bei jedem anderen Kind einen Lesevorgang),
+     sondern Abholen alle ABHOLEN ms; eigene Änderungen gesammelt spätestens nach SAMMELN ms geschrieben;
+     «Wer ist online» alle DA_TAKT ms. Bei «Quota exceeded» ruht die Verbindung PAUSE ms, das Spiel läuft auf dem Gerät weiter.
+   - (früher: jede Änderung nach 1,5 s geschrieben.) Ändern zwei Kinder gleichzeitig, werden die Änderungen zusammengeführt
      (3-Wege-Zusammenführung: Lager, Baupunkte und Beiträge werden addiert, sonst gilt die neuere eigene Änderung).
    - Wer online ist: klassenhofDa/{uid} { n, a (Figur), x, y, t }. Andere Kinder laufen als Figuren auf dem Hof.
    - Sicherung: einmal pro Tag klassenhofSicher/sonnweid-JJJJMMTT (nur anlegen, nie überschreiben).
@@ -71,6 +75,10 @@
   }
 
   /* ---------- Verbindung ---------- */
+  const ABHOLEN = 60000, SAMMELN = 20000, DA_TAKT = 60000, DA_FENSTER = 150000, PAUSE = 15 * 60000;
+  let ruhtBis = 0, abholUhr = 0, daLaeuft = false;
+  const ruht = () => Date.now() < ruhtBis;
+  const fehlerPruefen = e => { if (e && (e.code === "resource-exhausted" || /quota/i.test(e.message || ""))) ruhtBis = Date.now() + PAUSE; };
   let warte = 1500, N = null, F = null, db = null, uid = "", ref = null, unsub = null, base = null, v = 0, timer = 0, schreibt = false, nochmal = false, daUhr = 0, aktiv = false, gesichert = "";
   const status = { an: false, fehler: "" };
   const tag = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; };
@@ -90,30 +98,42 @@
       const c = await N.verbinden(); F = c.F; db = c.db; uid = c.uid;
       if (!aktiv) return;
       ref = F.doc(db, "klassenhof", DORF);
-      unsub = F.onSnapshot(ref, snap => {
-        status.an = true; status.fehler = "";
-        if (!snap.exists()){ if (base === null){ base = {}; v = 0; planen(0); } return; }
-        const d = snap.data(); if (base !== null && d.v <= v) return;
-        let r; try { r = JSON.parse(d.s); } catch (e){ return; }
-        const { S } = I(); if (!S) return;
-        if (base === null){ base = r; v = d.v; uebernehmen(r); return; }   /* erstes Laden: der Stand der Klasse gilt */
-        const m = merge(base, geteilt(S), r); base = r; v = d.v; uebernehmen(m);
-        if (!gleich(m, r)) planen();
-      }, e => { status.an = false; status.fehler = e.code || "fehler"; });
-      daTakt(); daUhr = setInterval(daTakt, 10000);
+      await abholen();
+      abholUhr = setInterval(abholen, ABHOLEN);
+      daTakt(); daUhr = setInterval(daTakt, DA_TAKT);
     } catch (e){ status.an = false; status.fehler = "offline"; aktiv = false; }
   }
+  /* Spielstand der Klasse holen (1 Lesevorgang) */
+  function empfang(snap){
+    status.an = true; status.fehler = "";
+    if (!snap.exists()){ if (base === null){ base = {}; v = 0; planen(0); } return; }
+    const d = snap.data(); if (base !== null && d.v <= v) return;
+    let r; try { r = JSON.parse(d.s); } catch (e){ return; }
+    const { S } = I(); if (!S) return;
+    if (base === null){ base = r; v = d.v; uebernehmen(r); return; }   /* erstes Laden: der Stand der Klasse gilt */
+    const m = merge(base, geteilt(S), r); base = r; v = d.v; uebernehmen(m);
+    if (!gleich(m, r)) planen();
+  }
+  async function abholen(){
+    if (!ref || document.hidden || ruht() || schreibt) return;
+    try { empfang(await F.getDoc(ref)); }
+    catch (e){ status.an = false; status.fehler = e.code || "fehler"; fehlerPruefen(e); }
+  }
+  function sichtbar(){ if (!aktiv || !ref) return; if (document.hidden){ if (timer) { clearTimeout(timer); timer = 0; schreiben(); } } else abholen(); }
+  document.addEventListener("visibilitychange", sichtbar);
   function stop(){
-    aktiv = false; if (unsub) unsub(); unsub = null; clearInterval(daUhr); clearTimeout(timer);
+    aktiv = false; if (unsub) unsub(); unsub = null; clearInterval(daUhr); clearInterval(abholUhr); clearTimeout(timer); timer = 0;
     if (ref && base !== null) schreiben();
     if (F && db && uid) F.deleteDoc(F.doc(db, "klassenhofDa", uid)).catch(() => {});
     base = null; v = 0; ref = null;
   }
-  function planen(ms = 1500){ if (!ref || base === null) return; clearTimeout(timer); timer = setTimeout(schreiben, ms); }
+  /* Änderungen sammeln: geschrieben wird spätestens SAMMELN ms nach der ersten Änderung (nicht bei jeder Änderung neu warten) */
+  function planen(ms = SAMMELN){ if (!ref || base === null) return; if (timer && ms >= SAMMELN) return; clearTimeout(timer); timer = setTimeout(() => { timer = 0; schreiben(); }, Math.max(ms, ruht() ? ruhtBis - Date.now() : 0)); }
   const geaendert = () => planen();
 
   async function schreiben(){
     if (!ref || base === null) return;
+    if (ruht()){ planen(ruhtBis - Date.now()); return; }
     if (schreibt){ nochmal = true; return; }
     schreibt = true;
     try {
@@ -132,23 +152,25 @@
       if (erg.s && gesichert !== tag()){ gesichert = tag(); const sd = F.doc(db, "klassenhofSicher", `${DORF}-${tag()}`); F.getDoc(sd).then(x => x.exists() ? null : F.setDoc(sd, { s: erg.s, t: F.serverTimestamp() })).catch(() => {}); }
       status.an = true;
       warte = 1500;
-    } catch (e){ status.fehler = e.code || e.message || "fehler"; warte = Math.min(60000, warte * 2); nochmal = true; }   /* gleichzeitig geschrieben: später nochmals */
-    finally { schreibt = false; if (nochmal){ nochmal = false; planen(status.fehler ? warte : 300); } }
+    } catch (e){ status.fehler = e.code || e.message || "fehler"; fehlerPruefen(e); warte = Math.min(60000, warte * 2); nochmal = true; }   /* gleichzeitig geschrieben: später nochmals */
+    finally { schreibt = false; if (nochmal){ nochmal = false; planen(status.fehler ? Math.max(warte, SAMMELN) : SAMMELN); } }
   }
 
   /* ---------- Wer ist online ---------- */
   async function daTakt(){
-    if (!F || !db || document.hidden) return;
+    if (!F || !db || document.hidden || ruht() || daLaeuft) return;
+    daLaeuft = true;
     const { S, leute } = I(); if (!S) return;
     const ich = leute().find(l => l.ich); let aus = "";
     try { aus = localStorage.getItem("schueler.hof.vorschau.aus") || ""; } catch (e){}
     try {
       await F.setDoc(F.doc(db, "klassenhofDa", uid), { n: String(S.ich || "Du").slice(0, 20), a: aus.slice(0, 200), x: Math.round(ich ? ich.x : 0), y: Math.round(ich ? ich.y : 0), t: F.serverTimestamp() });
-      const q = F.query(F.collection(db, "klassenhofDa"), F.where("t", ">", F.Timestamp.fromMillis(Date.now() - 40000)), F.limit(40));
+      const q = F.query(F.collection(db, "klassenhofDa"), F.where("t", ">", F.Timestamp.fromMillis(Date.now() - DA_FENSTER)), F.limit(40));
       const sn = await F.getDocs(q), andere = [];
       sn.forEach(d => { if (d.id === uid) return; const x = d.data(); let a = null; try { a = x.a ? JSON.parse(x.a) : null; } catch (e){} andere.push({ id: d.id, n: x.n || "Kind", aus: a, x: x.x, y: x.y }); });
       if (window.KlassenHof._echte) KlassenHof._echte(andere);
-    } catch (e){}
+    } catch (e){ fehlerPruefen(e); }
+    daLaeuft = false;
   }
 
   window.KlassenHofOnline = { start, stop, geaendert, status, _merge: merge, _einspielen: einspielen, DORF };
