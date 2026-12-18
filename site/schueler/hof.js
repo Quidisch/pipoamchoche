@@ -1007,7 +1007,10 @@
     if (diff < 7) return `${["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][d.getDay()]} ${uhr}`;
     return `${d.getDate()}.${d.getMonth() + 1}. ${uhr}`;
   }
-  function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); S.log.unshift({ n, w, t: Date.now() }); S.log = S.log.slice(0, 30);
+  /* Pipo 18.12.: «meine Mutationen will ich nicht im Chat»: was Pipo (angemeldetes Konto oder Herr Wetter mit Passwort) ändert, kommt nicht in die Meldungen */
+  const PIPO_MAIL = ["ph.wetter@bluewin.ch", "ph.wetter@icloud.com"];
+  function pipoStill(n){ if (n === "Herr Wetter") return true; try{ const k = JSON.parse(localStorage.getItem("konto.stand")); return !!(k && k.uid && PIPO_MAIL.includes(k.mail)); }catch(e){ return false; } }
+  function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); if (!pipoStill(n)){ S.log.unshift({ n, w, t: Date.now() }); S.log = S.log.slice(0, 30); }
     const d = {}; if (lagerVorher) for (const k of new Set([...Object.keys(S.lager), ...Object.keys(lagerVorher)])){ const v = (S.lager[k] || 0) - (lagerVorher[k] || 0); if (v) d[k] = v; }
     if (Object.keys(d).length){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || [])].slice(0, 60); }
     lagerVorher = { ...S.lager }; }
