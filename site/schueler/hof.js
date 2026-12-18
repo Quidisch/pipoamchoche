@@ -161,6 +161,12 @@
     elefant: [["..BBBB..........", ".BBBBBBBBBBBBB..", "BBEBBBBBBBBBBBB.", "BBBBBBBBBBBBBBBT", "BLBBBBBBBBBBBBBT", "BB.BBBBBBBBBBBB.", "B..BBBBBBBBBBBB.", "B..BBB..BBB.BBB.", "N..BBB..BBB.BBB.", "...DDD..DDD.DDD."], ["..BBBB..........", ".BBBBBBBBBBBBB..", "BBEBBBBBBBBBBBB.", "BBBBBBBBBBBBBBBT", "BLBBBBBBBBBBBBB.", ".B.BBBBBBBBBBBBT", ".B.BBBBBBBBBBBB.", ".B.BBB..BBB.BBB.", ".N.BBB..BBB.BBB.", "...DDD..DDD.DDD."]],
     giraffe: [[".H.H........", ".BBB........", "BEBBB.......", "NBBB........", "..BB........", "..BB........", "..BB........", "..BBB.......", "..BBBBBBBB..", "..BBBBBBBBBT", "..BBBBBBBBB.", "..LLLLLLLLB.", "..B.B...B.B.", "..B.B...B.B.", "..B.B...B.B.", "..D.D...D.D."], [".H.H........", ".BBB........", "BEBBB.......", "NBBB........", "..BB........", "..BB........", "..BB........", "..BBB.......", "..BBBBBBBB..", "..BBBBBBBBB.", "..BBBBBBBBBT", "..LLLLLLLLB.", "...B.B.B.B..", "...B.B.B.B..", "...B.B.B.B..", "...D.D.D.D.."]],
     hals: [[".B.B.....", ".BBB.....", "BEBB.....", "NBBB.....", ".BBB.....", ".BBB.....", ".BBBBBBB.", ".BBBBBBBT", ".BBBBBBB.", ".LLLLLLB.", ".B.B.B.B.", ".D.D.D.D."], [".B.B.....", ".BBB.....", "BEBB.....", "NBBB.....", ".BBB.....", ".BBB.....", ".BBBBBBB.", ".BBBBBBBT", ".BBBBBBB.", ".LLLLLLB.", "..BB.BB..", "..DD.DD.."]],
+    /* Pipo 18.12. «300 Tiere»: Insekten, Falter, Krebse/Spinnen, Quallen/Kraken, Kängurus */
+    insekt: [["N..PPPP..", ".BBPPPPPP", "BEBPPPPPP", ".D.D.D.D."], ["N..PPPP..", ".BBPPPPPP", "BEBPPPPPP", "D.D.D.D.."]],
+    falter: [["P......P", "PP.N..PP", "PPLBBLPP", "PPLBBLPP", ".PLBBLP.", "..PBBP..", "...BB..."], ["........", "...N....", "..PBBP..", ".PPBBPP.", ".PLBBLP.", "..PBBP..", "...BB..."]],
+    krebs: [[".L.....L.", "LL.....LL", ".BB.E.BB.", "..PPPPP..", ".PPPPPPP.", "D.D.D.D.D"], ["L.......L", ".LL...LL.", "..BEB.B..", "..PPPPP..", ".PPPPPPP.", ".D.D.D.D."]],
+    qualle: [[".BBBBB.", "BLLLLLB", "BBEBEBB", ".T.T.T.", ".T.T.T.", "T.T.T.."], [".BBBBB.", "BLLLLLB", "BBEBEBB", ".T.T.T.", "T.T.T.T", ".T.T.T."]],
+    kaenguru: [[".B.......", ".BB......", "BEBB.....", "NBBB.....", "..BBB....", "..BLBB...", "..BLBBB..", "..BBBBBT.", "..BB..TT.", ".DDD...TT"], [".B.......", ".BB......", "BEBB.....", "NBBB.....", "..BBB....", "..BLBB...", "..BLBBB..", "..BBBBBBT", "...BB..TT", "..DD....."]],
     schlange: [["..........BB", ".BBB.....BEB", "BBLBB...BBN.", "B...BB.BB...", "TB...BBB....", ".T..........",], ["...........B", "..BBB....BBE", ".BBLBB..BBN.", "BB...BBBB...", "T...........", "............"]]
   };
   function tierArt(id){ return (D().TIERARTEN || []).find(a => a.id === id); }
@@ -406,12 +412,14 @@
       R(g, 2, y0 + H - 4, W - 2, 4, "rgba(0,0,0,.18)");
       const form = a.form;
       if (form === "gehege"){
-        const geh = a.geh, boden = { voliere: ["#5aa843", "#4e9a3a"], nachthaus: ["#2a3a5a", "#1e2a44"], wald: ["#4a9a3a", "#3f8530"], berg: ["#a8a49c", "#8a867e"], dschungel: ["#2e7a34", "#245a28"], savanne: ["#d8b860", "#c8a048"], polar: ["#e8f0f4", "#c8d8e4"], aquarium: ["#3f8fd0", "#2e6ab0"], terrarium: ["#e0c890", "#c8a870"] }[geh] || ["#5aa843", "#4e9a3a"];
-        const glas = geh === "aquarium" || geh === "terrarium" || geh === "nachthaus";
+        const geh = a.geh, boden = { streichel: ["#7ac04a", "#d8b860"], insekten: ["#5aa843", "#8ad060"], wueste: ["#e8c878", "#d0a858"], meer: ["#2a5aa0", "#1e4080"], outback: ["#c8703a", "#a85a2e"], sumpf: ["#4a7a3a", "#3a6a5a"], bambus: ["#4e9a3a", "#3f8530"], fluss: ["#5aa843", "#4e9a3a"], voliere: ["#5aa843", "#4e9a3a"], nachthaus: ["#2a3a5a", "#1e2a44"], wald: ["#4a9a3a", "#3f8530"], berg: ["#a8a49c", "#8a867e"], dschungel: ["#2e7a34", "#245a28"], savanne: ["#d8b860", "#c8a048"], polar: ["#e8f0f4", "#c8d8e4"], aquarium: ["#3f8fd0", "#2e6ab0"], terrarium: ["#e0c890", "#c8a870"] }[geh] || ["#5aa843", "#4e9a3a"];
+        const glas = geh === "aquarium" || geh === "terrarium" || geh === "nachthaus" || geh === "insekten" || geh === "meer";
         if (glas){
           R(g, 1, y0 + 4, W - 2, H - 5, "#4a5a64"); R(g, 3, y0 + 8, W - 6, H - 12, boden[0]);
           for (let k = 0; k < 18; k++){ seed = k + 5; R(g, 3 + rnd() * (W - 8), y0 + H - 8 + rnd() * 3, 2, 2, boden[1]); }
           if (geh === "nachthaus"){ kreis(g, W - 12, y0 + 14, 4, "#f8f0c0"); kreis(g, W - 10, y0 + 13, 3, "#2a3a5a"); for (const [sx, sy] of [[10, 12], [22, 16], [34, 11], [16, 20]]) R(g, sx, y0 + sy, 1, 1, "#f8f0c0"); R(g, 6, y0 + H - 12, 14, 3, "#3a2a22"); }
+          else if (geh === "meer"){ for (let k = 5; k < W - 6; k += 7){ R(g, k, y0 + H - 12, 3, 6, ["#e86a6a", "#f0a040", "#c870d8"][k % 3]); R(g, k + 1, y0 + H - 15, 1, 3, "#e86a6a"); } for (let k = 0; k < 5; k++) R(g, 8 + k * 7, y0 + 12 + (k % 3) * 4, 1, 1, "#a8dcf8"); }
+          else if (geh === "insekten"){ for (let k = 4; k < W - 4; k += 6){ R(g, k, y0 + H - 14, 1, 10, "#3f8a34"); R(g, k - 1, y0 + H - 16, 3, 3, ["#f0c040", "#e86aa0", "#f8f8f8"][k % 3]); } R(g, 6, y0 + 12, W - 14, 2, "#8a5a32"); }
           else if (geh === "aquarium"){ for (let k = 6; k < W - 6; k += 9){ R(g, k, y0 + H - 14, 1, 10, "#3f8a34"); R(g, k + 1, y0 + H - 18, 1, 6, "#5ab84a"); } }
           else { R(g, 6, y0 + H - 14, 8, 4, "#8a5a32"); R(g, W - 14, y0 + H - 12, 3, 8, "#4a9a34"); R(g, W - 16, y0 + H - 14, 7, 2, "#5ab84a"); }
           R(g, 3, y0 + 8, 4, 2, "rgba(255,255,255,.5)"); R(g, 0, y0 + 2, W, 3, "#5e6a74"); R(g, 4, y0, W - 8, 2, "#7e8a94");
@@ -424,6 +432,12 @@
           if (geh === "dschungel"){ R(g, W - 14, y0 - 4, 3, 24, "#6a4228"); for (const [dx, dy] of [[-8, -6], [4, -6], [-6, -1], [6, -2]]) oval(g, W - 13 + dx, y0 - 4 + dy + 4, 6, 2, "#3f8a34"); R(g, 6, y0 + 6, 2, 16, "#a8743f"); R(g, 18, y0 + 6, 2, 16, "#a8743f"); R(g, 5, y0 + 6, 16, 2, "#c8955a"); R(g, 5, y0 + 13, 16, 2, "#c8955a"); for (let k = 0; k < 3; k++) linie(g, 24 + k * 6, y0 + 2, 26 + k * 6, y0 + 16, "#4a9a34"); }
           if (geh === "savanne"){ R(g, W - 16, y0 + 4, 2, 14, "#6a4228"); oval(g, W - 15, y0 + 2, 12, 3, "#5a8a34"); oval(g, W - 15, y0 + 1, 9, 2, "#78a848"); oval(g, 14, y0 + H - 12, 10, 4, "#3f8fd0"); oval(g, 13, y0 + H - 13, 6, 2, "#5fb0e8"); }
           if (geh === "voliere"){ R(g, W / 2 - 1, y0 - 10, 2, H, "#6a4228"); oval(g, W / 2, y0 - 10, 12, 5, "#3f8a34"); oval(g, W / 2 - 2, y0 - 11, 7, 3, "#5ab84a"); oval(g, 12, y0 + H - 12, 7, 3, "#5fb0e8"); }
+          if (geh === "streichel"){ R(g, 6, y0 + 6, 14, 10, "#c8955a"); R(g, 5, y0 + 4, 16, 3, "#a83a2a"); R(g, 11, y0 + 11, 4, 5, "#5a3a22"); oval(g, W - 12, y0 + H - 10, 7, 3, "#e8d070"); }
+          if (geh === "wueste"){ for (const [kx, ky] of [[8, 10], [W - 12, 6]]){ R(g, kx, y0 + ky, 3, 12, "#4a9a3a"); R(g, kx - 3, y0 + ky + 4, 3, 2, "#4a9a3a"); R(g, kx - 3, y0 + ky + 1, 2, 4, "#4a9a3a"); R(g, kx + 3, y0 + ky + 6, 3, 2, "#4a9a3a"); R(g, kx + 4, y0 + ky + 3, 2, 4, "#4a9a3a"); } oval(g, W / 2, y0 + H - 8, 10, 3, "#f0d898"); }
+          if (geh === "outback"){ R(g, W - 14, y0 - 6, 2, 22, "#d8d0c0"); oval(g, W - 13, y0 - 6, 9, 4, "#7a9a6a"); oval(g, W - 16, y0 - 2, 6, 3, "#8aaa7a"); g.drawImage(felsBild(53, 14, 9, "rot"), 4, y0 + 6); }
+          if (geh === "sumpf"){ oval(g, 14, y0 + H - 12, 11, 5, "#3a6a6a"); oval(g, 13, y0 + H - 13, 7, 2, "#5a9a8a"); for (let k = 0; k < 7; k++){ R(g, W - 20 + k * 3, y0 + 4 + (k % 2) * 2, 1, 12, "#8a9a4a"); R(g, W - 20 + k * 3, y0 + 3 + (k % 2) * 2, 1, 3, "#6a4a2a"); } }
+          if (geh === "bambus"){ for (let k = 0; k < 5; k++){ const bx = W - 22 + k * 4; R(g, bx, y0 - 12 + (k % 2) * 3, 2, 30, "#7ab84a"); for (let y = 0; y < 30; y += 6) R(g, bx, y0 - 12 + (k % 2) * 3 + y, 2, 1, "#4a8a2a"); oval(g, bx + 3, y0 - 10 + (k % 2) * 3, 3, 1, "#5aa83a"); } R(g, 6, y0 + 8, 10, 6, "#6a4228"); R(g, 5, y0 + 6, 12, 2, "#a83a2a"); }
+          if (geh === "fluss"){ R(g, 2, y0 + H / 2, W - 4, 7, "#3f8fd0"); R(g, 2, y0 + H / 2, W - 4, 1, "#a8dcf8"); for (let k = 0; k < 4; k++) R(g, 6 + k * 10, y0 + H / 2 + 3, 3, 1, "#c8ecff"); oval(g, W - 10, y0 + 8, 5, 3, "#8a8a94"); oval(g, 8, y0 + H - 6, 4, 2, "#a8a8b0"); }
           if (geh === "polar"){ R(g, 3, y0 + H - 18, W - 6, 14, "#5fa8e0"); R(g, 3, y0 + H - 18, W - 6, 2, "#a8dcf8"); R(g, 8, y0 + H - 14, 12, 4, "#f8f8f8"); R(g, W - 22, y0 + H - 10, 10, 3, "#f8f8f8"); oval(g, W - 12, y0 + 9, 8, 6, "#f8f8f8"); }
           /* Zaun hinten + Seiten */
           const zf = geh === "polar" ? ["#9ab8cc", "#c8dce8"] : geh === "berg" ? ["#7e7e88", "#a4a4ae"] : ["#6a4228", "#b07a44"];
@@ -1998,7 +2012,7 @@
   }
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
-    _innen: () => ({ bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
