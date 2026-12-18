@@ -110,7 +110,6 @@
       </div>
       ${ONLINE_AUS ? `<p class="kr-pause">${AUS_TEXT}</p>` : ""}
       <p class="kr-klein">Deine Rennsterne: ★ ${best} von ${von} · <button class="kr-link" data-act="tausch">Sterne und Taler tauschen</button></p>
-      ${window.Mitnehmen ? `<div class="kr-mit">${Mitnehmen.knopf()}</div>` : ""}
     </div>`;
   }
 
@@ -573,8 +572,6 @@
   function klick(e){
     const b = e.target.closest("button, [data-codeform]"); if (!b || b.disabled) return;
     if (b.dataset.k){ tippen(b.dataset.k); return; }
-    /* Pipo 18.12.: Spielstand mit Code mitnehmen (mitnehmen.js) */
-    if (b.hasAttribute("data-mitnehmen")){ Mitnehmen.oeffnen(() => { P = laden(); pruefen(); if (ov && ansicht === "menu") zeige("menu"); }); return; }
     if (b.dataset.stufe){ P.stufe = +b.dataset.stufe; speichern(); thema(G ? G.modusWahl : "solo"); return; }
     if (b.dataset.th){ P.thema = b.dataset.th; speichern(); thema(G ? G.modusWahl : "solo"); return; }
     if (b.dataset.slot){ ladenZeigen(b.dataset.slot); return; }

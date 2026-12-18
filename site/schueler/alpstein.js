@@ -354,7 +354,6 @@ function menu(){
     <div class="ab-reihe">${["w", "p"].map(id => k(id, SPIELE[id])).join("")}</div>
     <p class="ab-quer">Tipp: Dreh das Handy quer, dann ist das Bild grösser.</p>
     <p class="ab-tipp">${matchMedia("(hover:hover)").matches ? "Tipp: Mit der Maus über das Bild fahren, dann siehst du alles gross im Fernrohr." : "Tipp: Finger aufs Bild drücken und halten, dann siehst du alles gross im Fernrohr. Loslassen = deine Antwort."}</p>
-    ${window.Mitnehmen ? `<div class="ab-mit">${Mitnehmen.knopf()}</div>` : ""}
   </div>`;
 }
 const zeitText = s => { s = Math.round(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -364,8 +363,6 @@ function onClick(e){
   if (b.hasAttribute("data-zu")){ close(); return; }
   if (b.hasAttribute("data-menu")){ menu(); return; }
   if (b.hasAttribute("data-ton")){ P.ton = !P.ton; save(); setTon(); return; }
-  /* Pipo 18.12.: Spielstand mit Code mitnehmen (mitnehmen.js) */
-  if (b.hasAttribute("data-mitnehmen")){ Mitnehmen.oeffnen(() => { P = Object.assign({ best: {}, sterne: {}, ton: true, gesehen: [] }, LS.get(KEY, {}) || {}); if (ov && !G) menu(); }); return; }
   if (b.dataset.start){ ton("klick"); const id = b.dataset.start;
     /* Pipo 10.12.: gleiches Passwort wie Biber-Sprung, einmal pro Gerät */
     if (!heuteFrei() && window.SpielPasswort?.gesperrt()){ SpielPasswort.fragen(ov, () => ov && start(id), SEPP_KLEIN); return; }
