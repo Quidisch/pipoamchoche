@@ -2041,8 +2041,9 @@
     if (fischDef(k)) return `${n} fängt man beim Angeln am Bach oder am See.`;
     const Z = (window.KlassenHofInnen || {})._ZWECK || {}, ort = Object.keys(Z).filter(id => (Z[id].a || []).some(a => a.aus && a.aus[k]) && gebDef(id)).map(gebDef).sort((a, b) => a.lv - b.lv)[0];
     if (!ort) return "";
+    const st = (Z[ort.id].a || []).find(a => a.aus && a.aus[k]), aus = st && st.ein ? ` (aus ${Object.entries(st.ein).map(([w, v]) => `${v} ${(SA[w] || { name: w }).name}`).join(" und ")})` : "";
     const da = Object.values(S.bau).some(b => b.id === ort.id && b.fertig);
-    return da ? `${n} macht man in: ${ort.name}. Geh hinein und stelle es dort her.` : `${n} macht man in: ${ort.name}. Das habt ihr noch nicht: baut das Gebäude zuerst${lv() < ort.lv ? ` (ab Level ${ort.lv})` : ""}.`;
+    return da ? `${n} macht man in: ${ort.name}${aus}. Geh hinein und stelle es dort her.` : `${n} macht man in: ${ort.name}${aus}. Das habt ihr noch nicht: baut das Gebäude zuerst${lv() < ort.lv ? ` (ab Level ${ort.lv})` : ""}.`;
   }
   function erklaer(t){
     t = String(t || ""); const SA = D().SACHEN;
@@ -2120,7 +2121,12 @@
 
   /* Kleine Bilder (Symbole) für Lager, Kosten und Katalog */
   const urlCache = {};
+  const urlZuWare = new Map();   /* Pipo 18.12.: Symbol antippen/darüberfahren = woher kommt die Ware */
   function symbolUrl(k){
+    if (urlCache["s" + k]) return urlCache["s" + k];
+    const u = symbolUrlNeu(k); urlZuWare.set(u, k); return u;
+  }
+  function symbolUrlNeu(k){
     return urlCache["s" + k] ||= (() => {
       const [c, gg] = leinwand(12, 12), f = (D().SACHEN[k] || {}).f || "#ccc";
       if (k === "holz"){ R(gg, 1, 4, 10, 4, "#8a5a32"); R(gg, 1, 4, 10, 1, "#b07a44"); R(gg, 9, 4, 2, 4, "#e0c08a"); R(gg, 2, 8, 9, 3, "#6a4228"); R(gg, 9, 8, 2, 3, "#e0c08a"); }
@@ -2220,6 +2226,20 @@
     boden = bodenEbene(S.land); neueLeute(); groesse(); oben();
     /* Symbole der Leiste als Pixelbilder */
     ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`; if (window.KlassenHofGlanz) ov.querySelector(".ic-buch").style.backgroundImage = `url(${KlassenHofGlanz.buchIcon()})`;
+    /* Waren-Symbol: Maus darüber = kurzer Satz, woher die Ware kommt; Antippen (ausserhalb von Knöpfen) = gleicher Satz */
+    const tipp = document.createElement("div"); tipp.className = "kh-tipp"; tipp.hidden = true; ov.appendChild(tipp);
+    const wareVon = el => el && el.tagName === "IMG" && urlZuWare.get(el.getAttribute("src"));
+    const tippZeig = (el, k) => { const n = (D().SACHEN[k] || { name: k === "taler" ? "Taler" : k }).name, w = woHer(k);
+      tipp.innerHTML = `<b>${E(n)}</b>${w ? `<span>${E(w)}</span>` : ""}`; tipp.hidden = false;
+      const r = el.getBoundingClientRect(), o = ov.getBoundingClientRect(), tw = Math.min(280, o.width - 16);
+      tipp.style.width = tw + "px"; tipp.style.left = Math.max(8, Math.min(o.width - tw - 8, r.left - o.left + r.width / 2 - tw / 2)) + "px";
+      const unten = r.bottom - o.top + 8, h = tipp.offsetHeight; tipp.style.top = (unten + h > o.height - 8 ? r.top - o.top - h - 8 : unten) + "px"; };
+    let tippBis = 0;
+    ov.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const k = wareVon(e.target); if (k) tippZeig(e.target, k); });
+    ov.addEventListener("pointerout", e => { if (e.pointerType === "mouse" && wareVon(e.target) && performance.now() > tippBis) tipp.hidden = true; });
+    ov.addEventListener("click", e => { const k = wareVon(e.target);
+      if (k && !e.target.closest("button, [data-act], [data-p], [data-geb], [data-laden], a")){ tippZeig(e.target, k); tippBis = performance.now() + 3500; clearTimeout(tipp._z); tipp._z = setTimeout(() => tipp.hidden = true, 3500); return; }
+      if (!tipp.hidden && performance.now() > tippBis) tipp.hidden = true; }, true);
     ov.addEventListener("click", e => {
       const a = e.target.closest("[data-act]"), p = e.target.closest("[data-p]"), f = e.target.closest("[data-fach]");
       if (a && a.dataset.act === "schliessen") close(); else if (a && a.dataset.act === "zu") zu();
