@@ -1310,7 +1310,9 @@
     /* Deko */
     for (const d of S.deko) objekte.push({ y: d.y * T + 14, d: () => g.drawImage(dekoBild(d.id), d.x * T - 1, d.y * T - 9) });
     /* Tiere */
+    const weg = window.KlassenHofGlanz && KlassenHofGlanz.ausgebuext ? KlassenHofGlanz.ausgebuext() : null;
     for (const a of tiere){
+      if (weg && a.u === weg) continue;
       if (!a.ziel && a.warte <= 0 && !a.faul){
         if (a.wasser){ const [wx, wy, ww, wh] = a.wasser; a.ziel = [(wx + Math.random() * ww) * T, (wy + Math.random() * wh) * T]; }
         else { const r = a.geh ? bereich(a.geh) : null; if (r) a.ziel = [r[0] + Math.random() * r[2], r[1] + Math.random() * r[3]]; }
