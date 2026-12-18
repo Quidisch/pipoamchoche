@@ -532,3 +532,12 @@ label.fr-tut-lehrer{display:block}
 .fr-klein{font-size:.85em;opacity:.75;margin-top:.3em}
 .fr-sieg-sterne{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:20px;color:var(--gold)}
 .fr-sieg-sterne .fr-ic svg{width:22px;height:22px}
+.fr-startknoepfe{display:flex;flex-wrap:wrap;gap:10px}
+.fr-knopf.zweit{background:var(--p2);color:var(--ink);border:1px solid var(--line)}
+.fr-aufgaben{text-align:center}
+.fr-aufg-stand{font-weight:700;opacity:.8;margin:8px 0 2px}
+.fr-aufg-frage{font-size:1.5rem;font-weight:800;margin:6px 0 12px;overflow-wrap:anywhere}
+.fr-aufg-zeile{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fr-aufg-ein{max-width:160px;font-size:1.3rem;text-align:center}
+.fr-aufg-rueck{min-height:1.4em;font-weight:700}
+.fr-aufg-rueck.gut{color:#6fbf73}.fr-aufg-rueck.schlecht{color:#e98a6b}
