@@ -2221,6 +2221,7 @@
     if (window.KlassenHofOnline) KlassenHofOnline.start();
     if (window.KlassenHofWelt) KlassenHofWelt.knopf(ov);
     if (window.KlassenHofLehrer) setTimeout(() => ov && KlassenHofLehrer.auftragZeigen(), 4000);
+    if (window.KlassenHofBesuch) setTimeout(() => ov && KlassenHofBesuch.anbieten(), 6000);   /* Pipo 18.12.: täglicher Besuch */
     raf = requestAnimationFrame(zeichnen);
     if (!localStorage.getItem(KEY)) setTimeout(() => hinweis("Hoi! Ich bin Esel Fridolin. Das ist euer gemeinsamer Hof: alle aus der Klasse arbeiten hier zusammen.", true), 500);
     namenPruefen();
