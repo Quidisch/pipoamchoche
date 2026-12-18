@@ -1670,6 +1670,7 @@
     if (window.KlassenHofLehrer) setTimeout(() => ov && KlassenHofLehrer.auftragZeigen(), 4000);
     raf = requestAnimationFrame(zeichnen);
     if (!localStorage.getItem(KEY)) setTimeout(() => hinweis("Hoi! Ich bin Esel Fridolin. Das ist euer gemeinsamer Hof: alle aus der Klasse arbeiten hier zusammen.", true), 500);
+    namenPruefen();
     if (S.ich === "Du") setTimeout(() => { if (ov && S.ich === "Du") nameMenu(); }, 900);
     speichern();
     opt.vorher && opt.vorher(ov, () => {});
@@ -1680,7 +1681,15 @@
   function bild(){ return `<img src="${(() => { const [c, gg] = leinwand(64, 48); R(gg, 0, 0, 64, 48, "#5aa843"); const d = gebaeudeBild(D().GEBAEUDE[0], 2, 0); gg.drawImage(d.c, 8, -2); return c.toDataURL(); })()}" alt="" style="width:100%;height:100%;image-rendering:pixelated;object-fit:cover">`; }
   /* Für die Vorschau: Zeit vorspulen (Felder wachsen) */
   /* Online-Spielstand (hof-online.js): neuer Stand vom Server, echte Kinder */
-  function neuGeladen(landNeu){ if (!ov) return; if (landNeu){ boden = bodenEbene(S.land); rand = null; } tiereNeu(); oben(); }
+  /* Pipo 18.12.: «lösche alle Namen nochmals» → Herr Wetter erhöht S.namenRunde, dann wählt jedes Gerät seinen Namen neu */
+  function namenPruefen(){
+    const r = S.namenRunde || 0; let meine = 0; try { meine = +localStorage.getItem(KEY + ".runde") || 0; } catch (e){}
+    if (r === meine) return;
+    try { localStorage.setItem(KEY + ".runde", String(r)); localStorage.removeItem(KEY + ".name"); localStorage.removeItem(WECHSEL_KEY); } catch (e){}
+    S.ich = "Du"; const ich = leute.find(l => l.ich); if (ich) ich.n = "Du"; oben();
+    if (ov) setTimeout(() => { if (ov && S.ich === "Du") nameMenu(); }, 600);
+  }
+  function neuGeladen(landNeu){ if (!ov) return; namenPruefen(); if (landNeu){ boden = bodenEbene(S.land); rand = null; } tiereNeu(); oben(); }
   function echte(liste){
     if (!ov) return; const ids = new Set(liste.map(k => k.id));
     leute = leute.filter(l => !l.echt || ids.has(l.id));
@@ -1691,7 +1700,7 @@
     }
     oben();
   }
-  window.KlassenHof = { open, close, offen: () => !!ov, bild, _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
+  window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _innen: () => ({ lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       baumBild, steinBild, buschBild, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();

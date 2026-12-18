@@ -46,7 +46,8 @@
         <div class="kh-nein"><input maxlength="120" placeholder="z. B. Baut diese Woche die Bäckerei fertig!" value="${e((S.auftrag && S.auftrag.t) || "")}" aria-label="Auftrag der Woche"><button class="kh-knopf klein" data-act="auftrag"><b>Speichern</b></button></div>
         <h4 class="kh-festh">Klassenfest</h4><p class="kh-klein">Ein Fest mit Feuerwerk und Pokal, zum Beispiel als Belohnung für die ganze Klasse.</p>`;
     }
-    menu("Für Herrn Wetter", reiter + html, tab === "einst" ? [{ t: "Klassenfest jetzt feiern", sub: "Feuerwerk, Pokal, +100 Taler", go: () => window.KlassenHofFeste && KlassenHofFeste.klassenfest(I().lv(), true) }] : [], true);
+    menu("Für Herrn Wetter", reiter + html, tab === "einst" ? [{ t: "Klassenfest jetzt feiern", sub: "Feuerwerk, Pokal, +100 Taler", go: () => window.KlassenHofFeste && KlassenHofFeste.klassenfest(I().lv(), true) },
+      { t: "Alle Namen löschen", sub: "Jedes Kind wählt seinen Namen neu. Baupunkte und Statistik beginnen bei 0.", go: namenLoeschen }] : [], true);
     const m = ov().querySelector(".kh-menu");
     m.querySelectorAll("[data-lt]").forEach(b => b.onclick = () => ansicht(b.dataset.lt));
     m.querySelectorAll("[data-fach2]").forEach(b => b.onclick = () => { S.lehrerFach = b.dataset.fach2; I().log("Herr Wetter", S.lehrerFach ? `stellt die Aufgaben auf ${S.lehrerFach === "mathe" ? "Mathe" : "Deutsch"}` : "stellt Mathe und Deutsch gemischt ein"); I().speichern(); ansicht("einst"); });
@@ -54,6 +55,13 @@
     if (au) au.onclick = () => { const t = String(m.querySelector(".kh-nein input").value).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120); S.auftrag = t ? { t, d: Date.now() } : null; if (t) I().log("Herr Wetter", `gibt den Auftrag: ${t}`); I().speichern(); I().hinweis(t ? "Auftrag gespeichert." : "Auftrag gelöscht."); ansicht("einst"); };
   }
 
+  function namenLoeschen(){
+    const { S, speichern, hinweis } = I();
+    S.namenRunde = (S.namenRunde || 0) + 1; S.rang = {}; S.statistik = {}; S.fehler = []; S.lvGeber = {};
+    S.log = (S.log || []).filter(l => l.n === "Das Dorf" || l.n === "Herr Wetter"); I().log("Herr Wetter", "hat alle Namen gelöscht");
+    speichern(); hinweis("Alle Namen sind gelöscht. Jedes Kind gibt beim nächsten Öffnen seinen Namen neu ein.", true);
+    setTimeout(() => window.KlassenHof._namenPruefen && KlassenHof._namenPruefen(), 2500);
+  }
   /* Auftrag beim Öffnen zeigen (einmal pro Gerät und Auftrag) */
   function auftragZeigen(){
     const S = I().S; if (!S || !S.auftrag || !S.auftrag.t) return;
