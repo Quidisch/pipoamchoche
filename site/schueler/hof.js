@@ -2312,10 +2312,15 @@
   const CHAT_GRUPPEN = [["Grüssen", [0, 1, 22, 38, 39, 40]], ["Fragen", [4, 5, 18, 32, 33, 37]], ["Antworten", [6, 7, 2, 23, 41, 42, 31]],
     ["Bauen", [24, 25, 26, 27, 28, 29, 30, 19]], ["Arbeiten", [10, 11, 12, 13, 14, 15, 16, 17]], ["Treffen", [8, 9, 34, 35, 36]], ["Loben", [3, 20, 21]]];
   let chatGesehen = 0;
-  function chatSenden(an, i){
-    S.chat = (S.chat || []).concat([{ n: S.ich, an: an || "", s: i, z: jetzt() }]).slice(-30);
-    log(S.ich, an ? `schreibt ${an}: «${CHAT[i]}»` : `sagt allen: «${CHAT[i]}»`);
-    const ich = leute.find(x => x.ich); if (ich){ ich.sagt = CHAT[i]; ich.sagtBis = performance.now() + 6000; }
+  /* Pipo 18.12.: «eine Chatfunktion nur für mich» → Herr Wetter (Pipos Konto oder Lehrer-Passwort) darf eigenen Text schreiben, Kinder nur feste Sätze */
+  const chatText = c => c.x || CHAT[c.s] || "";
+  let lehrerChat = false;
+  const pipoKonto = () => { try { const k = JSON.parse(localStorage.getItem("konto.stand")); return !!(k && k.uid && PIPO_MAIL.includes(k.mail)); } catch (e){ return false; } };
+  function chatSenden(an, i, x){
+    const e = { n: S.ich, an: an || "", s: x ? -1 : i, z: jetzt() }; if (x) e.x = x;
+    S.chat = (S.chat || []).concat([e]).slice(-30); const txt = chatText(e);
+    log(S.ich, an ? `schreibt ${an}: «${txt}»` : `sagt allen: «${txt}»`);
+    const ich = leute.find(x => x.ich); if (ich){ ich.sagt = txt; ich.sagtBis = performance.now() + 6000; }
     speichern(); zu(); hinweis(an ? `Nachricht an ${an} geschickt.` : "Nachricht an alle geschickt.");
   }
   function chatAuswahl(an){
@@ -2326,17 +2331,24 @@
   }
   function chatMenu(an){
     const alt = (S.chat || []).filter(c => !an || c.an === an || c.n === an || !c.an).slice(-8).reverse()
-      .map(c => `<li><b>${E(c.n)}</b>${c.an ? " an " + E(c.an === S.ich ? "dich" : c.an) : ""}: ${E(CHAT[c.s] || "")}</li>`).join("");
-    const m = menu(an ? "Nachricht an " + E(an) : "Chat mit allen", `<p>Wähle einen Satz. Eigene Texte gibt es nicht.</p>
+      .map(c => `<li><b>${E(c.n)}</b>${c.an ? " an " + E(c.an === S.ich ? "dich" : c.an) : ""}: ${E(chatText(c))}</li>`).join("");
+    const frei = pipoKonto() || lehrerChat;
+    const eigen = frei ? `<p class="kh-chatgr frage">Eigener Text (nur Herr Wetter)</p><div class="kh-nein kh-chatfrei"><input maxlength="140" placeholder="Nachricht schreiben" aria-label="Eigene Nachricht"><button type="button" class="kh-knopf klein" data-chatfrei="1"><b>Senden</b></button></div>`
+      : `<details class="kh-chatlehrer"><summary>Herr Wetter: eigenen Text schreiben</summary><div class="kh-nein"><input type="password" placeholder="Passwort" aria-label="Passwort"><button type="button" class="kh-knopf klein" data-chatpw="1"><b>Freischalten</b></button></div></details>`;
+    const m = menu(an ? "Nachricht an " + E(an) : "Chat mit allen", `${frei ? "" : "<p>Wähle einen Satz.</p>"}${eigen}
       ${chatAuswahl(an)}${alt ? `<p><b>Zuletzt</b></p><ul class="kh-chatliste">${alt}</ul>` : ""}`, [], true);
-    (m || ov).querySelectorAll("[data-chat]").forEach(b => b.onclick = () => chatSenden(an, +b.dataset.chat));
+    const box = m || ov;
+    box.querySelectorAll("[data-chat]").forEach(b => b.onclick = () => chatSenden(an, +b.dataset.chat));
+    const fb = box.querySelector("[data-chatfrei]"); if (fb){ const inp = fb.parentNode.querySelector("input"); const los = () => { const t = String(inp.value).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 140); if (t) chatSenden(an, -1, t); };
+      fb.onclick = los; inp.onkeydown = e => { if (e.key === "Enter") los(); }; }
+    const pb = box.querySelector("[data-chatpw]"); if (pb) pb.onclick = async () => { const ok = (await sha(String(pb.parentNode.querySelector("input").value).trim())) === LEHRER_HASH; if (ok){ lehrerChat = true; chatMenu(an); } else hinweis("Das Passwort stimmt nicht."); };
   }
   function chatPruefen(){
     if (!chatGesehen) chatGesehen = jetzt() - 60000;   /* beim Öffnen nur Nachrichten der letzten Minute */
     const neu = (S.chat || []).filter(c => c.z > chatGesehen && c.n !== S.ich);
     for (const c of neu){
-      const l = leute.find(x => x.echt && x.n === c.n); if (l){ l.sagt = CHAT[c.s]; l.sagtBis = performance.now() + 7000; }
-      if (!c.an || c.an === S.ich) hinweis(`${c.n}${c.an ? " an dich" : ""}: «${CHAT[c.s] || ""}»`, true);
+      const l = leute.find(x => x.echt && x.n === c.n); if (l){ l.sagt = chatText(c); l.sagtBis = performance.now() + 7000; }
+      if (!c.an || c.an === S.ich) hinweis(`${c.n}${c.an ? " an dich" : ""}: «${chatText(c)}»`, true);
     }
     if (neu.length) chatGesehen = Math.max(...neu.map(c => c.z));
   }
