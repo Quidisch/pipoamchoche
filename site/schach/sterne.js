@@ -59,8 +59,13 @@ export function aufstellung(){
   const schach = Object.values(get("schach.sterne", {}) || {}).reduce((s, n) => s + (Number.isFinite(+n) ? Math.max(0, Math.min(10, +n)) : 0), 0);
   /* Kopfrechnen-Rennen: mit Talern gekaufte Sterne (Pipo 17.12.: 100 Taler = 1 Stern) */
   const kauf = Math.max(0, Math.min(100000, Math.round(+((get("schueler.rennen", {}) || {}).kauf) || 0)));
-  const ausgegeben = Math.max(0, +get("schach.ausgegeben", 0) || 0);
+  let ausgegeben = Math.max(0, +get("schach.ausgegeben", 0) || 0);
   const aufgaben = pruef + karten + advent;
+  /* Pipo 18.12.: «von den Übungsprüfungen werden die Sterne nicht gutgeschrieben». Stand «ausgegeben» höher als alles
+     Verdiente (z. B. Spielstand-Code von einem anderen Gerät, gelöschte Ergebnisse), blieb das Guthaben bei 0 und neue
+     Sterne verschwanden darin. Darum wird «ausgegeben» dann auf das Verdiente gekürzt: jeder neue Stern zählt sofort. */
+  const verdient = aufgaben + spiele + schach + kauf;
+  if (ausgegeben > verdient){ ausgegeben = verdient; set("schach.ausgegeben", verdient); }
   return { pruef, karten, advent, aufgaben, biber, spiele, schach, kauf, ausgegeben, guthaben: Math.max(0, aufgaben + spiele + schach + kauf - ausgegeben) };
 }
 export const guthaben = () => aufstellung().guthaben;

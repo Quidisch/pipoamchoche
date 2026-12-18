@@ -8,7 +8,7 @@ import { tipp, tippEinfach, botErklaert } from "./lehrer.js";
 import { STUFEN, LEKTIONEN } from "./tutorial.js";
 import * as FX from "./effekte.js";
 import { deckVorschlagen } from "./deckhelfer.js";
-import * as S from "./sammlung.js?v=2";
+import * as S from "./sammlung.js?v=3";
 import * as O from "./online.js";
 
 R.kartenSetzen(KARTEN);
