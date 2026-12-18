@@ -11,7 +11,10 @@
   /* ---------- Tageszeit ---------- */
   /* Pipo 18.12.: «mache, dass ein Tag 1 h geht» → Dorfuhr: 24 Dorfstunden in einer echten Stunde (alle Geräte gleich) */
   const TAG_MS = 3600000;
-  function stunde(){ return (Date.now() % TAG_MS) / TAG_MS * 24; }
+  /* Pipo 18.12.: «die Nacht soll doppelt so schnell gehen wie der Tag» → Tag 6–19 Uhr normal, Nacht 19–6 Uhr doppelt so schnell; ein ganzer Tag bleibt 1 echte Stunde
+     (13 Tagesstunden + 11 Nachtstunden / 2 = 18,5 Teile: Tag ≈ 42 Min., Nacht ≈ 18 Min.) */
+  const TAG_H = 13, NACHT_H = 11, TEILE = TAG_H + NACHT_H / 2;
+  function stunde(){ const u = (Date.now() % TAG_MS) / TAG_MS * TEILE; return u < TAG_H ? 6 + u : (19 + (u - TAG_H) * 2) % 24; }
   function uhr(){ const h = stunde(); return { h: Math.floor(h), m: Math.floor(h % 1 * 60) }; }
   function uhrText(){ const u = uhr(); return `${u.h}.${String(u.m).padStart(2, "0")} Uhr`; }
   function dunkel(){
