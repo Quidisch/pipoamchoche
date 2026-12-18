@@ -230,3 +230,9 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 }
 @media (max-width:365px){.s-brand img{display:none}}
 @media (prefers-reduced-motion:reduce){.s-sterne-neu svg,.s-sterne-pop{animation:none}}
+/* Pipo 18.12.: Reiter «Vergangene Spiele» (spielbar, aber nichts mehr verdienen) */
+.s-vergsp #svergliste{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.s-vergtext{margin:12px 4px 0;font-size:.92rem;font-weight:700;background:#fff3d6;color:#5a3a12;border:2px dashed #c98a2b;border-radius:14px;padding:10px 14px}
+.s-vergk{filter:saturate(.55);opacity:.92}
+.s-vergk:hover{filter:none;opacity:1}
+.s-vergsp #svergliste > *{margin:0}

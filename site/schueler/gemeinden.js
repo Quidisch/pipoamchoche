@@ -92,6 +92,9 @@ function alleText(id){
   return p ? `Beste Zeit von allen: ${zeitText(a.b)} · Durchschnitt: ${zeitText(schnitt)}` : `Bester von allen: ${a.b} · Durchschnitt: ${schnitt} Punkte`;
 }
 let TEST = false; /* #test-gemeinden: Pipo darf immer spielen */
+/* Pipo 18.12.: vergangene Spiele bleiben spielbar, aber man kann nichts mehr verdienen (keine Sterne, keine Rangliste) */
+let VERG = false;
+const VERG_TEXT = "Vergangenes Spiel: Du kannst weiter üben, aber hier gibt es keine Sterne mehr zu verdienen.";
 
 /* ---------- Zeichnungen ---------- */
 /* Bläss, ein Appenzeller Sennenhund (eigene Zeichnung): schwarz mit weisser Blesse, Brust und Pfoten, braune Backen, Ringelschwanz. */
@@ -345,6 +348,7 @@ function menu(){
   const m = $(".gj-menu"); m.hidden = false;
   m.innerHTML = `<div class="gj-mk">
     <div class="gj-mkopf"><span class="gj-mhund2">${HUND_KLEIN}</span><span class="gj-mgeiss">${GEISS_KLEIN}</span><div><h2>Geissen-Alarm im Appenzellerland!</h2><p>Die Geissen sind ausgebüxt und verstecken sich in den Gemeinden. Hilf Bläss, sie zu fangen, bevor sie davonrennen! Beim Puzzle gibt es keine Grenzen: Da musst du ganz genau wissen, wo jede Gemeinde liegt.</p></div></div>
+    ${VERG ? `<p class="gj-verg">${VERG_TEXT}</p>` : ""}
     ${zu ? `<p class="gj-schlaf">Bläss schläft gerade${z.naechst ? `. Wieder wach ab ${esc(z.naechst)} Uhr` : ". Morgen geht es weiter"}.</p>` : ""}
     <h3>Geissen-Jagd</h3><div class="gj-wl">${["g1", "g2", "g3"].map(karteS).join("")}</div>
     <h3>Puzzle ohne Grenzen</h3><div class="gj-wl">${["p1", "p2", "p3"].map(karteS).join("")}</div>
@@ -686,8 +690,9 @@ async function ende(verloren){
   let neu = false;
   if (puzzle){ if (!P.best[id] || sek < P.best[id]){ P.best[id] = sek; neu = true; } }
   else if (!P.best[id] || g.pkt > P.best[id]){ P.best[id] = g.pkt; neu = true; }
-  P.sterne[id] = Math.max(P.sterne[id] || 0, st); save();
-  if (!puzzle || !verloren) alleMelden(id, puzzle ? sek : g.pkt); /* Puzzle zählt nur fertig, die Jagd auch verloren (Punkte) */
+  if (!VERG) P.sterne[id] = Math.max(P.sterne[id] || 0, st);
+  save();
+  if (!VERG && (!puzzle || !verloren)) alleMelden(id, puzzle ? sek : g.pkt); /* Puzzle zählt nur fertig, die Jagd auch verloren (Punkte) */
   ton(verloren ? "falsch" : "sieg"); hud();
   /* Siegesrunde: alle Gemeinden leuchten nacheinander auf */
   if (!RUHIG && !verloren){ const ids = [...ORTE].sort((a, b) => a.lx - b.lx).map(o => o.id);
@@ -701,6 +706,7 @@ async function ende(verloren){
     <p class="gj-erg">${puzzle ? `Zeit: <b>${zeitText(sek)}</b> · ${g.fehler === 0 ? "keine Fehler" : g.fehler === 1 ? "1 Fehler" : `${g.fehler} Fehler`}` : geiss ? `<b>${g.pkt}</b> Punkte · ${g.gefangen} von ${g.n} Geissen${g.gold ? ` · ${g.gold} Goldgeiss${g.gold > 1 ? "en" : ""}` : ""}` : `<b>${g.pkt}</b> Punkte · ${g.fehler === 0 ? "keine Fehler" : g.fehler === 1 ? "1 Fehler" : `${g.fehler} Fehler`}`}</p>
     ${neu ? `<p class="gj-neu">Neuer Rekord!</p>` : `<p class="gj-alt">${puzzle ? `Deine Bestzeit: ${zeitText(P.best[id])}` : `Dein Rekord: ${P.best[id]} Punkte`}</p>`}
     ${alleText(id) ? `<p class="gj-alle2">${esc(alleText(id))}</p>` : ""}
+    ${VERG ? `<p class="gj-verg">${VERG_TEXT}</p>` : ""}
     ${Object.keys(g.falsch).length ? `<p class="gj-ueben">Übe nochmals: ${Object.keys(g.falsch).map(x => `<b>${esc(BYID[x].n)}</b>`).join(", ")}</p>` : ""}
     <div class="gj-knoepfe"><button class="gj-go" data-nochmal>${verloren ? "Nochmals versuchen" : "Nochmals spielen"}</button><button class="gj-go2" data-menu>Anderes Spiel</button></div>
   </div>`;
@@ -708,5 +714,5 @@ async function ende(verloren){
 
 addEventListener("keydown", e => { if (!ov || e.key !== "Escape" || window.Mitnehmen?.offen()) return; e.preventDefault(); close(); }, true);
 const stand = () => { P = Object.assign(P, LS.get(KEY, {}) || {}); return { sterne: Object.values(P.sterne || {}).reduce((a, b) => a + b, 0), von: Object.keys(SPIELE).length * 3 }; };
-window.GemeindeJagd = { open, close, offen: () => !!ov, stand, bild, zeit, test: v => { TEST = !!v; } };
+window.GemeindeJagd = { open, close, offen: () => !!ov, stand, bild, zeit, test: v => { TEST = !!v; }, vergangen: v => { VERG = !!v; } };
 })();
