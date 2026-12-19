@@ -539,6 +539,20 @@ service cloud.firestore {
       allow create, update: if kartenRangOk(uid);
     }
 
+    // Kartenspiel: Bot-Rangliste (Pipo 19.12.2026). Jeder schreibt nur sein eigenes Dokument:
+    // pro Sieg +1 Sieg und 1, 2, 3 oder 5 Punkte, höchstens ein Sieg pro Minute.
+    match /kartenBotRang/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(["n", "p", "s", "t"]) && request.resource.data.keys().hasAll(["n", "p", "s", "t"])
+          && schachName(request.resource.data.n) && request.resource.data.t == request.time
+          && request.resource.data.p is int && request.resource.data.s is int
+          && request.resource.data.s == (resource == null ? 0 : resource.data.s) + 1
+          && (request.resource.data.p - (resource == null ? 0 : resource.data.p)) in [1, 2, 3, 5]
+          && (resource == null || request.time > resource.data.t + duration.value(60, 's'));
+    }
+
     // Kartenspiel: wer gerade spielt (nur Anzahl wird angezeigt). Jeder schreibt nur sein eigenes Dokument.
     match /kartenOnline/{uid} {
       allow list: if request.query.limit <= 100;

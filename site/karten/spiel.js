@@ -9,7 +9,7 @@ import { STUFEN, LEKTIONEN } from "./tutorial.js";
 import * as FX from "./effekte.js";
 import { deckVorschlagen } from "./deckhelfer.js";
 import * as S from "./sammlung.js?v=7";
-import * as O from "./online.js";
+import * as O from "./online.js?v=2";
 import { TIERBILD } from "../schach/tierbilder.js";
 
 R.kartenSetzen(KARTEN);
@@ -365,12 +365,26 @@ function onlineAnsicht(freunde){
   ansicht.append(h("div", { class: "fr-seite fr-schmal" }, teile));
 }
 /* Rangliste der Online-Partien (Pipo 17.12.) */
-async function rangliste(zurueck){
+async function rangliste(zurueck, art){
   ansicht.innerHTML = "";
+  art = art === "bot" ? "bot" : "online";
   const liste = h("ol", { class: "fr-rang" }, h("li", { class: "fr-leer" }, "Wird geladen …"));
   const mein = h("p", { class: "fr-rang-mein" });
-  ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("Rangliste", zurueck || menue), mein, liste));
+  const reiter = h("div", { class: "fr-rang-reiter" }, [["online", "Online"], ["bot", "Gegen den Bot"]].map(([k, t]) =>
+    h("button", { class: "fr-knopf klein" + (k === art ? " an" : ""), on: { click: () => { if (k !== art) rangliste(zurueck, k); } } }, t)));
+  ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("Rangliste", zurueck || menue), reiter, mein, liste));
   try{
+    if (art === "bot"){
+      /* nur geladen, wenn man den Reiter öffnet: 1 Abfrage, höchstens 50 Einträge */
+      const [uid, alle] = await Promise.all([O.meineUid(), O.botRangListe()]);
+      liste.innerHTML = "";
+      if (!alle.length) liste.append(h("li", { class: "fr-leer" }, "Noch niemand hier. Gewinne gegen den Bot!"));
+      alle.forEach((r, i) => liste.append(h("li", { class: r.uid === uid ? "ich" : "" },
+        h("span", { class: "fr-rang-nr" + (i < 3 ? " fr-medaille fr-m" + (i + 1) : "") }, String(i + 1)), h("b", {}, r.n), h("small", {}, `${r.s} Siege`), h("span", { class: "fr-rang-p" }, String(r.p)))));
+      const ich = alle.find(r => r.uid === uid);
+      mein.textContent = ich ? `Deine Punkte: ${ich.p} (${ich.s} Siege)` : "Jeder Sieg gibt Punkte: " + BOT_STUFEN.map(x => x[1] + " " + BOT_PUNKTE[x[0]]).join(", ") + ".";
+      return;
+    }
     const [uid, alle] = await Promise.all([O.meineUid(), O.rangListe()]);
     liste.innerHTML = "";
     if (!alle.length) liste.append(h("li", { class: "fr-leer" }, "Noch niemand in der Rangliste. Spiel eine Online-Partie!"));
@@ -379,6 +393,16 @@ async function rangliste(zurueck){
     const ich = await O.rangHolen();
     mein.textContent = ich ? `Deine Wertung: ${ich.p} (${ich.s} Siege, ${ich.v} Niederlagen)` : "Du hast noch keine Wertung. Spiel eine Online-Partie, dann bist du dabei!";
   }catch(e){ console.warn(e); liste.innerHTML = ""; liste.append(h("li", { class: "fr-leer" }, fehlerText(e))); }
+}
+/* Bot-Rangliste: Punkte je Stufe (Übungspartien zählen nicht) */
+const BOT_PUNKTE = { leicht: 1, mittel: 2, schwer: 3, profi: 5 };
+function botRangZaehlen(box){
+  const punkte = BOT_PUNKTE[botStufe], name = spitzname();
+  if (!punkte || ueben || online) return;
+  const zeile = h("p", { class: "fr-klein" }); if (box) box.append(zeile);
+  if (!name){ zeile.textContent = "Wähle im Profil einen Spitznamen, dann zählt dein Sieg in der Bot-Rangliste."; return; }
+  zeile.textContent = `+${punkte} Punkt${punkte > 1 ? "e" : ""} in der Bot-Rangliste`;
+  O.botRangZaehlen(name, punkte).catch(e => { console.warn(e); zeile.textContent = ""; });
 }
 /* Am Ende einer Online-Partie: wer verloren hat, trägt das Ergebnis ein; dann zählt jeder seine Wertung */
 function onlineErgebnis(box){
@@ -1192,11 +1216,12 @@ function ende(){
     plus ? h("p", { class: "fr-sieg-sterne" }, ic("stern"), ` +${plus} Stern${plus > 1 ? "e" : ""} für dich!`) : sieg && !online ? h("p", { class: "fr-klein" }, "Heute gibt es keine Sterne mehr für Bot-Partien. Morgen wieder!") : null,
     h("div", { class: "fr-knoepfe" },
       online ? null : h("button", { class: "fr-knopf haupt", on: { click: () => spielWahl(ueben) } }, "Nochmals"),
-      online ? h("button", { class: "fr-knopf", on: { click: () => rangliste() } }, ic("pokal"), " Rangliste") : null,
+      online || !ueben ? h("button", { class: "fr-knopf", on: { click: () => rangliste(menue, online ? "online" : "bot") } }, ic("pokal"), " Rangliste") : null,
       rec ? h("button", { class: "fr-knopf", on: { click: () => { const p = partien()[0]; if (p) ansehen(p, menue); } } }, ic("film"), " Nochmals ansehen") : null,
       h("button", { class: "fr-knopf", on: { click: logZeigen } }, "Verlauf"),
       h("button", { class: "fr-knopf", on: { click: menue } }, "Menü")))));
   if (online) onlineErgebnis(t.querySelector(".fr-ende .fr-dialog"));
+  else if (sieg && !replay) botRangZaehlen(t.querySelector(".fr-ende .fr-dialog"));
 }
 function logZeigen(){
   dialog("Verlauf", h("div", { class: "fr-log" }, z.log.slice().reverse().map(l => h("p", { class: l.startsWith("—") ? "fr-logzug" : "" }, l))));
