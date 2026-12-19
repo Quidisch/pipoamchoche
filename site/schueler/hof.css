@@ -554,3 +554,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-flugmuenze{position:fixed;z-index:60;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff4b0 0 18%,#f0c040 20% 58%,#c89020 60%);border:2px solid #2b1d14;pointer-events:none;animation:kh-muenze .9s cubic-bezier(.5,-.3,.7,1) both}
 @keyframes kh-muenze{0%{transform:translate(0,0) scale(.4);opacity:0}15%{transform:translate(calc(var(--sx) * 1px),-30px) scale(1.1);opacity:1}100%{transform:translate(calc(var(--dx) * 1px),calc(var(--dy) * 1px)) scale(.6);opacity:.9}}
 @media (prefers-reduced-motion:reduce){.kh-aufgabe .kh-ak,.kh-stempel,.kh-flugmuenze{animation:none!important}}
+/* Pipo 19.12.: ohne Namen kein Spiel → Namensfenster lässt sich nicht schliessen, alles andere ist abgedunkelt */
+.kh-pflicht .kh-menu .kh-x{display:none}
+.kh-pflicht .kh-welt canvas,.kh-pflicht .kh-leiste,.kh-pflicht .kh-kopf > :not(.kh-verlassen),.kh-pflicht .kh-lern{filter:brightness(.5) saturate(.6);pointer-events:none}
+.kh-pflichttext{background:#f0c040;padding:7px 10px;box-shadow:0 0 0 2px #2b1d14;color:#2b1d14}
