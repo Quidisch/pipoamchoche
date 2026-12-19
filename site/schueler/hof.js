@@ -1053,7 +1053,7 @@
     if (geh === "weide") return [1.4 * T, 14.8 * T, 6.6 * T, 5.6 * T];
     const p = PLAETZE.find(p => p.id === geh), b = S.bau[geh]; if (!p || !b || !b.fertig) return null;
     if (b.zaun && !gebDef(b.id).geh){ const def = gebDef(b.id), frei = p.h - def.h; return frei >= 1 ? [p.x * T + 4, p.y * T + 6, p.w * T - 8, frei * T - 6] : [p.x * T + 4, (p.y + p.h) * T - 8, p.w * T - 8, 4]; }
-    const def = gebDef(b.id), info = gebaeudeBild(def, b.stufe, 0, b.aus), gx = p.x * T + Math.floor((p.w - def.w) * T / 2), gy = p.y * T + (p.h - def.h) * T, r = info.innen || info.glas;
+    const def = gebDef(b.id), info = gebaeudeBild(def, b.stufe, 0, b.aus), gx = gebX(p, def), gy = gebY(p, def), r = info.innen || info.glas;
     return r ? [gx + info.ox + 1 + r[0] + 4, gy + info.oy + 1 + r[1] + 6, Math.max(4, r[2] - 8), Math.max(4, r[3] - 8)] : null;
   }
   function tiereNeu(){
@@ -1080,6 +1080,32 @@
   }
   /* Pipo 18.12.: «durch Gebäude hindurch können keine Avatare gehen» → Weg suchen (A*) um Häuser, Gehege und Wasser herum, Wege sind bevorzugt */
   let sperre = null, sperreT = 0;
+  /* Pipo 19.12. «die Häuser sollen sich nicht berühren»: stossen zwei Bauplätze direkt aneinander und stehen auf beiden Gebäude,
+     rückt jedes Gebäude ein paar Pixel von der Nachbarin weg (das Rathaus bleibt stehen, die Nachbarn rücken dafür weiter) */
+  let nachbarn = null;
+  function versatz(p){
+    if (!nachbarn){ nachbarn = new Map(); for (const a of PLAETZE){ const n = { l: [], r: [], o: [], u: [] };
+      for (const c of PLAETZE){ if (a === c) continue; const yo = a.y < c.y + c.h && c.y < a.y + a.h, xo = a.x < c.x + c.w && c.x < a.x + a.w;
+        if (yo && c.x + c.w === a.x) n.l.push(c); if (yo && a.x + a.w === c.x) n.r.push(c); if (xo && c.y + c.h === a.y) n.o.push(c); if (xo && a.y + a.h === c.y) n.u.push(c); }
+      nachbarn.set(a.id, n); } }
+    const n = nachbarn.get(p.id), b = S.bau[p.id]; if (!n || !b) return [0, 0];
+    const def = gebDef(b.id); if (!def || def.fest) return [0, 0];
+    const key = p.id + "|" + Math.floor(performance.now() / 700), alt = versatzCache.get(p.id); if (alt && alt.k === key) return alt.v;
+    const v = versatzRechnen(p, n); versatzCache.set(p.id, { k: key, v }); return v;
+  }
+  const versatzCache = new Map();
+  function versatzRechnen(p, n){
+    const bild = c => { const x = S.bau[c.id]; if (!x || !hat(c.land)) return null; const d = gebDef(x.id); if (!d || d.aussehen.form === "gehege") return null; const i = gebaeudeBild(d, x.stufe, 0, x.aus), gx = c.x * T + Math.floor((c.w - d.w) * T / 2); return { d, l: gx + (i.ox || 0), r: gx + (i.ox || 0) + i.c.width }; };
+    const ich = bild(p); if (!ich) return [0, 0];
+    let dx = 0, dy = 0;
+    const schieben = (links, rechts, ichLinks) => { const gap = rechts.l - links.r, fehlt = 5 - gap; if (fehlt <= 0) return 0;
+      const an = ichLinks ? rechts : links, voll = an.d.fest; return Math.min(12, voll ? fehlt : Math.ceil(fehlt / 2)); };
+    for (const c of n.l){ const o = bild(c); if (o) dx += schieben(o, ich, false); }
+    for (const c of n.r){ const o = bild(c); if (o) dx -= schieben(ich, o, true); }
+    for (const c of n.o) if (bild(c)) dy += 2;
+    return [Math.max(-12, Math.min(12, dx)), dy];
+  }
+  const gebX = (p, def) => p.x * T + Math.floor((p.w - def.w) * T / 2) + versatz(p)[0], gebY = (p, def) => p.y * T + (p.h - def.h) * T + versatz(p)[1];
   function sperreBauen(){
     const W0 = MW - XA, H0 = MH - YA, g0 = new Uint8Array(W0 * H0), setz = (x, y, v) => { if (x >= XA && y >= YA && x < MW && y < MH) g0[(y - YA) * W0 + (x - XA)] = v; };
     for (let y = YA; y < MH; y++) for (let x = XA; x < MW; x++){ const t = bodenTyp(x, y); setz(x, y, t === "wasser" ? 2 : t === "weg" || t === "bruecke" || t === "steg" ? 0 : 1); }
@@ -1310,7 +1336,7 @@
           objekte.push({ y: hy + 4, d: () => a === 0 ? g.drawImage(baumBild(k % 2 ? "tanne" : "laub", k % 5), hx - 12, hy - 26) : a === 1 ? g.drawImage(steinBild(k % 2), hx - 7, hy - 6) : g.drawImage(buschBild((k * 5 + 2) % 6), hx - 8, hy - 8) }); }
         continue; }
       if (!b){ objekte.push({ y: py + 2, d: () => platzLeer(p, t) }); continue; }
-      const def = gebDef(b.id), gx = px + Math.floor((p.w - def.w) * T / 2), gy = py + (p.h - def.h) * T;
+      const def = gebDef(b.id), gx = gebX(p, def), gy = gebY(p, def);
       if (vorschlagOffen(b)){ objekte.push({ y: py + 2, d: () => { platzLeer(p, t); const k = Math.floor(t / 500) % 2; if (k){ g.save(); g.globalAlpha = .3; g.drawImage(gebaeudeBild(def, 1, 0).c, gx, gy - 14); g.restore(); }
         /* Pipo 18.12.: «das Fragezeichen bei den Anfragen für den Bau grösser» → grosses Schild mit Fragezeichen, wippt leicht */
         const sx = Math.round(px + p.w * T / 2 - 9), sy = Math.round(py - 6 + Math.sin(t / 300) * 1.5);
@@ -1339,7 +1365,7 @@
       const tor = (p.x + p.w / 2) * T; objekte.push({ y: y1 + 1, d: () => { for (let x = x0; x <= x1; x += 5) if (Math.abs(x - tor) > 7) pf(x, y1); R(g, x0, y1 - 5, tor - 8 - x0, 2, "#b07a44"); R(g, tor + 8, y1 - 5, x1 - tor - 6, 2, "#b07a44"); R(g, x0, y1 - 2, tor - 8 - x0, 1, "#8a5a32"); R(g, tor + 8, y1 - 2, x1 - tor - 6, 1, "#8a5a32"); R(g, tor - 7, y1 - 6, 14, 1, "#e0c08a"); R(g, tor - 7, y1 - 3, 14, 1, "#e0c08a"); R(g, tor - 1, y1 - 6, 2, 4, "#c8955a"); } }); }
     /* Zaun vorne bei Gehegen (Tiere laufen dahinter) */
     for (const p of PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig || !hat(p.land)) continue; const def = gebDef(b.id); if (def.aussehen.form !== "gehege") continue; const info = gebaeudeBild(def, b.stufe, 0); if (!info.vorne) continue;
-      const gx = p.x * T + Math.floor((p.w - def.w) * T / 2), gy = p.y * T + (p.h - def.h) * T; objekte.push({ y: gy + def.h * T + 1, d: () => g.drawImage(info.vorne, gx, gy + def.h * T - 9) }); }
+      const gx = gebX(p, def), gy = gebY(p, def); objekte.push({ y: gy + def.h * T + 1, d: () => g.drawImage(info.vorne, gx, gy + def.h * T - 9) }); }
     /* Weide-Einrichtung */
     (S.weideAus || []).forEach((id, i) => { const [x, y] = [[1.3, 15], [6.6, 15], [1.3, 18.8], [6.6, 18.8], [4, 15], [4, 19]][i % 6]; objekte.push({ y: y * T + 10, d: () => g.drawImage(ausBild(id), x * T, y * T) }); });
     /* Deko */
@@ -2433,7 +2459,7 @@
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
     _weg: (a, b, c, d) => wegSuchen(a, b, c, d),
-    _innen: () => ({ lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
