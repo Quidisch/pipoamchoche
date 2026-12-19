@@ -581,3 +581,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 /* Flughafen-Karte im Dorfstil: Bildschirm füllend wie das Dorf */
 .kh-flug.kh-flugvoll .kh-ortbild{display:block;background:#2a4a22}
 .kh-flug.kh-flugvoll .kh-ortbild canvas{width:100%;height:100%;box-shadow:none;display:block}
+/* Pipo 19.12.: ohne Namen kein Spiel → Namensfenster lässt sich nicht schliessen, alles andere ist abgedunkelt */
+.kh-pflicht .kh-menu .kh-x{display:none}
+.kh-pflicht .kh-welt canvas,.kh-pflicht .kh-leiste,.kh-pflicht .kh-kopf > :not(.kh-verlassen),.kh-pflicht .kh-lern{filter:brightness(.5) saturate(.6);pointer-events:none}
+.kh-pflichttext{background:#f0c040;padding:7px 10px;box-shadow:0 0 0 2px #2b1d14;color:#2b1d14}

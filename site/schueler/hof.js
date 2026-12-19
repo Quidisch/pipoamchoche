@@ -1385,6 +1385,7 @@
     if (window.KlassenHofGlanz) KlassenHofGlanz.objekte(objekte, g, t, dt);
     if (window.KlassenHofStrand) KlassenHofStrand.objekte(objekte, g, t, dt);
     if (window.KlassenHofFlughafen) KlassenHofFlughafen.zeichnen(objekte, g, t, dt);
+    if (window.KlassenHofHund) KlassenHofHund.objekte(objekte, g, t, dt);
     objekte.sort((a, b) => a.y - b.y);
     for (const o of objekte){ o.d(); if (o.rauch) for (const r of o.rauch) if (Math.random() < dt / 260) teilchen.push({ x: r[0] + Math.random() * 2, y: r[1], vx: .004 + Math.random() * .006, vy: -.012, t: 1800, f: "rauch" }); }
     if (angelSpiel) angelTakt();
@@ -1479,6 +1480,7 @@
     if (window.KlassenHofBahn && KlassenHofBahn.klick(wx, wy, x, y)) return;
     if (window.KlassenHofFlughafen && KlassenHofFlughafen.klick(wx, wy, x, y)) return;
     if (window.KlassenHofGlanz && KlassenHofGlanz.klick(wx, wy)) return;
+    if (window.KlassenHofHund && KlassenHofHund.klick(wx, wy)) return;
     const nah = tiere.filter(a => a.art && Math.abs(a.x - wx) < 8 && wy < a.y + 3 && wy > a.y - 16).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (nah){ tierMenu(nah.u); return; }
     const echt = leute.find(l => l.echt && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
@@ -1704,6 +1706,8 @@
     const rez = { muehle: ["weizen", 3, "mehl", 1], baeckerei: ["mehl", 2, "brot", 1], kaeserei: ["milch", 3, "kaese", 1], schreinerei: ["holz", 3, "bretter", 2], bienenhaus: ["sonnenblume", 1, "honig", 2] }[def.id];
     if (rez) knopf.push({ t: `${D().SACHEN[rez[2]].name} machen`, sub: `${rez[1]} ${D().SACHEN[rez[0]].name} → ${rez[3]} ${D().SACHEN[rez[2]].name}`, nein: gl < 30 ? "Zu staubig: zuerst putzen" : (S.lager[rez[0]] || 0) < rez[1] && `Zu wenig ${D().SACHEN[rez[0]].name}`, go: () => arbeit(cx, cy, () => { S.lager[rez[0]] -= rez[1]; gib(rez[2], rez[3]); }, 5, () => platzMenu(p, 1)) });
     if (def.id === "rathaus") knopf.unshift(...rathausKnoepfe());
+    /* Pipo 19.12. «der Hund soll auch etwas machen»: Dorfhund Bello (hof-hund.js) */
+    if (def.id === "hundehuette" && window.KlassenHofHund) knopf.unshift(...KlassenHofHund.knoepfe());
     if (REIN) knopf.unshift(REIN);
     /* Pipo 17.12.: Versetzen dürfen alle, Abreissen nur Herr Wetter (Passwort) */
     if (!def.fest){ knopf.push({ t: "Versetzen", sub: "Auf einen anderen freien Bauplatz", go: () => versetzen(p) }); knopf.push({ t: "Abreissen", sub: b.von === S.ich ? "Dein Vorschlag: die Hälfte kommt zurück" : "Nur wer es vorgeschlagen hat", go: () => abreissen(p) }); }
@@ -1877,13 +1881,16 @@
   /* ---------- Spielername (Pipo 17.12.: «oben will ich, dass man einen Spielernamen eingeben kann») ---------- */
   const WECHSEL_KEY = KEY + ".namewechsel";   /* Pipo 17.12.: Name nur zweimal ändern (pro Gerät), danach nur mit Passwort von Herrn Wetter */
   const wechsel = () => { try{ return +localStorage.getItem(WECHSEL_KEY) || 0; }catch(e){ return 0; } };
+  /* Pipo 19.12.: «ich will, dass man einen Namen wählen muss, um zu spielen» → ohne Namen geht nur das Namensfenster (und Spiel verlassen) */
+  let pflicht = false;
+  function pflichtName(){ if (!ov || S.ich !== "Du") return; if (window.KlassenHofInnen && KlassenHofInnen.offen && KlassenHofInnen.offen() && KlassenHofInnen.raus) try { KlassenHofInnen.raus(); } catch (e){} pflicht = true; ov.classList.add("kh-pflicht"); const ak = ov.querySelector(".kh-aufgabe"); if (ak) ak.hidden = true; nameMenu(); }
   function nameMenu(){
     const aus = { ...meinAus() }, rest = Math.max(0, 2 - wechsel());
     const FARBEN = { h: ["#2a1a12", "#5e3a22", "#a85a2a", "#e0b040", "#f0e0b0", "#c83a2a", "#3a5aa8", "#8a4ab0"], s: ["#f4d0b0", "#f0c098", "#e0a878", "#c88a5a", "#a86a44", "#6a4228"], t: ["#e88a30", "#d83a2e", "#3e5a8a", "#3f8a34", "#e890b0", "#8060a8", "#f0b830", "#f8f8f8", "#2a2a2a"], p: ["#34507e", "#5a4232", "#3a3a44", "#4a7a3a", "#a83a3a", "#c8c0b0"], hf: ["#d83a2e", "#3e5a8a", "#3f8a34", "#f0b830", "#2a2a2a", "#f8f8f8", "#e890b0", "#8060a8"], b: ["#3a2a22", "#2a2a2a", "#d83a2e", "#3e5a8a", "#f8f8f8", "#3f8a34", "#f0b830"], zf: ["#f0c040", "#d83a2e", "#3e5a8a", "#3f8a34", "#8060a8", "#e890b0", "#2a2a2a"] };
     FARBEN.h.push("#e890b0", "#4a9a5a", "#a8a8a8"); FARBEN.t.push("#40b0b0", "#a86a3a", "#c8e070"); FARBEN.p.push("#2a2a2a", "#e890b0", "#8060a8");
     const wahl = (k, titel, namen) => `<div class="kh-farb"><span>${titel}</span>${namen.map((n, i) => `<button data-w="${k}" data-i="${i}" class="txt">${n}</button>`).join("")}</div>`;
     const reihe = (k, titel) => `<div class="kh-farb"><span>${titel}</span>${FARBEN[k].map(f => `<button data-f="${k}" data-v="${f}" style="background:${f}" class="${aus[k] === f ? "an" : ""}" aria-label="${titel}"></button>`).join("")}</div>`;
-    menu("Deine Figur", `<p>So sehen dich die anderen im Dorf, im Dorfbuch und in der Rangliste. Wenn du online bist, läuft deine Figur auf dem Hof.</p>
+    menu(pflicht ? "Wie heisst du?" : "Deine Figur", `${pflicht ? `<p class="kh-pflichttext"><b>Wähle zuerst deinen Namen.</b> Dann kannst du spielen.</p>` : ""}<p>So sehen dich die anderen im Dorf, im Dorfbuch und in der Rangliste. Wenn du online bist, läuft deine Figur auf dem Hof.</p>
       <div class="kh-figur"><img class="kh-vorschau" alt=""><div>${reihe("h", "Haare")}${reihe("s", "Haut")}${reihe("t", "Pulli")}${reihe("p", "Hose")}
       <div class="kh-farb"><span>Zopf</span><button data-z="0" class="txt">ohne</button><button data-z="1" class="txt">mit</button></div>
       ${wahl("fr", "Frisur", FRISUREN)}${wahl("ge", "Gesicht", GESICHTER)}${wahl("mu", "Muster", MUSTER)}${reihe("b", "Schuhe")}
@@ -1892,13 +1899,14 @@
       <div class="kh-nein"><input maxlength="14" placeholder="Dein Name" aria-label="Spielername" value="${E(S.ich === "Du" ? "" : S.ich)}"><button class="kh-knopf klein" data-act="name"><b>Speichern</b></button></div>
       ${S.ich === "Du" ? "<p>Den Namen kannst du danach nur noch zweimal ändern.</p>" : rest > 0 ? `<p>Du kannst deinen Namen noch ${rest === 1 ? "einmal" : "zweimal"} ändern. Die Figur kannst du immer ändern.</p>` : `<p>Deinen Namen kannst du nicht mehr ändern. Herr Wetter kann ihn mit seinem Passwort ändern.</p><div class="kh-nein"><input type="password" class="kh-pw" placeholder="Passwort von Herrn Wetter" aria-label="Passwort von Herrn Wetter"></div>`}<p class="kh-warn" hidden></p>`, [], true);
     const m = ov.querySelector(".kh-menu"), ein = m.querySelector("input");
+    if (pflicht){ const pt = m.querySelector(".kh-pflichttext"), nf = ein.closest(".kh-nein"), wn = m.querySelector(".kh-warn"); if (pt && nf){ pt.after(nf); if (wn) nf.after(wn); } }
     const zeig = () => { m.querySelector(".kh-vorschau").src = kind(0, aus, false).toDataURL(); m.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("an", aus[b.dataset.f] === b.dataset.v)); m.querySelectorAll("[data-z]").forEach(b => b.classList.toggle("an", +b.dataset.z === (aus.zopf ? 1 : 0))); m.querySelectorAll("[data-hut]").forEach(b => b.classList.toggle("an", +b.dataset.hut === (aus.hut || 0))); m.querySelectorAll("[data-w]").forEach(b => b.classList.toggle("an", +b.dataset.i === (aus[b.dataset.w] || 0))); };
     m.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { aus[b.dataset.w] = +b.dataset.i; zeig(); });
     m.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { aus[b.dataset.f] = b.dataset.v; zeig(); });
     m.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { aus.zopf = +b.dataset.z; zeig(); });
     m.querySelectorAll("[data-hut]").forEach(b => b.onclick = () => { aus.hut = +b.dataset.hut; zeig(); }); zeig();
     const go = () => { const n = sauber(ein.value), w = m.querySelector(".kh-warn");
-      if (!n){ w.hidden = false; w.textContent = "Bitte einen Namen eingeben."; return; }
+      if (!n || n.toLowerCase() === "du" || n.toLowerCase() === "kein name"){ w.hidden = false; w.textContent = "Bitte einen Namen eingeben."; ein.focus(); return; }
       if (unanstaendig(n)){ w.hidden = false; w.textContent = "Dieser Name ist nicht erlaubt. Bitte einen freundlichen Namen wählen."; return; }
       if (n !== S.ich && (KLASSE.some(k => k.n.toLowerCase() === n.toLowerCase()) || n.toLowerCase() === "herr wetter")){ w.hidden = false; w.textContent = "Diesen Namen gibt es in der Klasse schon."; return; }
       try{ localStorage.setItem(KEY + ".aus", JSON.stringify(aus)); }catch(e){} const ichL = leute.find(l => l.ich); if (ichL) ichL.aus = aus;
@@ -1914,11 +1922,12 @@
       for (const t of S.tiere || []) if (t.pate === alt) t.pate = n;
       for (const e of S.log) if (e.n === alt) e.n = n; for (const b of Object.values(S.bau)) if (b.von === alt) b.von = n;
       for (const e of Object.values(S.fischbuch || {})) if (e.wer === alt) e.wer = n;
-      S.ich = n; const ich = leute.find(l => l.ich); if (ich) ich.n = n;
+      S.ich = n; const ich = leute.find(l => l.ich); if (ich) ich.n = n; pflicht = false; ov.classList.remove("kh-pflicht");
       try{ localStorage.setItem(KEY + ".name", n); }catch(e){}
       figurTeilen();
       speichern(); oben(); zu(); hinweis(`Hoi ${n}!`); };
     m.querySelector("[data-act=name]").onclick = go; ein.onkeydown = e => { if (e.key === "Enter") go(); };
+    if (pflicht) setTimeout(() => { try { ein.focus({ preventScroll: true }); } catch (e){} }, 60);
   }
 
   /* ---------- Tiere: Gehege, Namen, streicheln, füttern ---------- */
@@ -2029,7 +2038,7 @@
     m.querySelectorAll("[data-reiter]").forEach(b => b.onclick = () => { const g = b.dataset.reiter; menuReiter[titel] = g;
       m.querySelectorAll("[data-reiter]").forEach(x => x.classList.toggle("an", x === b)); m.querySelectorAll("[data-gr]").forEach(x => x.hidden = x.dataset.gr !== g); });
   }
-  function zu(){ const m = ov && ov.querySelector(".kh-menu"); if (m){ m.hidden = true; m.innerHTML = ""; } }
+  function zu(){ const m = ov && ov.querySelector(".kh-menu"); if (pflicht && S.ich === "Du"){ if (!m || !m.querySelector("[data-act=name]")) nameMenu(); return; } if (m){ m.hidden = true; m.innerHTML = ""; } }
   /* Pipo 18.12.: «wenn etwas nicht geht, gib dem Spieler einen Hinweis» → gesperrte Knöpfe lassen sich antippen und sagen, was fehlt und wo man es bekommt */
   function fehltText(kosten){
     const f = Object.entries(kosten || {}).find(([k, v]) => (S.lager[k] || 0) < v);
@@ -2227,6 +2236,12 @@
     if (ov) return;
     S = laden(); altLv = lv(); lagerVorher = { ...S.lager };
     ov = document.createElement("div"); ov.className = "kh"; ov.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-nein]"); if (!b) return; e.stopPropagation(); e.preventDefault(); hinweis(erklaer(b.dataset.nein), true); }, true); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Klassenhof Sonnweid");
+    /* ohne Namen: jeder Klick ausserhalb des Namensfensters zeigt wieder das Namensfenster (nur «Spiel verlassen» geht) */
+    ov.addEventListener("click", e => { if (!pflicht || S.ich !== "Du") return; const t = e.target;
+      if (t.closest && (t.closest(".kh-menu") || t.closest("[data-act=schliessen]"))) return;
+      e.stopPropagation(); e.preventDefault(); const m = ov.querySelector(".kh-menu"); if (!m || m.hidden || !m.querySelector("[data-act=name]")) nameMenu();
+      const w = m && m.querySelector(".kh-warn"); if (w){ w.hidden = false; w.textContent = "Zuerst deinen Namen eingeben und speichern."; } }, true);
+    ["pointerdown", "touchstart", "wheel"].forEach(ev => ov.addEventListener(ev, e => { if (pflicht && S.ich === "Du" && e.target.tagName === "CANVAS"){ e.stopPropagation(); if (ev === "wheel") e.preventDefault(); } }, { capture: true, passive: false }));
     ov.innerHTML = `<div class="kh-kopf"><button class="kh-zu kh-verlassen" data-act="schliessen" title="Klassenhof schliessen, zurück zum Schülerbereich">Spiel verlassen</button><b class="kh-name">Klassenhof Sonnweid</b><button class="kh-spieler" data-act="spieler"></button><div class="kh-lv" data-act="level" role="button" tabindex="0" title="Was braucht es bis zum nächsten Level?"></div><div class="kh-gl"></div><button class="kh-kopfmehr" data-act="kopfmehr" aria-expanded="false" aria-label="Mehr anzeigen: Wetter, Wochenziel, Klassenauftrag, Rolle, online">Mehr</button><div class="kh-fach"></div></div>
       <div class="kh-welt"><canvas></canvas><div class="kh-zoom"><button data-act="zoomrein" aria-label="Näher">+</button><button data-act="zoomraus" aria-label="Weiter weg">−</button><button data-act="chat" class="kh-chatknopf" aria-label="Chat">Chat</button></div><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
       <div class="kh-leiste"><button class="kh-leisteauf" data-act="leiste" aria-expanded="false"><i class="kh-strich"></i>Menü</button><button data-p="bauen" data-k="Bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager" data-k="Lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang" data-k="Rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="sterne" data-k="Laden"><i class="kh-ic ic-stern">★</i>Sternenladen</button><button data-p="auftraege" data-k="Aufgaben"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch" data-k="Buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button></div>`;
@@ -2240,6 +2255,9 @@
       const w = img.width, h = img.height, h1 = Math.round(h * .3), h2 = Math.round(h * .3), h3 = h - h1 - h2;
       di(img, 0, 0, w, h1, x + s0, y, w, h1); di(img, 0, h1, w, h2, x + Math.round(s0 / 2), y + h1, w, h2); di(img, 0, h1 + h2, w, h3, x, y + h1 + h2, w, h3); }; }
     boden = bodenEbene(S.land); neueLeute(); groesse(); oben();
+    if (S.ich === "Du") pflichtName();
+    /* Pipo 19.12. «auch jene, die immer noch keinen Namen haben, direkt auffordern»: alle 4 s nachschauen (z. B. nach neuer Namensrunde) */
+    const namenWache = setInterval(() => { if (!ov){ clearInterval(namenWache); return; } if (S.ich === "Du" && !pflicht) pflichtName(); }, 4000);
     /* Symbole der Leiste als Pixelbilder */
     ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`; if (window.KlassenHofGlanz) ov.querySelector(".ic-buch").style.backgroundImage = `url(${KlassenHofGlanz.buchIcon()})`;
     /* Waren-Symbol: Maus darüber = kurzer Satz, woher die Ware kommt; Antippen (ausserhalb von Knöpfen) = gleicher Satz */
@@ -2297,7 +2315,7 @@
   }
   function pokalUrl(){ return urlCache.pokal ||= (() => { const [c, gg] = leinwand(12, 12); R(gg, 2, 1, 8, 5, "#f0c040"); R(gg, 3, 1, 2, 3, "#f8e080"); R(gg, 0, 2, 2, 3, "#f0c040"); R(gg, 10, 2, 2, 3, "#f0c040"); R(gg, 5, 6, 2, 3, "#d8a020"); R(gg, 3, 9, 6, 2, "#8a5a32"); return umriss(c).toDataURL(); })(); }
   function tasten(e){ if (!ov || /INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); kamera(d[0] * 3 * T, d[1] * 3 * T); }
-  function close(){ if (!ov) return; if (window.KlassenHofMusik) KlassenHofMusik.stopp(); if (window.KlassenHofOnline) KlassenHofOnline.stop(); angelSpiel = null; umzug = null; if (window.KlassenHofLern) KlassenHofLern.neu(); if (window.KlassenHofInnen) KlassenHofInnen.raus(); cancelAnimationFrame(raf); removeEventListener("resize", groesse); removeEventListener("keydown", tasten); ov.remove(); ov = null; document.body.classList.remove("kh-offen"); document.dispatchEvent(new CustomEvent("hof-zu")); }
+  function close(){ if (!ov) return; pflicht = false; if (window.KlassenHofMusik) KlassenHofMusik.stopp(); if (window.KlassenHofOnline) KlassenHofOnline.stop(); angelSpiel = null; umzug = null; if (window.KlassenHofLern) KlassenHofLern.neu(); if (window.KlassenHofInnen) KlassenHofInnen.raus(); cancelAnimationFrame(raf); removeEventListener("resize", groesse); removeEventListener("keydown", tasten); ov.remove(); ov = null; document.body.classList.remove("kh-offen"); document.dispatchEvent(new CustomEvent("hof-zu")); }
   function bild(){ return `<img src="${(() => { const [c, gg] = leinwand(64, 48); R(gg, 0, 0, 64, 48, "#5aa843"); const d = gebaeudeBild(D().GEBAEUDE[0], 2, 0); gg.drawImage(d.c, 8, -2); return c.toDataURL(); })()}" alt="" style="width:100%;height:100%;image-rendering:pixelated;object-fit:cover">`; }
   /* Für die Vorschau: Zeit vorspulen (Felder wachsen) */
   /* Online-Spielstand (hof-online.js): neuer Stand vom Server, echte Kinder */
@@ -2307,7 +2325,7 @@
     if (r === meine) return;
     try { localStorage.setItem(KEY + ".runde", String(r)); localStorage.removeItem(KEY + ".name"); localStorage.removeItem(WECHSEL_KEY); } catch (e){}
     S.ich = "Du"; const ich = leute.find(l => l.ich); if (ich) ich.n = "Du"; oben();
-    if (ov) setTimeout(() => { if (ov && S.ich === "Du") nameMenu(); }, 600);
+    if (ov) setTimeout(() => { if (ov && S.ich === "Du") pflichtName(); }, 600);
   }
   function neuGeladen(landNeu){ if (!ov) return; figurTeilen(); namenPruefen(); chatPruefen(); if (landNeu){ boden = bodenEbene(S.land); rand = null; } tiereNeu(); oben(); }
   /* Pipo 18.12.: «ich kann andere Online-Spieler nicht anklicken» */
@@ -2402,6 +2420,7 @@
   }
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
+    _weg: (a, b, c, d) => wegSuchen(a, b, c, d),
     _innen: () => ({ lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
