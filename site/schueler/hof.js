@@ -1689,7 +1689,9 @@
       menu(`${def.name}${b.stufe > 1 ? ` · Stufe ${b.stufe}` : ""} wird gebaut`, `<p>Bring Sachen, dafür gibt es Baupunkte.</p>${bedarfHtml(def, b)}`,
         [{ t: "Sachen bringen", sub: "1 Aufgabe = bis zu 5 Stück", nein: !fehlt.length && "Im Lager fehlt, was noch gebraucht wird", go: () => arbeit(cx, cy, () => {
           let n = 5; for (const k of Object.keys(need)){ const m = Math.min(n, need[k] - (b.beitrag[k] || 0), S.lager[k] || 0); if (m > 0){ b.beitrag[k] = (b.beitrag[k] || 0) + m; S.lager[k] -= m; n -= m; S.rang[S.ich] = (S.rang[S.ich] || 0) + m; } if (!n) break; }
-          log(S.ich, `hat ${5 - n} Sachen zur ${def.name} gebracht`);
+          /* Pipo 19.12. «wie kann man 0 Sachen bringen»: während der Aufgabe hat jemand anders schon alles gebracht oder das Lager geleert → keine 0-Meldung */
+          if (n === 5){ hinweis(b.fertig || Object.keys(need).every(k => (b.beitrag[k] || 0) >= need[k]) ? "Schon alles da: jemand war schneller." : "Im Lager fehlt jetzt, was noch gebraucht wird."); return; }
+          log(S.ich, `hat ${5 - n} ${5 - n === 1 ? "Sache" : "Sachen"} zur Baustelle ${def.name} gebracht`);
           if (Object.keys(need).every(k => (b.beitrag[k] || 0) >= need[k])){ b.fertig = true; b.glanz = 100; b.t = jetzt(); setTimeout(tiereNeu, 50); S.xp += 40 * b.stufe; S.rang[S.ich] += 10; log("Das Dorf", `hat ${def.name} fertig gebaut`); hinweis(`${def.name} ist fertig! Alle, die geholfen haben, bekommen 3 Sterne.`, true); for (let i = 0; i < 4; i++) funken(cx + (Math.random() - .5) * 30, cy - 20, "#f0c040"); }
         }, 6, () => platzMenu(p)) }]);
       return;
