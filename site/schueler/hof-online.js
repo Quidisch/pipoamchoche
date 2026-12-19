@@ -54,7 +54,10 @@
     }
     return klon(l);
   }
-  const geteilt = S => { const o = klon(S); for (const k of LOKAL) delete o[k]; return o; };
+  /* Pipo 19.12.: «lösche Wetter und Herr Wetter aus dem Scoreboard» → Pipos eigene Namen nie in der geteilten Rangliste */
+  const pipoName = n => ["wetter", "herrwetter"].includes(String(n || "").toLowerCase().replace(/[^a-zäöü]/g, ""));
+  const ohnePipo = o => { if (istObj(o) && istObj(o.rang)) for (const k of Object.keys(o.rang)) if (pipoName(k)) delete o.rang[k]; return o; };
+  const geteilt = S => { const o = klon(S); for (const k of LOKAL) delete o[k]; return ohnePipo(o); };
 
   /* Neuen Stand in das bestehende Objekt einspielen, damit offene Menüs ihre Objekte behalten */
   function einspielen(ziel, q){
@@ -108,7 +111,7 @@
     status.an = true; status.fehler = "";
     if (!snap.exists()){ if (base === null){ base = {}; v = 0; planen(0); } return; }
     const d = snap.data(); if (base !== null && d.v <= v) return;
-    let r; try { r = JSON.parse(d.s); } catch (e){ return; }
+    let r; try { r = ohnePipo(JSON.parse(d.s)); } catch (e){ return; }
     const { S } = I(); if (!S) return;
     if (base === null){ base = r; v = d.v; uebernehmen(r); return; }   /* erstes Laden: der Stand der Klasse gilt */
     const m = merge(base, geteilt(S), r); base = r; v = d.v; uebernehmen(m);
@@ -141,7 +144,7 @@
       const erg = await F.runTransaction(db, async tx => {
         const sn = await tx.get(ref);
         const rv = sn.exists() ? sn.data().v : 0;
-        let r = null; if (sn.exists()) try { r = JSON.parse(sn.data().s); } catch (e){}
+        let r = null; if (sn.exists()) try { r = ohnePipo(JSON.parse(sn.data().s)); } catch (e){}
         const m = r ? merge(base, lokal, r) : lokal;
         if (r && gleich(m, r)) return { m, nv: rv, gleich: true };
         const s = JSON.stringify(m); if (s.length > 900000) throw new Error("zu gross");

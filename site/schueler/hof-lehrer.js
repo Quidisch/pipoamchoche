@@ -57,7 +57,7 @@
 
   function namenLoeschen(){
     const { S, speichern, hinweis } = I();
-    S.namenRunde = (S.namenRunde || 0) + 1; S.rang = {}; S.statistik = {}; S.fehler = []; S.lvGeber = {};
+    S.namenRunde = (S.namenRunde || 0) + 1; S.rang = {}; S.figur = {}; S.statistik = {}; S.fehler = []; S.lvGeber = {};
     S.log = (S.log || []).filter(l => l.n === "Das Dorf" || l.n === "Herr Wetter"); I().log("Herr Wetter", "hat alle Namen gelöscht");
     speichern(); hinweis("Alle Namen sind gelöscht. Jedes Kind gibt beim nächsten Öffnen seinen Namen neu ein.", true);
     setTimeout(() => window.KlassenHof._namenPruefen && KlassenHof._namenPruefen(), 2500);
