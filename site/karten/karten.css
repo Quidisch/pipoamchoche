@@ -676,23 +676,13 @@ label.fr-tut-lehrer{display:block}
 .fr-tisch.arena .fr-steuer{background:rgba(28,24,20,.86);backdrop-filter:blur(3px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .fr-tisch.arena .fr-steuer .fr-knopf.haupt{background:linear-gradient(#f39a3c,#d9642a);border-radius:999px;padding:13px 26px;font-size:17px;font-weight:800;letter-spacing:.01em;box-shadow:0 4px 0 #8f3d18,0 6px 16px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .fr-tisch.arena .fr-steuer .fr-knopf.haupt:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #8f3d18}
-/* Phasen-Weg (Pipo 19.12.: «diesen Balken anders designen»): Steinpunkte auf einem Weg, nur die aktuelle Phase mit Namen */
-.fr-tisch.arena .fr-schritte{justify-self:center;align-self:center;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:0;width:max-content;max-width:100%;overflow:visible;margin:0 auto;padding:6px 14px;background:rgba(24,20,17,.7);border:1px solid rgba(201,161,74,.35);border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.35);font-size:13px}
-.fr-tisch.arena .fr-schritte span{position:relative;display:block;flex:none;width:12px;height:12px;padding:0;margin:0 0 0 14px;border-radius:50%;font-size:0;background:#3a332b;border:2px solid #7a6c58;white-space:nowrap}
-.fr-tisch.arena .fr-schritte span:first-child{margin-left:0}
-.fr-tisch.arena .fr-schritte span::before{content:"";position:absolute;right:100%;top:50%;width:16px;height:2px;margin-top:-1px;background:#5a5044}
-.fr-tisch.arena .fr-schritte span:first-child::before{display:none}
-.fr-tisch.arena .fr-schritte span.vorbei{background:#c9a14a;border-color:#c9a14a}
-.fr-tisch.arena .fr-schritte span.vorbei::before,.fr-tisch.arena .fr-schritte span.an::before{background:#c9a14a}
-.fr-tisch.arena .fr-schritte span.an{width:auto;height:auto;padding:4px 14px;font-size:14px;font-weight:800;color:#2a1d0c;background:linear-gradient(#ffd36b,#e0a92e);border:2px solid #fff1c4;box-shadow:0 0 12px rgba(242,182,50,.55);animation:frPhase .35s ease-out}
-.fr-tisch.arena .fr-schritte span.fr-klein:not(.an){display:none}
-@keyframes frPhase{from{transform:scale(.7)}to{transform:scale(1)}}
-@media (max-width:600px),(orientation:landscape) and (max-height:500px){
-  .fr-tisch.arena .fr-schritte{padding:4px 10px}
-  .fr-tisch.arena .fr-schritte span{width:9px;height:9px;margin-left:9px}
-  .fr-tisch.arena .fr-schritte span::before{width:11px}
-  .fr-tisch.arena .fr-schritte span.an{padding:2px 10px;font-size:12px}
-}
+/* Phase im Weiter-Kasten (Pipo 19.12.: Balken in der Mitte «sieht komisch aus»): Name + schmale Fortschrittsstriche */
+.fr-tisch.arena .fr-steuer .fr-schritte{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;width:auto;max-width:none;margin:0;padding:0 0 6px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0;box-shadow:none;overflow:visible;font-size:12px}
+.fr-tisch.arena .fr-steuer .fr-schritte::before{content:attr(data-name);flex:none;margin-right:8px;color:var(--gold);font-weight:800;font-size:12.5px;letter-spacing:.02em}
+.fr-tisch.arena .fr-steuer .fr-schritte span{display:block;flex:1 1 0;min-width:6px;max-width:34px;height:5px;padding:0;margin:0;border-radius:3px;font-size:0;background:#4a433c;border:0}
+.fr-tisch.arena .fr-steuer .fr-schritte span.vorbei{background:#8a7240}
+.fr-tisch.arena .fr-steuer .fr-schritte span.an{background:var(--gold);height:7px;box-shadow:0 0 6px rgba(242,182,50,.6)}
+.fr-tisch.arena .fr-steuer .fr-schritte span.fr-klein:not(.an){display:none}
 .fr-deckfaecher{display:flex;flex-wrap:wrap;gap:0;padding:10px 10px 20px 30px}
 .fr-deckfaecher .fr-karte{width:110px;margin-left:-26px;margin-top:-10px;transition:transform .15s;box-shadow:-4px 4px 10px rgba(0,0,0,.45)}
 .fr-deckfaecher .fr-karte:hover{transform:translateY(-12px);z-index:2}
@@ -720,3 +710,17 @@ label.fr-tut-lehrer{display:block}
 .fr-bildwahl .fr-portrait:hover{transform:scale(1.08)}
 .fr-bildwahl .fr-portrait.an{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.45)}
 .fr-portrait.waehlbar{cursor:pointer}
+/* Pipo 19.12.: Weiter-Kasten «kann auch kleiner sein» */
+.fr-tisch.arena .fr-steuer{padding:8px 10px;gap:6px}
+.fr-tisch.arena .fr-steuertext{font-size:13px;line-height:1.3}
+.fr-tisch.arena .fr-steuer .fr-knopf.haupt{padding:9px 20px;font-size:15px}
+.fr-tisch.arena .fr-steuer .fr-knopf:not(.haupt){padding:7px 12px;font-size:13px}
+@media (max-width:600px),(orientation:landscape) and (max-height:500px){
+  .fr-tisch.arena .fr-steuer{padding:5px 8px;gap:4px}
+  .fr-tisch.arena .fr-steuertext{font-size:12px}
+  .fr-tisch.arena .fr-steuer .fr-knopf.haupt{padding:6px 14px;font-size:13px;box-shadow:0 3px 0 #8f3d18}
+  .fr-tisch.arena .fr-steuer .fr-knopf:not(.haupt){padding:5px 10px;font-size:12px}
+  .fr-tisch.arena .fr-steuer .fr-schritte{padding-bottom:4px}
+  .fr-tisch.arena .fr-steuer .fr-schritte::before{font-size:11px}
+}
+@media (orientation:landscape) and (max-height:500px){ .fr-tisch.arena>.fr-mitte{max-width:300px;justify-self:end;width:100%} }

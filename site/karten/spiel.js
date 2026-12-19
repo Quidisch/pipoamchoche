@@ -1072,7 +1072,7 @@ function zeichneTisch(){
     return el;
   }));
   const sListe = R.SCHRITTE.filter(s => s !== "enttappen" && s !== "aufraeumen"), sJetzt = sListe.indexOf(z.schritt);
-  const schritte = h("div", { class: "fr-schritte" }, sListe.map((s, i) =>
+  const schritte = h("div", { class: "fr-schritte", "data-name": "Phase: " + (R.SCHRITT_NAME[z.schritt] || "") }, sListe.map((s, i) =>
     h("span", { class: (z.schritt === s ? "an " : i < sJetzt ? "vorbei " : "") + (s === "erstschaden" ? "fr-klein" : ""), title: R.SCHRITT_NAME[s] }, KURZ[s])));
   const hand = h("div", { class: "fr-hand", style: `--n:${z.spieler[ICH].hand.length}` }, z.spieler[ICH].hand.map(id => {
     const o = z.obj[id], el = karte(R.def(o));
@@ -1099,7 +1099,7 @@ function zeichneTisch(){
       h("button", { class: "fr-knopf klein" + (alleSchritte ? " an" : ""), title: "In jedem Schritt anhalten (sonst gibt das Spiel die Priorität automatisch weiter, wenn du nichts Sinnvolles tun kannst)", on: { click: () => { alleSchritte = !alleSchritte; takt(); } } }, "Alle Schritte"),
       replay ? null : h("button", { class: "fr-knopf klein", on: { click: () => frage("Aufgeben?", "Willst du diese Partie wirklich aufgeben?", "Aufgeben", "Weiterspielen", true).then(ok => { if (ok) tun({ art: "aufgeben" }, true); }) } }, "Aufgeben"))),
     teil(seite(BOT), "bot"),
-    h("div", { class: "fr-mitte", "data-teil": "mitte" }, schritte, kette, steuerung(lt)),
+    h("div", { class: "fr-mitte", "data-teil": "mitte" }, kette, (() => { const st = steuerung(lt); st.prepend(schritte); return st; })()),
     teil(seite(ICH), "ich"),
     h("div", { class: "fr-unten" }, info(ICH)),
     teil(hand, "hand"));
