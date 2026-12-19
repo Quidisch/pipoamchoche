@@ -2138,7 +2138,8 @@
     if (/im Lager/.test(t)) return t + ". Schau unten im Lager, was fehlt.";
     return t;
   }
-  function hinweis(t, gross){ const h = document.createElement("div"); h.className = "kh-hinweis" + (gross ? " gross" : ""); h.innerHTML = `<img src="${eselUrl()}" alt=""><span>${E(t)}</span>`; ov.appendChild(h); setTimeout(() => h.remove(), gross ? 4200 : 2600); }
+  /* Pipo 19.12.: «wenn ein Tier ausgebüxt ist, dieses Tier anzeigen und nicht immer einen Esel» → bild = Tierart-id (sonst Esel Fridolin) */
+  function hinweis(t, gross, bild){ const h = document.createElement("div"); h.className = "kh-hinweis" + (gross ? " gross" : ""); let src = eselUrl(), tier = false; if (bild && tierArt(bild)) try { src = tierSprite(bild, 0, false).toDataURL(); tier = true; } catch (x){} h.innerHTML = `<img src="${src}" alt=""${tier ? ' class="kh-htier"' : ""}><span>${E(t)}</span>`; ov.appendChild(h); setTimeout(() => h.remove(), gross ? 4200 : 2600); }
 
   /* Aufgaben: Mathe (Kopfrechnen, wie die Übungsprüfungen) oder Deutsch (Wörter aus dem Biber-Sprung) */
   /* Pipo 17.12.: «für neue Tiere muss man 5 Aufgaben richtig hintereinander lösen» → reihe(5, …). Falsch = von vorne. */
