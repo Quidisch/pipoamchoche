@@ -60,7 +60,7 @@
   ];
   const hstufe = () => (I().S.hafen || {}).stufe || 0;
   const hafenOffen = () => hstufe() >= HSTUFEN.length;
-  const hafenDa = () => hafenOffen() || Object.values(I().S.bau || {}).some(b => b.id === "hafen" && b.fertig);
+  const hafenDa = () => hafenOffen();   /* Pipo: den Hafen muss die Klasse zuerst selber bauen */
 
   /* Flugzeit im Spiel (ms), Preis, Lohn */
   const dauer = (L, mit, fz) => Math.round(L.min / TEMPO * 60000 * (mit === "schiff" ? SCHIFF_MAL : (fz ? FZ(fz) : schnellstes()).tempo));
@@ -131,7 +131,7 @@
   }
   function klick(wx, wy, x, y){
     if (!I().S) return false;
-    if (((x === 30 || x === 31) && y >= 62 && y <= 64) || (x >= 46 && (y === 68 || y === 69))){ hafenOeffnen(); return true; }
+    if (((x === 30 || x === 31) && y >= 62 && y <= 69) || (x >= 30 && (y === 68 || y === 69))){   /* Pipo: auf den Steg tippen = zum Hafen */ hafenOeffnen(); return true; }
     if (WEGWEISER && x === WEGWEISER[0] && (y === WEGWEISER[1] || y === WEGWEISER[1] - 1)){ wegweiser(); return true; }
     if ((x === TOR_X || x === TOR_X + 1) && y >= TOR_Y - 4 && y <= TOR_Y + 2){ oeffnen(); return true; }
     return false;
@@ -330,6 +330,7 @@
   /* ---------- Hafen ---------- */
   function hafenOeffnen(){
     const r = meineReise(); if (r && r.phase !== "fertig") return reiseZeigen();
+    if (I().lv() < FLUG_LV && !hstufe()){ I().menu("Hafen Sonnweid", `<p>Hinter diesem Tor kann die Klasse einen Hafen bauen. Das geht ab <b>Dorf-Level ${FLUG_LV}</b>.</p>`, []); return; }   /* Pipo: Hafen auch ab Level 8 */
     const H = FD().HAFEN;
     karteStarten("hafenort", "Hafen Sonnweid", { ich: { x: H.start[0], y: H.start[1], zx: H.start[0] + 24, zy: H.start[1], ziel: null },
       welt: { KW: H.KW, KH: H.KH, T: H.T, start: H.start, maxY: H.KAI * H.T - 6, lichter: H.lichter,
