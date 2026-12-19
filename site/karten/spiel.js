@@ -267,12 +267,18 @@ function randlosSchalter(nachher){
     wurzel.classList.toggle("fr-randlos", e.target.checked); if (nachher) nachher(); } } });
   return h("label", { class: "fr-randlos-schalter" }, cb, h("span", {}, "Randlose Karten", h("small", {}, "Das Bild füllt die ganze Karte.")));
 }
+/* Pipo 19.12.: «Alle Schritte» nicht mehr am Tisch, sondern als Einstellung im Profil */
+const alleSchritte = () => { try{ return localStorage.getItem("tafel.fr.alleSchritte") === "1"; }catch(e){ return false; } };
+function schritteSchalter(){
+  const cb = h("input", { type: "checkbox", checked: alleSchritte(), on: { change: e => { try{ localStorage.setItem("tafel.fr.alleSchritte", e.target.checked ? "1" : "0"); }catch(x){} } } });
+  return h("label", { class: "fr-randlos-schalter" }, cb, h("span", {}, "In jedem Schritt anhalten", h("small", {}, "Sonst geht das Spiel weiter, wenn du nichts tun kannst.")));
+}
 function profil(){
   ansicht.innerHTML = "";
   const st = statHolen(), besitz = SAMMEL.filter(k => !k.grund && S.anzahl(k.id) > 0).length;
   ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("Profil", menue), nameFeld(),
     h("p", { class: "fr-hinweis" }, "Diesen Namen sehen die anderen, wenn du online spielst."),
-    randlosSchalter(),
+    randlosSchalter(), schritteSchalter(),
     h("h3", {}, "Dein Bild am Spieltisch"), bildWahl(),
     h("div", { class: "fr-statistik" },
       h("div", {}, h("b", {}, String(st.s)), h("small", {}, "Siege")), h("div", {}, h("b", {}, String(st.n)), h("small", {}, "Niederlagen")),
@@ -749,7 +755,7 @@ const botStufeHolen = () => { try{ const v = localStorage.getItem("tafel.fr.bots
 const botStufeSetzen = v => { try{ localStorage.setItem("tafel.fr.botstufe", v); }catch(e){} };
 const teil = (el, k) => { el.dataset.teil = k; return el; };
 if (typeof addEventListener !== "undefined") addEventListener("resize", () => { platz = {}; });
-let z = null, ueben = false, verlauf = [], modus = null, auswahl = [], blockWahl = null, zielModus = null, botTimer = 0, letzterLog = 0, sprechblase = "", alleSchritte = false;
+let z = null, ueben = false, verlauf = [], modus = null, auswahl = [], blockWahl = null, zielModus = null, botTimer = 0, letzterLog = 0, sprechblase = "";
 function neuesSpiel(meinDeck, botDeck, mitLehrer){
   ueben = mitLehrer; sprechStand = null; sprechBis = 0; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null; platz = {};
   onlineAus(); replayAus(); ICH = 0; BOT = 1;
@@ -793,7 +799,7 @@ function autoPassen(){
   if (zielModus) return false;
   const m = R.moeglich(z, ICH);
   if (!m.length) return true;
-  if (alleSchritte) return false;
+  if (alleSchritte()) return false;
   const mein = z.aktiv === ICH, s = z.schritt;
   if (z.kette.length) return z.kette[z.kette.length - 1].kontrolle === ICH;   /* eigener Zauber: Gegner darf antworten */
   if (mein && (s === "haupt1" || s === "haupt2")) return false;
@@ -1095,8 +1101,8 @@ function zeichneTisch(){
     h("div", { class: "fr-oben" }, info(BOT), botHand, h("div", { class: "fr-werkzeug" },
       h("button", { class: "fr-knopf klein", title: "Ton an oder aus", on: { click: () => { FX.tonSetzen(!FX.tonAn()); zeichneTisch(); } } }, ic(FX.tonAn() ? "ton" : "stumm")),
       ueben ? h("button", { class: "fr-knopf klein", disabled: !verlauf.length, on: { click: zurueck } }, "↶ Zug zurück") : null,
-      h("button", { class: "fr-knopf klein", on: { click: logZeigen } }, "Verlauf"),
-      h("button", { class: "fr-knopf klein" + (alleSchritte ? " an" : ""), title: "In jedem Schritt anhalten (sonst gibt das Spiel die Priorität automatisch weiter, wenn du nichts Sinnvolles tun kannst)", on: { click: () => { alleSchritte = !alleSchritte; takt(); } } }, "Alle Schritte"),
+      /* Pipo 19.12.: Verlauf «erst am Schluss nach dem Match» */
+      z.ende || replay ? h("button", { class: "fr-knopf klein", on: { click: logZeigen } }, "Verlauf") : null,
       replay ? null : h("button", { class: "fr-knopf klein", on: { click: () => frage("Aufgeben?", "Willst du diese Partie wirklich aufgeben?", "Aufgeben", "Weiterspielen", true).then(ok => { if (ok) tun({ art: "aufgeben" }, true); }) } }, "Aufgeben"))),
     teil(seite(BOT), "bot"),
     h("div", { class: "fr-mitte", "data-teil": "mitte" }, kette, (() => { const st = steuerung(lt); st.prepend(schritte); return st; })()),
@@ -1188,6 +1194,7 @@ function ende(){
       online ? null : h("button", { class: "fr-knopf haupt", on: { click: () => spielWahl(ueben) } }, "Nochmals"),
       online ? h("button", { class: "fr-knopf", on: { click: () => rangliste() } }, ic("pokal"), " Rangliste") : null,
       rec ? h("button", { class: "fr-knopf", on: { click: () => { const p = partien()[0]; if (p) ansehen(p, menue); } } }, ic("film"), " Nochmals ansehen") : null,
+      h("button", { class: "fr-knopf", on: { click: logZeigen } }, "Verlauf"),
       h("button", { class: "fr-knopf", on: { click: menue } }, "Menü")))));
   if (online) onlineErgebnis(t.querySelector(".fr-ende .fr-dialog"));
 }
