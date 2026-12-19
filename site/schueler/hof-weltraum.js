@@ -71,7 +71,7 @@
     const reihe = STUFEN.map((s, i) => `<div class="kh-rstufe${i < n ? " fertig" : i === n ? " jetzt" : ""}"><img src="${bild(i + 1)}" alt=""><b>${E(s.n)}</b><small>${E(s.t)}</small>${i < n ? "<i>gebaut</i>" : `<span class="kh-kost">${Object.entries(s.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span>`}</div>`).join("");
     const fehlt = nx ? Object.entries(nx.kosten).filter(([k, v]) => (S.lager[k] || 0) < v).map(([k, v]) => `${v - (S.lager[k] || 0)} ${sachName(k)}`) : [];
     menu("Rakete bauen", `<p>Die Klasse baut die Rakete Stufe für Stufe. Jede Stufe fliegt weiter ins Sonnensystem hinaus.</p><div class="kh-rstufen">${reihe}</div>${nx && fehlt.length ? `<p class="kh-klein">Es fehlen noch: ${E(fehlt.join(", "))}.</p>` : ""}`,
-      nx ? [{ t: `${nx.n} bauen`, sub: `${nx.auf} Aufgaben hintereinander`, nein: fehlt.length && "Zu wenig im Lager", go: () => {
+      nx ? [{ t: `${nx.n} bauen`, sub: `${nx.auf} Aufgaben hintereinander`, nein: fehlt.length && `Es fehlen: ${fehlt.join(", ")}`, go: () => {
         const [px, py] = meinOrt();
         I().arbeit(px, py, () => { const S2 = I().S; for (const [k, v] of Object.entries(nx.kosten)) S2.lager[k] = Math.max(0, (S2.lager[k] || 0) - v); S2.rakete = Math.max(S2.rakete || 0, n + 1); S2.rang[S2.ich] = (S2.rang[S2.ich] || 0) + 10; S2.xp += 60;
           I().log(S2.ich, `hat die Rakete ${nx.n} fertig gebaut`); I().hinweis(`Die Rakete ${nx.n} ist fertig! Jetzt kann die Klasse weiter fliegen.`, true); I().speichern(); }, 20, null, nx.auf); } }] : [], true);

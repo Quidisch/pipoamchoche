@@ -247,7 +247,7 @@
     if (w.art === "kauf"){
       const s = D().SACHEN[w.k], hat = S.lager[w.k] || 0;
       menu(titel, `<p>«Grüezi! Ich möchte gerne <b>${w.n} ${E(s.name)}</b> kaufen. Ich zahle euch dafür <b>${w.preis} Taler</b>.»</p><p class="kh-klein">Im Lager: ${hat} ${E(s.name)}</p>`,
-        [{ t: "Verkaufen", sub: `${w.n} ${s.name} → +${w.preis} Taler`, nein: hat < w.n && "Zu wenig im Lager", go: () => {
+        [{ t: "Verkaufen", sub: `${w.n} ${s.name} → +${w.preis} Taler`, nein: hat < w.n && I().fehltText({ [w.k]: w.n }), go: () => {
           S.lager[w.k] -= w.n; S.lager.taler = (S.lager.taler || 0) + w.preis; S.bahn.verkauft = (S.bahn.verkauft || 0) + 1; S.rang[S.ich] = (S.rang[S.ich] || 0) + 2; S.xp += 4;
           erledigt(gst); log(S.ich, `hat einem Gast ${w.n} ${s.name} verkauft`); zahl(gst.x, gst.y - 24, "+" + w.preis, "#f0c040"); funken(gst.x, gst.y - 12, "#f0c040");
           speichern(); oben(); menu(titel, `<p>«Merci vielmal! Das nehme ich mit nach ${E(d.her)}.»</p><p><b>+${w.preis} Taler</b> für die Dorfkasse.</p>`, []); } }]);
