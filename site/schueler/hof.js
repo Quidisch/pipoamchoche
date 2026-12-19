@@ -792,7 +792,8 @@
   const BACH = (x, y) => (x === 21 || x === 22) && y < MEER_Y;
   /* Pipo 18.12.: «wo ist der Strand und Steg für die Schiffe» → Strand y 60–63, Meer ab y 64, langer Schiffssteg und kleiner Fischersteg */
   const STRAND_Y = 60, MEER_Y = 64;
-  const STEG = (x, y) => ((x === 30 || x === 31) && y >= MEER_Y && y <= 69) || ((x === -11) && y >= MEER_Y && y <= 66);
+  const STEG = (x, y) => ((x === 30 || x === 31) && y >= MEER_Y && y <= 69) || (x >= 30 && x < MW && (y === 68 || y === 69)) ||   /* Pipo 19.12.: Steg geht nach rechts zum Hafen */
+    ((x === -11) && y >= MEER_Y && y <= 66);
   const SAND = (x, y) => y >= STRAND_Y && y < MEER_Y;
   /* Pipo 18.12.: «den Übergang von Fluss und Meer viel besser machen» → der Bach wird zur Mündung breiter */
   const MUND = (x, y) => y > STRAND_Y && y < MEER_Y && x >= 21 - (y - STRAND_Y - 1) && x <= 22 + (y - STRAND_Y - 1);
@@ -841,9 +842,14 @@
       seed = x * 97 + y * 31 + 7; const px = x * T, py = y * T, typ = bodenTyp(x, y);
       if (typ === "steg"){
         for (let yy = 0; yy < T; yy += 2) for (let xx = 0; xx < T; xx += 2){ const n = noise((px + xx) / 9, (py + yy) / 9); R(g, px + xx, py + yy, 2, 2, n > .5 ? "#3a84c8" : "#4796d8"); }
+        if (x >= 30 && y >= 68){ const ob = !STEG(x, y - 1), un = !STEG(x, y + 1), h = T - (ob ? 2 : 0) - (un ? 2 : 0); R(g, px, py + (ob ? 1 : 0), T, T - (ob ? 1 : 0) - (un ? 1 : 0), "#3e2618");
+          for (let k = 0; k < T; k += 4){ R(g, px + k, py + (ob ? 2 : 0), 3, h, (k / 4 + y) % 2 ? "#b07a44" : "#c08a50"); R(g, px + k + 3, py + (ob ? 2 : 0), 1, h, "#7a4a28"); }
+          if (x % 2 === 0){ if (ob) R(g, px + 6, py + 1, 4, 2, "#5e3a22"); if (un) R(g, px + 6, py + T - 3, 4, 2, "#5e3a22"); }
+        } else {
         const li = !STEG(x - 1, y), re = !STEG(x + 1, y); R(g, px + (li ? 1 : 0), py, T - (li ? 1 : 0) - (re ? 1 : 0), T, "#3e2618");
         for (let k = 0; k < T; k += 4){ R(g, px + (li ? 2 : 0), py + k, T - (li ? 2 : 0) - (re ? 2 : 0), 3, (k / 4 + x) % 2 ? "#b07a44" : "#c08a50"); R(g, px + (li ? 2 : 0), py + k + 3, T - (li ? 2 : 0) - (re ? 2 : 0), 1, "#7a4a28"); }
         if (li) R(g, px + 1, py + 6, 2, 4, "#5e3a22"); if (re) R(g, px + T - 3, py + 6, 2, 4, "#5e3a22");
+      }
       }
       else if (typ === "sand"){
         for (let yy = 0; yy < T; yy += 2) for (let xx = 0; xx < T; xx += 2){ const wx = px + xx, wy = py + yy; if (mundPx(wx, wy, g)) continue; const n = noise(wx / 11, wy / 11) + (y === MEER_Y - 1 ? (yy / T) * .35 : 0); R(g, wx, wy, 2, 2, n > .78 ? "#d8b878" : n > .5 ? "#e8cc90" : n > .28 ? "#f0d8a0" : "#f6e2b0"); }

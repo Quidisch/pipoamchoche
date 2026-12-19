@@ -131,7 +131,7 @@
   }
   function klick(wx, wy, x, y){
     if (!I().S) return false;
-    if ((x === 30 || x === 31) && y >= 62 && y <= 64){ hafenOeffnen(); return true; }
+    if (((x === 30 || x === 31) && y >= 62 && y <= 64) || (x >= 46 && (y === 68 || y === 69))){ hafenOeffnen(); return true; }
     if (WEGWEISER && x === WEGWEISER[0] && (y === WEGWEISER[1] || y === WEGWEISER[1] - 1)){ wegweiser(); return true; }
     if ((x === TOR_X || x === TOR_X + 1) && y >= TOR_Y - 4 && y <= TOR_Y + 2){ oeffnen(); return true; }
     return false;
@@ -176,7 +176,7 @@
   /* Pipo 19.12.: «wie das Dorf von oben» → Flughafen-Karte im Dorfstil (hof-flughafen-dorf.js), Bildschirm füllend, Zoom 2, Kamera folgt der Figur */
   const FD = () => window.FlugDorf;
   function karteStarten(art, titel, extra){
-    const D = extra.welt || FD(), ich = extra.ich || { x: D.start[0], y: D.start[1], zx: D.start[0] + 24, zy: D.start[1], ziel: null };
+    const D = extra.welt || FD(), ich = extra.ich || { x: D.start[0], y: D.start[1], zx: D.start[0] + (D.startDx || 24), zy: D.start[1], ziel: null };
     starte(art, { titel, voll: true, ich, cam: { x: Math.max(0, ich.x - 200), y: Math.max(0, ich.y - 150) }, tippen: (x, y) => F.karteTipp && F.karteTipp(x + F.cam.x, y + F.cam.y), ...extra,
       malen: t => { if (extra.vorher && extra.vorher(t) === false) return;
         const { leute, kind } = I(), cv = F.cv, ob = F.b.querySelector(".kh-ortbild"), Z = 2, w = Math.max(160, Math.ceil(ob.clientWidth / Z)), h = Math.max(120, Math.ceil(ob.clientHeight / Z));
@@ -206,7 +206,7 @@
   function laufZu(x, y, dann){ if (!F || !F.ich) return; const D = F.D || FD(); F.ich.zx = Math.max(8, Math.min(D.KW - 8, x)); F.ich.zy = Math.max(2 * D.T, Math.min(D.maxY || D.KH - 2 * D.T, y)); F.ich.ziel = dann || null; }
   function kartenTipp(x, y){
     const D = FD(), T = D.T, n = stufe(), nx = STUFEN[n], G = D.G, unten = (D.STRASSE_Y - 1) * T + 10;
-    if (drin(x, y, D.HOT.tor)) return laufZu(T + 8, D.STRASSE_Y * T + 10, schliessen);
+    if (drin(x, y, D.HOT.tor)) return laufZu(D.HOT.tor[0] + 2 * T, D.STRASSE_Y * T + 10, schliessen);
     if (nx && drin(x, y, D.ZONEN[n + 1])){ const [a, b, w, h] = D.ZONEN[n + 1]; return laufZu(a + w / 2, Math.min(b + h + 10, unten), () => { hinweis(`${nx.n}: ${nx.t}`); flughafenKnoepfe(); }); }
     if (n >= 4 && drin(x, y, D.HOT.terminal)) return laufZu((G.terminal.x + 7) * T, G.terminal.y * T + 10, () => offen() ? abflugtafel() : hinweis("Das Terminal ist noch nicht fertig."));
     if (n >= 3 && drin(x, y, D.HOT.turm)) return laufZu((G.turm.x + 1) * T, G.turm.y * T + 10, () => hinweis(offen() ? "Tower: Freie Bahn für alle Flüge!" : "Tower: Bald geht es los."));
