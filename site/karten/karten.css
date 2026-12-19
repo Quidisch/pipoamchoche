@@ -643,3 +643,11 @@ label.fr-tut-lehrer{display:block}
   .fr-replay-log{font-size:12px;padding:4px 8px}
   .fr-replay .fr-steuertext{font-size:12.5px}
 }
+/* Eigenes Frage-Fenster statt Browser-Fenster (Pipo 19.12.) */
+.fr-frage{z-index:70}
+.fr-frage .fr-dialog{max-width:420px;text-align:center;border:2px solid var(--line)}
+.fr-frage h2{margin:0 0 8px;font-size:22px}
+.fr-frage p{margin:0 0 16px;line-height:1.45;color:var(--ink)}
+.fr-frage .fr-knoepfe{justify-content:center}
+.fr-knopf.gefahr{background:#5a2e26;color:#ffd9cf}
+.fr-knopf.gefahr:hover{background:#7a3a2e}

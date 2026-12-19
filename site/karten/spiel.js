@@ -79,6 +79,7 @@ let wurzel, ansicht, kinderModus = false, zurueckZiel = null;
 /* Für das Fenster im Schülerbereich: true = innerhalb des Spiels einen Schritt zurück, false = schliessen */
 export function appZurueck(){
   const zm = wurzel && wurzel.querySelector(".fr-zoom.an"); if (zm){ zm.classList.remove("an"); return true; }
+  const fr = wurzel && wurzel.querySelector(".fr-frage"); if (fr){ fr.querySelector(".fr-knopf.haupt").click(); return true; }
   const ov = wurzel && wurzel.querySelector(".fr-overlay"); if (ov && ov.querySelector(".fr-dialogkopf")){ ov.remove(); return true; }
   if (!zurueckZiel) return false;
   zurueckZiel(); return true;
@@ -120,12 +121,24 @@ function startdeckWahl(){
     h("div", { class: "fr-held" }, h("h1", {}, "Fünf Reiche"), h("p", {}, "Willkommen! Such dir ein Startdeck aus. Es gehört dir, und damit kannst du sofort spielen. Weitere Karten kaufst du im Laden mit deinen Sternen aus den Übungen.")),
     h("div", { class: "fr-startdecks" }, Object.entries(STARTDECKS).map(([k, d]) => {
       const zeig = d.karten.filter(id => !KARTEN[id].grund).map(id => KARTEN[id]).sort((a, b) => (b.sel === "s") - (a.sel === "s") || R.wertKosten(b.kosten) - R.wertKosten(a.kosten))[0];
-      return h("button", { class: "fr-startdeck", on: { click: () => { if (confirmBox(`«${d.name}» als Startdeck nehmen? Du kannst nur eines gratis wählen.`)) { S.startWaehlen(k); menue(); } } } },
+      return h("button", { class: "fr-startdeck", on: { click: () => frage("Startdeck wählen", `«${d.name}» als Startdeck nehmen? Du kannst nur eines gratis wählen.`, "Nehmen", "Abbrechen").then(ok => { if (ok){ S.startWaehlen(k); menue(); } }) } },
         h("div", { class: "fr-sd-farben" }, ...d.farben.split("").map(f => h("i", { class: "fr-s fr-s-" + f }))),
         h("b", {}, d.name), karte(zeig));
     }))));
 }
-function confirmBox(t){ return window.confirm(t); }
+/* Pipo 19.12.2026: «löse das Herausgehen anders»: kein Browser-Fenster mehr, sondern ein eigenes Fenster im Spiel. */
+function frage(titel, text, ja = "Ja", nein = "Abbrechen", gefahr = false){
+  return new Promise(fertig => {
+    if (!wurzel){ fertig(window.confirm(text)); return; }
+    const zu = ok => { ov.remove(); document.removeEventListener("keydown", taste, true); fertig(ok); };
+    const taste = e => { if (e.key === "Escape"){ e.preventDefault(); zu(false); } };
+    const neinK = h("button", { class: "fr-knopf haupt", on: { click: () => zu(false) } }, nein);
+    const ov = h("div", { class: "fr-overlay fr-frage", on: { click: e => { if (e.target === ov) zu(false); } } },
+      h("div", { class: "fr-dialog", role: "alertdialog", "aria-modal": "true" }, h("h2", {}, titel), h("p", {}, text),
+        h("div", { class: "fr-knoepfe" }, neinK, h("button", { class: "fr-knopf" + (gefahr ? " gefahr" : ""), on: { click: () => zu(true) } }, ja))));
+    wurzel.append(ov); document.addEventListener("keydown", taste, true); setTimeout(() => neinK.focus(), 30);
+  });
+}
 
 const IC = {
   film: '<rect width="18" height="18" x="3" y="3" rx="2"/> <path d="M7 3v18"/> <path d="M3 7.5h4"/> <path d="M3 12h18"/> <path d="M3 16.5h4"/> <path d="M17 3v18"/> <path d="M17 7.5h4"/> <path d="M17 16.5h4"/>',
@@ -415,8 +428,8 @@ async function partieOeffnen(code){
       z = R.neuesSpiel({ decks: [d.da, d.db], namen: [d.an, d.bn], seed: d.sd, start: d.sd % 2 });
       z.code = code; R.weiter(z); o.a = 0;
       rec = { d: [d.da.slice(), d.db.slice()], n: [d.an, d.bn], sd: d.sd, st: d.sd % 2, ich: ICH, art: "online", a: [] };
-      zurueckZiel = () => { if (z.ende){ menue(); return; } if (confirmBox("Partie verlassen? Du gibst damit auf.")){ const gegner = ICH === 0 ? d.b : d.a, name = spitzname() || "Spieler";
-        O.senden(code, o.a, ICH, { art: "aufgeben" }).then(() => O.endeMelden(code, gegner)).then(() => O.rangZaehlen(code, name)).catch(() => {}); menue(); } };
+      zurueckZiel = () => { if (z.ende){ menue(); return; } frage("Partie verlassen?", "Wenn du jetzt gehst, gibst du auf. Die Partie zählt dann als verloren.", "Aufgeben und gehen", "Weiterspielen", true).then(ok => { if (!ok) return; const gegner = ICH === 0 ? d.b : d.a, name = spitzname() || "Spieler";
+        O.senden(code, o.a, ICH, { art: "aufgeben" }).then(() => O.endeMelden(code, gegner)).then(() => O.rangZaehlen(code, name)).catch(() => {}); menue(); }); };
       tischAufbauen();
       o.uhr = setInterval(() => { const still = !z.ende && (z.wahl ? z.wahl.spieler : z.prio) === BOT && O.jetzt() - o.d.lt > 120000; if (still !== o.still){ o.still = still; zeichneTisch(); } }, 10000);
     }
@@ -743,7 +756,8 @@ function neuesSpiel(meinDeck, botDeck, mitLehrer){
   z = R.neuesSpiel({ decks: [meinDeck, botDeck], namen, seed: sd });
   rec = { d: [meinDeck.slice(), botDeck.slice()], n: namen, sd, st: null, ich: 0, art: ueben ? "ueben" : "bot", stufe: botStufe, a: [] };
   R.weiter(z);
-  zurueckZiel = () => { if (z.ende || confirmBox("Partie verlassen? Sie zählt dann als verloren.")) menue(); };
+  zurueckZiel = () => { if (z.ende){ menue(); return; } if (wurzel && wurzel.querySelector(".fr-frage")) return;
+    frage("Partie verlassen?", "Wenn du jetzt gehst, zählt die Partie als verloren.", "Verlassen", "Weiterspielen", true).then(ok => { if (ok){ if (!z.ende) tun({ art: "aufgeben" }, true); menue(); } }); };
   tischAufbauen();
 }
 function tischAufbauen(){
@@ -1033,7 +1047,7 @@ function zeichneTisch(){
       ueben ? h("button", { class: "fr-knopf klein", disabled: !verlauf.length, on: { click: zurueck } }, "↶ Zug zurück") : null,
       h("button", { class: "fr-knopf klein", on: { click: logZeigen } }, "Verlauf"),
       h("button", { class: "fr-knopf klein" + (alleSchritte ? " an" : ""), title: "In jedem Schritt anhalten (sonst gibt das Spiel die Priorität automatisch weiter, wenn du nichts Sinnvolles tun kannst)", on: { click: () => { alleSchritte = !alleSchritte; takt(); } } }, "Alle Schritte"),
-      replay ? null : h("button", { class: "fr-knopf klein", on: { click: () => { if (confirmBox("Partie aufgeben?")) tun({ art: "aufgeben" }, true); } } }, "Aufgeben"))),
+      replay ? null : h("button", { class: "fr-knopf klein", on: { click: () => frage("Aufgeben?", "Willst du diese Partie wirklich aufgeben?", "Aufgeben", "Weiterspielen", true).then(ok => { if (ok) tun({ art: "aufgeben" }, true); }) } }, "Aufgeben"))),
     teil(seite(BOT), "bot"),
     h("div", { class: "fr-mitte", "data-teil": "mitte" }, schritte, kette, steuerung(lt)),
     teil(seite(ICH), "ich"),
@@ -1446,7 +1460,7 @@ function deckbau(i, vorlage = null){
     }
     rechts.append(h("div", { class: "fr-knoepfe" },
       h("button", { class: "fr-knopf haupt", on: { click: () => { i = S.deckSpeichern(i, { name: name.trim() || "Mein Deck", karten: deck }); meldung("Deck gespeichert."); } } }, "Speichern"),
-      i != null ? h("button", { class: "fr-knopf", on: { click: () => { if (confirmBox("Deck löschen?")){ S.deckLoeschen(i); deckListe(); } } } }, "Löschen") : null));
+      i != null ? h("button", { class: "fr-knopf", on: { click: () => frage("Deck löschen?", "Das Deck wird gelöscht. Deine Karten behältst du.", "Löschen", "Abbrechen", true).then(ok => { if (ok){ S.deckLoeschen(i); deckListe(); } }) } }, "Löschen") : null));
   };
   const chips = h("div", { class: "fr-chips" }, [["alle", "Alle"], ["G", "Glut"], ["F", "Flut"], ["W", "Wald"], ["L", "Licht"], ["S", "Schatten"], ["N", "Farblos"], ["Q", "Quellen"]].map(([k, t]) =>
     h("button", { class: "fr-chip" + (k === filter ? " an" : ""), on: { click: e => { filter = k; chips.querySelectorAll(".fr-chip").forEach(c => c.classList.toggle("an", c === e.target)); zeichne(); } } }, t)));
