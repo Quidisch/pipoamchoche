@@ -2069,6 +2069,16 @@
   /* Aufgaben: Mathe (Kopfrechnen, wie die Übungsprüfungen) oder Deutsch (Wörter aus dem Biber-Sprung) */
   /* Pipo 17.12.: «für neue Tiere muss man 5 Aufgaben richtig hintereinander lösen» → reihe(5, …). Falsch = von vorne. */
   function reihe(n, fertig, i = 1){ if (n <= 1) return aufgabe(fertig); aufgabe(ok => { if (!ok) return fertig(false); if (i >= n) fertig(true); else reihe(n, fertig, i + 1); }, { i, n, neu: () => reihe(n, fertig, 1) }); }
+  /* Pipo 19.12. «Holzschild an Seilen»: Stempel aufs Schild, bei richtig fliegen Münzen zum Lager / zur Dorfkasse oben */
+  function schildEnde(karte, ok, wort){
+    if (!karte) return; const st = document.createElement("div"); st.className = "kh-stempel" + (ok === false ? " rot" : ""); st.textContent = wort; karte.appendChild(st);
+    if (ok === false || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r0 = karte.getBoundingClientRect(), ziel = [...document.querySelectorAll(".kh-ortlager .kh-taler, .kh-lv, .kh-kopf")].find(e => e.offsetParent && e.getBoundingClientRect().width), rz = ziel ? ziel.getBoundingClientRect() : { left: innerWidth - 60, top: 20, width: 0, height: 0 };
+    const x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2, x1 = rz.left + rz.width / 2, y1 = rz.top + rz.height / 2;
+    for (let k = 0; k < 7; k++){ const m = document.createElement("i"); m.className = "kh-flugmuenze"; m.style.left = x0 + "px"; m.style.top = y0 + "px";
+      m.style.setProperty("--sx", String(Math.round((k - 3) * 18))); m.style.setProperty("--dx", String(Math.round(x1 - x0))); m.style.setProperty("--dy", String(Math.round(y1 - y0))); m.style.animationDelay = (120 + k * 70) + "ms";
+      document.body.appendChild(m); setTimeout(() => m.remove(), 1500 + k * 70); }
+  }
   const TALER_ARBEIT = 20;   /* Pipo 19.12.: «Alle Aufgaben will ich mit 20 Talern bezahlen können» */
   function aufgabe(fertig, rh){
     if (window.KH_AUTO) return setTimeout(() => fertig(true), 10);   /* nur für automatische Tests */
@@ -2110,7 +2120,7 @@
     if (ak){ const tb = document.createElement("button"), zuWenig = tl < TALER_ARBEIT; tb.className = "kh-talerknopf" + (zuWenig ? " zu" : "");
       tb.innerHTML = `<i class="kh-muenze" aria-hidden="true"></i><b>Mit ${TALER_ARBEIT} Talern bezahlen</b><small>${zuWenig ? `Zu wenig Taler: Dorfkasse ${tl}` : `Dorfkasse: ${tl} Taler`}</small>`;
       if (zuWenig) tb.dataset.nein = `Zu wenig Taler: ${TALER_ARBEIT} nötig, in der Dorfkasse sind ${tl}`; ak.appendChild(tb);
-      tb.onclick = () => { if ((S.lager.taler || 0) < TALER_ARBEIT){ tb.querySelector("small").textContent = `Noch ${TALER_ARBEIT - (S.lager.taler || 0)} Taler fehlen`; return; } S.lager.taler -= TALER_ARBEIT; log(S.ich, `hat eine Arbeit mit ${TALER_ARBEIT} Talern bezahlt`); speichern(); oben(); a.hidden = true; fertig(true); }; }
+      tb.onclick = () => { if ((S.lager.taler || 0) < TALER_ARBEIT){ tb.querySelector("small").textContent = `Noch ${TALER_ARBEIT - (S.lager.taler || 0)} Taler fehlen`; return; } S.lager.taler -= TALER_ARBEIT; log(S.ich, `hat eine Arbeit mit ${TALER_ARBEIT} Talern bezahlt`); speichern(); oben(); tb.disabled = true; schildEnde(ak, null, "Bezahlt!"); setTimeout(() => { a.hidden = true; fertig(true); }, 650); }; }
     function ende(ok, loesung){
       serie = ok ? serie + 1 : 0;
       /* für die Lehrer-Ansicht: richtig/falsch pro Kind und die letzten Fehler */
@@ -2119,6 +2129,7 @@
       const sTxt = ok && serie >= 3 ? `<p class="kh-serie">Serie: ${serie} richtig in Folge! Doppelte Ernte.</p>` : ok && serie === 2 ? `<p class="kh-serie klein">Noch eine richtig, dann gibt es doppelt!</p>` : "";
       a.innerHTML = `<div class="kh-ak ${ok ? "ok" : "falsch"}"><div class="kh-at">${ok ? "Richtig!" : "Leider falsch"}</div>${sTxt}<div class="kh-wort klein">${E(loesung)}</div>${ok ? "" : rh ? `<p>Schade! Du musst ${rh.n} Aufgaben hintereinander richtig lösen. Du beginnst wieder bei Aufgabe 1.</p>` : `<p>Probier es gleich nochmals mit einer neuen Aufgabe.</p>`}<button class="kh-los" data-act="weiter">${ok ? (rh && rh.i < rh.n ? "Nächste Aufgabe" : "Los an die Arbeit") : rh ? "Von vorne beginnen" : "Neue Aufgabe"}</button></div>`;
       a.querySelector("[data-act=weiter]").onclick = () => { a.hidden = true; if (ok) fertig(true); else if (rh) rh.neu(); else aufgabe(fertig); };
+      schildEnde(a.querySelector(".kh-ak"), ok, ok ? "Richtig!" : "Nochmals!");
     }
   }
 
