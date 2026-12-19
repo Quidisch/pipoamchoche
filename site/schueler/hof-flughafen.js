@@ -116,7 +116,11 @@
         R(g, x0 - 1, yy - 1, w + 2, 10, K); R(g, x0, yy, w, 8, f); R(g, x0, yy, w, 1, "rgba(255,255,255,.35)");
         if (links){ R(g, x0 - 4, yy + 1, 3, 6, K); R(g, x0 - 3, yy + 2, 2, 4, f); } else { R(g, x0 + w + 1, yy + 1, 3, 6, K); R(g, x0 + w, yy + 2, 2, 4, f); }
         text(g, txt, x0 + 4, yy + 2, "#3e2618"); };
-      pfeil(y - 38, "FLUGHAFEN", true, "#e0c08a"); pfeil(y - 26, "HAFEN", false, "#a8c8e8"); R(g, x - 2, y - 42, 7, 3, K); } }); const st = stufe(), x = TOR_X * T + 12, y = (TOR_Y + 1) * T;
+      pfeil(y - 38, "FLUGHAFEN", true, "#e0c08a");
+      /* Hafen liegt unten rechts (Steg x 30, y 64): Schild mit schrägem Pfeil nach unten rechts */
+      { const yy = y - 26, w = 28, x0 = x + 5; R(g, x0 - 1, yy - 1, w + 2, 10, K); R(g, x0, yy, w, 8, "#a8c8e8"); R(g, x0, yy, w, 1, "rgba(255,255,255,.35)"); text(g, "HAFEN", x0 + 4, yy + 2, "#3e2618");
+        for (let i = 0; i < 7; i++){ R(g, x0 + w + i - 1, yy + 4 + i, 3, 3, K); R(g, x0 + w + i, yy + 5 + i, 1, 1, "#a8c8e8"); }
+        const ax = x0 + w + 7, ay = yy + 12; R(g, ax - 5, ay, 7, 2, K); R(g, ax, ay - 5, 2, 7, K); R(g, ax - 4, ay, 5, 1, "#a8c8e8"); R(g, ax, ay - 4, 1, 5, "#a8c8e8"); } R(g, x - 2, y - 42, 7, 3, K); } }); const st = stufe(), x = TOR_X * T + 12, y = (TOR_Y + 1) * T;
     objekte.push({ y: y, d: () => { torMalen(g, x, y, st, t);
       if (st < STUFEN.length){ const { R } = B(); R(g, x + 30, y - 15, 1, 14, "#c8c8d0"); R(g, x + 30, y - 13, 1, 10, "#e85a3a"); for (let k = 0; k < 3; k++) R(g, x + 31, y - 13 + k * 4, 1, 2, "#f8f8f8"); }
       if (st >= 6){ const p = (t % 30000) / 30000; if (p < .3){ const q = p / .3; B().flugzeug(g, x - 20 + q * 160, y - 100 - q * 80, t, true); } }
@@ -370,7 +374,7 @@
   }
   /* Wegweiser im Dorf */
   function wegweiser(){
-    I().menu("Wegweiser", `<p>Links geht es zum Flughafen, unten am langen Schiffssteg zum Hafen.</p>`,
+    I().menu("Wegweiser", `<p>Links geht es zum Flughafen. Unten rechts, am langen Schiffssteg beim Strand, liegt der Hafen.</p>`,
       [{ t: "Zum Flughafen", sub: offen() ? "offen" : `Baustufe ${stufe()} von ${STUFEN.length}`, go: () => { I().zu(); oeffnen(); } },
        { t: "Zum Hafen", sub: hafenOffen() ? "offen" : `Baustufe ${hstufe()} von ${HSTUFEN.length}`, go: () => { I().zu(); hafenOeffnen(); } }]);
   }
