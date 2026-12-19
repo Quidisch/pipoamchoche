@@ -270,7 +270,7 @@
       if (e.art === "tier" && !evCache.tier) evCache.art = "";
     }
     if (evGemeldet !== e.slot && evCache.art){ evGemeldet = e.slot; const txt = { haendler: "Die Händlerin Selma ist im Dorf! Sie steht beim Dorfplatz.", aeste: "Der Wind hat Äste auf die Wege geweht. Hilf beim Aufräumen!", tier: `${evCache.tier ? evCache.tier.name : "Ein Tier"} ist ausgebüxt! Findest du es im Dorf?` }[evCache.art];
-      if (!(e.art === "tier" ? e.weg.tier : e.art === "aeste" ? Object.keys(e.weg).length >= evCache.orte.length : false)) setTimeout(() => I().hinweis(txt, true), 2500); }
+      if (!(e.art === "tier" ? e.weg.tier : e.art === "aeste" ? Object.keys(e.weg).length >= evCache.orte.length : false)) setTimeout(() => I().hinweis(txt, true, evCache.art === "tier" && evCache.tier ? evCache.tier.art : ""), 2500); }
     return evCache.art ? evCache : null;
   }
   const SELMA = { h: "#3a2a22", s: "#e8b890", t: "#7a3a8a", p: "#3a2a4a", hut: 2, hf: "#c83a5a" };
@@ -303,7 +303,7 @@
       speichern(); oben(); return true; } }
     if (ev.art === "tier" && !e.weg.tier && ev.tier && nah(ev.orte[0], 12)){ e.weg.tier = S.ich; const st = (S.tiere || []).find(t => t.u === ev.tier.u); if (st){ st.glueck = 100; st.t = I().jetzt(); }
       S.lager.taler = (S.lager.taler || 0) + 15; S.rang[S.ich] = (S.rang[S.ich] || 0) + 3; log(S.ich, `hat ${ev.tier.name} gefunden und zurückgebracht`); speichern(); oben();
-      menu("Gefunden!", `<p>Du hast <b>${E(ev.tier.name)}</b> gefunden! Es ist zurück im Gehege und ganz glücklich. Das Dorf bekommt 15 Taler.</p>`, [knopf("Super", "", () => I().zu())]); return true; }
+      menu("Gefunden!", `<p class="kh-gefunden"><img src="${window.KlassenHof._tier(ev.tier.art)}" alt=""></p><p>Du hast <b>${E(ev.tier.name)}</b> gefunden! Es ist zurück im Gehege und ganz glücklich. Das Dorf bekommt 15 Taler.</p>`, [knopf("Super", "", () => I().zu())]); return true; }
     return false;
   }
   const ANGEBOT = [

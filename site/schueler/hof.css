@@ -99,6 +99,8 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-hinweis{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(520px,calc(100% - 24px));background:#f8f0dc;padding:8px 14px 8px 8px;box-shadow:0 0 0 3px #2b1d14,6px 6px 0 rgba(0,0,0,.25);font-weight:800;font-size:14px;z-index:6;animation:kh-auf .2s steps(3)}
 .kh-hinweis img{width:54px;image-rendering:pixelated}
 .kh-hinweis.gross{background:#fff3c4}
+.kh-hinweis img.kh-htier{width:auto;height:44px;max-width:64px;object-fit:contain;flex:none}
+.kh-gefunden{text-align:center;margin:0 0 6px}.kh-gefunden img{height:64px;image-rendering:pixelated}
 @media (max-width:700px){
   .kh-kopf{gap:8px}
   .kh-name{display:none}
@@ -536,6 +538,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 @media (max-width:700px),(max-height:500px) and (pointer:coarse){
   .kh-hinweis{z-index:9;top:calc(54px + env(safe-area-inset-top,0px));left:8px;right:8px;transform:none;max-width:none;width:auto;padding:6px 10px 6px 6px;font-size:13px;line-height:1.3}
   .kh-hinweis img{width:40px;flex:none}
+  .kh-hinweis img.kh-htier{width:auto;height:34px}
 }
 @media (max-height:500px) and (pointer:coarse){.kh-hinweis{left:auto;width:min(460px,calc(100% - 16px))}}
 /* Pipo 19.12. wählte «Holzschild an Seilen»: Aufgabe schwingt als Holzschild herunter, «Richtig!»-Stempel, Taler fliegen ins Lager, falsch = Schild wackelt */

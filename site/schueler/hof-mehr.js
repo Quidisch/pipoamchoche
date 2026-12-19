@@ -296,7 +296,7 @@
       const art = D().TIERARTEN.find(a => a.id === mutter.art);
       S.tiere.push({ u: "j" + jetzt().toString(36), art: mutter.art, geh, name: "", pate: "", glueck: 95, t: jetzt(), baby: jetzt() + 864e5, mutter: mutter.u });
       S.babyT[key] = jetzt(); log("Das Dorf", `${mutter.name || art.name} hat ein Junges bekommen`);
-      hinweis(`${mutter.name || art.name} hat ein Junges bekommen!${mutter.pate ? ` ${mutter.pate} darf es taufen.` : " Wer gibt ihm einen Namen?"}`, true);
+      hinweis(`${mutter.name || art.name} hat ein Junges bekommen!${mutter.pate ? ` ${mutter.pate} darf es taufen.` : " Wer gibt ihm einen Namen?"}`, true, mutter.art);
       speichern(); tiereNeu(); return;
     }
   }
