@@ -273,6 +273,7 @@ function profil(){
   ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("Profil", menue), nameFeld(),
     h("p", { class: "fr-hinweis" }, "Diesen Namen sehen die anderen, wenn du online spielst."),
     randlosSchalter(),
+    h("h3", {}, "Dein Bild am Spieltisch"), bildWahl(),
     h("div", { class: "fr-statistik" },
       h("div", {}, h("b", {}, String(st.s)), h("small", {}, "Siege")), h("div", {}, h("b", {}, String(st.n)), h("small", {}, "Niederlagen")),
       h("div", {}, h("b", {}, String(st.o)), h("small", {}, "Online-Partien")), h("div", {}, h("b", {}, String(besitz)), h("small", {}, "Karten gesammelt"))),
@@ -957,7 +958,17 @@ const ZIEL_NAME = { wesen: "ein Wesen", wesen_gegner: "ein Wesen des Gegners", w
 /* ---------- Tisch zeichnen ---------- */
 /* Spieltisch «Arena» (Pipo 19.12.2026: «so ähnlich wie du kannst»): eigene Porträts, eigene Sprüche des Gegners, Deck-Stapel */
 const BOT_TIER = { leicht: "hund", mittel: "fuchs", schwer: "baer", profi: "drache" };
-const portraitBild = p => TIERBILD[p === ICH ? "eule" : online ? "katze" : (BOT_TIER[botStufe] || "fuchs")] || "";
+/* Pipo 19.12.: «dieses Logo will ich irgendwo selbst wählen» → eigenes Bild im Profil oder am Tisch antippen (tafel.fr.bild) */
+const eigenesBild = () => { try{ const v = localStorage.getItem("tafel.fr.bild"); return TIERBILD[v] ? v : "eule"; }catch(e){ return "eule"; } };
+const portraitBild = p => TIERBILD[p === ICH ? eigenesBild() : online ? "katze" : (BOT_TIER[botStufe] || "fuchs")] || "";
+function bildWahl(nachher){
+  const el = h("div", { class: "fr-bildwahl" });
+  const malen = () => { el.innerHTML = ""; const jetzt = eigenesBild();
+    for (const k of Object.keys(TIERBILD)) el.append(h("button", { class: "fr-portrait" + (k === jetzt ? " an" : ""), type: "button", title: "Dieses Bild nehmen", html: TIERBILD[k],
+      on: { click: () => { try{ localStorage.setItem("tafel.fr.bild", k); }catch(e){} malen(); if (nachher) nachher(); } } })); };
+  malen(); return el;
+}
+function bildDialog(){ const ov = dialog("Dein Bild", bildWahl(() => { ov.remove(); zeichneTisch(); })); }
 const SPRUCH = {
   dran: ["Jetzt bin ich dran!", "Pass gut auf!", "Mal sehen, was ich ziehe.", "Ich habe einen Plan.", "Hmm, was mache ich jetzt?"],
   treffer: ["Das hat gesessen!", "Hihi, erwischt!", "Ein Punkt für mich!", "Das war mein Lieblingszug."],
@@ -1039,7 +1050,7 @@ function zeichneTisch(){
   const info = p => {
     const sp = z.spieler[p];
     const el = h("div", { class: "fr-info fr-p" + p + (z.aktiv === p ? " aktiv" : "") + (spielerZiel.includes(p) ? " ziel" : "") + (zielModus && zielModus.ziele.includes(p) ? " gewaehlt" : "") },
-      h("i", { class: "fr-portrait", html: portraitBild(p) }),
+      h("i", { class: "fr-portrait" + (p === ICH && !replay ? " waehlbar" : ""), title: p === ICH ? "Bild wählen" : "", html: portraitBild(p), on: p === ICH && !replay ? { click: e => { e.stopPropagation(); bildDialog(); } } : {} }),
       h("b", { class: "fr-name" }, p === ICH ? "Du" : gegnerName()),
       h("span", { class: "fr-leben", title: "Lebenspunkte" }, ic("herz"), " " + sp.leben),
       h("button", { class: "fr-stapel", type: "button", title: "Karten im Deck", on: { click: e => { e.stopPropagation(); if (p === ICH) deckZeigen(); } } },
@@ -1060,8 +1071,9 @@ function zeichneTisch(){
     else el.addEventListener("click", () => zoomDef(d));
     return el;
   }));
-  const schritte = h("div", { class: "fr-schritte" }, R.SCHRITTE.filter(s => s !== "enttappen" && s !== "aufraeumen").map(s =>
-    h("span", { class: (z.schritt === s ? "an " : "") + (s === "erstschaden" ? "fr-klein" : ""), title: R.SCHRITT_NAME[s] }, KURZ[s])));
+  const sListe = R.SCHRITTE.filter(s => s !== "enttappen" && s !== "aufraeumen"), sJetzt = sListe.indexOf(z.schritt);
+  const schritte = h("div", { class: "fr-schritte" }, sListe.map((s, i) =>
+    h("span", { class: (z.schritt === s ? "an " : i < sJetzt ? "vorbei " : "") + (s === "erstschaden" ? "fr-klein" : ""), title: R.SCHRITT_NAME[s] }, KURZ[s])));
   const hand = h("div", { class: "fr-hand", style: `--n:${z.spieler[ICH].hand.length}` }, z.spieler[ICH].hand.map(id => {
     const o = z.obj[id], el = karte(R.def(o));
     el.classList.add("fr-handkarte"); el.dataset.oid = id;
