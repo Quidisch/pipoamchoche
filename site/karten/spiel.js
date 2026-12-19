@@ -10,6 +10,7 @@ import * as FX from "./effekte.js";
 import { deckVorschlagen } from "./deckhelfer.js";
 import * as S from "./sammlung.js?v=7";
 import * as O from "./online.js";
+import { TIERBILD } from "../schach/tierbilder.js";
 
 R.kartenSetzen(KARTEN);
 let ICH = 0, BOT = 1;   /* online ist man vielleicht Spieler 1 */
@@ -749,7 +750,7 @@ const teil = (el, k) => { el.dataset.teil = k; return el; };
 if (typeof addEventListener !== "undefined") addEventListener("resize", () => { platz = {}; });
 let z = null, ueben = false, verlauf = [], modus = null, auswahl = [], blockWahl = null, zielModus = null, botTimer = 0, letzterLog = 0, sprechblase = "", alleSchritte = false;
 function neuesSpiel(meinDeck, botDeck, mitLehrer){
-  ueben = mitLehrer; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null; platz = {};
+  ueben = mitLehrer; sprechStand = null; sprechBis = 0; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null; platz = {};
   onlineAus(); replayAus(); ICH = 0; BOT = 1;
   botStufe = botStufeHolen();
   const namen = [spitzname() || "Du", "Bot " + BOT_STUFEN.find(x => x[0] === botStufe)[1]], sd = 1 + Math.floor(Math.random() * 2147483000);
@@ -954,6 +955,39 @@ const ZIEL_NAME = { wesen: "ein Wesen", wesen_gegner: "ein Wesen des Gegners", w
   zauber: "einen Zauber auf der Kette", nichtwesenzauber: "einen Zauber (kein Wesen) auf der Kette", wesenzauber: "einen Wesenzauber", bann_geraet: "einen Bann oder ein Gerät", wesen_angreifend: "ein angreifendes Wesen" };
 
 /* ---------- Tisch zeichnen ---------- */
+/* Spieltisch «Arena» (Pipo 19.12.2026: «so ähnlich wie du kannst»): eigene Porträts, eigene Sprüche des Gegners, Deck-Stapel */
+const BOT_TIER = { leicht: "hund", mittel: "fuchs", schwer: "baer", profi: "drache" };
+const portraitBild = p => TIERBILD[p === ICH ? "eule" : online ? "katze" : (BOT_TIER[botStufe] || "fuchs")] || "";
+const SPRUCH = {
+  dran: ["Jetzt bin ich dran!", "Pass gut auf!", "Mal sehen, was ich ziehe.", "Ich habe einen Plan.", "Hmm, was mache ich jetzt?"],
+  treffer: ["Das hat gesessen!", "Hihi, erwischt!", "Ein Punkt für mich!", "Das war mein Lieblingszug."],
+  autsch: ["Autsch!", "Gut gemacht, das tat weh.", "Na warte!", "Nicht schlecht!"],
+  sieg: ["Gutes Spiel!", "Danke fürs Spielen!"]
+};
+let sprechStand = null, sprechText = "", sprechNr = 0, sprechBis = 0;
+function sprueche(){
+  if (online || replay || !z) return "";
+  const jetzt = { zug: z.zug, aktiv: z.aktiv, ich: z.spieler[ICH].leben, bot: z.spieler[BOT].leben, ende: !!z.ende };
+  const a = sprechStand; sprechStand = jetzt;
+  let art = null;
+  if (a){
+    if (jetzt.ende && !a.ende) art = "sieg";
+    else if (jetzt.ich < a.ich) art = "treffer";
+    else if (jetzt.bot < a.bot) art = "autsch";
+    else if (jetzt.aktiv === BOT && (a.aktiv !== BOT || a.zug !== jetzt.zug)) art = "dran";
+  }
+  if (art){ const l = SPRUCH[art]; sprechText = l[(z.zug + z.log.length) % l.length]; sprechNr++; sprechBis = Date.now() + 3800; }
+  return Date.now() < sprechBis ? sprechText : "";
+}
+function deckZeigen(){
+  /* Die eigene Deckliste (alle eigenen Karten der Partie), nach Name geordnet: verrät nicht die Reihenfolge */
+  const ids = Object.keys(z.obj).filter(id => z.obj[id].besitzer === ICH && !R.def(z.obj[id]).token)
+    .sort((x, y) => R.def(z.obj[x]).name.localeCompare(R.def(z.obj[y]).name, "de"));
+  const ov = dialog("Dein Deck · " + ids.length + " Karten", h("div", { class: "fr-deckfaecher" }, ids.map((id, i) => {
+    const d = R.def(z.obj[id]), el = karte(d); el.style.setProperty("--i", i); el.addEventListener("click", () => zoomDef(d)); return el; })));
+  ov.querySelector(".fr-dialog").append(h("div", { class: "fr-deckfertig" }, h("button", { class: "fr-knopf haupt", on: { click: () => ov.remove() } }, "Fertig")));
+}
+
 function zeichneTisch(){
   const t = document.getElementById("frTisch"); if (!t || !z) return;
   if (z.wahl && z.wahl.spieler === ICH && z.wahl.art === "ausloeserziel" && !zielModus)
@@ -1005,13 +1039,16 @@ function zeichneTisch(){
   const info = p => {
     const sp = z.spieler[p];
     const el = h("div", { class: "fr-info fr-p" + p + (z.aktiv === p ? " aktiv" : "") + (spielerZiel.includes(p) ? " ziel" : "") + (zielModus && zielModus.ziele.includes(p) ? " gewaehlt" : "") },
+      h("i", { class: "fr-portrait", html: portraitBild(p) }),
       h("b", { class: "fr-name" }, p === ICH ? "Du" : gegnerName()),
       h("span", { class: "fr-leben", title: "Lebenspunkte" }, ic("herz"), " " + sp.leben),
-      h("span", { title: "Karten im Deck" }, "Deck " + sp.deck.length),
+      h("button", { class: "fr-stapel", type: "button", title: "Karten im Deck", on: { click: e => { e.stopPropagation(); if (p === ICH) deckZeigen(); } } },
+        h("span", { class: "fr-rueckseite" }), h("span", { class: "fr-rueckseite" }), h("b", {}, String(sp.deck.length))),
       h("button", { class: "fr-ablageknopf", title: "Ablage ansehen", on: { click: e => { e.stopPropagation(); stapelZeigen(sp.ablage, p === ICH ? "Deine Ablage" : "Ablage von " + gegnerName()); } } }, "Ablage " + sp.ablage.length),
       p === BOT ? h("span", { title: "Karten auf der Hand" }, "Hand " + sp.hand.length) : null,
       vorratText(sp.vorrat));
     if (spielerZiel.includes(p)) el.addEventListener("click", () => zielGewaehlt(p));
+    if (p === BOT){ const sp2 = sprueche(); if (sp2) el.append(h("span", { class: "fr-sprech", style: `animation-delay:-${3800 - (sprechBis - Date.now())}ms` }, sp2)); }
     return el;
   };
   const botHand = h("div", { class: "fr-bothand" }, z.spieler[BOT].hand.map(() => h("div", { class: "fr-rueckseite" })));
@@ -1041,6 +1078,7 @@ function zeichneTisch(){
   const altFx = fxStand;
   if (altFx){ const r = FX.merken(z, t); altFx.rects = r.rects; altFx.knoten = r.knoten; }
   t.innerHTML = "";
+  t.classList.add("arena");
   t.append(
     h("div", { class: "fr-oben" }, info(BOT), botHand, h("div", { class: "fr-werkzeug" },
       h("button", { class: "fr-knopf klein", title: "Ton an oder aus", on: { click: () => { FX.tonSetzen(!FX.tonAn()); zeichneTisch(); } } }, ic(FX.tonAn() ? "ton" : "stumm")),
