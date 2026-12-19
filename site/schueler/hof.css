@@ -538,3 +538,19 @@ body.kh-offen>:not(.kh){visibility:hidden}
   .kh-hinweis img{width:40px;flex:none}
 }
 @media (max-height:500px) and (pointer:coarse){.kh-hinweis{left:auto;width:min(460px,calc(100% - 16px))}}
+/* Pipo 19.12. wählte «Holzschild an Seilen»: Aufgabe schwingt als Holzschild herunter, «Richtig!»-Stempel, Taler fliegen ins Lager, falsch = Schild wackelt */
+.kh-aufgabe .kh-ak{position:relative;background:#d8a868;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 15px,rgba(110,66,30,.28) 15px 17px),linear-gradient(90deg,rgba(255,240,200,.18),rgba(0,0,0,0) 40%,rgba(0,0,0,.06));box-shadow:0 0 0 3px #2b1d14,inset 0 0 0 3px #a8743f,inset 0 0 0 5px #8a5a32,8px 8px 0 rgba(0,0,0,.3);transform-origin:50% -60px;animation:kh-schild .75s ease-out}
+.kh-aufgabe .kh-ak::before,.kh-aufgabe .kh-ak::after{content:"";position:absolute;bottom:100%;width:5px;height:100vh;background:repeating-linear-gradient(180deg,#c8a060 0 4px,#a8803a 4px 7px);box-shadow:0 0 0 2px #2b1d14}
+.kh-aufgabe .kh-ak::before{left:18%}.kh-aufgabe .kh-ak::after{right:18%}
+.kh-aufgabe .kh-ak .kh-at{color:#5e3a22}
+.kh-aufgabe .kh-ak.ok{background-color:#c8d888;animation:kh-schildok .5s ease-out}
+.kh-aufgabe .kh-ak.falsch{background-color:#e0a888;animation:kh-wackel .55s ease-in-out}
+@keyframes kh-schild{0%{transform:translateY(-110vh) rotate(-8deg)}55%{transform:translateY(0) rotate(5deg)}72%{transform:rotate(-3deg)}86%{transform:rotate(1.5deg)}100%{transform:none}}
+@keyframes kh-schildok{0%{transform:translateY(0)}30%{transform:translateY(6px)}60%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes kh-wackel{0%,100%{transform:none}20%{transform:rotate(-5deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(1.5deg)}}
+.kh-stempel{position:absolute;right:-10px;top:-14px;padding:3px 12px;border:4px solid #2e8a2e;color:#2e8a2e;background:rgba(248,240,220,.92);font-size:24px;font-weight:900;letter-spacing:.5px;transform:rotate(-12deg);pointer-events:none;animation:kh-stempel .45s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 0 0 2px rgba(46,138,46,.25)}
+.kh-stempel.rot{border-color:#b8322a;color:#b8322a;box-shadow:0 0 0 2px rgba(184,50,42,.25)}
+@keyframes kh-stempel{0%{transform:rotate(-12deg) scale(3);opacity:0}60%{transform:rotate(-12deg) scale(.9);opacity:1}100%{transform:rotate(-12deg) scale(1)}}
+.kh-flugmuenze{position:fixed;z-index:60;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff4b0 0 18%,#f0c040 20% 58%,#c89020 60%);border:2px solid #2b1d14;pointer-events:none;animation:kh-muenze .9s cubic-bezier(.5,-.3,.7,1) both}
+@keyframes kh-muenze{0%{transform:translate(0,0) scale(.4);opacity:0}15%{transform:translate(calc(var(--sx) * 1px),-30px) scale(1.1);opacity:1}100%{transform:translate(calc(var(--dx) * 1px),calc(var(--dy) * 1px)) scale(.6);opacity:.9}}
+@media (prefers-reduced-motion:reduce){.kh-aufgabe .kh-ak,.kh-stempel,.kh-flugmuenze{animation:none!important}}
