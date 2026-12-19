@@ -439,11 +439,11 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-btag{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;background:#efe4cc;box-shadow:0 0 0 2px #2b1d14;color:#3a2a1e;min-height:62px}
 .kh-btag small{font-size:11px;font-weight:800}
 .kh-btag b{font-size:11px}
-.kh-btag span{display:flex;gap:2px}
+.kh-btag span:not(.kh-btaler){display:flex;gap:2px}
 .kh-btag img{width:18px;height:18px;image-rendering:pixelated}
 .kh-btag.hat{background:#b8dca0;opacity:.75}
 .kh-btag.heute{background:#f0c040;box-shadow:0 0 0 3px #2b1d14}
-.kh-btaler{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#f0c040;box-shadow:inset 0 0 0 2px #b08a20;font-size:10px;font-weight:900;color:#6a4a10}
+.kh-btaler{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1;width:18px;height:18px;border-radius:50%;background:#f0c040;box-shadow:inset 0 0 0 2px #b08a20;font-size:10px;font-weight:900;color:#6a4a10}
 @media (max-width:480px){.kh-besuch{gap:3px}.kh-btag img,.kh-btaler{width:14px;height:14px}.kh-btag small{font-size:9px}}
 .kh .kh-chatgr{margin:8px 0 0;font-size:12px;font-weight:800;color:#5e3a22;text-transform:uppercase;letter-spacing:.04em}
 .kh .kh-chatgr.frage{color:#2a6a1e;text-transform:none;letter-spacing:0;font-size:13px}
