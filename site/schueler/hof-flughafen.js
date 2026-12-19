@@ -11,6 +11,7 @@
 (function(){
   const I = () => window.KlassenHof._innen(), B = () => window.FlugBild, D = () => window.HofLaender;
   const E = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const WEGWEISER = [1, 21];   /* Pipo 19.12.: Wegweiser «Flughafen / Hafen» an der Kreuzung beim Dorfkern */
   const W = 256, H = 144, TOR_X = -28, TOR_Y = 22, FLUG_LV = 8, TEMPO = 10, SCHIFF_MAL = 3;
   const RUECKENWIND = .06, MAX_SPAREN = 2 / 3;   /* jede Bordaufgabe spart 6 % der Reise, höchstens zwei Drittel */
   const sachName = k => k === "taler" ? "Taler" : ((window.HofDaten.SACHEN || {})[k] || { name: k }).name;
@@ -48,7 +49,18 @@
   const fluege = () => { const S = I().S; return S.flug ||= {}; };
   const meineReise = () => { const { S } = I(); const r = (S.flug || {})[S.ich]; return r && LAND(r.k) ? r : null; };
   const LAND = k => D().laender.find(l => l.k === k);
-  const hafenDa = () => Object.values(I().S.bau || {}).some(b => b.id === "hafen" && b.fertig);
+  /* Pipo 19.12.: «mache auch in diesem Stil einen Hafen unten» → Hafen-Karte hinter dem Hafentor am langen Schiffssteg */
+  const HSTUFEN = [
+    { n: "Ufer befestigen", t: "Steine wegräumen und eine Kaimauer bauen.", kosten: { stein: 60, holz: 20 }, auf: 2 },
+    { n: "Stege bauen", t: "Zwei Holzstege, an denen Schiffe anlegen.", kosten: { bretter: 50, seil: 6 }, auf: 3 },
+    { n: "Lagerhaus bauen", t: "Hier lagern Kisten und Fässer für die Reise.", kosten: { bretter: 60, ziegel: 20 }, auf: 3 },
+    { n: "Mole und Leuchtturm", t: "Der Leuchtturm zeigt den Schiffen den Weg.", kosten: { stein: 120, glaswaren: 8 }, auf: 4 },
+    { n: "Werft mit Kran", t: "In der Werft baut die Klasse die Fähre «Sonnweid».", kosten: { eisen: 30, werkzeug: 8, seil: 8 }, auf: 4 },
+    { n: "Fährbüro und Eröffnung", t: "Fahrkarten, Fahrplan und ein Fest zur Eröffnung.", kosten: { glaswaren: 6, taler: 80 }, auf: 5 }
+  ];
+  const hstufe = () => (I().S.hafen || {}).stufe || 0;
+  const hafenOffen = () => hstufe() >= HSTUFEN.length;
+  const hafenDa = () => hafenOffen() || Object.values(I().S.bau || {}).some(b => b.id === "hafen" && b.fertig);
 
   /* Flugzeit im Spiel (ms), Preis, Lohn */
   const dauer = (L, mit, fz) => Math.round(L.min / TEMPO * 60000 * (mit === "schiff" ? SCHIFF_MAL : (fz ? FZ(fz) : schnellstes()).tempo));
@@ -91,7 +103,20 @@
     R(g, x + 34, y - 46, 1, 30, "#9a9aa4"); for (let i = 0; i < 3; i++) R(g, x + 35, y - 46 + i * 2, 8 - i * 2 + Math.round(Math.sin(t / 220 + i)), 2, i % 2 ? "#f8f8f8" : "#e85a3a");
   }
   function zeichnen(objekte, g, t){
-    const { T, S } = I(); if (!S) return; const st = stufe(), x = TOR_X * T + 12, y = (TOR_Y + 1) * T;
+    const { T, S } = I(); if (!S) return;
+    /* Hafentor am Anfang des langen Schiffsstegs */
+    objekte.push({ y: 64 * T + 2, d: () => { const { R, text, K } = B(), x0 = 30 * T - 4, y0 = 64 * T + 2;
+      for (const sx of [x0, x0 + 2 * T + 2]){ R(g, sx, y0 - 30, 6, 30, K); R(g, sx + 1, y0 - 29, 4, 29, "#8a5a32"); R(g, sx + 1, y0 - 29, 1, 29, "#b07a44"); }
+      R(g, x0 - 4, y0 - 40, 2 * T + 16, 12, K); R(g, x0 - 3, y0 - 39, 2 * T + 14, 10, "#e0c08a"); R(g, x0 - 3, y0 - 39, 2 * T + 14, 1, "#f4dcaa"); text(g, "HAFEN", x0 + 7, y0 - 36, "#5e3a22");
+      R(g, x0 + 2 * T + 14, y0 - 52, 1, 12, "#5e3a22"); R(g, x0 + 2 * T + 15, y0 - 52, 7, 4, hafenOffen() ? "#3e6ab0" : "#f0c040"); } });
+    /* Pipo 19.12.: «im Dorf noch einen Wegweiser Hafen und Flughafen» */
+    if (WEGWEISER) objekte.push({ y: WEGWEISER[1] * T + 14, d: () => { const { R, text, K } = B(), x = WEGWEISER[0] * T + 7, y = WEGWEISER[1] * T + 14;
+      R(g, x - 3, y - 1, 9, 2, "rgba(0,0,0,.22)"); R(g, x, y - 40, 3, 40, "#5e3a22"); R(g, x + 1, y - 40, 1, 40, "#8a5a32");
+      const pfeil = (yy, txt, links, f) => { const w = txt.length * 4 + 8, x0 = links ? x - w - 2 : x + 5;
+        R(g, x0 - 1, yy - 1, w + 2, 10, K); R(g, x0, yy, w, 8, f); R(g, x0, yy, w, 1, "rgba(255,255,255,.35)");
+        if (links){ R(g, x0 - 4, yy + 1, 3, 6, K); R(g, x0 - 3, yy + 2, 2, 4, f); } else { R(g, x0 + w + 1, yy + 1, 3, 6, K); R(g, x0 + w, yy + 2, 2, 4, f); }
+        text(g, txt, x0 + 4, yy + 2, "#3e2618"); };
+      pfeil(y - 38, "FLUGHAFEN", true, "#e0c08a"); pfeil(y - 26, "HAFEN", false, "#a8c8e8"); R(g, x - 2, y - 42, 7, 3, K); } }); const st = stufe(), x = TOR_X * T + 12, y = (TOR_Y + 1) * T;
     objekte.push({ y: y, d: () => { torMalen(g, x, y, st, t);
       if (st < STUFEN.length){ const { R } = B(); R(g, x + 30, y - 15, 1, 14, "#c8c8d0"); R(g, x + 30, y - 13, 1, 10, "#e85a3a"); for (let k = 0; k < 3; k++) R(g, x + 31, y - 13 + k * 4, 1, 2, "#f8f8f8"); }
       if (st >= 6){ const p = (t % 30000) / 30000; if (p < .3){ const q = p / .3; B().flugzeug(g, x - 20 + q * 160, y - 100 - q * 80, t, true); } }
@@ -102,6 +127,8 @@
   }
   function klick(wx, wy, x, y){
     if (!I().S) return false;
+    if ((x === 30 || x === 31) && y >= 62 && y <= 64){ hafenOeffnen(); return true; }
+    if (WEGWEISER && x === WEGWEISER[0] && (y === WEGWEISER[1] || y === WEGWEISER[1] - 1)){ wegweiser(); return true; }
     if ((x === TOR_X || x === TOR_X + 1) && y >= TOR_Y - 4 && y <= TOR_Y + 2){ oeffnen(); return true; }
     return false;
   }
@@ -161,7 +188,9 @@
         else { const flaggen = Object.keys(laender()).filter(k => laender()[k] && laender()[k].wer && LAND(k)).map(k => B().flagge(LAND(k)));
           dk = D.malen(g, stufe(), t, { flotte: flotte().map(f => f.farbe), flaggen, naechste: STUFEN[stufe()] ? stufe() + 1 : 0, leute: leuteAlle }); }
         if (extra.nachher) extra.nachher(g, t);
-        if (!extra.welt) D.nacht(g, dk, { x: Math.round(cam.x), y: Math.round(cam.y) }, w, h, t); } });
+        if (!extra.welt) D.nacht(g, dk, { x: Math.round(cam.x), y: Math.round(cam.y) }, w, h, t);
+        else if (extra.welt.lichter) FD().nacht(g, dk, { x: Math.round(cam.x), y: Math.round(cam.y) }, w, h, t, extra.welt.lichter()); } });
+    F.D = D;
   }
   function flughafenZeigen(){
     karteStarten("hafen", "Flughafen Sonnweid", {});
@@ -170,7 +199,7 @@
     hinweis(offen() ? "Tippe aufs Terminal und flieg los!" : `Tippe auf das gelbe Schild: Schritt ${stufe() + 1}`);
   }
   const drin = (x, y, [a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h;
-  function laufZu(x, y, dann){ if (!F || !F.ich) return; const D = FD(); F.ich.zx = Math.max(8, Math.min(D.KW - 8, x)); F.ich.zy = Math.max(2 * D.T, Math.min(D.KH - 2 * D.T, y)); F.ich.ziel = dann || null; }
+  function laufZu(x, y, dann){ if (!F || !F.ich) return; const D = F.D || FD(); F.ich.zx = Math.max(8, Math.min(D.KW - 8, x)); F.ich.zy = Math.max(2 * D.T, Math.min(D.maxY || D.KH - 2 * D.T, y)); F.ich.ziel = dann || null; }
   function kartenTipp(x, y){
     const D = FD(), T = D.T, n = stufe(), nx = STUFEN[n], G = D.G, unten = (D.STRASSE_Y - 1) * T + 10;
     if (drin(x, y, D.HOT.tor)) return laufZu(T + 8, D.STRASSE_Y * T + 10, schliessen);
@@ -209,13 +238,15 @@
   /* ---------- Abflugtafel ---------- */
   const KONT = ["Europa", "Afrika", "Asien", "Amerika", "Ozeanien"];
   let tafelKont = "Europa";
-  function abflugtafel(){
+  let tafelSchiff = false;
+  function abflugtafel(schiff){
+    if (schiff !== undefined) tafelSchiff = !!schiff;
     const { menu, S } = I(), V = laender(), unterwegs = Object.entries(S.flug || {}).filter(([, r]) => r && r.phase !== "fertig" && LAND(r.k));
     const karte = L => { const v = V[L.k];
       return `<button class="kh-flugland" data-land="${L.k}"><img class="fl" src="${flaggeUrl(L)}" alt=""><img class="um" src="${umrissUrl(L)}" alt=""><b>${E(L.name)}</b><small>${E(L.stadt)} · ${zeitText(dauer(L))}</small><i>${v && v.wer ? `Zuerst hier: ${E(v.wer)}` : "Noch niemand war hier"}</i></button>`; };
     const reiter = KONT.map(k => `<button data-kont="${k}" class="${k === tafelKont ? "an" : ""}">${k}</button>`).join("");
-    const liste = D().laender.filter(L => L.kont.startsWith(tafelKont) || (tafelKont === "Europa" && L.kont.includes("Europa")));
-    menu("Abflugtafel", `${unterwegs.length ? `<p class="kh-klein">Gerade unterwegs: ${unterwegs.map(([n, r]) => `${E(I().nameZeig ? I().nameZeig(n) : n)} ${r.phase === "da" ? inLand(LAND(r.k)) : r.phase === "hin" ? nachLand(LAND(r.k)) : r.phase === "gate" ? `am Gate (${nachLand(LAND(r.k))})` : "auf dem Heimweg"}`).join(", ")}</p>` : ""}
+    const liste = D().laender.filter(L => (L.kont.startsWith(tafelKont) || (tafelKont === "Europa" && L.kont.includes("Europa"))) && (!tafelSchiff || L.wasser));
+    menu(tafelSchiff ? "Fahrplan der Schiffe" : "Abflugtafel", `${unterwegs.length ? `<p class="kh-klein">Gerade unterwegs: ${unterwegs.map(([n, r]) => `${E(I().nameZeig ? I().nameZeig(n) : n)} ${r.phase === "da" ? inLand(LAND(r.k)) : r.phase === "hin" ? nachLand(LAND(r.k)) : r.phase === "gate" ? `am Gate (${nachLand(LAND(r.k))})` : "auf dem Heimweg"}`).join(", ")}</p>` : ""}
       ${gateFluege().map(([n, q]) => `<button class="kh-knopf kh-rein" data-land="${q.k}"><b>Jetzt am Gate: ${nachLand(LAND(q.k))}</b><small>Pilot:in ${nameZ(n)} · noch ${freiePlaetze(n)} Plätze frei</small></button>`).join("")}
       <div class="kh-kats">${reiter}</div><div class="kh-flugtafel">${liste.map(karte).join("")}</div>`, [], true);
     const ov = I().ov();
@@ -232,7 +263,7 @@
       Mit Bordaufgaben gibt es Rückenwind, dann geht es schneller. Du darfst das Spiel auch schliessen: das Flugzeug fliegt weiter.</div>`,
       [...gateFluege(L).map(([n, q]) => ({ t: `Mitfliegen bei ${nameZ(n)}`, sub: `${FZ(q.fz).n} · Ticket ${pr} Taler`, nein: (S.lager.taler || 0) < pr ? `Zu wenig Taler: ${pr} nötig` : freiePlaetze(n) < 1 && "Das Flugzeug ist voll", go: () => mitfliegen(L, n) })),
        { t: "Selber fliegen", sub: pilot(S.ich) ? `Ticket ${pr} Taler` : "nur mit Pilotenschein", nein: !pilot(S.ich) ? "Du brauchst zuerst den Pilotenschein (Pilotenschule am Flughafen). Oder flieg bei einer Pilotin mit." : (S.lager.taler || 0) < pr && `Zu wenig Taler: ${pr} nötig`, go: () => flugzeugWahl(L) },
-       { t: fluss ? `Mit dem Flussschiff (${L.wasser})` : "Mit dem Schiff", sub: `${zeitText(ds)} · ${pv} Proviant`, nein: !schiffOk ? "Dafür braucht ihr den Hafen" : (S.lager.proviant || 0) < pv && `Zu wenig Proviant: ${pv} nötig`, go: () => abreisen(L, "schiff") },
+       { t: fluss ? `Mit dem Flussschiff (${L.wasser})` : "Mit dem Schiff", sub: `${zeitText(ds)} · ${pv} Proviant`, nein: !schiffOk ? (L.wasser ? "Dafür braucht ihr den Hafen unten am Schiffssteg" : "Dieses Land liegt nicht am Meer") : (S.lager.proviant || 0) < pv && `Zu wenig Proviant: ${pv} nötig`, go: () => abreisen(L, "schiff") },
        { t: "Zurück zur Tafel", go: abflugtafel }]);
   }
   function abreisen(L, mit, fz){
@@ -290,6 +321,58 @@
     if (binPilot){ for (const n of mitreisende(S.ich, "gate")) zurueck(n); S.lager.taler = (S.lager.taler || 0) + preis(L); }
     else { const q = zurueck(S.ich); S.lager.taler = (S.lager.taler || 0) + ((q && q.bezahlt) || 0); }
     delete fluege()[S.ich]; speichern(); oben(); flughafenZeigen();
+  }
+
+  /* ---------- Hafen ---------- */
+  function hafenOeffnen(){
+    const r = meineReise(); if (r && r.phase !== "fertig") return reiseZeigen();
+    const H = FD().HAFEN;
+    karteStarten("hafenort", "Hafen Sonnweid", { ich: { x: H.start[0], y: H.start[1], zx: H.start[0] + 24, zy: H.start[1], ziel: null },
+      welt: { KW: H.KW, KH: H.KH, T: H.T, start: H.start, maxY: H.KAI * H.T - 6, lichter: H.lichter,
+        malen: (g, t, leute) => H.malen(g, hstufe(), t, { leute, naechste: HSTUFEN[hstufe()] ? hstufe() + 1 : 0, flaggen: Object.keys(laender()).filter(k => laender()[k] && laender()[k].wer && LAND(k) && LAND(k).wasser).map(k => B().flagge(LAND(k))) }) } });
+    F.karteTipp = hafenTipp; lagerZeigen(); hafenKnoepfe();
+    hinweis(hafenOffen() ? "Tippe auf das Fährbüro und fahr los!" : `Tippe auf das gelbe Schild: Schritt ${hstufe() + 1}`);
+  }
+  function hafenTipp(x, y){
+    const H = FD().HAFEN, T = H.T, n = hstufe(), nx = HSTUFEN[n], kai = H.KAI * T - 8;
+    if (drin(x, y, H.HOT.tor)) return laufZu(T + 8, H.STRASSE_Y * T + 10, schliessen);
+    if (nx && drin(x, y, H.ZONEN[n + 1])){ const [a, b, w, h] = H.ZONEN[n + 1]; return laufZu(a + w / 2, Math.min(b + h + 6, kai), () => { hinweis(`${nx.n}: ${nx.t}`); hafenKnoepfe(); }); }
+    if (n >= 6 && drin(x, y, H.HOT.buero)) return laufZu(17 * T, 7 * T + 8, () => abflugtafel(true));
+    if (n >= 2 && drin(x, y, H.HOT.moewe)) return laufZu(11 * T, kai, () => { if (window.KlassenHofReise){ schliessen(); KlassenHofReise.menu("hafen"); } else hinweis("Das Segelschiff «Möwe» fährt zu fernen Inseln."); });
+    if (n >= 3 && drin(x, y, H.HOT.lager)) return laufZu(6 * T, 7 * T + 8, () => hinweis("Im Lagerhaus stehen Kisten mit Proviant für lange Schiffsreisen."));
+    if (n >= 5 && drin(x, y, H.HOT.werft)) return laufZu(30 * T, 7 * T + 8, () => hinweis("In der Werft wird die Fähre «Sonnweid» gepflegt."));
+    if (n >= 4 && drin(x, y, H.HOT.turm)) return laufZu(35 * T, kai, () => hinweis("Der Leuchtturm blinkt jede Nacht für die Schiffe."));
+    laufZu(x, y);
+  }
+  function hafenKnoepfe(){
+    const { S, symbolUrl } = I(), n = hstufe(), nx = HSTUFEN[n];
+    if (!nx){ knoepfe(`<button class="kh-knopf" data-f="plan"><b>Fahrplan</b><small>Schiffe in die Länder am Meer und am Fluss</small></button>
+      <button class="kh-knopf" data-f="moewe"><b>Segelschiff «Möwe»</b><small>zu fernen Inseln</small></button>`, { plan: () => abflugtafel(true), moewe: () => { if (window.KlassenHofReise){ schliessen(); KlassenHofReise.menu("hafen"); } } }); return; }
+    const kost = Object.entries(nx.kosten).map(([k, v]) => `<span class="${(S.lager[k] || 0) < v ? "fehlt" : ""}"><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("");
+    const fehlt = Object.entries(nx.kosten).find(([k, v]) => (S.lager[k] || 0) < v);
+    knoepfe(`<div class="kh-flugstufe"><b>Schritt ${n + 1} von ${HSTUFEN.length}: ${E(nx.n)}</b><small>${E(nx.t)}</small><span class="kh-kost">${kost}</span></div>
+      <button class="kh-knopf" data-f="bauen" ${fehlt ? `data-nein="Zu wenig ${E(sachName(fehlt[0]))}"` : ""}><b>Bauen</b><small>${nx.auf} Aufgaben</small></button>`,
+      { bauen: k => { if (k.dataset.nein){ I().hinweis(I().erklaer(k.dataset.nein)); return; } hafenBauen(n); } });
+  }
+  function hafenBauen(n){
+    const nx = HSTUFEN[n]; let geschafft = 0;
+    const weiter = () => I().aufgabe(ok => { if (!F) return; if (!ok){ hinweis("Nochmals versuchen!"); return; } geschafft++;
+      if (geschafft < nx.auf){ hinweis(`Gut! Noch ${nx.auf - geschafft} Aufgaben für «${nx.n}».`); return weiter(); }
+      const { S, speichern, oben, log } = I(); if (hstufe() !== n) return hafenKnoepfe();
+      if (Object.entries(nx.kosten).some(([k, v]) => (S.lager[k] || 0) < v)) return hinweis("Inzwischen fehlt etwas im Lager.");
+      for (const [k, v] of Object.entries(nx.kosten)) S.lager[k] = Math.max(0, (S.lager[k] || 0) - v);
+      S.hafen = { ...(S.hafen || {}), stufe: n + 1, [`s${n + 1}`]: S.ich }; S.rang[S.ich] = (S.rang[S.ich] || 0) + 8; S.xp += 40;
+      log(S.ich, n + 1 === HSTUFEN.length ? "hat den Hafen eröffnet" : `hat am Hafen gebaut: ${nx.n}`);
+      const z = FD().HAFEN.ZONEN[n + 1]; funken(z[0] + z[2] / 2, z[1] + z[3] / 2);
+      hinweis(n + 1 === HSTUFEN.length ? "Der Hafen ist eröffnet! Jetzt fahren Schiffe in die Länder am Meer und am Fluss." : `Fertig: ${nx.n}!`);
+      speichern(); oben(); lagerZeigen(); hafenKnoepfe(); });
+    weiter();
+  }
+  /* Wegweiser im Dorf */
+  function wegweiser(){
+    I().menu("Wegweiser", `<p>Links geht es zum Flughafen, unten am langen Schiffssteg zum Hafen.</p>`,
+      [{ t: "Zum Flughafen", sub: offen() ? "offen" : `Baustufe ${stufe()} von ${STUFEN.length}`, go: () => { I().zu(); oeffnen(); } },
+       { t: "Zum Hafen", sub: hafenOffen() ? "offen" : `Baustufe ${hstufe()} von ${HSTUFEN.length}`, go: () => { I().zu(); hafenOeffnen(); } }]);
   }
 
   /* ---------- Pilotenschule und Hangar ---------- */
@@ -506,5 +589,5 @@
   }
   einhaengen();
 
-  window.KlassenHofFlughafen = { pilotenschule, hangar, FLIEGER, zeichnen, klick, oeffnen, STUFEN, abflugtafel, bordkarte: k => bordkarte(LAND(k)), _F: () => F, _land: k => LAND(k), _dauer: dauer, _stand: stand, _reise: reiseZeigen };
+  window.KlassenHofFlughafen = { hafenOeffnen, HSTUFEN, pilotenschule, hangar, FLIEGER, zeichnen, klick, oeffnen, STUFEN, abflugtafel, bordkarte: k => bordkarte(LAND(k)), _F: () => F, _land: k => LAND(k), _dauer: dauer, _stand: stand, _reise: reiseZeigen };
 })();
