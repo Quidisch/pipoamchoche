@@ -642,6 +642,7 @@
   }
   function tippen(x, y){
     if (!O) return;
+    const DT = window.KlassenHofDetails; if (DT && DT.tippen(O, x, y, 0)) return;
     const st = O.boxen.find(bx => bx.st != null && x >= bx.r[0] && x < bx.r[0] + bx.r[2] && y >= bx.r[1] && y < bx.r[1] + bx.r[3] + 4);
     if (st){ station(st.st); return; }
     if (Math.abs(x - O.wer.x) < 8 && y < O.wer.y + 2 && y > O.wer.y - 18){ hinweis(O.z.hallo); return; }
@@ -649,6 +650,7 @@
     const ding = [...O.dinge].filter(Boolean).reverse().find(d => im(d)) || O.auf.wand.map(([f, wx, wy, ww]) => ({ f, wand: 1, r: f === "fenster" ? [wx - 2, wy - 2, 28, 26] : f === "regal" ? [wx, wy - 12, ww, 20] : f === "bild" ? [wx - 1, wy - 1, 18, 14] : f === "uhr" ? [wx - 7, wy - 7, 14, 14] : null })).filter(d => d.r).find(d => im(d));
     if (ding){ geraetGehen(ding); return; }
     if (Math.abs(x - O.wer.x) < 8 && y < O.wer.y + 2 && y > O.wer.y - 18){ hinweis(O.z.hallo); return; }
+    if (DT && DT.tippen(O, x, y, 1)) return;
     if (y > H - 6 && x > 110 && x < 146){ raus(); return; }
     /* Pipo 18.12.: «mein Avatar geht immer dorthin, wo ich klicke» → leerer Boden tut nichts */
   }
@@ -709,6 +711,7 @@
     const g = O.g; G = g; Rr = I().R; const dt = Math.min(60, t - (O.lt || t)); O.lt = t;
     if (!O.hg) O.hg = hintergrund();
     g.drawImage(O.hg, 0, 0);
+    const DT = window.KlassenHofDetails; if (DT) DT.unten(O, g, t);   /* Pipo 19.12.: mehr Details und Dinge zum Entdecken (hof-innen-details.js) */
     for (const [art, x, y] of O.auf.wand){ if (art === "uhr") uhr(x, y, t); if (art === "lampe") lampe(x, y); }
     /* Figuren laufen */
     const ich = O.ich;
@@ -720,6 +723,7 @@
     liste.push({ y: ich.y, d: () => { const b = I().kind(ich.ziel ? I().lauf(ich.f) : 0, ich.aus, ich.hinten && ich.ziel); r(Math.round(ich.x - 5), Math.round(ich.y), 10, 2, "rgba(0,0,0,.25)"); const tu = ich.tut, arm = tu ? Math.floor((t - tu.t0) / 160) % 2 : 0, hop = tu && tu.fx === "glanz" && ich.danachHop ? 0 : 0; g.drawImage(b, Math.round(ich.x - 7), Math.round(ich.y - 17 - (tu && tu.fx !== "sitzen" ? arm : 0) + hop)); if (tu && tu.fx !== "sitzen"){ const sx = tu.r[0] + tu.r[2] / 2 > ich.x ? 1 : -1; r(Math.round(ich.x + sx * 5), Math.round(ich.y - 11 - arm * 2), 2, 2, ich.aus.s || "#f0c098"); } const k = Math.floor(t / 300) % 2; r(ich.x - 2, ich.y - 22 - k, 5, 2, "#f0c040"); r(ich.x - 1, ich.y - 20 - k, 3, 1, "#f0c040"); } });
     const wer = O.wer, wa = { h: "#5e3a22", s: "#f0c098", t: "#f8f8f0", p: "#3a3a44", hut: O.z.raum === "backstube" ? 4 : O.z.raum === "stall" || O.z.raum === "glas" ? 3 : 0, hf: "#d83a2e" };
     liste.push({ y: wer.y, d: () => { const bob = Math.floor(wer.f / 700) % 2; r(Math.round(wer.x - 5), Math.round(wer.y), 10, 2, "rgba(0,0,0,.25)"); g.drawImage(I().kind(0, wa, false), Math.round(wer.x - 7), Math.round(wer.y - 17 + bob)); r(wer.x - 4, wer.y - 9 + bob, 8, 5, O.z.raum === "backstube" || O.z.raum === "kaeserei" ? "#f8f8f8" : "#a8743f"); } });
+    if (DT) DT.liste(O, liste, t);
     liste.sort((a, b) => a.y - b.y); for (const o of liste) o.d();
     /* Stationen funkeln */
     /* Pipo 18.12.: das gelbe «Nicken» sah komisch aus → ruhige Sprechblase mit dem Bild der Ware, wie im Dorf (tunBlase) */
@@ -759,5 +763,5 @@
   function fokus(r, halten, ms){ if (!O || !r) return; const [x, y, w, h] = r; O.fokus = { x: x + w / 2, y: Math.max(y + h / 2 - 6, BODEN_Y), z: Math.max(1.8, Math.min(3, 90 / Math.max(w, h * 1.4, 24))), bis: performance.now() + (ms || 3200), halten }; }
 
   const kurz = id => { const z = ZWECK[id]; return z && z.a ? z.a.map(a => a.t).slice(0, 2).join(", ") : "Schau dich drinnen um"; };
-  window.KlassenHofInnen = { kaufKnopf, rein, raus, symbol, kurz, zweck, blase, abholKnopf, zaunKnopf, TIERSTALL, offen: () => !!O, NEU, _ZWECK: ZWECK, _station: i => station(i), _O: () => O, PREIS_NEU: { butter: 6, saft: 7, most: 7, kuchen: 12, pizza: 14, topf: 9, korb: 9, eisen: 12, werkzeug: 10, strauss: 8, glace: 6, pakete: 8 } };
+  window.KlassenHofInnen = { kaufKnopf, rein, raus, symbol, kurz, zweck, blase, abholKnopf, zaunKnopf, TIERSTALL, offen: () => !!O, NEU, _ZWECK: ZWECK, _station: i => station(i), _O: () => O, _det: { STIL }, PREIS_NEU: { butter: 6, saft: 7, most: 7, kuchen: 12, pizza: 14, topf: 9, korb: 9, eisen: 12, werkzeug: 10, strauss: 8, glace: 6, pakete: 8 } };
 })();
