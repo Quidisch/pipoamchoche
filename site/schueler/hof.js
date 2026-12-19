@@ -1384,6 +1384,7 @@
     if (window.KlassenHofBahn) KlassenHofBahn.zeichnen(objekte, g, t, dt);
     if (window.KlassenHofGlanz) KlassenHofGlanz.objekte(objekte, g, t, dt);
     if (window.KlassenHofStrand) KlassenHofStrand.objekte(objekte, g, t, dt);
+    if (window.KlassenHofHund) KlassenHofHund.objekte(objekte, g, t, dt);
     objekte.sort((a, b) => a.y - b.y);
     for (const o of objekte){ o.d(); if (o.rauch) for (const r of o.rauch) if (Math.random() < dt / 260) teilchen.push({ x: r[0] + Math.random() * 2, y: r[1], vx: .004 + Math.random() * .006, vy: -.012, t: 1800, f: "rauch" }); }
     if (angelSpiel) angelTakt();
@@ -1477,6 +1478,7 @@
     if (umzug){ umzugKlick(x, y); return; }
     if (window.KlassenHofBahn && KlassenHofBahn.klick(wx, wy, x, y)) return;
     if (window.KlassenHofGlanz && KlassenHofGlanz.klick(wx, wy)) return;
+    if (window.KlassenHofHund && KlassenHofHund.klick(wx, wy)) return;
     const nah = tiere.filter(a => a.art && Math.abs(a.x - wx) < 8 && wy < a.y + 3 && wy > a.y - 16).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (nah){ tierMenu(nah.u); return; }
     const echt = leute.find(l => l.echt && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
@@ -1702,6 +1704,8 @@
     const rez = { muehle: ["weizen", 3, "mehl", 1], baeckerei: ["mehl", 2, "brot", 1], kaeserei: ["milch", 3, "kaese", 1], schreinerei: ["holz", 3, "bretter", 2], bienenhaus: ["sonnenblume", 1, "honig", 2] }[def.id];
     if (rez) knopf.push({ t: `${D().SACHEN[rez[2]].name} machen`, sub: `${rez[1]} ${D().SACHEN[rez[0]].name} → ${rez[3]} ${D().SACHEN[rez[2]].name}`, nein: gl < 30 ? "Zu staubig: zuerst putzen" : (S.lager[rez[0]] || 0) < rez[1] && `Zu wenig ${D().SACHEN[rez[0]].name}`, go: () => arbeit(cx, cy, () => { S.lager[rez[0]] -= rez[1]; gib(rez[2], rez[3]); }, 5, () => platzMenu(p, 1)) });
     if (def.id === "rathaus") knopf.unshift(...rathausKnoepfe());
+    /* Pipo 19.12. «der Hund soll auch etwas machen»: Dorfhund Bello (hof-hund.js) */
+    if (def.id === "hundehuette" && window.KlassenHofHund) knopf.unshift(...KlassenHofHund.knoepfe());
     if (REIN) knopf.unshift(REIN);
     /* Pipo 17.12.: Versetzen dürfen alle, Abreissen nur Herr Wetter (Passwort) */
     if (!def.fest){ knopf.push({ t: "Versetzen", sub: "Auf einen anderen freien Bauplatz", go: () => versetzen(p) }); knopf.push({ t: "Abreissen", sub: b.von === S.ich ? "Dein Vorschlag: die Hälfte kommt zurück" : "Nur wer es vorgeschlagen hat", go: () => abreissen(p) }); }
@@ -2400,6 +2404,7 @@
   }
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
+    _weg: (a, b, c, d) => wegSuchen(a, b, c, d),
     _innen: () => ({ lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
