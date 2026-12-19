@@ -194,9 +194,23 @@
     for (const [lx, ly] of LAMPEN) objekte.push({ y: ly * T + 15, d: () => lampe(g, lx * T + 8, ly * T + 15, dk > .1) });
     /* Flaggen besuchter Länder vor dem Terminal */
     (info.flaggen || []).slice(0, 12).forEach((f, i) => { const x = G.terminal.x * T + 6 + i * 18, y = G.terminal.y * T + 12; objekte.push({ y, d: () => { R(g, x - 1, y, 4, 2, "rgba(0,0,0,.2)"); R(g, x, y - 22, 1, 22, "#a4a4ae"); g.drawImage(f, x + 1, y - 22 + Math.round(Math.sin(t / 500 + i)), 12, 9); } }); });
-    /* Tor zum Dorf (links an der Strasse) */
-    objekte.push({ y: (STRASSE_Y + 1) * T, d: () => { const x = 1 * T, y = STRASSE_Y * T; for (const sx of [x - 12, x + 22]){ R(g, sx, y - 22, 8, 40, K); R(g, sx + 1, y - 21, 6, 38, "#a4a4ae"); R(g, sx + 1, y - 21, 6, 2, "#d0d0d8"); }
-      R(g, x - 14, y - 34, 46, 12, K); R(g, x - 13, y - 33, 44, 10, "#e0c08a"); FlugBild.text(g, "DORF", x - 2, y - 30, "#5e3a22"); } });
+    /* Tor zum Dorf: zwei Steintürme wie die Stadttore der Altstadt, dazwischen läuft die Strasse, Wegweiser «DORF» */
+    const turmTor = (cx, by, vorne) => { const w = 22, h = 34, { kreis } = I();
+      R(g, cx - w / 2 + 2, by - 1, w, 3, "rgba(0,0,0,.2)");
+      R(g, cx - w / 2, by - h, w, h, "#9a94a4"); R(g, cx - w / 2, by - h, 3, h, "#c0bcc8"); R(g, cx + w / 2 - 3, by - h, 3, h, "#6a6674");
+      for (let yy = by - h + 4; yy < by - 2; yy += 5) for (let xx = cx - w / 2 + ((yy / 5) % 2 ? 2 : 5); xx < cx + w / 2 - 3; xx += 7) R(g, xx, yy, 5, 1, "#8a8494");
+      for (let k = 0; k < w; k += 6){ R(g, cx - w / 2 + k, by - h - 4, 4, 4, "#9a94a4"); R(g, cx - w / 2 + k, by - h - 4, 4, 1, "#c0bcc8"); }
+      R(g, cx - 2, by - h + 8, 4, 7, "#2a2028"); kreis(g, cx, by - h + 8, 2, "#2a2028");
+      if (vorne){ R(g, cx - 4, by - 16, 8, 7, "#3e6ab0"); R(g, cx - 4, by - 16, 8, 1, "#e8c040"); R(g, cx - 4, by - 10, 8, 1, "#e8c040"); kreis(g, cx, by - 13, 2, "#f0c040"); }
+      R(g, cx - 1, by - h - 14, 1, 10, "#5e3a22"); R(g, cx, by - h - 14, 8, 5, "#d83a2e"); R(g, cx, by - h - 12, 8, 1, "#f8f0dc"); };
+    const tx = 1 * T + 6, ry = STRASSE_Y * T;
+    objekte.push({ y: ry - 1, d: () => turmTor(tx, ry - 1, false) });
+    objekte.push({ y: ry + T + 38, d: () => turmTor(tx, ry + T + 38, true) });
+    /* Mauerstücke zum Waldrand */
+    objekte.push({ y: ry - 2, d: () => { for (const [y0, y1] of [[ry - 56, ry - 34], [ry + T + 40, ry + T + 64]]){ R(g, tx - 6, y0, 12, y1 - y0, "#8a8494"); R(g, tx - 6, y0, 2, y1 - y0, "#b0acb8"); R(g, tx + 4, y0, 2, y1 - y0, "#5a5664"); } } });
+    /* Wegweiser */
+    objekte.push({ y: ry - 2, d: () => { const x = 5 * T + 2, y = ry - 2; R(g, x, y - 22, 2, 22, "#5e3a22"); R(g, x + 2, y - 22, 1, 22, "#8a5a32");
+      R(g, x - 26, y - 22, 28, 10, K); R(g, x - 25, y - 21, 26, 8, "#e0c08a"); R(g, x - 25, y - 21, 26, 1, "#f4dcaa"); R(g, x - 29, y - 19, 4, 4, K); R(g, x - 27, y - 18, 2, 2, "#e0c08a"); FlugBild.text(g, "DORF", x - 20, y - 19, "#5e3a22"); } });
     /* Bauschild für den nächsten Schritt */
     const n = info.naechste; if (n && ZONEN[n]){ const [x, y, w, h] = ZONEN[n], bl = Math.floor(t / 500) % 2 ? "#f0c040" : "#f8f8f8";
       for (let i = 0; i < w; i += 6){ R(g, x + i, y, 3, 1, bl); R(g, x + i, y + h - 1, 3, 1, bl); } for (let i = 0; i < h; i += 6){ R(g, x, y + i, 1, 3, bl); R(g, x + w - 1, y + i, 1, 3, bl); }
