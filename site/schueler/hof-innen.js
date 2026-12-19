@@ -536,6 +536,8 @@
   }
   /* Pipo 18.12.: «ich möchte noch einen weiteren Zoom und dort die Optionen haben», «mit allen Gegenständen» */
   function optionen(ding){
+    /* Pipo 19.12.: Tier in der Box antippen = wem es gehört + allgemeine Infos (Glück, Futter, Steckbrief) */
+    if (O && ding.f === "box" && TIERSTALL[O.def.id]){ const tt = stallTiere(O.p.id)[(ding.o && ding.o.i) || 0]; if (tt && I().tierMenu){ fokus(ding.r, true, 600); I().tierMenu(tt.u); return; } }
     if (!O) return; const G0 = (ding.wand ? WAND : GERAET)[ding.f] || GA("Anschauen", "glanz", "Interessant!"), { menu, zu } = I();
     fokus(ding.r, true, 600); if (O.fokus) O.fokus.z = Math.min(4, O.fokus.z * 1.25);
     const k = O.p.id + ":" + ding.f + ":" + ding.r[0]; let heute = []; try { const m = JSON.parse(localStorage.getItem(GKEY) || "{}"); if (m.d === new Date().toISOString().slice(0, 10)) heute = m.a || []; } catch {}
@@ -714,7 +716,7 @@
       if (d < 1){ ich.ziel = null; const f = ich.danach; ich.danach = null; if (f) f(); if (!O) return; }
       else { const s = Math.min(d, .06 * dt); ich.x += dx / d * s; ich.y += dy / d * s; ich.f += dt; ich.hinten = dy < -Math.abs(dx); } }
     O.wer.f += dt;
-    const liste = O.auf.L.map((l, li) => ({ y: l.y, d: () => { const rr = MOEBEL[l.f](l.x, l.y, t, l.o); if (l.st != null){ O.boxen[l.st] = { st: l.st, r: rr }; } else if (rr) O.dinge[li] = { f: l.f, r: rr }; } }));
+    const liste = O.auf.L.map((l, li) => ({ y: l.y, d: () => { const rr = MOEBEL[l.f](l.x, l.y, t, l.o); if (l.st != null){ O.boxen[l.st] = { st: l.st, r: rr }; } else if (rr) O.dinge[li] = { f: l.f, r: rr, o: l.o }; } }));
     liste.push({ y: ich.y, d: () => { const b = I().kind(ich.ziel ? I().lauf(ich.f) : 0, ich.aus, ich.hinten && ich.ziel); r(Math.round(ich.x - 5), Math.round(ich.y), 10, 2, "rgba(0,0,0,.25)"); const tu = ich.tut, arm = tu ? Math.floor((t - tu.t0) / 160) % 2 : 0, hop = tu && tu.fx === "glanz" && ich.danachHop ? 0 : 0; g.drawImage(b, Math.round(ich.x - 7), Math.round(ich.y - 17 - (tu && tu.fx !== "sitzen" ? arm : 0) + hop)); if (tu && tu.fx !== "sitzen"){ const sx = tu.r[0] + tu.r[2] / 2 > ich.x ? 1 : -1; r(Math.round(ich.x + sx * 5), Math.round(ich.y - 11 - arm * 2), 2, 2, ich.aus.s || "#f0c098"); } const k = Math.floor(t / 300) % 2; r(ich.x - 2, ich.y - 22 - k, 5, 2, "#f0c040"); r(ich.x - 1, ich.y - 20 - k, 3, 1, "#f0c040"); } });
     const wer = O.wer, wa = { h: "#5e3a22", s: "#f0c098", t: "#f8f8f0", p: "#3a3a44", hut: O.z.raum === "backstube" ? 4 : O.z.raum === "stall" || O.z.raum === "glas" ? 3 : 0, hf: "#d83a2e" };
     liste.push({ y: wer.y, d: () => { const bob = Math.floor(wer.f / 700) % 2; r(Math.round(wer.x - 5), Math.round(wer.y), 10, 2, "rgba(0,0,0,.25)"); g.drawImage(I().kind(0, wa, false), Math.round(wer.x - 7), Math.round(wer.y - 17 + bob)); r(wer.x - 4, wer.y - 9 + bob, 8, 5, O.z.raum === "backstube" || O.z.raum === "kaeserei" ? "#f8f8f8" : "#a8743f"); } });
@@ -745,6 +747,13 @@
       O.texte = O.texte.filter(x => (x.t -= dt) > 0);
       c.font = "bold 8px sans-serif"; c.textAlign = "center";
       for (const x of O.texte){ const [sx, sy] = P(x.x, x.y); const yy = sy - (1600 - x.t) / 60; c.fillStyle = "#2b1d14"; c.fillText(x.txt, sx + 1, yy + 1); c.fillStyle = x.f; c.fillText(x.txt, sx, yy); }
+      /* Pipo 19.12.: «wenn ich zu den Tieren gehe, will ich auch sehen, wem sie gehören» → Schild unter jeder Box: Tiername und Götti/Gotti */
+      if (TIERSTALL[O.def.id]){ const tiere = stallTiere(O.p.id); c.font = "bold 6px sans-serif";
+        for (const l of O.auf.L){ if (l.f !== "box") continue; const tt = tiere[(l.o && l.o.i) || 0]; if (!tt) continue;
+          const art = (I().tierArt && I().tierArt(tt.art)) || {}, z1 = tt.name || art.name || "Tier", z2 = tt.pate ? "von " + tt.pate : "ohne Götti";
+          const [sx, sy] = P(l.x + 22, l.y + 3), w = Math.min(46 * z, Math.ceil(Math.max(c.measureText(z1).width, c.measureText(z2).width)) + 6), bx = Math.round(sx - w / 2), by = Math.round(sy);
+          q(bx - 1, by - 1, w + 2, 18, K); q(bx, by, w, 16, tt.pate ? "#fff8e8" : "#e8dcc4"); q(bx, by, w, 1, "#ffffff");
+          c.fillStyle = K; c.fillText(z1, sx, by + 7, w - 3); c.fillStyle = tt.pate ? "#7a3a10" : "#7a6a5a"; c.fillText(z2, sx, by + 14, w - 3); } }
       c.textAlign = "start"; }
   }
   function fokus(r, halten, ms){ if (!O || !r) return; const [x, y, w, h] = r; O.fokus = { x: x + w / 2, y: Math.max(y + h / 2 - 6, BODEN_Y), z: Math.max(1.8, Math.min(3, 90 / Math.max(w, h * 1.4, 24))), bis: performance.now() + (ms || 3200), halten }; }
