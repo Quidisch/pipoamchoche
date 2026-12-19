@@ -107,7 +107,7 @@
   const zurueckRat = () => I().platzMenu(I().PLAETZE.find(p => p.id === "rat"));
   function lieferKnopf(o, danach){
     const { S, arbeit, log, speichern, PLAETZE, T } = I(), b = DORF[o.wer], p = PLAETZE.find(p => p.id === "rat");
-    return { t: `Liefern an ${b.n}`, sub: `${warenText(o.waren)} → +${o.taler} Taler`, nein: !hat(o.waren) && "Zu wenig im Lager",
+    return { t: `Liefern an ${b.n}`, sub: `${warenText(o.waren)} → +${o.taler} Taler`, nein: !hat(o.waren) && I().fehltText(o.waren),
       go: () => arbeit((p.x + 2) * T, (p.y + p.h) * T + 6, () => { for (const [k, v] of Object.entries(o.waren)) S.lager[k] -= v; S.lager.taler = (S.lager.taler || 0) + o.taler; S.xp += o.xp; S.rang[S.ich] = (S.rang[S.ich] || 0) + 3;
         S.bestell = S.bestell.filter(x => x.u !== o.u); log(S.ich, `hat ${b.n} (${b.beruf}) die Bestellung geliefert`); I().hinweis(`${b.n} sagt danke! +${o.taler} Taler für die Dorfkasse.`); setTimeout(() => { pflegen(); speichern(); }, 90000); }, 4, danach) };
   }

@@ -1741,7 +1741,7 @@
     const e = D().ERWEITERUNG[n - 1], plaetze = PLAETZE.filter(p => p.land === n).length, vorher = n > 1 ? D().ERWEITERUNG[n - 2] : null;
     const ok = Object.entries(e.kosten).every(([k, v]) => (S.lager[k] || 0) >= v), kost = Object.entries(e.kosten).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", ");
     menu(e.name, `<p>Dieses Land kann das Dorf kaufen: ab <b>Level ${e.lv}</b>. Dort gibt es <b>${plaetze ? plaetze + " neue Bauplätze" : FELDER.filter(f => f.land === n).length + " neue Felder"}</b>${n === 4 ? " und einen See zum Angeln" : ""}.</p><div class="kh-kost gross">${Object.entries(e.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</div>`,
-      [{ t: "Land kaufen", sub: kost, nein: hat(n) ? "Gehört schon dem Dorf" : n <= LAND_REIHE && S.land < n - 1 ? `Zuerst «${vorher.name}» kaufen` : lv() < e.lv ? `Erst ab Level ${e.lv}` : !ok && "Zu wenig im Lager",
+      [{ t: "Land kaufen", sub: kost, nein: hat(n) ? "Gehört schon dem Dorf" : n <= LAND_REIHE && S.land < n - 1 ? `Zuerst «${vorher.name}» kaufen` : lv() < e.lv ? `Erst ab Level ${e.lv}` : !ok && fehltText(e.kosten),
         go: () => { for (const [k, v] of Object.entries(e.kosten)) S.lager[k] -= v; if (n <= LAND_REIHE) S.land = n; else { S.landX = S.landX || {}; S.landX[n] = true; } boden = bodenEbene(S.land); rand = null; S.xp += 30; log(S.ich, `hat ${e.name} für das Dorf gekauft`); hinweis(`${e.name} gehört jetzt dem Dorf! ${plaetze ? plaetze + " neue Bauplätze" : FELDER.filter(f => f.land === n).length + " neue Felder"}.`, true); speichern(); zu(); oben(); } }]);
   }
 
@@ -2050,8 +2050,11 @@
   function zu(){ const m = ov && ov.querySelector(".kh-menu"); if (pflicht && S.ich === "Du"){ if (!m || !m.querySelector("[data-act=name]")) nameMenu(); return; } if (m){ m.hidden = true; m.innerHTML = ""; } }
   /* Pipo 18.12.: «wenn etwas nicht geht, gib dem Spieler einen Hinweis» → gesperrte Knöpfe lassen sich antippen und sagen, was fehlt und wo man es bekommt */
   function fehltText(kosten){
-    const f = Object.entries(kosten || {}).find(([k, v]) => (S.lager[k] || 0) < v);
-    return f ? `Zu wenig ${(D().SACHEN[f[0]] || { name: f[0] }).name}: ${f[1]} nötig, im Lager ${S.lager[f[0]] || 0}` : "Zu wenig im Lager";
+    /* Pipo 19.12. «anzeigen was fehlt»: alles aufzählen, was fehlt */
+    const f = Object.entries(kosten || {}).filter(([k, v]) => (S.lager[k] || 0) < v);
+    if (!f.length) return "Zu wenig im Lager";
+    const nm = k => (D().SACHEN[k] || { name: k === "taler" ? "Taler" : k }).name;
+    return `Es ${f.length === 1 && f[0][1] - (S.lager[f[0][0]] || 0) === 1 ? "fehlt" : "fehlen"}: ${f.map(([k, v]) => `${v - (S.lager[k] || 0)} ${nm(k)}`).join(", ")}`;
   }
   function woHer(k){
     const SA = D().SACHEN, n = (SA[k] || { name: k }).name;

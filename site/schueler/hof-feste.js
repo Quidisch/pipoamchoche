@@ -48,7 +48,7 @@
     const wer = Object.entries(st.wer).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, z]) => `${e(n)} (${z})`).join(", ");
     const knoepfe = st.fertig ? [] : Object.entries(def.w).filter(([k, v]) => (st.hab[k] || 0) < v).map(([k, v]) => {
       const n = Math.min(BEITRAG, v - (st.hab[k] || 0));
-      return { t: `${n} ${name(k)} bringen`, sub: "1 Aufgabe lösen", nein: (S.lager[k] || 0) < n && "Zu wenig im Lager",
+      return { t: `${n} ${name(k)} bringen`, sub: "1 Aufgabe lösen", nein: (S.lager[k] || 0) < n && KlassenHof._innen().fehltText({ [k]: n }),
         go: () => arbeit((p.x + 2) * T, (p.y + p.h) * T + 6, () => {
           S.lager[k] -= n; st.hab[k] = (st.hab[k] || 0) + n; st.wer[S.ich] = (st.wer[S.ich] || 0) + n; S.rang[S.ich] = (S.rang[S.ich] || 0) + 2;
           log(S.ich, `hat ${n} ${name(k)} für das ${def.t} gebracht`);
