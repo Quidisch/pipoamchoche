@@ -724,3 +724,5 @@ label.fr-tut-lehrer{display:block}
   .fr-tisch.arena .fr-steuer .fr-schritte::before{font-size:11px}
 }
 @media (orientation:landscape) and (max-height:500px){ .fr-tisch.arena>.fr-mitte{max-width:300px;justify-self:end;width:100%} }
+.fr-rang-reiter{display:flex;gap:8px;margin:4px 0 12px}
+.fr-rang-reiter .fr-knopf.an{background:var(--akz);color:#fff}

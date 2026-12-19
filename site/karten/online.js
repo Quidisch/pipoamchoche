@@ -138,3 +138,16 @@ export async function rangZaehlen(code, name){
   await F.setDoc(ref, n);
   return n;
 }
+
+/* ---------- Bot-Rangliste (Pipo 19.12.2026: «Rangliste bei Karten auch für Bot-Spiele») ----------
+   kartenBotRang/{uid} {n, p, s, t}: jeder Sieg gegen den Bot gibt Punkte je Stufe (wie die Sterne).
+   Ein einziges Schreiben pro Sieg, ohne vorheriges Lesen (increment); die Regeln erlauben höchstens 1 Sieg pro Minute. */
+export async function botRangZaehlen(name, punkte){
+  const { F, db, uid } = await verbinden();
+  await F.setDoc(F.doc(db, "kartenBotRang", uid), { n: name, p: F.increment(punkte), s: F.increment(1), t: F.serverTimestamp() }, { merge: true });
+}
+export async function botRangListe(){
+  const { F, db } = await verbinden();
+  const q = F.query(F.collection(db, "kartenBotRang"), F.orderBy("p", "desc"), F.limit(50));
+  return (await F.getDocs(q)).docs.map(d => Object.assign({ uid: d.id }, d.data()));
+}
