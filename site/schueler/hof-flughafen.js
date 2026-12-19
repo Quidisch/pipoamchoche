@@ -330,6 +330,7 @@
   /* ---------- Hafen ---------- */
   function hafenOeffnen(){
     const r = meineReise(); if (r && r.phase !== "fertig") return reiseZeigen();
+    if (I().lv() < FLUG_LV && !hstufe()){ I().menu("Hafen Sonnweid", `<p>Hinter diesem Tor kann die Klasse einen Hafen bauen. Das geht ab <b>Dorf-Level ${FLUG_LV}</b>.</p>`, []); return; }   /* Pipo: Hafen auch ab Level 8 */
     const H = FD().HAFEN;
     karteStarten("hafenort", "Hafen Sonnweid", { ich: { x: H.start[0], y: H.start[1], zx: H.start[0] + 24, zy: H.start[1], ziel: null },
       welt: { KW: H.KW, KH: H.KH, T: H.T, start: H.start, maxY: H.KAI * H.T - 6, lichter: H.lichter,
