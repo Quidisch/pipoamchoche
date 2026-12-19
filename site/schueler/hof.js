@@ -1513,7 +1513,7 @@
     const [x, y, wx, wy] = tileAus(e);
     if (umzug){ umzugKlick(x, y); return; }
     if (dekoUmzug){ dekoUmzugKlick(x, y); return; }
-    { const la = lampen().find(l => { const lx = l.x * T + (l.seite ? 3 : 8) + 1, ly = l.y * T + 15; return Math.abs(wx - lx) < 5 && wy <= ly + 1 && wy >= ly - 27; }); if (la){ lampeMenu(la); return; } }
+    { const la = lampen().find(l => { const lx = l.x * T + (l.seite ? 3 : 8) + 1, ly = l.y * T + 15; return Math.abs(wx - lx) < 4 && wy <= ly + 1 && wy >= ly - 22 && Math.floor(wx / T) === l.x; }); if (la){ lampeMenu(la); return; } }
     if (window.KlassenHofBahn && KlassenHofBahn.klick(wx, wy, x, y)) return;
     if (window.KlassenHofFlughafen && KlassenHofFlughafen.klick(wx, wy, x, y)) return;
     if (window.KlassenHofGlanz && KlassenHofGlanz.klick(wx, wy)) return;
@@ -1540,7 +1540,9 @@
     else if (w.art === "platz") platzMenu(w.p);
     else if (w.art === "frei"){
       /* Leere Wiese: zuerst hinlaufen; wer schon dort steht, bekommt «Dorf schmücken» */
-      const ich = leute.find(l => l.ich), dort = ich && Math.abs(ich.x - (x * T + 8)) < 12 && Math.abs(ich.y - (y * T + 10)) < 12 && !ich.ziel;
+      /* Pipo 19.12. «ich kann keine Deko setzen»: auch wenn die Figur noch unterwegs zu genau dieser Wiese ist, geht das Fenster beim zweiten Tippen auf */
+      const ich = leute.find(l => l.ich), nah = (px, py) => Math.abs(px - (x * T + 8)) < 12 && Math.abs(py - (y * T + 10)) < 12;
+      const ziel = ich && ((ich.pfad && ich.pfad.length && ich.pfad[ich.pfad.length - 1]) || ich.ziel), dort = ich && (nah(ich.x, ich.y) && !ich.ziel || (ziel && nah(ziel[0], ziel[1])));
       if (S.deko.some(d => d.x === x && d.y === y) || dort) dekoMenu(x, y); else { zu(); hinLaufen(wx, wy, null); }
     }
   }
