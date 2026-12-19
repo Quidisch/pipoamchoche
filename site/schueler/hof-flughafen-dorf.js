@@ -1,6 +1,7 @@
 /* Klassenhof Sonnweid: Flughafen-Karte im gleichen Stil wie das Dorf.
    Pipo 19.12.: «das ist überhaupt nicht wie das Dorf von oben» → gleiche Kacheln (16 px), gleiche Wiese, gleiche Wege,
    gleiche Bäume, Büsche und Laternen wie in hof.js, Gebäude klein wie im Dorf, Bildschirm füllend mit Kamera (Zoom 2).
+ 
    window.FlugDorf = { welt, malen, KW, KH, ZONEN, HOT, start, tor } */
 (() => {
   const I = () => KlassenHof._innen();
@@ -21,9 +22,9 @@
   };
   /* Baustufen: Rechteck in Pixeln für Bauschild und Antippen */
   const ZONEN = { 1: [2 * T, 2 * T, 42 * T, 12 * T], 2: [PISTE[0] * T, PISTE[1] * T, PISTE[2] * T, PISTE[3] * T], 3: [27 * T, 10 * T, 2 * T, 5 * T], 4: [11 * T, 12 * T, 14 * T, 3 * T], 5: [31 * T, 12 * T, 7 * T, 3 * T], 6: [11 * T, 8 * T, 20 * T, 4 * T] };
-  const HOT = { tor: [0, (STRASSE_Y - 2) * T, 3 * T, 4 * T], terminal: [11 * T, 12 * T, 14 * T, 3 * T + 8], turm: [27 * T - 4, 9 * T, 2 * T + 8, 6 * T + 4], hangar: [31 * T, 12 * T, 7 * T, 3 * T + 8] };
-  const start = [2 * T + 8, STRASSE_Y * T + 12];
-  const LAMPEN = [5, 9, 13, 17, 21, 25, 29, 33, 37, 41].map(x => [x, STRASSE_Y - 1]);
+  const HOT = { tor: [(TW - 3) * T, (STRASSE_Y - 2) * T, 3 * T, 4 * T], terminal: [11 * T, 12 * T, 14 * T, 3 * T + 8], turm: [27 * T - 4, 9 * T, 2 * T + 8, 6 * T + 4], hangar: [31 * T, 12 * T, 7 * T, 3 * T + 8] };
+  const start = [(TW - 3) * T + 8, STRASSE_Y * T + 12];   /* Pipo: vom Dorf kommt man von rechts */
+  const LAMPEN = [5, 9, 13, 17, 21, 25, 29, 33, 37].map(x => [x, STRASSE_Y - 1]);
   const drin = (x, y, [a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h;
   const inR = (x, y, [a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h;
 
@@ -203,14 +204,14 @@
       R(g, cx - 2, by - h + 8, 4, 7, "#2a2028"); kreis(g, cx, by - h + 8, 2, "#2a2028");
       if (vorne){ R(g, cx - 4, by - 16, 8, 7, "#3e6ab0"); R(g, cx - 4, by - 16, 8, 1, "#e8c040"); R(g, cx - 4, by - 10, 8, 1, "#e8c040"); kreis(g, cx, by - 13, 2, "#f0c040"); }
       R(g, cx - 1, by - h - 14, 1, 10, "#5e3a22"); R(g, cx, by - h - 14, 8, 5, "#d83a2e"); R(g, cx, by - h - 12, 8, 1, "#f8f0dc"); };
-    const tx = 1 * T + 6, ry = STRASSE_Y * T;
+    const tx = (TW - 1) * T - 6, ry = STRASSE_Y * T;
     objekte.push({ y: ry - 1, d: () => turmTor(tx, ry - 1, false) });
     objekte.push({ y: ry + T + 38, d: () => turmTor(tx, ry + T + 38, true) });
     /* Mauerstücke zum Waldrand */
     objekte.push({ y: ry - 2, d: () => { for (const [y0, y1] of [[ry - 56, ry - 34], [ry + T + 40, ry + T + 64]]){ R(g, tx - 6, y0, 12, y1 - y0, "#8a8494"); R(g, tx - 6, y0, 2, y1 - y0, "#b0acb8"); R(g, tx + 4, y0, 2, y1 - y0, "#5a5664"); } } });
     /* Wegweiser */
-    objekte.push({ y: ry - 2, d: () => { const x = 5 * T + 2, y = ry - 2; R(g, x, y - 22, 2, 22, "#5e3a22"); R(g, x + 2, y - 22, 1, 22, "#8a5a32");
-      R(g, x - 26, y - 22, 28, 10, K); R(g, x - 25, y - 21, 26, 8, "#e0c08a"); R(g, x - 25, y - 21, 26, 1, "#f4dcaa"); R(g, x - 29, y - 19, 4, 4, K); R(g, x - 27, y - 18, 2, 2, "#e0c08a"); FlugBild.text(g, "DORF", x - 20, y - 19, "#5e3a22"); } });
+    objekte.push({ y: ry - 2, d: () => { const x = (TW - 5) * T - 2, y = ry - 2; R(g, x, y - 22, 2, 22, "#5e3a22"); R(g, x + 2, y - 22, 1, 22, "#8a5a32");
+      R(g, x, y - 22, 28, 10, K); R(g, x + 1, y - 21, 26, 8, "#e0c08a"); R(g, x + 1, y - 21, 26, 1, "#f4dcaa"); R(g, x + 28, y - 19, 4, 4, K); R(g, x + 28, y - 18, 2, 2, "#e0c08a"); FlugBild.text(g, "DORF", x + 6, y - 19, "#5e3a22"); } });
     /* Bauschild für den nächsten Schritt */
     const n = info.naechste; if (n && ZONEN[n]){ const [x, y, w, h] = ZONEN[n], bl = Math.floor(t / 500) % 2 ? "#f0c040" : "#f8f8f8";
       for (let i = 0; i < w; i += 6){ R(g, x + i, y, 3, 1, bl); R(g, x + i, y + h - 1, 3, 1, bl); } for (let i = 0; i < h; i += 6){ R(g, x, y + i, 1, 3, bl); R(g, x + w - 1, y + i, 1, 3, bl); }
@@ -222,17 +223,136 @@
   }
   /* Nacht wie im Dorf: dunkle Ebene, Laternen schneiden Licht hinein */
   let nachtC, maskeC;
-  function nacht(g, dk, cam, vw, vh, t){
+  function nacht(g, dk, cam, vw, vh, t, eigene){
     if (dk <= 0) return; const W = Math.ceil(vw), H = Math.ceil(vh);
     nachtC ||= document.createElement("canvas"); maskeC ||= document.createElement("canvas");
     for (const c of [nachtC, maskeC]) if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
     const n = nachtC.getContext("2d"), mk = maskeC.getContext("2d"); n.globalCompositeOperation = "source-over"; n.clearRect(0, 0, W, H); n.fillStyle = `rgba(14,18,52,${dk})`; n.fillRect(0, 0, W, H);
     mk.globalCompositeOperation = "source-over"; mk.clearRect(0, 0, W, H); mk.globalCompositeOperation = "lighten";
-    const lichter = LAMPEN.map(([x, y]) => [x * T + 9, y * T - 7, 36]).concat([[G.terminal.x * T + 7 * T, G.terminal.y * T - 10, 60], [G.turm.x * T + 16, G.turm.y * T - 70, 30]]);
+    const lichter = eigene || LAMPEN.map(([x, y]) => [x * T + 9, y * T - 7, 36]).concat([[G.terminal.x * T + 7 * T, G.terminal.y * T - 10, 60], [G.turm.x * T + 16, G.turm.y * T - 70, 30]]);
     for (const [x, y, r] of lichter){ const lx = x - cam.x, ly = y - cam.y; if (lx < -r || ly < -r || lx > W + r || ly > H + r) continue; const gr = mk.createRadialGradient(lx, ly, 0, lx, ly, r), f = .9 + Math.sin(t / 180 + x) * .05;
       gr.addColorStop(0, `rgba(0,0,0,${.75 * f})`); gr.addColorStop(.35, `rgba(0,0,0,${.45 * f})`); gr.addColorStop(1, "rgba(0,0,0,0)"); mk.fillStyle = gr; mk.fillRect(lx - r, ly - r, r * 2, r * 2); }
     n.globalCompositeOperation = "destination-out"; n.drawImage(maskeC, 0, 0);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(nachtC, 0, 0); g.restore();
   }
-  window.FlugDorf = { malen, nacht, fliegerMalen, KW, KH, T, ZONEN, HOT, G, start, STRASSE_Y, VORFELD };
+  /* ================= Hafen (Pipo 19.12.: «mache auch in diesem Stil einen Hafen unten») =================
+     Eigene Karte hinter dem Hafentor am langen Schiffssteg. Oben Wiese und Strasse wie im Dorf, dann Promenade mit Gebäuden,
+     Kaimauer, Hafenbecken mit Stegen, Mole mit Leuchtturm. 6 Baustufen, danach fahren Schiffe in die Länder am Meer und am Fluss. */
+  const HW = 40, HH = 22, HKW = HW * T, HKH = HH * T, KAI = 8, HSTR = 3;
+  const HG = { lager: { x: 3, y: 7, w: 6 }, buero: { x: 13, y: 7, w: 8 }, werft: { x: 27, y: 7, w: 7 } };
+  const HZONEN = { 1: [1 * T, 6 * T, 38 * T, 3 * T], 2: [9 * T, 8 * T, 18 * T, 8 * T], 3: [3 * T, 4 * T, 6 * T, 3 * T], 4: [35 * T, 8 * T, 4 * T, 11 * T], 5: [27 * T, 4 * T, 7 * T, 3 * T], 6: [13 * T, 4 * T, 8 * T, 3 * T] };
+  const HHOT = { tor: [0, (HSTR - 2) * T, 3 * T, 4 * T], buero: [13 * T, 4 * T, 8 * T, 3 * T + 8], lager: [3 * T, 4 * T, 6 * T, 3 * T + 8], werft: [27 * T, 4 * T, 7 * T, 3 * T + 8], turm: [35 * T, 8 * T, 4 * T, 11 * T], moewe: [9 * T, 9 * T, 4 * T, 6 * T] };
+  const HSTART = [2 * T + 8, HSTR * T + 12];
+  const HLAMPEN = [4, 10, 16, 22, 28, 34].map(x => [x, KAI - 2]);
+  function wasser(g, px, py, tief){ const { noise } = I();
+    for (let yy = 0; yy < T; yy += 2) for (let xx = 0; xx < T; xx += 2){ const wx = px + xx, wy = py + yy, n = tief + (noise(wx / 9, wy / 9) - .5) * .35; R(g, wx, wy, 2, 2, n > .62 ? "#2f6eb0" : n > .32 ? "#3a84c8" : n > .12 ? "#4796d8" : "#5fb0e8"); } }
+  function steg(g, px, py, li, re){ R(g, px + (li ? 1 : 0), py, T - (li ? 1 : 0) - (re ? 1 : 0), T, "#3e2618");
+    for (let k = 0; k < T; k += 4){ R(g, px + (li ? 2 : 0), py + k, T - (li ? 2 : 0) - (re ? 2 : 0), 3, (k / 4 + px / T) % 2 ? "#b07a44" : "#c08a50"); R(g, px + (li ? 2 : 0), py + k + 3, T - (li ? 2 : 0) - (re ? 2 : 0), 1, "#7a4a28"); }
+    if (li) R(g, px + 1, py + 6, 2, 4, "#5e3a22"); if (re) R(g, px + T - 3, py + 6, 2, 4, "#5e3a22"); }
+  const STEGE = [[10, 11, 9, 15], [23, 24, 9, 17]];   /* x0, x1, y0, y1 */
+  const istSteg = (x, y, st) => st >= 2 && STEGE.some(([a, b, y0, y1]) => x >= a && x <= b && y >= y0 && y <= y1);
+  const istMole = (x, y, st) => st >= 4 && x >= 36 && x <= 38 && y >= KAI && y <= 18;
+  const hBodenC = {};
+  function hafenBoden(st){
+    return hBodenC[st] ||= (() => { const [c, g] = leinwand(HKW, HKH);
+      for (let y = 0; y < HH; y++) for (let x = 0; x < HW; x++){ seed = x * 89 + y * 37 + 11; const px = x * T, py = y * T;
+        if (y < KAI - 2){ if (y === HSTR) weg(g, px, py, true); else if (st >= 6 && x === 17 && y > HSTR && y < KAI - 2) weg(g, px, py, false); else wiese(g, px, py); continue; }
+        if (y < KAI){ if (st >= 1){ belag(g, px, py, BETON); if ((x + y) % 2 === 0) R(g, px, py, T, 1, "#8a867c"); } else { for (let yy = 0; yy < T; yy += 2) for (let xx = 0; xx < T; xx += 2) R(g, px + xx, py + yy, 2, 2, I().noise((px + xx) / 11, (py + yy) / 11) > .6 ? "#f0dca0" : "#e0c888"); } continue; }
+        const tief = Math.min(1, (y - KAI) / 9) * .9 + .05;
+        if (istMole(x, y, st)) belag(g, px, py, ["#7e7e88", "#8a8a94", "#9a9aa4", "#5a5a64"]);
+        else { wasser(g, px, py, tief); if (istSteg(x, y, st)){ const s2 = STEGE.find(([a, b, y0, y1]) => x >= a && x <= b && y >= y0 && y <= y1); steg(g, px, py, x === s2[0], x === s2[1]); } } }
+      /* Kaimauer oder Naturufer */
+      if (st >= 1){ R(g, 0, KAI * T - 2, HKW, 6, "#62626c"); R(g, 0, KAI * T - 2, HKW, 2, "#a4a4ae"); for (let x = 0; x < HKW; x += 12) R(g, x, KAI * T, 1, 4, "#44444c"); R(g, 0, KAI * T + 4, HKW, 1, "#2f6eb0");
+        for (let x = 8; x < HKW; x += 48){ R(g, x, KAI * T - 6, 4, 4, "#2b2b34"); R(g, x + 1, KAI * T - 6, 2, 1, "#84848e"); } }
+      else for (let x = 0; x < HKW; x += 2){ const w = Math.round(Math.sin(x / 17) * 2); R(g, x, KAI * T - 1 + w, 2, 2, "#c8e8f8"); }
+      if (st >= 4){ const mx = 36 * T, my = KAI * T; R(g, mx - 1, my, 1, 11 * T, "#44444c"); R(g, mx + 3 * T, my, 1, 11 * T, "#44444c"); R(g, mx, 19 * T - 1, 3 * T, 2, "#44444c"); for (let y = my + 8; y < 19 * T; y += 14) R(g, mx + 2, y, 4, 3, "#5a5a64"); }
+      return c; })();
+  }
+  const hGebC = {};
+  function hafenGeb(art){
+    return hGebC[art] ||= (() => {
+      if (art === "lager"){ const w = 6 * T, [c, g] = leinwand(w, 56); R(g, 2, 52, w - 2, 4, "rgba(0,0,0,.18)");
+        for (let i = 0; i < 18; i++) R(g, 0, 8 + i, w, 1, i === 0 ? K : i % 3 ? "#8a2a1e" : "#b8402e");
+        R(g, 0, 26, w, 26, K); R(g, 1, 26, w - 2, 25, "#b07a44"); for (let x = 1; x < w; x += 4) R(g, x, 26, 1, 25, "#8a5a32");
+        R(g, w / 2 - 14, 32, 28, 20, "#3e2618"); R(g, w / 2 - 13, 33, 26, 19, "#6a4228"); R(g, w / 2, 33, 1, 19, "#3e2618"); for (const x of [6, w - 16]){ R(g, x, 32, 10, 8, K); R(g, x + 1, 33, 8, 6, "#5070a4"); }
+        R(g, w / 2 - 22, 18, 44, 9, K); R(g, w / 2 - 21, 19, 42, 7, "#e0c08a"); FlugBild.text(g, "LAGERHAUS", w / 2 - 18, 20, "#5e3a22"); return c; }
+      if (art === "buero"){ const w = 8 * T, [c, g] = leinwand(w, 60), y0 = 14; R(g, 2, 56, w - 2, 4, "rgba(0,0,0,.18)");
+        R(g, 0, y0, w, 16, K); R(g, 1, y0 + 1, w - 2, 14, "#34507e"); R(g, 1, y0 + 1, w - 2, 3, "#5070a4"); for (let x = 6; x < w - 6; x += 10) R(g, x, y0 + 5, 6, 1, "#22345a");
+        R(g, 0, y0 + 15, w, 3, "#f8f0dc"); R(g, 0, y0 + 18, w, 24, K); R(g, 1, y0 + 18, w - 2, 23, "#f8f0dc"); for (let x = 5; x < w - 6; x += 10){ R(g, x, y0 + 21, 7, 11, "#34507e"); R(g, x, y0 + 21, 7, 3, "#5070a4"); R(g, x + 1, y0 + 22, 1, 8, "#a8c8f8"); }
+        R(g, w / 2 - 8, y0 + 26, 16, 16, K); R(g, w / 2 - 7, y0 + 27, 14, 15, "#5070a4"); R(g, w / 2, y0 + 27, 1, 15, K);
+        R(g, w / 2 - 30, 0, 60, 13, K); R(g, w / 2 - 29, 1, 58, 11, "#e0c08a"); FlugBild.text(g, "FAEHRE", w / 2 - 12, 4, "#5e3a22");
+        for (let i = 0; i < 6; i++) R(g, 4 + i * 4, y0 - 3, 3, 3, i % 2 ? "#d83a2e" : "#f8f8f8"); return c; }
+      if (art === "werft"){ const w = 7 * T, [c, g] = leinwand(w, 70); R(g, 2, 66, w - 2, 4, "rgba(0,0,0,.18)");
+        R(g, 0, 30, w - 30, 8, K); R(g, 1, 31, w - 32, 6, "#62626c"); R(g, 0, 38, w - 30, 28, K); R(g, 1, 38, w - 32, 27, "#84848e"); R(g, 6, 42, w - 44, 23, "#3a3a44"); for (let x = 6; x < w - 38; x += 8) R(g, x, 42, 1, 23, "#5a5a64");
+        R(g, 6, 22, 40, 9, K); R(g, 7, 23, 38, 7, "#e0c08a"); FlugBild.text(g, "WERFT", 15, 24, "#5e3a22");
+        /* Kran */ const kx = w - 16; R(g, kx, 8, 4, 58, "#e0b030"); for (let y = 10; y < 64; y += 6){ R(g, kx, y, 4, 1, "#b88a20"); } R(g, kx - 40, 6, 52, 4, "#e0b030"); R(g, kx - 40, 7, 52, 1, "#b88a20"); R(g, kx + 4, 10, 8, 6, "#62626c"); R(g, kx - 30, 10, 1, 22, "#2b2b34"); R(g, kx - 33, 32, 7, 5, "#d83a2e"); return c; }
+      if (art === "turm"){ const [c, g] = leinwand(24, 84), cx = 12; R(g, 4, 80, 18, 4, "rgba(0,0,0,.2)");
+        for (let y = 24; y < 80; y++){ const ww = 5 + Math.round((y - 24) / 14); R(g, cx - ww, y, ww * 2, 1, Math.floor((y - 24) / 9) % 2 ? "#d83a2e" : "#f8f8f8"); R(g, cx - ww, y, 1, 1, K); R(g, cx + ww - 1, y, 1, 1, K); }
+        R(g, cx - 7, 14, 14, 10, K); R(g, cx - 6, 15, 12, 8, "#f8f0a0"); R(g, cx - 8, 22, 16, 3, "#2b2b34"); R(g, cx - 6, 8, 12, 6, "#2b2b34"); R(g, cx - 1, 4, 2, 4, "#2b2b34"); R(g, cx - 2, 62, 4, 8, "#5e3a22"); return c; }
+    })();
+  }
+  /* Schiffe von oben: Segelschiff «Möwe» und Fähre */
+  const schC = {};
+  function schiffOben(art){
+    return schC[art] ||= (() => { if (art === "boot"){ const [c, g] = leinwand(20, 10); R(g, 2, 2, 15, 6, K); R(g, 3, 3, 13, 4, "#b07a44"); R(g, 16, 4, 2, 2, K); R(g, 6, 4, 6, 2, "#8a5a32"); return c; }
+      const fae = art === "faehre", w = fae ? 72 : 56, [c, g] = leinwand(w + 4, 24);
+      R(g, 2, 5, w - 8, 14, K); R(g, w - 6, 8, 6, 8, K); R(g, w - 1, 10, 3, 4, K); R(g, 3, 6, w - 10, 12, fae ? "#f8f8f4" : "#8a5a32"); R(g, w - 7, 9, 6, 6, fae ? "#f8f8f4" : "#8a5a32"); R(g, 3, 6, w - 10, 2, fae ? "#ffffff" : "#b07a44");
+      if (fae){ R(g, 10, 8, 36, 8, "#d8d4c8"); for (let i = 0; i < 8; i++) R(g, 12 + i * 4, 9, 2, 2, "#34507e"); R(g, 30, 4, 7, 16, K); R(g, 31, 5, 5, 14, "#d83a2e"); R(g, 31, 5, 5, 3, "#2b1d14"); R(g, 3, 16, w - 10, 2, "#d83a2e"); }
+      else { R(g, 3, 11, w - 10, 1, "#5e3a22"); for (let x = 6; x < w - 10; x += 4) R(g, x, 7, 1, 10, "#7a4a28");
+        /* Segel von oben: gewölbt, vom Wind zur Seite gedrückt, mit Schatten */
+        for (const mx of [18, 34]){ R(g, mx, 1, 2, 22, "#3e2618"); for (let i = 0; i < 18; i++){ const b2 = Math.round(Math.sin(i / 17 * Math.PI) * 5); R(g, mx + 2, 3 + i, b2 + 1, 1, i % 4 ? "#f8f0dc" : "#e0d4b8"); R(g, mx + 2 + b2, 3 + i, 1, 1, "#b8a888"); } R(g, mx + 2, 2, 1, 20, "#ffffff"); }
+        R(g, 44, 9, 8, 6, "#6a4228"); R(g, 45, 10, 6, 2, "#8a5a32"); R(g, 50, 11, 6, 1, "#3e2618"); R(g, 2, 9, 3, 2, "#d83a2e"); }
+      return c; })();
+  }
+  function hafenMalen(g, st, t, info = {}){
+    const { baumBild, buschBild } = I(), objekte = [], offen = st >= 6, KY = KAI * T;
+    g.drawImage(hafenBoden(st), 0, 0);
+    /* Wasser glitzert */
+    for (let k = 0; k < 40; k++){ const x = (k * 97 + Math.floor(t / 400) * 3) % HKW, y = KY + 10 + (k * 53) % (HKH - KY - 12); if (Math.floor(t / 400 + k) % 4 === 0 && !istSteg(Math.floor(x / T), Math.floor(y / T), st) && !istMole(Math.floor(x / T), Math.floor(y / T), st)) R(g, x, y, 4, 1, "#a8dcf8"); }
+    /* Bäume und Büsche oben wie am Dorfrand */
+    for (let x = 0; x < HW; x++) objekte.push({ y: 14 + (x % 3) * 3, d: () => g.drawImage(baumBild(x % 4 === 0 ? "tanne" : "laub", x % 5), x * T - 4 + (x % 2) * 6, -14 + (x % 3) * 3) });
+    seed = 41; for (let k = 0; k < 14; k++){ const x = rnd() * HKW, y = 1.2 * T + rnd() * 1.4 * T; if (Math.abs(x - 2 * T) < 40) continue; const v = k; objekte.push({ y: y + 12, d: () => g.drawImage(buschBild(v % 6), Math.round(x), Math.round(y)) }); }
+    if (st < 1) for (const [x, k] of [[6, 1], [17, 2], [30, 3]]) objekte.push({ y: (KAI - 1) * T + 10, d: () => g.drawImage(I().felsBild(k + 10, 24, 14), x * T, (KAI - 1) * T - 4) });
+    /* Gebäude an der Promenade */
+    const gb = (art, ok) => { if (!ok) return; const p = HG[art], c = hafenGeb(art); objekte.push({ y: p.y * T - 2, d: () => g.drawImage(c, p.x * T, p.y * T - c.height - 2) }); };
+    gb("lager", st >= 3); gb("werft", st >= 5); gb("buero", st >= 6);
+    if (st >= 4) objekte.push({ y: 13 * T, d: () => { const c = hafenGeb("turm"); g.drawImage(c, 37 * T - 4, 13 * T - c.height); if (offen || Math.floor(t / 1200) % 2){ const a = t / 900; g.save(); g.globalAlpha = .25; g.fillStyle = "#fff4b0"; g.beginPath(); g.moveTo(37 * T + 8, 13 * T - 66); g.lineTo(37 * T + 8 + Math.cos(a) * 80, 13 * T - 66 + Math.sin(a) * 20 - 6); g.lineTo(37 * T + 8 + Math.cos(a) * 80, 13 * T - 66 + Math.sin(a) * 20 + 6); g.fill(); g.restore(); } } });
+    /* Kisten, Fässer, Poller an der Promenade */
+    if (st >= 3) for (const [x, y, a] of [[10, 6.6, 0], [10.7, 6.8, 1], [25, 6.6, 1], [21.5, 6.7, 0], [22.2, 6.6, 0]]) objekte.push({ y: y * T + 10, d: () => { const px = x * T, py = y * T; if (a){ R(g, px, py, 10, 9, K); R(g, px + 1, py + 1, 8, 7, "#b07a44"); R(g, px + 1, py + 4, 8, 1, "#6a4228"); } else { R(g, px, py, 8, 10, K); R(g, px + 1, py + 1, 6, 8, "#8a5a32"); R(g, px + 1, py + 3, 6, 1, "#5a5a64"); R(g, px + 1, py + 7, 6, 1, "#5a5a64"); } } });
+    /* Schiffe */
+    const schwank = k => Math.round(Math.sin(t / 700 + k) * 1);
+    if (st >= 2){ objekte.push({ y: 12 * T, d: () => g.drawImage(schiffOben("segel"), 12 * T + 2, 11 * T + schwank(1)) }); }
+    if (offen){ const zyk = (t % 60000) / 60000;
+      if (zyk < .6) objekte.push({ y: 14 * T, d: () => g.drawImage(schiffOben("faehre"), 25 * T + 2, 12 * T + schwank(2)) });
+      else { const q = (zyk - .6) / .4, x = 25 * T + 2 + q * q * 16 * T, y = 12 * T + q * 8 * T; objekte.push({ y: y + 20, d: () => { g.drawImage(schiffOben("faehre"), Math.round(x), Math.round(y)); for (let i = 0; i < 6; i++) R(g, Math.round(x - 4 - i * 6), Math.round(y + 10 + (i % 2) * 4 - i * q * 2), 4, 1, "#e8f4fc"); } }); } }
+    if (st >= 1) for (let k = 0; k < 2; k++){ const p = ((t / (40000 + k * 15000)) + k * .5) % 1, x = -20 + p * (HKW + 40), y = (17 + k * 2.5) * T; objekte.push({ y, d: () => { g.drawImage(schiffOben("boot"), Math.round(x), Math.round(y + schwank(k + 3))); R(g, Math.round(x) - 6, Math.round(y) + 5, 4, 1, "#e8f4fc"); } }); }
+    /* Bojen, Ruderboote am Steg, Fischstand */
+    if (st >= 2) for (const [bx, by, k] of [[18, 16, 0], [30, 15, 1], [33, 19, 2], [6, 18, 3]]) objekte.push({ y: by * T + 6, d: () => { const yy = by * T + Math.round(Math.sin(t / 600 + k) * 1.5); R(g, bx * T + 2, yy + 6, 7, 2, "rgba(0,0,0,.15)"); R(g, bx * T, yy - 4, 7, 9, K); R(g, bx * T + 1, yy - 3, 5, 3, "#d83a2e"); R(g, bx * T + 1, yy, 5, 2, "#f8f8f8"); R(g, bx * T + 1, yy + 2, 5, 2, "#d83a2e"); if (Math.floor(t / 900 + k) % 2) R(g, bx * T + 3, yy - 6, 1, 2, "#fff4b0"); } });
+    if (st >= 2) for (const [bx, by] of [[8.6, 10.2], [8.6, 12.4], [24.2, 15]]) objekte.push({ y: by * T + 10, d: () => { g.drawImage(schiffOben("boot"), Math.round(bx * T), Math.round(by * T + Math.sin(t / 700 + bx) * 1)); R(g, Math.round(bx * T) + 18, Math.round(by * T) + 4, 4, 1, "#c8a878"); } });
+    if (st >= 3) objekte.push({ y: 7 * T + 12, d: () => { const x = 23 * T, y = 7 * T + 12; R(g, x, y - 2, 28, 3, "rgba(0,0,0,.18)"); R(g, x, y - 16, 1, 16, "#5e3a22"); R(g, x + 26, y - 16, 1, 16, "#5e3a22"); for (let i = 0; i < 7; i++) R(g, x - 1 + i * 4, y - 20, 4, 5, i % 2 ? "#3e6ab0" : "#f8f8f8");
+      R(g, x + 1, y - 9, 25, 6, "#b07a44"); for (let i = 0; i < 5; i++){ R(g, x + 3 + i * 5, y - 9, 4, 2, "#a8c8e8"); R(g, x + 4 + i * 5, y - 9, 2, 1, "#5070a4"); } } });
+    /* Möwen */
+    for (let k = 0; k < 4; k++){ const a = t / (2600 + k * 500) + k * 2, x = (10 + k * 8) * T + Math.cos(a) * 40, y = (11 + (k % 2) * 3) * T + Math.sin(a * 1.3) * 18, f = Math.floor(t / 180 + k) % 2;
+      objekte.push({ y: 9000, d: () => { R(g, Math.round(x) - 3, Math.round(y) + (f ? 0 : 1), 3, 1, "#f8f8f8"); R(g, Math.round(x) + 1, Math.round(y) + (f ? 0 : 1), 3, 1, "#f8f8f8"); R(g, Math.round(x), Math.round(y) + 1, 1, 1, "#84848e"); } }); }
+    /* Laternen */ const dk = window.KlassenHofWelt ? KlassenHofWelt.dunkel() : 0;
+    if (st >= 1) for (const [lx, ly] of HLAMPEN) objekte.push({ y: ly * T + 15, d: () => lampe(g, lx * T + 8, ly * T + 15, dk > .1) });
+    /* Fahnen besuchter Länder am Büro */ if (offen) (info.flaggen || []).slice(0, 8).forEach((f, i) => { const x = 13 * T + 4 + i * 16, y = 7 * T + 12; objekte.push({ y, d: () => { R(g, x, y - 22, 1, 22, "#a4a4ae"); g.drawImage(f, x + 1, y - 22 + Math.round(Math.sin(t / 500 + i)), 12, 9); } }); });
+    /* Tor zum Dorf: zwei Steintürme */
+    const turm = (cx, by, vorne) => { const w = 22, h = 34, { kreis } = I(); R(g, cx - w / 2 + 2, by - 1, w, 3, "rgba(0,0,0,.2)"); R(g, cx - w / 2, by - h, w, h, "#9a94a4"); R(g, cx - w / 2, by - h, 3, h, "#c0bcc8"); R(g, cx + w / 2 - 3, by - h, 3, h, "#6a6674");
+      for (let yy = by - h + 4; yy < by - 2; yy += 5) for (let xx = cx - w / 2 + ((yy / 5) % 2 ? 2 : 5); xx < cx + w / 2 - 3; xx += 7) R(g, xx, yy, 5, 1, "#8a8494"); for (let k = 0; k < w; k += 6){ R(g, cx - w / 2 + k, by - h - 4, 4, 4, "#9a94a4"); R(g, cx - w / 2 + k, by - h - 4, 4, 1, "#c0bcc8"); }
+      R(g, cx - 2, by - h + 8, 4, 7, "#2a2028"); kreis(g, cx, by - h + 8, 2, "#2a2028"); if (vorne){ R(g, cx - 4, by - 16, 8, 7, "#3e6ab0"); kreis(g, cx, by - 13, 2, "#f0c040"); } };
+    const tx = T + 6, ry = HSTR * T; objekte.push({ y: ry - 1, d: () => turm(tx, ry - 1, false) }); objekte.push({ y: ry + T + 38, d: () => turm(tx, ry + T + 38, true) });
+    objekte.push({ y: ry - 2, d: () => { const x = 5 * T + 2, y = ry - 2; R(g, x, y - 22, 2, 22, "#5e3a22"); R(g, x - 26, y - 22, 28, 10, K); R(g, x - 25, y - 21, 26, 8, "#e0c08a"); R(g, x - 29, y - 19, 4, 4, K); FlugBild.text(g, "DORF", x - 20, y - 19, "#5e3a22"); } });
+    /* Bauschild */
+    const n = info.naechste; if (n && HZONEN[n]){ const [x, y, w, h] = HZONEN[n], bl = Math.floor(t / 500) % 2 ? "#f0c040" : "#f8f8f8";
+      for (let i = 0; i < w; i += 6){ R(g, x + i, y, 3, 1, bl); R(g, x + i, y + h - 1, 3, 1, bl); } for (let i = 0; i < h; i += 6){ R(g, x, y + i, 1, 3, bl); R(g, x + w - 1, y + i, 1, 3, bl); }
+      objekte.push({ y: y + h, d: () => bauschild(g, x + w / 2 - 11, y + h / 2 - 6, n, t) }); }
+    for (const k of info.leute || []) if (k.bild) objekte.push({ y: k.y, d: () => { R(g, Math.round(k.x) - 5, Math.round(k.y), 10, 2, "rgba(0,0,0,.25)"); g.drawImage(k.bild, Math.round(k.x) - 7, Math.round(k.y) - 17); } });
+    objekte.sort((a, b) => a.y - b.y).forEach(o => o.d());
+    return dk;
+  }
+  const HAFEN = { KW: HKW, KH: HKH, T, ZONEN: HZONEN, HOT: HHOT, start: HSTART, STRASSE_Y: HSTR, KAI, malen: hafenMalen, lichter: () => HLAMPEN.map(([x, y]) => [x * T + 9, y * T - 7, 36]).concat([[37 * T + 8, 13 * T - 66, 40]]) };
+
+
+  window.FlugDorf = { startDx: -24, HAFEN, malen, nacht, fliegerMalen, KW, KH, T, ZONEN, HOT, G, start, STRASSE_Y, VORFELD };
 })();
