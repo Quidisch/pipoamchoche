@@ -1,6 +1,6 @@
 /* Klassenhof Sonnweid: Bahnhof mit Gästen (Pipo 18.12.2026: «einen Bahnhof, bei dem die Gäste kommen und im Dorf einkaufen.
    Die geben Dorftaler aus, mit denen man auch Arbeiten bezahlen kann, oder ich kann Touristen bei Matheproblemen helfen und bekomme dafür Taler»).
-   - Alle 3 Minuten fährt ein Pendelzug aus dem Wald in den Bahnhof (oben links). Der Fahrplan hängt nur an der Uhrzeit, alle Geräte sehen denselben Zug.
+   - Alle 15 Minuten fährt ein Pendelzug aus dem Wald in den Bahnhof (oben links). Der Fahrplan hängt nur an der Uhrzeit, alle Geräte sehen denselben Zug.
    - Gäste steigen aus, spazieren zu euren Gebäuden und kaufen ein (+Taler für die Dorfkasse).
    - Sprechblase mit Ware = Gast will etwas kaufen. Fragezeichen = Gast hat ein Matheproblem (Textaufgabe) → richtig = Taler.
    - Arbeiten mit Talern bezahlen: Knopf in jeder Aufgabe (hof.js, TALER_ARBEIT).
@@ -8,7 +8,8 @@
 "use strict";
 (function(){
   const I = () => window.KlassenHof._innen(), D = () => window.HofDaten;
-  const BAHN_LV = 4, P = 180000, HALT = 92, STATION_X = 16, K = "#2b1d14";
+  const BAHN_LV = 4, P = 900000,   /* Pipo 19.12.: «der Zug soll nur alle 15 min kommen» */
+    HALT = 92, STATION_X = 16, K = "#2b1d14";
   const E = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const wahl = (r, a) => a[Math.floor(r() * a.length)];
@@ -232,7 +233,7 @@
     if (!offen()){ menu("Bahnhof Sonnweid", `<p>Der Bahnhof ist noch geschlossen. Ab <b>Dorf-Level ${BAHN_LV}</b> kommen die ersten Gäste mit dem Zug.</p><p>Die Gäste kaufen in euren Läden ein und bringen Taler. Manche haben auch ein Matheproblem, bei dem ihr helfen könnt.</p>`, []); return; }
     const ph = jetzt() % P, bis = ph < 8000 ? 0 : P - ph, min = Math.floor(bis / 60000), sek = Math.floor(bis % 60000 / 1000);
     const zug = ph < 8000 ? "fährt gerade ein" : ph < 38000 ? "steht am Perron" : `kommt in ${min ? min + " Min. " : ""}${sek} Sek.`;
-    menu("Bahnhof Sonnweid", `<p>Alle 3 Minuten kommt ein Zug mit Gästen. Sie spazieren durchs Dorf und kaufen in euren Läden ein. Das bringt <b>Taler</b> für die Dorfkasse.</p>
+    menu("Bahnhof Sonnweid", `<p>Alle 15 Minuten kommt ein Zug mit Gästen. Sie spazieren durchs Dorf und kaufen in euren Läden ein. Das bringt <b>Taler</b> für die Dorfkasse.</p>
       <ul class="kh-liste"><li>Gäste mit einer <b>Ware</b> in der Sprechblase wollen etwas aus eurem Lager kaufen.</li><li>Gäste mit einem <b>Fragezeichen</b> haben ein Matheproblem. Hilf ihnen, dann bezahlen sie dich mit Talern.</li><li>Mit Talern könnt ihr <b>Arbeiten bezahlen</b>: Bei jeder Aufgabe gibt es den Knopf «Mit Talern bezahlen».</li></ul>
       <p>Nächster Zug: <b>${zug}</b>. Jetzt im Dorf: <b>${gaeste.length} Gäste</b>.</p><p class="kh-klein">Bisher verdient: ${S.bahn.verdient || 0} Taler beim Einkaufen, ${S.bahn.verkauft || 0} Mal verkauft, ${S.bahn.geholfen || 0} Mal beim Rechnen geholfen. Dorfkasse: ${S.lager.taler || 0} Taler.</p>`, []);
   }
