@@ -35,9 +35,9 @@
     const r = { top }; dachCache.set(key, r); return r;
   }
   function gebaeudeListe(){
-    const { S, PLAETZE, T, gebDef, gebaeudeBild } = I(), out = [];
+    const { S, PLAETZE, T, gebDef, gebaeudeBild, gebX, gebY } = I(), out = [];
     for (const p of PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig) continue; const def = gebDef(b.id); if (!def || def.aussehen.form === "gehege") continue;
-      const info = gebaeudeBild(def, b.stufe, 0, b.aus), gx = p.x * T + Math.floor((p.w - def.w) * T / 2), gy = p.y * T + (p.h - def.h) * T;
+      const info = gebaeudeBild(def, b.stufe, 0, b.aus), gx = gebX ? gebX(p, def) : p.x * T + Math.floor((p.w - def.w) * T / 2), gy = gebY ? gebY(p, def) : p.y * T + (p.h - def.h) * T;
       out.push({ p, b, def, info, gx, gy, key: b.id + ":" + b.stufe + ":" + (b.aus || "") }); }
     return out;
   }
