@@ -1881,7 +1881,7 @@
   const wechsel = () => { try{ return +localStorage.getItem(WECHSEL_KEY) || 0; }catch(e){ return 0; } };
   /* Pipo 19.12.: «ich will, dass man einen Namen wählen muss, um zu spielen» → ohne Namen geht nur das Namensfenster (und Spiel verlassen) */
   let pflicht = false;
-  function pflichtName(){ if (!ov || S.ich !== "Du") return; pflicht = true; ov.classList.add("kh-pflicht"); nameMenu(); }
+  function pflichtName(){ if (!ov || S.ich !== "Du") return; if (window.KlassenHofInnen && KlassenHofInnen.offen && KlassenHofInnen.offen() && KlassenHofInnen.raus) try { KlassenHofInnen.raus(); } catch (e){} pflicht = true; ov.classList.add("kh-pflicht"); const ak = ov.querySelector(".kh-aufgabe"); if (ak) ak.hidden = true; nameMenu(); }
   function nameMenu(){
     const aus = { ...meinAus() }, rest = Math.max(0, 2 - wechsel());
     const FARBEN = { h: ["#2a1a12", "#5e3a22", "#a85a2a", "#e0b040", "#f0e0b0", "#c83a2a", "#3a5aa8", "#8a4ab0"], s: ["#f4d0b0", "#f0c098", "#e0a878", "#c88a5a", "#a86a44", "#6a4228"], t: ["#e88a30", "#d83a2e", "#3e5a8a", "#3f8a34", "#e890b0", "#8060a8", "#f0b830", "#f8f8f8", "#2a2a2a"], p: ["#34507e", "#5a4232", "#3a3a44", "#4a7a3a", "#a83a3a", "#c8c0b0"], hf: ["#d83a2e", "#3e5a8a", "#3f8a34", "#f0b830", "#2a2a2a", "#f8f8f8", "#e890b0", "#8060a8"], b: ["#3a2a22", "#2a2a2a", "#d83a2e", "#3e5a8a", "#f8f8f8", "#3f8a34", "#f0b830"], zf: ["#f0c040", "#d83a2e", "#3e5a8a", "#3f8a34", "#8060a8", "#e890b0", "#2a2a2a"] };
@@ -2254,6 +2254,8 @@
       di(img, 0, 0, w, h1, x + s0, y, w, h1); di(img, 0, h1, w, h2, x + Math.round(s0 / 2), y + h1, w, h2); di(img, 0, h1 + h2, w, h3, x, y + h1 + h2, w, h3); }; }
     boden = bodenEbene(S.land); neueLeute(); groesse(); oben();
     if (S.ich === "Du") pflichtName();
+    /* Pipo 19.12. «auch jene, die immer noch keinen Namen haben, direkt auffordern»: alle 4 s nachschauen (z. B. nach neuer Namensrunde) */
+    const namenWache = setInterval(() => { if (!ov){ clearInterval(namenWache); return; } if (S.ich === "Du" && !pflicht) pflichtName(); }, 4000);
     /* Symbole der Leiste als Pixelbilder */
     ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`; if (window.KlassenHofGlanz) ov.querySelector(".ic-buch").style.backgroundImage = `url(${KlassenHofGlanz.buchIcon()})`;
     /* Waren-Symbol: Maus darüber = kurzer Satz, woher die Ware kommt; Antippen (ausserhalb von Knöpfen) = gleicher Satz */
@@ -2321,7 +2323,7 @@
     if (r === meine) return;
     try { localStorage.setItem(KEY + ".runde", String(r)); localStorage.removeItem(KEY + ".name"); localStorage.removeItem(WECHSEL_KEY); } catch (e){}
     S.ich = "Du"; const ich = leute.find(l => l.ich); if (ich) ich.n = "Du"; oben();
-    if (ov) setTimeout(() => { if (ov && S.ich === "Du") nameMenu(); }, 600);
+    if (ov) setTimeout(() => { if (ov && S.ich === "Du") pflichtName(); }, 600);
   }
   function neuGeladen(landNeu){ if (!ov) return; figurTeilen(); namenPruefen(); chatPruefen(); if (landNeu){ boden = bodenEbene(S.land); rand = null; } tiereNeu(); oben(); }
   /* Pipo 18.12.: «ich kann andere Online-Spieler nicht anklicken» */
