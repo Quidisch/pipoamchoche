@@ -697,6 +697,7 @@
         case "blumen": R(g, 1, y + 9, 14, 5, "#6a4228"); for (let k = 0; k < 5; k++){ R(g, 2 + k * 3, y + 6, 1, 3, "#3f8a34"); R(g, 1 + k * 3, y + 4, 3, 2, ["#e04a3a", "#f8d040", "#a07ad0", "#e890b0", "#f8f8f8"][k]); } break;
         case "zaun": for (const x of [1, 7, 13]) R(g, x, y + 2, 2, 12, "#a8743f"); R(g, 0, y + 5, 16, 2, "#c8955a"); R(g, 0, y + 10, 16, 2, "#c8955a"); break;
         case "bank": R(g, 1, y + 6, 14, 3, "#a8743f"); R(g, 1, y + 2, 14, 2, "#c8955a"); R(g, 2, y + 9, 2, 5, "#6a4228"); R(g, 12, y + 9, 2, 5, "#6a4228"); break;
+        case "strassenlaterne": R(g, 5, y + 13, 6, 2, "#2a2a32"); R(g, 7, y - 6, 2, 20, "#2a2a32"); R(g, 5, y - 11, 6, 6, "#2a2a32"); R(g, 6, y - 10, 4, 4, "#fff4b0"); R(g, 6, y - 12, 4, 1, "#2a2a32"); break;
         case "laterne": R(g, 7, y - 4, 2, 18, "#3a3a44"); R(g, 5, y - 8, 6, 5, "#f8d860"); R(g, 4, y - 9, 8, 1, "#3a3a44"); R(g, 6, y - 7, 2, 2, "#fff8c0"); R(g, 5, y + 13, 6, 2, "#3a3a44"); break;
         case "heuballen": oval(g, 8, y + 9, 7, 5, "#e0b030"); oval(g, 7, y + 8, 5, 3, "#f0c840"); R(g, 2, y + 9, 12, 1, "#b88a20"); break;
         case "vogelscheuche": R(g, 7, y - 2, 2, 16, "#6a4228"); R(g, 2, y + 2, 12, 2, "#6a4228"); R(g, 4, y + 3, 8, 7, "#3e5a8a"); kreis(g, 8, y - 3, 3, "#e0c08a"); R(g, 4, y - 7, 8, 2, "#8a5a32"); R(g, 6, y - 9, 4, 2, "#8a5a32"); break;
@@ -821,7 +822,8 @@
     for (const wx of [0, 48]) for (let y = YA + 4; y < STRAND_Y; y += 6) if (WEG(wx, y) && frei(wx + 1, y)) out.push({ x: wx + 1, y, seite: 1 });
     for (let x = XA + 4; x < MW - 2; x += 7) if (frei(x, STRAND_Y - 1)) out.push({ x, y: STRAND_Y - 1 });
     return out; })();
-  const lampen = () => lampenAlle().filter(l => hat(landVon(l.x, l.y)));
+  /* Pipo 19.12. «Laternen kann man auch versetzen, wegmachen (ins Lager) oder im Sternenladen kaufen»: weggeräumte Strassenlaternen stehen in S.lampenWeg */
+  const lampen = () => lampenAlle().filter(l => hat(landVon(l.x, l.y)) && !(S.lampenWeg || {})[l.x + "," + l.y]);
   const WEIDE = () => false;
   const bodenTyp = (x, y) => y >= MEER_Y ? (STEG(x, y) ? "steg" : "wasser") : BACH(x, y) ? (BRUECKE(y) ? "bruecke" : "wasser") : SEE(x, y) ? "wasser" : WEG(x, y) ? "weg" : ALT(x, y) ? "alt" : MUND(x, y) ? "wasser" : SAND(x, y) ? "sand" : "gras";
   /* Bauplätze in den neuen Landstücken 13–23: 4 × 4 im Raster, nicht auf Wegen oder Bach */
@@ -1510,6 +1512,8 @@
   function klickKarte(e){
     const [x, y, wx, wy] = tileAus(e);
     if (umzug){ umzugKlick(x, y); return; }
+    if (dekoUmzug){ dekoUmzugKlick(x, y); return; }
+    { const la = lampen().find(l => { const lx = l.x * T + (l.seite ? 3 : 8) + 1, ly = l.y * T + 15; return Math.abs(wx - lx) < 5 && wy <= ly + 1 && wy >= ly - 27; }); if (la){ lampeMenu(la); return; } }
     if (window.KlassenHofBahn && KlassenHofBahn.klick(wx, wy, x, y)) return;
     if (window.KlassenHofFlughafen && KlassenHofFlughafen.klick(wx, wy, x, y)) return;
     if (window.KlassenHofGlanz && KlassenHofGlanz.klick(wx, wy)) return;
@@ -2041,16 +2045,32 @@
     ov.querySelectorAll("[data-kat]").forEach(b => b.onclick = () => bauKatalog(p, b.dataset.kat));
     ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); if (Object.values(S.bau).filter(x => x.id === b.dataset.geb).length >= MAX_GLEICH){ hinweis(`${gebDef(b.dataset.geb).name} gibt es schon ${MAX_GLEICH} Mal (mit Vorschlägen).`, true); return; } const mv = meinVorschlag(); if (mv){ hinweis(`Du hast schon einen Vorschlag offen: ${gebDef(S.bau[mv.id].id).name}.`, true); return; } S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
   }
+  /* Deko und Strassenlaternen versetzen: aufheben, dann auf eine freie Wiese tippen (sonst kommt es ins Dekolager, es geht nichts verloren) */
+  let dekoUmzug = null;
+  const DEKO_NAME = { sternbrunnen: "Sternenbrunnen", goldstatue: "Goldener Esel", sternbogen: "Sternenbogen", wochenpokal: "Wochenpokal", strassenlaterne: "Strassenlaterne" };
+  const dekoName = id => (D().DEKO.find(d => d.id === id) || { name: DEKO_NAME[id] || "Deko" }).name;
+  function dekoAufheben(id){ dekoUmzug = { id }; zu(); hinweis(`Tippe auf eine freie Wiese: Dort kommt ${dekoName(id) === "Strassenlaterne" ? "die Laterne" : dekoName(id)} hin.`, true); }
+  function dekoUmzugKlick(x, y){
+    const id = dekoUmzug.id; dekoUmzug = null; const w = wasDa(x, y);
+    if (w && w.art === "frei" && !S.deko.some(d => d.x === x && d.y === y)){ S.deko.push({ id, x, y }); log(S.ich, `hat ${dekoName(id)} versetzt`); speichern(); funken(x * T + 8, y * T, "#f0c040"); return; }
+    S.dekoLager = S.dekoLager || {}; S.dekoLager[id] = (S.dekoLager[id] || 0) + 1; speichern(); hinweis(`Dort geht es nicht. ${dekoName(id)} liegt jetzt im Dekolager: auf eine freie Wiese tippen und «Dorf schmücken» wählen.`, true);
+  }
+  function lampeMenu(l){
+    const weg = () => { S.lampenWeg = S.lampenWeg || {}; S.lampenWeg[l.x + "," + l.y] = 1; };
+    menu("Strassenlaterne", `<div class="kh-tkopf"><img src="${dekoUrl("strassenlaterne")}" alt=""><p>Die Laterne leuchtet nachts. Ihr könnt sie versetzen oder ins Dekolager legen.</p></div>`,
+      [{ t: "Versetzen", sub: "Danach auf eine freie Wiese tippen", go: () => { weg(); dekoAufheben("strassenlaterne"); } },
+       { t: "Ins Dekolager legen", sub: "Später wieder aufstellen", go: () => { weg(); S.dekoLager = S.dekoLager || {}; S.dekoLager.strassenlaterne = (S.dekoLager.strassenlaterne || 0) + 1; log(S.ich, "hat eine Strassenlaterne eingelagert"); speichern(); zu(); } }]);
+  }
   function dekoMenu(x, y){
     /* Pipo 17.12.: «Deko soll man auch einlagern können» → Dekolager S.dekoLager {id: Anzahl} */
     S.dekoLager = S.dekoLager || {};
     const da = S.deko.find(d => d.x === x && d.y === y);
-    if (da){ const nm = (D().DEKO.find(d => d.id === da.id) || { name: { sternbrunnen: "Sternenbrunnen", goldstatue: "Goldener Esel", sternbogen: "Sternenbogen", wochenpokal: "Wochenpokal" }[da.id] || "Deko" }).name;
-      menu(nm, `<div class="kh-tkopf"><img src="${dekoUrl(da.id)}" alt=""><p>Du kannst es ins Dekolager legen und später woanders wieder aufstellen. Es geht nichts verloren.</p></div>`,
-        [{ t: "Einlagern", sub: "Kommt ins Dekolager", go: () => { S.deko = S.deko.filter(d => d !== da); S.dekoLager[da.id] = (S.dekoLager[da.id] || 0) + 1; log(S.ich, `hat ${nm} eingelagert`); speichern(); zu(); } }]); return; }
+    if (da){ const nm = dekoName(da.id);
+      menu(nm, `<div class="kh-tkopf"><img src="${dekoUrl(da.id)}" alt=""><p>Du kannst es versetzen oder ins Dekolager legen. Es geht nichts verloren.</p></div>`,
+        [{ t: "Versetzen", sub: "Danach auf eine freie Wiese tippen", go: () => { S.deko = S.deko.filter(d => d !== da); dekoAufheben(da.id); } }, { t: "Einlagern", sub: "Kommt ins Dekolager", go: () => { S.deko = S.deko.filter(d => d !== da); S.dekoLager[da.id] = (S.dekoLager[da.id] || 0) + 1; log(S.ich, `hat ${nm} eingelagert`); speichern(); zu(); } }]); return; }
     const l = lv();
     const gelagert = Object.entries(S.dekoLager).filter(([, n]) => n > 0);
-    const lagerHtml = gelagert.length ? `<div class="kh-titel2">Aus dem Dekolager (gratis)</div><div class="kh-gebs">${gelagert.map(([id, n]) => `<button class="kh-geb kh-deko" data-ausl="${id}"><img src="${dekoUrl(id)}" alt=""><b>${E((D().DEKO.find(d => d.id === id) || { name: { sternbrunnen: "Sternenbrunnen", goldstatue: "Goldener Esel", sternbogen: "Sternenbogen", wochenpokal: "Wochenpokal" }[id] || id }).name)}</b><small>${n}× im Lager</small></button>`).join("")}</div><div class="kh-titel2">Neu machen</div>` : "";
+    const lagerHtml = gelagert.length ? `<div class="kh-titel2">Aus dem Dekolager (gratis)</div><div class="kh-gebs">${gelagert.map(([id, n]) => `<button class="kh-geb kh-deko" data-ausl="${id}"><img src="${dekoUrl(id)}" alt=""><b>${E(dekoName(id))}</b><small>${n}× im Lager</small></button>`).join("")}</div><div class="kh-titel2">Neu machen</div>` : "";
     const liste = D().DEKO.filter(d => !d.stern).map(d => { const zu = l < d.lv, ok = Object.entries(d.kosten).every(([k, v]) => (S.lager[k] || 0) >= v);
       return `<button class="kh-geb kh-deko${zu || !ok ? " zu" : ""}" data-deko="${d.id}" ${zu ? `data-nein="Erst ab Level ${d.lv}"` : !ok ? `data-nein="${E(fehltText(d.kosten))}"` : ""}><img src="${dekoUrl(d.id)}" alt=""><b>${E(d.name)}</b><small>${zu ? `ab Level ${d.lv}` : !ok ? "zu wenig im Lager" : ""}</small><span class="kh-kost">${Object.entries(d.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`; }).join("");
     menu("Dorf schmücken", `${lagerHtml}<div class="kh-gebs">${liste}</div>`, [], true);
@@ -2459,7 +2479,7 @@
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
     _weg: (a, b, c, d) => wegSuchen(a, b, c, d),
-    _innen: () => ({ gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
