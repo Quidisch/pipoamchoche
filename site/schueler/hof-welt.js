@@ -7,7 +7,7 @@
 (function(){
   const I = () => window.KlassenHof._innen();
   const ALT_LAMPEN = [[13.2, 12], [18.6, 12], [10.6, 16], [10.6, 8], [20.4, 12]];   /* Laternen am Dorfplatz (hof-altstadt.js) */
-  const LICHT = new Set(["laterne", "lampe", "mondlampe", "fackel", "lichterkette", "leuchtturm"]);
+  const LICHT = new Set(["strassenlaterne", "laterne", "lampe", "mondlampe", "fackel", "lichterkette", "leuchtturm"]);
 
   /* ---------- Tageszeit ---------- */
   /* Pipo 18.12.: «mache, dass ein Tag 1 h geht» → Dorfuhr: 24 Dorfstunden in einer echten Stunde (alle Geräte gleich) */

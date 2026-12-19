@@ -148,18 +148,54 @@
       ["feld", "Feldkorb", 5, { weizen: 15, ruebli: 10, kartoffel: 10 }], ["hof", "Hofkorb", 15, { eier: 10, milch: 10, wolle: 8, honig: 6 }],
       ["werk", "Werkstattkiste", 15, { bretter: 15, mehl: 10, brot: 6 }], ["gross", "Grosse Lieferung", 30, { holz: 100, stein: 100, bretter: 30 }]]
       .map(([id, t, n, w]) => ({ id, t, n, w, sub: Object.entries(w).map(([k, v]) => `${v} ${k === "taler" ? "Taler" : name(k)}`).join(", "), tun: S => { for (const [k, v] of Object.entries(w)) S.lager[k] = (S.lager[k] || 0) + v; } })),
+    /* Pipo 19.12.: Laternen auch im Sternenladen kaufen */
+    { id: "laterne1", t: "Strassenlaterne", n: 5, sub: "1 Laterne ins Dekolager", tun: S => { S.dekoLager = S.dekoLager || {}; S.dekoLager.strassenlaterne = (S.dekoLager.strassenlaterne || 0) + 1; } },
+    { id: "laterne3", t: "Drei Strassenlaternen", n: 12, sub: "3 Laternen ins Dekolager", tun: S => { S.dekoLager = S.dekoLager || {}; S.dekoLager.strassenlaterne = (S.dekoLager.strassenlaterne || 0) + 3; } },
     { id: "sternbrunnen", t: "Sternenbrunnen", n: 30, sub: "Goldene Deko, nur für Sterne", deko: 1 },
     { id: "goldstatue", t: "Goldener Esel Fridolin", n: 60, sub: "Goldene Deko, nur für Sterne", deko: 1 },
     { id: "sternbogen", t: "Sternenbogen", n: 120, sub: "Goldene Deko, nur für Sterne", deko: 1 }
   ];
+  /* Pipo 19.12. «der Sternenladen muss massiv verbessert werden mit den Icons»: eigene Pixelbilder (24×24) für jede Ware, Gruppen, Preis als Abzeichen */
+  const ICON = {};
+  function ladenIcon(id){
+    if (ICON[id]) return ICON[id];
+    const { leinwand, kreis, oval, umriss, dekoBild } = I();
+    if (/^(sternbrunnen|goldstatue|sternbogen)$/.test(id)) return ICON[id] = dekoBild(id).toDataURL();
+    const [c, g] = leinwand(24, 24), R = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
+    const muenze = (x, y, r) => { kreis(g, x, y, r, "#b08a20"); kreis(g, x, y, r - 1, "#f0c040"); R(x - Math.round(r / 2), y - Math.round(r / 2), Math.max(1, Math.round(r / 3)), Math.max(1, Math.round(r / 3)), "#fff4b0"); if (r >= 4){ R(x - 1, y - 2, 3, 1, "#8a6a10"); R(x, y - 1, 1, 3, "#8a6a10"); } };
+    const funkel = (x, y) => { R(x, y - 1, 1, 3, "#fff8c0"); R(x - 1, y, 3, 1, "#fff8c0"); };
+    const sack = (x, y, w, h, f, d) => { oval(g, x + w / 2, y + h / 2 + 1, w / 2, h / 2, d); oval(g, x + w / 2, y + h / 2, w / 2 - 1, h / 2 - 1, f); R(x + w / 2 - 2, y - 2, 4, 3, f); R(x + w / 2 - 3, y + 1, 6, 1, "#6a4228"); };
+    const korb = (y) => { R(3, y, 18, 8, "#a8743f"); R(3, y, 18, 1, "#c8955a"); for (let k = 0; k < 18; k += 3) R(3 + k, y + 1, 1, 7, "#8a5a32"); R(3, y + 4, 18, 1, "#8a5a32"); R(4, y + 8, 16, 1, "#6a4228"); R(6, y - 6, 1, 6, "#8a5a32"); R(17, y - 6, 1, 6, "#8a5a32"); R(6, y - 7, 12, 1, "#8a5a32"); };
+    const stamm = (x, y, w) => { R(x, y, w, 4, "#8a5a32"); R(x, y, w, 1, "#b07a44"); oval(g, x + w, y + 2, 2, 2, "#e0c08a"); R(x + w, y + 2, 1, 1, "#a87a4a"); };
+    const stein = (x, y, r) => { oval(g, x, y, r + 1, r, "#6e6e78"); oval(g, x - 1, y - 1, r, r - 1, "#a4a4ae"); R(x - 1, y - 2, 2, 1, "#c8c8d0"); };
+    const ei = (x, y) => { oval(g, x, y, 2, 3, "#f8f0dc"); R(x - 1, y - 2, 1, 1, "#ffffff"); };
+    switch (id){
+      case "duenger": sack(4, 7, 16, 15, "#d8c098", "#a88a5a"); R(9, 12, 6, 5, "#4e9a3a"); R(11, 10, 2, 3, "#3f8a34"); R(8, 13, 2, 2, "#7ac84e"); R(14, 12, 2, 2, "#7ac84e"); funkel(3, 4); funkel(20, 6); funkel(19, 18); break;
+      case "putz": R(5, 11, 12, 10, "#5a7a9a"); R(6, 12, 10, 8, "#7aa0c8"); R(5, 11, 12, 2, "#a8c8e8"); R(6, 9, 10, 1, "#3a3a44"); R(7, 12, 8, 2, "#c8ecff"); R(14, 2, 2, 12, "#a8743f"); R(12, 13, 6, 3, "#e0b050"); for (let k = 0; k < 6; k++) R(12 + k, 16, 1, 3, "#c8902a"); funkel(3, 5); funkel(20, 4); funkel(20, 20); break;
+      case "futter": oval(g, 12, 18, 10, 4, "#6a4228"); oval(g, 12, 17, 9, 3, "#a8743f"); oval(g, 12, 16, 8, 2, "#e8c870"); for (let k = 0; k < 8; k++) R(6 + k * 2, 14 + (k % 2), 1, 1, "#c89a40"); R(13, 7, 3, 8, "#e88a30"); R(14, 7, 1, 8, "#f8a850"); R(12, 4, 2, 3, "#4e9a3a"); R(15, 4, 2, 3, "#3f8a34"); R(6, 10, 4, 3, "#c8955a"); R(7, 9, 2, 1, "#e0b070"); break;
+      case "lieferung": stamm(2, 12, 12); stamm(4, 8, 12); stamm(2, 16, 12); stein(18, 18, 3); stein(19, 12, 3); break;
+      case "taler1": muenze(12, 12, 9); funkel(3, 4); funkel(21, 19); break;
+      case "taler2": sack(3, 6, 16, 16, "#c8a070", "#8a6a3a"); muenze(12, 15, 4); muenze(18, 19, 4); funkel(20, 5); break;
+      case "taler3": R(2, 9, 20, 13, "#6a4228"); R(3, 10, 18, 11, "#a8743f"); R(2, 14, 20, 1, "#5a3a22"); R(10, 13, 4, 4, "#f0c040"); R(11, 14, 2, 2, "#8a6a10"); for (const [x, y] of [[5, 7], [9, 5], [13, 6], [17, 7], [7, 8], [15, 8], [11, 7]]) muenze(x, y, 2); R(2, 21, 20, 1, "#3a2414"); funkel(21, 3); break;
+      case "feld": korb(14); for (const x of [7, 9, 11]){ R(x, 3, 1, 11, "#c8a040"); R(x - 1, 3, 3, 4, "#e8c860"); } R(13, 6, 3, 8, "#e88a30"); R(14, 4, 1, 2, "#4e9a3a"); oval(g, 18, 12, 2, 2, "#b08850"); R(17, 11, 1, 1, "#d8b070"); break;
+      case "hof": korb(14); ei(8, 11); ei(12, 10); ei(10, 12); R(15, 3, 5, 11, "#f8f8f8"); R(16, 2, 3, 1, "#c8c8d0"); R(15, 8, 5, 2, "#5070a4"); R(15, 3, 1, 11, "#ffffff"); break;
+      case "werk": for (const [x, y] of [[4, 5], [6, 3], [9, 6]]) { R(x, y, 3, 10, "#c8955a"); R(x, y, 1, 10, "#e0b070"); } R(2, 11, 20, 11, "#8a5a32"); R(3, 12, 18, 9, "#a8743f"); R(3, 16, 18, 1, "#8a5a32"); R(11, 12, 1, 9, "#8a5a32"); oval(g, 17, 9, 4, 3, "#c87a3a"); oval(g, 17, 8, 3, 2, "#e0a050"); R(15, 8, 1, 1, "#f0c070"); R(18, 8, 1, 1, "#f0c070"); break;
+      case "gross": R(2, 13, 20, 5, "#8a5a32"); R(2, 13, 20, 1, "#b07a44"); kreis(g, 6, 19, 3, "#3a2a22"); kreis(g, 6, 19, 1, "#a8743f"); kreis(g, 18, 19, 3, "#3a2a22"); kreis(g, 18, 19, 1, "#a8743f"); stamm(3, 9, 8); stamm(4, 5, 7); stein(16, 10, 3); stein(19, 6, 2); R(21, 12, 2, 1, "#6a4228"); break;
+      case "laterne1": case "laterne3": { const n = id === "laterne1" ? [12] : [5, 12, 19]; for (const x of n){ R(x - 3, 21, 6, 2, "#2a2a32"); R(x - 1, 8, 2, 14, "#2a2a32"); R(x - 3, 3, 6, 6, "#2a2a32"); R(x - 2, 4, 4, 4, "#fff4b0"); R(x - 2, 2, 4, 1, "#2a2a32"); R(x - 1, 5, 1, 1, "#ffffff"); } break; }
+      default: muenze(12, 12, 8);
+    }
+    return ICON[id] = umriss(c).toDataURL();
+  }
+  const LADEN_GRUPPEN = [["Hilfe für das Dorf", ["duenger", "putz", "futter", "lieferung"]], ["Taler für die Dorfkasse", ["taler1", "taler2", "taler3"]], ["Waren", ["feld", "hof", "werk", "gross"]], ["Laternen", ["laterne1", "laterne3"]], ["Goldene Deko", ["sternbrunnen", "goldstatue", "sternbogen"]]];
   async function sternenladen(){
-    const { menu, S, speichern, oben, dekoBild } = I(); const g = await guthaben();
-    menu("Sternenladen", `<p>Tausche deine Sterne gegen Taler und Waren für das ganze Dorf.</p><p class="kh-sterne">Du hast <b>${g} ★</b></p>
-      <div class="kh-laden">${LADEN.map(l => `<button class="kh-geb${g < l.n ? " zu" : ""}" data-laden="${l.id}" ${g < l.n ? `data-nein="Zu wenig Sterne: ${l.n} nötig, du hast ${g}"` : ""}>${l.deko ? `<img src="${dekoBild(l.id).toDataURL()}" alt="">` : l.w ? `<span class="kh-ladenwaren">${Object.keys(l.w).slice(0, 3).map(k => k === "taler" ? `<i class="kh-btaler">T</i>` : `<img src="${I().symbolUrl(k)}" alt="">`).join("")}</span>` : `<span class="kh-ladenbild ${l.id}"></span>`}<b>${E(l.t)}</b><small>${E(l.sub)}</small><span class="kh-preis">${l.n} ★</span></button>`).join("")}</div>`, [], true);
+    const { menu, S, speichern, oben } = I(); const g = await guthaben();
+    const karte = l => `<button class="kh-lkarte${g < l.n ? " zu" : ""}" data-laden="${l.id}" ${g < l.n ? `data-nein="Zu wenig Sterne: ${l.n} nötig, du hast ${g}"` : ""}><span class="kh-lpreis">${l.n} ★</span><span class="kh-licon${l.deko ? " deko" : ""}"><img src="${ladenIcon(l.id)}" alt=""></span><b>${E(l.t)}</b><small>${E(l.sub)}</small></button>`;
+    const html = LADEN_GRUPPEN.map(([t, ids]) => { const ls = ids.map(id => LADEN.find(l => l.id === id)).filter(Boolean); return ls.length ? `<div class="kh-lgruppe">${E(t)}</div><div class="kh-laden2">${ls.map(karte).join("")}</div>` : ""; }).join("");
+    menu("Sternenladen", `<div class="kh-lkopf"><p>Tausche deine Sterne gegen Hilfe, Taler und Waren für das ganze Dorf.</p><span class="kh-lguthaben">Du hast <b>${g} ★</b></span></div>${html}`, [], true);
     I().ov().querySelectorAll("[data-laden]").forEach(b => b.onclick = async () => { const l = LADEN.find(x => x.id === b.dataset.laden);
       if (!(await ausgeben(l.n))){ I().hinweis("Zu wenig Sterne."); return; }
       if (l.deko) aufstellen(l.id); else l.tun(I().S);
-      sterneDank(l.n, l.t); I().hinweis(`${l.t}: danke für deine Sterne!`); speichern(); oben(); sternenladen(); });
+      sterneDank(l.n, l.t); I().hinweis(/^laterne/.test(l.id) ? `${l.t} liegt im Dekolager. Tippe auf eine freie Wiese und wähle «Dorf schmücken».` : `${l.t}: danke für deine Sterne!`, /^laterne/.test(l.id)); speichern(); oben(); sternenladen(); });
   }
 
   /* ---------- Dorfmarkt: Taler gegen Waren ---------- */
