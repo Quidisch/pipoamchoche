@@ -709,7 +709,8 @@
   function zeichnen(t){
     if (!O) return;
     const g = O.g; G = g; Rr = I().R; const dt = Math.min(60, t - (O.lt || t)); O.lt = t;
-    if (!O.hg) O.hg = hintergrund();
+    /* Pipo 19.12.: leere Sprechblase blieb nach dem Lösen stehen → hintergrund() stellt G um; danach wieder auf den Puffer, sonst landet das erste Bild im Hintergrund */
+    if (!O.hg){ O.hg = hintergrund(); G = g; Rr = I().R; }
     g.drawImage(O.hg, 0, 0);
     const DT = window.KlassenHofDetails; if (DT) DT.unten(O, g, t);   /* Pipo 19.12.: mehr Details und Dinge zum Entdecken (hof-innen-details.js) */
     for (const [art, x, y] of O.auf.wand){ if (art === "uhr") uhr(x, y, t); if (art === "lampe") lampe(x, y); }
