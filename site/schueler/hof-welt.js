@@ -59,7 +59,8 @@
     const lichter = [];
     for (const d of S.deko || []) if (LICHT.has(d.id) || /^la_/.test(d.id)) lichter.push([d.x * T + 8, d.y * T - 2, 34, flacker(t + d.x * 90)]);
     for (const l of (I().lampen ? I().lampen() : [])) lichter.push([l.x * T + (l.seite ? 4 : 9), l.y * T - 7, 36, flacker(t + l.x * 70 + l.y * 13)]);
-    for (const [lx, ly] of ALT_LAMPEN) lichter.push([lx * T + 1, ly * T - 12, 36, flacker(t + lx * 50)]);
+    const AL = window.KlassenHofAltstadt && KlassenHofAltstadt.lichter ? KlassenHofAltstadt.lichter() : ALT_LAMPEN.map(([lx, ly]) => [lx * T + 1, ly * T - 12, 36]);
+    for (const [lx, ly, r] of AL) lichter.push([lx, ly, r, r > 20 ? flacker(t + lx * 50) : .45]);
     for (const p of I().PLAETZE){ const b = S.bau[p.id]; if (!b || !b.fertig) continue; lichter.push([(p.x + p.w / 2) * T, (p.y + p.h) * T - 6, 18, .5]); }
     const sicht = lichter.filter(([x, y, r]) => x > cam.x - r && x < cam.x + vw + r && y > cam.y - r && y < cam.y + vh + r);
     /* Lichtmaske mit «lighten» (Maximum): viele Lampen nebeneinander machen es nicht heller als eine */

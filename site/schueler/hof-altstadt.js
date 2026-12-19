@@ -10,6 +10,9 @@
   const R = (g, x, y, w, h, f) => { g.fillStyle = f; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const h2 = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const K = "#2b1d14";
+  /* Laternen in der Altstadt und am Dorfplatz (Pipo 19.12. «beleuchte die Altstadt»: leuchten nachts, Licht in hof-welt.js) */
+  const LATERNEN_ALT = [[6.8, -8], [13.6, -8], [10.6, -11], [10.6, -3], [3, -8], [17.6, -8], [10.6, -14], [5.6, -3], [15.6, -3], [3, -3], [17.6, -3], [5.6, -11], [15.6, -11]];
+  const LATERNEN_PLATZ = [[13.2, 12], [18.6, 12], [10.6, 16], [10.6, 8], [20.4, 12]];
   const GASSE = (x, y) => (y === -11 || y === -8 || y === -3) && x >= 2 && x <= 18 || x === 10 && y >= -14 && y <= -2 || (y === -8 && x === 19);
   const PLATZ = (x, y) => x >= 7 && x <= 13 && y >= -10 && y <= -7;
   const GARTEN = (x, y) => y === -2 && x >= 2 && x <= 18 && x !== 10;
@@ -41,13 +44,14 @@
   const dunkler = (f, k) => { const n = parseInt(f.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, m = v => Math.max(0, Math.min(255, Math.round(v * (1 - k)))); return `rgb(${m(r)},${m(g)},${m(b)})`; };
   const heller = (f, k) => { const n = parseInt(f.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, m = v => Math.round(v + (255 - v) * k); return `rgb(${m(r)},${m(g)},${m(b)})`; };
 
-  function fenster(g, x, y, licht){ R(g, x - 1, y - 1, 6, 7, "#5a3a22"); R(g, x, y, 4, 5, licht ? "#f8d878" : "#3e5878"); R(g, x, y, 2, 2, licht ? "#fff4c0" : "#7aa0c8"); R(g, x + 2, y, 1, 5, "#5a3a22"); R(g, x, y + 2, 4, 1, "#5a3a22");
+  let FEN = null;   /* beim Zeichnen eines Hauses: Fensterplätze merken (für Licht in der Nacht) */
+  function fenster(g, x, y, licht){ if (FEN) FEN.push([x, y]); R(g, x - 1, y - 1, 6, 7, "#5a3a22"); R(g, x, y, 4, 5, licht ? "#f8d878" : "#3e5878"); R(g, x, y, 2, 2, licht ? "#fff4c0" : "#7aa0c8"); R(g, x + 2, y, 1, 5, "#5a3a22"); R(g, x, y + 2, 4, 1, "#5a3a22");
     R(g, x - 1, y + 6, 6, 2, "#6a4228"); R(g, x - 1, y + 5, 2, 1, "#d83a4a"); R(g, x + 2, y + 5, 1, 1, "#f0c040"); R(g, x + 3, y + 5, 2, 1, "#e86a8a"); R(g, x, y + 4, 1, 1, "#4e9a3a"); }
   function dachZiegel(g, x, y, w, h, f){ const d = dunkler(f, .25), l = heller(f, .15);
     for (let r = 0; r < h; r++){ const yy = y + r; R(g, x, yy, w, 1, r % 3 === 2 ? d : f); if (r % 3 === 0) for (let k = (r / 3) % 2 ? 2 : 0; k < w; k += 4) R(g, x + k, yy, 1, 3, d); }
     R(g, x, y, w, 1, l); }
   function hausBild(H){ const W = H.w * T, st = H.st || 2, wh = st * 12 + 2, rh = H.g ? Math.round(W * .55) + 2 : 14, hh = wh + rh + 4;
-    return bild("h" + H.x + "," + H.yb, W + 2, hh, g => {
+    return bild("h" + H.x + "," + H.yb, W + 2, hh, g => { FEN = H._fen = [];
       const wand = H.wand, balk = "#5a3a22", top = rh + 2;
       /* Wand mit Fachwerk */
       R(g, 1, top, W, wh, wand); R(g, 1, top, 2, wh, heller(wand, .25)); R(g, W - 1, top, 2, wh, dunkler(wand, .12));
@@ -131,7 +135,13 @@
     /* Häuser */
     for (const H of HAEUSER){ const px = H.x * T, by = (H.yb + 1) * T;
       if (H.kirche){ const c = kircheBild(); O.push({ y: by - 2, d: () => { g.globalAlpha = .25; oval(g, px + 44, by - 1, 40, 3, "#101010"); g.globalAlpha = 1; g.drawImage(c, px - 1, by - c.height); uhr(g, px + 14, by - c.height + 45, 5); } }); continue; }
-      const c = hausBild(H); O.push({ y: by - 2, d: () => { g.globalAlpha = .22; R(g, px + 3, by - 2, H.w * T, 3, "#101010"); g.globalAlpha = 1; g.drawImage(c, px - 1, by - c.height);
+      const c = hausBild(H); FEN = null; O.push({ y: by - 2, d: () => { g.globalAlpha = .22; R(g, px + 3, by - 2, H.w * T, 3, "#101010"); g.globalAlpha = 1; g.drawImage(c, px - 1, by - c.height);
+        /* Pipo 19.12. «beleuchte die Altstadt»: nachts brennt in vielen Fenstern Licht (alle 20 Minuten etwas anders) */
+        const dk = window.KlassenHofWelt && KlassenHofWelt.dunkel ? KlassenHofWelt.dunkel() : 0;
+        if (dk > .05 && H._fen){ const slot = Math.floor(Date.now() / 1200000), ox = px - 1, oy = by - c.height;
+          H._fen.forEach(([x, y], i) => { if (h2(H.x * 7 + i, H.yb * 13 + slot) > .7) return;
+            g.globalAlpha = Math.min(1, dk * 1.6); R(g, ox + x, oy + y, 4, 5, "#f8d878"); R(g, ox + x, oy + y, 2, 2, "#fff4c0"); R(g, ox + x + 2, oy + y, 1, 5, "#5a3a22"); R(g, ox + x, oy + y + 2, 4, 1, "#5a3a22");
+            g.globalAlpha = Math.min(.3, dk * .45); R(g, ox + x - 2, oy + y - 2, 8, 9, "#f8d878"); g.globalAlpha = 1; }); }
         if (H.wirt){ const a = t / 700; R(g, px + H.w * T - 15, by - c.height + c.height - (H.st * 12 + 2) + 9, 1, 1, K); const cx = px + H.w * T - 14, cy = by - (H.st * 12) + 14; kreis(g, cx, cy, 4, "#d8b030"); linie(g, cx - Math.round(Math.cos(a) * 3), cy - Math.round(Math.sin(a) * 3), cx + Math.round(Math.cos(a) * 3), cy + Math.round(Math.sin(a) * 3), "#8a6a20"); linie(g, cx - Math.round(Math.sin(a) * 3), cy + Math.round(Math.cos(a) * 3), cx + Math.round(Math.sin(a) * 3), cy - Math.round(Math.cos(a) * 3), "#8a6a20"); }
         if (!H.g || H.w > 2){ const kx = px + H.w * T - 8, ky = by - c.height; for (let k = 0; k < 3; k++){ const p = (t / 1800 + k / 3 + H.x * .13) % 1; g.globalAlpha = .45 * (1 - p); oval(g, kx + p * 6 + Math.sin(t / 600 + k) * 1.5, ky - 2 - p * 14, 1 + p * 3, 1 + p * 2, "#e8e4dc"); } g.globalAlpha = 1; } } }); }
     /* Marktplatz: Brunnen mit Wasser, Stände, Linde, Laternen, Bänke */
@@ -144,7 +154,7 @@
       R(g, x - 10, y - 4, 2, 8, "#5e3a22"); R(g, x + 8, y - 4, 2, 8, "#5e3a22"); R(g, x - 11, y - 7, 22, 4, "#8a5a32"); R(g, x - 10, y - 6, 20, 2, "#a8743f"); for (let k = 0; k < 6; k++){ R(g, x - 9 + k * 3, y - 6, 2, 1, ware); R(g, x - 8 + k * 3, y - 7, 1, 1, ware); }
       for (let k = 0; k < 6; k++) R(g, x - 12 + k * 4, y - 17, 4, 6, k % 2 ? f1 : f2); for (let k = 0; k < 6; k++) R(g, x - 12 + k * 4, y - 11, 4, 2, k % 2 ? f2 : f1); R(g, x - 11, y - 17, 1, 13, "#5e3a22"); R(g, x + 10, y - 17, 1, 13, "#5e3a22"); } });
     O.push({ y: -6 * T + 2, d: () => g.drawImage(baumBild("laub", 2), 8 * T - 6, -7 * T - 12) });
-    for (const [lx, ly] of [[6.8, -8], [13.6, -8], [10.6, -11], [10.6, -3], [3, -8], [17.6, -8]]) O.push({ y: ly * T + 10, d: () => { const x = lx * T, y = ly * T + 8; R(g, x, y - 18, 2, 18, "#2a2a32"); R(g, x - 2, y - 22, 6, 5, "#2a2a32"); R(g, x - 1, y - 21, 4, 3, "#f8e8a0"); R(g, x - 1, y - 23, 4, 1, "#2a2a32"); R(g, x - 2, y, 6, 1, "#2a2a32"); } });
+    for (const [lx, ly] of LATERNEN_ALT) O.push({ y: ly * T + 10, d: () => { const x = lx * T, y = ly * T + 8; R(g, x, y - 18, 2, 18, "#2a2a32"); R(g, x - 2, y - 22, 6, 5, "#2a2a32"); R(g, x - 1, y - 21, 4, 3, "#f8e8a0"); R(g, x - 1, y - 23, 4, 1, "#2a2a32"); R(g, x - 2, y, 6, 1, "#2a2a32"); } });
     for (const [bx, by] of [[8.2, -7], [11.6, -7]]) O.push({ y: by * T + 14, d: () => { const x = bx * T, y = by * T + 10; R(g, x, y, 12, 2, "#8a5a32"); R(g, x, y - 4, 12, 2, "#a8743f"); R(g, x + 1, y + 2, 1, 3, "#5e3a22"); R(g, x + 10, y + 2, 1, 3, "#5e3a22"); } });
     /* Gärten: Apfelbäumchen und Gartenzaun */
     for (const x of [4, 13, 17]) O.push({ y: -2 * T + 14, d: () => g.drawImage(baumBild("laub", (x * 3) % 5), x * T - 4, -2 * T - 16) });
@@ -158,7 +168,7 @@
     /* Dorfkern: Brunnen, Laternen und Blumen am Dorfplatz vor dem Rathaus */
     O.push({ y: 13 * T + 6, d: () => { const cx = 16 * T, cy = 13 * T + 2; g.globalAlpha = .25; oval(g, cx + 2, cy + 3, 11, 3, "#101010"); g.globalAlpha = 1; oval(g, cx, cy, 11, 4, "#7a7484"); oval(g, cx, cy - 1, 10, 3, "#a8a4b0"); oval(g, cx, cy - 1, 8, 2, "#3a84c8");
       R(g, cx - 1, cy - 11, 3, 10, "#9a96a4"); oval(g, cx, cy - 11, 4, 1, "#b0acb8"); for (let k = 0; k < 6; k++){ const p = ((t / 650 + k / 6) % 1), sx = k % 2 ? 1 : -1; R(g, cx + sx * (1 + p * 6), cy - 11 + p * p * 10 - Math.sin(p * Math.PI) * 3, 1, 2, "#c8ecff"); } } });
-    for (const [lx, ly] of [[13.2, 12], [18.6, 12], [10.6, 16], [10.6, 8], [20.4, 12]]) O.push({ y: ly * T + 10, d: () => { const x = lx * T, y = ly * T + 8; R(g, x, y - 18, 2, 18, "#2a2a32"); R(g, x - 2, y - 22, 6, 5, "#2a2a32"); R(g, x - 1, y - 21, 4, 3, "#f8e8a0"); R(g, x - 1, y - 23, 4, 1, "#2a2a32"); } });
+    for (const [lx, ly] of LATERNEN_PLATZ) O.push({ y: ly * T + 10, d: () => { const x = lx * T, y = ly * T + 8; R(g, x, y - 18, 2, 18, "#2a2a32"); R(g, x - 2, y - 22, 6, 5, "#2a2a32"); R(g, x - 1, y - 21, 4, 3, "#f8e8a0"); R(g, x - 1, y - 23, 4, 1, "#2a2a32"); } });
     for (const [fx, fy] of [[12.5, 13.6], [19.2, 13.6]]) O.push({ y: fy * T + 6, d: () => { const x = fx * T, y = fy * T; R(g, x, y, 12, 5, "#8a5a32"); R(g, x, y, 12, 1, "#a8743f"); for (let k = 0; k < 5; k++){ R(g, x + 1 + k * 2, y - 2, 2, 2, ["#d83a4a", "#f0c040", "#e86a8a", "#f8f8f8", "#c870e8"][k]); R(g, x + 1 + k * 2, y, 1, 1, "#4e9a3a"); } } });
   }
 
@@ -200,5 +210,13 @@
   }
   const hier = (x, y) => x >= X1 && x <= X2 && y >= Y1 && y <= Y2;
 
-  window.KlassenHofAltstadt = { boden, objekte, klick, hier, HAEUSER };
+  /* Lichtpunkte für die Nacht: Laternen (gross) und beleuchtete Fenster (klein) */
+  function lichter(){
+    const out = [], slot = Math.floor(Date.now() / 1200000);
+    for (const [lx, ly] of [...LATERNEN_ALT, ...LATERNEN_PLATZ]) out.push([lx * T + 1, ly * T - 12, 38]);
+    for (const H of HAEUSER){ if (!H._fen || H.kirche) continue; const c = hausBild(H); FEN = null; const ox = H.x * T - 1, oy = (H.yb + 1) * T - c.height;
+      H._fen.forEach(([x, y], i) => { if (h2(H.x * 7 + i, H.yb * 13 + slot) <= .7) out.push([ox + x + 2, oy + y + 2, 11]); }); }
+    return out;
+  }
+  window.KlassenHofAltstadt = { boden, objekte, klick, hier, HAEUSER, lichter };
 })();
