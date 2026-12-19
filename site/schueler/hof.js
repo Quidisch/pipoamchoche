@@ -2057,7 +2057,7 @@
   /* Aufgaben: Mathe (Kopfrechnen, wie die Übungsprüfungen) oder Deutsch (Wörter aus dem Biber-Sprung) */
   /* Pipo 17.12.: «für neue Tiere muss man 5 Aufgaben richtig hintereinander lösen» → reihe(5, …). Falsch = von vorne. */
   function reihe(n, fertig, i = 1){ if (n <= 1) return aufgabe(fertig); aufgabe(ok => { if (!ok) return fertig(false); if (i >= n) fertig(true); else reihe(n, fertig, i + 1); }, { i, n, neu: () => reihe(n, fertig, 1) }); }
-  const TALER_ARBEIT = 10;
+  const TALER_ARBEIT = 20;   /* Pipo 19.12.: «Alle Aufgaben will ich mit 20 Talern bezahlen können» */
   function aufgabe(fertig, rh){
     if (window.KH_AUTO) return setTimeout(() => fertig(true), 10);   /* nur für automatische Tests */
     const a = ov.querySelector(".kh-aufgabe"); a.hidden = false;
@@ -2095,8 +2095,10 @@
     a.querySelector("[data-act=abbrechen]").onclick = () => { a.hidden = true; fertig(false); };
     /* Pipo 18.12.: Taler (von Gästen, Bestellungen, Tierpark) bezahlen auch Arbeiten */
     const tl = S.lager.taler || 0, ak = a.querySelector(".kh-ak");
-    if (ak){ const tb = document.createElement("button"); tb.className = "kh-link kh-talerknopf"; tb.disabled = tl < TALER_ARBEIT; tb.textContent = tl < TALER_ARBEIT ? `Mit Talern bezahlen: ${TALER_ARBEIT} Taler nötig (Dorfkasse: ${tl})` : `Mit ${TALER_ARBEIT} Talern bezahlen (Dorfkasse: ${tl})`; ak.appendChild(tb);
-      tb.onclick = () => { if ((S.lager.taler || 0) < TALER_ARBEIT) return; S.lager.taler -= TALER_ARBEIT; log(S.ich, `hat eine Arbeit mit ${TALER_ARBEIT} Talern bezahlt`); speichern(); oben(); a.hidden = true; fertig(true); }; }
+    if (ak){ const tb = document.createElement("button"), zuWenig = tl < TALER_ARBEIT; tb.className = "kh-talerknopf" + (zuWenig ? " zu" : "");
+      tb.innerHTML = `<i class="kh-muenze" aria-hidden="true"></i><b>Mit ${TALER_ARBEIT} Talern bezahlen</b><small>${zuWenig ? `Zu wenig Taler: Dorfkasse ${tl}` : `Dorfkasse: ${tl} Taler`}</small>`;
+      if (zuWenig) tb.dataset.nein = `Zu wenig Taler: ${TALER_ARBEIT} nötig, in der Dorfkasse sind ${tl}`; ak.appendChild(tb);
+      tb.onclick = () => { if ((S.lager.taler || 0) < TALER_ARBEIT){ tb.querySelector("small").textContent = `Noch ${TALER_ARBEIT - (S.lager.taler || 0)} Taler fehlen`; return; } S.lager.taler -= TALER_ARBEIT; log(S.ich, `hat eine Arbeit mit ${TALER_ARBEIT} Talern bezahlt`); speichern(); oben(); a.hidden = true; fertig(true); }; }
     function ende(ok, loesung){
       serie = ok ? serie + 1 : 0;
       /* für die Lehrer-Ansicht: richtig/falsch pro Kind und die letzten Fehler */
