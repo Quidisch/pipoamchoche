@@ -50,7 +50,7 @@
       const neu = l.filter(x => !bs.has(S(x))), weg = new Set(bb.filter(x => !ls.has(S(x))).map(S));
       const out = [...neu, ...r.filter(x => !weg.has(S(x)))], seen = new Set();
       const u = out.filter(x => { const k = S(x); if (seen.has(k) && (key === "log" || key === "lagerBuch")) return false; seen.add(k); return true; });
-      return key === "log" ? u.sort((x, y) => (y.t || 0) - (x.t || 0)).slice(0, 30) : key === "lagerBuch" ? u.slice(0, 60) : klon(u);
+      return key === "log" ? u.sort((x, y) => (y.t || 0) - (x.t || 0)).filter(x => !x.t || Date.now() - x.t < 1728e5).slice(0, 1500) : key === "lagerBuch" ? u.slice(0, 60) : klon(u);
     }
     return klon(l);
   }

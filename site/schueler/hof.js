@@ -1031,7 +1031,10 @@
   }
   const figurVon = n => n === S.ich ? meinAus() : (S.figur && S.figur[n] && S.figur[n].h ? S.figur[n] : ((leute.find(l => l.n === n && !l.ich && l.aus && l.aus.h) || {}).aus || (KLASSE.find(k => k.n === n) || { aus: ICH_AUS }).aus));
   const rangListe = () => Object.entries(S.rang || {}).filter(([n]) => !pipoName(n)).sort((a, b) => b[1] - a[1]);
-  function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); if (!pipoStill(n)){ S.log.unshift({ n, w, t: Date.now() }); S.log = S.log.slice(0, 30); }
+  // Dorfbuch: alles 2 Tage aufbewahren (Pipo 19.12.), dann löschen; Notgrenze wegen Dokumentgrösse
+  const LOG_TAGE = 2 * 864e5, LOG_MAX = 1500;
+  function logKuerzen(l){ const jetzt = Date.now(); return (l || []).filter(e => e && (!e.t || jetzt - e.t < LOG_TAGE)).slice(0, LOG_MAX); }
+  function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); if (!pipoStill(n)){ S.log.unshift({ n, w, t: Date.now() }); S.log = logKuerzen(S.log); }
     const d = {}; if (lagerVorher) for (const k of new Set([...Object.keys(S.lager), ...Object.keys(lagerVorher)])){ const v = (S.lager[k] || 0) - (lagerVorher[k] || 0); if (v) d[k] = v; }
     if (Object.keys(d).length){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || [])].slice(0, 60); }
     lagerVorher = { ...S.lager }; }
