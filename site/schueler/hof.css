@@ -554,6 +554,33 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-flugmuenze{position:fixed;z-index:60;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff4b0 0 18%,#f0c040 20% 58%,#c89020 60%);border:2px solid #2b1d14;pointer-events:none;animation:kh-muenze .9s cubic-bezier(.5,-.3,.7,1) both}
 @keyframes kh-muenze{0%{transform:translate(0,0) scale(.4);opacity:0}15%{transform:translate(calc(var(--sx) * 1px),-30px) scale(1.1);opacity:1}100%{transform:translate(calc(var(--dx) * 1px),calc(var(--dy) * 1px)) scale(.6);opacity:.9}}
 @media (prefers-reduced-motion:reduce){.kh-aufgabe .kh-ak,.kh-stempel,.kh-flugmuenze{animation:none!important}}
+/* Flughafen (Pipo 19.12.2026) */
+.kh-flug .kh-ortbild{background:#1e3a6a}
+.kh-flugknoepfe{align-items:stretch}
+.kh-flugstufe{display:flex;flex-direction:column;gap:3px;background:#f8f0dc;color:#3e2618;padding:6px 10px;box-shadow:0 0 0 2px #2b1d14;max-width:420px}
+.kh-flugstufe small{font-size:12px;color:#6a4228}
+.kh-kost .fehlt{color:#c83a2a}
+.kh-flugtafel{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;background:#22262e;padding:8px;box-shadow:0 0 0 2px #2b1d14}
+.kh-flugland{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;gap:2px 8px;align-items:center;border:0;background:#2e343e;color:#f8f0dc;padding:6px 8px;text-align:left;box-shadow:inset 0 -2px 0 #1a1e24;cursor:pointer;font:inherit}
+.kh-flugland:hover{background:#3a424e}
+.kh-flugland .fl{grid-row:1/3;width:40px;height:30px;image-rendering:pixelated;box-shadow:0 0 0 1px #000}
+.kh-flugland .um{display:none}
+.kh-flugland b{font-size:13px;color:#f8d860;font-family:ui-monospace,monospace;letter-spacing:.5px}
+.kh-flugland small{font-size:11px;color:#c8d0dc}
+.kh-flugland i{grid-column:1/3;font-style:normal;font-size:11px;color:#8ad870}
+.kh-bordkarte{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;background:#fffaf0;padding:8px;box-shadow:0 0 0 2px #2b1d14;margin-bottom:8px}
+.kh-bordkarte .fl{width:64px;height:48px;image-rendering:pixelated;box-shadow:0 0 0 2px #2b1d14}
+.kh-bordkarte .um{height:72px;image-rendering:pixelated}
+.kh-bordkarte b{font-size:18px;display:block}
+.kh-bordkarte small{display:block;font-size:12px;color:#5a4232;margin-top:2px}
+.kh-warnung{background:#fff0b8;border-left:6px solid #e8a020;padding:8px 10px;font-size:13px;line-height:1.4;box-shadow:0 0 0 2px #2b1d14}
+.kh-flugknoepfe .kh-heim{background:#8ac8f0;box-shadow:0 0 0 2px #2b1d14,inset -3px -3px 0 #5aa8d8,inset 3px 3px 0 #c8e8f8}
+@media (max-width:700px){.kh-bordkarte{grid-template-columns:auto 1fr}.kh-bordkarte .um{display:none}.kh-flugtafel{grid-template-columns:repeat(2,1fr)}}
+.kh-flug .kh-ortbild{container-type:size}
+.kh-flug .kh-ortbild canvas{width:min(100cqw,177.7cqh);height:auto}
+/* Flughafen-Karte im Dorfstil: Bildschirm füllend wie das Dorf */
+.kh-flug.kh-flugvoll .kh-ortbild{display:block;background:#2a4a22}
+.kh-flug.kh-flugvoll .kh-ortbild canvas{width:100%;height:100%;box-shadow:none;display:block}
 /* Pipo 19.12.: ohne Namen kein Spiel → Namensfenster lässt sich nicht schliessen, alles andere ist abgedunkelt */
 .kh-pflicht .kh-menu .kh-x{display:none}
 .kh-pflicht .kh-welt canvas,.kh-pflicht .kh-leiste,.kh-pflicht .kh-kopf > :not(.kh-verlassen),.kh-pflicht .kh-lern{filter:brightness(.5) saturate(.6);pointer-events:none}

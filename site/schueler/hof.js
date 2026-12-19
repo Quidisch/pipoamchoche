@@ -1384,6 +1384,7 @@
     if (window.KlassenHofBahn) KlassenHofBahn.zeichnen(objekte, g, t, dt);
     if (window.KlassenHofGlanz) KlassenHofGlanz.objekte(objekte, g, t, dt);
     if (window.KlassenHofStrand) KlassenHofStrand.objekte(objekte, g, t, dt);
+    if (window.KlassenHofFlughafen) KlassenHofFlughafen.zeichnen(objekte, g, t, dt);
     if (window.KlassenHofHund) KlassenHofHund.objekte(objekte, g, t, dt);
     objekte.sort((a, b) => a.y - b.y);
     for (const o of objekte){ o.d(); if (o.rauch) for (const r of o.rauch) if (Math.random() < dt / 260) teilchen.push({ x: r[0] + Math.random() * 2, y: r[1], vx: .004 + Math.random() * .006, vy: -.012, t: 1800, f: "rauch" }); }
@@ -1477,6 +1478,7 @@
     const [x, y, wx, wy] = tileAus(e);
     if (umzug){ umzugKlick(x, y); return; }
     if (window.KlassenHofBahn && KlassenHofBahn.klick(wx, wy, x, y)) return;
+    if (window.KlassenHofFlughafen && KlassenHofFlughafen.klick(wx, wy, x, y)) return;
     if (window.KlassenHofGlanz && KlassenHofGlanz.klick(wx, wy)) return;
     if (window.KlassenHofHund && KlassenHofHund.klick(wx, wy)) return;
     const nah = tiere.filter(a => a.art && Math.abs(a.x - wx) < 8 && wy < a.y + 3 && wy > a.y - 16).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
