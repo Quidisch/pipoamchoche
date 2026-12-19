@@ -1012,6 +1012,16 @@
   /* Pipo 18.12.: «meine Mutationen will ich nicht im Chat»: was Pipo (angemeldetes Konto oder Herr Wetter mit Passwort) ändert, kommt nicht in die Meldungen */
   const PIPO_MAIL = ["ph.wetter@bluewin.ch", "ph.wetter@icloud.com"];
   function pipoStill(n){ if (n === "Herr Wetter") return true; try{ const k = JSON.parse(localStorage.getItem("konto.stand")); return !!(k && k.uid && PIPO_MAIL.includes(k.mail)); }catch(e){ return false; } }
+  /* Pipo 19.12.: «lösche Wetter und Herr Wetter aus dem Scoreboard» → Pipos Namen erscheinen nie in der Rangliste */
+  const pipoName = n => ["wetter", "herrwetter"].includes(String(n || "").toLowerCase().replace(/[^a-zäöü]/g, ""));
+  /* Pipo 19.12.: «hier werden die Skins nicht richtig angezeigt» → jede Figur liegt im gemeinsamen Stand (S.figur[name]) */
+  function figurTeilen(){
+    const n = S.ich; if (!n || n === "Du" || pipoName(n)) return;
+    const a = meinAus(); S.figur = S.figur || {};
+    if (JSON.stringify(S.figur[n]) !== JSON.stringify(a)){ S.figur[n] = a; speichern(); }
+  }
+  const figurVon = n => n === S.ich ? meinAus() : (S.figur && S.figur[n] && S.figur[n].h ? S.figur[n] : ((leute.find(l => l.n === n && !l.ich && l.aus && l.aus.h) || {}).aus || (KLASSE.find(k => k.n === n) || { aus: ICH_AUS }).aus));
+  const rangListe = () => Object.entries(S.rang || {}).filter(([n]) => !pipoName(n)).sort((a, b) => b[1] - a[1]);
   function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); if (!pipoStill(n)){ S.log.unshift({ n, w, t: Date.now() }); S.log = S.log.slice(0, 30); }
     const d = {}; if (lagerVorher) for (const k of new Set([...Object.keys(S.lager), ...Object.keys(lagerVorher)])){ const v = (S.lager[k] || 0) - (lagerVorher[k] || 0); if (v) d[k] = v; }
     if (Object.keys(d).length){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || [])].slice(0, 60); }
@@ -1024,7 +1034,7 @@
   function neueLeute(){
     /* Pipo 17.12.: «für jedes Gerät, das online ist, ein selbst designter Charakter» (Entwurf: 6 Kinder gespielt online) */
     leute = KLASSE.slice(0, ONLINE).map((k, i) => { const [x, y] = zufallWeg(); return { ...k, x, y, ziel: null, warte: Math.random() * 3000, f: 0, hinten: false, arbeit: 0 }; });
-    leute.push({ n: S.ich, aus: meinAus(), x: 10 * T + 8, y: 12 * T + 12, ziel: null, warte: 1e9, f: 0, ich: true });
+    leute.push({ n: S.ich, aus: meinAus(), x: 10 * T + 8, y: 12 * T + 12, ziel: null, warte: 1e9, f: 0, ich: true }); figurTeilen();
     if (window.KlassenHofMehr) for (const b of KlassenHofMehr.bewohner()){ const [x, y] = zufallWeg(); leute.push({ ...b, x, y, ziel: null, warte: Math.random() * 5000, f: 0, npc: true }); }
     gaertnerDa(); anglerDa(); helferDa(); tiere = []; tiereNeu();
     tiere.push({ id: "ente", x: 21.4 * T, y: 7 * T, ziel: null, warte: 0, sp: false, f: 0, wasser: [21.1, 4.4, 1.5, 7], wild: 1 }, { id: "ente", x: 21.6 * T, y: 16 * T, ziel: null, warte: 1000, sp: false, f: 0, wasser: [21.1, 13.8, 1.5, 7.6], wild: 1 });
@@ -1890,7 +1900,7 @@
       if (unanstaendig(n)){ w.hidden = false; w.textContent = "Dieser Name ist nicht erlaubt. Bitte einen freundlichen Namen wählen."; return; }
       if (n !== S.ich && (KLASSE.some(k => k.n.toLowerCase() === n.toLowerCase()) || n.toLowerCase() === "herr wetter")){ w.hidden = false; w.textContent = "Diesen Namen gibt es in der Klasse schon."; return; }
       try{ localStorage.setItem(KEY + ".aus", JSON.stringify(aus)); }catch(e){} const ichL = leute.find(l => l.ich); if (ichL) ichL.aus = aus;
-      const alt = S.ich; if (n === alt){ speichern(); oben(); zu(); return; }
+      const alt = S.ich; if (n === alt){ figurTeilen(); speichern(); oben(); zu(); return; }
       if (alt !== "Du" && rest <= 0){ const pw = m.querySelector(".kh-pw");
         if (!pw || !pw.value){ w.hidden = false; w.textContent = "Bitte das Passwort von Herrn Wetter eingeben."; return; }
         sha(pw.value).then(h => { if (h !== LEHRER_HASH){ w.hidden = false; w.textContent = "Das Passwort stimmt nicht."; return; } umtaufen(alt, n); }); return; }
@@ -1898,11 +1908,13 @@
       umtaufen(alt, n); };
     const umtaufen = (alt, n) => {
       S.rang[n] = (S.rang[n] || 0) + (S.rang[alt] || 0); delete S.rang[alt];
+      if (S.figur && S.figur[alt]) delete S.figur[alt];
       for (const t of S.tiere || []) if (t.pate === alt) t.pate = n;
       for (const e of S.log) if (e.n === alt) e.n = n; for (const b of Object.values(S.bau)) if (b.von === alt) b.von = n;
       for (const e of Object.values(S.fischbuch || {})) if (e.wer === alt) e.wer = n;
       S.ich = n; const ich = leute.find(l => l.ich); if (ich) ich.n = n;
       try{ localStorage.setItem(KEY + ".name", n); }catch(e){}
+      figurTeilen();
       speichern(); oben(); zu(); hinweis(`Hoi ${n}!`); };
     m.querySelector("[data-act=name]").onclick = go; ein.onkeydown = e => { if (e.key === "Enter") go(); };
   }
@@ -2166,8 +2178,8 @@
       menu("Lager der Klasse", `<p>Alles, was ihr geerntet und gemacht habt. Es gehört allen.</p><div class="kh-lager">${sachen.map(k => `<div><img src="${symbolUrl(k)}" alt=""><b>${S.lager[k]}</b><span>${E(D().SACHEN[k].name)}</span></div>`).join("") || "<p>Noch leer.</p>"}</div>${(S.lagerBuch || []).length ? `<div class="kh-titel2">Lagerbuch: wer was gebracht und gebraucht hat</div><div class="kh-lagerbuch">${S.lagerBuch.slice(0, 25).map(e => `<div><b>${E(e.n)}</b> <span>${E(e.w)}</span><span class="kh-lbd">${Object.entries(e.d).map(([k, v]) => `<i class="${v > 0 ? "plus" : "minus"}"><img src="${symbolUrl(k)}" alt="">${v > 0 ? "+" : "−"}${Math.abs(v)}</i>`).join("")}</span></div>`).join("")}</div>` : ""}${Object.values(S.dekoLager || {}).some(n => n > 0) ? `<div class="kh-titel2">Dekolager</div><div class="kh-lager">${Object.entries(S.dekoLager).filter(([, n]) => n > 0).map(([id, n]) => `<div><img src="${dekoUrl(id)}" alt=""><b>${n}</b><span>${E((D().DEKO.find(d => d.id === id) || { name: "Gold-Deko" }).name)}</span></div>`).join("")}</div><p class="kh-klein">Tippe auf freie Wiese, um eingelagerte Deko wieder aufzustellen.</p>` : ""}`, [], true);
     }
     if (art === "rang"){
-      const r = Object.entries(S.rang).sort((a, b) => b[1] - a[1]);
-      const aus = n => n === S.ich ? meinAus() : (KLASSE.find(k => k.n === n) || { aus: ICH_AUS }).aus, zopf = n => (KLASSE.find(k => k.n === n) || {}).zopf;
+      const r = rangListe();
+      const aus = figurVon, zopf = n => (KLASSE.find(k => k.n === n) || {}).zopf;
       menu("Baumeister-Rangliste", `<p>Wer am meisten am Dorf gebaut hat: gebrachte Sachen, Deko, Putzen und fertige Gebäude.</p><ol class="kh-rang">${r.map(([n, p], i) => `<li class="${n === S.ich ? "ich" : ""}"><span class="kh-platz p${i + 1}">${i + 1}</span><img src="${kindUrl(aus(n), zopf(n))}" alt=""><b>${E(nameZeig(n))}${n === S.ich ? " (du)" : ""}</b><span>${p} Baupunkte</span></li>`).join("")}</ol>`, [], true);
     }
     if (art === "bauen"){
@@ -2284,11 +2296,11 @@
     S.ich = "Du"; const ich = leute.find(l => l.ich); if (ich) ich.n = "Du"; oben();
     if (ov) setTimeout(() => { if (ov && S.ich === "Du") nameMenu(); }, 600);
   }
-  function neuGeladen(landNeu){ if (!ov) return; namenPruefen(); chatPruefen(); if (landNeu){ boden = bodenEbene(S.land); rand = null; } tiereNeu(); oben(); }
+  function neuGeladen(landNeu){ if (!ov) return; figurTeilen(); namenPruefen(); chatPruefen(); if (landNeu){ boden = bodenEbene(S.land); rand = null; } tiereNeu(); oben(); }
   /* Pipo 18.12.: «ich kann andere Online-Spieler nicht anklicken» */
   const gewinkt = {};
   function kindMenu(l){
-    const pkt = (S.rang && S.rang[l.n]) || 0, platz = Object.entries(S.rang || {}).sort((a, b) => b[1] - a[1]).findIndex(e => e[0] === l.n) + 1;
+    const pkt = (S.rang && S.rang[l.n]) || 0, platz = rangListe().findIndex(e => e[0] === l.n) + 1;
     const tiere = (S.tiere || []).filter(t => t.pate === l.n).length;
     menu(E(nameZeig(l.n)), `<p>${E(!l.n || l.n === "Du" ? "Dieses Kind (noch ohne Namen)" : l.n)} ist gerade online im Dorf.</p><p>${window.KlassenHofGlanz && KlassenHofGlanz.rolleText(l.n) ? `Rolle: <b>${E(KlassenHofGlanz.rolleText(l.n))}</b><br>` : ""}Baupunkte: <b>${pkt}</b>${platz ? ` (Platz ${platz} der Rangliste)` : ""}${tiere ? `<br>Götti oder Gotti von ${tiere} ${tiere === 1 ? "Tier" : "Tieren"}` : ""}</p>`,
       [{ t: "Winken", sub: "deine Figur winkt", go: () => { zu(); const ich = leute.find(x => x.ich); if (ich){ ich.tun = 1200; ich.wz = ""; ich.tunT0 = performance.now(); setTimeout(() => { ich.tun = 0; }, 1200); funken(l.x, l.y - 20, "#f0c040"); }
