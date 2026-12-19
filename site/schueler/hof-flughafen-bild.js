@@ -438,5 +438,498 @@
   };
   function sehens(g, art, cx, y, t){ (SEH[art] || SEH.eiffel)(g, cx, y, t || 0); }
 
-  window.FlugBild = { text, R, K, kreis, oval, dreieck, flugzeug, flugzeugOben, schiff, flughafen, landschaft, baeume, baum, haus, sehens, flagge, umriss, welt, leinwand, HAUS, SEH, LAND };
+  /* ================= Veredelung (Pipo 19.12.: «gib dir bei der Gestaltung massiv mehr Mühe») =================
+     Jedes Haus, jede Sehenswürdigkeit und jedes Tier wird zuerst auf eine eigene Leinwand gemalt und dann
+     «veredelt»: Licht von links oben, Schatten rechts, Kante oben hell, dunkle Umrisslinie, Schatten am Boden. */
+  const hex2 = h => { if (h[0] !== "#") return null; return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; };
+  const BAY = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map(r => r.map(v => (v + .5) / 16));
+  function veredeln(c, staerke = 1){
+    const g = c.getContext("2d"), w = c.width, h = c.height, id = g.getImageData(0, 0, w, h), d = id.data, a = new Uint8Array(w * h), o = new Uint8ClampedArray(d);
+    for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3] > 60 ? 1 : 0;
+    let x0 = w, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      const i = y * w + x, p = i * 4;
+      if (a[i]){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y > y1) y1 = y;
+        const up = y > 0 && a[i - w], lf = x > 0 && a[i - 1], rt = x < w - 1 && a[i + 1], up2 = y > 1 && a[i - 2 * w];
+        let f = 1.07 - .2 * x / w;
+        if (!up) f *= 1.24; else if (!up2) f *= 1.08;
+        if (!lf) f *= 1.1; if (!rt) f *= .76;
+        f = 1 + (f - 1) * staerke;
+        o[p] = d[p] * f; o[p + 1] = d[p + 1] * f; o[p + 2] = d[p + 2] * (f > 1 ? f : f * 1.04 + .02);
+        o[p + 3] = 255;
+      } else {
+        /* Umrisslinie: nur wo das Nachbarpixel nicht schon dunkel ist */
+        let n = -1; for (const q of [i - 1, i + 1, i - w, i + w]) if (q >= 0 && q < w * h && a[q] && Math.abs(q % w - x) <= 1){ n = q; break; }
+        if (n >= 0){ const l = d[n * 4] * .3 + d[n * 4 + 1] * .59 + d[n * 4 + 2] * .11; if (l > 70){ o[p] = 43; o[p + 1] = 29; o[p + 2] = 20; o[p + 3] = 235; } }
+      }
+    }
+    g.putImageData(new ImageData(o, w, h), 0, 0); c.bx = [x0, x1, y1]; return c;
+  }
+  const bodenSchatten = (g, c, ox, oy) => { if (!c.bx) return; const [x0, x1, y1] = c.bx, bw = x1 - x0, cx = ox + x0 + bw / 2 + 4, cy = oy + y1 + 1; g.save(); g.globalAlpha = .22; oval(g, Math.round(cx), Math.round(cy), Math.round(bw / 2 + 5), 3, "#000000"); g.restore(); };
+  const bildCache = new Map();
+  function sprite(key, w, h, malen, staerke){ let c = bildCache.get(key); if (!c){ c = leinwand(w, h)[0]; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; malen(g); veredeln(c, staerke); bildCache.set(key, c); if (bildCache.size > 400) bildCache.delete(bildCache.keys().next().value); } return c; }
+  function hausFein(g, art, x, y){ const c = sprite("h" + art, 56, 56, q => (HAUS[art] || HAUS.fachwerk)(q, 12, 50)); bodenSchatten(g, c, x - 12, y - 50); g.drawImage(c, x - 12, y - 50); }
+  const SEH_BEWEGT = new Set(["riesenrad", "mykonos", "kinderdijk", "geysir", "ballone", "safari", "fjord", "vasa", "nyhavnhafen", "karlsbruecke", "kettenbruecke", "grotte", "moher", "schwimmmarkt", "halong", "bungalows", "goldengate", "niagara", "zuckerhut", "oper", "nordlicht"]);
+  function sehensFein(g, art, cx, y, t){
+    const bew = SEH_BEWEGT.has(art), k = "s" + art + (bew ? "|" + Math.floor((t || 0) / 120) : "");
+    if (bew) for (const key of bildCache.keys()) if (key.startsWith("s" + art + "|") && key !== k){ bildCache.delete(key); break; }
+    const c = sprite(k, 184, 150, q => (SEH[art] || SEH.eiffel)(q, 92, 146, t || 0), .8);
+    if (art !== "nordlicht") bodenSchatten(g, c, cx - 92, y - 146); g.drawImage(c, cx - 92, y - 146);
+  }
+
+  /* ---------- Himmel mit Verlauf (gerastert wie echte Pixelkunst) ---------- */
+  function mischen(a, b, k){ return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  function himmelFein(g, a, b, h = 106){
+    const A = hex2(a), Bc = hex2(b), id = g.createImageData(256, h), d = id.data, N = 9;
+    const band = Array.from({ length: N + 1 }, (_, i) => mischen(A, Bc, Math.pow(i / N, 1.25)));
+    for (let y = 0; y < h; y++){ const v = y / h * N, lo = Math.floor(v), fr = v - lo;
+      for (let x = 0; x < 256; x++){ const c = fr > BAY[y & 3][x & 3] ? band[Math.min(N, lo + 1)] : band[lo], p = (y * 256 + x) * 4; d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255; } }
+    g.putImageData(id, 0, 0);
+  }
+  function sonneFein(g, x, y, warm){
+    for (const [r, al] of [[26, .08], [20, .12], [15, .18]]){ g.save(); g.globalAlpha = al; kreis(g, x, y, r, warm ? "#f8b060" : "#fff4c0"); g.restore(); }
+    kreis(g, x, y, 11, warm ? "#f0902a" : "#f8c830"); kreis(g, x - 1, y - 1, 9, warm ? "#f8a840" : "#f8dc50"); kreis(g, x - 2, y - 2, 6, warm ? "#f8c870" : "#fff0a0"); R(g, x - 5, y - 6, 3, 2, "#fffbe0");
+  }
+  const wolkeC = {};
+  function wolke(g, x, y, s, nacht){
+    const k = s + (nacht ? "n" : ""), c = wolkeC[k] ||= (() => { const w = Math.round(46 * s), h = Math.round(18 * s), [cc, q] = leinwand(w + 4, h + 4);
+      const puffs = [[.25, .62, .26], [.45, .4, .32], [.68, .5, .27], [.85, .7, .18], [.12, .75, .16]];
+      for (const [px, py, pr] of puffs) kreis(q, Math.round(px * w) + 2, Math.round(py * h) + 2, Math.round(pr * w * .55), nacht ? "#5a6a90" : "#c8d8ec");
+      for (const [px, py, pr] of puffs) kreis(q, Math.round(px * w) + 1, Math.round(py * h), Math.round(pr * w * .5), nacht ? "#7a88b0" : "#f4f8fc");
+      for (const [px, py, pr] of puffs.slice(0, 3)) kreis(q, Math.round(px * w) - 1, Math.round(py * h) - 2, Math.round(pr * w * .3), nacht ? "#9aa8c8" : "#ffffff");
+      R(q, 2, h + 1, w, 3, "rgba(0,0,0,0)"); return cc; })();
+    g.drawImage(c, Math.round(x), Math.round(y));
+  }
+  function voegel(g, t, n, farbe = "#3a3a44"){
+    for (let k = 0; k < n; k++){ const x = ((t / (60 + k * 9)) + k * 70) % 300 - 30, y = 22 + k * 7 + Math.sin(t / 700 + k) * 4, f = Math.floor(t / 180 + k) % 2;
+      R(g, x, y, 2, 1, farbe); R(g, x + 3, y, 2, 1, farbe); R(g, x + 2, y + (f ? 0 : 1), 1, 1, farbe); R(g, x - 1, y + (f ? 1 : -1), 1, 1, farbe); R(g, x + 5, y + (f ? 1 : -1), 1, 1, farbe); }
+  }
+  /* ---------- Boden: gerasterte Textur, Weg, Grasbüschel, Vordergrund ---------- */
+  const BODEN_ART = { wueste: "sand", wuestenstadt: "sand", kappadokien: "sand", atoll: "sand", mittelmeer: "sand", kueste: "sand", insel: "sand", regenwald: "sand", schnee: "schnee", stadt: "pflaster", outback: "erde", savanne: "trocken", trocken: "trocken", kap: "gras", lava: "moos" };
+  function bodenFein(g, L, art){
+    const typ = BODEN_ART[art] || "gras", A = hex2(L.b[0]), Bc = hex2(L.b[1]), id = g.getImageData(0, 104, 256, 40), d = id.data;
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 256; x++){ const p = (y * 256 + x) * 4, n = (Math.sin(x * .9 + y * 2.3) + Math.sin(x * .23 - y * .7) * 1.3 + Math.sin((x + y * 3) * .11) * .8) / 3.1;
+      const tief = y / 40, c = n * .5 + .5 > BAY[y & 3][x & 3] * .9 + .05 ? A : Bc, f = .9 + tief * .1 - (y > 30 ? (y - 30) * .012 : 0);
+      d[p] = c[0] * f; d[p + 1] = c[1] * f; d[p + 2] = c[2] * f; d[p + 3] = 255; }
+    g.putImageData(id, 0, 104);
+    R(g, 0, 104, 256, 1, "rgba(255,255,255,.25)"); R(g, 0, 105, 256, 1, "rgba(0,0,0,.08)");
+    /* Weg vom Flugzeug zum Schild */
+    const wegF = typ === "pflaster" ? ["#b8b4a8", "#a09c90"] : typ === "sand" ? ["#f0dcae", "#e0c898"] : typ === "schnee" ? ["#d8e0ec", "#c8d0e0"] : ["#c8a87a", "#b89868"];
+    for (let x = 18; x < 236; x++){ const yy = 122 + Math.round(Math.sin(x / 34) * 3 + Math.sin(x / 13) * 1), w = 5 + Math.round(Math.sin(x / 20)); R(g, x, yy, 1, w, wegF[0]); R(g, x, yy + w, 1, 1, wegF[1]); if (x % 7 === 0) R(g, x, yy + 2, 1, 1, wegF[1]); }
+    if (typ === "pflaster") for (let y = 108; y < 144; y += 4) for (let x = (y % 8) ? 0 : 4; x < 256; x += 8){ R(g, x, y, 7, 3, "rgba(255,255,255,.14)"); R(g, x, y + 3, 8, 1, "rgba(0,0,0,.12)"); }
+    /* Grasbüschel, Steinchen, Blumen */
+    for (let k = 0; k < 70; k++){ const x = (k * 97 + 13) % 256, y = 108 + (k * 37) % 34; if (y > 119 && y < 130) continue;
+      if (typ === "gras" || typ === "moos"){ const c1 = typ === "moos" ? "#6a7a4a" : "#3f8a34", c2 = typ === "moos" ? "#8a9a6a" : "#6ac84a"; R(g, x, y, 1, 3, c1); R(g, x + 1, y - 1, 1, 4, c2); R(g, x + 2, y + 1, 1, 2, c1); if (k % 9 === 0 && typ === "gras") R(g, x + 1, y - 2, 1, 1, ["#f8f0a0", "#f8b0c8", "#ffffff", "#c8a0f8"][k % 4]); }
+      else if (typ === "sand"){ R(g, x, y, 3, 1, "rgba(255,255,255,.35)"); R(g, x + 1, y + 1, 3, 1, "rgba(160,120,60,.25)"); if (k % 11 === 0){ R(g, x, y, 2, 1, "#f8f0e8"); R(g, x, y + 1, 2, 1, "#e0b8a0"); } }
+      else if (typ === "schnee"){ if (k % 3 === 0) R(g, x, y, 1, 1, "#ffffff"); R(g, x, y + 1, 3, 1, "rgba(120,140,180,.18)"); }
+      else if (typ === "trocken" || typ === "erde"){ R(g, x, y, 1, 2, "#a8883a"); R(g, x + 1, y - 1, 1, 3, "#c8a850"); if (k % 6 === 0){ R(g, x + 4, y + 1, 3, 2, "#8a6a4a"); R(g, x + 4, y + 1, 2, 1, "#b8987a"); } }
+      else if (typ === "pflaster" && k % 8 === 0){ R(g, x, y, 2, 1, "#5aa843"); } }
+    /* Vordergrund: dunkler Rand mit grossen Halmen */
+    g.save(); g.globalAlpha = .18; R(g, 0, 138, 256, 6, "#000"); g.restore();
+    if (typ === "gras" || typ === "moos") for (let x = 0; x < 256; x += 3){ const hh = 3 + ((x * 7) % 5); R(g, x, 144 - hh, 1, hh, (x / 3) % 2 ? "#2e6a2a" : "#3f8a34"); }
+  }
+  /* Landschaft: einmal fest gemalt (zwischengespeichert), dann Bewegtes darüber */
+  const landC = {};
+  function landschaftFein(g, art, t){
+    const L = LAND[art] || LAND.huegel;
+    const c = landC[art] ||= (() => { const [cc, q] = leinwand(256, 144);
+      himmelFein(q, L.h[0], L.h[1]);
+      if (L.sonne) sonneFein(q, 216, 26, L.sonne === 2);
+      if (L.nacht) for (let k = 0; k < 70; k++){ const x = (k * 53) % 256, y = (k * 29) % 80; R(q, x, y, 1, 1, k % 5 ? "#c8d0f0" : "#ffffff"); if (k % 13 === 0){ R(q, x - 1, y, 3, 1, "rgba(255,255,255,.5)"); R(q, x, y - 1, 1, 3, "rgba(255,255,255,.5)"); } }
+      L.hinten.forEach((h, i) => { if (h[0] === "huegel"){ const [, f, y, cc2] = h, F = hex2(f); for (let x = 0; x < 256; x++){ const yy = Math.round(y - cc2 - Math.sin(x / 31 + y) * cc2 - Math.sin(x / 13) * 1.5); R(q, x, yy, 1, 112 - yy, f); R(q, x, yy, 1, 1, `rgb(${F.map(v => Math.min(255, v * 1.18 + 10)).join(",")})`); if ((x * 13 + y) % 17 === 0) R(q, x, yy + 3, 1, 1, `rgb(${F.map(v => v * .85).join(",")})`); } }
+        else hinten(q, h, 0);
+        /* Dunst: was weiter hinten liegt, wird heller und blauer */
+        if (i < L.hinten.length - 1){ q.save(); q.globalAlpha = .2; R(q, 0, 0, 256, 110, L.h[1]); q.restore(); } });
+      bodenFein(q, L, art);
+      if (L.tulpen) for (let k = 0; k < 70; k++){ const x = 6 + (k * 13) % 244, y = 131 + (k % 4) * 3; R(q, x, y + 1, 1, 3, "#3f8a34"); R(q, x - 1, y, 3, 2, ["#e84848", "#f0c040", "#e868a8", "#f08030"][k % 4]); R(q, x, y - 1, 1, 1, ["#f88888", "#f8e080", "#f8a8d0", "#f8b070"][k % 4]); }
+      if (L.steinmauer) for (let x = 0; x < 256; x += 6){ R(q, x, 103, 5, 4, "#8a8a84"); R(q, x, 103, 5, 1, "#b8b8b0"); R(q, x + 5, 103, 1, 4, "#5a5a54"); }
+      if (L.steine) for (const [x, y] of [[90, 112], [150, 134], [30, 134], [214, 114]]){ R(q, x, y, 9, 5, "#2b2b30"); R(q, x + 1, y + 1, 7, 3, "#4a4a52"); R(q, x + 1, y + 1, 4, 1, "#7a7a84"); }
+      return cc; })();
+    g.drawImage(c, 0, 0);
+    /* Bewegtes: Wolken, Vögel, Glitzern auf dem Wasser, Nordlicht */
+    if (L.nacht){ for (let x = 0; x < 256; x++){ const y = 20 + Math.sin(x / 30 + t / 3000) * 8 + Math.sin(x / 11 + t / 1700) * 3; for (let k = 0; k < 16; k++) if ((k + x) % 2 === 0 || k < 5) R(g, x, y + k, 1, 1, k < 4 ? "rgba(140,255,180,.6)" : k < 10 ? "rgba(80,220,150,.32)" : "rgba(150,110,230,.2)"); } }
+    if (!L.nacht && art !== "kappadokien") for (let k = 0; k < 3; k++){ const s = [1, .7, 1.2][k], x = ((t / (180 + k * 60)) + k * 110) % 330 - 60; wolke(g, x, 8 + k * 13, s); }
+    if (!L.nacht) voegel(g, t, art === "atoll" || art === "kueste" || art === "insel" ? 3 : 2, art === "atoll" || art === "kueste" ? "#f8f8f8" : "#3a3a44");
+    const wasser = L.hinten.find(h => h[0] === "meer" || h[0] === "see" || h[0] === "fluss");
+    if (wasser){ const y0 = wasser[1], hh = wasser[0] === "meer" ? Math.max(4, 104 - y0) : 6; for (let k = 0; k < 26; k++){ const x = (k * 41 + t / (40 + k % 5 * 10)) % 260 - 2, y = y0 + 2 + (k * 7) % Math.max(2, hh - 3), b = Math.floor(t / 300 + k) % 3; if (y > 103) continue; R(g, x, y, 3 + b, 1, "rgba(255,255,255,.55)"); } }
+    return L;
+  }
+
+  /* ---------- Tiere (Seitenansicht, 2 Bilder zum Laufen) ---------- */
+  function vierbeiner(q, f, o){
+    const { l = 14, h = 6, bein = 4, hals = 3, kw = 5, kh = 4, fell, bauch, fleck, horn, hoecker, schwanz = fell, geweih, ohr = fell, nase } = o, y0 = 24 - bein, x0 = 4;
+    const b1 = f ? 1 : 0;
+    /* Beine (hinten dunkler) */
+    for (const [lx, hinten] of [[x0 + 1, 1], [x0 + 3, 0], [x0 + l - 4, 1], [x0 + l - 2, 0]]) R(q, lx + (hinten ? b1 : -b1), y0, 2, bein, hinten ? "#00000040" : fell), R(q, lx + (hinten ? b1 : -b1), y0, 2, bein, hinten ? sh(fell, .7) : fell), R(q, lx + (hinten ? b1 : -b1), y0 + bein - 1, 2, 1, "#2b1d14");
+    R(q, x0, y0 - h, l, h, fell); R(q, x0 + 1, y0 - h - 1, l - 2, 1, fell); if (bauch) R(q, x0 + 2, y0 - 2, l - 4, 2, bauch);
+    if (fleck) for (const [fx, fy] of [[3, 1], [8, 2], [11, 0]]) if (fx < l - 1) R(q, x0 + fx, y0 - h + fy, 3, 2, fleck);
+    if (hoecker) for (let i = 0; i < hoecker; i++){ R(q, x0 + 3 + i * 5, y0 - h - 3, 4, 3, fell); R(q, x0 + 4 + i * 5, y0 - h - 4, 2, 1, fell); }
+    R(q, x0 - 1, y0 - h + 1, 1, 4, schwanz); R(q, x0 - 2, y0 - h + 4, 1, 2, schwanz);
+    const hx = x0 + l - 2, hy = y0 - h - hals; R(q, hx, hy, 3, hals + 2, fell); R(q, hx + 1, hy - kh + 2, kw, kh, fell); R(q, hx + kw, hy - kh + 3 + (kh > 3 ? 1 : 0), 1, 2, nase || sh(fell, .8));
+    R(q, hx + kw - 2, hy - kh + 3, 1, 1, "#2b1d14"); R(q, hx + 1, hy - kh + 1, 2, 2, ohr);
+    if (horn) { R(q, hx + 2, hy - kh, 1, 2, horn); R(q, hx + 4, hy - kh, 1, 2, horn); }
+    if (geweih){ R(q, hx + 2, hy - kh - 4, 1, 5, geweih); R(q, hx, hy - kh - 4, 3, 1, geweih); R(q, hx + 2, hy - kh - 3, 4, 1, geweih); R(q, hx + 5, hy - kh - 5, 1, 2, geweih); R(q, hx - 1, hy - kh - 6, 1, 2, geweih); }
+    if (o.maehne) R(q, hx - 1, hy - 2, 1, hals + 2, o.maehne);
+    if (o.streifen) for (let i = 0; i < l; i += 2) R(q, x0 + i, y0 - h, 1, h, o.streifen);
+  }
+  function sh(c, f){ const v = hex2(c); return v ? `rgb(${v.map(x => Math.round(x * f)).join(",")})` : c; }
+  const TIER = {
+    kuh: (q, f) => vierbeiner(q, f, { fell: "#f8f4ec", fleck: "#2b2420", bauch: "#f0e0d8", horn: "#e8d8b0", nase: "#e8a0a0", l: 15, h: 7 }),
+    schaf: (q, f) => { vierbeiner(q, f, { fell: "#f0ece0", l: 12, h: 6, bein: 3, kw: 4, kh: 3, ohr: "#2b2420", nase: "#3a3434" }); R(q, 15, 12, 4, 3, "#3a3434"); },
+    ziege: (q, f) => vierbeiner(q, f, { fell: "#c8b090", bauch: "#e8dcc8", horn: "#8a7a5a", l: 12, h: 5 }),
+    esel: (q, f) => vierbeiner(q, f, { fell: "#8a8a8a", bauch: "#c8c8c8", l: 13, h: 6, ohr: "#5a5a5a", maehne: "#4a4a4a", nase: "#d8d8d8" }),
+    pferd: (q, f) => vierbeiner(q, f, { fell: "#a8743f", l: 15, h: 6, bein: 6, hals: 5, maehne: "#f0e8d0", schwanz: "#f0e8d0", nase: "#6a4228" }),
+    kamel: (q, f) => vierbeiner(q, f, { fell: "#d8b070", l: 14, h: 5, bein: 7, hals: 7, kw: 4, kh: 3, hoecker: 1 }),
+    elch: (q, f) => vierbeiner(q, f, { fell: "#5a3a22", l: 15, h: 7, bein: 7, hals: 3, kw: 6, kh: 4, geweih: "#e0c890", nase: "#3a2414" }),
+    rentier: (q, f) => vierbeiner(q, f, { fell: "#8a6a4a", bauch: "#f0e8d8", l: 13, h: 6, bein: 5, geweih: "#e8dcb8" }),
+    reh: (q, f) => vierbeiner(q, f, { fell: "#b8784a", bauch: "#f0d8b8", fleck: "#f0dcc0", l: 12, h: 5, bein: 6 }),
+    zebra: (q, f) => vierbeiner(q, f, { fell: "#f8f8f8", streifen: "#2b2420", l: 15, h: 6, bein: 6, hals: 4, maehne: "#2b2420", nase: "#2b2420" }),
+    lama: (q, f) => vierbeiner(q, f, { fell: "#f0e4cc", fleck: "#a8743f", l: 11, h: 6, bein: 6, hals: 8, kw: 4, kh: 3, ohr: "#a8743f" }),
+    bueffel: (q, f) => vierbeiner(q, f, { fell: "#4a4a50", l: 16, h: 7, bein: 4, hals: 1, kw: 6, kh: 5, horn: "#c8c0a8" }),
+    elefant: (q, f) => { const b = f ? 1 : 0; for (const [lx, hi] of [[5, 1], [8, 0], [15, 1], [18, 0]]) R(q, lx + (hi ? b : -b), 17, 3, 7, hi ? "#6a6a70" : "#8a8a90"); R(q, 4, 6, 18, 12, "#8a8a90"); R(q, 5, 5, 16, 1, "#8a8a90"); R(q, 20, 4, 7, 9, "#8a8a90"); R(q, 26, 9, 2, 10, "#8a8a90"); R(q, 25, 18, 2, 2, "#8a8a90"); R(q, 19, 5, 4, 8, "#7a7a80"); R(q, 24, 7, 1, 1, "#2b1d14"); R(q, 25, 11, 3, 1, "#f8f4e8"); R(q, 3, 8, 1, 6, "#6a6a70"); },
+    kaenguru: (q, f) => { const s = f ? 2 : 0; R(q, 6, 12 - s, 8, 9, "#b8784a"); R(q, 7, 14 - s, 4, 6, "#e0b890"); R(q, 11, 6 - s, 5, 7, "#b8784a"); R(q, 13, 3 - s, 6, 5, "#b8784a"); R(q, 13, 1 - s, 2, 3, "#a86a3a"); R(q, 17, 5 - s, 1, 1, "#2b1d14"); R(q, 19, 6 - s, 1, 1, "#2b1d14"); R(q, 0, 16 - s, 7, 3, "#a86a3a"); R(q, 0, 19 - s, 3, 2, "#a86a3a"); R(q, 8, 21 - s, 8, 3, "#8a5a32"); R(q, 14, 10 - s, 3, 2, "#a86a3a"); },
+    pinguin: (q, f) => { R(q, 10, 8, 8, 14, "#2b2b34"); R(q, 12, 10, 5, 11, "#f8f8f8"); R(q, 11, 4, 6, 6, "#2b2b34"); R(q, 16, 6, 3, 2, "#f0a020"); R(q, 14, 6, 1, 1, "#ffffff"); R(q, 9, 11 + (f ? 1 : 0), 2, 7, "#2b2b34"); R(q, 18, 11 + (f ? 0 : 1), 2, 7, "#2b2b34"); R(q, 11 + (f ? 1 : 0), 22, 3, 2, "#f0a020"); R(q, 15 - (f ? 1 : 0), 22, 3, 2, "#f0a020"); },
+    panda: (q, f) => { vierbeiner(q, f, { fell: "#f8f8f4", l: 14, h: 8, bein: 4, hals: 1, kw: 6, kh: 5, ohr: "#2b2420", nase: "#2b2420" }); R(q, 4, 13, 14, 4, "#2b2420"); R(q, 21, 13, 2, 2, "#2b2420"); },
+    robbe: (q, f) => { const s = f ? 1 : 0; R(q, 2, 18, 18, 5, "#6a5a4a"); R(q, 14, 12 - s, 6, 8, "#6a5a4a"); R(q, 16, 9 - s, 6, 5, "#6a5a4a"); R(q, 21, 11 - s, 2, 2, "#3a2a1a"); R(q, 19, 10 - s, 1, 1, "#ffffff"); R(q, 0, 21, 4, 2, "#5a4a3a"); R(q, 12, 22, 4, 2, "#5a4a3a"); R(q, 4, 19, 12, 1, "#8a7a6a"); },
+    biber: (q, f) => { R(q, 6, 16, 12, 7, "#7a4a28"); R(q, 7, 15, 10, 1, "#8a5a32"); R(q, 16, 14, 6, 6, "#7a4a28"); R(q, 21, 17, 2, 2, "#2b1d14"); R(q, 20, 15, 1, 1, "#2b1d14"); R(q, 21, 19, 2, 2, "#f8f4e8"); R(q, 0, 20 + (f ? 1 : 0), 7, 3, "#4a3a2a"); for (let i = 1; i < 6; i += 2) R(q, i, 21 + (f ? 1 : 0), 1, 1, "#3a2a1a"); R(q, 9, 23, 2, 1, "#4a2a18"); R(q, 14, 23, 2, 1, "#4a2a18"); },
+    schildkroete: (q, f) => { const s = f ? 1 : 0; oval(q, 12, 18, 8, 4, "#4a7a3a"); for (const [x, y] of [[8, 17], [12, 16], [16, 17], [10, 19], [14, 19]]) R(q, x, y, 2, 2, "#6a9a4a"); R(q, 20 + s, 18, 4, 3, "#8aa86a"); R(q, 22 + s, 18, 1, 1, "#2b1d14"); R(q, 5 - s, 21, 3, 2, "#8aa86a"); R(q, 16 + s, 21, 3, 2, "#8aa86a"); },
+    pfau: (q, f) => { for (let i = 0; i < 9; i++){ const a = Math.PI * (.55 + i * .1); for (let d = 3; d < 12; d++) R(q, 9 + Math.round(Math.cos(a) * d), 18 - Math.round(Math.sin(a) * d * .9), 1, 1, d > 9 ? "#2ab0a0" : d % 3 ? "#3a8a5a" : "#f0c040"); R(q, 9 + Math.round(Math.cos(a) * 11), 18 - Math.round(Math.sin(a) * 10), 1, 1, "#2a4ab8"); }
+      R(q, 10, 14, 5, 7, "#2a5ab8"); R(q, 13, 7, 2, 8, "#2a5ab8"); R(q, 13, 5, 3, 3, "#2a5ab8"); R(q, 16, 6, 1, 1, "#e8c870"); R(q, 14, 3, 1, 2, "#2a5ab8"); R(q, 11 + (f ? 1 : 0), 21, 1, 3, "#8a7a6a"); R(q, 13 - (f ? 1 : 0), 21, 1, 3, "#8a7a6a"); },
+    papagei: (q, f) => { const s = f ? 1 : 0; R(q, 10, 8 + s, 6, 9, "#e83a2a"); R(q, 13, 4 + s, 5, 5, "#e83a2a"); R(q, 18, 6 + s, 2, 3, "#3a3a3a"); R(q, 15, 5 + s, 2, 2, "#f8f8f8"); R(q, 16, 6 + s, 1, 1, "#2b1d14"); R(q, 9, 10 + s, 4, 6, "#2a6ad0"); R(q, 9, 14 + s, 4, 2, "#f0c040"); R(q, 11, 17 + s, 2, 7, "#e83a2a"); R(q, 10, 22 + s, 1, 2, "#2a6ad0"); },
+    affe: (q, f) => { const s = f ? 1 : 0; R(q, 9, 12, 7, 8, "#8a5a32"); R(q, 10, 14, 4, 5, "#c8955a"); R(q, 12, 6, 7, 7, "#8a5a32"); R(q, 14, 8, 5, 4, "#e0b890"); R(q, 15, 9, 1, 1, "#2b1d14"); R(q, 17, 9, 1, 1, "#2b1d14"); R(q, 11, 7, 2, 2, "#c8955a"); R(q, 9, 20, 2, 4 - s, "#8a5a32"); R(q, 14, 20, 2, 3 + s, "#8a5a32"); for (let i = 0; i < 8; i++) R(q, 8 - Math.round(Math.sin(i / 2) * 3), 19 - i, 1, 1, "#8a5a32"); },
+    hahn: (q, f) => { R(q, 9, 12, 8, 7, "#f8f0e0"); R(q, 4, 8, 6, 8, "#2a6a3a"); R(q, 5, 6, 3, 4, "#d84838"); R(q, 15, 6, 4, 7, "#f8f0e0"); R(q, 16, 4, 3, 2, "#d84838"); R(q, 19, 8, 2, 1, "#f0a020"); R(q, 17, 7, 1, 1, "#2b1d14"); R(q, 17, 10, 2, 3, "#d84838"); R(q, 11 + (f ? 1 : 0), 19, 1, 5, "#f0a020"); R(q, 14 - (f ? 1 : 0), 19, 1, 5, "#f0a020"); },
+    storch: (q, f) => { R(q, 8, 8, 10, 6, "#f8f8f8"); R(q, 8, 12, 8, 2, "#2b2b30"); R(q, 16, 3, 2, 7, "#f8f8f8"); R(q, 16, 1, 3, 3, "#f8f8f8"); R(q, 19, 2, 5, 1, "#e84828"); R(q, 17, 2, 1, 1, "#2b1d14"); R(q, 11 + (f ? 1 : 0), 14, 1, 10, "#e84828"); R(q, 14 - (f ? 1 : 0), 14, 1, 10, "#e84828"); R(q, 5, 9, 3, 3, "#2b2b30"); },
+    schwan: (q, f) => { const s = f ? 1 : 0; R(q, 6, 16 + s, 13, 6, "#ffffff"); R(q, 4, 15 + s, 4, 3, "#ffffff"); R(q, 17, 8 + s, 2, 9, "#ffffff"); R(q, 17, 6 + s, 4, 3, "#ffffff"); R(q, 21, 7 + s, 2, 1, "#f0802a"); R(q, 19, 7 + s, 1, 1, "#2b1d14"); R(q, 3, 22, 20, 1, "#4a8ad8"); },
+    katze: (q, f) => vierbeiner(q, f, { fell: "#e8a050", streifen: null, fleck: "#c87a30", l: 10, h: 4, bein: 3, hals: 1, kw: 4, kh: 4, ohr: "#c87a30", schwanz: "#e8a050" }),
+    leguan: (q, f) => { const s = f ? 1 : 0; R(q, 6, 18, 14, 4, "#5aa84a"); R(q, 19, 16, 5, 4, "#5aa84a"); R(q, 22, 17, 1, 1, "#2b1d14"); for (let i = 0; i < 6; i++) R(q, 8 + i * 2, 17, 1, 1, "#3a7a2a"); R(q, 0, 20, 7, 2, "#4a8a3a"); R(q, 7 + s, 22, 2, 2, "#4a8a3a"); R(q, 16 - s, 22, 2, 2, "#4a8a3a"); R(q, 21, 20, 2, 2, "#e8c040"); },
+    moewe: (q, f) => { const s = f ? 2 : 0; R(q, 8, 14, 9, 4, "#ffffff"); R(q, 16, 12, 4, 4, "#ffffff"); R(q, 20, 14, 2, 1, "#f0b020"); R(q, 18, 13, 1, 1, "#2b1d14"); R(q, 5, 15 - s, 5, 2, "#9aa0a8"); R(q, 10, 11 - s, 6, 3, "#9aa0a8"); R(q, 11, 18, 1, 6, "#f0b020"); R(q, 14, 18, 1, 6, "#f0b020"); }
+  };
+  const LAND_TIERE = { de: ["kuh", "kuh"], fr: ["hahn", "kuh"], it: ["ziege", "katze"], at: ["kuh", "ziege"], es: ["esel", "katze"], pt: ["moewe", "katze"], gr: ["ziege", "katze"], hr: ["esel", "moewe"], nl: ["kuh", "schwan"], gb: ["schaf", "schaf"], ie: ["schaf", "schaf"], no: ["elch", "schaf"], se: ["elch", "reh"], dk: ["schwan", "kuh"], is: ["pferd", "pferd"], fi: ["rentier", "rentier"], cz: ["schwan", "katze"], hu: ["pferd", "kuh"], pl: ["storch", "kuh"], mt: ["katze", "moewe"], tr: ["katze", "ziege"], eg: ["kamel", "kamel"], ma: ["kamel", "esel"], za: ["pinguin", "pinguin"], ke: ["zebra", "zebra"], tz: ["elefant", "zebra"], th: ["elefant", "affe"], jp: ["reh", "reh"], cn: ["panda", "panda"], in: ["pfau", "affe"], id: ["affe", "affe"], vn: ["bueffel", "bueffel"], mv: ["schildkroete", "schildkroete"], ae: ["kamel", "kamel"], us: ["robbe", "robbe"], ca: ["biber", "elch"], mx: ["leguan", "papagei"], br: ["papagei", "affe"], pe: ["lama", "lama"], au: ["kaenguru", "kaenguru"] };
+  function tierFein(g, art, x, y, f, links){
+    const c = sprite("t" + art + f, 30, 26, q => (TIER[art] || TIER.kuh)(q, f), .9);
+    g.save(); if (links){ g.translate(Math.round(x) + 15, 0); g.scale(-1, 1); g.translate(-15, 0); bodenSchatten(g, c, 0, y - 24); g.drawImage(c, 0, Math.round(y) - 24); } else { bodenSchatten(g, c, Math.round(x) - 15, y - 24); g.drawImage(c, Math.round(x) - 15, Math.round(y) - 24); } g.restore();
+  }
+  /* Tiere laufen langsam hin und her, jedes Land hat seine eigenen */
+  function tiereLand(g, k, t, bereich){
+    const arten = LAND_TIERE[k] || []; const [xa, xb] = bereich || [70, 150];
+    arten.forEach((art, i) => { const fliegt = art === "moewe" || art === "papagei"; const periode = 26000 + i * 7000, p = ((t + i * 9000) % periode) / periode, hin = p < .5, q = hin ? p * 2 : (1 - p) * 2;
+      const steht = Math.sin(t / 2300 + i * 3) > .55; const x = xa + (xb - xa) * (q * .9 + i * .05), y = fliegt ? 70 + i * 10 + Math.sin(t / 500 + i) * 4 : 128 + i * 7;
+      tierFein(g, art, x, y, steht && !fliegt ? 0 : Math.floor(t / 220 + i) % 2, !hin); });
+  }
+
+  /* ---------- Weltkarte mit Licht, Küsten und gerastertem Meer ---------- */
+  function weltFein(W){
+    return cache.weltFein ||= (() => {
+      const b = bits(W), [c, g] = leinwand(W.w, W.h), id = g.createImageData(W.w, W.h), d = id.data, an = (x, y) => x >= 0 && y >= 0 && x < W.w && y < W.h && b[y * W.w + x];
+      const meer1 = [26, 66, 128], meer2 = [36, 84, 152], kuest = [70, 130, 196];
+      for (let y = 0; y < W.h; y++) for (let x = 0; x < W.w; x++){ const p = (y * W.w + x) * 4, la = W.la0 - (y + .5) * (W.la0 - W.la1) / W.h; let col;
+        if (an(x, y)){ const lo = x / W.w * 360 - 180, eis = Math.abs(la) > 64 + Math.sin(x * .7) * 2, trop = Math.abs(la) < 11 + Math.sin(x * .3 + y) * 2;
+          /* Wüsten weich ausgedünnt statt Rechtecke: Sahara/Arabien, Australien, Gobi, Kalahari, Südwesten USA */
+          const w = Math.max(0, 1 - Math.hypot((la - 23) / 9, (lo - 18) / 38)) + Math.max(0, 1 - Math.hypot((la - 24) / 7, (lo - 47) / 12)) + Math.max(0, 1 - Math.hypot((la + 25) / 8, (lo - 130) / 14)) + Math.max(0, 1 - Math.hypot((la - 43) / 5, (lo - 103) / 14)) * .8 + Math.max(0, 1 - Math.hypot((la + 23) / 5, (lo - 20) / 6)) * .7 + Math.max(0, 1 - Math.hypot((la - 34) / 5, (lo + 112) / 7)) * .6;
+          const wueste = w * 1.6 > BAY[y & 3][x & 3] + .3, steppe = !wueste && w * 2.4 > BAY[y & 3][x & 3] + .2, wald = !trop && la > 48 && la < 64;
+          col = eis ? [236, 242, 246] : wueste ? [218, 188, 120] : steppe ? [156, 170, 86] : trop ? [44, 120, 50] : wald ? [60, 124, 62] : [92, 164, 70];
+          if (!an(x, y - 1) || !an(x - 1, y)) col = col.map(v => Math.min(255, v * 1.22)); else if (!an(x, y + 1) || !an(x + 1, y)) col = col.map(v => v * .72);
+          if (!eis && ((x * 7 + y * 13) % 11 === 0)) col = col.map(v => v * .88); }
+        else { let nah = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) if (an(x + dx, y + dy)) nah++;
+          col = nah ? kuest : (.5 + Math.sin(x / 9 + y / 5) * .22 + Math.sin(x / 23 - y / 11) * .16) > BAY[y & 3][x & 3] + .12 ? meer2 : meer1; }
+        d[p] = col[0]; d[p + 1] = col[1]; d[p + 2] = col[2]; d[p + 3] = 255; }
+      g.putImageData(id, 0, 0);
+      return c;
+    })();
+  }
+
+  /* ================= Flughafen-Karte von oben (Pipo 19.12.: «wie den Hafen auf der Karte, durch das Tor in eine neue Karte») =================
+     480×272 Pixel, gleiche Kachelgrösse wie das Dorf (16 px). Baustufen erscheinen auf der Karte. */
+  const KW = 480, KH = 272;
+  const ZONEN = {   /* wo welche Baustufe steht (für Bauschild und Antippen) */
+    1: [36, 16, 440, 150], 2: [40, 22, 432, 36], 3: [314, 60, 34, 100], 4: [124, 64, 186, 92], 5: [356, 92, 100, 72], 6: [124, 160, 186, 30]
+  };
+  const HOT = { tor: [0, 164, 40, 40], terminal: [124, 92, 186, 64], turm: [314, 60, 34, 100], hangar: [356, 92, 100, 72] };
+  function grasKarte(q, w, h, dunkel){
+    const id = q.createImageData(w, h), d = id.data, A = dunkel ? [74, 140, 60] : [92, 164, 70], Bc = dunkel ? [64, 126, 52] : [80, 150, 60];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const p = (y * w + x) * 4, n = (Math.sin(x * .31 + y * .17) + Math.sin(x * .07 - y * .23) * 1.4 + Math.sin((x - y) * .9) * .3) / 2.7, c = n * .5 + .5 > BAY[y & 3][x & 3] ? A : Bc;
+      d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255; }
+    q.putImageData(id, 0, 0);
+    for (let k = 0; k < 260; k++){ const x = (k * 97 + 31) % w, y = (k * 53 + 7) % h; R(q, x, y, 1, 2, "#3f8a34"); R(q, x + 1, y - 1, 1, 3, "#6ac84a"); if (k % 13 === 0) R(q, x + 2, y - 2, 1, 1, ["#f8f0a0", "#f8b0c8", "#ffffff"][k % 3]); }
+  }
+  function asphalt(q, x, y, w, h, hell){
+    const A = hell ? [150, 150, 156] : [74, 74, 82], Bc = hell ? [138, 138, 146] : [64, 64, 72];
+    const id = q.getImageData(x, y, w, h), d = id.data;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++){ const p = (yy * w + xx) * 4, c = ((xx * 7 + yy * 13) % 9 === 0) ? Bc : ((Math.sin((x + xx) * .5) + Math.sin((y + yy) * .7)) * .25 + .5 > BAY[yy & 3][xx & 3] ? A : Bc); d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255; }
+    q.putImageData(id, x, y);
+  }
+  function baumOben(q, x, y, s = 1, art){
+    R(q, x - 4 * s + 3, y + 2, 9 * s, 3, "rgba(0,0,0,.18)");
+    if (art === "nadel"){ for (let i = 0; i < 4; i++) dreieck(q, x - 5 * s + i, y - 14 * s + i * 3 * s, 10 * s - i * 2 + i * 2, 6 * s, i % 2 ? "#1e5a2e" : "#2a6a3a"); R(q, x - 1, y, 2, 3, "#5a3a22"); return; }
+    R(q, x - 1, y - 2, 3, 5, "#6a4228"); kreis(q, x, y - 7 * s, Math.round(7 * s), "#2b5a24"); kreis(q, x - 1, y - 8 * s, Math.round(6 * s), "#3f7a2e"); kreis(q, x - 2, y - 10 * s, Math.round(3 * s), "#5a9a3e"); R(q, x - 3, y - 12 * s, 2, 1, "#7ab85a");
+  }
+  /* Flugzeug von oben, Nase nach rechts, ca. 34×30 */
+  const fzOben = {};
+  function flugzeugVonOben(farbe = "#d84838"){
+    return fzOben[farbe] ||= (() => { const [c, q] = leinwand(40, 36), M = 18;
+      R(q, 4, M - 2, 30, 5, "#e8e8ec"); R(q, 4, M - 2, 30, 1, "#ffffff"); R(q, 34, M - 1, 3, 3, "#e8e8ec"); R(q, 37, M, 1, 1, "#c8c8d0"); R(q, 33, M - 1, 2, 3, "#3a5a8a");
+      for (let i = 0; i < 16; i++){ R(q, 16 - Math.round(i * .5), M - 3 - i, 7, 1, "#d8d8de"); R(q, 16 - Math.round(i * .5), M + 3 + i, 7, 1, "#c8c8d0"); }
+      R(q, 8, M - 16, 3, 1, farbe); R(q, 8, M + 16, 3, 1, farbe);
+      for (const s of [-1, 1]){ R(q, 14 - (s > 0 ? 0 : 0), M + s * 8 + (s > 0 ? 0 : -2), 5, 3, "#9a9aa4"); }
+      for (let i = 0; i < 6; i++){ R(q, 3 - Math.round(i * .3), M - 3 - i, 4, 1, "#d8d8de"); R(q, 3 - Math.round(i * .3), M + 3 + i, 4, 1, "#c8c8d0"); }
+      R(q, 1, M - 1, 4, 3, farbe); R(q, 6, M, 26, 1, farbe); for (let i = 0; i < 8; i++) R(q, 10 + i * 3, M - 1, 1, 1, "#5a8ac8");
+      veredeln(c, .7); return c; })();
+  }
+  function flugzeugZeichnen(g, x, y, a, hoehe, farbe){
+    const c = flugzeugVonOben(farbe), s = 1 + hoehe * .5;
+    if (hoehe > 0){ g.save(); g.globalAlpha = .25 * (1 - hoehe * .6); g.translate(Math.round(x + hoehe * 22), Math.round(y + hoehe * 30)); g.rotate(a); g.filter = "brightness(0)"; g.drawImage(c, -20, -18); g.restore(); }
+    else { g.save(); g.globalAlpha = .22; g.translate(Math.round(x + 2), Math.round(y + 3)); g.rotate(a); g.filter = "brightness(0)"; g.drawImage(c, -20, -18); g.restore(); }
+    g.save(); g.translate(Math.round(x), Math.round(y - hoehe * 4)); g.rotate(a); g.scale(s, s); g.drawImage(c, -20, -18); g.restore();
+  }
+  function auto(g, x, y, farbe, links){ g.save(); g.translate(Math.round(x), Math.round(y)); if (links) g.scale(-1, 1); R(g, -7, 3, 15, 2, "rgba(0,0,0,.2)"); R(g, -7, -3, 14, 7, K); R(g, -6, -2, 12, 5, farbe); R(g, -3, -2, 5, 5, sh(farbe, 1.25)); R(g, 2, -2, 2, 5, "#8ac8e8"); R(g, -5, -2, 1, 5, "#8ac8e8"); R(g, 6, -2, 1, 1, "#fff8c0"); R(g, 6, 2, 1, 1, "#fff8c0"); g.restore(); }
+  function reisender(g, x, y, f, farbe, koffer){ R(g, x - 2, y + 1, 6, 2, "rgba(0,0,0,.2)"); R(g, x - 1, y - 8, 4, 4, "#f0c098"); R(g, x - 1, y - 9, 4, 2, ["#5e3a22", "#2b2420", "#d8a040", "#8a3a1a"][Math.abs(Math.round(x)) % 4]); R(g, x - 2, y - 4, 6, 4, farbe); R(g, x - 1 + (f ? 1 : 0), y, 1, 2, "#34507e"); R(g, x + 2 - (f ? 1 : 0), y, 1, 2, "#34507e"); if (koffer){ R(g, x + 4, y - 3, 4, 5, K); R(g, x + 5, y - 2, 2, 3, koffer); R(g, x + 5, y - 4, 2, 1, K); } }
+  /* Feste Teile pro Baustufe einmal malen */
+  const karteC = {};
+  function karteFest(st){
+    return karteC[st] ||= (() => { const [c, q] = leinwand(KW, KH);
+      grasKarte(q, KW, KH);
+      /* Strasse vom Tor */
+      if (st >= 4){ asphalt(q, 0, 172, KW, 22); R(q, 0, 171, KW, 1, "#c8c8c0"); R(q, 0, 194, KW, 1, "#c8c8c0"); for (let x = 4; x < KW; x += 16) R(q, x, 182, 8, 2, "#f8f8f0"); }
+      else { for (let x = 0; x < KW; x++){ const y = 178 + Math.round(Math.sin(x / 40) * 2); R(q, x, y, 1, 12, "#c8a87a"); R(q, x, y + 12, 1, 1, "#a8885a"); if (x % 5 === 0) R(q, x, y + 4, 1, 1, "#b8986a"); } }
+      /* Wald, solange nicht gerodet */
+      if (st < 1){ for (let k = 0; k < 70; k++){ const x = 30 + (k * 67) % 430, y = 30 + (k * 41) % 130; baumOben(q, x, y, .9 + (k % 3) * .15, k % 4 === 0 ? "nadel" : "laub"); }
+        for (const [x, y] of [[120, 60], [260, 120], [380, 80], [200, 40]]){ R(q, x, y, 12, 7, K); R(q, x + 1, y + 1, 10, 5, "#8a8a94"); R(q, x + 2, y + 1, 5, 2, "#b8b8c0"); } }
+      /* Zaun ums Flugfeld */
+      if (st >= 1){ for (let x = 36; x < 476; x += 6){ R(q, x, 14, 1, 4, "#9a9aa4"); R(q, x, 166, 1, 4, "#9a9aa4"); } R(q, 36, 15, 440, 1, "#c8c8d0"); R(q, 36, 167, 440, 1, "#c8c8d0"); for (let y = 14; y < 168; y += 6){ R(q, 36, y, 1, 4, "#9a9aa4"); R(q, 475, y, 1, 4, "#9a9aa4"); } }
+      /* Piste */
+      if (st >= 2){ asphalt(q, 40, 24, 432, 32); R(q, 40, 25, 432, 1, "#f0f0f0"); R(q, 40, 54, 432, 1, "#f0f0f0"); for (let x = 70; x < 440; x += 22) R(q, x, 39, 12, 2, "#f8f8f8");
+        for (let i = 0; i < 7; i++){ R(q, 44, 28 + i * 4, 10, 2, "#f8f8f8"); R(q, 458, 28 + i * 4, 10, 2, "#f8f8f8"); } text(q, "09", 58, 37, "#f8f8f8"); text(q, "27", 446, 37, "#f8f8f8");
+        /* Rollwege */
+        asphalt(q, 76, 56, 14, 12); asphalt(q, 420, 56, 14, 12); asphalt(q, 76, 62, 358, 12); R(q, 82, 68, 346, 1, "#f0c040"); R(q, 82, 56, 1, 12, "#f0c040"); R(q, 427, 56, 1, 12, "#f0c040"); }
+      /* Vorfeld */
+      if (st >= 4){ asphalt(q, 110, 74, 214, 20, true); for (const x of [150, 200, 250]){ R(q, x, 74, 1, 20, "#f0c040"); R(q, x - 8, 86, 17, 1, "#f0c040"); } }
+      /* Parkplatz, Bushaltestelle */
+      if (st >= 4){ asphalt(q, 40, 200, 80, 50, true); for (let x = 44; x < 118; x += 12){ R(q, x, 202, 1, 20, "#f8f8f8"); R(q, x, 226, 1, 20, "#f8f8f8"); } R(q, 40, 223, 80, 1, "#f8f8f8");
+        R(q, 130, 196, 26, 12, K); R(q, 131, 197, 24, 4, "#3a84c8"); R(q, 131, 201, 24, 6, "#b8d8f0"); text(q, "BUS", 136, 197, "#f8f8f8"); }
+      /* Bäume und Hecken unten */
+      for (let k = 0; k < 18; k++){ const x = 10 + k * 27 + (k % 3) * 3, y = 262 - (k % 2) * 4; if (x > 36 && x < 124 && st >= 4) continue; baumOben(q, x, y, 1.05, k % 5 === 2 ? "nadel" : "laub"); }
+      for (let x = 160; x < 470; x += 6){ if (st >= 4 && x > 196 && x < 270) continue; R(q, x, 212, 6, 6, "#2e6a2a"); R(q, x + 1, 211, 4, 2, "#4a8a3a"); }
+      return c; })();
+  }
+  /* Gebäude von oben (Dach sichtbar, Front nach Süden) */
+  const gebC = {};
+  function gebaeudeOben(art){
+    return gebC[art] ||= (() => {
+      if (art === "terminal"){ const [c, q] = leinwand(196, 76), x = 4, y = 4;
+        R(q, x, y, 186, 34, "#c8ccd4"); for (let i = 0; i < 186; i += 12) R(q, x + i, y, 1, 34, "#b8bcc4"); for (const sx of [24, 70, 116, 160]){ R(q, x + sx, y + 8, 18, 10, "#7ab0e0"); R(q, x + sx, y + 8, 18, 2, "#b8e0f8"); R(q, x + sx + 8, y + 8, 1, 10, "#5a8ac8"); }
+        R(q, x, y + 34, 186, 3, "#d84838"); R(q, x, y + 37, 186, 26, "#e8ecf0"); for (let i = 0; i < 20; i++){ R(q, x + 3 + i * 9, y + 40, 7, 20, "#5a8ac8"); R(q, x + 3 + i * 9, y + 40, 7, 6, "#9ad0f0"); R(q, x + 4 + i * 9, y + 41, 2, 14, "rgba(255,255,255,.35)"); }
+        R(q, x + 80, y + 48, 26, 15, "#3a5a8a"); R(q, x + 92, y + 48, 1, 15, K); R(q, x + 74, y + 46, 38, 2, "#3e2618"); R(q, x + 70, y + 28, 46, 8, "#3e2618"); text(q, "SONNWEID", x + 77, y + 30, "#f0c040");
+        veredeln(c, .8); return c; }
+      if (art === "turm"){ const [c, q] = leinwand(40, 110), cx = 20;
+        R(q, cx - 6, 50, 12, 56, "#e8e8ec"); R(q, cx + 3, 50, 3, 56, "#c8c8d0"); for (let y = 56; y < 104; y += 8) R(q, cx - 4, y, 3, 3, "#5a8ac8");
+        R(q, cx - 14, 28, 28, 22, "#3a3a44"); R(q, cx - 13, 30, 26, 16, "#5a8ac8"); R(q, cx - 13, 30, 26, 4, "#9ad0f0"); for (let i = 0; i < 5; i++) R(q, cx - 13 + i * 6, 30, 1, 16, "#2b2b34");
+        R(q, cx - 16, 24, 32, 5, "#e8e8ec"); R(q, cx - 16, 26, 32, 2, "#d84838"); R(q, cx - 1, 6, 2, 18, "#9a9aa4"); R(q, cx - 16, 46, 32, 4, "#c8c8d0"); R(q, cx - 8, 104, 16, 4, "#a8a8b0");
+        veredeln(c, .8); return c; }
+      if (art === "hangar"){ const [c, q] = leinwand(108, 80), x = 4, y = 4;
+        for (let i = 0; i < 48; i++){ const f = Math.sin(i / 47 * Math.PI); R(q, x, y + i, 100, 1, `rgb(${Math.round(150 + f * 60)},${Math.round(152 + f * 60)},${Math.round(160 + f * 58)})`); } for (let i = 0; i < 100; i += 10) R(q, x + i, y, 1, 48, "rgba(0,0,0,.12)");
+        R(q, x, y + 48, 100, 24, "#a8aab4"); R(q, x + 10, y + 52, 80, 20, "#2b2b34"); for (let i = 0; i < 8; i++) R(q, x + 10 + i * 10, y + 52, 1, 20, "#4a4a54"); R(q, x + 36, y + 40, 28, 6, "#3e2618"); text(q, "HANGAR", x + 39, y + 41, "#f8f8f8");
+        veredeln(c, .8); return c; }
+      if (art === "feuerwehr"){ const [c, q] = leinwand(56, 40); R(q, 4, 4, 48, 14, "#a83a2a"); R(q, 4, 18, 48, 16, "#e84838"); for (let i = 0; i < 3; i++){ R(q, 8 + i * 15, 21, 12, 13, "#3a3a44"); for (let k = 0; k < 4; k++) R(q, 8 + i * 15, 22 + k * 3, 12, 1, "#5a5a64"); } veredeln(c, .8); return c; }
+      if (art === "tank"){ const [c, q] = leinwand(52, 36); for (const x of [12, 36]){ kreis(q, x, 18, 11, "#d8d8dc"); kreis(q, x - 2, 16, 7, "#f0f0f4"); R(q, x - 1, 17, 3, 3, "#9a9aa4"); } veredeln(c, .8); return c; }
+      if (art === "bauwagen"){ const [c, q] = leinwand(40, 30); R(q, 4, 6, 28, 16, "#e8a020"); R(q, 4, 6, 28, 3, "#c88010"); R(q, 8, 12, 6, 5, "#8ac8e8"); R(q, 20, 11, 6, 11, "#8a5a20"); R(q, 6, 22, 4, 3, K); R(q, 26, 22, 4, 3, K); veredeln(c, .8); return c; }
+      if (art === "bagger"){ const [c, q] = leinwand(40, 30); R(q, 6, 20, 22, 5, K); R(q, 8, 12, 14, 9, "#f0c020"); R(q, 16, 9, 6, 6, "#8ac8e8"); R(q, 22, 8, 10, 2, "#e0a810"); R(q, 30, 8, 2, 10, "#e0a810"); R(q, 28, 18, 6, 4, "#5a5a64"); veredeln(c, .8); return c; }
+    })();
+  }
+  /* Rollweg-Strecke für startende Flugzeuge: [x, y, Winkel, Höhe] je Zeit 0..1 */
+  function startPfad(p, gx){
+    const P = [[gx, 84, -Math.PI / 2, 0], [gx, 68, -Math.PI / 2, 0], [gx + 10, 68, 0, 0], [427, 68, 0, 0], [427, 40, -Math.PI / 2, 0], [440, 40, Math.PI, 0], [260, 40, Math.PI, 0], [120, 40, Math.PI, .4], [-60, 30, Math.PI, 1]];
+    const T = [0, .1, .14, .4, .5, .54, .72, .85, 1];
+    let i = 0; while (i < T.length - 2 && p > T[i + 1]) i++; const u = (p - T[i]) / (T[i + 1] - T[i]), a = P[i], b = P[i + 1];
+    let da = b[2] - a[2]; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+    const uu = i >= 5 ? u * u : u;
+    return [a[0] + (b[0] - a[0]) * uu, a[1] + (b[1] - a[1]) * uu, a[2] + da * Math.min(1, u * 3), a[3] + (b[3] - a[3]) * u];
+  }
+  /* Ganze Karte zeichnen. info: { flaggen: [Leinwände], ich: {x,y,bild}, naechste } */
+  function karte(g, st, t, info = {}){
+    g.drawImage(karteFest(st), 0, 0);
+    const offen = st >= 6;
+    /* Pistenlichter */
+    if (st >= 2) for (let x = 44; x < 470; x += 16){ const an = offen ? Math.floor(t / 400 + x / 16) % 6 !== 0 : Math.floor(t / 700) % 2; R(g, x, 23, 2, 2, an ? "#f8e070" : "#8a7a40"); R(g, x, 55, 2, 2, an ? "#f8e070" : "#8a7a40"); }
+    /* Baustelle Stufe 1 */
+    if (st >= 1 && st < 6){ g.drawImage(gebaeudeOben("bauwagen"), 44, 126); g.drawImage(gebaeudeOben("bagger"), 90 + Math.round(Math.sin(t / 1500) * 6), 132); }
+    /* Hangar */
+    if (st >= 5){ const c = gebaeudeOben("hangar"); bodenSchatten(g, c, 352, 88); g.drawImage(c, 352, 88); const p = flugzeugVonOben("#d84838"); g.save(); g.beginPath(); g.rect(366, 144, 80, 20); g.clip(); g.translate(406, 160); g.rotate(-Math.PI / 2); g.drawImage(p, -20, -18); g.restore();
+      g.drawImage(gebaeudeOben("tank"), 404, 194); }
+    /* Terminal */
+    if (st >= 4){ const c = gebaeudeOben("terminal"); bodenSchatten(g, c, 120, 88); g.drawImage(c, 120, 88); }
+    /* Fluggastbrücken, Flugzeuge an den Gates */
+    if (offen){ for (const x of [150, 200, 250]){ R(g, x - 3, 78, 6, 16, K); R(g, x - 2, 78, 4, 16, "#c8ccd4"); R(g, x - 2, 78, 4, 1, "#e8ecf0"); }
+      g.drawImage(gebaeudeOben("feuerwehr"), 200, 196);
+      /* Flaggen der besuchten Länder vor dem Terminal */
+      (info.flaggen || []).slice(0, 10).forEach((fl, i) => { const x = 132 + i * 18, y = 166; R(g, x, y - 16, 1, 18, "#9a9aa4"); R(g, x - 1, y + 1, 3, 2, "rgba(0,0,0,.2)"); g.drawImage(fl, x + 1, y - 16 + Math.round(Math.sin(t / 500 + i)), 12, 9); });
+      /* Flugzeuge: zwei stehen, eines rollt und startet */
+      const zyk = (t % 48000) / 48000, gateRoll = 250;
+      const fl = info.flotte && info.flotte.length ? info.flotte : ["#d84838"], fa = i => fl[i % fl.length];
+      if (fl.length > 1) flugzeugZeichnen(g, 150, 70, Math.PI / 2, 0, fa(1)); if (fl.length > 2) flugzeugZeichnen(g, 200, 70, Math.PI / 2, 0, fa(2));
+      if (zyk < .78){ const [x, y, a, h] = startPfad(zyk / .78, gateRoll); flugzeugZeichnen(g, x, y, a, h, fa(0)); }
+      else { const q = (zyk - .78) / .22; flugzeugZeichnen(g, 520 - q * 260, 10 + q * 30, Math.PI, Math.max(0, 1 - q * 1.3), fa(3)); if (q > .8) flugzeugZeichnen(g, gateRoll, 70, Math.PI / 2, 0, fa(0)); }
+      /* Reisende mit Koffern zwischen Bus, Parkplatz und Terminal */
+      for (let k = 0; k < 7; k++){ const p = ((t / 22000) + k / 7) % 1, x = 60 + p * 150 + (k % 3) * 6, y = k % 2 ? 198 : 166 - (p > .6 ? (p - .6) * 30 : 0); reisender(g, x, y, Math.floor(t / 200 + k) % 2, ["#d84838", "#3a84c8", "#f0c040", "#4a9a3a", "#8060a8", "#e890b0", "#2a8a8a"][k], ["#d84838", "#f0c040", "#3a84c8"][k % 3]); }
+      /* Gepäckwagen auf dem Vorfeld */
+      const gx = 120 + ((t / 30) % 220); for (let i = 0; i < 3; i++){ R(g, gx - i * 9, 90, 7, 4, K); R(g, gx - i * 9 + 1, 90, 5, 3, ["#d84838", "#3a84c8", "#f0c040"][i]); }
+    }
+    /* Autos auf der Strasse */
+    if (st >= 4) for (let k = 0; k < 4; k++){ const dir = k % 2, x = dir ? KW + 20 - ((t / (40 + k * 7) + k * 120) % (KW + 40)) : ((t / (36 + k * 9) + k * 130) % (KW + 40)) - 20; auto(g, x, dir ? 177 : 188, ["#d84838", "#3a84c8", "#f8f8f8", "#f0c040"][k], dir); }
+    if (st >= 4) for (const [x, y, f] of [[48, 212, "#d84838"], [72, 212, "#3a84c8"], [96, 236, "#4a9a3a"], [60, 236, "#f0c040"]]){ g.save(); g.translate(x, y); g.rotate(Math.PI / 2); auto(g, 0, 0, f); g.restore(); }
+    /* Turm (steht vor dem Vorfeld) */
+    if (st >= 3){ const c = gebaeudeOben("turm"); bodenSchatten(g, c, 310, 52); g.drawImage(c, 310, 52); const a = t / 500; R(g, 330 + Math.round(Math.cos(a) * 6), 58, 3, 1, "#f8f8f8"); R(g, 330 - Math.round(Math.cos(a) * 6), 58, 3, 1, "#c8c8d0"); if (Math.floor(t / 600) % 2) R(g, 329, 57, 2, 2, "#f04030"); }
+    /* Windsack */
+    if (st >= 2){ R(g, 462, 66, 1, 20, "#9a9aa4"); for (let i = 0; i < 4; i++) R(g, 463, 66 + i * 2, 10 - i * 2 + Math.round(Math.sin(t / 220 + i)), 2, i % 2 ? "#f8f8f8" : "#e85a3a"); }
+    /* Tor zum Dorf */
+    R(g, 2, 160, 8, 40, K); R(g, 3, 161, 6, 38, "#e8e4dc"); R(g, 2, 158, 10, 4, "#d84838"); R(g, 12, 150, 30, 12, K); R(g, 13, 151, 28, 10, "#5aa843"); text(g, "DORF", 19, 154, "#f8f8f8"); R(g, 14, 162, 1, 8, K);
+    /* Bauschild für die nächste Stufe */
+    const n = info.naechste; if (n && ZONEN[n]){ const [x, y, w, h] = ZONEN[n], blink = Math.floor(t / 500) % 2;
+      for (let i = 0; i < w; i += 6){ R(g, x + i, y, 3, 1, blink ? "#f0c040" : "#f8f8f8"); R(g, x + i, y + h, 3, 1, blink ? "#f0c040" : "#f8f8f8"); } for (let i = 0; i < h; i += 6){ R(g, x, y + i, 1, 3, blink ? "#f0c040" : "#f8f8f8"); R(g, x + w, y + i, 1, 3, blink ? "#f0c040" : "#f8f8f8"); }
+      const sx = x + w / 2 - 14, sy = y + h / 2 - 16 + Math.round(Math.sin(t / 300) * 1.5); R(g, sx + 13, sy + 16, 2, 12, "#6a4228"); R(g, sx - 1, sy - 1, 30, 18, K); R(g, sx, sy, 28, 16, "#f0c040"); R(g, sx, sy, 28, 1, "#f8e080"); text(g, "BAU " + n, sx + 3, sy + 2, "#3e2618"); for (let i = 0; i < 6; i++) R(g, sx + 2 + i * 4, sy + 10, 2, 3, i % 2 ? "#3e2618" : "#f0c040"); }
+    /* eigene Figur */
+    if (info.ich && info.ich.bild){ const { x, y, bild } = info.ich; R(g, Math.round(x) - 5, Math.round(y), 10, 2, "rgba(0,0,0,.25)"); g.drawImage(bild, Math.round(x) - 7, Math.round(y) - 17); }
+    /* Wolkenschatten ziehen über die Karte */
+    g.save(); g.globalAlpha = .08; for (let k = 0; k < 3; k++){ const x = ((t / (90 + k * 30)) + k * 200) % (KW + 160) - 80; oval(g, Math.round(x), 60 + k * 70, 50, 16, "#000"); } g.restore();
+  }
+
+  /* ================= Länder von oben (Pipo 19.12.: «die Länder auch von oben gesehen», «dass man dort auch Dinge bauen kann») =================
+     480×272 wie die Flughafen-Karte. Boden je Landschaft, Wasser unten (Meer mit Strand oder Fluss), Bauplätze für Häuser,
+     Sehenswürdigkeit, Marktstand und Brunnen. Häuser und Sehenswürdigkeiten wie im Dorf: Boden von oben, Gebäude von vorne. */
+  const LW = 640;
+  const LB = {   /* Boden 1, Boden 2, Baumart, Deko */
+    huegel: [[96, 168, 72], [84, 152, 62], "laub", "blumen"], mittelmeer: [[150, 170, 80], [136, 156, 72], "zypresse", "steine"], alpen: [[92, 164, 70], [80, 150, 62], "nadel", "blumen"],
+    kueste: [[140, 168, 82], [126, 154, 74], "laub", "steine"], insel: [[196, 184, 130], [182, 170, 118], "oliv", "steine"], flach: [[100, 176, 74], [88, 162, 66], "laub", "tulpen"],
+    gruen: [[70, 160, 62], [60, 146, 54], "laub", "mauer"], fjord: [[72, 140, 70], [62, 128, 62], "nadel", "steine"], wald: [[80, 150, 64], [70, 138, 56], "nadel", "pilze"],
+    lava: [[100, 112, 98], [86, 96, 86], "", "lava"], schnee: [[236, 240, 246], [218, 226, 238], "schneetanne", "schnee"], stadt: [[96, 164, 72], [84, 150, 64], "laub", "blumen"],
+    kappadokien: [[208, 176, 128], [194, 162, 116], "oliv", "kegel"], wueste: [[228, 198, 134], [214, 184, 120], "palme", "duene"], kap: [[150, 164, 90], [136, 150, 82], "laub", "blumen"],
+    savanne: [[200, 176, 96], [186, 162, 86], "akazie", "gras"], tropen: [[70, 160, 70], [60, 146, 62], "palme", "blumen"], kirsch: [[100, 170, 80], [88, 156, 70], "kirsch", "steine"],
+    berge: [[96, 156, 76], [84, 142, 68], "nadel", "bambus"], trocken: [[200, 168, 104], [186, 154, 94], "palme", "steine"], reis: [[92, 176, 84], [80, 162, 76], "palme", "reis"],
+    atoll: [[240, 226, 172], [228, 212, 160], "palme", "muscheln"], wuestenstadt: [[232, 204, 140], [218, 190, 128], "palme", "duene"], kalifornien: [[176, 170, 96], [162, 156, 88], "palme", "steine"],
+    yucatan: [[80, 150, 66], [70, 138, 58], "palme", "blumen"], regenwald: [[52, 132, 58], [44, 118, 50], "urwald", "farn"], anden: [[150, 150, 92], [136, 138, 84], "", "steine"],
+    outback: [[204, 122, 70], [190, 110, 62], "eukalyptus", "steine"]
+  };
+  const LK = {   /* Bauplätze: Fusspunkt, Antipp-Fläche */
+    haus: [[110, 124], [160, 124], [210, 124], [110, 204], [160, 204]],
+    wz: [386, 198], markt: [262, 204], brunnen: [266, 120],
+    tun: [[84, 62], [234, 58], [332, 218]], schild: [66, 112], landen: [28, 150]
+  };
+  const LK_HIT = { wz: [300, 46, 176, 156], markt: [240, 170, 46, 38], brunnen: [248, 86, 38, 38], haus: i => [LK.haus[i][0] - 4, LK.haus[i][1] - 48, 40, 50] };
+  const frei = (x, y) => !(x > 0 && x < 64 && y > 20 && y < 210) && !(x > 86 && x < 300 && y > 64 && y < 216) && !(x > 290 && x < 484 && y > 40 && y < 214) && !(x > 52 && x < 100 && y > 80 && y < 130);
+  function baumArt(q, art, x, y, s){
+    const sch = () => R(q, x - 5, y + 1, 12, 3, "rgba(0,0,0,.18)");
+    if (!art) return;
+    if (art === "nadel" || art === "zypresse" || art === "schneetanne"){ sch(); R(q, x - 1, y - 2, 2, 4, "#5a3a22"); const w = art === "zypresse" ? 3 : 6;
+      for (let i = 0; i < 5; i++){ const b = Math.max(1, Math.round((w - i * (w / 6)) * s)); R(q, x - b, y - 4 - i * 3, b * 2 + 1, 4, i % 2 ? "#1e5a2e" : "#2a6a3a"); if (art === "schneetanne") R(q, x - b, y - 4 - i * 3, b * 2 + 1, 1, "#f4f8fc"); }
+      R(q, x, y - 20, 1, 3, art === "schneetanne" ? "#f4f8fc" : "#3a7a46"); return; }
+    if (art === "palme"){ sch(); for (let i = 0; i < 14; i++) R(q, x + Math.round(Math.sin(i / 5) * 2), y - i, 2, 1, i % 3 ? "#8a6a3a" : "#6a4a28"); const tx = x + 1, ty = y - 15;
+      for (const [dx, dy] of [[-7, 2], [7, 2], [-5, -3], [5, -3], [0, -5]]){ for (let k = 0; k <= 6; k++) R(q, tx + Math.round(dx * k / 6), ty + Math.round(dy * k / 6 + (k * k) / 14), 2, 2, k % 2 ? "#2e8a3a" : "#4aa84a"); } R(q, tx - 1, ty, 3, 2, "#6a4a28"); return; }
+    if (art === "akazie"){ sch(); R(q, x, y - 10, 2, 11, "#6a4a28"); R(q, x - 3, y - 12, 2, 4, "#6a4a28"); oval(q, x + 1, y - 14, 10, 3, "#4a7a2e"); oval(q, x, y - 15, 8, 2, "#6a9a3e"); return; }
+    if (art === "kaktus"){ R(q, x, y - 10, 3, 11, "#3a8a3a"); R(q, x - 3, y - 7, 2, 4, "#3a8a3a"); R(q, x + 4, y - 8, 2, 5, "#3a8a3a"); return; }
+    const kr = { laub: ["#2b5a24", "#3f7a2e", "#5a9a3e"], oliv: ["#5a6a3a", "#7a8a52", "#9aa86a"], kirsch: ["#c86a8a", "#e890b0", "#f8c0d4"], urwald: ["#1e4a1e", "#2e6a2a", "#4a8a3a"], eukalyptus: ["#5a7a5a", "#7a9a72", "#9ab88a"] }[art] || ["#2b5a24", "#3f7a2e", "#5a9a3e"];
+    sch(); R(q, x - 1, y - 4, 3, 5, "#6a4228"); const r = Math.round(7 * s); kreis(q, x, y - 9, r, kr[0]); kreis(q, x - 1, y - 10, r - 1, kr[1]); kreis(q, x - 2, y - 12, Math.max(2, r - 4), kr[2]);
+  }
+  const landBoden = {};
+  function landKarteFest(L){
+    return landBoden[L.k] ||= (() => { const [c, q] = leinwand(LW, KH), [A, Bc, baumT, deko] = LB[L.land] || LB.huegel, id = q.createImageData(LW, KH), d = id.data;
+      /* Wiese genau wie im Dorf (2-Pixel-Raster, grosse Flecken, Büschel), nur in den Farben des Landes */
+      const hex = a => "#" + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+      const gruen = A[1] > A[0] + 30 && A[1] > A[2] + 40, PAL = gruen ? ["#4e9a3a", "#5aa843", "#68b84c", "#3f8530"] : [hex(Bc), hex(A.map((v, i) => (v + Bc[i]) / 2)), hex(A), hex(Bc.map(v => v * .84))];
+      const BU = gruen ? ["#3f8530", "#78c45a", "#4e9a3a"] : [hex(Bc.map(v => v * .78)), hex(A.map(v => v * 1.12)), hex(Bc.map(v => v * .9))];
+      const nz = window.KlassenHof && KlassenHof._innen ? KlassenHof._innen().noise : ((x, y) => (Math.sin(x * 1.7 + y * .9) + Math.sin(x * .6 - y * 1.3)) / 4 + .5);
+      let sd = L.k.charCodeAt(0) * 31 + L.k.charCodeAt(1); const rn = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+      for (let y = 0; y < KH; y += 2) for (let x = 0; x < LW; x += 2){ const n = nz(x / 46, y / 46) * .7 + nz(x / 13, y / 13) * .3 + ((x + y) % 4 ? 0 : .03); const c = n > .64 ? PAL[2] : n > .44 ? PAL[1] : n > .3 ? PAL[0] : PAL[3];
+        const k = (y * LW + x) * 4, rgb = [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+        for (const o of [0, 4, LW * 4, LW * 4 + 4]){ d[k + o] = rgb[0]; d[k + o + 1] = rgb[1]; d[k + o + 2] = rgb[2]; d[k + o + 3] = 255; } }
+      q.putImageData(id, 0, 0);
+      for (let k = 0; k < LW * KH / 52; k++){ const gx = Math.floor(rn() * LW), gy = Math.floor(rn() * KH); R(q, gx, gy, 1, 2, BU[0]); R(q, gx + 1, gy - 1, 1, 2, BU[1]); R(q, gx + 2, gy, 1, 2, BU[2]); }
+      const sand = L.land === "wueste" || L.land === "wuestenstadt" || L.land === "atoll", weg = sand ? "#c8a878" : L.land === "schnee" ? "#c8d4e0" : L.land === "outback" ? "#a85a32" : "#c8a87a", wegD = sand ? "#a88858" : L.land === "schnee" ? "#a8b8c8" : L.land === "outback" ? "#8a4a28" : "#a8885a";
+      /* Wasser unten: Meer mit Strand oder Fluss mit Ufer */
+      const meer = L.wasser === "Meer";
+      for (let x = 0; x < LW; x++){ const w = 228 + Math.round(Math.sin(x / 31) * 4 + Math.sin(x / 11) * 1.5);
+        if (meer){ R(q, x, w - 12, 1, 12, x % 3 ? "#e8d8a8" : "#dcc898"); R(q, x, w - 13, 1, 1, "#c8b888"); }
+        else { R(q, x, w - 3, 1, 3, "#6a5a3a"); R(q, x, w - 4, 1, 1, "#4a7a3a"); }
+        for (let y = w; y < KH; y++){ const tief = (y - w) / (KH - w); R(q, x, y, 1, 1, (tief + ((x * 3 + y * 5) % 7) / 30) > BAY[y & 3][x & 3] * .8 + .25 ? (meer ? "#2e6eb8" : "#3a78b0") : (meer ? "#4a90d0" : "#5a98c8")); }
+        R(q, x, w, 1, 1, "#a8d8f8"); }
+      if (!meer){ for (let x = 0; x < LW; x += 1) if (x % 9 < 2) R(q, x, 268, 1, 1, "#3a78b0"); }
+      /* Landeplatz links: kurze Piste */
+      for (let y = 24; y < 206; y++) for (let x = 8; x < 50; x++) R(q, x, y, 1, 1, ((x * 7 + y * 13) % 9 === 0) ? "#5a5a64" : ((x + y) & 3) ? "#686872" : "#62626c");
+      R(q, 8, 24, 1, 182, "#e8e8e8"); R(q, 49, 24, 1, 182, "#e8e8e8"); for (let y = 36; y < 196; y += 18) R(q, 28, y, 2, 10, "#f8f8f8"); for (let i = 0; i < 5; i++){ R(q, 12 + i * 7, 28, 4, 6, "#f8f8f8"); R(q, 12 + i * 7, 196, 4, 6, "#f8f8f8"); }
+      if (meer){ for (let x = 30; x < 46; x++) R(q, x, 214, 1, 40, x % 4 ? "#a8743f" : "#8a5a32"); R(q, 30, 214, 16, 1, "#c8945f"); }
+      /* Wege */
+      /* Wege wie im Dorf: 2-Pixel-Raster in drei Tönen, Steinchen, Fahrspuren */
+      const WG = sand ? ["#c8a468", "#a8844c", "#b8945a"] : L.land === "schnee" ? ["#e0e8f0", "#b8c4d0", "#ccd6e0"] : L.land === "outback" ? ["#c0703e", "#9a5430", "#ac6036"] : ["#d0a868", "#b48a50", "#c49a5c"];
+      const wegR = (x, y, w, h) => { for (let yy = 0; yy < h; yy += 2) for (let xx = 0; xx < w; xx += 2){ const n = nz((x + xx) / 7, (y + yy) / 7); R(q, x + xx, y + yy, 2, 2, n > .66 ? WG[0] : n < .3 ? WG[1] : WG[2]); }
+        for (let k = 0; k < w * h / 50; k++) R(q, x + Math.floor(rn() * w), y + Math.floor(rn() * h), 2, 1, rn() < .5 ? wegD : WG[0]);
+        for (let k = 0; k < w * h / 300; k++){ const sx = x + Math.floor(rn() * (w - 2)), sy = y + Math.floor(rn() * (h - 2)); R(q, sx, sy, 2, 1, "#9a9aa4"); R(q, sx, sy + 1, 2, 1, "#6a6a74"); }
+        if (w > h * 3){ R(q, x, y + 3, w, 1, wegD); R(q, x, y + h - 4, w, 1, wegD); } };
+      wegR(50, 142, 300, 12); wegR(96, 154, 8, 60); wegR(276, 130, 10, 12); wegR(250, 154, 10, 34); wegR(56, 112, 10, 30);
+      /* Deko */
+      for (let k = 0; k < 160; k++){ const x = (k * 97 + 13) % LW, y = 8 + (k * 59) % 200; if (!frei(x, y)) continue;
+        if (deko === "blumen" || deko === "tulpen" && k % 3){ if (deko === "tulpen"){ const f = ["#e83a3a", "#f0c040", "#e890b0", "#f8f8f8"][Math.floor(x / 60) % 4]; for (let i = 0; i < 6; i++){ R(q, x + i * 3, y, 1, 3, "#3a7a2e"); R(q, x + i * 3, y - 1, 2, 2, f); } } else { R(q, x, y, 1, 2, "#3f8a34"); R(q, x, y - 1, 2, 1, ["#f8f0a0", "#f8b0c8", "#ffffff", "#b0c0f8"][k % 4]); } }
+        else if ((deko === "steine" || deko === "lava") && k % 3 === 0) { R(q, x, y, 6, 4, "#2b2b34"); R(q, x + 1, y, 4, 3, deko === "lava" ? "#4a4a52" : "#9a9aa4"); R(q, x + 1, y, 2, 1, deko === "lava" ? "#6a6a72" : "#c8c8d0"); if (deko === "lava" && k % 9 === 0) R(q, x + 2, y + 1, 2, 1, "#e85a2a"); }
+        else if (deko === "gras" || deko === "farn"){ for (let i = -2; i <= 2; i++) R(q, x + i, y - Math.abs(2 - Math.abs(i)) - 1, 1, 3, deko === "farn" ? "#2e7a2e" : "#c8a850"); }
+        else if (deko === "duene"){ oval(q, x, y, 12, 3, "#f0d498"); R(q, x - 8, y + 2, 16, 1, "#c8a870"); }
+        else if (deko === "schnee"){ oval(q, x, y, 8, 3, "#ffffff"); R(q, x - 5, y + 2, 10, 1, "#c8d4e4"); }
+        else if (deko === "muscheln"){ R(q, x, y, 2, 2, "#f8e0d0"); R(q, x, y, 1, 1, "#e8a890"); }
+        else if (deko === "reis"){ for (let i = 0; i < 4; i++) R(q, x - 8, y + i * 3, 18, 1, i % 2 ? "#6ac85a" : "#4aa84a"); R(q, x - 9, y - 1, 20, 1, "#8a7a4a"); }
+        else if (deko === "pilze"){ R(q, x, y, 1, 2, "#f8f0e0"); R(q, x - 1, y - 1, 3, 1, "#d83a2e"); }
+        else if (deko === "mauer"){ for (let i = 0; i < 16; i++) R(q, x + i, y + (i % 2), 1, 2, i % 3 ? "#9a9aa4" : "#7a7a84"); }
+        else if (deko === "kegel"){ dreieck(q, x - 6, y - 14, 12, 14, "#e0c090"); R(q, x - 1, y - 6, 2, 3, "#5a3a22"); }
+        else if (deko === "bambus"){ for (let i = 0; i < 4; i++) R(q, x + i * 2, y - 12, 1, 12, "#6aa84a"); } }
+      /* Bäume: oben und zwischen den Plätzen, nach unten sortiert */
+      const bs = []; for (let k = 0; k < 90; k++){ const x = 10 + (k * 131) % 620, y = 18 + (k * 71) % 190; if (frei(x, y) && frei(x + 6, y) && frei(x - 6, y)) bs.push([x, y, .85 + (k % 4) * .1]); }
+      const dorfBaum = window.KlassenHof && KlassenHof._innen && KlassenHof._innen().baumBild;
+      bs.sort((a, b) => a[1] - b[1]).forEach(([x, y, s], i) => { if (dorfBaum && (baumT === "laub" || baumT === "nadel")) q.drawImage(dorfBaum(baumT === "nadel" || i % 5 === 0 ? "tanne" : "laub", i % 5), x - 12, y - 28); else baumArt(q, baumT, x, y, s); });
+      const busch = window.KlassenHof && KlassenHof._innen && KlassenHof._innen().buschBild;
+      if (busch && (gruen || L.land === "kap" || L.land === "mittelmeer")) for (let k = 0; k < 26; k++){ const x = 8 + (k * 151) % 460, y = 20 + (k * 89) % 190; if (frei(x, y) && frei(x + 14, y + 10)) q.drawImage(busch(k % 6), x, y); }
+      if (L.land === "wueste" || L.land === "kalifornien" || L.land === "yucatan") for (const [x, y] of [[300, 30], [460, 28], [76, 30]]) baumArt(q, "kaktus", x, y, 1);
+      return c; })();
+  }
+  /* Marktstand mit Dach in den Landesfarben, Brunnen */
+  function marktstand(g, L, x, y, t){
+    const fl = flagge(L), fq = fl.getContext("2d"), f1 = fq.getImageData(4, 4, 1, 1).data, f2 = fq.getImageData(28, 20, 1, 1).data, c1 = `rgb(${f1[0]},${f1[1]},${f1[2]})`, c2 = `rgb(${f2[0]},${f2[1]},${f2[2]})`;
+    R(g, x - 16, y - 1, 34, 3, "rgba(0,0,0,.2)"); R(g, x - 15, y - 14, 1, 14, "#6a4228"); R(g, x + 15, y - 14, 1, 14, "#6a4228"); R(g, x - 14, y - 8, 29, 8, "#a8743f"); R(g, x - 14, y - 8, 29, 1, "#c8945f");
+    for (let i = 0; i < 6; i++) R(g, x - 12 + i * 5, y - 10, 3, 2, ["#e83a3a", "#f0c040", "#6ac84a", "#f8a040", "#8a5ac8", "#e8e0c8"][(i + L.k.charCodeAt(0)) % 6]);
+    for (let i = 0; i < 8; i++) R(g, x - 17 + i * 4, y - 22, 4, 7, i % 2 ? c1 : c2); R(g, x - 17, y - 16, 32, 1, K); for (let i = 0; i < 8; i++) R(g, x - 17 + i * 4, y - 15, 4, 1, i % 2 ? c1 : c2);
+  }
+  function brunnen(g, x, y, t){ R(g, x - 13, y - 1, 28, 3, "rgba(0,0,0,.2)"); oval(g, x, y - 6, 14, 6, "#8a8a94"); oval(g, x, y - 7, 12, 5, "#b8b8c0"); oval(g, x, y - 7, 10, 4, "#4a90d0"); R(g, x - 1, y - 18, 3, 11, "#a8a8b0");
+    for (let k = 0; k < 6; k++){ const a = k / 6 * Math.PI * 2 + t / 400, r = (t / 60 + k * 3) % 8; R(g, Math.round(x + Math.cos(a) * r), Math.round(y - 18 + r * r / 8), 1, 1, "#c8e8f8"); } R(g, x - 2, y - 20, 5, 2, "#c8e8f8"); }
+  function bauplatz(g, x, y, w, t, gross, ohneSchild){ const h = gross ? 22 : 10; R(g, x, y - h, w, h, "#a8743f"); for (let k = 0; k < w * h / 18; k++) R(g, x + (k * 37) % w, y - h + (k * 23) % h, 1, 1, "#8a5a32");
+    for (const [px, py] of [[x, y - h], [x + w - 2, y - h], [x, y - 2], [x + w - 2, y - 2]]) R(g, px, py - 3, 2, 5, "#6a4228"); R(g, x, y - h - 1, w, 1, "#e85a3a");
+    if (ohneSchild) return; const bl = Math.floor(t / 600) % 2, sx = x + w / 2 - 9, sy = y - h - 16; R(g, sx + 8, sy + 10, 2, 8, "#6a4228"); R(g, sx - 1, sy - 1, 20, 12, K); R(g, sx, sy, 18, 10, bl ? "#f0c040" : "#f8d860"); text(g, "BAU", sx + 4, sy + 3, "#3e2618"); }
+  const vorC = {};
+  const vorschau = L => vorC[L.k] ||= (() => { const [c, q] = leinwand(184, 150); himmelFein && R(q, 0, 0, 184, 150, "#a8d8f0"); sehensFein(q, L.wz[1], 92, 146, 0); return c; })();
+  /* Ganze Länderkarte. v = Stand des Landes, info = { ich, andere:[{x,y,bild}], tun:{}, tiere } */
+  function landKarte(g, L, v, t, info = {}){
+    g.drawImage(landKarteFest(L), 0, 0);
+    const obj = [];
+    /* Flugzeug oder Schiff */
+    if (info.mit === "schiff") obj.push({ y: 250, d: () => schiff(g, 14, 238, t, false) });
+    else obj.push({ y: 170, d: () => flugzeugZeichnen(g, 28, 150, -Math.PI / 2, 0, info.farbe || "#d84838") });
+    /* Fahne und Schild «Zuerst hier» */
+    const [fx, fy] = LK.schild; obj.push({ y: fy, d: () => { R(g, fx, fy - 30, 1, 30, "#c8c8d0"); R(g, fx + 1, fy - 31, 18, 14, K); g.drawImage(flagge(L), fx + 2, fy - 30 + Math.round(Math.sin(t / 500)), 16, 12);
+      R(g, fx + 8, fy - 14, 34, 16, K); R(g, fx + 9, fy - 13, 32, 14, "#e8d0a0"); R(g, fx + 9, fy - 13, 32, 1, "#f8e8c0"); text(g, "ZUERST", fx + 13, fy - 11, "#5a3a22"); text(g, (v.wer || "-").toUpperCase().slice(0, 7), fx + 12, fy - 5, "#3e2618"); } });
+    /* Häuser (bis 5) */
+    LK.haus.forEach(([x, y], i) => obj.push({ y, d: () => i < (v.h || 0) ? hausFein(g, L.haus[1], x, y) : i === (v.h || 0) ? bauplatz(g, x, y, 32, t) : (R(g, x + 6, y - 4, 20, 3, "rgba(0,0,0,.08)")) }));
+    /* Sehenswürdigkeit */
+    obj.push({ y: LK.wz[1], d: () => { if (v.wz) sehensFein(g, L.wz[1], LK.wz[0], LK.wz[1], t); else { bauplatz(g, 316, LK.wz[1], 140, t, true, true); const vor = vorschau(L), sx = LK.wz[0] - 36, sy = LK.wz[1] - 96;
+      R(g, sx + 34, sy + 56, 3, 20, "#6a4228"); R(g, sx - 2, sy - 2, 76, 62, K); R(g, sx - 1, sy - 1, 74, 60, "#f0c040"); R(g, sx + 1, sy + 1, 70, 48, "#a8d8f0"); g.drawImage(vor, sx + 6, sy + 1, 60, 48); text(g, "BAUPLATZ", sx + 20, sy + 51, "#3e2618"); } } });
+    obj.push({ y: LK.markt[1], d: () => v.markt ? marktstand(g, L, LK.markt[0], LK.markt[1], t) : bauplatz(g, LK.markt[0] - 14, LK.markt[1], 28, t) });
+    obj.push({ y: LK.brunnen[1], d: () => v.brunnen ? brunnen(g, LK.brunnen[0], LK.brunnen[1], t) : bauplatz(g, LK.brunnen[0] - 12, LK.brunnen[1], 24, t) });
+    /* Tiere des Landes laufen über die Wiese */
+    const tl = LAND_TIERE[L.k] || []; tl.slice(0, 3).forEach((art, i) => { const p = ((t / (26000 + i * 7000)) + i * .37) % 2, u = p < 1 ? p : 2 - p, x = 300 - 220 * u + i * 30, y = [40, 84, 74][i] + i * 4;
+      obj.push({ y, d: () => tierFein(g, art, x, y, Math.floor(t / 220) % 2, p < 1) }); });
+    /* Dinge zum Tun: blinkende Kreise */
+    LK.tun.forEach(([x, y], i) => { if ((info.tun || {})[i]) return; const s = 1 + Math.sin(t / 250 + i) * .5;
+      obj.push({ y, d: () => { R(g, x - 7, y - 1, 15, 3, "rgba(0,0,0,.2)"); kreis(g, x, y - 8, 7 + Math.round(s), K); kreis(g, x, y - 8, 6 + Math.round(s), "#f0c040"); kreis(g, x, y - 8, 3, "#f8f0c0"); R(g, x - 1, y - 9, 3, 3, "#c88a10"); } }); });
+    /* Kinder */
+    for (const k of info.andere || []) obj.push({ y: k.y, d: () => { R(g, Math.round(k.x) - 5, Math.round(k.y), 10, 2, "rgba(0,0,0,.25)"); g.drawImage(k.bild, Math.round(k.x) - 7, Math.round(k.y) - 17); } });
+    if (info.ich && info.ich.bild) obj.push({ y: info.ich.y, d: () => { const { x, y, bild } = info.ich; R(g, Math.round(x) - 5, Math.round(y), 10, 2, "rgba(0,0,0,.25)"); g.drawImage(bild, Math.round(x) - 7, Math.round(y) - 17); } });
+    obj.sort((a, b) => a.y - b.y).forEach(o => o.d());
+    /* Wellen und Glitzern */
+    for (let k = 0; k < 14; k++){ const x = (k * 71 + Math.floor(t / 90)) % LW, y = 236 + (k * 13) % 30; if (Math.floor(t / 300 + k) % 3) R(g, x, y, 3, 1, "#c8e8f8"); }
+    g.save(); g.globalAlpha = .07; for (let k = 0; k < 3; k++){ const x = ((t / (100 + k * 30)) + k * 200) % (LW + 160) - 80; oval(g, Math.round(x), 50 + k * 70, 50, 16, "#000"); } g.restore();
+  }
+
+  window.FlugBild = { landKarte, LW, LK, LK_HIT, flugzeugZeichnen, flugzeugVonOben, karte, KW, KH, ZONEN, HOT, text, R, K, kreis, oval, dreieck, flugzeug, flugzeugOben, schiff, flughafen, landschaft: landschaftFein, baeume, baum, haus: hausFein, sehens: sehensFein, flagge, umriss, welt: weltFein, tiereLand, tierFein, wolke, voegel, sonneFein, himmelFein, veredeln, sprite, bodenSchatten, leinwand, HAUS, SEH, LAND };
 })();
