@@ -651,3 +651,76 @@ label.fr-tut-lehrer{display:block}
 .fr-frage .fr-knoepfe{justify-content:center}
 .fr-knopf.gefahr{background:#5a2e26;color:#ffd9cf}
 .fr-knopf.gefahr:hover{background:#7a3a2e}
+
+/* ---------- Spieltisch «Arena» (19.12.2026): eigener Steinplatz, Porträts, Sprechblase, grosser Weiter-Knopf ---------- */
+.fr-tisch.arena{position:relative;background:#1b1814 url(platz.svg?v=2) center/cover no-repeat}
+.fr-tisch.arena .fr-seite-feld{background:rgba(20,17,14,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.fr-tisch.arena .fr-seite-feld.fr-p1{background:rgba(40,30,55,.25)}
+.fr-tisch.arena .fr-info{position:relative;background:rgba(28,24,20,.82);border-radius:40px;padding:4px 14px 4px 4px;backdrop-filter:blur(3px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.fr-tisch.arena .fr-info.aktiv{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.25),0 4px 14px rgba(0,0,0,.35)}
+.fr-portrait{display:block;width:52px;height:52px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#f6efe2,#d9c9ad);border:3px solid #c9a14a;box-shadow:0 2px 6px rgba(0,0,0,.4);overflow:hidden}
+.fr-portrait svg{width:100%;height:100%;display:block}
+.fr-p1 .fr-portrait,.fr-info:not(.fr-p0) .fr-portrait{border-color:#8f7bb0}
+.fr-tisch.arena .fr-leben{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:54px;height:40px;padding:0 10px;border-radius:20px;background:linear-gradient(#3a302a,#241e19);border:2px solid #c9a14a;color:#fff;font-size:21px;text-shadow:0 1px 0 #000}
+.fr-tisch.arena .fr-leben .fr-ic svg{fill:#ff6e5a}
+.fr-stapel{position:relative;display:inline-flex;align-items:center;background:none;border:0;padding:0 4px 0 0;color:var(--ink)}
+.fr-stapel .fr-rueckseite{width:24px;border-width:1.5px;box-shadow:1px 1px 0 rgba(0,0,0,.4)}
+.fr-stapel .fr-rueckseite + .fr-rueckseite{margin-left:-20px;transform:translate(2px,-2px)}
+.fr-stapel b{margin-left:6px;font-size:13px}
+.fr-info.fr-p0 .fr-stapel,.fr-stapel:hover{cursor:pointer}
+.fr-tisch.arena .fr-oben{position:relative;z-index:6}
+.fr-tisch.arena .fr-name{white-space:nowrap}
+.fr-sprech{position:absolute;left:58px;top:calc(100% + 6px);z-index:5;background:#fffaf0;color:#1d1a17;font-weight:700;font-size:14px;padding:7px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:none;animation:frSprech 3.8s forwards}
+.fr-sprech::before{content:"";position:absolute;left:-2px;top:-8px;border:9px solid transparent;border-bottom-color:#fffaf0;border-left-width:4px}
+@keyframes frSprech{0%{opacity:0;transform:scale(.6)}6%{opacity:1;transform:scale(1.06)}10%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+.fr-tisch.arena .fr-steuer{background:rgba(28,24,20,.86);backdrop-filter:blur(3px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.fr-tisch.arena .fr-steuer .fr-knopf.haupt{background:linear-gradient(#f39a3c,#d9642a);border-radius:999px;padding:13px 26px;font-size:17px;font-weight:800;letter-spacing:.01em;box-shadow:0 4px 0 #8f3d18,0 6px 16px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.fr-tisch.arena .fr-steuer .fr-knopf.haupt:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #8f3d18}
+/* Phase im Weiter-Kasten (Pipo 19.12.: Balken in der Mitte «sieht komisch aus»): Name + schmale Fortschrittsstriche */
+.fr-tisch.arena .fr-steuer .fr-schritte{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;width:auto;max-width:none;margin:0;padding:0 0 6px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);border-radius:0;box-shadow:none;overflow:visible;font-size:12px}
+.fr-tisch.arena .fr-steuer .fr-schritte::before{content:attr(data-name);flex:none;margin-right:8px;color:var(--gold);font-weight:800;font-size:12.5px;letter-spacing:.02em}
+.fr-tisch.arena .fr-steuer .fr-schritte span{display:block;flex:1 1 0;min-width:6px;max-width:34px;height:5px;padding:0;margin:0;border-radius:3px;font-size:0;background:#4a433c;border:0}
+.fr-tisch.arena .fr-steuer .fr-schritte span.vorbei{background:#8a7240}
+.fr-tisch.arena .fr-steuer .fr-schritte span.an{background:var(--gold);height:7px;box-shadow:0 0 6px rgba(242,182,50,.6)}
+.fr-tisch.arena .fr-steuer .fr-schritte span.fr-klein:not(.an){display:none}
+.fr-deckfaecher{display:flex;flex-wrap:wrap;gap:0;padding:10px 10px 20px 30px}
+.fr-deckfaecher .fr-karte{width:110px;margin-left:-26px;margin-top:-10px;transition:transform .15s;box-shadow:-4px 4px 10px rgba(0,0,0,.45)}
+.fr-deckfaecher .fr-karte:hover{transform:translateY(-12px);z-index:2}
+.fr-deckfertig{display:flex;justify-content:flex-end;padding-top:10px}
+@media (max-width:600px){
+  .fr-portrait{width:30px;height:30px;border-width:2px}
+  .fr-tisch.arena .fr-info{padding:2px 10px 2px 2px;gap:6px}
+  .fr-tisch.arena .fr-name{font-size:13px}
+  .fr-tisch.arena .fr-leben{min-width:38px;height:26px;font-size:15px;padding:0 5px}
+  .fr-stapel .fr-rueckseite{width:18px}.fr-stapel .fr-rueckseite + .fr-rueckseite{margin-left:-15px}
+  .fr-sprech{left:40px;font-size:12.5px;padding:5px 9px}
+  .fr-tisch.arena .fr-steuer .fr-knopf.haupt{padding:10px 18px;font-size:15px}
+  .fr-deckfaecher .fr-karte{width:82px;margin-left:-20px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .fr-portrait{width:30px;height:30px;border-width:2px}
+  .fr-tisch.arena .fr-info{padding:1px 8px 1px 1px}
+  .fr-tisch.arena .fr-leben{min-width:36px;height:26px;font-size:15px;padding:0 6px}
+  .fr-stapel .fr-rueckseite{width:15px}.fr-stapel .fr-rueckseite + .fr-rueckseite{margin-left:-12px}
+  .fr-sprech{left:34px;font-size:12px;padding:4px 8px}
+  .fr-tisch.arena .fr-steuer .fr-knopf.haupt{padding:8px 16px;font-size:14px}
+}
+.fr-bildwahl{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}
+.fr-bildwahl .fr-portrait{width:58px;height:58px;padding:0;cursor:pointer;border-color:#6a5d4b;transition:transform .12s}
+.fr-bildwahl .fr-portrait:hover{transform:scale(1.08)}
+.fr-bildwahl .fr-portrait.an{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,182,50,.45)}
+.fr-portrait.waehlbar{cursor:pointer}
+/* Pipo 19.12.: Weiter-Kasten «kann auch kleiner sein» */
+.fr-tisch.arena .fr-steuer{padding:8px 10px;gap:6px}
+.fr-tisch.arena .fr-steuertext{font-size:13px;line-height:1.3}
+.fr-tisch.arena .fr-steuer .fr-knopf.haupt{padding:9px 20px;font-size:15px}
+.fr-tisch.arena .fr-steuer .fr-knopf:not(.haupt){padding:7px 12px;font-size:13px}
+@media (max-width:600px),(orientation:landscape) and (max-height:500px){
+  .fr-tisch.arena .fr-steuer{padding:5px 8px;gap:4px}
+  .fr-tisch.arena .fr-steuertext{font-size:12px}
+  .fr-tisch.arena .fr-steuer .fr-knopf.haupt{padding:6px 14px;font-size:13px;box-shadow:0 3px 0 #8f3d18}
+  .fr-tisch.arena .fr-steuer .fr-knopf:not(.haupt){padding:5px 10px;font-size:12px}
+  .fr-tisch.arena .fr-steuer .fr-schritte{padding-bottom:4px}
+  .fr-tisch.arena .fr-steuer .fr-schritte::before{font-size:11px}
+}
+@media (orientation:landscape) and (max-height:500px){ .fr-tisch.arena>.fr-mitte{max-width:300px;justify-self:end;width:100%} }

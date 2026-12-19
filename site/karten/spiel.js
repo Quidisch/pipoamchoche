@@ -10,6 +10,7 @@ import * as FX from "./effekte.js";
 import { deckVorschlagen } from "./deckhelfer.js";
 import * as S from "./sammlung.js?v=7";
 import * as O from "./online.js";
+import { TIERBILD } from "../schach/tierbilder.js";
 
 R.kartenSetzen(KARTEN);
 let ICH = 0, BOT = 1;   /* online ist man vielleicht Spieler 1 */
@@ -266,12 +267,19 @@ function randlosSchalter(nachher){
     wurzel.classList.toggle("fr-randlos", e.target.checked); if (nachher) nachher(); } } });
   return h("label", { class: "fr-randlos-schalter" }, cb, h("span", {}, "Randlose Karten", h("small", {}, "Das Bild füllt die ganze Karte.")));
 }
+/* Pipo 19.12.: «Alle Schritte» nicht mehr am Tisch, sondern als Einstellung im Profil */
+const alleSchritte = () => { try{ return localStorage.getItem("tafel.fr.alleSchritte") === "1"; }catch(e){ return false; } };
+function schritteSchalter(){
+  const cb = h("input", { type: "checkbox", checked: alleSchritte(), on: { change: e => { try{ localStorage.setItem("tafel.fr.alleSchritte", e.target.checked ? "1" : "0"); }catch(x){} } } });
+  return h("label", { class: "fr-randlos-schalter" }, cb, h("span", {}, "In jedem Schritt anhalten", h("small", {}, "Sonst geht das Spiel weiter, wenn du nichts tun kannst.")));
+}
 function profil(){
   ansicht.innerHTML = "";
   const st = statHolen(), besitz = SAMMEL.filter(k => !k.grund && S.anzahl(k.id) > 0).length;
   ansicht.append(h("div", { class: "fr-seite fr-schmal" }, leiste("Profil", menue), nameFeld(),
     h("p", { class: "fr-hinweis" }, "Diesen Namen sehen die anderen, wenn du online spielst."),
-    randlosSchalter(),
+    randlosSchalter(), schritteSchalter(),
+    h("h3", {}, "Dein Bild am Spieltisch"), bildWahl(),
     h("div", { class: "fr-statistik" },
       h("div", {}, h("b", {}, String(st.s)), h("small", {}, "Siege")), h("div", {}, h("b", {}, String(st.n)), h("small", {}, "Niederlagen")),
       h("div", {}, h("b", {}, String(st.o)), h("small", {}, "Online-Partien")), h("div", {}, h("b", {}, String(besitz)), h("small", {}, "Karten gesammelt"))),
@@ -747,9 +755,9 @@ const botStufeHolen = () => { try{ const v = localStorage.getItem("tafel.fr.bots
 const botStufeSetzen = v => { try{ localStorage.setItem("tafel.fr.botstufe", v); }catch(e){} };
 const teil = (el, k) => { el.dataset.teil = k; return el; };
 if (typeof addEventListener !== "undefined") addEventListener("resize", () => { platz = {}; });
-let z = null, ueben = false, verlauf = [], modus = null, auswahl = [], blockWahl = null, zielModus = null, botTimer = 0, letzterLog = 0, sprechblase = "", alleSchritte = false;
+let z = null, ueben = false, verlauf = [], modus = null, auswahl = [], blockWahl = null, zielModus = null, botTimer = 0, letzterLog = 0, sprechblase = "";
 function neuesSpiel(meinDeck, botDeck, mitLehrer){
-  ueben = mitLehrer; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null; platz = {};
+  ueben = mitLehrer; sprechStand = null; sprechBis = 0; verlauf = []; ratText = ""; warnung = null; auswahl = []; blockWahl = null; zielModus = null; letzterLog = 0; sprechblase = ""; fxStand = null; platz = {};
   onlineAus(); replayAus(); ICH = 0; BOT = 1;
   botStufe = botStufeHolen();
   const namen = [spitzname() || "Du", "Bot " + BOT_STUFEN.find(x => x[0] === botStufe)[1]], sd = 1 + Math.floor(Math.random() * 2147483000);
@@ -791,7 +799,7 @@ function autoPassen(){
   if (zielModus) return false;
   const m = R.moeglich(z, ICH);
   if (!m.length) return true;
-  if (alleSchritte) return false;
+  if (alleSchritte()) return false;
   const mein = z.aktiv === ICH, s = z.schritt;
   if (z.kette.length) return z.kette[z.kette.length - 1].kontrolle === ICH;   /* eigener Zauber: Gegner darf antworten */
   if (mein && (s === "haupt1" || s === "haupt2")) return false;
@@ -954,6 +962,49 @@ const ZIEL_NAME = { wesen: "ein Wesen", wesen_gegner: "ein Wesen des Gegners", w
   zauber: "einen Zauber auf der Kette", nichtwesenzauber: "einen Zauber (kein Wesen) auf der Kette", wesenzauber: "einen Wesenzauber", bann_geraet: "einen Bann oder ein Gerät", wesen_angreifend: "ein angreifendes Wesen" };
 
 /* ---------- Tisch zeichnen ---------- */
+/* Spieltisch «Arena» (Pipo 19.12.2026: «so ähnlich wie du kannst»): eigene Porträts, eigene Sprüche des Gegners, Deck-Stapel */
+const BOT_TIER = { leicht: "hund", mittel: "fuchs", schwer: "baer", profi: "drache" };
+/* Pipo 19.12.: «dieses Logo will ich irgendwo selbst wählen» → eigenes Bild im Profil oder am Tisch antippen (tafel.fr.bild) */
+const eigenesBild = () => { try{ const v = localStorage.getItem("tafel.fr.bild"); return TIERBILD[v] ? v : "eule"; }catch(e){ return "eule"; } };
+const portraitBild = p => TIERBILD[p === ICH ? eigenesBild() : online ? "katze" : (BOT_TIER[botStufe] || "fuchs")] || "";
+function bildWahl(nachher){
+  const el = h("div", { class: "fr-bildwahl" });
+  const malen = () => { el.innerHTML = ""; const jetzt = eigenesBild();
+    for (const k of Object.keys(TIERBILD)) el.append(h("button", { class: "fr-portrait" + (k === jetzt ? " an" : ""), type: "button", title: "Dieses Bild nehmen", html: TIERBILD[k],
+      on: { click: () => { try{ localStorage.setItem("tafel.fr.bild", k); }catch(e){} malen(); if (nachher) nachher(); } } })); };
+  malen(); return el;
+}
+function bildDialog(){ const ov = dialog("Dein Bild", bildWahl(() => { ov.remove(); zeichneTisch(); })); }
+const SPRUCH = {
+  dran: ["Jetzt bin ich dran!", "Pass gut auf!", "Mal sehen, was ich ziehe.", "Ich habe einen Plan.", "Hmm, was mache ich jetzt?"],
+  treffer: ["Das hat gesessen!", "Hihi, erwischt!", "Ein Punkt für mich!", "Das war mein Lieblingszug."],
+  autsch: ["Autsch!", "Gut gemacht, das tat weh.", "Na warte!", "Nicht schlecht!"],
+  sieg: ["Gutes Spiel!", "Danke fürs Spielen!"]
+};
+let sprechStand = null, sprechText = "", sprechNr = 0, sprechBis = 0;
+function sprueche(){
+  if (online || replay || !z) return "";
+  const jetzt = { zug: z.zug, aktiv: z.aktiv, ich: z.spieler[ICH].leben, bot: z.spieler[BOT].leben, ende: !!z.ende };
+  const a = sprechStand; sprechStand = jetzt;
+  let art = null;
+  if (a){
+    if (jetzt.ende && !a.ende) art = "sieg";
+    else if (jetzt.ich < a.ich) art = "treffer";
+    else if (jetzt.bot < a.bot) art = "autsch";
+    else if (jetzt.aktiv === BOT && (a.aktiv !== BOT || a.zug !== jetzt.zug)) art = "dran";
+  }
+  if (art){ const l = SPRUCH[art]; sprechText = l[(z.zug + z.log.length) % l.length]; sprechNr++; sprechBis = Date.now() + 3800; }
+  return Date.now() < sprechBis ? sprechText : "";
+}
+function deckZeigen(){
+  /* Die eigene Deckliste (alle eigenen Karten der Partie), nach Name geordnet: verrät nicht die Reihenfolge */
+  const ids = Object.keys(z.obj).filter(id => z.obj[id].besitzer === ICH && !R.def(z.obj[id]).token)
+    .sort((x, y) => R.def(z.obj[x]).name.localeCompare(R.def(z.obj[y]).name, "de"));
+  const ov = dialog("Dein Deck · " + ids.length + " Karten", h("div", { class: "fr-deckfaecher" }, ids.map((id, i) => {
+    const d = R.def(z.obj[id]), el = karte(d); el.style.setProperty("--i", i); el.addEventListener("click", () => zoomDef(d)); return el; })));
+  ov.querySelector(".fr-dialog").append(h("div", { class: "fr-deckfertig" }, h("button", { class: "fr-knopf haupt", on: { click: () => ov.remove() } }, "Fertig")));
+}
+
 function zeichneTisch(){
   const t = document.getElementById("frTisch"); if (!t || !z) return;
   if (z.wahl && z.wahl.spieler === ICH && z.wahl.art === "ausloeserziel" && !zielModus)
@@ -1005,13 +1056,16 @@ function zeichneTisch(){
   const info = p => {
     const sp = z.spieler[p];
     const el = h("div", { class: "fr-info fr-p" + p + (z.aktiv === p ? " aktiv" : "") + (spielerZiel.includes(p) ? " ziel" : "") + (zielModus && zielModus.ziele.includes(p) ? " gewaehlt" : "") },
+      h("i", { class: "fr-portrait" + (p === ICH && !replay ? " waehlbar" : ""), title: p === ICH ? "Bild wählen" : "", html: portraitBild(p), on: p === ICH && !replay ? { click: e => { e.stopPropagation(); bildDialog(); } } : {} }),
       h("b", { class: "fr-name" }, p === ICH ? "Du" : gegnerName()),
       h("span", { class: "fr-leben", title: "Lebenspunkte" }, ic("herz"), " " + sp.leben),
-      h("span", { title: "Karten im Deck" }, "Deck " + sp.deck.length),
+      h("button", { class: "fr-stapel", type: "button", title: "Karten im Deck", on: { click: e => { e.stopPropagation(); if (p === ICH) deckZeigen(); } } },
+        h("span", { class: "fr-rueckseite" }), h("span", { class: "fr-rueckseite" }), h("b", {}, String(sp.deck.length))),
       h("button", { class: "fr-ablageknopf", title: "Ablage ansehen", on: { click: e => { e.stopPropagation(); stapelZeigen(sp.ablage, p === ICH ? "Deine Ablage" : "Ablage von " + gegnerName()); } } }, "Ablage " + sp.ablage.length),
       p === BOT ? h("span", { title: "Karten auf der Hand" }, "Hand " + sp.hand.length) : null,
       vorratText(sp.vorrat));
     if (spielerZiel.includes(p)) el.addEventListener("click", () => zielGewaehlt(p));
+    if (p === BOT){ const sp2 = sprueche(); if (sp2) el.append(h("span", { class: "fr-sprech", style: `animation-delay:-${3800 - (sprechBis - Date.now())}ms` }, sp2)); }
     return el;
   };
   const botHand = h("div", { class: "fr-bothand" }, z.spieler[BOT].hand.map(() => h("div", { class: "fr-rueckseite" })));
@@ -1023,8 +1077,9 @@ function zeichneTisch(){
     else el.addEventListener("click", () => zoomDef(d));
     return el;
   }));
-  const schritte = h("div", { class: "fr-schritte" }, R.SCHRITTE.filter(s => s !== "enttappen" && s !== "aufraeumen").map(s =>
-    h("span", { class: (z.schritt === s ? "an " : "") + (s === "erstschaden" ? "fr-klein" : ""), title: R.SCHRITT_NAME[s] }, KURZ[s])));
+  const sListe = R.SCHRITTE.filter(s => s !== "enttappen" && s !== "aufraeumen"), sJetzt = sListe.indexOf(z.schritt);
+  const schritte = h("div", { class: "fr-schritte", "data-name": "Phase: " + (R.SCHRITT_NAME[z.schritt] || "") }, sListe.map((s, i) =>
+    h("span", { class: (z.schritt === s ? "an " : i < sJetzt ? "vorbei " : "") + (s === "erstschaden" ? "fr-klein" : ""), title: R.SCHRITT_NAME[s] }, KURZ[s])));
   const hand = h("div", { class: "fr-hand", style: `--n:${z.spieler[ICH].hand.length}` }, z.spieler[ICH].hand.map(id => {
     const o = z.obj[id], el = karte(R.def(o));
     el.classList.add("fr-handkarte"); el.dataset.oid = id;
@@ -1041,15 +1096,16 @@ function zeichneTisch(){
   const altFx = fxStand;
   if (altFx){ const r = FX.merken(z, t); altFx.rects = r.rects; altFx.knoten = r.knoten; }
   t.innerHTML = "";
+  t.classList.add("arena");
   t.append(
     h("div", { class: "fr-oben" }, info(BOT), botHand, h("div", { class: "fr-werkzeug" },
       h("button", { class: "fr-knopf klein", title: "Ton an oder aus", on: { click: () => { FX.tonSetzen(!FX.tonAn()); zeichneTisch(); } } }, ic(FX.tonAn() ? "ton" : "stumm")),
       ueben ? h("button", { class: "fr-knopf klein", disabled: !verlauf.length, on: { click: zurueck } }, "↶ Zug zurück") : null,
-      h("button", { class: "fr-knopf klein", on: { click: logZeigen } }, "Verlauf"),
-      h("button", { class: "fr-knopf klein" + (alleSchritte ? " an" : ""), title: "In jedem Schritt anhalten (sonst gibt das Spiel die Priorität automatisch weiter, wenn du nichts Sinnvolles tun kannst)", on: { click: () => { alleSchritte = !alleSchritte; takt(); } } }, "Alle Schritte"),
+      /* Pipo 19.12.: Verlauf «erst am Schluss nach dem Match» */
+      z.ende || replay ? h("button", { class: "fr-knopf klein", on: { click: logZeigen } }, "Verlauf") : null,
       replay ? null : h("button", { class: "fr-knopf klein", on: { click: () => frage("Aufgeben?", "Willst du diese Partie wirklich aufgeben?", "Aufgeben", "Weiterspielen", true).then(ok => { if (ok) tun({ art: "aufgeben" }, true); }) } }, "Aufgeben"))),
     teil(seite(BOT), "bot"),
-    h("div", { class: "fr-mitte", "data-teil": "mitte" }, schritte, kette, steuerung(lt)),
+    h("div", { class: "fr-mitte", "data-teil": "mitte" }, kette, (() => { const st = steuerung(lt); st.prepend(schritte); return st; })()),
     teil(seite(ICH), "ich"),
     h("div", { class: "fr-unten" }, info(ICH)),
     teil(hand, "hand"));
@@ -1138,6 +1194,7 @@ function ende(){
       online ? null : h("button", { class: "fr-knopf haupt", on: { click: () => spielWahl(ueben) } }, "Nochmals"),
       online ? h("button", { class: "fr-knopf", on: { click: () => rangliste() } }, ic("pokal"), " Rangliste") : null,
       rec ? h("button", { class: "fr-knopf", on: { click: () => { const p = partien()[0]; if (p) ansehen(p, menue); } } }, ic("film"), " Nochmals ansehen") : null,
+      h("button", { class: "fr-knopf", on: { click: logZeigen } }, "Verlauf"),
       h("button", { class: "fr-knopf", on: { click: menue } }, "Menü")))));
   if (online) onlineErgebnis(t.querySelector(".fr-ende .fr-dialog"));
 }
