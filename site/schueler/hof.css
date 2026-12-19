@@ -519,3 +519,9 @@ body.kh-offen>:not(.kh){visibility:hidden}
 }
 /* Pipo 18.12. «Zoom ganz rechts an den Rand» (Handy) */
 @media (max-width:700px),(max-height:500px) and (pointer:coarse){.kh-zoom{right:calc(2px + env(safe-area-inset-right,0px))}}
+/* Pipo 19.12. «Meldungen von Fridolin nicht ganz drauf»: auf dem Handy unter der Kopfzeile, volle Breite */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+  .kh-hinweis{z-index:9;top:calc(54px + env(safe-area-inset-top,0px));left:8px;right:8px;transform:none;max-width:none;width:auto;padding:6px 10px 6px 6px;font-size:13px;line-height:1.3}
+  .kh-hinweis img{width:40px;flex:none}
+}
+@media (max-height:500px) and (pointer:coarse){.kh-hinweis{left:auto;width:min(460px,calc(100% - 16px))}}
