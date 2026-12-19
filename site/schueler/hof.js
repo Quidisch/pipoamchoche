@@ -993,9 +993,10 @@
     return s; };
   const speichern = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if (window.KlassenHofOnline) KlassenHofOnline.geaendert(); };
   /* Pipo 17.12.: «ein Level kann man nur weiter kommen, wenn man Sterne einsetzt» → Dorfpunkte voll + Sterne der Klasse */
-  const lv = () => Math.min(D().levelAus(S.xp), S.lvFrei || 1);
+  /* Pipo 19.12. «Dorf-Level-Aufstieg ohne Sterne zu bezahlen»: Level kommt nur noch aus den Dorfpunkten, das Sterne-Tor ist aus */
+  const lv = () => D().levelAus(S.xp);
   const sterneFuer = n => Math.round(3 + (n - 2) * 1.5);   /* Level 2: 3, Level 3: 5, Level 10: 15 … */
-  const wartetAufSterne = () => lv() < D().LEVEL && D().levelAus(S.xp) > lv();
+  const wartetAufSterne = () => false;
   const gebDef = id => D().GEBAEUDE.find(g => g.id === id);
   const MAXSTUFE = 10;   /* Pipo 17.12.: Gebäude bis Stufe 10 ausbauen */
   const kostenVon = (def, stufe) => { const f = Math.pow(1.6, stufe - 1), o = {}; for (const [k, v] of Object.entries(def.kosten)) o[k] = Math.ceil(v * f); return o; };
@@ -1865,7 +1866,7 @@
     const sternTeil = warte ? `<div class="kh-sterntor"><p><b>Die Dorfpunkte sind voll!</b> Damit das Dorf auf Level ${n} steigt, zahlt die Klasse zusammen <b>${brauch} Sterne</b> ein.</p>
       <div class="kh-glanz"><span>${drin} / ${brauch} Sterne</span><span class="kh-bar gold"><i style="width:${Math.round(drin / brauch * 100)}%"></i></span><b>${rest} fehlen</b></div>
       ${geber.length ? `<p class="kh-klein">Schon eingezahlt: ${geber.map(([w, z]) => `${E(w)} ${z}`).join(", ")}</p>` : ""}<p class="kh-klein">Du hast <b class="kh-meine">…</b> Sterne aus den Übungsprüfungen.</p></div>`
-      : `<p>Bis Level ${n} braucht die Klasse noch <b>${fehlt} Dorfpunkte</b>. Danach zahlt die Klasse zusammen <b>${brauch} Sterne</b> ein, dann steigt das Dorf auf.</p>`;
+      : `<p>Bis Level ${n} braucht die Klasse noch <b>${fehlt} Dorfpunkte</b>.</p>`;
     const knoepfe = warte ? [1, 3].filter((z, i) => i === 0 || rest >= z).map(z => ({ t: z === 1 ? "1 Stern einzahlen" : `${z} Sterne einzahlen`, sub: "aus deinen Sternen", go: () => sterneEinzahlen(Math.min(z, rest)) })) : [];
     menu(`Dorf-Level ${l}`, l >= D().LEVEL ? `<p>Das Dorf hat das höchste Level erreicht!</p>` : `<div class="kh-glanz"><span>${Math.min(S.xp, b) - a} / ${b - a}</span><span class="kh-bar"><i style="width:${Math.min(100, q)}%"></i></span><b>${Math.min(100, q)} %</b></div>
       ${sternTeil}
