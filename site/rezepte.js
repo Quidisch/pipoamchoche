@@ -616,7 +616,7 @@ function renderGrid(){
       <div class="art" style="--tint:${c.tint}">${art(r, c)}</div>${heart(r)}
       <div class="card-body">
         <span class="cat">${esc(r.tags.join(" · "))}</span>
-        <h2><a href="#rezept/${r.id}">${esc(r.name)}</a></h2>
+        <h2><a href="rezept/${r.id}/">${esc(r.name)}</a></h2>
         <div class="meta"><span>${ic("clock")}${esc(r.time)}</span><span>${ic("list")}${r.ing.length} Zutaten</span><span class="von">${ic("user")}${esc(r.von)}</span></div>
       </div></div>`;
   }).join("") : `<p class="empty">${state.fav && !state.q ? "Noch keine Favoriten. Mit dem Herz merkst du dir ein Rezept." : state.tag && !state.q ? "In dieser Kategorie gibt es noch keine Rezepte. Bald kommt etwas dazu!" : "Nichts gefunden. Vielleicht ein anderer Suchbegriff?"}</p>`);
@@ -814,7 +814,7 @@ function renderFridge(){
     .sort((a, b) => a.miss.length - b.miss.length || a.r.name.localeCompare(b.r.name, "de"));
   const card = ({ r, miss }) => { const c = cat(r.tags[0]);
     const txt = miss.length ? `Es fehlt: ${esc(miss.join(", "))}` : `<span class="have">Alles da</span>`;
-    return `<a class="mini" href="#rezept/${r.id}"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small>${txt}</small></span></a>`; };
+    return `<a class="mini" href="rezept/${r.id}/"><span class="thumb" style="--tint:${c.tint}">${art(r, c)}</span><span><b>${esc(r.name)}</b><small>${txt}</small></span></a>`; };
   const ready = hits.filter(x => !x.miss.length), almost = hits.filter(x => x.miss.length);
   $("#fridge-res").innerHTML = !hits.length ? `<p class="none">Mit diesen Zutaten passt noch kein Rezept.</p>`
     : (ready.length ? `<h3 class="fr-h">Das kannst du kochen</h3>${ready.map(card).join("")}` : "")
@@ -1136,4 +1136,12 @@ $("#view-recipe").addEventListener("click", e => {
   $("#view-recipe").querySelector(sel)?.focus({preventScroll:true});
 });
 addEventListener("hashchange", route);
+/* Rezeptkarten verlinken auf /rezept/<id>/, damit Google die Rezepte von der Startseite aus findet (Hash-Links liest
+   Google nicht). Auf der Website selbst öffnet ein Klick das Rezept wie bisher ohne Neuladen. */
+document.addEventListener("click", e => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href^="rezept/"]'); if (!a) return;
+  const m = a.getAttribute("href").match(/^rezept\/([^\/]+)\/$/); if (!m) return;
+  e.preventDefault(); location.hash = "#rezept/" + m[1];
+});
 renderShopCount(); renderTiles(); renderTags(); renderGrid(); route();
