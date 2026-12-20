@@ -1467,6 +1467,7 @@
     if (window.KlassenHofStrand) KlassenHofStrand.objekte(objekte, g, t, dt);
     if (window.KlassenHofFlughafen) KlassenHofFlughafen.zeichnen(objekte, g, t, dt);
     if (window.KlassenHofHund) KlassenHofHund.objekte(objekte, g, t, dt);
+    if (window.KlassenHofBegleit) KlassenHofBegleit.objekte(objekte, g, t, dt);   /* Pipo 20.12.: Begleittier jedes Kindes */
     objekte.sort((a, b) => a.y - b.y);
     for (const o of objekte){ o.d(); if (o.rauch) for (const r of o.rauch) if (Math.random() < dt / 260) teilchen.push({ x: r[0] + Math.random() * 2, y: r[1], vx: .004 + Math.random() * .006, vy: -.012, t: 1800, f: "rauch" }); }
     if (angelSpiel) angelTakt();
@@ -1564,6 +1565,7 @@
     if (window.KlassenHofFlughafen && KlassenHofFlughafen.klick(wx, wy, x, y)) return;
     if (window.KlassenHofGlanz && KlassenHofGlanz.klick(wx, wy)) return;
     if (window.KlassenHofHund && KlassenHofHund.klick(wx, wy)) return;
+    if (window.KlassenHofBegleit && KlassenHofBegleit.klick(wx, wy)) return;
     const nah = tiere.filter(a => a.art && Math.abs(a.x - wx) < 8 && wy < a.y + 3 && wy > a.y - 16).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (nah){ tierMenu(nah.u); return; }
     const echt = leute.find(l => l.echt && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
@@ -2302,6 +2304,7 @@
     if (art === "sterne"){ if (window.KlassenHofMehr) KlassenHofMehr.sternenladen(); return; }   /* Pipo 18.12.: Sterne-Shop in der Leiste */
     if (art === "auftraege"){ if (window.KlassenHofAuftrag) KlassenHofAuftrag.menu(); return; }
     if (art === "buch"){ if (window.KlassenHofGlanz) KlassenHofGlanz.buchMenu(); return; }
+    if (art === "meins"){ if (window.KlassenHofZimmer) KlassenHofZimmer.meinsMenu(); return; }   /* Pipo 20.12.: Begleittier + eigenes Zimmer */
     if (art === "lager"){
       const sachen = Object.keys(D().SACHEN).filter(k => S.lager[k] > 0);
       menu("Lager der Klasse", `<p>Alles, was ihr geerntet und gemacht habt. Es gehört allen.</p><div class="kh-lager">${sachen.map(k => `<div><img src="${symbolUrl(k)}" alt=""><b>${S.lager[k]}</b><span>${E(D().SACHEN[k].name)}</span></div>`).join("") || "<p>Noch leer.</p>"}</div>${(S.lagerBuch || []).length ? `<div class="kh-titel2">Lagerbuch: wer was gebracht und gebraucht hat</div><div class="kh-lagerbuch">${S.lagerBuch.slice(0, 25).map(e => `<div><b>${E(e.n)}</b> <span>${E(e.w)}</span><span class="kh-lbd">${Object.entries(e.d).map(([k, v]) => `<i class="${v > 0 ? "plus" : "minus"}"><img src="${symbolUrl(k)}" alt="">${v > 0 ? "+" : "−"}${Math.abs(v)}</i>`).join("")}</span></div>`).join("")}</div>` : ""}${Object.values(S.dekoLager || {}).some(n => n > 0) ? `<div class="kh-titel2">Dekolager</div><div class="kh-lager">${Object.entries(S.dekoLager).filter(([, n]) => n > 0).map(([id, n]) => `<div><img src="${dekoUrl(id)}" alt=""><b>${n}</b><span>${E((D().DEKO.find(d => d.id === id) || { name: "Gold-Deko" }).name)}</span></div>`).join("")}</div><p class="kh-klein">Tippe auf freie Wiese, um eingelagerte Deko wieder aufzustellen.</p>` : ""}`, [], true);
@@ -2351,7 +2354,7 @@
     ["pointerdown", "touchstart", "wheel"].forEach(ev => ov.addEventListener(ev, e => { if (pflicht && S.ich === "Du" && e.target.tagName === "CANVAS"){ e.stopPropagation(); if (ev === "wheel") e.preventDefault(); } }, { capture: true, passive: false }));
     ov.innerHTML = `<div class="kh-kopf"><button class="kh-zu kh-verlassen" data-act="schliessen" title="Klassenhof schliessen, zurück zum Schülerbereich">Spiel verlassen</button><b class="kh-name">Klassenhof Sonnweid</b><button class="kh-spieler" data-act="spieler"></button><div class="kh-lv" data-act="level" role="button" tabindex="0" title="Was braucht es bis zum nächsten Level?"></div><div class="kh-gl"></div><button class="kh-kopfmehr" data-act="kopfmehr" aria-expanded="false" aria-label="Mehr anzeigen: Wetter, Wochenziel, Klassenauftrag, Rolle, online">Mehr</button><div class="kh-fach"></div></div>
       <div class="kh-welt"><canvas></canvas><div class="kh-zoom"><button data-act="zoomrein" aria-label="Näher">+</button><button data-act="zoomraus" aria-label="Weiter weg">−</button><button data-act="chat" class="kh-chatknopf" aria-label="Chat">Chat</button></div><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
-      <div class="kh-leiste"><button class="kh-leisteauf" data-act="leiste" aria-expanded="false"><i class="kh-strich"></i>Menü</button><button data-p="bauen" data-k="Bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager" data-k="Lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang" data-k="Rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="sterne" data-k="Laden"><i class="kh-ic ic-stern">★</i>Sternenladen</button><button data-p="auftraege" data-k="Aufgaben"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch" data-k="Buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button></div>`;
+      <div class="kh-leiste"><button class="kh-leisteauf" data-act="leiste" aria-expanded="false"><i class="kh-strich"></i>Menü</button><button data-p="bauen" data-k="Bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager" data-k="Lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang" data-k="Rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="sterne" data-k="Laden"><i class="kh-ic ic-stern">★</i>Sternenladen</button><button data-p="auftraege" data-k="Aufgaben"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch" data-k="Buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button><button data-p="meins" data-k="Meins"><i class="kh-ic ic-meins"></i>Meins</button></div>`;
     document.body.appendChild(ov); document.body.classList.add("kh-offen");
     cv = ov.querySelector("canvas"); g = cv.getContext("2d");
     /* Pipo 18.12. «1»: Bäume und Büsche wiegen sich im Wind. Oben stärker als unten, bei Sturm mehr. */
@@ -2366,7 +2369,7 @@
     /* Pipo 19.12. «auch jene, die immer noch keinen Namen haben, direkt auffordern»: alle 4 s nachschauen (z. B. nach neuer Namensrunde) */
     const namenWache = setInterval(() => { if (!ov){ clearInterval(namenWache); return; } if (S.ich === "Du" && !pflicht) pflichtName(); }, 4000);
     /* Symbole der Leiste als Pixelbilder */
-    ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`; if (window.KlassenHofGlanz) ov.querySelector(".ic-buch").style.backgroundImage = `url(${KlassenHofGlanz.buchIcon()})`;
+    ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`; if (window.KlassenHofGlanz) ov.querySelector(".ic-buch").style.backgroundImage = `url(${KlassenHofGlanz.buchIcon()})`; { const im = ov.querySelector(".ic-meins"); if (im) im.style.backgroundImage = `url(${tierUrl("katze")})`; }
     /* Waren-Symbol: Maus darüber = kurzer Satz, woher die Ware kommt; Antippen (ausserhalb von Knöpfen) = gleicher Satz */
     const tipp = document.createElement("div"); tipp.className = "kh-tipp"; tipp.hidden = true; ov.appendChild(tipp);
     const wareVon = el => el && el.tagName === "IMG" && urlZuWare.get(el.getAttribute("src"));
@@ -2444,6 +2447,8 @@
       [{ t: "Winken", sub: "deine Figur winkt", go: () => { zu(); const ich = leute.find(x => x.ich); if (ich){ ich.tun = 1200; ich.wz = ""; ich.tunT0 = performance.now(); setTimeout(() => { ich.tun = 0; }, 1200); funken(l.x, l.y - 20, "#f0c040"); }
           if (!gewinkt[l.id] || Date.now() - gewinkt[l.id] > 60000){ gewinkt[l.id] = Date.now(); log(S.ich, `hat ${l.n} zugewinkt`); speichern(); } hinweis(`Du winkst ${l.n} zu.`); } },
        { t: "Nachricht schicken", sub: "mit fertigen Sätzen", go: () => chatMenu(l.n) },
+       ...(l.n && l.n !== "Du" && window.KlassenHofZimmer && KlassenHofZimmer.zimmer(l.n) ? [{ t: "Zimmer besuchen", sub: "und ein Herz geben", go: () => KlassenHofZimmer.oeffnen(l.n) }] : []),
+       ...(l.n && window.KlassenHofBegleit && KlassenHofBegleit.von(l.n) ? [{ t: "Begleittier ansehen", sub: KlassenHofBegleit.von(l.n).n, go: () => KlassenHofBegleit.fremd(l.n) }] : []),
        { t: "Hinlaufen", sub: "zu " + E(!l.n || l.n === "Du" ? "diesem Kind" : l.n), go: () => { zu(); hinLaufen(l.x + 10, l.y, null); } }]);
   }
   /* Pipo 18.12.: «Chatfunktion … nur mit vorgefertigten Chats möglich» → nur feste Sätze, kein freier Text */
@@ -2528,7 +2533,7 @@
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
     _weg: (a, b, c, d) => wegSuchen(a, b, c, d),
-    _innen: () => ({ dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ figurVon, dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
