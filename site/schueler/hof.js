@@ -145,6 +145,36 @@
   /* ---------- 100 Tiere aus Vorlagen (Pipo 17.12.: Zoo-Richtung) ----------
      Buchstaben: B Körper, L hell, D dunkel/Beine, E Auge, N Nase/Schnabel, H Hörner, T Schwanz, P Muster */
   const VORLAGE = {
+    /* Pipo 20.12. «den Panda musst du viel besser designen»: eigenes Bild (P schwarz, B weiss, W Lichtpunkt im Auge) */
+    panda: [[
+      ".PP.....PP..........",
+      "PPPPBBBBPPP.........",
+      ".PBBBBBBBBP.........",
+      "BBBBBBBBBBBB........",
+      "BBPPBBBBBBBBBBBBB...",
+      "BPWPPBBBBBBBBBBBBBB.",
+      "BPPPPBBBBPPPPBBBBBBB",
+      "NBBBBBBBPPPPPBBBBBBT",
+      ".BBBBBBPPPPPPBBBBBB.",
+      "..PPPPPPPPPPBBBBPPP.",
+      "..PPPPPPPP...PPPPPP.",
+      "..PPP.PPP....PPP.PPP",
+      "..DDD.DDD....DDD.DDD"
+    ], [
+      ".PP.....PP..........",
+      "PPPPBBBBPPP.........",
+      ".PBBBBBBBBP.........",
+      "BBBBBBBBBBBB........",
+      "BBPPBBBBBBBBBBBBB...",
+      "BPWPPBBBBBBBBBBBBBB.",
+      "BPPPPBBBBPPPPBBBBBBB",
+      "NBBBBBBBPPPPPBBBBBBT",
+      ".BBBBBBPPPPPPBBBBBB.",
+      "..PPPPPPPPPPBBBBPPP.",
+      "..PPPPPPPP...PPPPPP.",
+      "...PPPPP......PPPPP.",
+      "...DDDDD......DDDDD."
+    ]],
     klein: [["..B.B.......", ".BBBBB......", "BEBBBB.....T", "NLBBBBBBBBTT", ".LLBBBBBBBT.", "...BBBBBBBB.", "...LLLLLLLB.", "...B.B..B.B.", "...D.D..D.D."], ["..B.B.......", ".BBBBB......", "BEBBBB......", "NLBBBBBBBBTT", ".LLBBBBBBBTT", "...BBBBBBBB.", "...LLLLLLLB.", "....BB..BB..", "....DD..DD.."]],
     gross: [[".H..H...........", ".BBBB...........", "BEBBB...........", "BBBBBBBBBBBBBBB.", "NLBBBBBBBBBBBBBT", ".LBBBBBBBBBBBBBT", "...BBBBBBBBBBBB.", "...LLLLLLLLLLLB.", "...BB.BB...BB.BB", "...BB.BB...BB.BB", "...DD.DD...DD.DD"], [".H..H...........", ".BBBB...........", "BEBBB...........", "BBBBBBBBBBBBBBB.", "NLBBBBBBBBBBBBBT", ".LBBBBBBBBBBBBB.", "...BBBBBBBBBBBBT", "...LLLLLLLLLLLB.", "....BB.BB.BB.BB.", "....BB.BB.BB.BB.", "....DD.DD.DD.DD."]],
     raubkatze: [["..B.B...........", ".BBBBB..........", "BEBBBB..........", "NLBBBBBBBBBBB...", ".LBBBBBBBBBBBBT.", "..LBBBBBBBBBB.TT", "...LLLLLLLLLB..T", "...B.B....B.B..T", "...D.D....D.D.TT"], ["..B.B...........", ".BBBBB..........", "BEBBBB..........", "NLBBBBBBBBBBB...", ".LBBBBBBBBBBBBT.", "..LBBBBBBBBBB..T", "...LLLLLLLLLB..T", "....BB....BB..TT", "....DD....DD.TT."]],
@@ -211,7 +241,7 @@
     return einmal(`ta${id}${f}${sp}${ph === undefined ? "" : "g" + ph}`, () => {
       const a = tierArt(id); if (!a) return tierBild("huhn", f, sp, ph);
       if (!a.f && TIERE[a.v]) return tierBild(a.v, f, sp, ph);
-      const v = a.v === "katze" ? "raubkatze" : a.v, rows = ph === undefined ? (VORLAGE[v] || VORLAGE.klein)[f % 2] : gangZeilen((VORLAGE[v] || VORLAGE.klein)[0], ph);
+      const eigen = a.m === "panda" && VORLAGE.panda, v = eigen ? "panda" : a.v === "katze" ? "raubkatze" : a.v, rows = ph === undefined ? (VORLAGE[v] || VORLAGE.klein)[f % 2] : gangZeilen((VORLAGE[v] || VORLAGE.klein)[0], ph);
       const c = a.f, w = Math.max(...rows.map(r => r.length)), [cv, gg] = leinwand(w, rows.length);
       rows.forEach((z, y) => [...z].forEach((ch, x) => {
         if (ch === ".") return;
@@ -225,7 +255,7 @@
         }
         if (ch === "T" && a.m === "wolken" && x % 2 === 0) col = c.P;
         /* Grosser Panda: schwarze Ohren, Augenflecken (Auge hell), Schulterband */
-        if (a.m === "panda"){
+        if (a.m === "panda" && !eigen){
           if (ch === "B" && y === 0) col = c.P;
           if (ch === "B" && y === 2 && x <= 3) col = c.P;
           if (ch === "E") col = "#f8f8f8";
