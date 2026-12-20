@@ -30,10 +30,23 @@ export function starten(box){
       fb ||= await istAdmin();
       if (!fb){ hinweis("Das sieht nur der Admin. Melde dich mit deinem Konto an (pipoamchoche.ch/konto)."); return; }
       const { F, db } = fb;
-      const q = F.query(F.collection(db, "woDa"), F.where("t", ">", F.Timestamp.fromMillis(Date.now() - FENSTER)), F.limit(100));
-      const snap = await F.getDocs(q); if (aus) return;
-      zeichnen(snap.docs.map(d => d.data()).filter(d => d && typeof d.w === "string"));
-    }catch(e){ hinweis("Konnte nicht laden. Fehlt vielleicht die neue Firestore-Regel (woDa)?"); }
+      /* Pipo 20.12.: «mir zeigt es niemand an, aber hier ist jemand online» → auch die älteren Online-Listen
+         dazunehmen (Geräte mit noch alter Seite melden sich nur dort). woDa hat Vorrang (Ort + Namen). */
+      const seit = F.Timestamp.fromMillis(Date.now() - FENSTER);
+      const liste = (name, n) => F.getDocs(F.query(F.collection(db, name), F.where("t", ">", seit), F.limit(n))).then(s => s.docs).catch(() => []);
+      const [wo, hof, karten, schueler] = await Promise.all([
+        F.getDocs(F.query(F.collection(db, "woDa"), F.where("t", ">", seit), F.limit(100))).then(s => s.docs),
+        liste("klassenhofDa", 40), liste("kartenOnline", 100), liste("schuelerDa", 100)]);
+      if (aus) return;
+      let ich = []; try{ ich = JSON.parse(localStorage.getItem("wo.ich") || "[]") || []; }catch(e){}
+      const geraete = new Map();
+      const dazu = (id, w, n) => { if (!geraete.has(id) && !ich.includes(id)) geraete.set(id, { w, n }); };
+      for (const d of wo){ const x = d.data(); if (x && typeof x.w === "string") dazu(d.id, x.w, x.n || ""); }
+      for (const d of hof){ const n = String(d.get("n") || "").trim(); if (n !== "Herr Wetter") dazu(d.id, "Klassenhof Sonnweid", n === "Du" ? "" : n); }
+      for (const d of karten) dazu(d.id, "Kartenspiel «Die Fünf Reiche»", "");
+      for (const d of schueler) dazu(d.id, "Schülerbereich", "");
+      zeichnen([...geraete.values()]);
+    }catch(e){ hinweis("Konnte nicht laden. Fehlt vielleicht die neue Firestore-Regel (woDa)?"); console.warn(e); }
   }
   function zeichnen(alle){
     if (!alle.length){ hinweis("Gerade ist niemand online."); return; }

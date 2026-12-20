@@ -44,7 +44,7 @@
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) takt(); });
   window.addEventListener("pagehide", weg);
-  import("../wo-melden.js?v=1").catch(() => {});   /* Pipo 20.12.: wer wo online ist, nur der Admin sieht es */
+  import("../wo-melden.js?v=2").catch(() => {});   /* Pipo 20.12.: wer wo online ist, nur der Admin sieht es */
   setTimeout(takt, 1500);
   uhr = setInterval(takt, TAKT);
 })();

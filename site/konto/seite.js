@@ -194,7 +194,7 @@ function onlineTeil(an){
   if (!an){ if (onlineStopp){ onlineStopp(); onlineStopp = null; } return; }
   if (onlineStopp) return;
   onlineStopp = () => {};
-  import("./wer-online.js?v=1").then(m => { if (onlineStopp) onlineStopp = m.starten(document.getElementById("lOnline")); }).catch(() => { onlineStopp = null; });
+  import("./wer-online.js?v=2").then(m => { if (onlineStopp) onlineStopp = m.starten(document.getElementById("lOnline")); }).catch(() => { onlineStopp = null; });
 }
 function teilZeigen(){
   let t = location.hash.slice(1); if (!TEILE.includes(t)) t = "uebersicht";

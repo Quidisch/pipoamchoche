@@ -46,8 +46,21 @@ export function namen(ort){
 }
 
 let netz = null, laeuft = false, zuletzt = 0, gemeldet = false, letzterOrt = "", warte = null;
+/* Herr Wetter: eigene Kennung merken, damit die Admin-Ansicht dieses Gerät auch in den älteren
+   Online-Listen (Klassenhof, Kartenspiel, Schülerbereich) weglässt */
+let ichGemerkt = false;
+async function pipoMerken(){
+  if (ichGemerkt) return; ichGemerkt = true;
+  try{
+    netz ||= await import("./schach/netz.js?v=3");
+    const { uid } = await netz.verbinden();
+    let a = []; try{ a = JSON.parse(localStorage.getItem("wo.ich") || "[]") || []; }catch(e){}
+    if (!a.includes(uid)) localStorage.setItem("wo.ich", JSON.stringify([uid, ...a].slice(0, 6)));
+  }catch(e){ ichGemerkt = false; }
+}
 async function melden(){
-  if (laeuft || document.hidden || istPipo()) return;
+  if (laeuft || document.hidden) return;
+  if (istPipo()){ pipoMerken(); return; }
   laeuft = true; zuletzt = Date.now();
   try{
     netz ||= await import("./schach/netz.js?v=3");
