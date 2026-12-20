@@ -172,6 +172,7 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
         <a href="#einkaufsliste" data-teil="einkaufsliste">Einkaufsliste<span class="zahl" data-zahl="einkaufsliste"></span></a>
         <a href="#tafeln" data-teil="tafeln">Tafeln<span class="zahl" data-zahl="tafeln"></span></a>
         <a href="#klassenlisten" data-teil="klassenlisten">Klassenlisten<span class="zahl" data-zahl="klassenlisten"></span></a>
+        <a href="#online" data-teil="online" id="dOnlineLink" hidden>Wer ist online</a>
         <a href="#einstellungen" data-teil="einstellungen">Einstellungen</a>
       </nav>
       <div class="kinhalt">
@@ -196,6 +197,11 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
         <section data-bereich="klassenlisten" hidden>
           <h2>Klassenlisten</h2>
           <ul class="liste" id="lKlassen"></ul>
+        </section>
+        <section data-bereich="online" hidden>
+          <h2>Wer ist online</h2>
+          <p class="klein">Nur du siehst das. Schülerbereich, Schach und Kartenspiel, alle 20 Sekunden neu. Steht bei einem Gerät kein Name, wurde dort noch keiner eingegeben.</p>
+          <div id="lOnline"></div>
         </section>
         <section data-bereich="einstellungen" hidden>
           <h2>Einstellungen</h2>
@@ -234,6 +240,6 @@ summary{cursor:pointer;color:var(--muted);font-weight:500}
 
 <footer><div class="wrap legal"><a href="../impressum/">Impressum</a><a href="../datenschutz/">Datenschutz</a><a href="../nutzungsbedingungen/">AGB</a></div></footer>
 
-<script type="module" src="seite.js?v=8"></script>
+<script type="module" src="seite.js?v=9"></script>
 </body>
 </html>
