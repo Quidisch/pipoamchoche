@@ -181,7 +181,9 @@
   function malen(g, st, t, info = {}){
     const { baumBild, buschBild } = I(), objekte = [], offen = st >= 6;
     g.drawImage(boden(st), 0, 0);
-    const sd = schneeBoden(g, "flug" + st, KW, KH, (x, y) => (st >= 2 && (inR(x, y, PISTE) || inR(x, y, ROLL))) || (st >= 4 && (inR(x, y, VORFELD) || inR(x, y, PARK))) ? .6 : y === STRASSE_Y ? .5 : .95);
+    const fr = st >= 6 && info.geraeumt;   /* Pipo 20.12.: geräumte Piste und Rollweg ohne Schnee, Schneewall am Rand */
+    const sd = schneeBoden(g, "flug" + st + (fr ? "r" : ""), KW, KH, (x, y) => st >= 2 && (inR(x, y, PISTE) || inR(x, y, ROLL) || ((x === 6 || x === 39) && y === 6)) ? (fr ? 0 : .6) : (st >= 4 && (inR(x, y, VORFELD) || inR(x, y, PARK))) ? .6 : y === STRASSE_Y ? .5 : .95);
+    if (fr && sd > .3){ const [x0, y0, w, h] = PISTE.map(v => v * T); g.save(); g.globalAlpha = Math.min(.92, sd); for (let x = x0; x < x0 + w; x += 2){ const a = 1 + ((x * 7) % 3), b = 1 + ((x * 5) % 3); R(g, x, y0 - a, 2, a, "#f2f6fb"); R(g, x, y0 + h, 2, b, "#f2f6fb"); } g.restore(); }
     /* Pistenlichter */
     if (st >= 2) for (let x = PISTE[0] * T + 4; x < (PISTE[0] + PISTE[2]) * T; x += 16){ const an = offen ? Math.floor(t / 400 + x / 16) % 6 !== 0 : Math.floor(t / 700) % 2; for (const y of [PISTE[1] * T - 2, (PISTE[1] + PISTE[3]) * T]) { R(g, x, y, 3, 3, K); R(g, x + 1, y + 1, 1, 1, an ? "#fff4b0" : "#8a7a40"); } }
     /* Pflanzen */
@@ -316,7 +318,12 @@
   /* Schiffe von oben: Segelschiff «Möwe» und Fähre */
   const schC = {};
   function schiffOben(art){
-    return schC[art] ||= (() => { if (art === "boot"){ const [c, g] = leinwand(20, 10); R(g, 2, 2, 15, 6, K); R(g, 3, 3, 13, 4, "#b07a44"); R(g, 16, 4, 2, 2, K); R(g, 6, 4, 6, 2, "#8a5a32"); return c; }
+    return schC[art] ||= (() => { if (art.startsWith("kauf|")){ const [, f, l] = art.split("|"), w = +l, [c, g] = leinwand(w + 6, 18);
+        /* gekauftes Motorschiff von oben: Rumpf mit Bugspitze, farbiger Streifen, Kabine mit Fenstern */
+        R(g, 1, 3, w - 6, 12, K); R(g, w - 6, 5, 5, 8, K); R(g, w - 1, 7, 3, 4, K); R(g, 2, 4, w - 8, 10, "#f8f8f4"); R(g, w - 7, 6, 5, 6, "#f8f8f4"); R(g, 2, 4, w - 8, 2, f); R(g, 2, 12, w - 8, 2, f);
+        const kw = Math.round(w * .45); R(g, 6, 6, kw, 6, "#d8d4c8"); for (let x = 8; x < 6 + kw - 2; x += 4) R(g, x, 8, 2, 2, "#34507e"); R(g, 6 + kw - 6, 5, 5, 8, f);
+        if (w < 40){ R(g, 2, 7, 3, 4, "#5a5a64"); } else { R(g, 2, 6, 3, 6, "#5a5a64"); R(g, w - 12, 8, 4, 2, f); } return c; }
+      if (art === "boot"){ const [c, g] = leinwand(20, 10); R(g, 2, 2, 15, 6, K); R(g, 3, 3, 13, 4, "#b07a44"); R(g, 16, 4, 2, 2, K); R(g, 6, 4, 6, 2, "#8a5a32"); return c; }
       const fae = art === "faehre", w = fae ? 72 : 56, [c, g] = leinwand(w + 4, 24);
       R(g, 2, 5, w - 8, 14, K); R(g, w - 6, 8, 6, 8, K); R(g, w - 1, 10, 3, 4, K); R(g, 3, 6, w - 10, 12, fae ? "#f8f8f4" : "#8a5a32"); R(g, w - 7, 9, 6, 6, fae ? "#f8f8f4" : "#8a5a32"); R(g, 3, 6, w - 10, 2, fae ? "#ffffff" : "#b07a44");
       if (fae){ R(g, 10, 8, 36, 8, "#d8d4c8"); for (let i = 0; i < 8; i++) R(g, 12 + i * 4, 9, 2, 2, "#34507e"); R(g, 30, 4, 7, 16, K); R(g, 31, 5, 5, 14, "#d83a2e"); R(g, 31, 5, 5, 3, "#2b1d14"); R(g, 3, 16, w - 10, 2, "#d83a2e"); }
@@ -345,6 +352,8 @@
     /* Schiffe */
     const schwank = k => Math.round(Math.sin(t / 700 + k) * 1);
     if (st >= 2){ objekte.push({ y: 12 * T, d: () => g.drawImage(schiffOben("segel"), 12 * T + 2, 11 * T + schwank(1)) }); }
+    /* Pipo 20.12.: gekaufte Schiffe liegen im Hafen (links vom ersten Steg und rechts unten am zweiten) */
+    (info.schiffe || []).slice(0, 3).forEach((f, i) => { const [x, y] = [[1.5 * T, 9.6 * T], [1.5 * T, 12.6 * T], [26 * T, 16.4 * T]][i]; objekte.push({ y: y + 18, d: () => { const b = schiffOben(`kauf|${f.farbe}|${f.lang}`); g.drawImage(b, Math.round(x), Math.round(y + schwank(5 + i))); } }); });
     if (offen){ const zyk = (t % 60000) / 60000;
       if (zyk < .6) objekte.push({ y: 14 * T, d: () => g.drawImage(schiffOben("faehre"), 25 * T + 2, 12 * T + schwank(2)) });
       else { const q = (zyk - .6) / .4, x = 25 * T + 2 + q * q * 16 * T, y = 12 * T + q * 8 * T; objekte.push({ y: y + 20, d: () => { g.drawImage(schiffOben("faehre"), Math.round(x), Math.round(y)); for (let i = 0; i < 6; i++) R(g, Math.round(x - 4 - i * 6), Math.round(y + 10 + (i % 2) * 4 - i * q * 2), 4, 1, "#e8f4fc"); } }); } }
