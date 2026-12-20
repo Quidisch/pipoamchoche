@@ -20,6 +20,20 @@ const KLEIN = { klein: true };
 const PRODUKTE = [
   /* Hüttenrezepte: zuerst die genaueren Muster */
   [/kartoffelstock/, "Kartoffelstock-Pulver", 6, null, KLEIN],
+  /* Asiatisch (Pad Thai) */
+  [/reisnudeln/, "Reisnudeln", 6, "g", P(250, "250 g")],
+  [/tofu/, "Tofu", 3, "g", P(250, "250 g")],
+  [/mungobohnensprossen|sojasprossen/, "Mungobohnensprossen", 0, "g", P(250, "250 g")],
+  [/fischsauce/, "Fischsauce", 6, null, KLEIN],
+  [/austernsauce/, "Austernsauce", 6, null, KLEIN],
+  [/kurkuma/, "Kurkuma", 7, null, KLEIN],
+  [/garam masala/, "Garam Masala", 7, null, KLEIN],
+  [/bockshornklee/, "Bockshornkleeblätter, getrocknet", 7, null, KLEIN],
+  [/korianderpulver|koriander, gemahlen|gemahlener koriander/, "Korianderpulver", 7, null, KLEIN],
+  [/cashew/, "Cashewnüsse", 5, "g", P(200, "200 g")],
+  [/passierte tomaten|passata/, "Passierte Tomaten", 6, "ml", P(500, "Packung (500 g)", "Packungen (500 g)")],
+  [/erdnusse/, "Erdnüsse, ungesalzen", 5, "g", P(200, "200 g")],
+  [/limette/, "Limetten", 0, "st", null],
   [/(burebrot|campagnard|huttenbrot|kartoffelbrot|multikorn|roggenbrot|zahringer)-mehl/, null, 4, "g", P(1000, "1 kg"), 10],
   [/grahammehl/, "Grahammehl", 4, "g", P(1000, "1 kg"), 10],
   [/sauerteigpulver|levit/, "Sauerteigpulver", 4, null, KLEIN],
