@@ -5,7 +5,7 @@
    so sehen alle Kinder die Begleittiere der anderen. window.KlassenHofBegleit */
 (function(){
   const I = () => window.KlassenHof._innen();
-  const ARTEN = ["katze", "hund", "kaninchen", "hamster", "fuchs", "igel", "eichhorn", "rotpanda", "katta", "fennek", "pinguin", "otter", "schneeleopard", "koala", "panda", "axolotl", "papagei", "quokka"];
+  const ARTEN = ["katze", "hund", "kaninchen", "hamster", "fuchs", "igel", "eichhorn", "rotpanda", "katta", "fennek", "pinguin", "otter", "schneeleopard", "nebelparder", "koala", "panda", "axolotl", "papagei", "quokka"];
   const STUFEN = [
     { ab: 0, name: "Neuer Freund", trick: "Hüpfen" },
     { ab: 10, name: "Guter Freund", trick: "Drehen" },
