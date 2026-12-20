@@ -8,6 +8,8 @@
 "use strict";
 (function(){
   const I = () => window.KlassenHof._innen(), D = () => window.HofDaten;
+  /* Pipo 20.12.: «ich werde aber immer noch als online angezeigt» → Herr Wetter zählt nie in der Online-Zahl und steht nicht in der Online-Liste (Figur bleibt im Dorf) */
+  const sichtbarOnline = l => l.ich ? !I().pipoStill(I().S.ich) : l.echt && !I().pipoName(l.n);
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const jetzt = () => Date.now();
 
@@ -327,7 +329,7 @@
   }
   function kopf(){
     const { S, leute } = I(); if (!S) return ""; pflegen(); verbinden();
-    const w = wetterJetzt().art, on = leute().filter(l => l.ich || l.echt).length, q = Math.min(100, Math.round(S.woche.hab / S.woche.n * 100));
+    const w = wetterJetzt().art, on = leute().filter(sichtbarOnline).length, q = Math.min(100, Math.round(S.woche.hab / S.woche.n * 100));
     return `<button class="kh-chip" data-mehr="wetter"><i class="kh-wic ${w}"></i>${WETTER[w]}</button><button class="kh-chip" data-mehr="woche">Wochenziel ${S.woche.fertig ? "geschafft" : q + " %"}</button>${window.KlassenHofGlanz ? KlassenHofGlanz.chip() : ""}<button class="kh-chip on" data-mehr="online"><i class="kh-ondot"></i>${on} online</button>`;
   }
   let verbundenMit = null;
@@ -336,7 +338,7 @@
     ov.addEventListener("click", e => { const c = e.target.closest("[data-mehr]"); if (!c) return;
       if (c.dataset.mehr === "woche") wochenziel();
       /* Pipo 18.12.: «wenn ich auf online klicke, will ich sehen, wer online ist» */
-      if (c.dataset.mehr === "online"){ const J = I(), alle = J.leute().filter(l => l.ich || l.echt).sort((a, b) => (b.ich ? 1 : 0) - (a.ich ? 1 : 0) || String(a.n).localeCompare(String(b.n), "de")), E = J.E;
+      if (c.dataset.mehr === "online"){ const J = I(), alle = J.leute().filter(sichtbarOnline).sort((a, b) => (b.ich ? 1 : 0) - (a.ich ? 1 : 0) || String(a.n).localeCompare(String(b.n), "de")), E = J.E;
         J.menu(`Gerade online: ${alle.length}`, `<p>${alle.length > 1 ? "Diese Kinder sind gerade im Dorf. Tippe auf ein Kind, dann siehst du mehr und kannst winken oder hinlaufen." : "Im Moment bist nur du im Dorf. Sobald andere Kinder spielen, erscheinen sie hier."}</p>`,
           alle.map(l => ({ bild: l.aus ? J.kindUrl(l.aus, l.zopf) : "", t: l.ich ? `${J.nameZeig(l.n)} (du)` : J.nameZeig(l.n), sub: l.ich ? "Das bist du" : "Antippen für mehr", go: () => { if (l.ich) return J.zu(); J.kindMenu(l); } }))); }
       if (c.dataset.mehr === "wetter"){ const w = wetterJetzt().art; I().menu("Wetter", `<p>Jetzt: <b>${WETTER[w]}</b>. Das Wetter wechselt jede halbe Stunde.</p><ul class="kh-liste"><li><b>Regen</b> giesst alle Felder.</li><li><b>Sturm</b> macht die Häuser staubig: dann müsst ihr putzen.</li><li><b>Sonne</b> und <b>Wolken</b>: alles normal.</li></ul>`, []); }

@@ -18,11 +18,12 @@
     try{
       netz ||= await import("../schach/netz.js?v=3");
       const { F, db, uid } = await netz.verbinden();
-      await F.setDoc(F.doc(db, "schuelerDa", uid), { t: F.serverTimestamp() });
+      const pipo = window.istPipo && istPipo();   /* Pipo 20.12.: Herr Wetter wird nie als online gezählt */
+      if (!pipo) await F.setDoc(F.doc(db, "schuelerDa", uid), { t: F.serverTimestamp() });
       const q = F.query(F.collection(db, "schuelerDa"), F.where("t", ">", F.Timestamp.fromMillis(netz.jetzt() - FENSTER)));
-      const n = Math.max(1, (await F.getCountFromServer(q)).data().count);
+      const n = Math.max(pipo ? 0 : 1, (await F.getCountFromServer(q)).data().count);
       zahl.textContent = n;
-      const text = n === 1 ? "Nur du bist gerade online" : `${n} Kinder sind gerade online`;
+      const text = n === 0 ? "Gerade ist kein Kind online" : n === 1 && !pipo ? "Nur du bist gerade online" : `${n} Kinder sind gerade online`;
       pille.title = text; pille.setAttribute("aria-label", text);
       pille.hidden = false;
     }catch(e){ /* kein Netz oder Regel fehlt: nichts anzeigen */ }
