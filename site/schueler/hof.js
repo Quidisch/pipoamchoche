@@ -879,7 +879,7 @@
   /* See am Seeufer (Landstück 4): der Bach fliesst hinein */
   const SEE = (x, y) => ((x - 27) * (x - 27)) / 18.5 + ((y - 29) * (y - 29)) / 6.8 <= 1;
   const ALT = (x, y) => x >= 1 && x <= 19 && y >= -15 && y <= -1;   /* Altstadt (hof-altstadt.js) */
-  const WEG = (x, y) => (y === 12 && x > XA) || ((y === 22 || y === 32 || y === 43 || y === -16) && x > XA && x < MW - 1) || (x === 0 && y > YA && y <= STRAND_Y) || (x === 20 && y >= -16 && y <= 2) || (y === -8 && x >= 20 && x <= 23) || (x === 10 && y === 0) || (x === 48 && y > YA && y <= STRAND_Y) || (x === 10 && y >= 3 && y <= STRAND_Y) || (x === 32 && y > YA && y <= STRAND_Y && (y < 0 || y >= 4)) || (y === STRAND_Y && x > XA && x < MW - 1) || ((x === 30 || x === 31) && y > STRAND_Y && y < MEER_Y) || (((x === 14 && y <= 17) || (x === 17 && y <= 12)) && y >= 4 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
+  const WEG = (x, y) => (y === 12 && x > XA) || ((y === 22 || y === 32 || y === 43 || y === -16) && x > XA && x < MW - 1) || (x === 0 && y > YA && y <= STRAND_Y) || (x === 20 && y >= -16 && y <= 2) || (y === -8 && x >= 20 && x <= 22) || (x === 10 && y === 0) || (x === 48 && y > YA && y <= STRAND_Y) || (x === 10 && y >= 3 && y <= STRAND_Y) || (x === 32 && y > YA && y <= STRAND_Y && (y < 0 || y >= 4)) || (y === STRAND_Y && x > XA && x < MW - 1) || ((x === 30 || x === 31) && y > STRAND_Y && y < MEER_Y) || (((x === 14 && y <= 17) || (x === 17 && y <= 12)) && y >= 4 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
   const landVon = (x, y) => { if (BACH(x, y) || WEG(x, y)) return 0; for (let n = 1; n < LAND.length; n++){ const l = LAND[n]; if (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h) return n; } return 0; };
   /* Pipo 18.12.: «in der Nacht mehr Laternen, die leuchten» → Strassenlaternen an den Hauptwegen (oberer Wegrand, auf Wiese, nicht auf Bauplätzen) */
   let LAMPEN = null;
@@ -895,8 +895,11 @@
   const bodenTyp = (x, y) => y >= MEER_Y ? (STEG(x, y) ? "steg" : "wasser") : BACH(x, y) ? (BRUECKE(y) ? "bruecke" : "wasser") : SEE(x, y) ? "wasser" : WEG(x, y) ? "weg" : ALT(x, y) ? "alt" : MUND(x, y) ? "wasser" : SAND(x, y) ? "sand" : "gras";
   /* Bauplätze in den neuen Landstücken 13–23: 4 × 4 im Raster, nicht auf Wegen oder Bach */
   for (let n = LAND_REIHE + 1; n < LAND.length; n++){ const l = LAND[n]; let k = 0;
-    for (let y = l.y; y + 4 <= l.y + l.h; y += 5) for (let x = l.x; x + 4 <= l.x + l.w; x += 5){ let frei = true; for (let yy = y; yy < y + 4; yy++) for (let xx = x; xx < x + 4; xx++) if (WEG(xx, yy) || BACH(xx, yy) || (xx === l.s[0] + 1 && Math.abs(yy - l.s[1]) < 2)) frei = false;
+    for (let y = l.y; y + 4 <= l.y + l.h; y += 5) for (let x = l.x; x + 4 <= l.x + l.w; x += 5){ let frei = true; for (let yy = y; yy < y + 4; yy++) for (let xx = x; xx < x + 4; xx++) if (WEG(xx, yy) || (xx === 23 && yy === -8) || BACH(xx, yy) || (xx === l.s[0] + 1 && Math.abs(yy - l.s[1]) < 2)) frei = false;
       if (!frei){ x -= 4; continue; } PLAETZE.push({ id: "n" + n + "_" + k++, x, y, w: 4, h: 4, land: n }); } }
+  /* Pipo 20.12.: «hier sollen sechs Bauplätze sein, der Weg stört» → kein Wegstück mehr rechts der Brücke (y −8), Landstück 13 links vom Weg hat 2 × 3 Plätze.
+     Das alte Wegstück zählt oben beim Verteilen noch mit, damit die Platz-Ids (und was darauf gebaut ist) gleich bleiben. */
+  { const p = PLAETZE.find(q => q.land === 13 && q.x === 24 && q.y === -10); if (p) p.x = 23; PLAETZE.push({ id: "n13_mitte", x: 28, y: -10, w: 4, h: 4, land: 13 }); }
   /* Bauplätze am Strand (3 × 2): für Strandgebäude (hof-strand.js) */
   [-26, -22, -18, -14, -8, -4, 2, 6, 12, 16, 24, 35, 39, 43].forEach((x, i) => PLAETZE.push({ id: "s" + i, x, y: STRAND_Y + 1, w: 3, h: 2, strand: 1 }));
   const WASSER = []; for (let y = YA; y < MH; y++) for (let x = XA; x < MW; x++) if (bodenTyp(x, y) === "wasser") WASSER.push([x, y]);
@@ -1755,7 +1758,7 @@
   /* Testmodus (nur in Pipos Testdatei, window.KH_TEST): sofort bauen, kein Bauland freimachen, keine Abstimmung */
   const TEST = () => !!window.KH_TEST;
   const sofort = (pid, id, stufe, aus) => { S.bau[pid] = { id, stufe, fertig: true, glanz: 100, t: jetzt(), aus: aus || [] }; log(S.ich, `hat ${gebDef(id).name} gebaut (Test)`); speichern(); setTimeout(tiereNeu, 30); zu(); oben(); };
-  const hindernis = p => { if (TEST()) return 0; S.hind = S.hind || {}; if (S.hind[p.id] == null) S.hind[p.id] = p.strand || p.id === "rat" || ["p0", "w1", "p1", "p2", "p3", "p4", "p6"].includes(p.id) ? 0 : Math.max(2, Math.round(p.w * p.h / 2.5)); return S.hind[p.id]; };
+  const hindernis = p => { if (TEST()) return 0; S.hind = S.hind || {}; if (S.hind[p.id] == null) S.hind[p.id] = p.strand || p.id === "rat" || ["p0", "w1", "p1", "p2", "p3", "p4", "p6", "n13_mitte"].includes(p.id) ? 0 : Math.max(2, Math.round(p.w * p.h / 2.5)); return S.hind[p.id]; };
   const hindArt = (p, k) => { let h = 0; for (const c of p.id) h = h * 31 + c.charCodeAt(0); return (h + k * 7) % 3; };   /* 0 Baum, 1 Stein, 2 Busch */
   function hindernisMenu(p){
     const n = hindernis(p), art = hindArt(p, n - 1), was = ["einen Baum fällen", "einen Felsen wegräumen", "einen Busch ausgraben"][art], ware = art === 1 ? "stein" : "holz";
