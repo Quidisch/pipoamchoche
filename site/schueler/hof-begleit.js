@@ -86,7 +86,7 @@
   function malen(g, t, n, p){
     const { tierSprite, R } = I(), s = stufe(n);
     const f = p.lauft ? Math.floor(p.schritt / 140) % 2 : 0;
-    let sp = p.dir < 0, dy = 0, rot = 0;
+    let sp = p.dir > 0, dy = 0, rot = 0;   /* Tierbilder schauen nach links: gespiegelt = nach rechts (Pipo: «das Tier soll mich immer anschauen») */
     const k = p.tt / 1600;
     if (p.trick === "huepfen") dy = -Math.abs(Math.sin(k * Math.PI * 3)) * 6;
     if (p.trick === "drehen") sp = Math.floor(p.tt / 140) % 2 ? !sp : sp;
