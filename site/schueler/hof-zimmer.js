@@ -187,7 +187,7 @@
     let html = `<div class="kh-zim${bearbeiten ? " bearb" : ""}"><canvas width="${BW * T}" height="${BH * T}" aria-label="Zimmer von ${E(nameZeig(n))}"></canvas></div><p class="kh-zherz"><i class="kh-zh"></i> ${hz} ${hz === 1 ? "Herz" : "Herzen"}${ich ? "" : schon ? " · eines von dir" : ""}</p>`;
     if (bearbeiten){
       const frei = MOEBEL.filter(d => r >= d.ab), zu = MOEBEL.find(d => r < d.ab);
-      html += `<p class="kh-klein">${wahl ? `Tippe ins Zimmer, wo ${E(M(wahl).n)} hin soll.` : "Wähle ein Möbel, dann tippe ins Zimmer. Ein Möbel im Zimmer antippen = wegräumen."} (${(z.m || []).length}/${MAX})</p>
+      html += `<p class="kh-klein">${wahl ? `Tippe auf einen freien Platz, wo ${E(M(wahl).n)} hin soll.` : "Wähle ein Möbel, dann tippe auf einen freien Platz."} Ein Möbel im Zimmer antippen = wegräumen. (${(z.m || []).length}/${MAX})</p>
         <div class="kh-zmoebel">${MOEBEL.map(d => `<button data-m="${d.id}" class="${wahl === d.id ? "an" : ""}${r < d.ab ? " zu" : ""}" ${r < d.ab ? `data-nein="${E(d.n)}: ab ${d.ab} richtigen Aufgaben (du hast ${r})"` : ""} title="${E(d.n)}"><img src="${vorschau(d.id)}" alt=""><span>${r < d.ab ? d.ab : E(d.n)}</span></button>`).join("")}</div>
         ${zu ? `<p class="kh-klein">Nächstes Möbel: <b>${E(zu.n)}</b> ab ${zu.ab} richtigen Aufgaben. Du hast ${r}.</p>` : ""}
         <div class="kh-ztitel">Tapete</div><div class="kh-zfarben">${TAPETEN.map((x, i) => `<button data-w="${i}" class="${z.w === i ? "an" : ""}${r < x.ab ? " zu" : ""}" style="${farbe(TAPETEN, i)}" ${r < x.ab ? `data-nein="${E(x.n)}: ab ${x.ab} richtigen Aufgaben"` : ""} title="${E(x.n)}"></button>`).join("")}</div>
@@ -205,11 +205,14 @@
       cv.onpointerleave = () => { offen.hover = null; };
       cv.onclick = e => {
         const [x, y] = feld(e);
+        /* Pipo 20.12. «ich kann nichts entfernen»: ein Möbel antippen räumt es immer weg, auch wenn gerade ein neues gewählt ist */
+        const da = trifft(z, x, y);
+        if (da){ z.m = z.m.filter(q => q !== da); speichern(); hinweis(`${M(da[0]).n} weggeräumt.`); oeffnen(n, true); return; }
         if (wahl){ const d = M(wahl), px = Math.min(BW - d.w, x), py = d.wo === "wand" ? Math.min(WAND - d.h, y) : Math.max(WAND, Math.min(BH - d.h, y));
           if ((z.m || []).length >= MAX){ hinweis(`Höchstens ${MAX} Dinge pro Zimmer. Räume zuerst etwas weg.`); return; }
           if (!frei(z, d, px, py)){ hinweis(d.wo === "wand" ? "Das passt hier nicht. Wandsachen gehören an die Wand, nicht aufs Fenster." : "Hier ist kein Platz. Probiere ein anderes Feld."); return; }
           z.m = [...(z.m || []), [d.id, px, py]]; speichern(); oeffnen(n, true); return; }
-        const e2 = trifft(z, x, y); if (e2){ z.m = z.m.filter(q => q !== e2); speichern(); hinweis(`${M(e2[0]).n} weggeräumt.`); oeffnen(n, true); }
+        hinweis("Wähle unten zuerst ein Möbel. Ein Möbel im Zimmer antippen = wegräumen.");
       };
     }
     const loop = t => { if (!cv.isConnected || !offen || offen.cv !== cv) return; try { malen(cv, n, t); } catch (e){} requestAnimationFrame(loop); };
