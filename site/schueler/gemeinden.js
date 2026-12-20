@@ -87,6 +87,7 @@ function alleMelden(id, wert){
 }
 /* Zeile «Bester von allen · Durchschnitt»; leer, solange noch niemand gespielt hat oder die Regeln fehlen */
 function alleText(id){
+  if (VERG) return ""; /* Pipo 20.12.: bei vergangenen Spielen keine Highscores mehr */
   const a = ALLE[id]; if (!a || !a.n) return "";
   const p = istPuzzle(id), schnitt = Math.round(a.s / a.n);
   return p ? `Beste Zeit von allen: ${zeitText(a.b)} · Durchschnitt: ${zeitText(schnitt)}` : `Bester von allen: ${a.b} · Durchschnitt: ${schnitt} Punkte`;
@@ -342,7 +343,7 @@ function menu(){
   ORTE.forEach(o => { const e = ortEl(o.id); e.setAttribute("class", "gj-o " + o.k); });
   $(".gj-namen").innerHTML = ""; $(".gj-geissen").innerHTML = ""; $(".gj-ziel").innerHTML = ""; nummern(false); grenzen(false); sicht = [...K.vb]; sichtSetzen();
   const z = zeit(), zu = !z.offen && !TEST;
-  const karteS = id => { const s = SPIELE[id], st = P.sterne[id] || 0, b = P.best[id];
+  const karteS = id => { const s = SPIELE[id], st = P.sterne[id] || 0, b = VERG ? 0 : P.best[id];
     return `<button class="gj-wahl ${s.typ}" data-spiel="${id}" ${zu ? "disabled" : ""}><b>${esc(s.name)}: ${esc(s.titel)}</b><span>${esc(s.info)}</span>
       <span class="gj-st" aria-label="${st} von 3 Sternen">${[1, 2, 3].map(i => `<i class="${i <= st ? "an" : ""}">${STERN}</i>`).join("")}${b ? `<small>${s.typ === "puzzle" ? `Deine Bestzeit ${zeitText(b)}` : `Dein Rekord ${b}`}</small>` : ""}</span>${alleText(id) ? `<span class="gj-alle">${esc(alleText(id))}</span>` : ""}</button>`; };
   const m = $(".gj-menu"); m.hidden = false;
@@ -685,7 +686,7 @@ async function ende(verloren){
   const st = verloren ? 0 : geiss ? Math.max(1, g.leben) : sterneVon(g.fehler);
   const sek = Math.max(1, Math.round((Date.now() - g.start) / 1000));
   let neu = false;
-  if (puzzle){ if (!P.best[id] || sek < P.best[id]){ P.best[id] = sek; neu = true; } }
+  if (VERG); else if (puzzle){ if (!P.best[id] || sek < P.best[id]){ P.best[id] = sek; neu = true; } }
   else if (!P.best[id] || g.pkt > P.best[id]){ P.best[id] = g.pkt; neu = true; }
   if (!VERG) P.sterne[id] = Math.max(P.sterne[id] || 0, st);
   save();
@@ -701,7 +702,7 @@ async function ende(verloren){
     ${verloren ? `<div class="gj-weg">${GEISS_KLEIN}${GEISS_KLEIN}${GEISS_KLEIN}</div>` : ""}<div class="gj-gross-st">${[1, 2, 3].map(i => `<i class="${i <= st ? "an" : ""}" style="--d:${i * .25}s">${STERN}</i>`).join("")}</div>
     <h2>${verloren ? "Oh nein, die Geissen sind davon!" : geiss ? (st === 3 ? "Alle Geissen gefangen, ohne ein Herz zu verlieren!" : "Alle Geissen gefangen!") : st === 3 ? "Perfekt! Ohne einen Fehler!" : st === 2 ? "Super gemacht!" : "Geschafft!"}</h2>
     <p class="gj-erg">${puzzle ? `Zeit: <b>${zeitText(sek)}</b> · ${g.fehler === 0 ? "keine Fehler" : g.fehler === 1 ? "1 Fehler" : `${g.fehler} Fehler`}` : geiss ? `<b>${g.pkt}</b> Punkte · ${g.gefangen} von ${g.n} Geissen${g.gold ? ` · ${g.gold} Goldgeiss${g.gold > 1 ? "en" : ""}` : ""}` : `<b>${g.pkt}</b> Punkte · ${g.fehler === 0 ? "keine Fehler" : g.fehler === 1 ? "1 Fehler" : `${g.fehler} Fehler`}`}</p>
-    ${neu ? `<p class="gj-neu">Neuer Rekord!</p>` : `<p class="gj-alt">${puzzle ? `Deine Bestzeit: ${zeitText(P.best[id])}` : `Dein Rekord: ${P.best[id]} Punkte`}</p>`}
+    ${VERG ? "" : neu ? `<p class="gj-neu">Neuer Rekord!</p>` : `<p class="gj-alt">${puzzle ? `Deine Bestzeit: ${zeitText(P.best[id])}` : `Dein Rekord: ${P.best[id]} Punkte`}</p>`}
     ${alleText(id) ? `<p class="gj-alle2">${esc(alleText(id))}</p>` : ""}
     ${VERG ? `<p class="gj-verg">${VERG_TEXT}</p>` : ""}
     ${Object.keys(g.falsch).length ? `<p class="gj-ueben">Übe nochmals: ${Object.keys(g.falsch).map(x => `<b>${esc(BYID[x].n)}</b>`).join(", ")}</p>` : ""}
