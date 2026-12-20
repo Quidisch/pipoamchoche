@@ -231,9 +231,9 @@
   function meinsMenu(){
     const { S, menu, hinweis } = I();
     if (!hatName()){ hinweis("Wähle zuerst deinen Namen."); return; }
-    const b = window.KlassenHofBegleit && KlassenHofBegleit.von(S.ich), z = zimmer(S.ich);
+    const b = window.KlassenHofBegleit && (KlassenHofBegleit.roh(S.ich) || null), z = zimmer(S.ich);
     menu("Meins", `<p>Dein Begleittier und dein eigenes Zimmer. Beides wird mit jeder richtig gelösten Aufgabe schöner.</p>`, [
-      { t: b ? `Begleittier ${b.n}` : "Begleittier wählen", sub: b ? (KlassenHofBegleit.STUFEN[KlassenHofBegleit.stufe(S.ich)] || {}).name : "Ein Tier läuft mit dir mit", bild: b ? I().tierUrl(b.a) : "", go: () => KlassenHofBegleit.menu() },
+      { t: b ? `Begleittier ${b.n}` : "Begleittier wählen", sub: b ? (b.aus ? "bleibt gerade zu Hause" : (KlassenHofBegleit.STUFEN[KlassenHofBegleit.stufe(S.ich)] || {}).name) : "Ein Tier läuft mit dir mit, wenn du willst", bild: b ? I().tierUrl(b.a) : "", go: () => KlassenHofBegleit.menu() },
       { t: "Mein Zimmer", sub: z && (z.m || []).length ? `${herzen(z)} ${herzen(z) === 1 ? "Herz" : "Herzen"}` : "Noch leer: einrichten", go: () => oeffnen(S.ich) },
       { t: "Zimmer der anderen", sub: "besuchen und Herzen geben", go: liste }
     ]);
