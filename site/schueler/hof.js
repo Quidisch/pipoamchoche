@@ -141,7 +141,7 @@
     ente: [["..ww....", "yykw....", "..wwwww.", ".wwwwwww", "..wwwww."], ["..ww....", "yykw....", "..wwwww.", ".wwwwwww", "...wwww."], { w: "#f8f4ec", y: "#f0a820", k: K }],
     katze: [["o...o.....", "oo.oo.....", "ooooo.....", "okook....o", "ooooooooo.", ".oooooooo.", ".o.o..o.o."], ["o...o.....", "oo.oo.....", "ooooo....o", "okook...o.", "ooooooooo.", ".oooooooo.", "..o.oo.o.."], { o: "#e8882e", k: K }]
   };
-  const tierBild = (id, f, sp) => einmal(`t${id}${f}${sp}`, () => { const t = TIERE[id]; return spr(t[f], t[2], true, sp); });
+  const tierBild = (id, f, sp, ph) => einmal(`t${id}${f}${sp}${ph === undefined ? "" : "g" + ph}`, () => { const t = TIERE[id]; return spr(ph === undefined ? t[f] : gangZeilen(t[0], ph), t[2], true, sp); });
   /* ---------- 100 Tiere aus Vorlagen (Pipo 17.12.: Zoo-Richtung) ----------
      Buchstaben: B Körper, L hell, D dunkel/Beine, E Auge, N Nase/Schnabel, H Hörner, T Schwanz, P Muster */
   const VORLAGE = {
@@ -169,12 +169,48 @@
     kaenguru: [[".B.......", ".BB......", "BEBB.....", "NBBB.....", "..BBB....", "..BLBB...", "..BLBBB..", "..BBBBBT.", "..BB..TT.", ".DDD...TT"], [".B.......", ".BB......", "BEBB.....", "NBBB.....", "..BBB....", "..BLBB...", "..BLBBB..", "..BBBBBBT", "...BB..TT", "..DD....."]],
     schlange: [["..........BB", ".BBB.....BEB", "BBLBB...BBN.", "B...BB.BB...", "TB...BBB....", ".T..........",], ["...........B", "..BBB....BBE", ".BBLBB..BBN.", "BB...BBBB...", "T...........", "............"]]
   };
+  /* Pipo 20.12.: «die Laufanimation der Tiere viel verbessern» → 4 Laufbilder aus der Vorlage (Bild 1):
+     Beine im Kreuzgang: beim Auftreten steht ein Beinpaar vorne, eines hinten; beim Durchschwingen hebt ein Fuss ab
+     und der Körper ist 1 Pixel höher (Beine 1 Zeile länger). Die Körperzeilen behalten ihre Nummer (Muster bleiben richtig).
+     Tierbilder schauen nach links (Kopf bei kleinem x). Schwimmer, Schlangen, Falter behalten ihre 2 Bilder. */
+  const OHNE_BEINE = new Set(["fisch", "flosse", "qualle", "schlange", "falter"]);
+  const gangCache = new Map();
+  function gangZeilen(rows, ph){
+    const key = rows.join("|") + ph; if (gangCache.has(key)) return gangCache.get(key);
+    const w = Math.max(...rows.map(r => r.length)), Z = rows.map(r => r.padEnd(w, ".").split(""));
+    const voll = r => r.filter(c => c !== ".").length, maxV = Math.max(...Z.map(voll));
+    let start = Z.length; while (start > 1 && Z.length - start < 3 && voll(Z[start - 1]) <= maxV * .5) start--;
+    if (start >= Z.length){ gangCache.set(key, rows); return rows; }   /* keine Beine gefunden */
+    const unten = Z.length - 1, fuss = [];
+    for (let x = 0; x < w; x++) if (Z[unten][x] !== "."){ const l = fuss[fuss.length - 1]; if (l && l[1] === x - 1) l[1] = x; else fuss.push([x, x]); }
+    const gr = i => fuss.length === 4 ? (i === 0 || i === 3 ? 0 : 1) : i % 2;   /* vorne-aussen + hinten-innen gehen zusammen */
+    const vor = ph === 0 ? 0 : ph === 2 ? 1 : -1, hebt = ph === 1 ? 0 : ph === 3 ? 1 : -1;
+    const neu = Z.map(r => r.slice());
+    fuss.forEach(([x0, x1], i) => {
+      const g = gr(i);
+      if (g === hebt){ for (let x = x0; x <= x1; x++) neu[unten][x] = "."; return; }   /* Fuss in der Luft */
+      if (vor < 0) return;
+      const dx = g === vor ? -1 : 1, z = neu[unten];
+      const nx0 = x0 + dx, nx1 = x1 + dx; if (nx0 < 0 || nx1 >= w) return;
+      if ((dx < 0 ? z[nx0] : z[nx1]) !== ".") return;
+      const ch = Z[unten].slice(x0, x1 + 1); for (let x = x0; x <= x1; x++) z[x] = "."; ch.forEach((c, k) => z[nx0 + k] = c);
+    });
+    let out = neu.map(r => r.join(""));
+    if (ph % 2 === 1) out = [...out.slice(0, start), Z[start].join(""), ...out.slice(start)];   /* Durchschwingen: Körper höher */
+    gangCache.set(key, out); return out;
+  }
+  /* Laufbild für ein Tier: ph = 0..3 aus der Laufzeit */
+  function laufBild(id, ph, sp, art){
+    const v = art ? ((tierArt(id) || {}).v || "") : id;
+    if (OHNE_BEINE.has(v)) return art ? tierSprite(id, ph % 2 ? 1 : 0, sp) : tierBild(id, ph % 2 ? 1 : 0, sp);
+    return art ? tierSprite(id, 0, sp, ph % 4) : (TIERE[id] ? tierBild(id, 0, sp, ph % 4) : tierBild(id, ph % 2, sp));
+  }
   function tierArt(id){ return (D().TIERARTEN || []).find(a => a.id === id); }
-  function tierSprite(id, f, sp){
-    return einmal(`ta${id}${f}${sp}`, () => {
-      const a = tierArt(id); if (!a) return tierBild("huhn", f, sp);
-      if (!a.f && TIERE[a.v]) return tierBild(a.v, f, sp);
-      const v = a.v === "katze" ? "raubkatze" : a.v, rows = (VORLAGE[v] || VORLAGE.klein)[f % 2];
+  function tierSprite(id, f, sp, ph){
+    return einmal(`ta${id}${f}${sp}${ph === undefined ? "" : "g" + ph}`, () => {
+      const a = tierArt(id); if (!a) return tierBild("huhn", f, sp, ph);
+      if (!a.f && TIERE[a.v]) return tierBild(a.v, f, sp, ph);
+      const v = a.v === "katze" ? "raubkatze" : a.v, rows = ph === undefined ? (VORLAGE[v] || VORLAGE.klein)[f % 2] : gangZeilen((VORLAGE[v] || VORLAGE.klein)[0], ph);
       const c = a.f, w = Math.max(...rows.map(r => r.length)), [cv, gg] = leinwand(w, rows.length);
       rows.forEach((z, y) => [...z].forEach((ch, x) => {
         if (ch === ".") return;
@@ -1429,8 +1465,9 @@
       }
       if (bewegen(a, dt, a.id === "huhn" || (tierArt(a.id) || {}).v === "nager" ? .018 : .01)) a.warte = 1200 + Math.random() * 4000;
       const fr = a.ziel ? Math.floor(a.f / 220) % 2 : (a.id === "huhn" && Math.floor(t / 600 + a.x) % 3 === 0 ? 1 : 0);
+      const lph = a.ziel && !a.wasser ? Math.floor(a.f / 130) % 4 : -1;
       const st = a.art && (S.tiere || []).find(t => t.u === a.u), gl = st ? tierGlueck(st) : 60;
-      objekte.push({ y: a.y, d: () => { const b = a.art ? tierSprite(a.id, fr, a.sp) : tierBild(a.id, fr, a.sp);
+      objekte.push({ y: a.y, d: () => { const b = lph >= 0 ? laufBild(a.id, lph, a.sp, a.art) : a.art ? tierSprite(a.id, fr, a.sp) : tierBild(a.id, fr, a.sp);
         if (st && gl >= 80 && Math.floor(t / 900 + a.x) % 5 === 0) herz(a.x, a.y - b.height - 3); if (st && gl < 30 && Math.floor(t / 700 + a.x) % 3 === 0) pixPunkte(a.x - 2, a.y - b.height - 3); if (st && st.baby && st.baby > jetzt()) g.drawImage(b, Math.round(a.x - b.width * .3), Math.round(a.y - b.height * .6), Math.round(b.width * .6), Math.round(b.height * .6)); else g.drawImage(b, Math.round(a.x - b.width / 2), Math.round(a.y - b.height + (a.wasser ? 2 : 0))); if (a.wasser) R(g, a.x - 5, a.y + 1, 10, 1, "#a8dcf8"); if (a.faul && Math.floor(t / 1500) % 2) pixZ(a.x + 6, a.y - 12); } });
     }
     /* Kinder */
@@ -2533,7 +2570,7 @@
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
     _weg: (a, b, c, d) => wegSuchen(a, b, c, d),
-    _innen: () => ({ figurVon, dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ laufBild, figurVon, dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
