@@ -606,3 +606,20 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-lkarte.zu{opacity:.55;filter:saturate(.5)}
 .kh-lkarte.zu .kh-lpreis{background:#d8d0c0}
 @media (max-width:700px){.kh-laden2{grid-template-columns:repeat(2,1fr);gap:8px}.kh-licon{width:62px;height:62px}.kh-licon img{width:52px;height:52px}.kh-licon.deko img{width:36px;height:54px}}
+/* Pipo 20.12.: eigenes Zimmer (hof-zimmer.js) */
+.kh-zim{position:relative;margin:4px auto 6px;max-width:480px}
+.kh-zim canvas{display:block;width:100%;height:auto;image-rendering:pixelated;box-shadow:0 0 0 3px #2b1d14,4px 4px 0 rgba(0,0,0,.25);background:#efe2c4}
+.kh-zim.bearb canvas{cursor:crosshair}
+.kh-zherz{margin:2px 0 4px;color:#2b1d14;font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;justify-content:center}
+.kh-zh{display:inline-block;width:11px;height:10px;background:#e84a6a;clip-path:polygon(0 30%,20% 0,45% 0,50% 15%,55% 0,80% 0,100% 30%,100% 50%,50% 100%,0 50%)}
+.kh-zmoebel{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:6px 0}
+.kh-zmoebel button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:#f8f0dc;color:#2b1d14;padding:4px 2px;box-shadow:0 0 0 2px #2b1d14;font-size:11px;font-weight:700;cursor:pointer}
+.kh-zmoebel button img{height:36px;width:auto;max-width:100%;image-rendering:pixelated}
+.kh-zmoebel button.an{background:#f0c040;box-shadow:0 0 0 3px #2b1d14}
+.kh-zmoebel button.zu{opacity:.5;filter:grayscale(.8)}
+.kh-ztitel{font-weight:900;margin:8px 0 4px}
+.kh-zfarben{display:flex;flex-wrap:wrap;gap:6px}
+.kh-zfarben button{width:34px;height:34px;border:0;box-shadow:0 0 0 2px #2b1d14;cursor:pointer}
+.kh-zfarben button.an{box-shadow:0 0 0 2px #2b1d14,0 0 0 5px #f0c040}
+.kh-zfarben button.zu{opacity:.45}
+.kh-knopf.an{box-shadow:0 0 0 3px #f0c040}
