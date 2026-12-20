@@ -35,9 +35,9 @@
     { name: "Mittel", bot: [7.2, 6, 5] },
     { name: "Schwer", bot: [5.6, 4.6, 3.8] }];
   const ETAPPE_TALER = [12, 8, 5, 3];
-  /* Pipo 18.12.2026: Online-Modus für den Moment ausgeschaltet, weil er zu viele Daten braucht (Firestore-Tageslimit).
+  /* Pipo 18.12.2026: Online-Modus ausgeschaltet, weil er zu viele Daten brauchte (Firestore-Tageslimit). Pipo 20.12.2026: wieder an (Blaze-Tarif).
      Wieder einschalten: ONLINE_AUS = false. Solo, Laden und Tauschen laufen ohne Datenbank. */
-  const ONLINE_AUS = true, AUS_TEXT = "Online-Rennen und Rangliste sind im Moment pausiert, weil sie zu viele Daten brauchen.";
+  const ONLINE_AUS = false, AUS_TEXT = "Online-Rennen und Rangliste sind im Moment pausiert, weil sie zu viele Daten brauchen.";
   const ONLINE_TALER = [20, 14, 10, 7, 5, 4, 3, 2];
   const TAUSCH = 25;                            /* 1 Stern = 25 Taler */
   const KAUF = 100;                             /* Pipo 17.12.: 100 Taler = 1 Stern (teurer als umgekehrt, sonst könnte man hin und her tauschen) */
