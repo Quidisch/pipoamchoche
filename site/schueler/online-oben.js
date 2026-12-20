@@ -26,6 +26,7 @@
       const text = n === 0 ? "Gerade ist kein Kind online" : n === 1 && !pipo ? "Nur du bist gerade online" : `${n} Kinder sind gerade online`;
       pille.title = text; pille.setAttribute("aria-label", text);
       pille.hidden = false;
+      if (pipo){ pipoKnopf(); pille.title = text + " · Antippen: wer ist wo"; }
     }catch(e){ /* kein Netz oder Regel fehlt: nichts anzeigen */ }
     laeuft = false;
   }
@@ -33,8 +34,17 @@
     if (!netz) return;
     netz.verbinden().then(({ F, db, uid }) => F.deleteDoc(F.doc(db, "schuelerDa", uid))).catch(() => {});
   }
+  /* Pipo 20.12.: nur Herr Wetter kann auf «online» tippen und sieht im Konto, wer wo online ist (site/konto/wer-online.js) */
+  function pipoKnopf(){
+    if (!(window.istPipo && istPipo()) || pille.dataset.wo) return;
+    pille.dataset.wo = "1"; pille.tabIndex = 0; pille.setAttribute("role", "button"); pille.style.cursor = "pointer";
+    const auf = () => window.open("../konto/#online", "_blank", "noopener");
+    pille.addEventListener("click", auf);
+    pille.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); auf(); } });
+  }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) takt(); });
   window.addEventListener("pagehide", weg);
+  import("../wo-melden.js?v=1").catch(() => {});   /* Pipo 20.12.: wer wo online ist, nur der Admin sieht es */
   setTimeout(takt, 1500);
   uhr = setInterval(takt, TAKT);
 })();
