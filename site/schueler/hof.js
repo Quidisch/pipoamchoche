@@ -147,29 +147,29 @@
   const VORLAGE = {
     /* Pipo 20.12. «den Panda musst du viel besser designen»: eigenes Bild (P schwarz, B weiss, W Lichtpunkt im Auge) */
     panda: [[
-      ".PP.....PP..........",
-      "PPPPBBBBPPP.........",
-      ".PBBBBBBBBP.........",
-      "BBBBBBBBBBBB........",
-      "BPPBBPPBBBBBBBBBB...",
-      "BPWPBPWPBBBBBBBBBBB.",
-      "BPPPBPPPBPPPPBBBBBBB",
-      ".BBBNBBBPPPPPBBBBBBT",
-      ".BBBBBBPPPPPPBBBBBB.",
+      ".PP......PP.........",
+      "PPPP....PPPP........",
+      "PPBBBBBBBBPP........",
+      ".BBBBBBBBBB.........",
+      "BBPPBBBBPPBBBBBBBB..",
+      "BPPWBBBBWPPBBBBBBBB.",
+      "BPPBBBBBBPPPPPBBBBBB",
+      "BBBBBNNBBBPPPPBBBBBT",
+      ".BBBBBBBBPPPPPBBBBB.",
       "..PPPPPPPPPPBBBBPPP.",
       "..PPPPPPPP...PPPPPP.",
       "..PPP.PPP....PPP.PPP",
       "..DDD.DDD....DDD.DDD"
     ], [
-      ".PP.....PP..........",
-      "PPPPBBBBPPP.........",
-      ".PBBBBBBBBP.........",
-      "BBBBBBBBBBBB........",
-      "BPPBBPPBBBBBBBBBB...",
-      "BPWPBPWPBBBBBBBBBBB.",
-      "BPPPBPPPBPPPPBBBBBBB",
-      ".BBBNBBBPPPPPBBBBBBT",
-      ".BBBBBBPPPPPPBBBBBB.",
+      ".PP......PP.........",
+      "PPPP....PPPP........",
+      "PPBBBBBBBBPP........",
+      ".BBBBBBBBBB.........",
+      "BBPPBBBBPPBBBBBBBB..",
+      "BPPWBBBBWPPBBBBBBBB.",
+      "BPPBBBBBBPPPPPBBBBBB",
+      "BBBBBNNBBBPPPPBBBBBT",
+      ".BBBBBBBBPPPPPBBBBB.",
       "..PPPPPPPPPPBBBBPPP.",
       "..PPPPPPPP...PPPPPP.",
       "...PPPPP......PPPPP.",
@@ -1087,7 +1087,7 @@
   }
   /* Pipo 18.12.: «meine Mutationen will ich nicht im Chat»: was Pipo (angemeldetes Konto oder Herr Wetter mit Passwort) ändert, kommt nicht in die Meldungen */
   const PIPO_MAIL = ["ph.wetter@bluewin.ch", "ph.wetter@icloud.com"];
-  function pipoStill(n){ if (n === "Herr Wetter") return true; try{ const k = JSON.parse(localStorage.getItem("konto.stand")); return !!(k && k.uid && PIPO_MAIL.includes(k.mail)); }catch(e){ return false; } }
+  function pipoStill(n){ if (n === "Herr Wetter" || pipoName(n)) return true; try{ const k = JSON.parse(localStorage.getItem("konto.stand")); return !!(k && k.uid && PIPO_MAIL.includes(k.mail)); }catch(e){ return false; } }
   /* Pipo 19.12.: «lösche Wetter und Herr Wetter aus dem Scoreboard» → Pipos Namen erscheinen nie in der Rangliste */
   const pipoName = n => ["wetter", "herrwetter"].includes(String(n || "").toLowerCase().replace(/[^a-zäöü]/g, ""));
   /* Pipo 19.12.: «hier werden die Skins nicht richtig angezeigt» → jede Figur liegt im gemeinsamen Stand (S.figur[name]) */
@@ -1103,7 +1103,7 @@
   function logKuerzen(l){ const jetzt = Date.now(); return (l || []).filter(e => e && (!e.t || jetzt - e.t < LOG_TAGE)).slice(0, LOG_MAX); }
   function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); if (!pipoStill(n)){ S.log.unshift({ n, w, t: Date.now() }); S.log = logKuerzen(S.log); }
     const d = {}; if (lagerVorher) for (const k of new Set([...Object.keys(S.lager), ...Object.keys(lagerVorher)])){ const v = (S.lager[k] || 0) - (lagerVorher[k] || 0); if (v) d[k] = v; }
-    if (Object.keys(d).length){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || [])].slice(0, 60); }
+    if (Object.keys(d).length && !pipoStill(n)){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || []).filter(e => !pipoName(e.n))].slice(0, 60); }
     lagerVorher = { ...S.lager }; }
 
   /* ================= Figuren auf der Karte ================= */
@@ -2355,7 +2355,7 @@
   let wannZ = 0;
   /* Pipo 18.12.: «die Meldungen buggen immer wieder rein» → nur neu zeichnen, wenn sich etwas geändert hat; nur eine wirklich neue Meldung gleitet herein */
   let buchAlt = "", buchErste = "";
-  function buchZeigen(){ const buch = ov && ov.querySelector(".kh-buch"); if (!buch) return; const L = S.log.slice(0, 4), key = JSON.stringify(L.map(e => [e.n, e.w, e.t]));
+  function buchZeigen(){ const buch = ov && ov.querySelector(".kh-buch"); if (!buch) return; const L = S.log.filter(e => !pipoName(e.n)).slice(0, 4), key = JSON.stringify(L.map(e => [e.n, e.w, e.t]));
     if (key === buchAlt && buch.childElementCount) return; buchAlt = key; const erste = L[0] ? JSON.stringify([L[0].n, L[0].w, L[0].t]) : "", neu = buchErste && erste !== buchErste; buchErste = erste;
     buch.innerHTML = L.map((e, i) => `<div${i === 0 && neu ? ' class="neu"' : ""}>${e.t ? `<small class="kh-wann" data-t="${+e.t}">${E(wannText(e.t))}</small>` : ""}<b>${E(nameZeig(e.n))}</b> ${E(e.w)}</div>`).join(""); }
   function oben(){
@@ -2375,7 +2375,7 @@
     if (art === "meins"){ if (window.KlassenHofZimmer) KlassenHofZimmer.meinsMenu(); return; }   /* Pipo 20.12.: Begleittier + eigenes Zimmer */
     if (art === "lager"){
       const sachen = Object.keys(D().SACHEN).filter(k => S.lager[k] > 0);
-      menu("Lager der Klasse", `<p>Alles, was ihr geerntet und gemacht habt. Es gehört allen.</p><div class="kh-lager">${sachen.map(k => `<div><img src="${symbolUrl(k)}" alt=""><b>${S.lager[k]}</b><span>${E(D().SACHEN[k].name)}</span></div>`).join("") || "<p>Noch leer.</p>"}</div>${(S.lagerBuch || []).length ? `<div class="kh-titel2">Lagerbuch: wer was gebracht und gebraucht hat</div><div class="kh-lagerbuch">${S.lagerBuch.slice(0, 25).map(e => `<div><b>${E(e.n)}</b> <span>${E(e.w)}</span><span class="kh-lbd">${Object.entries(e.d).map(([k, v]) => `<i class="${v > 0 ? "plus" : "minus"}"><img src="${symbolUrl(k)}" alt="">${v > 0 ? "+" : "−"}${Math.abs(v)}</i>`).join("")}</span></div>`).join("")}</div>` : ""}${Object.values(S.dekoLager || {}).some(n => n > 0) ? `<div class="kh-titel2">Dekolager</div><div class="kh-lager">${Object.entries(S.dekoLager).filter(([, n]) => n > 0).map(([id, n]) => `<div><img src="${dekoUrl(id)}" alt=""><b>${n}</b><span>${E((D().DEKO.find(d => d.id === id) || { name: "Gold-Deko" }).name)}</span></div>`).join("")}</div><p class="kh-klein">Tippe auf freie Wiese, um eingelagerte Deko wieder aufzustellen.</p>` : ""}`, [], true);
+      menu("Lager der Klasse", `<p>Alles, was ihr geerntet und gemacht habt. Es gehört allen.</p><div class="kh-lager">${sachen.map(k => `<div><img src="${symbolUrl(k)}" alt=""><b>${S.lager[k]}</b><span>${E(D().SACHEN[k].name)}</span></div>`).join("") || "<p>Noch leer.</p>"}</div>${(S.lagerBuch || []).filter(e => !pipoName(e.n)).length ? `<div class="kh-titel2">Lagerbuch: wer was gebracht und gebraucht hat</div><div class="kh-lagerbuch">${S.lagerBuch.slice(0, 25).map(e => `<div><b>${E(e.n)}</b> <span>${E(e.w)}</span><span class="kh-lbd">${Object.entries(e.d).map(([k, v]) => `<i class="${v > 0 ? "plus" : "minus"}"><img src="${symbolUrl(k)}" alt="">${v > 0 ? "+" : "−"}${Math.abs(v)}</i>`).join("")}</span></div>`).join("")}</div>` : ""}${Object.values(S.dekoLager || {}).some(n => n > 0) ? `<div class="kh-titel2">Dekolager</div><div class="kh-lager">${Object.entries(S.dekoLager).filter(([, n]) => n > 0).map(([id, n]) => `<div><img src="${dekoUrl(id)}" alt=""><b>${n}</b><span>${E((D().DEKO.find(d => d.id === id) || { name: "Gold-Deko" }).name)}</span></div>`).join("")}</div><p class="kh-klein">Tippe auf freie Wiese, um eingelagerte Deko wieder aufzustellen.</p>` : ""}`, [], true);
     }
     if (art === "rang"){
       const r = rangListe();
