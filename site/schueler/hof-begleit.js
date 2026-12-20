@@ -21,7 +21,9 @@
   const merk = () => { try { return JSON.parse(localStorage.getItem(MERK) || "{}"); } catch (e){ return {}; } };
   const merkSetz = o => { try { localStorage.setItem(MERK, JSON.stringify({ ...merk(), ...o })); } catch (e){} };
   const hatName = () => { const { S } = I(); return S.ich && S.ich !== "Du"; };
-  const von = n => { const { S } = I(); return S.begleit && S.begleit[n] && ARTEN.includes(S.begleit[n].a) ? S.begleit[n] : null; };
+  const roh = n => { const { S } = I(); return S.begleit && S.begleit[n] && ARTEN.includes(S.begleit[n].a) ? S.begleit[n] : null; };
+  /* Pipo 20.12.: «Option haben, ob man ein Tier haben will oder nicht» → aus: 1 = Tier bleibt zu Hause (Name und Freundschaft bleiben) */
+  const von = n => { const b = roh(n); return b && !b.aus ? b : null; };
   const richtig = n => { const { S } = I(); return ((S.statistik || {})[n] || {}).r || 0; };
   const punkte = n => { const b = von(n); return b ? Math.max(0, richtig(n) - (b.r0 || 0)) : 0; };
   const stufe = n => { const p = punkte(n); let s = 0; STUFEN.forEach((x, i) => { if (p >= x.ab) s = i; }); return s; };
@@ -147,11 +149,14 @@
   function menu(){
     const { S, menu: m, hinweis, zu } = I();
     if (!hatName()){ hinweis("Wähle zuerst deinen Namen, dann bekommst du ein Begleittier."); return; }
-    const b = von(S.ich); if (!b) return waehlen();
-    const s = stufe(S.ich), p = P[S.ich];
+    const b0 = roh(S.ich); if (!b0) return waehlen();
+    if (b0.aus) return m(`Begleittier ${b0.n}`, `<div class="kh-tkopf"><img src="${I().tierUrl(b0.a)}" alt=""><div><div class="kh-tname"><b>${I().E(b0.n)}</b><span>bleibt gerade zu Hause</span></div></div></div>`,
+      [{ t: "Wieder mitnehmen", sub: `${b0.n} läuft wieder mit dir`, cls: "kh-rein", go: () => { delete b0.aus; I().speichern(); zu(); hinweis(`${b0.n} läuft wieder mit dir mit!`, false, b0.a); } }]);
+    const b = b0, s = stufe(S.ich), p = P[S.ich];
     const knoepfe = [{ t: "Streicheln", sub: `${b.n} freut sich`, go: () => { zu(); if (P[S.ich]){ herz(P[S.ich]); P[S.ich].wart = 0; } } }];
     STUFEN.forEach((x, i) => knoepfe.push({ t: x.trick, sub: i <= s ? "Trick vorführen" : `Ab «${x.name}»`, nein: i > s && `Diesen Trick lernt ${b.n} ab «${x.name}» (${x.ab} richtige Aufgaben).`, go: () => { zu(); trick(S.ich, i); }, gruppe: "Tricks" }));
     knoepfe.push({ t: "Anderes Tier wählen", sub: "Die Freundschaft bleibt", go: () => waehlen(true), gruppe: "Weiteres" });
+    knoepfe.push({ t: "Ohne Begleittier spielen", sub: `${b.n} bleibt zu Hause`, go: () => { b.aus = 1; I().speichern(); zu(); delete P[S.ich]; hinweis(`${b.n} bleibt zu Hause. Unter «Meins» kannst du es wieder mitnehmen.`); }, gruppe: "Weiteres" });
     knoepfe.push({ t: "Umbenennen", sub: "Nur mit Passwort von Herrn Wetter", go: umbenennen, gruppe: "Weiteres" });
     m(`Dein Begleittier ${b.n}`, `<div class="kh-tkopf"><img src="${I().tierUrl(b.a)}" alt=""><div><div class="kh-tname"><b>${I().E(b.n)}</b><span>${I().E(artName(b.a))} · ${STUFEN[s].name}</span></div>${balken(S.ich)}</div></div><p class="kh-klein">Jede richtig gelöste Aufgabe macht euch zu besseren Freunden. Neue Stufe = neuer Trick.</p>`, knoepfe);
     if (!p) hinweis(`${b.n} läuft hinter dir her, sobald du im Dorf bist.`);
@@ -166,7 +171,8 @@
   function waehlen(wechsel){
     const { S, menu: m, tierUrl, E } = I(), alt = von(S.ich);
     m(wechsel ? "Anderes Tier wählen" : "Wähle dein Begleittier", `<p>${wechsel ? `${E(alt.n)} behält den Namen und die Freundschaft.` : "Dieses Tier läuft immer hinter dir her. Alle im Dorf sehen es."}</p>`,
-      ARTEN.filter(a => I().tierArt(a)).map(a => ({ t: artName(a), bild: tierUrl(a), cls: alt && alt.a === a ? "an" : "", go: () => wechsel ? fertig(a, alt.n) : taufen(a) })), true);
+      [...ARTEN.filter(a => I().tierArt(a)).map(a => ({ t: artName(a), bild: tierUrl(a), cls: alt && alt.a === a ? "an" : "", go: () => wechsel ? fertig(a, alt.n) : taufen(a) })),
+       ...(wechsel ? [] : [{ t: "Kein Begleittier", sub: "Ich spiele ohne Tier", go: () => { merkSetz({ gezeigt: 1 }); I().zu(); } }])], true);
   }
   function taufen(a){
     const { menu: m, ov, tierUrl, E, sauber, unanstaendig, hinweis } = I();
@@ -196,7 +202,7 @@
 
   /* einmaliger Hinweis für Kinder ohne Begleittier */
   setInterval(() => { try { if (!window.KlassenHof || !KlassenHof._innen || !document.body.classList.contains("kh-offen")) return; const { S, hinweis } = I();
-    if (hatName() && !von(S.ich) && !merk().gezeigt && !document.querySelector(".kh-menu:not([hidden]), .kh-aufgabe:not([hidden])")){ merkSetz({ gezeigt: 1 }); hinweis("Neu: Hol dir ein Begleittier! Tippe unten auf «Meins».", true); } } catch (e){} }, 15000);
+    if (hatName() && !roh(S.ich) && !merk().gezeigt && !document.querySelector(".kh-menu:not([hidden]), .kh-aufgabe:not([hidden])")){ merkSetz({ gezeigt: 1 }); hinweis("Neu: Hol dir ein Begleittier! Tippe unten auf «Meins».", true); } } catch (e){} }, 15000);
 
-  window.KlassenHofBegleit = { objekte, klick, menu, fremd, von, stufe, STUFEN, _P: P };
+  window.KlassenHofBegleit = { objekte, klick, menu, fremd, von, roh, stufe, STUFEN, _P: P };
 })();
