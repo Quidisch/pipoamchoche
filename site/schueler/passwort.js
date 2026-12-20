@@ -78,6 +78,6 @@
     i.dispatchEvent(new Event("input")); i.focus({ preventScroll: true });
   }, true);
   const ZUSATZ = { hash: "eae73393cfcebbf82d9588149764ad3ffb6d8c77d64ea1f71d84db36a54743e3", key: "schueler.zusatz.frei",
-    voll: "Deine Eltern müssen <b>Herrn Wetter</b> eine <b>Klapp</b>-Nachricht senden, dann bekommst du das Passwort für Schach, das Kartenspiel und den Klassenhof. Du musst es nur einmal eingeben, dann sind alle drei offen." };
+    voll: "Deine Eltern müssen <b>Herrn Wetter</b> eine <b>Klapp</b>-Nachricht senden, dann bekommst du das Passwort für Schach, das Kartenspiel und den Klassenhof. Du musst es nur einmal eingeben, dann sind alle drei offen. Auch während der Festtage dürfen sich deine Eltern jederzeit bei Herrn Wetter melden." };
   window.SpielPasswort = { gesperrt, fragen, ohne, kontoFrei, ZUSATZ };
 })();
