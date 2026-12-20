@@ -221,7 +221,7 @@
 
   function liste(){
     const { S, menu, E, nameZeig, kindUrl } = I();
-    const alle = Object.entries(S.zimmer || {}).filter(([n, z]) => n !== S.ich && z && (z.m || []).length).sort((a, b) => herzen(b[1]) - herzen(a[1]));
+    const alle = Object.entries(S.zimmer || {}).filter(([n, z]) => n !== S.ich && z && (z.m || []).length && !["wetter", "herrwetter"].includes(String(n).toLowerCase().replace(/[^a-zäöü]/g, ""))).sort((a, b) => herzen(b[1]) - herzen(a[1]));
     menu("Zimmer der anderen", alle.length ? `<p>Besuche die Zimmer der anderen und gib ein Herz, wenn es dir gefällt.</p>` : `<p>Noch hat niemand ein Zimmer eingerichtet. Sei die oder der Erste!</p>`,
       [...alle.slice(0, 40).map(([n, z]) => ({ t: nameZeig(n), sub: `${herzen(z)} ${herzen(z) === 1 ? "Herz" : "Herzen"} · ${(z.m || []).length} Möbel`, bild: (() => { try { const c = kindBild(n); return c ? c.toDataURL() : ""; } catch (e){ return ""; } })(), go: () => oeffnen(n) })),
        ...(hatName() ? [{ t: "Mein Zimmer", sub: "einrichten", cls: "kh-rein", go: () => oeffnen(S.ich) }] : [])], true);
