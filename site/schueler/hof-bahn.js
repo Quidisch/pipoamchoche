@@ -48,6 +48,13 @@
     return null;
   }
   const offen = () => { const { lv } = I(); return lv() >= BAHN_LV; };
+  /* Pipo 20.12.: «Zuggäste kommen nur, solange jemand online ist» → nur mit Online-Verbindung und mindestens einem Kind im Dorf (Herr Wetter zählt nicht) */
+  function jemandDa(){
+    const O = window.KlassenHofOnline; if (!O || !O.status || !O.status.an) return false;
+    const { S, leute, pipoStill, pipoName } = I();
+    if (!pipoStill(S.ich)) return true;
+    return leute().some(l => l.echt && !pipoName(l.n));
+  }
 
   /* ---------- Gäste eines Zuges (für alle gleich, Seed = Zug-Nummer) ---------- */
   function gaesteVon(s){
@@ -94,7 +101,7 @@
   function takt(dt){
     const { S, jetzt } = I(); if (!S) return;
     S.bahn = S.bahn || { erl: {}, verdient: 0, geholfen: 0, verkauft: 0 }; S.bahn.erl = S.bahn.erl || {};
-    if (!offen()){ gaeste = []; return; }
+    if (!offen() || !jemandDa()){ gaeste = []; return; }
     const nun = jetzt(), s = Math.floor(nun / P), ph = nun % P, t = T();
     const soll = [];
     if (ph >= 9000) for (const d of gaesteVon(s)) if (ph >= 9000 + d.k * 1300) soll.push(d);
