@@ -431,7 +431,7 @@ function sperre(){
   st.insertAdjacentHTML("beforeend", `<div class="bb-pw" role="dialog" aria-modal="true" aria-labelledby="bbpwT"><form class="bb-pwk" autocomplete="off">
     <div class="bb-pwbild"><div class="bb-pwbiber">${biberSVG(traegt())}</div><span class="bb-schloss" aria-hidden="true">${SCHLOSS}</span></div>
     <h2 id="bbpwT">Passwort, bitte!</h2>
-    <p class="bb-pwtext">Frag deine Eltern nach dem Passwort. Sie haben es per <b>Klapp</b> bekommen.</p>
+    <p class="bb-pwtext">Frag deine Eltern nach dem Passwort. Sie haben es per <b>Klapp</b> bekommen. Auch während der Festtage dürfen sich deine Eltern jederzeit bei Herrn Wetter melden.</p>
     <input class="bb-pwin" aria-label="Passwort" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40" placeholder="Passwort">
     <p class="bb-pwf" aria-live="polite"></p>
     <div class="bb-btns"><button class="bb-b2" type="button" data-ende>Zurück</button><button class="bb-b1" type="submit">Öffnen</button></div>
