@@ -179,7 +179,8 @@
     const key = rows.join("|") + ph; if (gangCache.has(key)) return gangCache.get(key);
     const w = Math.max(...rows.map(r => r.length)), Z = rows.map(r => r.padEnd(w, ".").split(""));
     const voll = r => r.filter(c => c !== ".").length, maxV = Math.max(...Z.map(voll));
-    let start = Z.length; while (start > 1 && Z.length - start < 3 && voll(Z[start - 1]) <= maxV * .5) start--;
+    const laeufe = r => r.join("").split(/\.+/).filter(Boolean).length;   /* Beinzeile: Lücken zwischen den Beinen (Kuh, Bär: 2 Pixel breite Beine) */
+    let start = Z.length; while (start > 1 && Z.length - start < 3 && voll(Z[start - 1]) <= maxV * .7 && laeufe(Z[start - 1]) >= 2) start--;
     if (start >= Z.length){ gangCache.set(key, rows); return rows; }   /* keine Beine gefunden */
     const unten = Z.length - 1, fuss = [];
     for (let x = 0; x < w; x++) if (Z[unten][x] !== "."){ const l = fuss[fuss.length - 1]; if (l && l[1] === x - 1) l[1] = x; else fuss.push([x, x]); }
