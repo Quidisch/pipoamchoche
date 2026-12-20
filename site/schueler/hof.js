@@ -1053,19 +1053,38 @@
     if (S.land >= 4) tiere.push({ id: "ente", x: 26 * T, y: 29 * T, ziel: null, warte: 0, sp: false, f: 0, wasser: [25, 28.4, 5, 2.2], wild: 1 }, { id: "ente", x: 28 * T, y: 30 * T, ziel: null, warte: 2000, sp: false, f: 0, wasser: [25, 28.4, 5, 2.2], wild: 1 });
     tiere.push({ id: "katze", x: 13 * T, y: 7.2 * T, ziel: null, warte: 6000, sp: false, f: 0, faul: 1, wild: 1 });
   }
-  /* Bereich, in dem ein Tier herumläuft: Weide oder Innenraum seines Geheges */
-  function bereich(geh){
-    if (geh === "weide") return [1.4 * T, 14.8 * T, 6.6 * T, 5.6 * T];
-    const p = PLAETZE.find(p => p.id === geh), b = S.bau[geh]; if (!p || !b || !b.fertig) return null;
-    if (b.zaun && !gebDef(b.id).geh){ const def = gebDef(b.id), frei = p.h - def.h; return frei >= 1 ? [p.x * T + 4, p.y * T + 6, p.w * T - 8, frei * T - 6] : [p.x * T + 4, (p.y + p.h) * T - 8, p.w * T - 8, 4]; }
-    const def = gebDef(b.id), info = gebaeudeBild(def, b.stufe, 0, b.aus), gx = gebX(p, def), gy = gebY(p, def), r = info.innen || info.glas;
-    return r ? [gx + info.ox + 1 + r[0] + 4, gy + info.oy + 1 + r[1] + 6, Math.max(4, r[2] - 8), Math.max(4, r[3] - 8)] : null;
+  /* Bereich, in dem ein Tier herumläuft: Weide oder Innenraum seines Geheges.
+     Pipo 20.12. «die Tiere dürfen den Zaun nicht berühren»: mit Tierart (art) gibt der Bereich nur Fusspunkte zurück,
+     bei denen das ganze Tierbild innerhalb des Zauns bleibt (halbe Bildbreite links/rechts, Bildhöhe oben) */
+  function bereich(geh, art){
+    let r;
+    if (geh === "weide") r = [1.4 * T, 14.8 * T, 6.6 * T, 5.6 * T];
+    else {
+      const p = PLAETZE.find(p => p.id === geh), b = S.bau[geh]; if (!p || !b || !b.fertig) return null;
+      const def = gebDef(b.id); if (!def) return null;
+      if (b.zaun && !def.geh){ const frei = p.h - def.h;
+        /* Zaun: Pfosten bei p.x·T+1 … (p.x+p.w)·T−1, oben bis p.y·T+3; Tiere stehen zwischen Zaun oben und Gebäude */
+        if (!art) return frei >= 1 ? [p.x * T + 4, p.y * T + 6, p.w * T - 8, frei * T - 6] : [p.x * T + 4, (p.y + p.h) * T - 8, p.w * T - 8, 4];
+        r = frei >= 1 ? [p.x * T + 4, p.y * T + 5, p.w * T - 8, gebY(p, def) - p.y * T - 5] : [p.x * T + 4, (p.y + p.h) * T - 12, p.w * T - 8, 3];
+      } else {
+        const info = gebaeudeBild(def, b.stufe, 0, b.aus), gx = gebX(p, def), gy = gebY(p, def), q = info.innen || info.glas; if (!q) return null;
+        if (!art) return [gx + info.ox + 1 + q[0] + 4, gy + info.oy + 1 + q[1] + 6, Math.max(4, q[2] - 8), Math.max(4, q[3] - 8)];
+        r = [gx + info.ox + 1 + q[0] + 2, gy + info.oy + 1 + q[1] + 2, Math.max(4, q[2] - 4), Math.max(4, q[3] - 4)];
+      }
+    }
+    if (!art) return r;
+    const bild = tierSprite(art, 0, false), hw = Math.ceil(bild.width / 2), h = bild.height;
+    let x0 = r[0] + hw, x1 = r[0] + r[2] - hw, y0 = r[1] + h, y1 = r[1] + r[3];
+    if (x1 < x0) x0 = x1 = r[0] + r[2] / 2; if (y1 < y0) y0 = y1;
+    return [x0, y0, x1 - x0, y1 - y0];
   }
+  /* Tier in seinen Bereich zurückholen (z. B. nach einem Update, wenn es noch am Zaun steht) */
+  function imBereich(a, r){ a.x = Math.max(r[0], Math.min(r[0] + r[2], a.x)); a.y = Math.max(r[1], Math.min(r[1] + r[3], a.y)); }
   function tiereNeu(){
     /* Pipo 18.12. «es hängt immer wieder»: beim Abgleich (alle 10 s) Tiere nicht neu verteilen, wer schon da ist, bleibt stehen */
     const alt = new Map(tiere.filter(a => a.art && a.u !== undefined).map(a => [a.u, a]));
     tiere = tiere.filter(a => a.wild);
-    for (const t of S.tiere || []){ const r = bereich(t.geh); if (!r) continue; const a = alt.get(t.u); if (a && a.geh === t.geh && a.id === t.art){ tiere.push(a); continue; } tiere.push({ u: t.u, id: t.art, art: 1, geh: t.geh, x: r[0] + Math.random() * r[2], y: r[1] + Math.random() * r[3], ziel: null, warte: Math.random() * 4000, sp: false, f: 0 }); }
+    for (const t of S.tiere || []){ const r = bereich(t.geh, t.art); if (!r) continue; const a = alt.get(t.u); if (a && a.geh === t.geh && a.id === t.art){ if (!a.ziel) imBereich(a, r); tiere.push(a); continue; } tiere.push({ u: t.u, id: t.art, art: 1, geh: t.geh, x: r[0] + Math.random() * r[2], y: r[1] + Math.random() * r[3], ziel: null, warte: Math.random() * 4000, sp: false, f: 0 }); }
   }
   const einAnzahl = geh => ((geh === "weide" ? S.weideAus : S.bau[geh] && S.bau[geh].aus) || []).length;
   const tierGlueck = t => { const n = einAnzahl(t.geh); return Math.max(0, Math.min(100, Math.round((t.glueck ?? 60) + n * 3 - (jetzt() - (t.t || jetzt())) / (2592000 * (1 + .15 * n))))); };
@@ -1135,10 +1154,34 @@
     const ecken = []; for (let i = 0; i < liste.length; i++){ const a = liste[i - 1] || [sx, sy], b = liste[i + 1]; if (!b || (a[0] - liste[i][0]) * (b[1] - liste[i][1]) - (a[1] - liste[i][1]) * (b[0] - liste[i][0]) !== 0) ecken.push(liste[i]); }
     return ecken;
   }
+  /* Pipo 20.12. «die Menschen können nicht über den Zaun gehen»: liegt das Ziel in einem Zaun, Haus oder im Wasser,
+     läuft die Figur zum nächsten freien Feld davor (zuerst unten beim Tor) und nie mehr quer durch */
+  function gesperrt(tx, ty){
+    if (!sperre || jetzt() - sperreT > 2000){ sperre = sperreBauen(); sperreT = jetzt(); }
+    const { g0, W0, H0 } = sperre, x = tx - XA, y = ty - YA; return x < 0 || y < 0 || x >= W0 || y >= H0 || g0[y * W0 + x] === 2;
+  }
+  function freiNahe(tx, ty){
+    if (!gesperrt(tx, ty)) return [tx, ty];
+    for (let d = 1; d < 12; d++){ let best = null, bk = 1e9;
+      for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++){ if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+        const x = tx + dx, y = ty + dy; if (gesperrt(x, y)) continue; const k = Math.abs(dx) + Math.abs(dy) - (dy > 0 ? .5 : 0); if (k < bk){ bk = k; best = [x, y]; } }
+      if (best) return best; }
+    return null;
+  }
+  const freiPx = (x, y) => !gesperrt(Math.floor(x / T), Math.floor((y - 4) / T));
   function pfadZu(l, x, y){
-    const sx = Math.floor(l.x / T), sy = Math.floor((l.y - 4) / T), zx = Math.floor(x / T), zy = Math.floor((y - 4) / T), w = wegSuchen(sx, sy, zx, zy);
-    if (!w || !w.length){ l.pfad = [[x, y]]; l.ziel = [x, l.y]; return; }
-    l.pfad = [...w.slice(0, -1).map(([tx, ty]) => [tx * T + 8, ty * T + 12]), [x, y]]; l.ziel = l.pfad.shift();
+    let sx = Math.floor(l.x / T), sy = Math.floor((l.y - 4) / T), zx = Math.floor(x / T), zy = Math.floor((y - 4) / T);
+    const vorne = [];
+    /* steht die Figur schon in einem gesperrten Feld (z. B. nach dem Laden), zuerst auf kürzestem Weg hinaus */
+    if (gesperrt(sx, sy)){ const f = freiNahe(sx, sy); if (f){ vorne.push([f[0] * T + 8, f[1] * T + 12]); [sx, sy] = f; } }
+    if (gesperrt(zx, zy)){ const f = freiNahe(zx, zy); if (!f){ l.pfad = vorne; l.ziel = l.pfad.shift() || null; if (!l.ziel && !l.ich) l.warte = 1500; return; }
+      [zx, zy] = f; x = zx * T + 8; y = zy * T + 12; }
+    const w = wegSuchen(sx, sy, zx, zy);
+    if (!w){ l.pfad = vorne; l.ziel = l.pfad.shift() || null; if (!l.ziel && !l.ich) l.warte = 1500; return; }
+    l.pfad = [...vorne, ...w.slice(0, -1).map(([tx, ty]) => [tx * T + 8, ty * T + 12]), [x, y]];
+    /* erster Schritt: zuerst auf die Mitte des eigenen Feldes, damit «waagrecht, dann senkrecht» nicht durch eine Ecke schneidet */
+    if (!vorne.length && w.length && (Math.abs(l.x - (sx * T + 8)) > 1 || Math.abs(l.y - (sy * T + 12)) > 1)) l.pfad.unshift([sx * T + 8, sy * T + 12]);
+    l.ziel = l.pfad.shift();
   }
 
   /* andere Kinder arbeiten mit (im Entwurf gespielt) */
@@ -1381,7 +1424,7 @@
       if (weg && a.u === weg) continue;
       if (!a.ziel && a.warte <= 0 && !a.faul){
         if (a.wasser){ const [wx, wy, ww, wh] = a.wasser; a.ziel = [(wx + Math.random() * ww) * T, (wy + Math.random() * wh) * T]; }
-        else { const r = a.geh ? bereich(a.geh) : null; if (r) a.ziel = [r[0] + Math.random() * r[2], r[1] + Math.random() * r[3]]; }
+        else { const r = a.geh ? bereich(a.geh, a.id) : null; if (r){ imBereich(a, r); a.ziel = [r[0] + Math.random() * r[2], r[1] + Math.random() * r[3]]; } }
         a.warte = 1500 + Math.random() * 4000;
       }
       if (bewegen(a, dt, a.id === "huhn" || (tierArt(a.id) || {}).v === "nager" ? .018 : .01)) a.warte = 1200 + Math.random() * 4000;
@@ -1394,11 +1437,11 @@
     for (const l of leute){
       if (!l.ich && !l.ziel && l.warte <= 0 && !l.tun){ kiTun(l); }
       /* Pipo 18.12.: «zwei dürfen nie aufeinander stehen» und «nicht so schnell umhergehen, damit die Kinder sie antippen können» */
-      if (!l.ich && !l.ziel && !l.tun){ const m = leute.find(m => m !== l && Math.abs(m.x - l.x) < 9 && Math.abs(m.y - l.y) < 6); if (m) l.ziel = [l.x + (l.x > m.x || (l.x === m.x && leute.indexOf(l) > leute.indexOf(m)) ? 12 : -12), l.y]; }
+      if (!l.ich && !l.ziel && !l.tun){ const m = leute.find(m => m !== l && Math.abs(m.x - l.x) < 9 && Math.abs(m.y - l.y) < 6); if (m){ const nx = l.x + (l.x > m.x || (l.x === m.x && leute.indexOf(l) > leute.indexOf(m)) ? 12 : -12); if (freiPx(nx, l.y)) l.ziel = [nx, l.y]; else if (freiPx(2 * l.x - nx, l.y)) l.ziel = [2 * l.x - nx, l.y]; } }
       const nah = l.ziel && !l.ich && leute.find(m => m !== l && (Math.abs(m.x - l.x) < 6 && Math.abs(m.y - l.y) < 4 ? leute.indexOf(m) < leute.indexOf(l) && m.ziel : true) && Math.abs(m.x - l.x) < 11 && Math.abs(m.y - l.y) < 7 && (l.ziel[0] - l.x) * (m.x - l.x) + (l.ziel[1] - l.y) * (m.y - l.y) > 0);
-      if (nah){ l.stau = (l.stau || 0) + dt; if (l.stau > 2200){ l.stau = 0; const quer = Math.abs(l.ziel[0] - l.x) > Math.abs(l.ziel[1] - l.y), sg = (leute.indexOf(l) % 2 ? 1 : -1); (l.pfad ||= []).unshift(l.ziel); l.ziel = quer ? [l.x, l.y + sg * 10] : [l.x + sg * 12, l.y]; } }
+      if (nah){ l.stau = (l.stau || 0) + dt; if (l.stau > 2200){ l.stau = 0; const quer = Math.abs(l.ziel[0] - l.x) > Math.abs(l.ziel[1] - l.y), sg = (leute.indexOf(l) % 2 ? 1 : -1); const z1 = quer ? [l.x, l.y + sg * 10] : [l.x + sg * 12, l.y], z2 = quer ? [l.x, l.y - sg * 10] : [l.x - sg * 12, l.y], z = freiPx(z1[0], z1[1]) ? z1 : freiPx(z2[0], z2[1]) ? z2 : null; if (z){ (l.pfad ||= []).unshift(l.ziel); l.ziel = z; } } }
       else { l.stau = 0; }
-      if (!nah && bewegen(l, dt, l.ich ? .055 : .016) && !(() => { const m = leute.find(m => m !== l && Math.abs(m.x - l.x) < 9 && Math.abs(m.y - l.y) < 6); if (!m || (l.ausw || 0) >= 3) { l.ausw = 0; return false; } l.ausw = (l.ausw || 0) + 1; l.ziel = [l.x + (l.x >= m.x ? 11 : -11), l.y]; return true; })()){ if (l.ich){ if (l.danach){ const f = l.danach; l.danach = null; f(); } } else { l.tun = l.arbeit && l.arbeit.art === "angeln" ? (l.arbeit.profi ? 25000 : 6000) : l.arbeit && l.arbeit.profi ? 9000 : 1800; } }
+      if (!nah && bewegen(l, dt, l.ich ? .055 : .016) && !(() => { const m = leute.find(m => m !== l && Math.abs(m.x - l.x) < 9 && Math.abs(m.y - l.y) < 6); if (!m || (l.ausw || 0) >= 3) { l.ausw = 0; return false; } l.ausw = (l.ausw || 0) + 1; const nx = l.x + (l.x >= m.x ? 11 : -11); if (!freiPx(nx, l.y)){ l.ausw = 0; return false; } l.ziel = [nx, l.y]; return true; })()){ if (l.ich){ if (l.danach){ const f = l.danach; l.danach = null; f(); } } else { l.tun = l.arbeit && l.arbeit.art === "angeln" ? (l.arbeit.profi ? 25000 : 6000) : l.arbeit && l.arbeit.profi ? 9000 : 1800; } }
       if (l.tun){ l.tun -= dt; if (l.tun <= 0){ l.tun = 0; kiFertig(l); l.warte = 2000 + Math.random() * 6000; } }
       const fr = l.ziel ? lauf(l.f) : 0;
       objekte.push({ y: l.y, d: () => {
