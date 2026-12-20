@@ -54,7 +54,7 @@
     { n: "Ufer befestigen", t: "Steine wegräumen und eine Kaimauer bauen.", kosten: { stein: 60, holz: 20 }, auf: 2 },
     { n: "Stege bauen", t: "Zwei Holzstege, an denen Schiffe anlegen.", kosten: { bretter: 50, seil: 6 }, auf: 3 },
     { n: "Lagerhaus bauen", t: "Hier lagern Kisten und Fässer für die Reise.", kosten: { bretter: 60, ziegel: 20 }, auf: 3 },
-    { n: "Mole und Leuchtturm", t: "Der Leuchtturm zeigt den Schiffen den Weg.", kosten: { stein: 120, glaswaren: 8 }, auf: 4 },
+    { n: "Hafenmauer und Leuchtturm", t: "Der Leuchtturm zeigt den Schiffen den Weg.", kosten: { stein: 120, glaswaren: 8 }, auf: 4 },
     { n: "Werft mit Kran", t: "In der Werft baut die Klasse die Fähre «Sonnweid».", kosten: { eisen: 30, werkzeug: 8, seil: 8 }, auf: 4 },
     { n: "Fährbüro und Eröffnung", t: "Fahrkarten, Fahrplan und ein Fest zur Eröffnung.", kosten: { glaswaren: 6, taler: 80 }, auf: 5 }
   ];
