@@ -192,6 +192,9 @@
         else { const flaggen = Object.keys(laender()).filter(k => laender()[k] && laender()[k].wer && LAND(k)).map(k => B().flagge(LAND(k)));
           dk = D.malen(g, stufe(), t, { flotte: flotte().map(f => f.farbe), flaggen, naechste: STUFEN[stufe()] ? stufe() + 1 : 0, leute: leuteAlle }); }
         if (extra.nachher) extra.nachher(g, t);
+        /* Pipo 20.12.: Wetter und Schnee wie im Dorf auch auf Flughafen und Hafen */
+        const GL = window.KlassenHofGlanz, dt = Math.min(100, t - (F.tAlt || t)); F.tAlt = t;
+        if (GL && GL.decke && (art === "hafen" || art === "hafenort")){ GL.decke(dt); GL.wetter(g, t, dt, { x: Math.round(cam.x), y: Math.round(cam.y) }, w, h); }
         if (!extra.welt) D.nacht(g, dk, { x: Math.round(cam.x), y: Math.round(cam.y) }, w, h, t);
         else if (extra.welt.lichter) FD().nacht(g, dk, { x: Math.round(cam.x), y: Math.round(cam.y) }, w, h, t, extra.welt.lichter()); } });
     F.D = D;
