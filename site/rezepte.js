@@ -817,8 +817,11 @@ function renderFridge(){
   const ready = hits.filter(x => !x.miss.length), almost = hits.filter(x => x.miss.length);
   $("#fridge-res").innerHTML = !hits.length ? `<p class="none">Mit diesen Zutaten passt noch kein Rezept.</p>`
     : (ready.length ? `<h3 class="fr-h">Das kannst du kochen</h3>${ready.map(card).join("")}` : "")
-    + (almost.length ? `<h3 class="fr-h">Fast möglich</h3>${almost.map(card).join("")}` : "");
+    + (almost.length ? `<h3 class="fr-h">Fast möglich</h3>${almost.slice(0, fridgeMehr ? almost.length : 3).map(card).join("")}`
+      + (almost.length > 3 ? `<button type="button" class="btn fr-mehr" data-frmehr aria-expanded="${fridgeMehr}">${fridgeMehr ? "Weniger" : `Mehr (${almost.length - 3})`}</button>` : "") : "");
 }
+let fridgeMehr = false;
+$("#fridge-res").addEventListener("click", e => { if (!e.target.closest("[data-frmehr]")) return; fridgeMehr = !fridgeMehr; renderFridge(); });
 function addFridge(v){ addVorrat(v.replace(/,$/, "")); save(); renderFridge(); }
 $("#fridge-q").addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === ","){ e.preventDefault(); e.target.value.split(",").forEach(addFridge); e.target.value = ""; }
