@@ -1627,6 +1627,7 @@
   }
   function hinLaufen(px, py, danach){ const ich = leute.find(l => l.ich); ich.danach = danach; pfadZu(ich, px, py); if (!ich.ziel) danach && danach(); }
 
+  let wieseZuletzt = null;
   function klickKarte(e){
     const [x, y, wx, wy] = tileAus(e);
     if (umzug){ umzugKlick(x, y); return; }
@@ -1662,7 +1663,9 @@
       /* Pipo 19.12. «ich kann keine Deko setzen»: auch wenn die Figur noch unterwegs zu genau dieser Wiese ist, geht das Fenster beim zweiten Tippen auf */
       const ich = leute.find(l => l.ich), nah = (px, py) => Math.abs(px - (x * T + 8)) < 12 && Math.abs(py - (y * T + 10)) < 12;
       const ziel = ich && ((ich.pfad && ich.pfad.length && ich.pfad[ich.pfad.length - 1]) || ich.ziel), dort = ich && (nah(ich.x, ich.y) && !ich.ziel || (ziel && nah(ziel[0], ziel[1])));
-      if (S.deko.some(d => d.x === x && d.y === y) || dort) dekoMenu(x, y); else { zu(); hinLaufen(wx, wy, null); }
+      /* Pipo 21.12. «ich kann keine Deko platzieren»: wer dieselbe Wiese ein zweites Mal antippt, bekommt das Fenster immer, egal wo die Figur gerade ist */
+      const nochmal = wieseZuletzt && wieseZuletzt[0] === x && wieseZuletzt[1] === y && performance.now() - wieseZuletzt[2] < 60000;
+      if (S.deko.some(d => d.x === x && d.y === y) || dort || nochmal){ wieseZuletzt = null; dekoMenu(x, y); } else { wieseZuletzt = [x, y, performance.now()]; zu(); hinLaufen(wx, wy, null); }
     }
   }
 
