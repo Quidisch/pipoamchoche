@@ -43,7 +43,7 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 </address>
 
 <h2>Daten in deinem Browser</h2>
-<p>Die Rezeptseite, das Klassenzimmer und der Schülerbereich speichern Einstellungen und Eingaben (zum Beispiel Klassenlisten, Notizen, Zeichnungen, gewählte Bilder, Umfrageergebnisse, Karteikarten mit deinem Lernstand, Ergebnisse von Übungsprüfungen oder die Wahl zwischen hell und dunkel) im Speicher deines Browsers (localStorage). Diese Daten werden nicht an mich oder an Dritte übertragen. Du kannst sie jederzeit löschen, indem du die Websitedaten von pipoamchoche.ch in deinem Browser löschst.</p>
+<p>Die Rezeptseite, das Klassenzimmer und der Schülerbereich speichern Einstellungen und Eingaben (zum Beispiel Klassenlisten, Notizen, Zeichnungen, gewählte Bilder, Umfrageergebnisse, Karteikarten mit deinem Lernstand, Ergebnisse von Übungsprüfungen, Spielstände oder die Wahl zwischen hell und dunkel) im Speicher deines Browsers (localStorage). Diese Daten werden nicht an mich oder an Dritte übertragen. Du kannst sie jederzeit löschen, indem du die Websitedaten von pipoamchoche.ch in deinem Browser löschst.</p>
 <p>Damit die Website auch ohne Internet und als Web-App funktioniert, legt dein Browser eine Kopie der Seiten, Bilder und Programmteile im Zwischenspeicher ab (Service Worker). Darin sind keine Angaben über dich.</p>
 <p>Wenn du die Tafel auf einem gemeinsam genutzten Gerät verwendest, können andere Personen an diesem Gerät die gespeicherten Daten sehen. Gib deshalb nur ein, was dort hingehört, und lösche die Daten wenn nötig nach der Lektion.</p>
 
@@ -72,11 +72,23 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 <p>Du kannst deine Kommentare jederzeit selbst löschen. Wenn du dein Konto löschst, werden auch alle deine Kommentare gelöscht. Als Betreiber kann ich alle Kommentare löschen und lösche solche, die gegen die <a href="../nutzungsbedingungen/">AGB</a> verstossen. Bitte schreib in Kommentaren keine Angaben über andere Personen und keine besonders schützenswerten Daten über dich.</p>
 
 <h2>Schülerbereich und Übungsprüfungen</h2>
-<p>Den Schülerbereich und die Übungsprüfungen können Kinder ohne Konto und ohne Namen nutzen. Ich frage dort keine Personendaten ab. Lernstand und Ergebnisse bleiben im Browser des Geräts.</p>
+<p>Den Schülerbereich und die Übungsprüfungen können Kinder ohne Konto nutzen. Ich frage dort keine Personendaten ab, nur für manche Spiele einen frei gewählten Spitznamen. Lernstand, Ergebnisse und Spielstände bleiben im Browser des Geräts, ausser bei den unten beschriebenen Online-Funktionen.</p>
 <p>Damit alle sehen, wie schwierig eine Übungsprüfung ist, zeige ich einen Durchschnitt aller Durchgänge. Dafür schickt der Browser nach dem ersten ganzen Durchgang einer veröffentlichten Übungsprüfung nur das Ergebnis in Prozent an Cloud Firestore von Google (Rechenzentrum Zürich). Dort wird nur die Anzahl Durchgänge und die Summe der Prozente pro Übungsprüfung gespeichert. Es werden kein Name, keine Zeit und keine Angaben zum Gerät gespeichert. Ein einzelnes Ergebnis lässt sich keiner Person zuordnen. Technisch bedingt erhält Google bei der Übertragung die IP-Adresse. Damit ein Gerät nur einmal pro Übungsprüfung zählt, merkt sich der Browser, dass er das Ergebnis schon geschickt hat.</p>
+
+<h2 id="spiele">Spiele im Schülerbereich</h2>
+<p>Für die Online-Funktionen der Spiele meldet sich der Browser bei Google Firebase anonym an (eine zufällige Kennung, keine E-Mail-Adresse). Alle Daten liegen in Cloud Firestore von Google im Rechenzentrum Zürich. Technisch bedingt erhält Google dabei die IP-Adresse. Gespeichert wird:</p>
+<ul>
+<li><b>Rekorde</b> (Biber-Sprung, Gemeinde-Jagd, Alpstein-Blick, Schweiz-Reise) und der Zähler des Adventskalenders: nur Punktzahlen, Bestzeiten und Anzahl Spiele, ohne Namen und ohne Zeitpunkt.</li>
+<li><b>Wer gerade online ist:</b> eine zufällige Kennung des Geräts und der Zeitpunkt, damit die Anzahl Spielerinnen und Spieler angezeigt werden kann.</li>
+<li><b>Kopfrechnen-Rennen:</b> Spitzname, Antworten und Punkte während des Rennens und für die Rangliste Spitzname, Punkte, Siege und Anzahl Rennen.</li>
+<li><b>Klassenhof Sonnweid:</b> der gemeinsame Stand des Dorfs mit den Spitznamen, Baupunkten, Tieren und Namen der Tiere, Meldungen aus dem Dorf (werden nach zwei Tagen gelöscht) und pro Spitzname, wie viele Lernaufgaben richtig oder falsch gelöst wurden, mit den letzten falschen Antworten. Diese Übersicht sieht die Lehrperson im Rathaus und kann sie dort löschen. Solange jemand spielt, auch Spitzname, Aussehen und Ort der Figur im Dorf. Einmal am Tag wird eine Sicherungskopie des Dorfs gespeichert. Für das Wetter im Dorf fragt der Browser das aktuelle Wetter von St. Gallen bei Open-Meteo (Schweiz) ab, ohne deinen Standort.</li>
+<li><b>Kartenspiel «Die Fünf Reiche»:</b> bei Online-Partien Spielcode und Spielzüge, für die Ranglisten Spitzname, Punkte und Siege, und eingelöste Gutscheincodes und verschenkte Karten mit der zufälligen Kennung des Geräts.</li>
+<li><b>Spielstand mitnehmen:</b> Wenn du einen Code holst, wird dein Spielstand (Punkte, Sterne, Rekorde, gekaufte Sachen, Einstellungen) ohne Namen unter diesem Code gespeichert. Er lässt sich nur mit dem genauen Code und nur 30 Tage lang abrufen.</li>
+</ul>
 
 <h2 id="schach">Schach (Seite /schach/ und im Schülerbereich)</h2>
 <p>Für Online-Partien meldet sich dein Browser bei Google Firebase anonym an (eine zufällige Kennung, keine E-Mail-Adresse). Bist du mit deinem Konto angemeldet, wird stattdessen dein Konto verwendet. In Firestore (Rechenzentrum Zürich) werden gespeichert: dein Spitzname, die Züge der Partie, Bedenkzeit und Ergebnis, die Chat-Nachrichten der beiden Spieler und für die Rangliste Spitzname, Wertung und die Zahl der Siege, Remis und Niederlagen. Die Partie und der Chat sind nur über ihren Code erreichbar; den Chat sehen nur die beiden Spieler. Im Schülerbereich gibt es im Chat nur fertige Sätze, keinen freien Text. Partien gegen den Bot und zu zweit an einem Gerät bleiben nur in deinem Browser. Sterne, gekaufte Figuren und Bretter und dein Spielverlauf liegen in deinem Browser (mit Konto auch im Konto).</p>
+<p>Damit Züge schneller ankommen, verbinden sich die beiden Geräte einer Online-Partie wenn möglich direkt miteinander (WebRTC). Dabei sehen die Geräte gegenseitig ihre IP-Adresse, und für den Verbindungsaufbau wird ein Dienst von Google (STUN, Google LLC, USA) gefragt, der ebenfalls die IP-Adresse erhält. Die Verbindungsdaten liegen nur bei der Partie in Firestore und sind nur für die beiden Spieler lesbar.</p>
 <h2>Bring! (Einkaufsliste)</h2>
 <p>Wenn du bei einem Rezept oder in der Einkaufsliste auf «In Bring! übernehmen» drückst, öffnet sich die App bzw. Website von Bring! (Bring! Labs AG, Zürich). Bring! erhält dabei den Link zum Rezept und deine IP-Adresse und liest die Zutaten von meiner Website. Ohne diesen Klick wird nichts an Bring! übertragen. Für die Nutzung von Bring! gelten die Datenschutzbestimmungen von Bring!.</p>
 
@@ -88,9 +100,7 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 <p>Das Werkzeug «Übersetzen» schickt den eingegebenen Text an den Übersetzungsdienst MyMemory (Translated srl, Italien), und zwar nur, wenn du auf Übersetzen drückst. MyMemory erhält dabei den Text und deine IP-Adresse. Gib dort deshalb keine Namen oder anderen Personendaten ein. Mehr dazu in den <a href="https://mymemory.translated.net/doc/en/tos.php" rel="noopener">Nutzungsbedingungen von MyMemory</a>.</p>
 
 <h2 id="fliegen">Gleitschirm-Bereich «Pipo am fliegen»</h2>
-<p>Der Gleitschirm-Bereich ist privat und mit einem Passwort geschützt. Das Passwort wird nicht übertragen, sondern nur in deinem Browser geprüft. Die Freigabe gilt nur, bis du den Browser bzw. Tab schliesst (sessionStorage). Deine Einstellungen dort (zum Beispiel gewählter Ort, Standort, Kartenebenen) bleiben im Speicher deines Browsers.</p>
-<h2 id="biwak">Biwak-Bereich «Pipo am biwakieren»</h2>
-<p>Der Biwak-Bereich ist privat und mit einem Passwort geschützt. Das Passwort wird nicht übertragen, sondern nur in deinem Browser geprüft. Die Freigabe gilt nur, bis du den Browser bzw. Tab schliesst (sessionStorage). Standort, Favoriten, Kartenebenen und Häkchen der Packliste bleiben nur im Speicher deines Browsers. Für die Wetterprognose werden die Koordinaten des gewählten Orts an Open-Meteo geschickt, für die Ortssuche der Suchbegriff an swisstopo. Den Gerätestandort fragt die Seite nur ab, wenn du «Hier» antippst.</p>
+<p>Der Gleitschirm-Bereich ist privat und mit einem Passwort geschützt. Mit einem bestätigten Konto kommst du ohne Passwort hinein. Das Passwort wird nicht übertragen, sondern nur in deinem Browser geprüft. Die Freigabe gilt nur, bis du den Browser bzw. Tab schliesst (sessionStorage). Deine Einstellungen dort (zum Beispiel gewählter Ort, Standort, Kartenebenen) bleiben im Speicher deines Browsers.</p>
 <p>Wenn du «Mein Standort» wählst, fragt dein Browser vorher um Erlaubnis. Der Standort wird nicht an mich übertragen, sondern nur als Koordinaten an die Wetterdienste geschickt, um die Prognose für diesen Ort zu holen.</p>
 <p>Um Wetter, Karten und Lufträume anzuzeigen, lädt dein Browser Daten direkt von diesen Anbietern. Sie erhalten dabei technisch bedingt deine IP-Adresse und die abgefragten Koordinaten oder Suchbegriffe:</p>
 <ul>
@@ -100,19 +110,6 @@ E-Mail: <a href="mailto:ph.wetter@icloud.com">ph.wetter@icloud.com</a>
 <li>RainViewer für das Niederschlagsradar.</li>
 </ul>
 <p>Links zu weiteren Diensten wie Skyguide (DABS), SHV oder der Universität Wyoming öffnen sich erst, wenn du sie anklickst. Dann gelten die Datenschutzbestimmungen dieser Anbieter.</p>
-
-<h2 id="ski">Ski-Bereich «Pipo am skifahren»</h2>
-<p>Der Ski-Bereich ist privat und mit einem Passwort geschützt. Das Passwort wird nicht übertragen, sondern nur in deinem Browser geprüft. Die Freigabe gilt nur, bis du den Browser bzw. Tab schliesst (sessionStorage). Deine Einstellungen dort (zum Beispiel Standort, Kartenebenen, gewählter Reiter) bleiben nur in deinem Browser (localStorage).</p>
-<p>Wenn du «Mein Standort» wählst, fragt dein Browser vorher um Erlaubnis. Der Standort wird nicht an mich übertragen, sondern nur als Koordinaten an Open-Meteo geschickt, um die Prognose für diesen Ort zu holen.</p>
-<p>Lawinenbulletin, Schneehöhen und die offenen Anlagen und Pisten der Skigebiete holt die Website selbst beim Veröffentlichen. Für Wetter, Karten und Gelände lädt dein Browser Daten direkt von diesen Anbietern. Sie erhalten dabei technisch bedingt deine IP-Adresse und die abgefragten Koordinaten, Kartenausschnitte oder Suchbegriffe:</p>
-<ul>
-<li>Open-Meteo (Open-Meteo.com, Schweiz) für Prognosen,</li>
-<li>swisstopo und BAFU über geo.admin.ch (Bund, Schweiz) für Karten, Luftbild und die Ortssuche,</li>
-<li>OpenSnowMap (opensnowmap.org) für Pisten und Lifte,</li>
-<li>Esri (ArcGIS Online, USA) für das Luftbild ausserhalb der Schweiz,</li>
-<li>Amazon Web Services (USA) für das Geländemodell (Terrain Tiles), wenn du auf die Karte tippst.</li>
-</ul>
-<p>Links zu weiteren Diensten wie SLF, Skitourenguru, SAC oder den Skigebieten öffnen sich erst, wenn du sie anklickst. Dann gelten die Datenschutzbestimmungen dieser Anbieter.</p>
 
 <h2>Besucherzählung (GoatCounter)</h2>
 <p>Um zu sehen, wie oft die Seiten und Rezepte aufgerufen werden, verwende ich den Besucherzähler GoatCounter (goatcounter.com). Er setzt keine Cookies, legt nichts in deinem Browser ab und erstellt keine Profile. Übertragen werden nur die aufgerufene Seite, ihr Titel, die Website, von der du gekommen bist, die Bildschirmgrösse sowie technisch bedingt deine IP-Adresse und deine Browserangaben. GoatCounter speichert die IP-Adresse nicht, sondern bildet daraus nur kurzzeitig einen anonymen Wert, um doppelte Aufrufe zu erkennen. Ich sehe nur zusammengezählte Zahlen, nie einzelne Personen. Mehr dazu in der <a href="https://www.goatcounter.com/help/privacy" rel="noopener">Datenschutzerklärung von GoatCounter</a>.</p>

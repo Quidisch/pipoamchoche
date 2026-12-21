@@ -107,6 +107,7 @@ function alleMelden(id, wert){
         { fieldPath: "b", [z ? "minimum" : "maximum"]: { integerValue: String(wert) } }] } }] }) }).catch(() => {});
 }
 function alleText(id){
+  if (VERG) return ""; /* Pipo 20.12.: bei vergangenen Spielen keine Highscores mehr */
   const a = ALLE[id]; if (!a || !a.n) return "";
   const schnitt = Math.round(a.s / a.n);
   return istZeit(id) ? `Beste Zeit von allen: ${zeitText(a.b)} · Durchschnitt: ${zeitText(schnitt)}` : `Bester von allen: ${a.b} · Durchschnitt: ${schnitt} Punkte`;
@@ -341,7 +342,7 @@ function menu(){
   $(".ab-bar").innerHTML = "";
   const z = zeit(), offen = z.offen || TEST;
   const k = (id, s) => `<button class="ab-wahl" data-start="${id}" ${offen ? "" : "disabled"}><b>${s.name}</b><strong>${s.titel}</strong><span>${s.info}</span>
-    ${sterneHtml(P.sterne[id] || 0)}${P.best[id] ? `<small>${istZeit(id) ? `Deine Bestzeit: ${zeitText(P.best[id])}` : `Dein Rekord: ${P.best[id]} Punkte`}</small>` : ""}${alleText(id) ? `<small class="ab-alle">${esc(alleText(id))}</small>` : ""}</button>`;
+    ${sterneHtml(P.sterne[id] || 0)}${!VERG && P.best[id] ? `<small>${istZeit(id) ? `Deine Bestzeit: ${zeitText(P.best[id])}` : `Dein Rekord: ${P.best[id]} Punkte`}</small>` : ""}${alleText(id) ? `<small class="ab-alle">${esc(alleText(id))}</small>` : ""}</button>`;
   const m = $(".ab-menu"); m.hidden = false;
   m.innerHTML = `<div class="ab-karte">
     <div class="ab-kopf"><span class="ab-ksepp">${SEPP_KLEIN}</span><div><h2>Alpstein-Blick</h2>
@@ -547,8 +548,8 @@ function ende(geschafft){
   const st = geschafft ? sterneVon(g.fehler) : 0;
   let rekord = false;
   if (!VERG && st > (P.sterne[g.id] || 0)) P.sterne[g.id] = st;
-  if (geschafft && g.typ === "such" && g.punkte > (P.best[g.id] || 0)){ P.best[g.id] = g.punkte; rekord = true; }
-  if (geschafft && istZeit(g.id) && (!P.best[g.id] || sek < P.best[g.id])){ P.best[g.id] = Math.round(sek); rekord = true; }
+  if (!VERG && geschafft && g.typ === "such" && g.punkte > (P.best[g.id] || 0)){ P.best[g.id] = g.punkte; rekord = true; }
+  if (!VERG && geschafft && istZeit(g.id) && (!P.best[g.id] || sek < P.best[g.id])){ P.best[g.id] = Math.round(sek); rekord = true; }
   if (VERG); else if (g.typ === "such") alleMelden(g.id, g.punkte); else if (geschafft) alleMelden(g.id, sek);
   save();
   ton(geschafft ? "sieg" : "falsch"); if (geschafft) setTimeout(() => ton("meck"), 900);

@@ -37,7 +37,7 @@
     el.insertAdjacentHTML("beforeend", `<div class="sp-pw" role="dialog" aria-modal="true" aria-labelledby="spT"><form class="sp-k" autocomplete="off">
       <div class="sp-bild">${bild ? `<span class="sp-tier">${bild}</span>` : ""}<span class="sp-schloss">${SCHLOSS}</span></div>
       <h2 id="spT">Passwort, bitte!</h2>
-      <p class="sp-text">${opt.voll !== undefined ? opt.voll : `Frag deine Eltern nach dem Passwort. Sie haben es per <b>Klapp</b> bekommen.${opt.text === undefined ? " Es ist das gleiche wie beim Biber-Sprung." : opt.text}`}</p>
+      <p class="sp-text">${opt.voll !== undefined ? opt.voll : `Frag deine Eltern nach dem Passwort. Sie haben es per <b>Klapp</b> bekommen.${opt.text === undefined ? " Es ist das gleiche wie beim Biber-Sprung." : opt.text} Auch während der Festtage dürfen sich deine Eltern jederzeit bei Herrn Wetter melden.`}</p>
       <input class="sp-in" aria-label="Passwort" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40" placeholder="Passwort">
       <p class="sp-f" aria-live="polite"></p>
       <div class="sp-btns"><button class="sp-b2" type="button" data-sp-zu>Zurück</button><button class="sp-b1" type="submit">Öffnen</button></div>
@@ -78,6 +78,6 @@
     i.dispatchEvent(new Event("input")); i.focus({ preventScroll: true });
   }, true);
   const ZUSATZ = { hash: "eae73393cfcebbf82d9588149764ad3ffb6d8c77d64ea1f71d84db36a54743e3", key: "schueler.zusatz.frei",
-    voll: "Deine Eltern müssen <b>Herrn Wetter</b> eine <b>Klapp</b>-Nachricht senden, dann bekommst du das Passwort für Schach, das Kartenspiel und den Klassenhof. Du musst es nur einmal eingeben, dann sind alle drei offen." };
+    voll: "Deine Eltern müssen <b>Herrn Wetter</b> eine <b>Klapp</b>-Nachricht senden, dann bekommst du das Passwort für Schach, das Kartenspiel und den Klassenhof. Du musst es nur einmal eingeben, dann sind alle drei offen. Auch während der Festtage dürfen sich deine Eltern jederzeit bei Herrn Wetter melden." };
   window.SpielPasswort = { gesperrt, fragen, ohne, kontoFrei, ZUSATZ };
 })();

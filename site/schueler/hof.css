@@ -99,6 +99,8 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-hinweis{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(520px,calc(100% - 24px));background:#f8f0dc;padding:8px 14px 8px 8px;box-shadow:0 0 0 3px #2b1d14,6px 6px 0 rgba(0,0,0,.25);font-weight:800;font-size:14px;z-index:6;animation:kh-auf .2s steps(3)}
 .kh-hinweis img{width:54px;image-rendering:pixelated}
 .kh-hinweis.gross{background:#fff3c4}
+.kh-hinweis img.kh-htier{width:auto;height:44px;max-width:64px;object-fit:contain;flex:none}
+.kh-gefunden{text-align:center;margin:0 0 6px}.kh-gefunden img{height:64px;image-rendering:pixelated}
 @media (max-width:700px){
   .kh-kopf{gap:8px}
   .kh-name{display:none}
@@ -536,6 +538,7 @@ body.kh-offen>:not(.kh){visibility:hidden}
 @media (max-width:700px),(max-height:500px) and (pointer:coarse){
   .kh-hinweis{z-index:9;top:calc(54px + env(safe-area-inset-top,0px));left:8px;right:8px;transform:none;max-width:none;width:auto;padding:6px 10px 6px 6px;font-size:13px;line-height:1.3}
   .kh-hinweis img{width:40px;flex:none}
+  .kh-hinweis img.kh-htier{width:auto;height:34px}
 }
 @media (max-height:500px) and (pointer:coarse){.kh-hinweis{left:auto;width:min(460px,calc(100% - 16px))}}
 /* Pipo 19.12. wählte «Holzschild an Seilen»: Aufgabe schwingt als Holzschild herunter, «Richtig!»-Stempel, Taler fliegen ins Lager, falsch = Schild wackelt */
@@ -603,3 +606,20 @@ body.kh-offen>:not(.kh){visibility:hidden}
 .kh-lkarte.zu{opacity:.55;filter:saturate(.5)}
 .kh-lkarte.zu .kh-lpreis{background:#d8d0c0}
 @media (max-width:700px){.kh-laden2{grid-template-columns:repeat(2,1fr);gap:8px}.kh-licon{width:62px;height:62px}.kh-licon img{width:52px;height:52px}.kh-licon.deko img{width:36px;height:54px}}
+/* Pipo 20.12.: eigenes Zimmer (hof-zimmer.js) */
+.kh-zim{position:relative;margin:4px auto 6px;max-width:480px}
+.kh-zim canvas{display:block;width:100%;height:auto;image-rendering:pixelated;box-shadow:0 0 0 3px #2b1d14,4px 4px 0 rgba(0,0,0,.25);background:#efe2c4}
+.kh-zim.bearb canvas{cursor:crosshair}
+.kh-zherz{margin:2px 0 4px;color:#2b1d14;font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;justify-content:center}
+.kh-zh{display:inline-block;width:11px;height:10px;background:#e84a6a;clip-path:polygon(0 30%,20% 0,45% 0,50% 15%,55% 0,80% 0,100% 30%,100% 50%,50% 100%,0 50%)}
+.kh-zmoebel{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:6px 0}
+.kh-zmoebel button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:#f8f0dc;color:#2b1d14;padding:4px 2px;box-shadow:0 0 0 2px #2b1d14;font-size:11px;font-weight:700;cursor:pointer}
+.kh-zmoebel button img{height:36px;width:auto;max-width:100%;image-rendering:pixelated}
+.kh-zmoebel button.an{background:#f0c040;box-shadow:0 0 0 3px #2b1d14}
+.kh-zmoebel button.zu{opacity:.5;filter:grayscale(.8)}
+.kh-ztitel{font-weight:900;margin:8px 0 4px}
+.kh-zfarben{display:flex;flex-wrap:wrap;gap:6px}
+.kh-zfarben button{width:34px;height:34px;border:0;box-shadow:0 0 0 2px #2b1d14;cursor:pointer}
+.kh-zfarben button.an{box-shadow:0 0 0 2px #2b1d14,0 0 0 5px #f0c040}
+.kh-zfarben button.zu{opacity:.45}
+.kh-knopf.an{box-shadow:0 0 0 3px #f0c040}

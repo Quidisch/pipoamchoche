@@ -141,10 +141,40 @@
     ente: [["..ww....", "yykw....", "..wwwww.", ".wwwwwww", "..wwwww."], ["..ww....", "yykw....", "..wwwww.", ".wwwwwww", "...wwww."], { w: "#f8f4ec", y: "#f0a820", k: K }],
     katze: [["o...o.....", "oo.oo.....", "ooooo.....", "okook....o", "ooooooooo.", ".oooooooo.", ".o.o..o.o."], ["o...o.....", "oo.oo.....", "ooooo....o", "okook...o.", "ooooooooo.", ".oooooooo.", "..o.oo.o.."], { o: "#e8882e", k: K }]
   };
-  const tierBild = (id, f, sp) => einmal(`t${id}${f}${sp}`, () => { const t = TIERE[id]; return spr(t[f], t[2], true, sp); });
+  const tierBild = (id, f, sp, ph) => einmal(`t${id}${f}${sp}${ph === undefined ? "" : "g" + ph}`, () => { const t = TIERE[id]; return spr(ph === undefined ? t[f] : gangZeilen(t[0], ph), t[2], true, sp); });
   /* ---------- 100 Tiere aus Vorlagen (Pipo 17.12.: Zoo-Richtung) ----------
      Buchstaben: B Körper, L hell, D dunkel/Beine, E Auge, N Nase/Schnabel, H Hörner, T Schwanz, P Muster */
   const VORLAGE = {
+    /* Pipo 20.12. «den Panda musst du viel besser designen»: eigenes Bild (P schwarz, B weiss, W Lichtpunkt im Auge) */
+    panda: [[
+      ".PP......PP.........",
+      "PPPP....PPPP........",
+      "PPBBBBBBBBPP........",
+      ".BBBBBBBBBB.........",
+      "BBPPBBBBPPBBBBBBBB..",
+      "BPPWBBBBWPPBBBBBBBB.",
+      "BPPBBBBBBPPPPPBBBBBB",
+      "BBBBBNNBBBPPPPBBBBBT",
+      ".BBBBBBBBPPPPPBBBBB.",
+      "..PPPPPPPPPPBBBBPPP.",
+      "..PPPPPPPP...PPPPPP.",
+      "..PPP.PPP....PPP.PPP",
+      "..DDD.DDD....DDD.DDD"
+    ], [
+      ".PP......PP.........",
+      "PPPP....PPPP........",
+      "PPBBBBBBBBPP........",
+      ".BBBBBBBBBB.........",
+      "BBPPBBBBPPBBBBBBBB..",
+      "BPPWBBBBWPPBBBBBBBB.",
+      "BPPBBBBBBPPPPPBBBBBB",
+      "BBBBBNNBBBPPPPBBBBBT",
+      ".BBBBBBBBPPPPPBBBBB.",
+      "..PPPPPPPPPPBBBBPPP.",
+      "..PPPPPPPP...PPPPPP.",
+      "...PPPPP......PPPPP.",
+      "...DDDDD......DDDDD."
+    ]],
     klein: [["..B.B.......", ".BBBBB......", "BEBBBB.....T", "NLBBBBBBBBTT", ".LLBBBBBBBT.", "...BBBBBBBB.", "...LLLLLLLB.", "...B.B..B.B.", "...D.D..D.D."], ["..B.B.......", ".BBBBB......", "BEBBBB......", "NLBBBBBBBBTT", ".LLBBBBBBBTT", "...BBBBBBBB.", "...LLLLLLLB.", "....BB..BB..", "....DD..DD.."]],
     gross: [[".H..H...........", ".BBBB...........", "BEBBB...........", "BBBBBBBBBBBBBBB.", "NLBBBBBBBBBBBBBT", ".LBBBBBBBBBBBBBT", "...BBBBBBBBBBBB.", "...LLLLLLLLLLLB.", "...BB.BB...BB.BB", "...BB.BB...BB.BB", "...DD.DD...DD.DD"], [".H..H...........", ".BBBB...........", "BEBBB...........", "BBBBBBBBBBBBBBB.", "NLBBBBBBBBBBBBBT", ".LBBBBBBBBBBBBB.", "...BBBBBBBBBBBBT", "...LLLLLLLLLLLB.", "....BB.BB.BB.BB.", "....BB.BB.BB.BB.", "....DD.DD.DD.DD."]],
     raubkatze: [["..B.B...........", ".BBBBB..........", "BEBBBB..........", "NLBBBBBBBBBBB...", ".LBBBBBBBBBBBBT.", "..LBBBBBBBBBB.TT", "...LLLLLLLLLB..T", "...B.B....B.B..T", "...D.D....D.D.TT"], ["..B.B...........", ".BBBBB..........", "BEBBBB..........", "NLBBBBBBBBBBB...", ".LBBBBBBBBBBBBT.", "..LBBBBBBBBBB..T", "...LLLLLLLLLB..T", "....BB....BB..TT", "....DD....DD.TT."]],
@@ -169,12 +199,49 @@
     kaenguru: [[".B.......", ".BB......", "BEBB.....", "NBBB.....", "..BBB....", "..BLBB...", "..BLBBB..", "..BBBBBT.", "..BB..TT.", ".DDD...TT"], [".B.......", ".BB......", "BEBB.....", "NBBB.....", "..BBB....", "..BLBB...", "..BLBBB..", "..BBBBBBT", "...BB..TT", "..DD....."]],
     schlange: [["..........BB", ".BBB.....BEB", "BBLBB...BBN.", "B...BB.BB...", "TB...BBB....", ".T..........",], ["...........B", "..BBB....BBE", ".BBLBB..BBN.", "BB...BBBB...", "T...........", "............"]]
   };
+  /* Pipo 20.12.: «die Laufanimation der Tiere viel verbessern» → 4 Laufbilder aus der Vorlage (Bild 1):
+     Beine im Kreuzgang: beim Auftreten steht ein Beinpaar vorne, eines hinten; beim Durchschwingen hebt ein Fuss ab
+     und der Körper ist 1 Pixel höher (Beine 1 Zeile länger). Die Körperzeilen behalten ihre Nummer (Muster bleiben richtig).
+     Tierbilder schauen nach links (Kopf bei kleinem x). Schwimmer, Schlangen, Falter behalten ihre 2 Bilder. */
+  const OHNE_BEINE = new Set(["fisch", "flosse", "qualle", "schlange", "falter"]);
+  const gangCache = new Map();
+  function gangZeilen(rows, ph){
+    const key = rows.join("|") + ph; if (gangCache.has(key)) return gangCache.get(key);
+    const w = Math.max(...rows.map(r => r.length)), Z = rows.map(r => r.padEnd(w, ".").split(""));
+    const voll = r => r.filter(c => c !== ".").length, maxV = Math.max(...Z.map(voll));
+    const laeufe = r => r.join("").split(/\.+/).filter(Boolean).length;   /* Beinzeile: Lücken zwischen den Beinen (Kuh, Bär: 2 Pixel breite Beine) */
+    let start = Z.length; while (start > 1 && Z.length - start < 3 && voll(Z[start - 1]) <= maxV * .7 && laeufe(Z[start - 1]) >= 2) start--;
+    if (start >= Z.length){ gangCache.set(key, rows); return rows; }   /* keine Beine gefunden */
+    const unten = Z.length - 1, fuss = [];
+    for (let x = 0; x < w; x++) if (Z[unten][x] !== "."){ const l = fuss[fuss.length - 1]; if (l && l[1] === x - 1) l[1] = x; else fuss.push([x, x]); }
+    const gr = i => fuss.length === 4 ? (i === 0 || i === 3 ? 0 : 1) : i % 2;   /* vorne-aussen + hinten-innen gehen zusammen */
+    const vor = ph === 0 ? 0 : ph === 2 ? 1 : -1, hebt = ph === 1 ? 0 : ph === 3 ? 1 : -1;
+    const neu = Z.map(r => r.slice());
+    fuss.forEach(([x0, x1], i) => {
+      const g = gr(i);
+      if (g === hebt){ for (let x = x0; x <= x1; x++) neu[unten][x] = "."; return; }   /* Fuss in der Luft */
+      if (vor < 0) return;
+      const dx = g === vor ? -1 : 1, z = neu[unten];
+      const nx0 = x0 + dx, nx1 = x1 + dx; if (nx0 < 0 || nx1 >= w) return;
+      if ((dx < 0 ? z[nx0] : z[nx1]) !== ".") return;
+      const ch = Z[unten].slice(x0, x1 + 1); for (let x = x0; x <= x1; x++) z[x] = "."; ch.forEach((c, k) => z[nx0 + k] = c);
+    });
+    let out = neu.map(r => r.join(""));
+    if (ph % 2 === 1) out = [...out.slice(0, start), Z[start].join(""), ...out.slice(start)];   /* Durchschwingen: Körper höher */
+    gangCache.set(key, out); return out;
+  }
+  /* Laufbild für ein Tier: ph = 0..3 aus der Laufzeit */
+  function laufBild(id, ph, sp, art){
+    const v = art ? ((tierArt(id) || {}).v || "") : id;
+    if (OHNE_BEINE.has(v)) return art ? tierSprite(id, ph % 2 ? 1 : 0, sp) : tierBild(id, ph % 2 ? 1 : 0, sp);
+    return art ? tierSprite(id, 0, sp, ph % 4) : (TIERE[id] ? tierBild(id, 0, sp, ph % 4) : tierBild(id, ph % 2, sp));
+  }
   function tierArt(id){ return (D().TIERARTEN || []).find(a => a.id === id); }
-  function tierSprite(id, f, sp){
-    return einmal(`ta${id}${f}${sp}`, () => {
-      const a = tierArt(id); if (!a) return tierBild("huhn", f, sp);
-      if (!a.f && TIERE[a.v]) return tierBild(a.v, f, sp);
-      const v = a.v === "katze" ? "raubkatze" : a.v, rows = (VORLAGE[v] || VORLAGE.klein)[f % 2];
+  function tierSprite(id, f, sp, ph){
+    return einmal(`ta${id}${f}${sp}${ph === undefined ? "" : "g" + ph}`, () => {
+      const a = tierArt(id); if (!a) return tierBild("huhn", f, sp, ph);
+      if (!a.f && TIERE[a.v]) return tierBild(a.v, f, sp, ph);
+      const eigen = a.m === "panda" && VORLAGE.panda, v = eigen ? "panda" : a.v === "katze" ? "raubkatze" : a.v, rows = ph === undefined ? (VORLAGE[v] || VORLAGE.klein)[f % 2] : gangZeilen((VORLAGE[v] || VORLAGE.klein)[0], ph);
       const c = a.f, w = Math.max(...rows.map(r => r.length)), [cv, gg] = leinwand(w, rows.length);
       rows.forEach((z, y) => [...z].forEach((ch, x) => {
         if (ch === ".") return;
@@ -188,7 +255,7 @@
         }
         if (ch === "T" && a.m === "wolken" && x % 2 === 0) col = c.P;
         /* Grosser Panda: schwarze Ohren, Augenflecken (Auge hell), Schulterband */
-        if (a.m === "panda"){
+        if (a.m === "panda" && !eigen){
           if (ch === "B" && y === 0) col = c.P;
           if (ch === "B" && y === 2 && x <= 3) col = c.P;
           if (ch === "E") col = "#f8f8f8";
@@ -812,7 +879,7 @@
   /* See am Seeufer (Landstück 4): der Bach fliesst hinein */
   const SEE = (x, y) => ((x - 27) * (x - 27)) / 18.5 + ((y - 29) * (y - 29)) / 6.8 <= 1;
   const ALT = (x, y) => x >= 1 && x <= 19 && y >= -15 && y <= -1;   /* Altstadt (hof-altstadt.js) */
-  const WEG = (x, y) => (y === 12 && x > XA) || ((y === 22 || y === 32 || y === 43 || y === -16) && x > XA && x < MW - 1) || (x === 0 && y > YA && y <= STRAND_Y) || (x === 20 && y >= -16 && y <= 2) || (y === -8 && x >= 20 && x <= 23) || (x === 10 && y === 0) || (x === 48 && y > YA && y <= STRAND_Y) || (x === 10 && y >= 3 && y <= STRAND_Y) || (x === 32 && y > YA && y <= STRAND_Y && (y < 0 || y >= 4)) || (y === STRAND_Y && x > XA && x < MW - 1) || ((x === 30 || x === 31) && y > STRAND_Y && y < MEER_Y) || (((x === 14 && y <= 17) || (x === 17 && y <= 12)) && y >= 4 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
+  const WEG = (x, y) => (y === 12 && x > XA) || ((y === 22 || y === 32 || y === 43 || y === -16) && x > XA && x < MW - 1) || (x === 0 && y > YA && y <= STRAND_Y) || (x === 20 && y >= -16 && y <= 2) || (y === -8 && x >= 20 && x <= 22) || (x === 10 && y === 0) || (x === 48 && y > YA && y <= STRAND_Y) || (x === 10 && y >= 3 && y <= STRAND_Y) || (x === 32 && y > YA && y <= STRAND_Y && (y < 0 || y >= 4)) || (y === STRAND_Y && x > XA && x < MW - 1) || ((x === 30 || x === 31) && y > STRAND_Y && y < MEER_Y) || (((x === 14 && y <= 17) || (x === 17 && y <= 12)) && y >= 4 && (y < 8 || y > 11)) || (y === 3 && x >= 10 && x <= 20) || (y === 17 && x >= 10 && x <= 20) || (x === 23 && y === 12);
   const landVon = (x, y) => { if (BACH(x, y) || WEG(x, y)) return 0; for (let n = 1; n < LAND.length; n++){ const l = LAND[n]; if (x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h) return n; } return 0; };
   /* Pipo 18.12.: «in der Nacht mehr Laternen, die leuchten» → Strassenlaternen an den Hauptwegen (oberer Wegrand, auf Wiese, nicht auf Bauplätzen) */
   let LAMPEN = null;
@@ -828,8 +895,11 @@
   const bodenTyp = (x, y) => y >= MEER_Y ? (STEG(x, y) ? "steg" : "wasser") : BACH(x, y) ? (BRUECKE(y) ? "bruecke" : "wasser") : SEE(x, y) ? "wasser" : WEG(x, y) ? "weg" : ALT(x, y) ? "alt" : MUND(x, y) ? "wasser" : SAND(x, y) ? "sand" : "gras";
   /* Bauplätze in den neuen Landstücken 13–23: 4 × 4 im Raster, nicht auf Wegen oder Bach */
   for (let n = LAND_REIHE + 1; n < LAND.length; n++){ const l = LAND[n]; let k = 0;
-    for (let y = l.y; y + 4 <= l.y + l.h; y += 5) for (let x = l.x; x + 4 <= l.x + l.w; x += 5){ let frei = true; for (let yy = y; yy < y + 4; yy++) for (let xx = x; xx < x + 4; xx++) if (WEG(xx, yy) || BACH(xx, yy) || (xx === l.s[0] + 1 && Math.abs(yy - l.s[1]) < 2)) frei = false;
+    for (let y = l.y; y + 4 <= l.y + l.h; y += 5) for (let x = l.x; x + 4 <= l.x + l.w; x += 5){ let frei = true; for (let yy = y; yy < y + 4; yy++) for (let xx = x; xx < x + 4; xx++) if (WEG(xx, yy) || (xx === 23 && yy === -8) || BACH(xx, yy) || (xx === l.s[0] + 1 && Math.abs(yy - l.s[1]) < 2)) frei = false;
       if (!frei){ x -= 4; continue; } PLAETZE.push({ id: "n" + n + "_" + k++, x, y, w: 4, h: 4, land: n }); } }
+  /* Pipo 20.12.: «hier sollen sechs Bauplätze sein, der Weg stört» → kein Wegstück mehr rechts der Brücke (y −8), Landstück 13 links vom Weg hat 2 × 3 Plätze.
+     Das alte Wegstück zählt oben beim Verteilen noch mit, damit die Platz-Ids (und was darauf gebaut ist) gleich bleiben. */
+  { const p = PLAETZE.find(q => q.land === 13 && q.x === 24 && q.y === -10); if (p) p.x = 23; PLAETZE.push({ id: "n13_mitte", x: 28, y: -10, w: 4, h: 4, land: 13 }); }
   /* Bauplätze am Strand (3 × 2): für Strandgebäude (hof-strand.js) */
   [-26, -22, -18, -14, -8, -4, 2, 6, 12, 16, 24, 35, 39, 43].forEach((x, i) => PLAETZE.push({ id: "s" + i, x, y: STRAND_Y + 1, w: 3, h: 2, strand: 1 }));
   const WASSER = []; for (let y = YA; y < MH; y++) for (let x = XA; x < MW; x++) if (bodenTyp(x, y) === "wasser") WASSER.push([x, y]);
@@ -1020,7 +1090,7 @@
   }
   /* Pipo 18.12.: «meine Mutationen will ich nicht im Chat»: was Pipo (angemeldetes Konto oder Herr Wetter mit Passwort) ändert, kommt nicht in die Meldungen */
   const PIPO_MAIL = ["ph.wetter@bluewin.ch", "ph.wetter@icloud.com"];
-  function pipoStill(n){ if (n === "Herr Wetter") return true; try{ const k = JSON.parse(localStorage.getItem("konto.stand")); return !!(k && k.uid && PIPO_MAIL.includes(k.mail)); }catch(e){ return false; } }
+  function pipoStill(n){ if (n === "Herr Wetter" || pipoName(n)) return true; try{ const k = JSON.parse(localStorage.getItem("konto.stand")); return !!(k && k.uid && PIPO_MAIL.includes(k.mail)); }catch(e){ return false; } }
   /* Pipo 19.12.: «lösche Wetter und Herr Wetter aus dem Scoreboard» → Pipos Namen erscheinen nie in der Rangliste */
   const pipoName = n => ["wetter", "herrwetter"].includes(String(n || "").toLowerCase().replace(/[^a-zäöü]/g, ""));
   /* Pipo 19.12.: «hier werden die Skins nicht richtig angezeigt» → jede Figur liegt im gemeinsamen Stand (S.figur[name]) */
@@ -1036,7 +1106,7 @@
   function logKuerzen(l){ const jetzt = Date.now(); return (l || []).filter(e => e && (!e.t || jetzt - e.t < LOG_TAGE)).slice(0, LOG_MAX); }
   function log(n, w){ if (window.KlassenHofLern) KlassenHofLern.tat(n, w); if (window.KlassenHofAuftrag) KlassenHofAuftrag.tat(n, w); if (window.KlassenHofWelt) KlassenHofWelt.tat(n, w); if (!pipoStill(n)){ S.log.unshift({ n, w, t: Date.now() }); S.log = logKuerzen(S.log); }
     const d = {}; if (lagerVorher) for (const k of new Set([...Object.keys(S.lager), ...Object.keys(lagerVorher)])){ const v = (S.lager[k] || 0) - (lagerVorher[k] || 0); if (v) d[k] = v; }
-    if (Object.keys(d).length){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || [])].slice(0, 60); }
+    if (Object.keys(d).length && !pipoStill(n)){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || []).filter(e => !pipoName(e.n))].slice(0, 60); }
     lagerVorher = { ...S.lager }; }
 
   /* ================= Figuren auf der Karte ================= */
@@ -1053,19 +1123,38 @@
     if (S.land >= 4) tiere.push({ id: "ente", x: 26 * T, y: 29 * T, ziel: null, warte: 0, sp: false, f: 0, wasser: [25, 28.4, 5, 2.2], wild: 1 }, { id: "ente", x: 28 * T, y: 30 * T, ziel: null, warte: 2000, sp: false, f: 0, wasser: [25, 28.4, 5, 2.2], wild: 1 });
     tiere.push({ id: "katze", x: 13 * T, y: 7.2 * T, ziel: null, warte: 6000, sp: false, f: 0, faul: 1, wild: 1 });
   }
-  /* Bereich, in dem ein Tier herumläuft: Weide oder Innenraum seines Geheges */
-  function bereich(geh){
-    if (geh === "weide") return [1.4 * T, 14.8 * T, 6.6 * T, 5.6 * T];
-    const p = PLAETZE.find(p => p.id === geh), b = S.bau[geh]; if (!p || !b || !b.fertig) return null;
-    if (b.zaun && !gebDef(b.id).geh){ const def = gebDef(b.id), frei = p.h - def.h; return frei >= 1 ? [p.x * T + 4, p.y * T + 6, p.w * T - 8, frei * T - 6] : [p.x * T + 4, (p.y + p.h) * T - 8, p.w * T - 8, 4]; }
-    const def = gebDef(b.id), info = gebaeudeBild(def, b.stufe, 0, b.aus), gx = gebX(p, def), gy = gebY(p, def), r = info.innen || info.glas;
-    return r ? [gx + info.ox + 1 + r[0] + 4, gy + info.oy + 1 + r[1] + 6, Math.max(4, r[2] - 8), Math.max(4, r[3] - 8)] : null;
+  /* Bereich, in dem ein Tier herumläuft: Weide oder Innenraum seines Geheges.
+     Pipo 20.12. «die Tiere dürfen den Zaun nicht berühren»: mit Tierart (art) gibt der Bereich nur Fusspunkte zurück,
+     bei denen das ganze Tierbild innerhalb des Zauns bleibt (halbe Bildbreite links/rechts, Bildhöhe oben) */
+  function bereich(geh, art){
+    let r;
+    if (geh === "weide") r = [1.4 * T, 14.8 * T, 6.6 * T, 5.6 * T];
+    else {
+      const p = PLAETZE.find(p => p.id === geh), b = S.bau[geh]; if (!p || !b || !b.fertig) return null;
+      const def = gebDef(b.id); if (!def) return null;
+      if (b.zaun && !def.geh){ const frei = p.h - def.h;
+        /* Zaun: Pfosten bei p.x·T+1 … (p.x+p.w)·T−1, oben bis p.y·T+3; Tiere stehen zwischen Zaun oben und Gebäude */
+        if (!art) return frei >= 1 ? [p.x * T + 4, p.y * T + 6, p.w * T - 8, frei * T - 6] : [p.x * T + 4, (p.y + p.h) * T - 8, p.w * T - 8, 4];
+        r = frei >= 1 ? [p.x * T + 4, p.y * T + 5, p.w * T - 8, gebY(p, def) - p.y * T - 5] : [p.x * T + 4, (p.y + p.h) * T - 12, p.w * T - 8, 3];
+      } else {
+        const info = gebaeudeBild(def, b.stufe, 0, b.aus), gx = gebX(p, def), gy = gebY(p, def), q = info.innen || info.glas; if (!q) return null;
+        if (!art) return [gx + info.ox + 1 + q[0] + 4, gy + info.oy + 1 + q[1] + 6, Math.max(4, q[2] - 8), Math.max(4, q[3] - 8)];
+        r = [gx + info.ox + 1 + q[0] + 2, gy + info.oy + 1 + q[1] + 2, Math.max(4, q[2] - 4), Math.max(4, q[3] - 4)];
+      }
+    }
+    if (!art) return r;
+    const bild = tierSprite(art, 0, false), hw = Math.ceil(bild.width / 2), h = bild.height;
+    let x0 = r[0] + hw, x1 = r[0] + r[2] - hw, y0 = r[1] + h, y1 = r[1] + r[3];
+    if (x1 < x0) x0 = x1 = r[0] + r[2] / 2; if (y1 < y0) y0 = y1;
+    return [x0, y0, x1 - x0, y1 - y0];
   }
+  /* Tier in seinen Bereich zurückholen (z. B. nach einem Update, wenn es noch am Zaun steht) */
+  function imBereich(a, r){ a.x = Math.max(r[0], Math.min(r[0] + r[2], a.x)); a.y = Math.max(r[1], Math.min(r[1] + r[3], a.y)); }
   function tiereNeu(){
     /* Pipo 18.12. «es hängt immer wieder»: beim Abgleich (alle 10 s) Tiere nicht neu verteilen, wer schon da ist, bleibt stehen */
     const alt = new Map(tiere.filter(a => a.art && a.u !== undefined).map(a => [a.u, a]));
     tiere = tiere.filter(a => a.wild);
-    for (const t of S.tiere || []){ const r = bereich(t.geh); if (!r) continue; const a = alt.get(t.u); if (a && a.geh === t.geh && a.id === t.art){ tiere.push(a); continue; } tiere.push({ u: t.u, id: t.art, art: 1, geh: t.geh, x: r[0] + Math.random() * r[2], y: r[1] + Math.random() * r[3], ziel: null, warte: Math.random() * 4000, sp: false, f: 0 }); }
+    for (const t of S.tiere || []){ const r = bereich(t.geh, t.art); if (!r) continue; const a = alt.get(t.u); if (a && a.geh === t.geh && a.id === t.art){ if (!a.ziel) imBereich(a, r); tiere.push(a); continue; } tiere.push({ u: t.u, id: t.art, art: 1, geh: t.geh, x: r[0] + Math.random() * r[2], y: r[1] + Math.random() * r[3], ziel: null, warte: Math.random() * 4000, sp: false, f: 0 }); }
   }
   const einAnzahl = geh => ((geh === "weide" ? S.weideAus : S.bau[geh] && S.bau[geh].aus) || []).length;
   const tierGlueck = t => { const n = einAnzahl(t.geh); return Math.max(0, Math.min(100, Math.round((t.glueck ?? 60) + n * 3 - (jetzt() - (t.t || jetzt())) / (2592000 * (1 + .15 * n))))); };
@@ -1135,10 +1224,34 @@
     const ecken = []; for (let i = 0; i < liste.length; i++){ const a = liste[i - 1] || [sx, sy], b = liste[i + 1]; if (!b || (a[0] - liste[i][0]) * (b[1] - liste[i][1]) - (a[1] - liste[i][1]) * (b[0] - liste[i][0]) !== 0) ecken.push(liste[i]); }
     return ecken;
   }
+  /* Pipo 20.12. «die Menschen können nicht über den Zaun gehen»: liegt das Ziel in einem Zaun, Haus oder im Wasser,
+     läuft die Figur zum nächsten freien Feld davor (zuerst unten beim Tor) und nie mehr quer durch */
+  function gesperrt(tx, ty){
+    if (!sperre || jetzt() - sperreT > 2000){ sperre = sperreBauen(); sperreT = jetzt(); }
+    const { g0, W0, H0 } = sperre, x = tx - XA, y = ty - YA; return x < 0 || y < 0 || x >= W0 || y >= H0 || g0[y * W0 + x] === 2;
+  }
+  function freiNahe(tx, ty){
+    if (!gesperrt(tx, ty)) return [tx, ty];
+    for (let d = 1; d < 12; d++){ let best = null, bk = 1e9;
+      for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++){ if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+        const x = tx + dx, y = ty + dy; if (gesperrt(x, y)) continue; const k = Math.abs(dx) + Math.abs(dy) - (dy > 0 ? .5 : 0); if (k < bk){ bk = k; best = [x, y]; } }
+      if (best) return best; }
+    return null;
+  }
+  const freiPx = (x, y) => !gesperrt(Math.floor(x / T), Math.floor((y - 4) / T));
   function pfadZu(l, x, y){
-    const sx = Math.floor(l.x / T), sy = Math.floor((l.y - 4) / T), zx = Math.floor(x / T), zy = Math.floor((y - 4) / T), w = wegSuchen(sx, sy, zx, zy);
-    if (!w || !w.length){ l.pfad = [[x, y]]; l.ziel = [x, l.y]; return; }
-    l.pfad = [...w.slice(0, -1).map(([tx, ty]) => [tx * T + 8, ty * T + 12]), [x, y]]; l.ziel = l.pfad.shift();
+    let sx = Math.floor(l.x / T), sy = Math.floor((l.y - 4) / T), zx = Math.floor(x / T), zy = Math.floor((y - 4) / T);
+    const vorne = [];
+    /* steht die Figur schon in einem gesperrten Feld (z. B. nach dem Laden), zuerst auf kürzestem Weg hinaus */
+    if (gesperrt(sx, sy)){ const f = freiNahe(sx, sy); if (f){ vorne.push([f[0] * T + 8, f[1] * T + 12]); [sx, sy] = f; } }
+    if (gesperrt(zx, zy)){ const f = freiNahe(zx, zy); if (!f){ l.pfad = vorne; l.ziel = l.pfad.shift() || null; if (!l.ziel && !l.ich) l.warte = 1500; return; }
+      [zx, zy] = f; x = zx * T + 8; y = zy * T + 12; }
+    const w = wegSuchen(sx, sy, zx, zy);
+    if (!w){ l.pfad = vorne; l.ziel = l.pfad.shift() || null; if (!l.ziel && !l.ich) l.warte = 1500; return; }
+    l.pfad = [...vorne, ...w.slice(0, -1).map(([tx, ty]) => [tx * T + 8, ty * T + 12]), [x, y]];
+    /* erster Schritt: zuerst auf die Mitte des eigenen Feldes, damit «waagrecht, dann senkrecht» nicht durch eine Ecke schneidet */
+    if (!vorne.length && w.length && (Math.abs(l.x - (sx * T + 8)) > 1 || Math.abs(l.y - (sy * T + 12)) > 1)) l.pfad.unshift([sx * T + 8, sy * T + 12]);
+    l.ziel = l.pfad.shift();
   }
 
   /* andere Kinder arbeiten mit (im Entwurf gespielt) */
@@ -1381,24 +1494,25 @@
       if (weg && a.u === weg) continue;
       if (!a.ziel && a.warte <= 0 && !a.faul){
         if (a.wasser){ const [wx, wy, ww, wh] = a.wasser; a.ziel = [(wx + Math.random() * ww) * T, (wy + Math.random() * wh) * T]; }
-        else { const r = a.geh ? bereich(a.geh) : null; if (r) a.ziel = [r[0] + Math.random() * r[2], r[1] + Math.random() * r[3]]; }
+        else { const r = a.geh ? bereich(a.geh, a.id) : null; if (r){ imBereich(a, r); a.ziel = [r[0] + Math.random() * r[2], r[1] + Math.random() * r[3]]; } }
         a.warte = 1500 + Math.random() * 4000;
       }
       if (bewegen(a, dt, a.id === "huhn" || (tierArt(a.id) || {}).v === "nager" ? .018 : .01)) a.warte = 1200 + Math.random() * 4000;
       const fr = a.ziel ? Math.floor(a.f / 220) % 2 : (a.id === "huhn" && Math.floor(t / 600 + a.x) % 3 === 0 ? 1 : 0);
+      const lph = a.ziel && !a.wasser ? Math.floor(a.f / 130) % 4 : -1;
       const st = a.art && (S.tiere || []).find(t => t.u === a.u), gl = st ? tierGlueck(st) : 60;
-      objekte.push({ y: a.y, d: () => { const b = a.art ? tierSprite(a.id, fr, a.sp) : tierBild(a.id, fr, a.sp);
+      objekte.push({ y: a.y, d: () => { const b = lph >= 0 ? laufBild(a.id, lph, a.sp, a.art) : a.art ? tierSprite(a.id, fr, a.sp) : tierBild(a.id, fr, a.sp);
         if (st && gl >= 80 && Math.floor(t / 900 + a.x) % 5 === 0) herz(a.x, a.y - b.height - 3); if (st && gl < 30 && Math.floor(t / 700 + a.x) % 3 === 0) pixPunkte(a.x - 2, a.y - b.height - 3); if (st && st.baby && st.baby > jetzt()) g.drawImage(b, Math.round(a.x - b.width * .3), Math.round(a.y - b.height * .6), Math.round(b.width * .6), Math.round(b.height * .6)); else g.drawImage(b, Math.round(a.x - b.width / 2), Math.round(a.y - b.height + (a.wasser ? 2 : 0))); if (a.wasser) R(g, a.x - 5, a.y + 1, 10, 1, "#a8dcf8"); if (a.faul && Math.floor(t / 1500) % 2) pixZ(a.x + 6, a.y - 12); } });
     }
     /* Kinder */
     for (const l of leute){
       if (!l.ich && !l.ziel && l.warte <= 0 && !l.tun){ kiTun(l); }
       /* Pipo 18.12.: «zwei dürfen nie aufeinander stehen» und «nicht so schnell umhergehen, damit die Kinder sie antippen können» */
-      if (!l.ich && !l.ziel && !l.tun){ const m = leute.find(m => m !== l && Math.abs(m.x - l.x) < 9 && Math.abs(m.y - l.y) < 6); if (m) l.ziel = [l.x + (l.x > m.x || (l.x === m.x && leute.indexOf(l) > leute.indexOf(m)) ? 12 : -12), l.y]; }
+      if (!l.ich && !l.ziel && !l.tun){ const m = leute.find(m => m !== l && Math.abs(m.x - l.x) < 9 && Math.abs(m.y - l.y) < 6); if (m){ const nx = l.x + (l.x > m.x || (l.x === m.x && leute.indexOf(l) > leute.indexOf(m)) ? 12 : -12); if (freiPx(nx, l.y)) l.ziel = [nx, l.y]; else if (freiPx(2 * l.x - nx, l.y)) l.ziel = [2 * l.x - nx, l.y]; } }
       const nah = l.ziel && !l.ich && leute.find(m => m !== l && (Math.abs(m.x - l.x) < 6 && Math.abs(m.y - l.y) < 4 ? leute.indexOf(m) < leute.indexOf(l) && m.ziel : true) && Math.abs(m.x - l.x) < 11 && Math.abs(m.y - l.y) < 7 && (l.ziel[0] - l.x) * (m.x - l.x) + (l.ziel[1] - l.y) * (m.y - l.y) > 0);
-      if (nah){ l.stau = (l.stau || 0) + dt; if (l.stau > 2200){ l.stau = 0; const quer = Math.abs(l.ziel[0] - l.x) > Math.abs(l.ziel[1] - l.y), sg = (leute.indexOf(l) % 2 ? 1 : -1); (l.pfad ||= []).unshift(l.ziel); l.ziel = quer ? [l.x, l.y + sg * 10] : [l.x + sg * 12, l.y]; } }
+      if (nah){ l.stau = (l.stau || 0) + dt; if (l.stau > 2200){ l.stau = 0; const quer = Math.abs(l.ziel[0] - l.x) > Math.abs(l.ziel[1] - l.y), sg = (leute.indexOf(l) % 2 ? 1 : -1); const z1 = quer ? [l.x, l.y + sg * 10] : [l.x + sg * 12, l.y], z2 = quer ? [l.x, l.y - sg * 10] : [l.x - sg * 12, l.y], z = freiPx(z1[0], z1[1]) ? z1 : freiPx(z2[0], z2[1]) ? z2 : null; if (z){ (l.pfad ||= []).unshift(l.ziel); l.ziel = z; } } }
       else { l.stau = 0; }
-      if (!nah && bewegen(l, dt, l.ich ? .055 : .016) && !(() => { const m = leute.find(m => m !== l && Math.abs(m.x - l.x) < 9 && Math.abs(m.y - l.y) < 6); if (!m || (l.ausw || 0) >= 3) { l.ausw = 0; return false; } l.ausw = (l.ausw || 0) + 1; l.ziel = [l.x + (l.x >= m.x ? 11 : -11), l.y]; return true; })()){ if (l.ich){ if (l.danach){ const f = l.danach; l.danach = null; f(); } } else { l.tun = l.arbeit && l.arbeit.art === "angeln" ? (l.arbeit.profi ? 25000 : 6000) : l.arbeit && l.arbeit.profi ? 9000 : 1800; } }
+      if (!nah && bewegen(l, dt, l.ich ? .055 : .016) && !(() => { const m = leute.find(m => m !== l && Math.abs(m.x - l.x) < 9 && Math.abs(m.y - l.y) < 6); if (!m || (l.ausw || 0) >= 3) { l.ausw = 0; return false; } l.ausw = (l.ausw || 0) + 1; const nx = l.x + (l.x >= m.x ? 11 : -11); if (!freiPx(nx, l.y)){ l.ausw = 0; return false; } l.ziel = [nx, l.y]; return true; })()){ if (l.ich){ if (l.danach){ const f = l.danach; l.danach = null; f(); } } else { l.tun = l.arbeit && l.arbeit.art === "angeln" ? (l.arbeit.profi ? 25000 : 6000) : l.arbeit && l.arbeit.profi ? 9000 : 1800; } }
       if (l.tun){ l.tun -= dt; if (l.tun <= 0){ l.tun = 0; kiFertig(l); l.warte = 2000 + Math.random() * 6000; } }
       const fr = l.ziel ? lauf(l.f) : 0;
       objekte.push({ y: l.y, d: () => {
@@ -1424,6 +1538,7 @@
     if (window.KlassenHofStrand) KlassenHofStrand.objekte(objekte, g, t, dt);
     if (window.KlassenHofFlughafen) KlassenHofFlughafen.zeichnen(objekte, g, t, dt);
     if (window.KlassenHofHund) KlassenHofHund.objekte(objekte, g, t, dt);
+    if (window.KlassenHofBegleit) KlassenHofBegleit.objekte(objekte, g, t, dt);   /* Pipo 20.12.: Begleittier jedes Kindes */
     objekte.sort((a, b) => a.y - b.y);
     for (const o of objekte){ o.d(); if (o.rauch) for (const r of o.rauch) if (Math.random() < dt / 260) teilchen.push({ x: r[0] + Math.random() * 2, y: r[1], vx: .004 + Math.random() * .006, vy: -.012, t: 1800, f: "rauch" }); }
     if (angelSpiel) angelTakt();
@@ -1521,6 +1636,7 @@
     if (window.KlassenHofFlughafen && KlassenHofFlughafen.klick(wx, wy, x, y)) return;
     if (window.KlassenHofGlanz && KlassenHofGlanz.klick(wx, wy)) return;
     if (window.KlassenHofHund && KlassenHofHund.klick(wx, wy)) return;
+    if (window.KlassenHofBegleit && KlassenHofBegleit.klick(wx, wy)) return;
     const nah = tiere.filter(a => a.art && Math.abs(a.x - wx) < 8 && wy < a.y + 3 && wy > a.y - 16).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (nah){ tierMenu(nah.u); return; }
     const echt = leute.find(l => l.echt && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
@@ -1642,7 +1758,7 @@
   /* Testmodus (nur in Pipos Testdatei, window.KH_TEST): sofort bauen, kein Bauland freimachen, keine Abstimmung */
   const TEST = () => !!window.KH_TEST;
   const sofort = (pid, id, stufe, aus) => { S.bau[pid] = { id, stufe, fertig: true, glanz: 100, t: jetzt(), aus: aus || [] }; log(S.ich, `hat ${gebDef(id).name} gebaut (Test)`); speichern(); setTimeout(tiereNeu, 30); zu(); oben(); };
-  const hindernis = p => { if (TEST()) return 0; S.hind = S.hind || {}; if (S.hind[p.id] == null) S.hind[p.id] = p.strand || p.id === "rat" || ["p0", "w1", "p1", "p2", "p3", "p4", "p6"].includes(p.id) ? 0 : Math.max(2, Math.round(p.w * p.h / 2.5)); return S.hind[p.id]; };
+  const hindernis = p => { if (TEST()) return 0; S.hind = S.hind || {}; if (S.hind[p.id] == null) S.hind[p.id] = p.strand || p.id === "rat" || ["p0", "w1", "p1", "p2", "p3", "p4", "p6", "n13_mitte"].includes(p.id) ? 0 : Math.max(2, Math.round(p.w * p.h / 2.5)); return S.hind[p.id]; };
   const hindArt = (p, k) => { let h = 0; for (const c of p.id) h = h * 31 + c.charCodeAt(0); return (h + k * 7) % 3; };   /* 0 Baum, 1 Stein, 2 Busch */
   function hindernisMenu(p){
     const n = hindernis(p), art = hindArt(p, n - 1), was = ["einen Baum fällen", "einen Felsen wegräumen", "einen Busch ausgraben"][art], ware = art === 1 ? "stein" : "holz";
@@ -1689,12 +1805,13 @@
       if ((await sha(m.querySelector("input").value)) !== LEHRER_HASH){ w.hidden = false; w.textContent = "Falsches Passwort."; return; }
       delete S.bau[p.id]; log("Herr Wetter", `hat ${def.name} abgerissen`); speichern(); zu(); };
   }
-  /* Pipo 18.12.: «ein Kind will 4 Hühnerställe bauen, dann ist der Bauplatz weg» → die Klasse stimmt ab: 2 Ja von anderen Kindern = bauen,
+  /* Pipo 18.12.: «ein Kind will 4 Hühnerställe bauen, dann ist der Bauplatz weg» → die Klasse stimmt ab: 1 Ja von einem anderen Kind = bauen (Pipo 20.12., vorher 2),
      2 Nein = Platz wieder frei; nach 24 Std. entscheidet die Mehrheit (ohne Ja wird nicht gebaut). Jedes Kind hat höchstens 1 offenen Vorschlag. */
-  const JA_NOETIG = 2, NEIN_NOETIG = 2;
+  const JA_NOETIG = 1, NEIN_NOETIG = 2;   /* Pipo 20.12.: «nur 1 Kind muss zum Bau Ja sagen» */
   const zahl0 = o => Object.keys(o || {}).length;
   function vorschlagOffen(b){
     if (!b || !b.vorschlag) return false;
+    if (zahl0(b.vorschlag.ja) >= JA_NOETIG){ b.von = b.vorschlag.von; const n = gebDef(b.id).name; delete b.vorschlag; log("Die Klasse", `hat Ja gesagt: ${n} wird gebaut`); return false; }   /* alte Vorschläge, die schon genug Ja haben */
     if (jetzt() - b.vorschlag.t >= 864e5){ const v = b.vorschlag, ja = zahl0(v.ja), nein = zahl0(v.nein), p = PLAETZE.find(q => S.bau[q.id] === b);
       if (ja > 0 && ja > nein){ b.von = v.von; delete b.vorschlag; log("Die Klasse", `hat entschieden: ${gebDef(b.id).name} wird gebaut`); }
       else if (p){ delete S.bau[p.id]; log("Die Klasse", `hat entschieden: ${gebDef(b.id).name} wird nicht gebaut`); }
@@ -2138,7 +2255,8 @@
     if (/im Lager/.test(t)) return t + ". Schau unten im Lager, was fehlt.";
     return t;
   }
-  function hinweis(t, gross){ const h = document.createElement("div"); h.className = "kh-hinweis" + (gross ? " gross" : ""); h.innerHTML = `<img src="${eselUrl()}" alt=""><span>${E(t)}</span>`; ov.appendChild(h); setTimeout(() => h.remove(), gross ? 4200 : 2600); }
+  /* Pipo 19.12.: «wenn ein Tier ausgebüxt ist, dieses Tier anzeigen und nicht immer einen Esel» → bild = Tierart-id (sonst Esel Fridolin) */
+  function hinweis(t, gross, bild){ const h = document.createElement("div"); h.className = "kh-hinweis" + (gross ? " gross" : ""); let src = eselUrl(), tier = false; if (bild && tierArt(bild)) try { src = tierSprite(bild, 0, false).toDataURL(); tier = true; } catch (x){} h.innerHTML = `<img src="${src}" alt=""${tier ? ' class="kh-htier"' : ""}><span>${E(t)}</span>`; ov.appendChild(h); setTimeout(() => h.remove(), gross ? 4200 : 2600); }
 
   /* Aufgaben: Mathe (Kopfrechnen, wie die Übungsprüfungen) oder Deutsch (Wörter aus dem Biber-Sprung) */
   /* Pipo 17.12.: «für neue Tiere muss man 5 Aufgaben richtig hintereinander lösen» → reihe(5, …). Falsch = von vorne. */
@@ -2241,7 +2359,7 @@
   let wannZ = 0;
   /* Pipo 18.12.: «die Meldungen buggen immer wieder rein» → nur neu zeichnen, wenn sich etwas geändert hat; nur eine wirklich neue Meldung gleitet herein */
   let buchAlt = "", buchErste = "";
-  function buchZeigen(){ const buch = ov && ov.querySelector(".kh-buch"); if (!buch) return; const L = S.log.slice(0, 4), key = JSON.stringify(L.map(e => [e.n, e.w, e.t]));
+  function buchZeigen(){ const buch = ov && ov.querySelector(".kh-buch"); if (!buch) return; const L = S.log.filter(e => !pipoName(e.n)).slice(0, 4), key = JSON.stringify(L.map(e => [e.n, e.w, e.t]));
     if (key === buchAlt && buch.childElementCount) return; buchAlt = key; const erste = L[0] ? JSON.stringify([L[0].n, L[0].w, L[0].t]) : "", neu = buchErste && erste !== buchErste; buchErste = erste;
     buch.innerHTML = L.map((e, i) => `<div${i === 0 && neu ? ' class="neu"' : ""}>${e.t ? `<small class="kh-wann" data-t="${+e.t}">${E(wannText(e.t))}</small>` : ""}<b>${E(nameZeig(e.n))}</b> ${E(e.w)}</div>`).join(""); }
   function oben(){
@@ -2258,9 +2376,10 @@
     if (art === "sterne"){ if (window.KlassenHofMehr) KlassenHofMehr.sternenladen(); return; }   /* Pipo 18.12.: Sterne-Shop in der Leiste */
     if (art === "auftraege"){ if (window.KlassenHofAuftrag) KlassenHofAuftrag.menu(); return; }
     if (art === "buch"){ if (window.KlassenHofGlanz) KlassenHofGlanz.buchMenu(); return; }
+    if (art === "meins"){ if (window.KlassenHofZimmer) KlassenHofZimmer.meinsMenu(); return; }   /* Pipo 20.12.: Begleittier + eigenes Zimmer */
     if (art === "lager"){
       const sachen = Object.keys(D().SACHEN).filter(k => S.lager[k] > 0);
-      menu("Lager der Klasse", `<p>Alles, was ihr geerntet und gemacht habt. Es gehört allen.</p><div class="kh-lager">${sachen.map(k => `<div><img src="${symbolUrl(k)}" alt=""><b>${S.lager[k]}</b><span>${E(D().SACHEN[k].name)}</span></div>`).join("") || "<p>Noch leer.</p>"}</div>${(S.lagerBuch || []).length ? `<div class="kh-titel2">Lagerbuch: wer was gebracht und gebraucht hat</div><div class="kh-lagerbuch">${S.lagerBuch.slice(0, 25).map(e => `<div><b>${E(e.n)}</b> <span>${E(e.w)}</span><span class="kh-lbd">${Object.entries(e.d).map(([k, v]) => `<i class="${v > 0 ? "plus" : "minus"}"><img src="${symbolUrl(k)}" alt="">${v > 0 ? "+" : "−"}${Math.abs(v)}</i>`).join("")}</span></div>`).join("")}</div>` : ""}${Object.values(S.dekoLager || {}).some(n => n > 0) ? `<div class="kh-titel2">Dekolager</div><div class="kh-lager">${Object.entries(S.dekoLager).filter(([, n]) => n > 0).map(([id, n]) => `<div><img src="${dekoUrl(id)}" alt=""><b>${n}</b><span>${E((D().DEKO.find(d => d.id === id) || { name: "Gold-Deko" }).name)}</span></div>`).join("")}</div><p class="kh-klein">Tippe auf freie Wiese, um eingelagerte Deko wieder aufzustellen.</p>` : ""}`, [], true);
+      menu("Lager der Klasse", `<p>Alles, was ihr geerntet und gemacht habt. Es gehört allen.</p><div class="kh-lager">${sachen.map(k => `<div><img src="${symbolUrl(k)}" alt=""><b>${S.lager[k]}</b><span>${E(D().SACHEN[k].name)}</span></div>`).join("") || "<p>Noch leer.</p>"}</div>${(S.lagerBuch || []).filter(e => !pipoName(e.n)).length ? `<div class="kh-titel2">Lagerbuch: wer was gebracht und gebraucht hat</div><div class="kh-lagerbuch">${S.lagerBuch.slice(0, 25).map(e => `<div><b>${E(e.n)}</b> <span>${E(e.w)}</span><span class="kh-lbd">${Object.entries(e.d).map(([k, v]) => `<i class="${v > 0 ? "plus" : "minus"}"><img src="${symbolUrl(k)}" alt="">${v > 0 ? "+" : "−"}${Math.abs(v)}</i>`).join("")}</span></div>`).join("")}</div>` : ""}${Object.values(S.dekoLager || {}).some(n => n > 0) ? `<div class="kh-titel2">Dekolager</div><div class="kh-lager">${Object.entries(S.dekoLager).filter(([, n]) => n > 0).map(([id, n]) => `<div><img src="${dekoUrl(id)}" alt=""><b>${n}</b><span>${E((D().DEKO.find(d => d.id === id) || { name: "Gold-Deko" }).name)}</span></div>`).join("")}</div><p class="kh-klein">Tippe auf freie Wiese, um eingelagerte Deko wieder aufzustellen.</p>` : ""}`, [], true);
     }
     if (art === "rang"){
       const r = rangListe();
@@ -2307,7 +2426,7 @@
     ["pointerdown", "touchstart", "wheel"].forEach(ev => ov.addEventListener(ev, e => { if (pflicht && S.ich === "Du" && e.target.tagName === "CANVAS"){ e.stopPropagation(); if (ev === "wheel") e.preventDefault(); } }, { capture: true, passive: false }));
     ov.innerHTML = `<div class="kh-kopf"><button class="kh-zu kh-verlassen" data-act="schliessen" title="Klassenhof schliessen, zurück zum Schülerbereich">Spiel verlassen</button><b class="kh-name">Klassenhof Sonnweid</b><button class="kh-spieler" data-act="spieler"></button><div class="kh-lv" data-act="level" role="button" tabindex="0" title="Was braucht es bis zum nächsten Level?"></div><div class="kh-gl"></div><button class="kh-kopfmehr" data-act="kopfmehr" aria-expanded="false" aria-label="Mehr anzeigen: Wetter, Wochenziel, Klassenauftrag, Rolle, online">Mehr</button><div class="kh-fach"></div></div>
       <div class="kh-welt"><canvas></canvas><div class="kh-zoom"><button data-act="zoomrein" aria-label="Näher">+</button><button data-act="zoomraus" aria-label="Weiter weg">−</button><button data-act="chat" class="kh-chatknopf" aria-label="Chat">Chat</button></div><div class="kh-buch" aria-live="polite"></div><div class="kh-menu" hidden></div><div class="kh-angeln" hidden></div><div class="kh-aufgabe" hidden></div></div>
-      <div class="kh-leiste"><button class="kh-leisteauf" data-act="leiste" aria-expanded="false"><i class="kh-strich"></i>Menü</button><button data-p="bauen" data-k="Bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager" data-k="Lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang" data-k="Rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="sterne" data-k="Laden"><i class="kh-ic ic-stern">★</i>Sternenladen</button><button data-p="auftraege" data-k="Aufgaben"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch" data-k="Buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button></div>`;
+      <div class="kh-leiste"><button class="kh-leisteauf" data-act="leiste" aria-expanded="false"><i class="kh-strich"></i>Menü</button><button data-p="bauen" data-k="Bauen"><i class="kh-ic ic-bauen"></i>Bauen</button><button data-p="lager" data-k="Lager"><i class="kh-ic ic-lager"></i>Lager</button><button data-p="rang" data-k="Rang"><i class="kh-ic ic-rang"></i>Rangliste</button><button data-p="sterne" data-k="Laden"><i class="kh-ic ic-stern">★</i>Sternenladen</button><button data-p="auftraege" data-k="Aufgaben"><i class="kh-ic ic-auftrag"></i>Aufgaben<span class="kh-punkt" hidden></span></button><button data-p="buch" data-k="Buch"><i class="kh-ic ic-buch"></i>Sammelbuch</button><button data-p="meins" data-k="Meins"><i class="kh-ic ic-meins"></i>Meins</button></div>`;
     document.body.appendChild(ov); document.body.classList.add("kh-offen");
     cv = ov.querySelector("canvas"); g = cv.getContext("2d");
     /* Pipo 18.12. «1»: Bäume und Büsche wiegen sich im Wind. Oben stärker als unten, bei Sturm mehr. */
@@ -2322,7 +2441,7 @@
     /* Pipo 19.12. «auch jene, die immer noch keinen Namen haben, direkt auffordern»: alle 4 s nachschauen (z. B. nach neuer Namensrunde) */
     const namenWache = setInterval(() => { if (!ov){ clearInterval(namenWache); return; } if (S.ich === "Du" && !pflicht) pflichtName(); }, 4000);
     /* Symbole der Leiste als Pixelbilder */
-    ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`; if (window.KlassenHofGlanz) ov.querySelector(".ic-buch").style.backgroundImage = `url(${KlassenHofGlanz.buchIcon()})`;
+    ov.querySelector(".ic-bauen").style.backgroundImage = `url(${symbolUrl("bretter")})`; ov.querySelector(".ic-lager").style.backgroundImage = `url(${symbolUrl("weizen")})`; ov.querySelector(".ic-rang").style.backgroundImage = `url(${pokalUrl()})`; ov.querySelector(".ic-auftrag").style.backgroundImage = `url(${symbolUrl("pakete")})`; if (window.KlassenHofGlanz) ov.querySelector(".ic-buch").style.backgroundImage = `url(${KlassenHofGlanz.buchIcon()})`; { const im = ov.querySelector(".ic-meins"); if (im) im.style.backgroundImage = `url(${tierUrl("katze")})`; }
     /* Waren-Symbol: Maus darüber = kurzer Satz, woher die Ware kommt; Antippen (ausserhalb von Knöpfen) = gleicher Satz */
     const tipp = document.createElement("div"); tipp.className = "kh-tipp"; tipp.hidden = true; ov.appendChild(tipp);
     const wareVon = el => el && el.tagName === "IMG" && urlZuWare.get(el.getAttribute("src"));
@@ -2400,6 +2519,8 @@
       [{ t: "Winken", sub: "deine Figur winkt", go: () => { zu(); const ich = leute.find(x => x.ich); if (ich){ ich.tun = 1200; ich.wz = ""; ich.tunT0 = performance.now(); setTimeout(() => { ich.tun = 0; }, 1200); funken(l.x, l.y - 20, "#f0c040"); }
           if (!gewinkt[l.id] || Date.now() - gewinkt[l.id] > 60000){ gewinkt[l.id] = Date.now(); log(S.ich, `hat ${l.n} zugewinkt`); speichern(); } hinweis(`Du winkst ${l.n} zu.`); } },
        { t: "Nachricht schicken", sub: "mit fertigen Sätzen", go: () => chatMenu(l.n) },
+       ...(l.n && l.n !== "Du" && window.KlassenHofZimmer && KlassenHofZimmer.zimmer(l.n) ? [{ t: "Zimmer besuchen", sub: "und ein Herz geben", go: () => KlassenHofZimmer.oeffnen(l.n) }] : []),
+       ...(l.n && window.KlassenHofBegleit && KlassenHofBegleit.von(l.n) ? [{ t: "Begleittier ansehen", sub: KlassenHofBegleit.von(l.n).n, go: () => KlassenHofBegleit.fremd(l.n) }] : []),
        { t: "Hinlaufen", sub: "zu " + E(!l.n || l.n === "Du" ? "diesem Kind" : l.n), go: () => { zu(); hinLaufen(l.x + 10, l.y, null); } }]);
   }
   /* Pipo 18.12.: «Chatfunktion … nur mit vorgefertigten Chats möglich» → nur feste Sätze, kein freier Text */
@@ -2484,7 +2605,7 @@
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
     _weg: (a, b, c, d) => wegSuchen(a, b, c, d),
-    _innen: () => ({ dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ pipoStill, pipoName, laufBild, figurVon, dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();

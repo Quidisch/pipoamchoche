@@ -245,7 +245,7 @@ function menue(){
       h("button", { class: "fr-sb-link fr-vitrine-link", on: { click: () => vitrineWaehlen(1) } }, "Eigene Karten zeigen: tippe auf eine Karte"),
       spielerBox()),
     h("div", { class: "fr-panel" },
-      h("div", { class: "fr-pkopf" }, h("img", { src: new URL("logo.svg", import.meta.url).href, alt: "" }), h("h2", {}, "Spiele Fünf Reiche"),
+      h("div", { class: "fr-pkopf" }, h("img", { src: new URL("logo.svg", import.meta.url).href, alt: "" }), h("h2", {}, "Spiel Fünf Reiche"),
         h("span", { class: "fr-sterne", title: "Deine Sterne aus den Übungen" }, ic("stern"), h("b", {}, String(S.guthaben())))),
       h("div", { class: "fr-menues" },
         h("div", { class: "fr-anwesend-zeile" }, anwesendEl()),

@@ -18,13 +18,15 @@
     try{
       netz ||= await import("../schach/netz.js?v=3");
       const { F, db, uid } = await netz.verbinden();
-      await F.setDoc(F.doc(db, "schuelerDa", uid), { t: F.serverTimestamp() });
+      const pipo = window.istPipo && istPipo();   /* Pipo 20.12.: Herr Wetter wird nie als online gezählt */
+      if (!pipo) await F.setDoc(F.doc(db, "schuelerDa", uid), { t: F.serverTimestamp() });
       const q = F.query(F.collection(db, "schuelerDa"), F.where("t", ">", F.Timestamp.fromMillis(netz.jetzt() - FENSTER)));
-      const n = Math.max(1, (await F.getCountFromServer(q)).data().count);
+      const n = Math.max(pipo ? 0 : 1, (await F.getCountFromServer(q)).data().count);
       zahl.textContent = n;
-      const text = n === 1 ? "Nur du bist gerade online" : `${n} Kinder sind gerade online`;
+      const text = n === 0 ? "Gerade ist kein Kind online" : n === 1 && !pipo ? "Nur du bist gerade online" : `${n} Kinder sind gerade online`;
       pille.title = text; pille.setAttribute("aria-label", text);
       pille.hidden = false;
+      if (pipo){ pipoKnopf(); pille.title = text + " · Antippen: wer ist wo"; }
     }catch(e){ /* kein Netz oder Regel fehlt: nichts anzeigen */ }
     laeuft = false;
   }
@@ -32,8 +34,17 @@
     if (!netz) return;
     netz.verbinden().then(({ F, db, uid }) => F.deleteDoc(F.doc(db, "schuelerDa", uid))).catch(() => {});
   }
+  /* Pipo 20.12.: nur Herr Wetter kann auf «online» tippen und sieht im Konto, wer wo online ist (site/konto/wer-online.js) */
+  function pipoKnopf(){
+    if (!(window.istPipo && istPipo()) || pille.dataset.wo) return;
+    pille.dataset.wo = "1"; pille.tabIndex = 0; pille.setAttribute("role", "button"); pille.style.cursor = "pointer";
+    const auf = () => window.open("../konto/#online", "_blank", "noopener");
+    pille.addEventListener("click", auf);
+    pille.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); auf(); } });
+  }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) takt(); });
   window.addEventListener("pagehide", weg);
+  import("../wo-melden.js?v=2").catch(() => {});   /* Pipo 20.12.: wer wo online ist, nur der Admin sieht es */
   setTimeout(takt, 1500);
   uhr = setInterval(takt, TAKT);
 })();

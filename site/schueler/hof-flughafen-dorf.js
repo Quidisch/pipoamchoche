@@ -157,9 +157,33 @@
   const pflC = {};
 
   /* ---------- Malen: g ist schon um die Kamera verschoben ---------- */
+  /* Pipo 20.12.: «wenn im Dorf Schnee liegt, ist es auch hier voll Schnee» → gleiche Schneedecke wie im Dorf (KlassenHofGlanz.decke),
+     auf Wiese dicht, auf Wegen, Pisten und Plätzen etwas lockerer, Wasser bleibt frei; Dächer bekommen eine weisse Kante. */
+  const deckeNun = () => window.KlassenHofGlanz && KlassenHofGlanz.decke ? KlassenHofGlanz.decke(0) : 0;
+  const h32 = n => { n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; };
+  const schneeC = {};
+  function schneeBild(key, w, h, dichte){
+    return schneeC[key] ||= (() => { const TWn = w / T, THn = h / T, [c, g] = leinwand(w, h), id = g.createImageData(w, h), px = id.data, F = [[223, 232, 244], [242, 246, 251], [251, 253, 255]];
+      for (let y = 0; y < THn; y++) for (let x = 0; x < TWn; x++){ const dd = dichte(x, y); if (!dd) continue;
+        for (let yy = 0; yy < T; yy += 2) for (let xx = 0; xx < T; xx += 2){ const wx = x * T + xx, wy = y * T + yy, n = h32(wx * 7919 + wy * 104729); if (n > dd) continue; const f = F[n < .12 ? 0 : n < .5 ? 1 : 2];
+          for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]){ const i = ((wy + b) * w + wx + a) * 4; px[i] = f[0]; px[i + 1] = f[1]; px[i + 2] = f[2]; px[i + 3] = 255; } } }
+      g.putImageData(id, 0, 0); return c; })();
+  }
+  function schneeBoden(g, key, w, h, dichte){ const d = deckeNun(); if (d <= .01) return d; g.save(); g.globalAlpha = Math.min(.92, d); g.drawImage(schneeBild(key, w, h, dichte), 0, 0); g.restore(); return d; }
+  /* Schnee auf dem Dach: oberste deckende Pixel jeder Spalte des Gebäudebilds weiss */
+  const dachC = new WeakMap();
+  function dachSchnee(c){ let s = dachC.get(c); if (s) return s;
+    const [k, g] = leinwand(c.width, c.height), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    for (let x = 0; x < c.width; x++) for (let y = 0; y < c.height; y++) if (d[(y * c.width + x) * 4 + 3] > 200){ R(g, x, Math.max(0, y - 1), 1, 2 + ((x * 7) % 3 === 0 ? 1 : 0), "#ffffff"); break; }
+    dachC.set(c, k); return k; }
+  const mitSchnee = (g, c, x, y, d) => { g.drawImage(c, x, y); if (d > .3) g.drawImage(dachSchnee(c), x, y); };
+
   function malen(g, st, t, info = {}){
     const { baumBild, buschBild } = I(), objekte = [], offen = st >= 6;
     g.drawImage(boden(st), 0, 0);
+    const fr = st >= 6 && info.geraeumt;   /* Pipo 20.12.: geräumte Piste und Rollweg ohne Schnee, Schneewall am Rand */
+    const sd = schneeBoden(g, "flug" + st + (fr ? "r" : ""), KW, KH, (x, y) => st >= 2 && (inR(x, y, PISTE) || inR(x, y, ROLL) || ((x === 6 || x === 39) && y === 6)) ? (fr ? 0 : .6) : (st >= 4 && (inR(x, y, VORFELD) || inR(x, y, PARK))) ? .6 : y === STRASSE_Y ? .5 : .95);
+    if (fr && sd > .3){ const [x0, y0, w, h] = PISTE.map(v => v * T); g.save(); g.globalAlpha = Math.min(.92, sd); for (let x = x0; x < x0 + w; x += 2){ const a = 1 + ((x * 7) % 3), b = 1 + ((x * 5) % 3); R(g, x, y0 - a, 2, a, "#f2f6fb"); R(g, x, y0 + h, 2, b, "#f2f6fb"); } g.restore(); }
     /* Pistenlichter */
     if (st >= 2) for (let x = PISTE[0] * T + 4; x < (PISTE[0] + PISTE[2]) * T; x += 16){ const an = offen ? Math.floor(t / 400 + x / 16) % 6 !== 0 : Math.floor(t / 700) % 2; for (const y of [PISTE[1] * T - 2, (PISTE[1] + PISTE[3]) * T]) { R(g, x, y, 3, 3, K); R(g, x + 1, y + 1, 1, 1, an ? "#fff4b0" : "#8a7a40"); } }
     /* Pflanzen */
@@ -168,7 +192,7 @@
       else objekte.push({ y: y + 10, d: () => g.drawImage(buschBild(1), Math.round(x), Math.round(y)) }); }
     if (st < 1) for (const [x, y, k] of [[8, 6, 1], [20, 9, 2], [33, 5, 3], [15, 11, 4]]) objekte.push({ y: y * T + 12, d: () => g.drawImage(I().felsBild(k, 26, 18), x * T, y * T - 6) });
     /* Gebäude */
-    const gb = (art, sichtbar) => { if (!sichtbar) return; const p = G[art], c = geb(art), x = p.x * T - (art === "turm" ? 4 : 0), y = p.y * T - c.height; objekte.push({ y: p.y * T, d: () => g.drawImage(c, x, y) }); };
+    const gb = (art, sichtbar) => { if (!sichtbar) return; const p = G[art], c = geb(art), x = p.x * T - (art === "turm" ? 4 : 0), y = p.y * T - c.height; objekte.push({ y: p.y * T, d: () => mitSchnee(g, c, x, y, sd) }); };
     gb("bauwagen", st >= 1 && st < 6); gb("turm", st >= 3); gb("terminal", st >= 4); gb("hangar", st >= 5); gb("feuerwehr", offen);
     if (st >= 3) objekte.push({ y: G.turm.y * T + 1, d: () => { const cx = G.turm.x * T + 16, a = t / 500; R(g, cx + Math.round(Math.cos(a) * 7) - 1, G.turm.y * T - 94, 3, 1, "#e8e8e8"); if (Math.floor(t / 600) % 2) R(g, cx - 1, G.turm.y * T - 96, 2, 2, "#e83a2a"); } });
     /* Fluggastbrücken und Flugzeuge */
@@ -294,7 +318,12 @@
   /* Schiffe von oben: Segelschiff «Möwe» und Fähre */
   const schC = {};
   function schiffOben(art){
-    return schC[art] ||= (() => { if (art === "boot"){ const [c, g] = leinwand(20, 10); R(g, 2, 2, 15, 6, K); R(g, 3, 3, 13, 4, "#b07a44"); R(g, 16, 4, 2, 2, K); R(g, 6, 4, 6, 2, "#8a5a32"); return c; }
+    return schC[art] ||= (() => { if (art.startsWith("kauf|")){ const [, f, l] = art.split("|"), w = +l, [c, g] = leinwand(w + 6, 18);
+        /* gekauftes Motorschiff von oben: Rumpf mit Bugspitze, farbiger Streifen, Kabine mit Fenstern */
+        R(g, 1, 3, w - 6, 12, K); R(g, w - 6, 5, 5, 8, K); R(g, w - 1, 7, 3, 4, K); R(g, 2, 4, w - 8, 10, "#f8f8f4"); R(g, w - 7, 6, 5, 6, "#f8f8f4"); R(g, 2, 4, w - 8, 2, f); R(g, 2, 12, w - 8, 2, f);
+        const kw = Math.round(w * .45); R(g, 6, 6, kw, 6, "#d8d4c8"); for (let x = 8; x < 6 + kw - 2; x += 4) R(g, x, 8, 2, 2, "#34507e"); R(g, 6 + kw - 6, 5, 5, 8, f);
+        if (w < 40){ R(g, 2, 7, 3, 4, "#5a5a64"); } else { R(g, 2, 6, 3, 6, "#5a5a64"); R(g, w - 12, 8, 4, 2, f); } return c; }
+      if (art === "boot"){ const [c, g] = leinwand(20, 10); R(g, 2, 2, 15, 6, K); R(g, 3, 3, 13, 4, "#b07a44"); R(g, 16, 4, 2, 2, K); R(g, 6, 4, 6, 2, "#8a5a32"); return c; }
       const fae = art === "faehre", w = fae ? 72 : 56, [c, g] = leinwand(w + 4, 24);
       R(g, 2, 5, w - 8, 14, K); R(g, w - 6, 8, 6, 8, K); R(g, w - 1, 10, 3, 4, K); R(g, 3, 6, w - 10, 12, fae ? "#f8f8f4" : "#8a5a32"); R(g, w - 7, 9, 6, 6, fae ? "#f8f8f4" : "#8a5a32"); R(g, 3, 6, w - 10, 2, fae ? "#ffffff" : "#b07a44");
       if (fae){ R(g, 10, 8, 36, 8, "#d8d4c8"); for (let i = 0; i < 8; i++) R(g, 12 + i * 4, 9, 2, 2, "#34507e"); R(g, 30, 4, 7, 16, K); R(g, 31, 5, 5, 14, "#d83a2e"); R(g, 31, 5, 5, 3, "#2b1d14"); R(g, 3, 16, w - 10, 2, "#d83a2e"); }
@@ -307,6 +336,7 @@
   function hafenMalen(g, st, t, info = {}){
     const { baumBild, buschBild } = I(), objekte = [], offen = st >= 6, KY = KAI * T;
     g.drawImage(hafenBoden(st), 0, 0);
+    const sd = schneeBoden(g, "hafen" + st, HKW, HKH, (x, y) => y < KAI - 2 ? (y === HSTR ? .5 : .95) : y < KAI ? .75 : istSteg(x, y, st) || istMole(x, y, st) ? .7 : 0);
     /* Wasser glitzert */
     for (let k = 0; k < 40; k++){ const x = (k * 97 + Math.floor(t / 400) * 3) % HKW, y = KY + 10 + (k * 53) % (HKH - KY - 12); if (Math.floor(t / 400 + k) % 4 === 0 && !istSteg(Math.floor(x / T), Math.floor(y / T), st) && !istMole(Math.floor(x / T), Math.floor(y / T), st)) R(g, x, y, 4, 1, "#a8dcf8"); }
     /* Bäume und Büsche oben wie am Dorfrand */
@@ -314,14 +344,16 @@
     seed = 41; for (let k = 0; k < 14; k++){ const x = rnd() * HKW, y = 1.2 * T + rnd() * 1.4 * T; if (Math.abs(x - 2 * T) < 40) continue; const v = k; objekte.push({ y: y + 12, d: () => g.drawImage(buschBild(v % 6), Math.round(x), Math.round(y)) }); }
     if (st < 1) for (const [x, k] of [[6, 1], [17, 2], [30, 3]]) objekte.push({ y: (KAI - 1) * T + 10, d: () => g.drawImage(I().felsBild(k + 10, 24, 14), x * T, (KAI - 1) * T - 4) });
     /* Gebäude an der Promenade */
-    const gb = (art, ok) => { if (!ok) return; const p = HG[art], c = hafenGeb(art); objekte.push({ y: p.y * T - 2, d: () => g.drawImage(c, p.x * T, p.y * T - c.height - 2) }); };
+    const gb = (art, ok) => { if (!ok) return; const p = HG[art], c = hafenGeb(art); objekte.push({ y: p.y * T - 2, d: () => mitSchnee(g, c, p.x * T, p.y * T - c.height - 2, sd) }); };
     gb("lager", st >= 3); gb("werft", st >= 5); gb("buero", st >= 6);
-    if (st >= 4) objekte.push({ y: 13 * T, d: () => { const c = hafenGeb("turm"); g.drawImage(c, 37 * T - 4, 13 * T - c.height); if (offen || Math.floor(t / 1200) % 2){ const a = t / 900; g.save(); g.globalAlpha = .25; g.fillStyle = "#fff4b0"; g.beginPath(); g.moveTo(37 * T + 8, 13 * T - 66); g.lineTo(37 * T + 8 + Math.cos(a) * 80, 13 * T - 66 + Math.sin(a) * 20 - 6); g.lineTo(37 * T + 8 + Math.cos(a) * 80, 13 * T - 66 + Math.sin(a) * 20 + 6); g.fill(); g.restore(); } } });
+    if (st >= 4) objekte.push({ y: 13 * T, d: () => { const c = hafenGeb("turm"); mitSchnee(g, c, 37 * T - 4, 13 * T - c.height, sd); if (offen || Math.floor(t / 1200) % 2){ const a = t / 900; g.save(); g.globalAlpha = .25; g.fillStyle = "#fff4b0"; g.beginPath(); g.moveTo(37 * T + 8, 13 * T - 66); g.lineTo(37 * T + 8 + Math.cos(a) * 80, 13 * T - 66 + Math.sin(a) * 20 - 6); g.lineTo(37 * T + 8 + Math.cos(a) * 80, 13 * T - 66 + Math.sin(a) * 20 + 6); g.fill(); g.restore(); } } });
     /* Kisten, Fässer, Poller an der Promenade */
     if (st >= 3) for (const [x, y, a] of [[10, 6.6, 0], [10.7, 6.8, 1], [25, 6.6, 1], [21.5, 6.7, 0], [22.2, 6.6, 0]]) objekte.push({ y: y * T + 10, d: () => { const px = x * T, py = y * T; if (a){ R(g, px, py, 10, 9, K); R(g, px + 1, py + 1, 8, 7, "#b07a44"); R(g, px + 1, py + 4, 8, 1, "#6a4228"); } else { R(g, px, py, 8, 10, K); R(g, px + 1, py + 1, 6, 8, "#8a5a32"); R(g, px + 1, py + 3, 6, 1, "#5a5a64"); R(g, px + 1, py + 7, 6, 1, "#5a5a64"); } } });
     /* Schiffe */
     const schwank = k => Math.round(Math.sin(t / 700 + k) * 1);
     if (st >= 2){ objekte.push({ y: 12 * T, d: () => g.drawImage(schiffOben("segel"), 12 * T + 2, 11 * T + schwank(1)) }); }
+    /* Pipo 20.12.: gekaufte Schiffe liegen im Hafen (links vom ersten Steg und rechts unten am zweiten) */
+    (info.schiffe || []).slice(0, 3).forEach((f, i) => { const [x, y] = [[1.5 * T, 9.6 * T], [1.5 * T, 12.6 * T], [26 * T, 16.4 * T]][i]; objekte.push({ y: y + 18, d: () => { const b = schiffOben(`kauf|${f.farbe}|${f.lang}`); g.drawImage(b, Math.round(x), Math.round(y + schwank(5 + i))); } }); });
     if (offen){ const zyk = (t % 60000) / 60000;
       if (zyk < .6) objekte.push({ y: 14 * T, d: () => g.drawImage(schiffOben("faehre"), 25 * T + 2, 12 * T + schwank(2)) });
       else { const q = (zyk - .6) / .4, x = 25 * T + 2 + q * q * 16 * T, y = 12 * T + q * 8 * T; objekte.push({ y: y + 20, d: () => { g.drawImage(schiffOben("faehre"), Math.round(x), Math.round(y)); for (let i = 0; i < 6; i++) R(g, Math.round(x - 4 - i * 6), Math.round(y + 10 + (i % 2) * 4 - i * q * 2), 4, 1, "#e8f4fc"); } }); } }

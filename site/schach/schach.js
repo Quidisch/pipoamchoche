@@ -229,7 +229,7 @@ export function starten(root, opt = {}){
         ${eintrag("online", "blitz", "Online spielen", kinder ? "Spiel gegen ein anderes Kind, das gerade wartet" : "Spiel gegen jemanden, der gerade eine Partie sucht")}
         ${eintrag("bot", "bot", "Gegen den Bot", "Vier Levels: vom Anfänger bis zum Meister")}
         ${eintrag("freunde", "freunde", "Gegen Freunde", kinder ? "Partie erstellen und den Code weitersagen" : "Lade jemanden mit Link oder Code ein")}
-        <button type="button" class="sch-menue" data-lokal><span class="sch-menue-ic">${ic("geraet")}</span><span><b>Zu zweit an einem Gerät</b><small>Ohne Internet, ihr zieht abwechselnd</small></span></button>
+        <button type="button" class="sch-menue" data-lokal><span class="sch-menue-ic">${ic("geraet")}</span><span><b>Zu zweit an einem Gerät</b><small>Ihr spielt am gleichen Gerät und zieht abwechselnd</small></span></button>
       </div>
       <div class="sch-laufend" hidden></div>
       <div class="sch-fuss">

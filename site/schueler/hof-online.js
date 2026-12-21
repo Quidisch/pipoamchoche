@@ -167,6 +167,7 @@
     const ich = leute().find(l => l.ich); let aus = "";
     try { aus = localStorage.getItem("schueler.hof.vorschau.aus") || ""; } catch (e){}
     try {
+      /* Pipo 20.12.: «online sehen sie nur meine Figur» → Herr Wetters Figur bleibt sichtbar, seine Taten nicht */
       await F.setDoc(F.doc(db, "klassenhofDa", uid), { n: String(S.ich || "Du").slice(0, 20), a: aus.slice(0, 200), x: Math.round(ich ? ich.x : 0), y: Math.round(ich ? ich.y : 0), t: F.serverTimestamp() });
       const q = F.query(F.collection(db, "klassenhofDa"), F.where("t", ">", F.Timestamp.fromMillis(Date.now() - DA_FENSTER)), F.limit(40));
       const sn = await F.getDocs(q), andere = [];

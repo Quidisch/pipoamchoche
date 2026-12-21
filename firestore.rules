@@ -632,6 +632,20 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Admin-Ansicht «wer ist wo online» (Pipo 20.12.2026, site/wo-melden.js + site/konto/wer-online.js).
+    // Jedes offene Fenster im Schülerbereich, Schach und Kartenspiel meldet Ort (w) + Spitzname (n).
+    // Lesen NUR für den Admin (Pipo, bestätigte E-Mail), Kinder sehen nichts.
+    match /woDa/{uid} {
+      allow list: if admin() && request.query.limit <= 100;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(["w", "n", "t"])
+                    && request.resource.data.keys().hasAll(["w", "n", "t"])
+                    && request.resource.data.w is string && request.resource.data.w.size() <= 60
+                    && request.resource.data.n is string && request.resource.data.n.size() <= 60
+                    && request.resource.data.t == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
