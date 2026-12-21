@@ -74,7 +74,7 @@
     const [fx, fy, fw, fh] = FENSTER, x = fx * T + 4, y = fy * T + 6, w = fw * T - 8, h = fh * T - 10, nacht = window.KlassenHofWelt && (s => s >= 20 || s < 6.5)(KlassenHofWelt.stunde());
     R(g, x - 2, y - 2, w + 4, h + 4, "#6a4228"); R(g, x, y, w, h, nacht ? "#1a2448" : "#8ac8f0");
     if (nacht){ R(g, x + 5, y + 4, 3, 3, "#f8f0c0"); R(g, x + 16, y + 9, 1, 1, "#f8f0c0"); R(g, x + 9, y + 14, 1, 1, "#f8f0c0"); }
-    else { R(g, x + 3, y + 3, 4, 4, "#f8e060"); const k = Math.floor(t / 250) % (w + 12); R(g, x + k - 8, y + 9, 8, 3, "#f8f8f8"); R(g, x + k - 6, y + 8, 4, 1, "#f8f8f8"); R(g, x, y + h - 5, w, 5, "#5a9a3e"); }
+    else { R(g, x + 3, y + 3, 4, 4, "#f8e060"); const k = Math.floor(t / 250) % (w + 12); g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); R(g, x + k - 8, y + 9, 8, 3, "#f8f8f8"); R(g, x + k - 6, y + 8, 4, 1, "#f8f8f8"); g.restore(); R(g, x, y + h - 5, w, 5, "#5a9a3e"); }
     R(g, x + w / 2 - 1, y, 2, h, "#6a4228"); R(g, x, y + h / 2 - 1, w, 2, "#6a4228");
     R(g, x - 4, y + h + 2, w + 8, 2, "#8a5a32");
   }
