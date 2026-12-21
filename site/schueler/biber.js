@@ -72,7 +72,7 @@ const norm = t => String(t || "").trim().toLowerCase().replace(/\s+/g, "");
    (Mo/Fr ab 15.15, Di/Do ab 16.00, Mi ab 12.00, Sa/So ab 7.00). In den Weihnachtsferien (18.12. ab 15.00 bis 2.1.) den ganzen Tag.
    Ein angefangenes Spiel darf zu Ende gespielt werden; geprüft wird beim Öffnen und bei «Los». Zeit = Uhr des Geräts. */
 const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]]; /* Index = getDay(), 0 = Sonntag */
-const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
+const FENSTER = [[0, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]]; /* Pipo 21.12.: auch über Nacht offen (vorher 6.00–8.00) */
 /* Ausnahmen pro Tag (Jahr-Monat-Tag, Minuten). Pipo 10.12.2026: alle Spiele heute 10.10–11.40 offen, Biber dann auch ohne Passwort */
 const EXTRA = { "2026-12-18": [[15 * 60, 24 * 60]], /* Pipo 18.12.: Ferien ab 15.00 */ "2026-12-11": [[11 * 60 + 45, 15 * 60 + 15]], /* Pipo 11.12. 13.51: alle Spiele bis 15.15 */ "2026-12-10": [[10 * 60 + 10, 11 * 60 + 40], [11 * 60 + 45, 14 * 60 + 50]] }; /* + Pipo 10.12. 13.48: bis 14.50 offen, ohne Passwort */
 const tagKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -95,7 +95,7 @@ function fenster(d){ /* Zeitfenster eines Tages in Minuten: [[von, bis], …] */
 }
 const bisText = m => m >= 24 * 60 ? "Mitternacht" : hm(m) + " Uhr";
 function zeitenText(l){
-  const t = l.map(f => f[0] === 0 && f[1] >= 24 * 60 ? "den ganzen Tag" : f[1] >= 24 * 60 ? `von ${hm(f[0])} Uhr bis Mitternacht` : `von ${hm(f[0])} bis ${hm(f[1])} Uhr`);
+  const t = l.map(f => f[0] === 0 && f[1] >= 24 * 60 ? "den ganzen Tag" : f[0] === 0 ? `bis ${hm(f[1])} Uhr` : f[1] >= 24 * 60 ? `von ${hm(f[0])} Uhr bis Mitternacht` : `von ${hm(f[0])} bis ${hm(f[1])} Uhr`);
   return t.length > 1 ? `${t.slice(0, -1).join(", ")} und ${t[t.length - 1]}` : (t[0] || "");
 }
 const dauer = m => { const h = Math.floor(m / 60), r = m % 60;
@@ -104,13 +104,15 @@ function zeit(d = new Date()){
   const min = d.getHours() * 60 + d.getMinutes(), l = fenster(d);
   const jetzt = l.find(f => min >= f[0] && min < f[1]), n = l.find(f => f[0] > min);
   const lm = fenster(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1));
-  return { offen: !!jetzt, bis: jetzt ? bisText(jetzt[1]) : "", rest: jetzt ? jetzt[1] - min : 0, naechst: n ? hm(n[0]) : "",
+  /* Pipo 21.12.: über Nacht offen → abends läuft das Fenster bis zum Morgen weiter */
+  const w = jetzt && jetzt[1] >= 24 * 60 && lm[0] && lm[0][0] === 0 && lm[0][1] < 24 * 60 ? lm[0][1] : 0;
+  return { offen: !!jetzt, bis: jetzt ? (w ? "morgen " + hm(w) + " Uhr" : bisText(jetzt[1])) : "", rest: jetzt ? jetzt[1] - min + w : 0, naechst: n ? hm(n[0]) : "",
     zeiten: zeitenText(l), morgen: zeitenText(lm), letzter: !!ENDE && !lm.length, vorbei: !l.length || !!(ENDE && d >= ENDE) };
 }
 /* Zeile auf der Startseite: noch wie lange offen + morgen */
 function uhrHTML(z){
   const morgen = z.morgen ? `<span>Morgen: ${esc(z.morgen)}</span>` : z.letzter ? `<span>Heute ist der letzte Tag. Danach ist das Spiel vorbei.</span>` : "";
-  return `<b>Noch ${esc(dauer(z.rest))} offen</b><span>Heute bis ${esc(z.bis)}</span>${morgen}`;
+  return `<b>Noch ${esc(dauer(z.rest))} offen</b><span>${/^morgen/.test(z.bis) ? "Bis" : "Heute bis"} ${esc(z.bis)}</span>${morgen}`;
 }
 
 /* ---------- Highscore (Pipo 7.12.): «Dein Rekord» (auf dem Gerät) und «Bester von allen» (Firestore) ----------

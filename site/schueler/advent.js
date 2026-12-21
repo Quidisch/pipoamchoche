@@ -60,7 +60,7 @@ const uhr = ([h, mi]) => `${h}.${String(mi).padStart(2, "0")}`;
    ab der Öffnungszeit des Tages bis Mitternacht. In einem Zeitfenster kann man auch verpasste Türchen der Vortage
    öffnen. Schon geöffnete Türchen kann man jederzeit anschauen. In der Vorschau (window.ADVENT_ALLE) gilt das nicht. */
 /* Feste Zeitfenster: morgens 6.00–8.00 und über Mittag 11.45–13.30 Uhr (Pipo 2.12.), dazu ab Öffnungszeit bis Mitternacht. */
-const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
+const FENSTER = [[0, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]]; /* Pipo 21.12.: auch über Nacht offen (vorher 6.00–8.00) */
 /* Tages-Ausnahmen {"JJJJ-M-T": [[vonMin, bisMin]]}: zusätzliche Zeitfenster. Pipo 11.12.2026 14.44: «heute jetzt schon öffnen». */
 const EXTRA = { "2026-12-18": [[15 * 60, 24 * 60]], /* Pipo 18.12.: Ferien ab 15.00 */ "2026-12-11": [[14 * 60, 24 * 60]], "2026-12-17": [[11 * 60 + 15, 11 * 60 + 45]] }; /* Pipo 17.12.: heute schon ab 11.15 (zum Testen) */
 const extraHeute = d => EXTRA[`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`] || [];
@@ -76,14 +76,14 @@ function zeitfenster(d){
     const z = l[l.length - 1]; if (z && f[0] <= z[1]) z[1] = Math.max(z[1], f[1]); else l.push([...f]); return l; }, []);
   const fenster = !!window.ADVENT_ALLE || liste.some(f => min >= f[0] && min < f[1]);
   const n = liste.find(f => f[0] > min);
-  const teile = liste.map(f => f[1] >= 24 * 60 ? `von ${hm(f[0])} Uhr bis Mitternacht` : `von ${hm(f[0])} bis ${hm(f[1])} Uhr`);
+  const teile = liste.map(f => f[0] === 0 && f[1] < 24 * 60 ? `bis ${hm(f[1])} Uhr` : f[1] >= 24 * 60 ? `von ${hm(f[0])} Uhr bis Mitternacht` : `von ${hm(f[0])} bis ${hm(f[1])} Uhr`);
   return { fenster, naechst: n ? hm(n[0]) : "", zeiten: teile.length > 1 ? `${teile.slice(0, -1).join(", ")} und ${teile[teile.length - 1]}` : teile[0] };
 }
 /* Pipo 2.12.: Der Reihe nach. Ein Türchen geht erst auf, wenn das vorherige gelöst ist (auch wenn sein Tag schon da ist).
    Schon geöffnete Türchen bleiben offen. In der Vorschau «alle Türchen offen» (window.ADVENT_FREI) gilt das nicht. */
 const vorherLoesen = d => !window.ADVENT_FREI && d > 1 && !geloest(d - 1) && !offen(d);
 /* Pipo 3.12.: An Schultagen geht das Türchen des Tages schon am Morgen (6.00 Uhr) auf und ist in allen Zeitfenstern offen; Sa/So ab 7.00 Uhr. */
-const tuerAb = d => { const a = AB[d.getDay()], m = FENSTER[0][0]; return a[0] * 60 + a[1] <= m ? a : (d.getDay() % 6 === 0 ? a : [Math.floor(m / 60), m % 60]); };
+const tuerAb = d => { const a = AB[d.getDay()], m = 6 * 60; return a[0] * 60 + a[1] <= m ? a : (d.getDay() % 6 === 0 ? a : [Math.floor(m / 60), m % 60]); };
 function heute(){
   const d = window.ADVENT_DATUM ? new Date(window.ADVENT_DATUM) : new Date(), m = d.getMonth(), t = d.getDate(), z = zeitfenster(d);
   if (m === 11 && t <= 24){

@@ -47,7 +47,7 @@ const sterneVon = f => f === 0 ? 3 : f <= 4 ? 2 : 1;
    6.00–8.00, 11.45–13.30 und ab Schulschluss bis Mitternacht (Mo/Fr 15.15, Di/Do 16.00, Mi 12.00, Sa/So ab 7.00).
    Weihnachtsferien (18.12. ab 15.00 bis 2.1.) den ganzen Tag. Ein angefangenes Spiel darf fertig gespielt werden. */
 const AB = [[7, 0], [15, 15], [16, 0], [12, 0], [16, 0], [15, 15], [7, 0]];
-const FENSTER = [[6 * 60, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]];
+const FENSTER = [[0, 8 * 60], [11 * 60 + 45, 13 * 60 + 30]]; /* Pipo 21.12.: auch über Nacht offen (vorher 6.00–8.00) */
 /* Pipo 18.12.: Weihnachtsferien ohne Sperrzeiten ab Fr 18.12. 15.00 (siehe EXTRA) bis und mit 2.1.; ab 3.1. wieder die üblichen Zeiten */
 const ferien = d => window.istPipo?.() || (d.getMonth() === 11 && d.getDate() >= 19) || (d.getMonth() === 0 && d.getDate() <= 2);
 const hm = m => `${Math.floor(m / 60)}.${String(m % 60).padStart(2, "0")}`;
@@ -66,7 +66,9 @@ function fenster(d){
 function zeit(d = new Date()){
   const min = d.getHours() * 60 + d.getMinutes(), l = fenster(d);
   const jetzt = l.find(f => min >= f[0] && min < f[1]), n = l.find(f => f[0] > min);
-  return { offen: !!jetzt, bis: jetzt ? (jetzt[1] >= 24 * 60 ? "Mitternacht" : hm(jetzt[1]) + " Uhr") : "", naechst: n ? hm(n[0]) : "" };
+  /* Pipo 21.12.: über Nacht offen → abends läuft das Fenster bis zum Morgen weiter */
+  const lm = jetzt && jetzt[1] >= 24 * 60 ? fenster(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) : [], w = lm[0] && lm[0][0] === 0 && lm[0][1] < 24 * 60 ? lm[0][1] : 0;
+  return { offen: !!jetzt, bis: jetzt ? (jetzt[1] >= 24 * 60 ? (w ? "morgen " + hm(w) + " Uhr" : "Mitternacht") : hm(jetzt[1]) + " Uhr") : "", naechst: n ? hm(n[0]) : "" };
 }
 /* ---------- Alle Kinder: «Bester von allen» und Durchschnitt pro Spiel ----------
    Firestore schweizRekord/{r1..r5,p1,nk,nh,nf,ns,nb} = { n: Anzahl Spiele, s: Summe, b: Bestwert }, ohne Namen und Zeiten.
