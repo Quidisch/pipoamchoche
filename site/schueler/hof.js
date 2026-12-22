@@ -1278,7 +1278,7 @@
     for (let i = 0; i < 7; i++){ const x = r[0] + Math.random() * r[2], y = r[1] + Math.random() * r[3], w = andere.length ? Math.min(...andere.map(q => Math.hypot(q[0] - x, (q[1] - y) * 1.6))) : 1; if (w > wert){ wert = w; best = [x, y]; } }
     return best;
   }
-  const NUR_WASSER = new Set(["beluga", "narwal", "delfin"]);
+  const NUR_WASSER = new Set(["beluga", "narwal", "delfin"]), NUR_LAND = new Set(["polarfuchs", "schneeeule", "rentier", "moschusochse"]);
   function bereich(geh, art){
     let r;
     if (geh === "weide") r = [1.4 * T, 14.8 * T, 6.6 * T, 5.6 * T];
@@ -1299,6 +1299,7 @@
     const bild = tierSprite(art, 0, false), m = massTab(geh), hw = Math.ceil(bild.width * m / 2), h = Math.ceil(bild.height * m);
     let x0 = r[0] + hw, x1 = r[0] + r[2] - hw, y0 = r[1] + h, y1 = r[1] + r[3];
     if (NUR_WASSER.has(art)) y0 = Math.max(y0, y1 - Math.max(2, 26 - h)); /* Wale bleiben im Becken der Polarwelt */
+    if (NUR_LAND.has(art)) y1 = Math.max(y0, y1 - 25); /* … diese hier auf dem Schnee */
     if (x1 < x0) x0 = x1 = r[0] + r[2] / 2; if (y1 < y0) y0 = y1;
     return [x0, y0, x1 - x0, y1 - y0];
   }
