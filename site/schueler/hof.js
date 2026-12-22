@@ -627,7 +627,7 @@
           if (geh === "sumpf"){ oval(g, 14, y0 + H - 12, 11, 5, "#3a6a6a"); oval(g, 13, y0 + H - 13, 7, 2, "#5a9a8a"); for (let k = 0; k < 7; k++){ R(g, W - 20 + k * 3, y0 + 4 + (k % 2) * 2, 1, 12, "#8a9a4a"); R(g, W - 20 + k * 3, y0 + 3 + (k % 2) * 2, 1, 3, "#6a4a2a"); } }
           if (geh === "bambus"){ for (let k = 0; k < 5; k++){ const bx = W - 22 + k * 4; R(g, bx, y0 - 12 + (k % 2) * 3, 2, 30, "#7ab84a"); for (let y = 0; y < 30; y += 6) R(g, bx, y0 - 12 + (k % 2) * 3 + y, 2, 1, "#4a8a2a"); oval(g, bx + 3, y0 - 10 + (k % 2) * 3, 3, 1, "#5aa83a"); } R(g, 6, y0 + 8, 10, 6, "#6a4228"); R(g, 5, y0 + 6, 12, 2, "#a83a2a"); }
           if (geh === "fluss"){ R(g, 2, y0 + H / 2, W - 4, 7, "#3f8fd0"); R(g, 2, y0 + H / 2, W - 4, 1, "#a8dcf8"); for (let k = 0; k < 4; k++) R(g, 6 + k * 10, y0 + H / 2 + 3, 3, 1, "#c8ecff"); oval(g, W - 10, y0 + 8, 5, 3, "#8a8a94"); oval(g, 8, y0 + H - 6, 4, 2, "#a8a8b0"); }
-          if (geh === "polar"){ R(g, 3, y0 + H - 18, W - 6, 14, "#5fa8e0"); R(g, 3, y0 + H - 18, W - 6, 2, "#a8dcf8"); R(g, 8, y0 + H - 14, 12, 4, "#f8f8f8"); R(g, W - 22, y0 + H - 10, 10, 3, "#f8f8f8"); oval(g, W - 12, y0 + 9, 8, 6, "#f8f8f8"); }
+          if (geh === "polar"){ R(g, 3, y0 + H - 32, W - 6, 28, "#5fa8e0"); R(g, 3, y0 + H - 32, W - 6, 2, "#a8dcf8"); R(g, 3, y0 + H - 12, W - 6, 8, "#4f98d4"); R(g, 7, y0 + H - 27, 12, 4, "#f8f8f8"); R(g, 7, y0 + H - 23, 12, 1, "#a8c8dc"); R(g, W - 20, y0 + H - 11, 10, 3, "#f8f8f8"); R(g, W - 20, y0 + H - 8, 10, 1, "#a8c8dc"); oval(g, W - 12, y0 + 9, 8, 6, "#f8f8f8"); }
           /* Zaun hinten + Seiten */
           const zf = geh === "polar" ? ["#9ab8cc", "#c8dce8"] : geh === "berg" ? ["#7e7e88", "#a4a4ae"] : ["#6a4228", "#b07a44"];
           for (let x = 1; x < W - 1; x += 5) R(g, x, y0, 2, 6, zf[0]); R(g, 0, y0 + 2, W, 2, zf[1]);
@@ -1278,6 +1278,7 @@
     for (let i = 0; i < 7; i++){ const x = r[0] + Math.random() * r[2], y = r[1] + Math.random() * r[3], w = andere.length ? Math.min(...andere.map(q => Math.hypot(q[0] - x, (q[1] - y) * 1.6))) : 1; if (w > wert){ wert = w; best = [x, y]; } }
     return best;
   }
+  const NUR_WASSER = new Set(["beluga", "narwal", "delfin"]);
   function bereich(geh, art){
     let r;
     if (geh === "weide") r = [1.4 * T, 14.8 * T, 6.6 * T, 5.6 * T];
@@ -1297,6 +1298,7 @@
     if (!art) return r;
     const bild = tierSprite(art, 0, false), m = massTab(geh), hw = Math.ceil(bild.width * m / 2), h = Math.ceil(bild.height * m);
     let x0 = r[0] + hw, x1 = r[0] + r[2] - hw, y0 = r[1] + h, y1 = r[1] + r[3];
+    if (NUR_WASSER.has(art)) y0 = Math.max(y0, y1 - Math.max(2, 26 - h)); /* Wale bleiben im Becken der Polarwelt */
     if (x1 < x0) x0 = x1 = r[0] + r[2] / 2; if (y1 < y0) y0 = y1;
     return [x0, y0, x1 - x0, y1 - y0];
   }

@@ -264,7 +264,7 @@
     wolf: Q({ l: 14, d: 6, b: 5, k: ["wolf", -6, -14], t: "busch", spitze: "D", n: 5, form: "schraeg", nah: (z, o, u, l) => { z.r(2, o - 1, l - 4, 2, "T"); } }),
     dingo: Q({ l: 13, d: 5, b: 5, k: ["wolf", -6, -13], t: "busch", spitze: "L", n: 4, huf: "L" }),
     fuchs: Q({ l: 12, d: 5, b: 4, w: 1, k: ["fuchs", -6, -12], t: "busch", spitze: "W", n: 4 }),
-    polarfuchs: z => { z.C.F = "#d4dae2"; z.C.L = "#e2e8f0"; Q({ l: 11, d: 6, b: 3, k: ["fuchs", -6, -11], t: "busch", n: 5, huf: "L", kopf: (z, x, y) => { z.p(x + 3, y, "B"); z.p(x + 7, y, "B"); } })(z); },
+    polarfuchs: z => { z.C.B = "#e6d9ba"; z.C.G = "#f8f1dd"; z.C.F = "#c2b188"; z.C.L = "#d6c79f"; Q({ l: 11, d: 6, b: 3, k: ["fuchs", -6, -11], t: "busch", n: 5, huf: "L", kopf: (z, x, y) => { z.p(x + 3, y, "B"); z.p(x + 7, y, "B"); } })(z); },
     fennek: Q({ l: 9, d: 4, b: 3, w: 1, k: ["fennek", -6, -11], t: "busch", spitze: "D", n: 3 }),
     wildhund: Q({ l: 13, d: 5, b: 6, w: 1, k: ["wildhund", -6, -14], t: "busch", spitze: "W", n: 4, m: "flecken", nah: (z, o) => { z.r(6, o + 1, 2, 2, "O"); z.r(10, o + 2, 2, 1, "W"); } }),
     hyaene: Q({ l: 13, d: 6, b: 5, k: ["hyaene", -6, -14], t: "haengt", n: 5, form: "schraeg", m: "punkte", maehne: 1 }),
@@ -467,7 +467,7 @@
     fischadler: GREIF({ brust: "W", kc: "W", halsfarbe: "W", fl: "B", kopf: (z, x, y) => { z.r(x - 1, y - 1, 4, 1, "D"); z.p(x - 1, y - 1, "Y"); } }),
     bartgeier: GREIF({ rx: 5.4, ry: 4, hy: 5.6, brust: "L", halsfarbe: "L", kc: "W", kopf: (z, x, y, k, sx) => { z.r(x - 1, y - 1, 2, 1, "K"); z.p(x - 1, y - 1, "#e03a2e"); z.r(sx, y + 2, 1, 2, "K"); }, beinfarbe: "#c8a080", bw: 2 }),
     uhu: EULE({ m: "punkte", eule: "O", haube: (z, x, y) => { z.w([[x - 3, y - 2], [x - 4, y - 5]], "D", 2); z.w([[x + 2, y - 2], [x + 3, y - 5]], "D", 2); }, brust: "L", fl: "D" }),
-    schneeeule: z => { kaltschatten(z); EULE({ m: "punkte", eule: "Y", fl: "L", beinfarbe: "W" })(z); },
+    schneeeule: z => { kaltschatten(z); z.C.B = "#e8e0cc"; z.C.G = "#faf5e8"; z.C.L = "#d0c6ac"; z.C.F = "#c0b494"; EULE({ m: "punkte", eule: "Y", fl: "L", beinfarbe: "W" })(z); },
     specht: z => { if (z.geht){ SINGER({ kc: "K", fl: "K", backe: 0, sl: 2, sc: "#9a9aa2", brust: "W", t: "keil", tc: "K", mal: (z, bx, by) => { z.r(bx + 1, by, 1, 1, "W"); z.r(bx + 3, by, 1, 1, "W"); z.r(bx - 1, by + 2, 3, 1, "#d83a2e"); }, kopf: (z, x, y) => { z.r(x - 1, y - 2, 3, 1, "#d83a2e"); z.r(x - 1, y + 1, 2, 1, "W"); } })(z); return; } const s = z.schlag; z.r(-3, -20, 4, 21, "#7a4a2a"); z.r(-3, -20, 1, 21, "#9a6a3a"); z.p(-1, -15, "#5a3218"); z.p(-1, -5, "#5a3218"); z.w([[6, -4], [3, 0]], "K", 2); z.w([[5, -12], [6, -5]], "K", 4); z.w([[4, -11], [5, -5]], "W", 2); z.r(5, -5, 3, 2, "#d83a2e"); z.r(8, -10, 1, 1, "W"); z.r(7, -8, 2, 1, "W"); z.r(1, -7, 2, 1, "D"); z.r(1, -10, 2, 1, "D"); const h = 5 - (s ? 1 : 0); z.e(h, -14, 2.2, 2.2, "K"); z.r(h - 2, -14, 3, 2, "W"); z.p(h - 1, -14, "K"); z.r(h, -17, 3, 1, "#d83a2e"); z.r(h + 1, -16, 2, 1, "#d83a2e"); z.r(h - 4, -14, 2, 1, "#9a9aa2"); },
     alpendohle: SINGER({ rx: 4.4, sl: 1, sc: "Y", beinfarbe: "#e0402e", t: "keil" }), rabe: F({ rx: 5.4, ry: 3.4, b: 2, k: 2.4, hx: -.2, hy: 4, s: "lang", sl: 3, sc: "#5a5a66", t: "keil", beinfarbe: "#4a4a54", fl: "L" }),
     papagei: PAPAGEI({ fl: "Y", fl2: "#2e5ab0", t2: "#2e8a4a", backe: "W" }), ara: z => { z.C.T = "#2e6ac8"; z.C.B = "#2e7ad0"; PAPAGEI({ fl: "#1e58a8", fl2: "#1a4a8a", t2: "#f0c030", brust: "#f0c030", backe: "W", sc: "K" })(z); },
@@ -612,7 +612,17 @@
     walross: ROBBE({ h: 8, kopf: (z, y) => { z.e(-3, -7 + y, 2.4, 1.8, "L"); z.p(-5, -8 + y, "K"); z.r(-4, -6 + y, 1, 5, "W"); z.r(-2, -6 + y, 1, 5, "W"); z.p(-4, -7 + y, "D"); z.p(-2, -7 + y, "D"); } }),
     delfin: wal({ ax: 4, mal: (z, cx, cy, l, h) => { finne(-1, 3)(z, cx, cy, l, h); z.w([[cx - 3, cy + 2], [cx - 1, cy + 5]], "F", 2); }, kopf: (z, x, y) => { z.r(x - 3, y, 4, 1, "B"); z.r(x - 3, y + 1, 4, 1, "L"); z.p(x + 3, y + 1, "D"); } }),
     narwal: wal({ h: 3, m: "punkte", ax: 3, mal: (z, cx, cy) => z.w([[cx - 3, cy + 2], [cx - 1, cy + 4]], "F", 2), kopf: (z, x, y) => { for (let i = 0; i < 9; i++) z.p(x - 1 - i, y - 1 - Math.floor(i / 3), i % 3 ? "W" : "#d8c8a0"); } }),
-    beluga: z => { kaltschatten(z); wal({ h: 4, y: 6, l: 8, ax: 3, mal: (z, cx, cy) => { z.e(cx - 5, cy - 3, 2.4, 2, "B"); z.w([[cx - 3, cy + 3], [cx - 2, cy + 5]], "F", 3); }, kopf: (z, x, y) => { z.r(x - 1, y, 2, 2, "B"); z.r(x - 1, y + 2, 4, 1, "D"); } })(z); },
+    beluga: z => { /* weisser Wal: runde Stirn (Melone), kurze Schnauze mit Lächeln, dicker Rumpf, aufgebogener Schwanz mit breiter Fluke */
+      z.C.B = "#eef4fa"; z.C.G = "#ffffff"; z.C.L = "#c6d6e6"; z.C.F = "#a9bfd4"; z.C.D = "#6f8aa6"; const s = z.schlag, y0 = -7;
+      const oben = [3, 5, 6, 6, 6, 5, 4, 5, 5, 5, 5, 5, 5, 5, 4, 4, 3, 3, 2, 2, 1], unten = [2, 3, 3, 4, 4, 5, 6, 6, 6, 6, 6, 6, 5, 5, 4, 3, 3, 2, 2, 1, 1];
+      const heb = x => x > 11 ? Math.round(((x - 11) / 9) ** 2 * (s ? 6 : 4)) : 0;
+      let ob = 0;
+      for (let x = 0; x < 21; x++){ const m = y0 - heb(x), dick = x > 3 && x < 14, u = m + unten[x]; ob = x > 12 ? Math.min(ob, m - oben[x]) : m - oben[x]; z.r(x, ob, 1, u - ob + 1, "B"); z.r(x, u - (dick ? 1 : 0), 1, dick ? 2 : 1, "L"); z.p(x, ob, "G"); }
+      const fy = y0 - heb(20) - 1; /* Fluke: zwei breite Lappen */
+      z.w([[20, fy], [21, fy - 2]], "B", 2); z.w([[20, fy - 2], [17, fy - 4], [16, fy - 4]], "B", 2); z.r(17, fy - 3, 4, 1, "L"); z.w([[21, fy - 2], [24, fy - 4], [25, fy - 4]], "B", 2); z.r(22, fy - 2, 3, 1, "L"); z.r(21, fy - 2, 1, 1, "L");
+      z.r(-3, y0, 4, 3, "B"); z.r(-2, y0 + 3, 3, 1, "L"); z.r(-2, y0 + 1, 4, 1, "D"); z.p(2, y0, "D"); /* Schnauze + Lächeln */
+      z.r(4, y0 - 2, 1, 2, "K"); z.p(5, y0 + 1, "#f2c4c4");
+      z.w([[8, y0 + 3], [9, y0 + 5], [10 + s * 2, y0 + 7]], "F", 3); z.w([[7, y0 + 3], [8, y0 + 5]], "D"); },
     hai: hai({ kopf: (z, x, y) => { z.p(x - 1, y - 1, "B"); z.r(x + 1, y + 2, 4, 1, "K"); z.p(x + 2, y + 2, "W"); z.p(x + 4, y + 2, "W"); } }),
     hammerhai: hai({ auge: 0, kopf: (z, x, y) => { z.r(x - 2, y - 4, 3, 9, "B"); z.r(x - 2, y - 4, 1, 9, "G"); z.p(x - 1, y - 4, "K"); z.p(x - 1, y + 4, "K"); z.r(x + 1, y - 1, 2, 3, "B"); } }),
     walhai: hai({ l: 13, h: 4, y: 7, mal: (z) => z.muster("punkte", -8, -13, 22, -4), kopf: (z, x, y) => { z.r(x - 1, y - 1, 2, 4, "B"); z.r(x - 1, y + 1, 4, 1, "K"); } }),
