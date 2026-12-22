@@ -217,7 +217,7 @@
     T("kuh", "Kuh", "weide", "kuh", 1, "weizen"), T("schaf", "Schaf", "weide", "schaf", 1, "weizen"), T("huhn", "Huhn", "weide", "huhn", 1, "weizen"), T("schwein", "Schwein", "weide", "schwein", 1, "kartoffel"),
     T("ente", "Ente", "weide", "ente", 2, "salat"), T("katze", "Katze", "weide", "katze", 2, "milch"),
     T("ziege", "Ziege", "weide", "gross", 2, "salat", { B: "#e8dcc0", L: "#f8f0dc", D: "#6a5a4a", N: "#c8a898", H: "#b8a888" }, 0, 1),
-    T("pferd", "Pferd", "weide", "gross", 3, "ruebli", { B: "#a8683a", L: "#c88a5a", D: "#4a2e1e", N: "#6a4228", T: "#4a2e1e" }),
+    T("pferd", "Pferd", "weide", "pferd", 3, "ruebli", { B: "#a8683a", L: "#c88a5a", D: "#2e1c14", N: "#5a3622", T: "#4a2a1a", M: "#4a2a1a", F: "#7a4828", S: "#f4ead8" }),
     T("pony", "Pony", "weide", "klein", 3, "ruebli", { B: "#e0c8a0", L: "#f8e8c8", D: "#6a4a32", N: "#8a6a52", T: "#f8f0dc" }),
     T("esel", "Esel", "weide", "gross", 3, "ruebli", { B: "#9a948e", L: "#d8d0c4", D: "#4a3a32", N: "#d8d0c4", T: "#4a3a32" }),
     T("hahn", "Hahn", "weide", "vogel", 4, "weizen", { B: "#c84a2a", L: "#f0a040", D: "#5a3a22", N: "#f0c040", T: "#2e5a3a" }),
