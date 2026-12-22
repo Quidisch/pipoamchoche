@@ -214,9 +214,10 @@ body.kh-offen>:not(.kh){visibility:hidden}
 @media (max-width:700px){.kh-chip{padding:4px 6px;font-size:11px}.kh-spieler span{display:none}.kh-angeln{left:8px;right:8px;transform:none;flex-wrap:wrap}.kh-ortsterne .kh-knopf{flex:1 1 140px}}
 .kh-lagerbuch{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;font-size:13px}
 .kh-lagerbuch>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#f8f0dc;padding:4px 8px;box-shadow:0 0 0 1px #c8a878}
-.kh-lbd{margin-left:auto;display:flex;gap:6px}
+.kh-lbd{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 6px}
 .kh-lbd i{font-style:normal;font-weight:900;display:flex;align-items:center;gap:2px}
 .kh-lbd i img{width:14px;height:14px;image-rendering:pixelated}
+.kh-lbd .kh-btaler{width:15px;height:15px;font-size:10px}
 .kh-lbd .plus{color:#2e7a2a}.kh-lbd .minus{color:#c83a2a}
 .kh-kats{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .kh-kats button{border:0;background:#e0c08a;color:#3e2618;padding:6px 12px;font-weight:900;font-size:13px;box-shadow:0 0 0 2px #2b1d14}

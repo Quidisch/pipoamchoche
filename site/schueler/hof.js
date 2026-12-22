@@ -1228,6 +1228,21 @@
     const d = {}; if (lagerVorher) for (const k of new Set([...Object.keys(S.lager), ...Object.keys(lagerVorher)])){ const v = (S.lager[k] || 0) - (lagerVorher[k] || 0); if (v) d[k] = v; }
     if (Object.keys(d).length && !pipoStill(n)){ S.lagerBuch = [{ n, w, d }, ...(S.lagerBuch || []).filter(e => !pipoName(e.n))].slice(0, 60); }
     lagerVorher = { ...S.lager }; }
+  /* Pipo 22.12.: «der Eintrag von Intisar macht keinen Sinn». Was über den gemeinsamen Stand dazukommt, haben andere gebracht:
+     Vergleichswert mitschieben, damit es nicht beim nächsten eigenen Eintrag im Lagerbuch steht. Beim ersten Laden gilt der Stand der Klasse. */
+  function lagerAbgleich(alt, erstes){
+    if (erstes || !lagerVorher){ lagerVorher = { ...S.lager }; return; }
+    for (const k of new Set([...Object.keys(alt), ...Object.keys(S.lager)])) lagerVorher[k] = (lagerVorher[k] || 0) + (S.lager[k] || 0) - (alt[k] || 0);
+  }
+  /* Alte falsche Einträge (fast das ganze Lager auf einmal): täglicher Besuch zeigt die echte Gabe, andere fallen weg */
+  const BUCH_FALSCH_AB = 12;
+  function lagerBuchZeigen(){
+    return (S.lagerBuch || []).filter(e => !pipoName(e.n)).map(e => {
+      if (Object.keys(e.d).length < BUCH_FALSCH_AB) return e;
+      const m = /täglichen Besuch .*\(Tag (\d+)\)/.exec(e.w), gaben = window.KlassenHofBesuch && KlassenHofBesuch._GABEN;
+      return m && gaben ? { ...e, d: gaben[(m[1] - 1) % gaben.length] } : null;
+    }).filter(Boolean).slice(0, 25);
+  }
 
   /* ================= Figuren auf der Karte ================= */
   let leute = [], tiere = [], teilchen = [], zahlen = [];
@@ -2520,7 +2535,7 @@
     if (art === "meins"){ if (window.KlassenHofZimmer) KlassenHofZimmer.meinsMenu(); return; }   /* Pipo 20.12.: Begleittier + eigenes Zimmer */
     if (art === "lager"){
       const sachen = Object.keys(D().SACHEN).filter(k => S.lager[k] > 0);
-      menu("Lager der Klasse", `<p>Alles, was ihr geerntet und gemacht habt. Es gehört allen.</p><div class="kh-lager">${sachen.map(k => `<div><img src="${symbolUrl(k)}" alt=""><b>${S.lager[k]}</b><span>${E(D().SACHEN[k].name)}</span></div>`).join("") || "<p>Noch leer.</p>"}</div>${(S.lagerBuch || []).filter(e => !pipoName(e.n)).length ? `<div class="kh-titel2">Lagerbuch: wer was gebracht und gebraucht hat</div><div class="kh-lagerbuch">${S.lagerBuch.slice(0, 25).map(e => `<div><b>${E(e.n)}</b> <span>${E(e.w)}</span><span class="kh-lbd">${Object.entries(e.d).map(([k, v]) => `<i class="${v > 0 ? "plus" : "minus"}"><img src="${symbolUrl(k)}" alt="">${v > 0 ? "+" : "−"}${Math.abs(v)}</i>`).join("")}</span></div>`).join("")}</div>` : ""}${Object.values(S.dekoLager || {}).some(n => n > 0) ? `<div class="kh-titel2">Dekolager</div><div class="kh-lager">${Object.entries(S.dekoLager).filter(([, n]) => n > 0).map(([id, n]) => `<div><img src="${dekoUrl(id)}" alt=""><b>${n}</b><span>${E((D().DEKO.find(d => d.id === id) || { name: "Gold-Deko" }).name)}</span></div>`).join("")}</div><p class="kh-klein">Tippe auf freie Wiese, um eingelagerte Deko wieder aufzustellen.</p>` : ""}`, [], true);
+      menu("Lager der Klasse", `<p>Alles, was ihr geerntet und gemacht habt. Es gehört allen.</p><div class="kh-lager">${sachen.map(k => `<div><img src="${symbolUrl(k)}" alt=""><b>${S.lager[k]}</b><span>${E(D().SACHEN[k].name)}</span></div>`).join("") || "<p>Noch leer.</p>"}</div>${lagerBuchZeigen().length ? `<div class="kh-titel2">Lagerbuch: wer was gebracht und gebraucht hat</div><div class="kh-lagerbuch">${lagerBuchZeigen().map(e => `<div><b>${E(e.n)}</b> <span>${E(e.w)}</span><span class="kh-lbd">${Object.entries(e.d).map(([k, v]) => `<i class="${v > 0 ? "plus" : "minus"}">${k === "taler" ? `<span class="kh-btaler" role="img" aria-label="Taler">T</span>` : `<img src="${symbolUrl(k)}" alt="${E((D().SACHEN[k] || { name: k }).name)}">`}${v > 0 ? "+" : "−"}${Math.abs(v)}</i>`).join("")}</span></div>`).join("")}</div>` : ""}${Object.values(S.dekoLager || {}).some(n => n > 0) ? `<div class="kh-titel2">Dekolager</div><div class="kh-lager">${Object.entries(S.dekoLager).filter(([, n]) => n > 0).map(([id, n]) => `<div><img src="${dekoUrl(id)}" alt=""><b>${n}</b><span>${E((D().DEKO.find(d => d.id === id) || { name: "Gold-Deko" }).name)}</span></div>`).join("")}</div><p class="kh-klein">Tippe auf freie Wiese, um eingelagerte Deko wieder aufzustellen.</p>` : ""}`, [], true);
     }
     if (art === "rang"){
       const r = rangListe();
@@ -2743,7 +2758,7 @@
     }
     oben();
   }
-  window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
+  window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _lagerAbgleich: lagerAbgleich, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
     _weg: (a, b, c, d) => wegSuchen(a, b, c, d),
     _innen: () => ({ pipoStill, pipoName, laufBild, figurVon, dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),

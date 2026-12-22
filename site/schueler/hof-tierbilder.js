@@ -283,7 +283,7 @@
     binturong: Q({ l: 14, d: 6, b: 3, k: ["marder", -5, -11], t: "dick", n: 5, form: "rund", nah: (z, o, u, l) => { for (let x = 1; x < l; x += 3) z.r(x, o + 2 + x % 2, 1, 2, "L"); }, kopf: (z, x, y) => { z.p(x + 3, y - 1, "L"); z.p(x + 5, y - 1, "L"); } }),
     schnabeltier: Q({ l: 13, d: 5, b: 1, w: 2, k: ["schnabel", -6, -5], t: "breit", n: 0, huf: "O", pfote: 1, form: "rund", kopf: (z, x, y) => { z.r(x, y + 2, 3, 2, "#7a7a88"); z.r(x, y + 2, 3, 1, "#9a9aa8"); } }),
     braunbaer: Q({ l: 17, d: 9, b: 3, w: 3, k: ["baer", -6, -13], t: "stummel", n: 6, form: "buckel", pfote: 1 }),
-    eisbaer: z => { z.C.F = "#e2d3ad"; z.C.L = "#f1e7cb"; z.C.D = "#b8a47a"; Q({ l: 18, d: 9, b: 4, w: 3, k: ["baer", -8, -14], t: "stummel", n: 5, form: "hinten", pfote: 1 })(z); },
+    eisbaer: z => { z.C.B = "#f0e4c0"; z.C.G = "#faf2da"; z.C.F = "#d4c294"; z.C.L = "#e2d3a8"; z.C.D = "#b09a6c"; Q({ l: 18, d: 9, b: 4, w: 3, k: ["baer", -8, -14], t: "stummel", n: 5, form: "hinten", pfote: 1 })(z); },
     kragenbaer: Q({ l: 15, d: 8, b: 3, w: 3, k: ["baer", -6, -12], t: "stummel", n: 6, pfote: 1, kopf: (z, x, y) => { z.w([[x + 4, y + 7], [x + 6, y + 9], [x + 9, y + 6]], "W"); } }),
     sonnenbaer: Q({ l: 13, d: 7, b: 3, w: 3, k: ["baer", -6, -11], t: "stummel", n: 6, pfote: 1, kopf: (z, x, y) => { z.e(x + 6, y + 7, 2, 1.4, "L"); z.r(x + 1, y + 3, 2, 3, "N"); z.p(x, y + 4, "K"); } }),
     lippenbaer: Q({ l: 15, d: 8, b: 3, w: 3, k: ["baer", -6, -12], t: "stummel", n: 6, pfote: 1, nah: (z, o, u, l) => { for (let x = 1; x < l - 1; x += 2) z.r(x, u + 1, 1, 1, "B"); for (let x = 2; x < 8; x++) z.p(x, o - 1 - x % 2, "B"); }, kopf: (z, x, y) => { z.w([[x + 4, y + 7], [x + 6, y + 8], [x + 8, y + 7]], "W"); z.p(x, y + 4, "K"); } }),
