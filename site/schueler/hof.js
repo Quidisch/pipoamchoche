@@ -1263,9 +1263,9 @@
      bei denen das ganze Tierbild innerhalb des Zauns bleibt (halbe Bildbreite links/rechts, Bildhöhe oben) */
   /* Pipo 22.12.: die neuen Tierbilder sind grösser → in vollen Gehegen etwas kleiner zeichnen und Plätze mit viel Abstand wählen */
   const dichte = new Map(), massTab = geh => { const n = dichte.get(geh) || 0; return n <= 2 ? 1 : n <= 4 ? .85 : .7; };
-  /* Grösse eines Tiers im Dorf: Tierart × Platz im Gehege. Kleine Tiere schrumpfen im vollen Gehege kaum, sonst erkennt man sie nicht mehr */
+  /* Grösse eines Tiers im Dorf: Tierart × Platz im Gehege. Kleine Tiere schrumpfen im vollen Gehege kaum, sonst erkennt man sie nicht mehr; grosse nur wenig, damit sie gross wirken */
   const artGross = id => window.HofTierbilder && HofTierbilder.groesse ? HofTierbilder.groesse(id) : 1;
-  const tierMass = (geh, id) => { const a = artGross(id), m = geh ? massTab(geh) : 1; return a * (a <= .7 ? Math.max(m, .95) : a < 1 ? Math.max(m, .8) : m); };
+  const tierMass = (geh, id) => { const a = artGross(id), m = geh ? massTab(geh) : 1; return a * (a <= .7 ? Math.max(m, .95) : a < 1 ? Math.max(m, .8) : a > 1 ? Math.max(m, .85) : m); };
   const inGroesse = (b, id) => { const m = artGross(id); return m === 1 ? b : kleiner(b, m); };
   /* verkleinertes (oder vergrössertes) Tier: Umriss weg, verkleinern, Umriss neu (sonst reisst die Linie auf) */
   const kleinCache = new WeakMap();
