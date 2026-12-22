@@ -86,10 +86,11 @@
   const status = { an: false, fehler: "" };
   const tag = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; };
 
-  function uebernehmen(m){
+  function uebernehmen(m, erstes = false){
     const { S } = I(), altLand = S.land + JSON.stringify(S.landX || {});
-    if (gleich(geteilt(S), m)) return;
-    einspielen(S, klon(m));   /* Kopie: der Server-Stand (base) darf nie mit S geteilt werden */
+    const lagerAlt = { ...S.lager }, abgleich = () => { if (window.KlassenHof._lagerAbgleich) KlassenHof._lagerAbgleich(lagerAlt, erstes); };
+    if (gleich(geteilt(S), m)){ abgleich(); return; }
+    einspielen(S, klon(m)); abgleich();   /* Kopie: der Server-Stand (base) darf nie mit S geteilt werden */
     try { localStorage.setItem("schueler.hof.vorschau", JSON.stringify(S)); } catch (e){}
     if (window.KlassenHof._neuGeladen) KlassenHof._neuGeladen(altLand !== S.land + JSON.stringify(S.landX || {}));
   }
@@ -113,7 +114,7 @@
     const d = snap.data(); if (base !== null && d.v <= v) return;
     let r; try { r = ohnePipo(JSON.parse(d.s)); } catch (e){ return; }
     const { S } = I(); if (!S) return;
-    if (base === null){ base = r; v = d.v; uebernehmen(r); return; }   /* erstes Laden: der Stand der Klasse gilt */
+    if (base === null){ base = r; v = d.v; uebernehmen(r, true); return; }   /* erstes Laden: der Stand der Klasse gilt */
     const m = merge(base, geteilt(S), r); base = r; v = d.v; uebernehmen(m);
     if (!gleich(m, r)) planen();
   }
