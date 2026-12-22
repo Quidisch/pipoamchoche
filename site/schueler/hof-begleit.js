@@ -95,7 +95,7 @@
     if (p.trick === "maennchen") dy = -2 - (Math.floor(p.tt / 250) % 2);
     if (p.trick === "salto"){ dy = -Math.sin(Math.min(1, k * 1.4) * Math.PI) * 12; rot = Math.min(1, k * 1.4) * Math.PI * 2 * (p.dir < 0 ? -1 : 1); }
     if (p.trick === "tanzen"){ sp = Math.floor(p.tt / 200) % 2 ? !sp : sp; dy = -Math.abs(Math.sin(k * Math.PI * 4)) * 3; }
-    const c = p.lauft && !p.trick && I().laufBild ? I().laufBild(p.a, Math.floor(p.schritt / 110) % 4, sp, true) : tierSprite(p.a, f, sp), w = c.width, h = c.height, x0 = Math.round(p.x - w / 2), y0 = Math.round(p.y - h + dy);
+    const c = I().inGroesse(p.lauft && !p.trick && I().laufBild ? I().laufBild(p.a, Math.floor(p.schritt / 110) % 4, sp, true) : tierSprite(p.a, f, sp), p.a), w = c.width, h = c.height, x0 = Math.round(p.x - w / 2), y0 = Math.round(p.y - h + dy);
     g.globalAlpha = .22; R(g, Math.round(p.x - w / 2) + 1, Math.round(p.y), w - 2, 1, "#000"); g.globalAlpha = 1;
     if (rot){ g.save(); g.translate(x0 + w / 2, y0 + h / 2); g.rotate(rot); g.drawImage(c, -w / 2, -h / 2); g.restore(); }
     else {
@@ -133,8 +133,8 @@
   function klick(wx, wy){
     try {
       const { tierSprite } = I();
-      for (const [n, p] of Object.entries(P)){ const c = tierSprite(p.a, 0, false);
-        if (Math.abs(wx - p.x) < c.width / 2 + 2 && wy < p.y + 3 && wy > p.y - c.height - 3){ if (n === I().S.ich) menu(); else fremd(n); return true; } }
+      for (const [n, p] of Object.entries(P)){ const c = I().inGroesse(tierSprite(p.a, 0, false), p.a);
+        if (Math.abs(wx - p.x) < Math.max(8, c.width / 2 + 2) && wy < p.y + 3 && wy > p.y - Math.max(16, c.height + 3)){ if (n === I().S.ich) menu(); else fremd(n); return true; } }
     } catch (e){}
     return false;
   }

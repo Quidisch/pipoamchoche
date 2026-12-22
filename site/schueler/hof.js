@@ -1263,14 +1263,22 @@
      bei denen das ganze Tierbild innerhalb des Zauns bleibt (halbe Bildbreite links/rechts, Bildhöhe oben) */
   /* Pipo 22.12.: die neuen Tierbilder sind grösser → in vollen Gehegen etwas kleiner zeichnen und Plätze mit viel Abstand wählen */
   const dichte = new Map(), massTab = geh => { const n = dichte.get(geh) || 0; return n <= 2 ? 1 : n <= 4 ? .85 : .7; };
-  /* verkleinertes Tier: Umriss weg, verkleinern, Umriss neu (sonst reisst die Linie auf) */
+  /* Grösse eines Tiers im Dorf: Tierart × Platz im Gehege. Kleine Tiere schrumpfen im vollen Gehege kaum, sonst erkennt man sie nicht mehr */
+  const artGross = id => window.HofTierbilder && HofTierbilder.groesse ? HofTierbilder.groesse(id) : 1;
+  const tierMass = (geh, id) => { const a = artGross(id), m = geh ? massTab(geh) : 1; return a * (a <= .7 ? Math.max(m, .95) : a < 1 ? Math.max(m, .8) : m); };
+  const inGroesse = (b, id) => { const m = artGross(id); return m === 1 ? b : kleiner(b, m); };
+  /* verkleinertes (oder vergrössertes) Tier: Umriss weg, verkleinern, Umriss neu (sonst reisst die Linie auf) */
   const kleinCache = new WeakMap();
   function kleiner(b, m){
     let k = kleinCache.get(b); if (!k) kleinCache.set(b, k = new Map()); if (k.has(m)) return k.get(m);
     const w = b.width, h = b.height, [c, g2] = leinwand(w, h), d = b.getContext("2d").getImageData(0, 0, w, h), a = d.data, leer = (x, y) => x < 0 || y < 0 || x >= w || y >= h || a[(y * w + x) * 4 + 3] < 40, weg = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const i = (y * w + x) * 4; if (!leer(x, y) && a[i] === 0x2b && a[i + 1] === 0x1d && a[i + 2] === 0x14 && (leer(x - 1, y) || leer(x + 1, y) || leer(x, y - 1) || leer(x, y + 1))) weg.push(i + 3); }
     for (const i of weg) a[i] = 0; g2.putImageData(d, 0, 0);
-    const [k2, g3] = leinwand(Math.max(3, Math.round((w - 2) * m)), Math.max(3, Math.round((h - 2) * m))); g3.drawImage(c, 1, 1, w - 2, h - 2, 0, 0, k2.width, k2.height);
+    /* jeder neue Punkt schaut seine ganze Quellfläche an, damit dünne Beine, Hälse und Schnäbel nicht verschwinden */
+    const kw = Math.max(3, Math.round((w - 2) * m)), kh = Math.max(3, Math.round((h - 2) * m)), fx = (w - 2) / kw, fy = (h - 2) / kh, [k2, g3] = leinwand(kw, kh);
+    for (let y = 0; y < kh; y++) for (let x = 0; x < kw; x++){ const xa = 1 + x * fx, ya = 1 + y * fy, xb = xa + fx, yb = ya + fy, anteil = {}; let voll = 0;
+      for (let j = Math.floor(ya); j < yb; j++) for (let i = Math.floor(xa); i < xb; i++){ const q = (j * w + i) * 4, f = (Math.min(xb, i + 1) - Math.max(xa, i)) * (Math.min(yb, j + 1) - Math.max(ya, j)); if (i >= w || j >= h || f <= .001 || a[q + 3] < 40) continue; voll += f; const c3 = `rgb(${a[q]},${a[q + 1]},${a[q + 2]})`; anteil[c3] = (anteil[c3] || 0) + f * (a[q] + a[q + 1] + a[q + 2] < 90 ? 1.5 : 1); }
+      if (voll / (fx * fy) < .34) continue; g3.fillStyle = Object.keys(anteil).sort((p, q) => anteil[q] - anteil[p])[0]; g3.fillRect(x, y, 1, 1); }
     const o = umriss(k2); k.set(m, o); return o;
   }
   function freierPlatz(r, a){
@@ -1296,7 +1304,7 @@
       }
     }
     if (!art) return r;
-    const bild = tierSprite(art, 0, false), m = massTab(geh), hw = Math.ceil(bild.width * m / 2), h = Math.ceil(bild.height * m);
+    const bild = tierSprite(art, 0, false), m = tierMass(geh, art), hw = Math.ceil(bild.width * m / 2), h = Math.ceil(bild.height * m);
     let x0 = r[0] + hw, x1 = r[0] + r[2] - hw, y0 = r[1] + h, y1 = r[1] + r[3];
     if (NUR_WASSER.has(art)) y0 = Math.max(y0, y1 - Math.max(2, 26 - h)); /* Wale bleiben im Becken der Polarwelt */
     if (NUR_LAND.has(art)) y1 = Math.max(y0, y1 - 25); /* … diese hier auf dem Schnee */
@@ -1657,7 +1665,7 @@
       const lph = a.ziel && !a.wasser ? Math.floor(a.f / (window.HofTierbilder ? HofTierbilder.takt(a.id) : 130)) % 4 : -1;
       const st = a.art && (S.tiere || []).find(t => t.u === a.u), gl = st ? tierGlueck(st) : 60;
       objekte.push({ y: a.y, d: () => { const b = lph >= 0 ? laufBild(a.id, lph, a.sp, a.art) : a.art ? tierSprite(a.id, fr, a.sp) : tierBild(a.id, fr, a.sp);
-        const ms = (a.art ? massTab(a.geh) : 1) * (st && st.baby && st.baby > jetzt() ? .6 : 1), bk = ms < 1 ? kleiner(b, ms) : b, bw = bk.width, bh = bk.height;
+        const ms = tierMass(a.art ? a.geh : null, a.id) * (st && st.baby && st.baby > jetzt() ? .6 : 1), bk = ms !== 1 ? kleiner(b, ms) : b, bw = bk.width, bh = bk.height;
         if (st && gl >= 80 && Math.floor(t / 900 + a.x) % 5 === 0) herz(a.x, a.y - bh - 3); if (st && gl < 30 && Math.floor(t / 700 + a.x) % 3 === 0) pixPunkte(a.x - 2, a.y - bh - 3); g.drawImage(bk, Math.round(a.x - bw / 2), Math.round(a.y - bh + (a.wasser ? 2 : 0))); if (a.wasser) R(g, a.x - 5, a.y + 1, 10, 1, "#a8dcf8"); if (a.faul && Math.floor(t / 1500) % 2) pixZ(a.x + 6, a.y - 12); } });
     }
     /* Kinder */
@@ -1794,7 +1802,7 @@
     if (window.KlassenHofGlanz && KlassenHofGlanz.klick(wx, wy)) return;
     if (window.KlassenHofHund && KlassenHofHund.klick(wx, wy)) return;
     if (window.KlassenHofBegleit && KlassenHofBegleit.klick(wx, wy)) return;
-    const nah = tiere.filter(a => { if (!a.art || Math.abs(a.x - wx) > 24 || wy > a.y + 3) return false; const b = tierSprite(a.id, 0, a.sp), m = massTab(a.geh); return Math.abs(a.x - wx) < Math.max(8, b.width * m / 2) && wy > a.y - Math.max(16, b.height * m); }).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
+    const nah = tiere.filter(a => { if (!a.art || Math.abs(a.x - wx) > 24 || wy > a.y + 3) return false; const b = tierSprite(a.id, 0, a.sp), m = tierMass(a.geh, a.id); return Math.abs(a.x - wx) < Math.max(8, b.width * m / 2) && wy > a.y - Math.max(16, b.height * m); }).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (nah){ tierMenu(nah.u); return; }
     const echt = leute.find(l => l.echt && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
     if (echt){ kindMenu(echt); return; }
@@ -2764,7 +2772,7 @@
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _lagerAbgleich: lagerAbgleich, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
     _weg: (a, b, c, d) => wegSuchen(a, b, c, d),
-    _innen: () => ({ pipoStill, pipoName, laufBild, figurVon, dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ pipoStill, pipoName, laufBild, inGroesse, figurVon, dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
