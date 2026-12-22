@@ -141,7 +141,8 @@
     ente: [["..ww....", "yykw....", "..wwwww.", ".wwwwwww", "..wwwww."], ["..ww....", "yykw....", "..wwwww.", ".wwwwwww", "...wwww."], { w: "#f8f4ec", y: "#f0a820", k: K }],
     katze: [["o...o.....", "oo.oo.....", "ooooo.....", "okook....o", "ooooooooo.", ".oooooooo.", ".o.o..o.o."], ["o...o.....", "oo.oo.....", "ooooo....o", "okook...o.", "ooooooooo.", ".oooooooo.", "..o.oo.o.."], { o: "#e8882e", k: K }]
   };
-  const tierBild = (id, f, sp, ph) => einmal(`t${id}${f}${sp}${ph === undefined ? "" : "g" + ph}`, () => { const t = TIERE[id]; return spr(ph === undefined ? t[f] : gangZeilen(t[0], ph), t[2], true, sp); });
+  const neuBild = (a, f, sp, ph) => { const neu = window.HofTierbilder && HofTierbilder.bild(a, f, ph); if (!neu) return null; const u = umriss(neu); if (!sp) return u; const [c2, g2] = leinwand(u.width, u.height); g2.translate(u.width, 0); g2.scale(-1, 1); g2.drawImage(u, 0, 0); return c2; };
+  const tierBild = (id, f, sp, ph) => einmal(`t${id}${f}${sp}${ph === undefined ? "" : "g" + ph}`, () => { const neu = neuBild({ id }, f, sp, ph); if (neu) return neu; const t = TIERE[id]; return spr(ph === undefined ? t[f] : gangZeilen(t[0], ph), t[2], true, sp); });
   /* ---------- 100 Tiere aus Vorlagen (Pipo 17.12.: Zoo-Richtung) ----------
      Buchstaben: B Körper, L hell, D dunkel/Beine, E Auge, N Nase/Schnabel, H Hörner, T Schwanz, P Muster */
   const VORLAGE = {
@@ -349,6 +350,7 @@
   /* Laufbild für ein Tier: ph = 0..3 aus der Laufzeit */
   function laufBild(id, ph, sp, art){
     const v = art ? ((tierArt(id) || {}).v || "") : id;
+    if (art && window.HofTierbilder && HofTierbilder.BILD[id]) return tierSprite(id, 0, sp, ph % 4);
     if (OHNE_BEINE.has(v)) return art ? tierSprite(id, ph % 2 ? 1 : 0, sp) : tierBild(id, ph % 2 ? 1 : 0, sp);
     return art ? tierSprite(id, 0, sp, ph % 4) : (TIERE[id] ? tierBild(id, 0, sp, ph % 4) : tierBild(id, ph % 2, sp));
   }
@@ -356,6 +358,8 @@
   function tierSprite(id, f, sp, ph){
     return einmal(`ta${id}${f}${sp}${ph === undefined ? "" : "g" + ph}`, () => {
       const a = tierArt(id); if (!a) return tierBild("huhn", f, sp, ph);
+      /* Pipo 22.12. «schaue alle Tiere nochmals sehr genau an»: eigene Bilder in hof-tierbilder.js */
+      const neu = neuBild(a, f, sp, ph); if (neu) return neu;
       if (!a.f && TIERE[a.v]) return tierBild(a.v, f, sp, ph);
       const eigen = a.m === "panda" && VORLAGE.panda, v = eigen ? "panda" : a.v === "katze" ? "raubkatze" : a.v, rows = ph === undefined ? (VORLAGE[v] || VORLAGE.klein)[f % 2] : VORLAGE[v] && VORLAGE[v].length === 6 ? VORLAGE[v][2 + ph % 4] : gangZeilen((VORLAGE[v] || VORLAGE.klein)[0], ph);
       const c = a.f, w = Math.max(...rows.map(r => r.length)), [cv, gg] = leinwand(w, rows.length);
@@ -1242,6 +1246,23 @@
   /* Bereich, in dem ein Tier herumläuft: Weide oder Innenraum seines Geheges.
      Pipo 20.12. «die Tiere dürfen den Zaun nicht berühren»: mit Tierart (art) gibt der Bereich nur Fusspunkte zurück,
      bei denen das ganze Tierbild innerhalb des Zauns bleibt (halbe Bildbreite links/rechts, Bildhöhe oben) */
+  /* Pipo 22.12.: die neuen Tierbilder sind grösser → in vollen Gehegen etwas kleiner zeichnen und Plätze mit viel Abstand wählen */
+  const dichte = new Map(), massTab = geh => { const n = dichte.get(geh) || 0; return n <= 2 ? 1 : n <= 4 ? .85 : .7; };
+  /* verkleinertes Tier: Umriss weg, verkleinern, Umriss neu (sonst reisst die Linie auf) */
+  const kleinCache = new WeakMap();
+  function kleiner(b, m){
+    let k = kleinCache.get(b); if (!k) kleinCache.set(b, k = new Map()); if (k.has(m)) return k.get(m);
+    const w = b.width, h = b.height, [c, g2] = leinwand(w, h), d = b.getContext("2d").getImageData(0, 0, w, h), a = d.data, leer = (x, y) => x < 0 || y < 0 || x >= w || y >= h || a[(y * w + x) * 4 + 3] < 40, weg = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const i = (y * w + x) * 4; if (!leer(x, y) && a[i] === 0x2b && a[i + 1] === 0x1d && a[i + 2] === 0x14 && (leer(x - 1, y) || leer(x + 1, y) || leer(x, y - 1) || leer(x, y + 1))) weg.push(i + 3); }
+    for (const i of weg) a[i] = 0; g2.putImageData(d, 0, 0);
+    const [k2, g3] = leinwand(Math.max(3, Math.round((w - 2) * m)), Math.max(3, Math.round((h - 2) * m))); g3.drawImage(c, 1, 1, w - 2, h - 2, 0, 0, k2.width, k2.height);
+    const o = umriss(k2); k.set(m, o); return o;
+  }
+  function freierPlatz(r, a){
+    const andere = tiere.filter(b => b !== a && b.geh === a.geh).map(b => b.ziel || [b.x, b.y]); let best = null, wert = -1;
+    for (let i = 0; i < 7; i++){ const x = r[0] + Math.random() * r[2], y = r[1] + Math.random() * r[3], w = andere.length ? Math.min(...andere.map(q => Math.hypot(q[0] - x, (q[1] - y) * 1.6))) : 1; if (w > wert){ wert = w; best = [x, y]; } }
+    return best;
+  }
   function bereich(geh, art){
     let r;
     if (geh === "weide") r = [1.4 * T, 14.8 * T, 6.6 * T, 5.6 * T];
@@ -1259,7 +1280,7 @@
       }
     }
     if (!art) return r;
-    const bild = tierSprite(art, 0, false), hw = Math.ceil(bild.width / 2), h = bild.height;
+    const bild = tierSprite(art, 0, false), m = massTab(geh), hw = Math.ceil(bild.width * m / 2), h = Math.ceil(bild.height * m);
     let x0 = r[0] + hw, x1 = r[0] + r[2] - hw, y0 = r[1] + h, y1 = r[1] + r[3];
     if (x1 < x0) x0 = x1 = r[0] + r[2] / 2; if (y1 < y0) y0 = y1;
     return [x0, y0, x1 - x0, y1 - y0];
@@ -1269,8 +1290,8 @@
   function tiereNeu(){
     /* Pipo 18.12. «es hängt immer wieder»: beim Abgleich (alle 10 s) Tiere nicht neu verteilen, wer schon da ist, bleibt stehen */
     const alt = new Map(tiere.filter(a => a.art && a.u !== undefined).map(a => [a.u, a]));
-    tiere = tiere.filter(a => a.wild);
-    for (const t of S.tiere || []){ const r = bereich(t.geh, t.art); if (!r) continue; const a = alt.get(t.u); if (a && a.geh === t.geh && a.id === t.art){ if (!a.ziel) imBereich(a, r); tiere.push(a); continue; } tiere.push({ u: t.u, id: t.art, art: 1, geh: t.geh, x: r[0] + Math.random() * r[2], y: r[1] + Math.random() * r[3], ziel: null, warte: Math.random() * 4000, sp: false, f: 0 }); }
+    tiere = tiere.filter(a => a.wild); dichte.clear(); for (const t of S.tiere || []) dichte.set(t.geh, (dichte.get(t.geh) || 0) + 1);
+    for (const t of S.tiere || []){ const r = bereich(t.geh, t.art); if (!r) continue; const a = alt.get(t.u); if (a && a.geh === t.geh && a.id === t.art){ if (!a.ziel) imBereich(a, r); tiere.push(a); continue; } const [nx, ny] = freierPlatz(r, t); tiere.push({ u: t.u, id: t.art, art: 1, geh: t.geh, x: nx, y: ny, ziel: null, warte: Math.random() * 4000, sp: false, f: 0 }); }
   }
   const einAnzahl = geh => ((geh === "weide" ? S.weideAus : S.bau[geh] && S.bau[geh].aus) || []).length;
   const tierGlueck = t => { const n = einAnzahl(t.geh); return Math.max(0, Math.min(100, Math.round((t.glueck ?? 60) + n * 3 - (jetzt() - (t.t || jetzt())) / (2592000 * (1 + .15 * n))))); };
@@ -1610,15 +1631,16 @@
       if (weg && a.u === weg) continue;
       if (!a.ziel && a.warte <= 0 && !a.faul){
         if (a.wasser){ const [wx, wy, ww, wh] = a.wasser; a.ziel = [(wx + Math.random() * ww) * T, (wy + Math.random() * wh) * T]; }
-        else { const r = a.geh ? bereich(a.geh, a.id) : null; if (r){ imBereich(a, r); a.ziel = [r[0] + Math.random() * r[2], r[1] + Math.random() * r[3]]; } }
+        else { const r = a.geh ? bereich(a.geh, a.id) : null; if (r){ imBereich(a, r); a.ziel = freierPlatz(r, a); } }
         a.warte = 1500 + Math.random() * 4000;
       }
       if (bewegen(a, dt, a.id === "huhn" || (tierArt(a.id) || {}).v === "nager" ? .018 : .01)) a.warte = 1200 + Math.random() * 4000;
       const fr = a.ziel ? Math.floor(a.f / 220) % 2 : (a.id === "huhn" && Math.floor(t / 600 + a.x) % 3 === 0 ? 1 : 0);
-      const lph = a.ziel && !a.wasser ? Math.floor(a.f / 130) % 4 : -1;
+      const lph = a.ziel && !a.wasser ? Math.floor(a.f / (window.HofTierbilder ? HofTierbilder.takt(a.id) : 130)) % 4 : -1;
       const st = a.art && (S.tiere || []).find(t => t.u === a.u), gl = st ? tierGlueck(st) : 60;
       objekte.push({ y: a.y, d: () => { const b = lph >= 0 ? laufBild(a.id, lph, a.sp, a.art) : a.art ? tierSprite(a.id, fr, a.sp) : tierBild(a.id, fr, a.sp);
-        if (st && gl >= 80 && Math.floor(t / 900 + a.x) % 5 === 0) herz(a.x, a.y - b.height - 3); if (st && gl < 30 && Math.floor(t / 700 + a.x) % 3 === 0) pixPunkte(a.x - 2, a.y - b.height - 3); if (st && st.baby && st.baby > jetzt()) g.drawImage(b, Math.round(a.x - b.width * .3), Math.round(a.y - b.height * .6), Math.round(b.width * .6), Math.round(b.height * .6)); else g.drawImage(b, Math.round(a.x - b.width / 2), Math.round(a.y - b.height + (a.wasser ? 2 : 0))); if (a.wasser) R(g, a.x - 5, a.y + 1, 10, 1, "#a8dcf8"); if (a.faul && Math.floor(t / 1500) % 2) pixZ(a.x + 6, a.y - 12); } });
+        const ms = (a.art ? massTab(a.geh) : 1) * (st && st.baby && st.baby > jetzt() ? .6 : 1), bk = ms < 1 ? kleiner(b, ms) : b, bw = bk.width, bh = bk.height;
+        if (st && gl >= 80 && Math.floor(t / 900 + a.x) % 5 === 0) herz(a.x, a.y - bh - 3); if (st && gl < 30 && Math.floor(t / 700 + a.x) % 3 === 0) pixPunkte(a.x - 2, a.y - bh - 3); g.drawImage(bk, Math.round(a.x - bw / 2), Math.round(a.y - bh + (a.wasser ? 2 : 0))); if (a.wasser) R(g, a.x - 5, a.y + 1, 10, 1, "#a8dcf8"); if (a.faul && Math.floor(t / 1500) % 2) pixZ(a.x + 6, a.y - 12); } });
     }
     /* Kinder */
     for (const l of leute){
@@ -1754,7 +1776,7 @@
     if (window.KlassenHofGlanz && KlassenHofGlanz.klick(wx, wy)) return;
     if (window.KlassenHofHund && KlassenHofHund.klick(wx, wy)) return;
     if (window.KlassenHofBegleit && KlassenHofBegleit.klick(wx, wy)) return;
-    const nah = tiere.filter(a => a.art && Math.abs(a.x - wx) < 8 && wy < a.y + 3 && wy > a.y - 16).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
+    const nah = tiere.filter(a => { if (!a.art || Math.abs(a.x - wx) > 24 || wy > a.y + 3) return false; const b = tierSprite(a.id, 0, a.sp), m = massTab(a.geh); return Math.abs(a.x - wx) < Math.max(8, b.width * m / 2) && wy > a.y - Math.max(16, b.height * m); }).sort((a, b) => Math.abs(a.x - wx) - Math.abs(b.x - wx))[0];
     if (nah){ tierMenu(nah.u); return; }
     const echt = leute.find(l => l.echt && Math.abs(l.x - wx) < 6 && wy < l.y + 2 && wy > l.y - 17);
     if (echt){ kindMenu(echt); return; }
