@@ -58,7 +58,7 @@
     T("ringelnatter", "Ringelnatter", "wald", "schlange", 14, "eier", { B: "#5a6a4a", L: "#a8b090", D: "#2a3222", N: "#5a6a4a", P: "#f0e060" }, "flecken"),
     /* Berggehege */
     T("schneeziege", "Schneeziege", "berg", "gross", 15, "kraeuter", { B: "#f8f8f0", L: "#ffffff", D: "#c8c8c0", N: "#2a2a2a", H: "#2a2a2a" }, 0, 1),
-    T("takin", "Takin", "berg", "gross", 21, "kohl", { B: "#d8b060", L: "#f0d090", D: "#5a4a2a", N: "#2a2a2a", H: "#3a3a3a" }, 0, 1),
+    T("takin", "Takin", "bambus", "gross", 21, "kohl", { B: "#d8b060", L: "#f0d090", D: "#5a4a2a", N: "#2a2a2a", H: "#3a3a3a" }, 0, 1),
     T("schneehuhn", "Alpenschneehuhn", "berg", "vogel", 14, "heidelbeere", { B: "#f4f4f0", L: "#ffffff", D: "#c8c0b0", N: "#2a2a2a", T: "#2a2a2a" }),
     T("pika", "Pfeifhase", "berg", "nager", 13, "kraeuter", { B: "#a8907a", L: "#d8c8b0", D: "#5a4a3a", N: "#e0a0a0", T: "#a8907a" }),
     T("mufflon", "Mufflon", "berg", "gross", 17, "kraeuter", { B: "#8a5a32", L: "#f0e0c8", D: "#3a2a1a", N: "#c8b098", H: "#b8a888" }, 0, 1),
@@ -70,7 +70,7 @@
     T("okapi", "Okapi", "dschungel", "hals", 25, "kohl", { B: "#5a2a22", L: "#f8f0e0", D: "#2a1210", N: "#3a2a22", P: "#f8f0e0" }, "streifen"),
     T("nasenbaer", "Nasenbär", "dschungel", "klein", 16, "erdbeere", { B: "#a8784a", L: "#e0c098", D: "#4a3220", N: "#2a1e18", T: "#a8784a", P: "#4a3220" }, "ring"),
     /* Savanne */
-    T("dromedar", "Dromedar", "savanne", "gross", 14, "mais", { B: "#d8b078", L: "#f0d0a0", D: "#8a6a42", N: "#a8885a", T: "#8a6a42" }),
+    T("dromedar", "Dromedar", "wueste", "gross", 14, "mais", { B: "#d8b078", L: "#f0d0a0", D: "#8a6a42", N: "#a8885a", T: "#8a6a42" }),
     T("kudu", "Kudu", "savanne", "gross", 18, "mais", { B: "#a8805a", L: "#d8c0a0", D: "#5a4030", N: "#f8f0e0", H: "#6a5a4a", P: "#f8f0e0" }, "streifen", 1),
     T("bueffel", "Kaffernbüffel", "savanne", "baer", 20, "mais", { B: "#3a3232", L: "#5a5050", D: "#1e1a1a", N: "#2a2222", H: "#4a4242" }, 0, 1),
     T("wildhund", "Afrikanischer Wildhund", "savanne", "klein", 22, "eier", { B: "#8a6a3a", L: "#e0c890", D: "#2a2218", N: "#2a2218", T: "#f8f0e0", P: "#2a2218" }, "flecken"),
@@ -94,14 +94,14 @@
     T("pfeilgiftfrosch", "Pfeilgiftfrosch", "terrarium", "reptil", 27, "heidelbeere", { B: "#2a8ad8", L: "#6ab8f0", D: "#1a2a4a", N: "#2a8ad8", P: "#1a1a2a" }, "flecken"),
     T("waran", "Waran", "terrarium", "reptil", 32, "eier", { B: "#5a5a3a", L: "#8a8a5a", D: "#2a2a1a", N: "#5a5a3a", P: "#c8c088" }, "flecken"),
     /* Pipo 18.12.: «ich will auch noch Axolotl und Schildkröten als Tiere», «Koala auch noch» */
-    T("koala", "Koala", "dschungel", "baer", 11, "kraeuter", { B: "#9a9aa4", L: "#e8e8ec", D: "#3a3a42", N: "#2a2a2e", P: "#5a5a62" }),
-    T("axolotl_gold", "Gold-Axolotl", "aquarium", "reptil", 22, "salat", { B: "#f0c050", L: "#f8e098", D: "#c08a20", N: "#f0c050", P: "#e87a5a" }),
-    T("axolotl_wild", "Wildfarben-Axolotl", "aquarium", "reptil", 23, "salat", { B: "#6a6a4a", L: "#9a9a72", D: "#3a3a2a", N: "#6a6a4a", P: "#c86a7a" }, "flecken"),
+    T("koala", "Koala", "outback", "baer", 11, "kraeuter", { B: "#9a9aa4", L: "#e8e8ec", D: "#3a3a42", N: "#2a2a2e", P: "#5a5a62" }),
+    T("axolotl_gold", "Gold-Axolotl", "terrarium", "reptil", 24, "salat", { B: "#f0c050", L: "#f8e098", D: "#c08a20", N: "#f0c050", P: "#e87a5a" }),
+    T("axolotl_wild", "Wildfarben-Axolotl", "terrarium", "reptil", 25, "salat", { B: "#6a6a4a", L: "#9a9a72", D: "#3a3a2a", N: "#6a6a4a", P: "#c86a7a" }, "flecken"),
     T("axolotl_weiss", "Weisser Axolotl", "terrarium", "reptil", 24, "salat", { B: "#f8f4ee", L: "#ffffff", D: "#d8c8c0", N: "#f8f4ee", P: "#f07890" }),
-    T("landschildkroete", "Landschildkröte", "wald", "schild", 4, "salat", { B: "#b89a4a", L: "#e0c878", D: "#5a4a22", N: "#8a8a5a", P: "#e8d088" }),
-    T("sumpfschildkroete", "Sumpfschildkröte", "aquarium", "schild", 22, "salat", { B: "#3a4a3a", L: "#e8d048", D: "#1e2a1e", N: "#4a5a3a", P: "#e8d048" }, "flecken"),
+    T("landschildkroete", "Landschildkröte", "streichel", "schild", 4, "salat", { B: "#b89a4a", L: "#e0c878", D: "#5a4a22", N: "#8a8a5a", P: "#e8d088" }),
+    T("sumpfschildkroete", "Sumpfschildkröte", "sumpf", "schild", 22, "salat", { B: "#3a4a3a", L: "#e8d048", D: "#1e2a1e", N: "#4a5a3a", P: "#e8d048" }, "flecken"),
     T("riesenschildkroete", "Riesenschildkröte", "savanne", "schild", 14, "salat", { B: "#6a5a4a", L: "#9a8a72", D: "#3a2e22", N: "#6a6252", P: "#8a7a62" }),
-    T("schnappschildkroete", "Schnappschildkröte", "terrarium", "schild", 27, "fisch", { B: "#4a4a32", L: "#7a7a52", D: "#22221a", N: "#5a5a3a", P: "#3a3a2a" })
+    T("schnappschildkroete", "Schnappschildkröte", "sumpf", "schild", 27, "fisch", { B: "#4a4a32", L: "#7a7a52", D: "#22221a", N: "#5a5a3a", P: "#3a3a2a" })
   );
 
   /* ---------- 40 neue Gebäude (jedes 10 Stufen) ---------- */
