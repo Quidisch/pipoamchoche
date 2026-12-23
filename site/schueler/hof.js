@@ -1335,6 +1335,15 @@
     else { l.y += Math.sign(dy) * Math.min(Math.abs(dy), s); l.hinten = dy < 0; }
     l.f += dt; return false;
   }
+  /* Pipo 23.12. «Tiere können nicht rückwärts gehen»: Tierbilder schauen nach links, also spiegeln, wenn es nach rechts geht (bei den Figuren ist es umgekehrt).
+     Tiere gehen geradewegs zum Ziel, nicht zuerst waagrecht und dann senkrecht: so rutschen sie nicht seitlich nach oben oder unten */
+  function tierGehen(a, dt, tempo){
+    if (!a.ziel){ a.warte -= dt; return false; }
+    const [zx, zy] = a.ziel, dx = zx - a.x, dy = zy - a.y, d = Math.hypot(dx, dy), s = Math.min(d, tempo * dt);
+    if (d < 1){ a.x = zx; a.y = zy; a.ziel = null; return true; }
+    if (Math.abs(dx) > .5) a.sp = dx > 0;
+    a.x += dx / d * s; a.y += dy / d * s; a.f += dt; return false;
+  }
   /* Pipo 18.12.: «durch Gebäude hindurch können keine Avatare gehen» → Weg suchen (A*) um Häuser, Gehege und Wasser herum, Wege sind bevorzugt */
   let sperre = null, sperreT = 0;
   /* Pipo 19.12. «die Häuser sollen sich nicht berühren»: stossen zwei Bauplätze direkt aneinander und stehen auf beiden Gebäude,
@@ -1660,7 +1669,7 @@
         else { const r = a.geh ? bereich(a.geh, a.id) : null; if (r){ imBereich(a, r); a.ziel = freierPlatz(r, a); } }
         a.warte = 1500 + Math.random() * 4000;
       }
-      if (bewegen(a, dt, a.id === "huhn" || (tierArt(a.id) || {}).v === "nager" ? .018 : .01)) a.warte = 1200 + Math.random() * 4000;
+      if (tierGehen(a, dt, a.id === "huhn" || (tierArt(a.id) || {}).v === "nager" ? .018 : .01)) a.warte = 1200 + Math.random() * 4000;
       const fr = a.ziel ? Math.floor(a.f / 220) % 2 : (a.id === "huhn" && Math.floor(t / 600 + a.x) % 3 === 0 ? 1 : 0);
       const lph = a.ziel && !a.wasser ? Math.floor(a.f / (window.HofTierbilder ? HofTierbilder.takt(a.id) : 130)) % 4 : -1;
       const st = a.art && (S.tiere || []).find(t => t.u === a.u), gl = st ? tierGlueck(st) : 60;
