@@ -1286,7 +1286,7 @@
     for (let i = 0; i < 7; i++){ const x = r[0] + Math.random() * r[2], y = r[1] + Math.random() * r[3], w = andere.length ? Math.min(...andere.map(q => Math.hypot(q[0] - x, (q[1] - y) * 1.6))) : 1; if (w > wert){ wert = w; best = [x, y]; } }
     return best;
   }
-  const NUR_WASSER = new Set(["beluga", "narwal", "delfin"]), NUR_LAND = new Set(["polarfuchs", "schneeeule", "rentier", "moschusochse"]);
+  const NUR_WASSER = new Set(["beluga", "narwal"]), NUR_LAND = new Set(["polarfuchs", "schneeeule", "rentier", "moschusochse"]);
   function bereich(geh, art){
     let r;
     if (geh === "weide") r = [1.4 * T, 14.8 * T, 6.6 * T, 5.6 * T];

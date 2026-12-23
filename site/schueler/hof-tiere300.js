@@ -23,16 +23,18 @@
     bambus: E6([["kletterbaum", "Kletterbaum"], ["haengematte", "Hängematte"], ["becken", "Wasserbecken"], ["hoehle", "Felsenhöhle"], ["haengebruecke", "Hängebrücke"], ["futterkrippe", "Bambuskrippe"]]),
     fluss: E6([["teich", "Ruhige Bucht"], ["wasserfall", "Kleiner Wasserfall"], ["felsen", "Sonnenstein"], ["baumhoehle", "Uferhöhle"], ["seegras", "Wasserpflanzen"], ["kletterfels", "Kiesbank"]])
   });
+  /* Pipo 23.12. «hier passen doch andere nicht herein, ein Panda und so»: jedes Tier wohnt im passenden Gehege.
+     Darum gibt es diese Gehege schon ab dem Level ihres ersten Tiers. */
   const gehege = (id, name, lv, w, h, kosten, geh) => ({ id, name, lv, w, h, kosten, aussehen: { form: "gehege", geh }, macht: `Hier wohnen bis zu ${H.GEHEGE[geh].platz} Tiere`, geh });
   H.GEBAEUDE.push(
     gehege("streichelzoo", "Streichelzoo", 4, 4, 3, { holz: 25, bretter: 4 }, "streichel"),
     gehege("insektenhaus", "Insektenhaus", 30, 3, 2, { holz: 40, bretter: 30 }, "insekten"),
-    gehege("wuestenhaus", "Wüstenhaus", 34, 4, 3, { stein: 60, bretter: 30 }, "wueste"),
-    gehege("meereswelt", "Meereswelt", 38, 4, 3, { stein: 80, bretter: 50 }, "meer"),
-    gehege("outback", "Outback", 42, 4, 4, { holz: 70, stein: 40 }, "outback"),
-    gehege("sumpfland", "Sumpfland", 46, 4, 4, { holz: 60, stein: 50 }, "sumpf"),
-    gehege("bambuswald", "Bambuswald", 50, 4, 4, { holz: 90, bretter: 30 }, "bambus"),
-    gehege("flusslandschaft", "Flusslandschaft", 55, 4, 4, { stein: 90, holz: 60 }, "fluss"));
+    gehege("wuestenhaus", "Wüstenhaus", 14, 4, 3, { stein: 40, bretter: 12 }, "wueste"),
+    gehege("meereswelt", "Meereswelt", 25, 4, 3, { stein: 80, bretter: 50 }, "meer"),
+    gehege("outback", "Outback", 11, 4, 4, { holz: 45, stein: 25 }, "outback"),
+    gehege("sumpfland", "Sumpfland", 22, 4, 4, { holz: 60, stein: 50 }, "sumpf"),
+    gehege("bambuswald", "Bambuswald", 14, 4, 4, { holz: 50, bretter: 12 }, "bambus"),
+    gehege("flusslandschaft", "Flusslandschaft", 20, 4, 4, { stein: 90, holz: 60 }, "fluss"));
   H.GEBAEUDE.sort((a, b) => a.lv - b.lv);
 
   /* ---------- 128 neue Tiere ----------
@@ -51,8 +53,8 @@ zwergesel|Zwergesel|streichel|gross|6|ruebli|#8a8a90,#d8d8dc,#3a3a40,#3a3a40,#5a
 shetlandpony|Shetlandpony|streichel|klein|6|ruebli|#8a5a32,#c8955a,#3a2418,#3a2418,#2a1a12,#f4ecdc|flecken
 minischwein|Minischwein|streichel|klein|5|kartoffel|#f0b8b0,#f8d8d0,#a86a6a,#e08a8a,#f0b8b0,#3a2a2a|flecken
 angoraziege|Angoraziege|streichel|klein|7|kraeuter|#f4f0e8,#ffffff,#b0a898,#c89a8a,#f4f0e8,|
-kanarienvogel|Kanarienvogel|streichel|vogel|4|sonnenblume|#f8e040,#fff4a0,#c8a020,#e8a040,#f0d030,|
-zebrafink|Zebrafink|streichel|vogel|5|weizen|#9a9aa0,#f4ece0,#3a3a40,#e85a2a,#3a3a40,#f8f8f8|streifen
+kanarienvogel|Kanarienvogel|voliere|vogel|10|sonnenblume|#f8e040,#fff4a0,#c8a020,#e8a040,#f0d030,|
+zebrafink|Zebrafink|voliere|vogel|10|weizen|#9a9aa0,#f4ece0,#3a3a40,#e85a2a,#3a3a40,#f8f8f8|streifen
 zwergkaninchen|Zwergkaninchen|streichel|nager|4|ruebli|#f4f0e8,#ffffff,#a89888,#f0a0b0,#f4f0e8,#6a5a4a|flecken
 marienkaefer|Marienkäfer|insekten|insekt|30|honig|#2a2a2a,#3a3a3a,#1a1a1a,#2a2a2a,,#d8302a|
 hirschkaefer|Hirschkäfer|insekten|insekt|30|honig|#5a3a2a,#7a5a3a,#2a1a12,#8a3a22,,#4a2a1a|
@@ -69,7 +71,7 @@ zitronenfalter|Zitronenfalter|insekten|falter|30|honig|#8a7a3a,#fff4a0,#5a4a2a,#
 schwalbenschwanz|Schwalbenschwanz|insekten|falter|33|honig|#2a2a2a,#f8f0a0,#1a1a1a,#2a2a2a,,#f0d860|streifen
 monarchfalter|Monarchfalter|insekten|falter|35|honig|#2a2a2a,#f8f8f0,#1a1a1a,#2a2a2a,,#e87a20|streifen
 morphofalter|Blauer Morphofalter|insekten|falter|36|melone|#2a2a3a,#a8e0f8,#1a1a2a,#2a2a2a,,#2a8ae8|
-vogelspinne|Vogelspinne|insekten|krebs|36|eier|#4a3a32,#c89a6a,#2a1e18,#2a1e18,,#6a5242|
+vogelspinne|Vogelspinne|terrarium|krebs|36|eier|#4a3a32,#c89a6a,#2a1e18,#2a1e18,,#6a5242|
 trampeltier|Trampeltier|wueste|gross|34|kraeuter|#b08a5a,#d8b888,#6a4a2a,#5a3a22,#8a6a42,|
 oryx|Arabische Oryx|wueste|gross|35|weizen|#f4ece0,#ffffff,#3a2e22,#3a2e22,#5a4a3a,#3a2e22|streifen
 addax|Mendesantilope|wueste|gross|37|weizen|#e8dcc0,#f8f4e8,#8a7a5a,#5a4a3a,#a89878,|

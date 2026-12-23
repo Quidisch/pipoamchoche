@@ -224,7 +224,7 @@
     T("gans", "Gans", "weide", "vogel", 4, "salat", { B: "#f4f0e8", L: "#ffffff", D: "#e08030", N: "#e08030" }),
     T("truthahn", "Truthahn", "weide", "vogel", 6, "mais", { B: "#5a3a2a", L: "#8a6a4a", D: "#c8402e", N: "#c8402e", T: "#8a5a32" }),
     T("hase", "Hase", "weide", "nager", 2, "ruebli", { B: "#c8a878", L: "#f0e0c8", D: "#8a6a4a", N: "#e8a0a0" }),
-    T("meerschwein", "Meerschweinchen", "weide", "nager", 3, "salat", { B: "#e0a060", L: "#f8f0dc", D: "#6a4228", N: "#e8a0a0", P: "#f8f0dc" }, "flecken"),
+    T("meerschwein", "Meerschweinchen", "streichel", "nager", 4, "salat", { B: "#e0a060", L: "#f8f0dc", D: "#6a4228", N: "#e8a0a0", P: "#f8f0dc" }, "flecken"),
     T("alpaka", "Alpaka", "weide", "hals", 7, "weizen", { B: "#f0e0c4", L: "#f8f0dc", D: "#8a6a4a", N: "#8a6a4a" }),
     T("lama", "Lama", "weide", "hals", 8, "weizen", { B: "#c89870", L: "#e8c8a0", D: "#5a3a22", N: "#5a3a22", P: "#f8f0dc" }, "flecken"),
     T("hund", "Hund", "weide", "klein", 2, "milch", { B: "#c8904a", L: "#f0d8a8", D: "#5a3a22", N: "#2a1a12", T: "#c8904a" }),
@@ -256,9 +256,9 @@
     T("schneeleopard", "Schneeleopard", "berg", "katze", 8, "milch", { B: "#d8d4cc", L: "#f8f8f4", D: "#6a6a6e", N: "#c89090", P: "#5a5a60", T: "#d8d4cc" }, "flecken"),
     T("yak", "Yak", "berg", "gross", 13, "weizen", { B: "#3a2a22", L: "#5a4232", D: "#1a1210", N: "#8a7a6a", H: "#f0e8dc" }, 0, 1),
     T("alpendohle", "Alpendohle", "berg", "vogel", 7, "heidelbeere", { B: "#2a2a30", L: "#3a3a42", D: "#c8402e", N: "#f0d040" }),
-    T("rotpanda", "Roter Panda", "berg", "klein", 14, "heidelbeere", { B: "#c8502a", L: "#f8f0dc", D: "#2a1a12", N: "#2a1a12", T: "#c8502a" }, "ring"),
+    T("rotpanda", "Roter Panda", "bambus", "klein", 14, "heidelbeere", { B: "#c8502a", L: "#f8f0dc", D: "#2a1a12", N: "#2a1a12", T: "#c8502a" }, "ring"),
     /* Pipo 18.12.: «Nebelparder und Panda dazufügen» */
-    T("panda", "Grosser Panda", "berg", "baer", 16, "salat", { B: "#f4f2ec", L: "#ffffff", D: "#1e1e22", N: "#1e1e22", P: "#1e1e22" }, "panda"),
+    T("panda", "Grosser Panda", "bambus", "baer", 16, "salat", { B: "#f4f2ec", L: "#ffffff", D: "#1e1e22", N: "#1e1e22", P: "#1e1e22" }, "panda"),
     /* Savanne */
     T("loewe", "Löwe", "savanne", "katze", 12, "eier", { B: "#d8a050", L: "#f0d8a0", D: "#6a4a22", N: "#8a5a3a", H: "#8a4a1a" }, 0, 3),
     T("gepard", "Gepard", "savanne", "katze", 13, "eier", { B: "#e8c060", L: "#f8ecc8", D: "#5a4222", N: "#2a1a12", P: "#2a1a12" }, "flecken"),
@@ -304,7 +304,7 @@
     T("polarfuchs", "Polarfuchs", "polar", "klein", 18, "eier", { B: "#f8f8f4", L: "#ffffff", D: "#c8c8c0", N: "#2a2a2a", T: "#f8f8f4" }),
     T("schneeeule", "Schneeeule", "polar", "vogel", 19, "eier", { B: "#f8f8f4", L: "#ffffff", D: "#c8c8c0", N: "#2a2a2a", P: "#8a8a8a" }, "flecken"),
     T("rentier", "Rentier", "polar", "gross", 20, "kraeuter", { B: "#8a6a4a", L: "#e8dcc8", D: "#3a2a1a", N: "#2a1a12", H: "#d8c8a8" }, 0, 2),
-    T("delfin", "Delfin", "polar", "flosse", 25, "eier", { B: "#7a9ab8", L: "#d8e8f4", D: "#4a6a88", N: "#7a9ab8" }),
+    T("delfin", "Delfin", "meer", "flosse", 25, "eier", { B: "#7a9ab8", L: "#d8e8f4", D: "#4a6a88", N: "#7a9ab8" }),
     /* Aquarium und Terrarium */
     T("clownfisch", "Clownfisch", "aquarium", "fisch", 22, "salat", { B: "#f08030", L: "#f8f8f8", D: "#2a2a2a", N: "#f08030", P: "#f8f8f8", T: "#f08030" }, "streifen"),
     T("goldfisch", "Goldfisch", "aquarium", "fisch", 22, "weizen", { B: "#f0a020", L: "#f8d060", D: "#c87010", N: "#f0a020", T: "#f8c040" }),
@@ -314,9 +314,9 @@
     T("rochen", "Rochen", "aquarium", "flosse", 27, "eier", { B: "#8a9aa8", L: "#c8d4dc", D: "#4a5a68", N: "#8a9aa8", P: "#4a5a68" }, "flecken"),
     T("hai", "Hai", "aquarium", "flosse", 30, "eier", { B: "#6a7a8a", L: "#e8ecf0", D: "#3a4a5a", N: "#6a7a8a" }),
     T("meeresschildkroete", "Meeresschildkröte", "aquarium", "schild", 28, "salat", { B: "#6a9a5a", L: "#a8c888", D: "#3a5a2a", N: "#6a9a5a", P: "#8a6a3a" }),
-    T("otter", "Otter", "aquarium", "klein", 20, "fisch", { B: "#7a5a3a", L: "#c8a878", D: "#3a2a1a", N: "#2a1a12", T: "#7a5a3a" }),
+    T("otter", "Otter", "fluss", "klein", 20, "fisch", { B: "#7a5a3a", L: "#c8a878", D: "#3a2a1a", N: "#2a1a12", T: "#7a5a3a" }),
     T("schildkroete", "Schildkröte", "terrarium", "schild", 24, "salat", { B: "#8a9a5a", L: "#b8c888", D: "#4a5a2a", N: "#8a9a5a", P: "#a8803a" }),
-    T("krokodil", "Krokodil", "terrarium", "reptil", 30, "eier", { B: "#4a7a3a", L: "#a8b870", D: "#2a4a22", N: "#4a7a3a", P: "#2a4a22" }, "flecken"),
+    T("krokodil", "Krokodil", "sumpf", "reptil", 30, "eier", { B: "#4a7a3a", L: "#a8b870", D: "#2a4a22", N: "#4a7a3a", P: "#2a4a22" }, "flecken"),
     T("leguan", "Leguan", "terrarium", "reptil", 25, "salat", { B: "#6ab05a", L: "#c8e0a0", D: "#3a6a2a", N: "#6ab05a", P: "#3a6a2a" }, "streifen"),
     T("gecko", "Gecko", "terrarium", "reptil", 24, "erdbeere", { B: "#e8c048", L: "#f8e8a0", D: "#8a6a22", N: "#e8c048", P: "#c8602a" }, "flecken"),
     T("python", "Python", "terrarium", "schlange", 28, "eier", { B: "#c8a868", L: "#e8d8a8", D: "#5a4a2a", N: "#c8a868", P: "#6a4a2a" }, "flecken"),
@@ -324,7 +324,7 @@
   ];
   /* Gehege (im Bau-Katalog). platz = so viele Tiere passen hinein (pro Stufe +1) */
   const GEHEGE = {
-    weide: { name: "Weide", platz: 99 }, wald: { name: "Waldgehege", platz: 6 }, berg: { name: "Berggehege", platz: 6 }, dschungel: { name: "Affenwald", platz: 7 },
+    weide: { name: "Weide", platz: 99 }, wald: { name: "Waldgehege", platz: 6 }, berg: { name: "Berggehege", platz: 6 }, dschungel: { name: "Dschungel", platz: 7 },
     savanne: { name: "Savanne", platz: 7 }, polar: { name: "Polarwelt", platz: 6 }, aquarium: { name: "Aquarium", platz: 7 }, terrarium: { name: "Terrarium", platz: 6 }
   };
   /* Einrichtung der Gehege (Pipo 17.12.: «Sachen drin, bei denen sich die Tiere wohlfühlen, das müssen die Kinder aber auch kaufen»).
@@ -343,7 +343,7 @@
   };
   const G = window.HofDaten.GEBAEUDE, neu = (id, name, lv, w, h, kosten, geh) => ({ id, name, lv, w, h, kosten, aussehen: { form: "gehege", geh }, macht: `Hier wohnen bis zu ${GEHEGE[geh].platz} Tiere`, geh });
   G.push(neu("waldgehege", "Waldgehege", 3, 4, 4, { holz: 30, stein: 10 }, "wald"), neu("berggehege", "Berggehege", 6, 4, 4, { stein: 40, holz: 10 }, "berg"),
-    neu("affenwald", "Affenwald", 8, 4, 4, { holz: 40, bretter: 6 }, "dschungel"), neu("savanne", "Savanne", 12, 4, 4, { holz: 40, stein: 30, weizen: 20 }, "savanne"),
+    neu("affenwald", "Dschungel", 8, 4, 4, { holz: 40, bretter: 6 }, "dschungel"), neu("savanne", "Savanne", 12, 4, 4, { holz: 40, stein: 30, weizen: 20 }, "savanne"),
     neu("polarwelt", "Polarwelt", 18, 4, 4, { stein: 70, bretter: 30 }, "polar"), neu("aquarium", "Aquarium", 22, 4, 3, { stein: 60, bretter: 40 }, "aquarium"), neu("terrarium", "Terrarium", 24, 3, 2, { stein: 40, bretter: 30 }, "terrarium"));
   G.sort((a, b) => a.lv - b.lv);
   Object.assign(window.HofDaten, { TIERARTEN, GEHEGE, EINRICHTUNG });
