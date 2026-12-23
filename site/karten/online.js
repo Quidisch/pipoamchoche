@@ -151,3 +151,15 @@ export async function botRangListe(){
   const q = F.query(F.collection(db, "kartenBotRang"), F.orderBy("p", "desc"), F.limit(50));
   return (await F.getDocs(q)).docs.map(d => Object.assign({ uid: d.id }, d.data()));
 }
+
+/* ---------- Protokoll für Herrn Wetter (Pipo 23.12.2026: «mache auch beim Kartenspiel ein Protokoll für mich») ----------
+   kartenProtokoll/{Zufalls-id} {u: uid, n: Spitzname oder "", k: Art, w: Text, t: Serverzeit}. Lesen und löschen darf nur
+   der Admin (firestore.rules), angezeigt in site/konto/karten-protokoll.js. Herr Wetter selbst wird nicht aufgeschrieben.
+   k: da | start | sieg | verloren | remis | booster | tausch | lektion. Fehler (kein Netz, Regel fehlt) stören das Spiel nie. */
+export async function protokoll(name, k, w){
+  try{
+    if (window.istPipo && window.istPipo()) return;
+    const { F, db, uid } = await verbinden();
+    await F.addDoc(F.collection(db, "kartenProtokoll"), { u: uid, n: String(name || "").slice(0, 20), k, w: String(w).slice(0, 120), t: F.serverTimestamp() });
+  }catch(e){ console.warn(e); }
+}
