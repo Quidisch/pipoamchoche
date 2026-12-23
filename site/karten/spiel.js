@@ -9,7 +9,7 @@ import { STUFEN, LEKTIONEN } from "./tutorial.js";
 import * as FX from "./effekte.js";
 import { deckVorschlagen } from "./deckhelfer.js";
 import * as S from "./sammlung.js?v=7";
-import * as O from "./online.js?v=2";
+import * as O from "./online.js?v=3";
 import { TIERBILD } from "../schach/tierbilder.js";
 
 R.kartenSetzen(KARTEN);
@@ -94,6 +94,7 @@ export function starten(el, opt = {}){
   wurzel.append(ansicht);
   zoomEinrichten();
   anwesendStart();
+  notiere("da", "Kartenspiel geöffnet");
   if (!S.hatStart()) startdeckWahl(); else menue();
 }
 /* Anzahl Spieler, die gerade im Kartenspiel sind */
@@ -173,6 +174,19 @@ const sauber = t => String(t || "").replace(/[<>"'`\\]/g, "").replace(/\s+/g, " 
 export function spitzname(){
   try{ const n = JSON.parse(localStorage.getItem("tafel.fr.name") || "null"); if (n) return n;
     const s = JSON.parse(localStorage.getItem("tafel.schach.name") || "null"); return s ? sauber(s) : ""; }catch(e){ return ""; }
+}
+/* Protokoll für Herrn Wetter (online.js protokoll). Ohne Kartenspiel-Name gilt der Name aus dem Klassenhof. */
+function notiere(k, w){
+  let n = spitzname();
+  if (!n) try{ n = sauber(localStorage.getItem("schueler.hof.vorschau.name") || (JSON.parse(localStorage.getItem("schueler.hof.vorschau") || "null") || {}).ich); if (n === "Du") n = ""; }catch(e){}
+  O.protokoll(n, k, w);
+}
+const gegen = () => online ? "online gegen " + gegnerName() : (ueben ? "Übungspartie gegen " : "gegen ") + gegnerName();
+function endeNotieren(){
+  if (!z || !z.ende || z.notiert) return; z.notiert = true;
+  const letzte = rec && rec.a.filter(x => x[0] === ICH).pop(), auf = !!letzte && letzte[1].art === "aufgeben";
+  const [k, t] = z.ende.sieger == null ? ["remis", "Unentschieden"] : z.ende.sieger === ICH ? ["sieg", "Gewonnen"] : ["verloren", auf ? "Aufgegeben" : "Verloren"];
+  notiere(k, `${t}, ${gegen()} (Zug ${z.zug})`);
 }
 const nameSetzen = n => { try{ localStorage.setItem("tafel.fr.name", JSON.stringify(sauber(n))); }catch(e){} };
 const gegnerName = () => z && z.spieler[BOT] ? z.spieler[BOT].name : "Bot";
@@ -461,7 +475,9 @@ async function partieOeffnen(code){
       z.code = code; R.weiter(z); o.a = 0;
       rec = { d: [d.da.slice(), d.db.slice()], n: [d.an, d.bn], sd: d.sd, st: d.sd % 2, ich: ICH, art: "online", a: [] };
       zurueckZiel = () => { if (z.ende){ menue(); return; } frage("Partie verlassen?", "Wenn du jetzt gehst, gibst du auf. Die Partie zählt dann als verloren.", "Aufgeben und gehen", "Weiterspielen", true).then(ok => { if (!ok) return; const gegner = ICH === 0 ? d.b : d.a, name = spitzname() || "Spieler";
+        z.notiert = true; notiere("verloren", `Aufgegeben, ${gegen()} (Zug ${z.zug})`);
         O.senden(code, o.a, ICH, { art: "aufgeben" }).then(() => O.endeMelden(code, gegner)).then(() => O.rangZaehlen(code, name)).catch(() => {}); menue(); }); };
+      if (!d.z.length) notiere("start", "Partie begonnen, " + gegen());   /* nicht beim Wiederverbinden */
       tischAufbauen();
       o.uhr = setInterval(() => { const still = !z.ende && (z.wahl ? z.wahl.spieler : z.prio) === BOT && O.jetzt() - o.d.lt > 120000; if (still !== o.still){ o.still = still; zeichneTisch(); } }, 10000);
     }
@@ -549,6 +565,7 @@ function lektion(sid, nr){
   };
   const geschafft = () => {
     S.lektionFertig(l.id);
+    notiere("lektion", `Lektion geschafft: ${l.titel} (${STUFEN.find(x => x.id === sid).name})`);
     const ls = LEKTIONEN[sid], alle = ls.every(x => S.tutorialStand()[x.id]);
     const ids = alle ? S.belohnungHolen(sid) : null;
     ansicht.innerHTML = "";
@@ -790,6 +807,7 @@ function neuesSpiel(meinDeck, botDeck, mitLehrer){
   R.weiter(z);
   zurueckZiel = () => { if (z.ende){ menue(); return; } if (wurzel && wurzel.querySelector(".fr-frage")) return;
     frage("Partie verlassen?", "Wenn du jetzt gehst, zählt die Partie als verloren.", "Verlassen", "Weiterspielen", true).then(ok => { if (ok){ if (!z.ende) tun({ art: "aufgeben" }, true); menue(); } }); };
+  notiere("start", "Partie begonnen, " + gegen());
   tischAufbauen();
 }
 function tischAufbauen(){
@@ -1204,7 +1222,7 @@ const LEHRER_SVG = `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill
 
 function ende(){
   const t = document.getElementById("frTisch"); if (!t || t.querySelector(".fr-ende")) return;
-  statZaehlen();
+  statZaehlen(); endeNotieren();
   const sieg = z.ende.sieger === ICH;
   if (sieg) FX.sterne(wurzel || document.body);
   /* Sieg gegen den Bot: ein paar Sterne (Pipo 18.12.) */
@@ -1256,6 +1274,7 @@ function verschenkenFragen(d){
     const r = await S.verschenken(d.id, alpha);
     ov.remove();
     if (r.fehler){ meldung(r.fehler); return; }
+    notiere("tausch", `Karte verschenkt: ${d.name}${alpha ? " (Alpha)" : ""}`);
     codeZeigen(d, alpha, r.code);
   };
   const knoepfe = [];
@@ -1283,6 +1302,7 @@ async function tauschen(){
     if (r.fehler){ hinweis.textContent = r.fehler; return; }
     hinweis.textContent = ""; eing.value = "";
     const d = KARTEN[r.id];
+    notiere("tausch", `Geschenkte Karte eingelöst: ${d.name}${r.alpha ? " (Alpha)" : ""}`);
     dialog("Geschenk erhalten!", h("div", { class: "fr-schenkfrage" }, karte(d, { alpha: r.alpha }), h("div", {}, h("p", {}, `«${d.name}» ist jetzt in deiner Sammlung.`))));
   } } }, "Einlösen");
   const liste = h("ul", { class: "fr-liste" });
@@ -1366,6 +1386,7 @@ function geschenkBox(){
       frei ? h("button", { class: "fr-knopf haupt", on: { click: () => { const r = S.geschenkHolen(); if (r) oeffnen(r.ids, false, `Tagesgeschenk${r.serie > 1 ? " · Tag " + r.serie : ""}`, "tag"); } } }, "Gratis abholen") : null));
 }
 function oeffnen(ids, istAlpha, titel, art = "normal"){
+  notiere("booster", "Packung geöffnet: " + (titel || "Booster"));
   const vorher = {}; for (const id of ids) vorher[id] = (vorher[id] || 0) + 1;
   const neu = id => S.anzahl(id) <= vorher[id];
   const af = Array.isArray(ids.alpha) ? ids.alpha : null;

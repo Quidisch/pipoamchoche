@@ -52,7 +52,7 @@ const REGELN = {
 const pwOk = p => Object.values(REGELN).every(r => r(p));
 
 function ansicht(name){
-  if (name !== "drin"){ onlineTeil(false); const l = document.getElementById("dOnlineLink"); if (l) l.hidden = true; }
+  if (name !== "drin"){ onlineTeil(false); for (const id of ["dOnlineLink", "dKartenLink"]){ const l = document.getElementById(id); if (l) l.hidden = true; } }
   zeigen($("#laden"), false);
   for (const id of ["aus", "formulare", "bestaetigen", "drin"]) zeigen($("#" + id), false);
   const formular = ["an", "reg", "reset"].includes(name);
@@ -162,7 +162,7 @@ async function main(){
     ansicht("drin");
     $("#dMail").textContent = user.email; $("#dMail2").textContent = user.email;
     $("#dName").textContent = user.displayName || "Dein Konto";
-    $("#dOnlineLink").hidden = !(user.emailVerified && ADMIN.includes(String(user.email || "").toLowerCase()));
+    $("#dOnlineLink").hidden = $("#dKartenLink").hidden = !(user.emailVerified && ADMIN.includes(String(user.email || "").toLowerCase()));
     teilZeigen(); inhalte();
     $("#fName").name.value = user.displayName || "";
     lookZeigen();
@@ -186,7 +186,7 @@ async function main(){
 main();
 
 /* ---------- Kontoübersicht: eigene Inhalte aus dem Browserspeicher (mit dem Konto abgeglichen) ---------- */
-const TEILE = ["uebersicht", "favoriten", "einkaufsliste", "tafeln", "klassenlisten", "einstellungen", "online"];
+const TEILE = ["uebersicht", "favoriten", "einkaufsliste", "tafeln", "klassenlisten", "einstellungen", "online", "karten"];
 /* Pipo 20.12.2026: nur der Admin sieht «Wer ist online» (site/konto/wer-online.js, Lesen nur per firestore.rules admin()) */
 const ADMIN = ["ph.wetter@bluewin.ch", "ph.wetter@icloud.com"];
 let onlineStopp = null;
@@ -196,11 +196,16 @@ function onlineTeil(an){
   onlineStopp = () => {};
   import("./wer-online.js?v=2").then(m => { if (onlineStopp) onlineStopp = m.starten(document.getElementById("lOnline")); }).catch(() => { onlineStopp = null; });
 }
+/* Pipo 23.12.2026: Protokoll des Kartenspiels, ebenfalls nur für den Admin; bei jedem Öffnen neu geladen */
+function kartenTeil(){
+  import("./karten-protokoll.js?v=1").then(m => m.zeigen(document.getElementById("lKarten"))).catch(e => console.warn(e));
+}
 function teilZeigen(){
   let t = location.hash.slice(1); if (!TEILE.includes(t)) t = "uebersicht";
   document.querySelectorAll("[data-bereich]").forEach(s => { s.hidden = s.dataset.bereich !== t; });
   document.querySelectorAll(".kmenu [data-teil]").forEach(a => { if (a.dataset.teil === t) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   onlineTeil(t === "online" && !$("#dOnlineLink").hidden);
+  if (t === "karten" && !$("#dKartenLink").hidden) kartenTeil();
 }
 addEventListener("hashchange", () => { if (!$("#drin").hidden) teilZeigen(); });
 

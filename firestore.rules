@@ -646,6 +646,21 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Kartenspiel: Protokoll für Herrn Wetter (Pipo 23.12.2026, site/karten/online.js + site/konto/karten-protokoll.js).
+    // Jedes Gerät schreibt nur neue Einträge unter der eigenen Kennung. Lesen und löschen NUR der Admin.
+    match /kartenProtokoll/{id} {
+      allow list: if admin() && request.query.limit <= 500;
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(["u", "n", "k", "w", "t"])
+                    && request.resource.data.keys().hasAll(["u", "n", "k", "w", "t"])
+                    && request.resource.data.u == request.auth.uid
+                    && request.resource.data.n is string && request.resource.data.n.size() <= 20
+                    && request.resource.data.k in ["da", "start", "sieg", "verloren", "remis", "booster", "tausch", "lektion"]
+                    && request.resource.data.w is string && request.resource.data.w.size() <= 120
+                    && request.resource.data.t == request.time;
+      allow delete: if admin();
+    }
+
     // Alles, was oben nicht ausdrücklich erlaubt ist, bleibt verboten.
     match /{rest=**} {
       allow read, write: if false;
