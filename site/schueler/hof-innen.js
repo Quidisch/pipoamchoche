@@ -146,6 +146,8 @@
   const ZAUN_KOSTEN = { holz: 10 };
   function zaunKnopf(p, b, def, cx, cy, danach){
     const ts = TIERSTALL[def.id]; if (!ts || b.zaun) return null; const { S, arbeit, log, hinweis } = I();
+    /* Pipo 23.12.: Herr Wetter baut direkt, ohne Aufgaben und Material */
+    if (I().chef()) return { t: "Zuerst einen Zaun bauen", sub: `Ohne Aufgaben: danach könnt ihr ${ts[2]} kaufen`, go: () => { b.zaun = true; S.tiere = S.tiere || []; I().speichern(); setTimeout(I().tiereNeu, 50); hinweis(`Der Zaun steht! Jetzt könnt ihr ${ts[2]} kaufen.`, true); danach(); } };
     const fehlt = Object.entries(ZAUN_KOSTEN).find(([k, v]) => (S.lager[k] || 0) < v);
     return { t: "Zuerst einen Zaun bauen", sub: fehlt ? `Zu wenig ${D().SACHEN[fehlt[0]].name} (${ZAUN_KOSTEN[fehlt[0]]} nötig)` : `10 Holz + 2 Aufgaben: danach könnt ihr ${ts[2]} kaufen`, nein: fehlt && `Zu wenig ${D().SACHEN[fehlt[0]].name}: ${ZAUN_KOSTEN[fehlt[0]]} nötig`,
       go: () => arbeit(cx, cy, () => { for (const [k, v] of Object.entries(ZAUN_KOSTEN)) S.lager[k] -= v; b.zaun = true; S.tiere = S.tiere || [];

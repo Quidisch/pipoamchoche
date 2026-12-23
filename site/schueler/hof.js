@@ -1934,13 +1934,30 @@
   /* Testmodus (nur in Pipos Testdatei, window.KH_TEST): sofort bauen, kein Bauland freimachen, keine Abstimmung */
   const TEST = () => !!window.KH_TEST;
   const sofort = (pid, id, stufe, aus) => { S.bau[pid] = { id, stufe, fertig: true, glanz: 100, t: jetzt(), aus: aus || [] }; log(S.ich, `hat ${gebDef(id).name} gebaut (Test)`); speichern(); setTimeout(tiereNeu, 30); zu(); oben(); };
+  /* Pipo 23.12. «Herr Wetter kann direkt bauen ohne Aufgaben»: kein Abstimmen, keine Aufgaben, kein Material; Level und Platzgrösse gelten weiter.
+     Gilt für Pipos Konto oder für den Namen Herr Wetter nach dem Passwort (einmal pro Gerät), denn den Namen «HerrWetter» könnte auch ein Kind wählen. */
+  const CHEF_KEY = KEY + ".chef";
+  const chef = () => { try { return pipoKonto() || (pipoName(S.ich) && localStorage.getItem(CHEF_KEY) === LEHRER_HASH); } catch (e){ return false; } };
+  const chefKnopf = p => chef() || !pipoName(S.ich) ? [] : [{ t: "Direkt bauen", sub: "Einmal das Passwort von Herrn Wetter eingeben", go: () => chefMenu(p) }];
+  function chefMenu(p){
+    menu("Direkt bauen", `<p>Danach baust du auf diesem Gerät ohne Aufgaben.</p><div class="kh-nein"><input type="password" placeholder="Passwort von Herrn Wetter" aria-label="Passwort von Herrn Wetter"><button class="kh-knopf klein" data-act="chef"><b>Weiter</b></button></div><p class="kh-warn" hidden></p>`, []);
+    const m = ov.querySelector(".kh-menu"), ein = m.querySelector("input"), w = m.querySelector(".kh-warn");
+    const los = async () => { if ((await sha(ein.value.trim())) !== LEHRER_HASH){ w.hidden = false; w.textContent = "Falsches Passwort."; return; } try { localStorage.setItem(CHEF_KEY, LEHRER_HASH); } catch (e){} platzMenu(p); };
+    m.querySelector("[data-act=chef]").onclick = los; ein.onkeydown = e => { if (e.key === "Enter") los(); }; ein.focus();
+  }
+  function direktBauen(p, id, stufe){
+    const { beitrag, vorschlag, ...alt } = S.bau[p.id] || {}, def = gebDef(id); if (vorschlag) alt.von = vorschlag.von;
+    S.bau[p.id] = { ...alt, id, stufe, fertig: true, glanz: 100, t: jetzt() }; S.hind = S.hind || {}; S.hind[p.id] = 0; S.xp += 40 * stufe;
+    levelPruefen(); speichern(); setTimeout(tiereNeu, 50); zu(); oben(); hinweis(stufe > 1 ? `${def.name} ist jetzt auf Stufe ${stufe}.` : `${def.name} steht!`, true);
+    for (let i = 0; i < 6; i++) funken((p.x + Math.random() * p.w) * T, (p.y + Math.random() * p.h) * T, "#f0c040");
+  }
   const hindernis = p => { if (TEST()) return 0; S.hind = S.hind || {}; if (S.hind[p.id] == null) S.hind[p.id] = p.strand || p.id === "rat" || ["p0", "w1", "p1", "p2", "p3", "p4", "p6", "n13_mitte"].includes(p.id) ? 0 : Math.max(2, Math.round(p.w * p.h / 2.5)); return S.hind[p.id]; };
   const hindArt = (p, k) => { let h = 0; for (const c of p.id) h = h * 31 + c.charCodeAt(0); return (h + k * 7) % 3; };   /* 0 Baum, 1 Stein, 2 Busch */
   function hindernisMenu(p){
     const n = hindernis(p), art = hindArt(p, n - 1), was = ["einen Baum fällen", "einen Felsen wegräumen", "einen Busch ausgraben"][art], ware = art === 1 ? "stein" : "holz";
     menu("Bauland freimachen", `<p>Noch <b>${n}</b> ${n === 1 ? "Hindernis" : "Hindernisse"}. Räumt sie weg, dann könnt ihr bauen.</p>`,
       [{ t: was[0].toUpperCase() + was.slice(1), sub: `1 Aufgabe = +${art === 2 ? 1 : 2} ${art === 1 ? "Stein" : "Holz"}`, go: () => arbeit((p.x + p.w / 2) * T, (p.y + p.h) * T + 4, () => { S.hind[p.id] = Math.max(0, hindernis(p) - 1); gib(ware, art === 2 ? 1 : 2); S.rang[S.ich] = (S.rang[S.ich] || 0) + 1; if (!S.hind[p.id]){ log(S.ich, "hat einen Bauplatz freigemacht"); hinweis("Der Bauplatz ist frei! Jetzt kann die Klasse hier etwas bauen.", true); } }, 4, () => S.hind[p.id] ? hindernisMenu(p) : bauKatalog(p)) },
-       { t: "Mit Sternen freimachen", sub: "5 ★: Der Bautrupp räumt alles weg", go: async () => { const M = window.KlassenHofMehr; if (!M || !(await M._ausgeben(5))){ hinweis("Zu wenig Sterne."); return; } const k = hindernis(p); S.hind[p.id] = 0; S.lager.holz = (S.lager.holz || 0) + k; S.rang[S.ich] = (S.rang[S.ich] || 0) + 2; log(S.ich, "hat mit Sternen einen Bauplatz freigemacht"); for (let i = 0; i < 4; i++) funken((p.x + Math.random() * p.w) * T, (p.y + Math.random() * p.h) * T, "#c8955a"); speichern(); oben(); bauKatalog(p); } }]);
+       { t: "Mit Sternen freimachen", sub: "5 ★: Der Bautrupp räumt alles weg", go: async () => { const M = window.KlassenHofMehr; if (!M || !(await M._ausgeben(5))){ hinweis("Zu wenig Sterne."); return; } const k = hindernis(p); S.hind[p.id] = 0; S.lager.holz = (S.lager.holz || 0) + k; S.rang[S.ich] = (S.rang[S.ich] || 0) + 2; log(S.ich, "hat mit Sternen einen Bauplatz freigemacht"); for (let i = 0; i < 4; i++) funken((p.x + Math.random() * p.w) * T, (p.y + Math.random() * p.h) * T, "#c8955a"); speichern(); oben(); bauKatalog(p); } }, ...chefKnopf(p)]);
   }
   function versetzen(p){
     const b = S.bau[p.id], def = gebDef(b.id);
@@ -2005,16 +2022,16 @@
   }
   function platzMenu(p, opt){
     const b = S.bau[p.id], cx = (p.x + p.w / 2) * T, cy = (p.y + p.h) * T + 6;
-    if (!b && hindernis(p) > 0){ hindernisMenu(p); return; }
+    if (!b && hindernis(p) > 0 && !chef()){ hindernisMenu(p); return; }
     if (!b){ bauKatalog(p); return; }
-    const def = gebDef(b.id);
+    const def = gebDef(b.id), direkt = chef() ? [{ t: "Direkt fertig bauen", sub: "Ohne Aufgaben und ohne Material", go: () => direktBauen(p, b.id, b.stufe) }] : chefKnopf(p);
     /* Pipo 17.12.: «um etwas Neues zu bauen, muss ein anderes Kind Ja sagen, oder wenn niemand 24 h Ja sagt, wird es auch gebaut» */
     if (vorschlagOffen(b)){
       const v = b.vorschlag, rest = Math.max(1, Math.ceil((v.t + 864e5 - jetzt()) / 36e5)), mein = v.von === S.ich;
       const ja = zahl0(v.ja), nein = zahl0(v.nein), gleich = Object.values(S.bau).filter(x => x.id === b.id && x !== b).length, ichJa = !!(v.ja || {})[S.ich], ichNein = !!(v.nein || {})[S.ich];
       menu(`Abstimmung: ${def.name}`, `<div class="kh-tkopf"><img src="${gebUrl(def)}" alt=""><div><p>Vorschlag von <b>${E(v.von === S.ich ? "dir" : nameZeig(v.von))}</b>.${gleich ? ` Schon ${gleich} im Dorf.` : ""}</p><p><b>${ja} Ja</b> · <b>${nein} Nein</b> · noch ${rest} Std.</p><p class="kh-klein">${JA_NOETIG} Ja = bauen, ${NEIN_NOETIG} Nein = Platz frei.</p></div></div>`,
-        mein ? [{ t: "Vorschlag zurückziehen", sub: "Der Bauplatz wird wieder frei", go: () => { delete S.bau[p.id]; log(S.ich, `hat den Vorschlag ${def.name} zurückgezogen`); speichern(); zu(); } }]
-          : [{ t: ichJa ? "Du hast Ja gesagt" : "Ja, bauen wir!", sub: `${ja} von ${JA_NOETIG} Ja`, nein: ichJa ? "Du hast schon Ja gesagt" : "", go: () => { stimmen(p, S.ich, true); S.rang[S.ich] = (S.rang[S.ich] || 0) + 1; speichern(); platzMenu(p); } },
+        mein ? [...direkt, { t: "Vorschlag zurückziehen", sub: "Der Bauplatz wird wieder frei", go: () => { delete S.bau[p.id]; log(S.ich, `hat den Vorschlag ${def.name} zurückgezogen`); speichern(); zu(); } }]
+          : [...direkt, { t: ichJa ? "Du hast Ja gesagt" : "Ja, bauen wir!", sub: `${ja} von ${JA_NOETIG} Ja`, nein: ichJa ? "Du hast schon Ja gesagt" : "", go: () => { stimmen(p, S.ich, true); S.rang[S.ich] = (S.rang[S.ich] || 0) + 1; speichern(); platzMenu(p); } },
              { t: ichNein ? "Du hast Nein gesagt" : "Nein, lieber nicht", sub: `${nein} von ${NEIN_NOETIG} Nein`, nein: ichNein ? "Du hast schon Nein gesagt" : "", go: () => { stimmen(p, S.ich, false); if (S.bau[p.id]) platzMenu(p); else zu(); } }]);
       return;
     }
@@ -2022,7 +2039,7 @@
     if (!b.fertig){
       const need = kostenVon(def, b.stufe), fehlt = Object.keys(need).filter(k => (b.beitrag[k] || 0) < need[k] && (S.lager[k] || 0) > 0);
       menu(`${def.name}${b.stufe > 1 ? ` · Stufe ${b.stufe}` : ""} wird gebaut`, `<p>Bring Sachen, dafür gibt es Baupunkte.</p>${bedarfHtml(def, b)}`,
-        [{ t: "Sachen bringen", sub: "1 Aufgabe = bis zu 5 Stück", nein: !fehlt.length && "Im Lager fehlt, was noch gebraucht wird", go: () => arbeit(cx, cy, () => {
+        [...direkt, { t: "Sachen bringen", sub: "1 Aufgabe = bis zu 5 Stück", nein: !fehlt.length && "Im Lager fehlt, was noch gebraucht wird", go: () => arbeit(cx, cy, () => {
           let n = 5; for (const k of Object.keys(need)){ const m = Math.min(n, need[k] - (b.beitrag[k] || 0), S.lager[k] || 0); if (m > 0){ b.beitrag[k] = (b.beitrag[k] || 0) + m; S.lager[k] -= m; n -= m; S.rang[S.ich] = (S.rang[S.ich] || 0) + m; } if (!n) break; }
           /* Pipo 19.12. «wie kann man 0 Sachen bringen»: während der Aufgabe hat jemand anders schon alles gebracht oder das Lager geleert → keine 0-Meldung */
           if (n === 5){ hinweis(b.fertig || Object.keys(need).every(k => (b.beitrag[k] || 0) >= need[k]) ? "Schon alles da: jemand war schneller." : "Im Lager fehlt jetzt, was noch gebraucht wird."); return; }
@@ -2048,7 +2065,7 @@
     if (REIN) knopf.unshift(REIN);
     /* Pipo 17.12.: Versetzen dürfen alle, Abreissen nur Herr Wetter (Passwort) */
     if (!def.fest){ knopf.push({ t: "Versetzen", sub: "Auf einen anderen freien Bauplatz", go: () => versetzen(p) }); knopf.push({ t: "Abreissen", sub: b.von === S.ich ? "Dein Vorschlag: die Hälfte kommt zurück" : "Nur wer es vorgeschlagen hat", go: () => abreissen(p) }); }
-    if (naechst) knopf.push({ t: `Ausbauen auf Stufe ${b.stufe + 1}`, sub: Object.entries(naechst).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", "), nein: lv() < def.lv + b.stufe * 2 && `Erst ab Level ${def.lv + b.stufe * 2}`, go: () => { if (TEST()) return sofort(p.id, def.id, b.stufe + 1, b.aus); S.bau[p.id] = { id: def.id, stufe: b.stufe + 1, fertig: false, beitrag: {}, aus: b.aus }; log(S.ich, `hat den Ausbau von ${def.name} begonnen`); speichern(); zu(); } });
+    if (naechst) knopf.push({ t: `Ausbauen auf Stufe ${b.stufe + 1}`, sub: chef() ? "Ohne Aufgaben und ohne Material" : Object.entries(naechst).map(([k, v]) => `${v} ${D().SACHEN[k].name}`).join(", "), nein: lv() < def.lv + b.stufe * 2 && `Erst ab Level ${def.lv + b.stufe * 2}`, go: () => { if (TEST()) return sofort(p.id, def.id, b.stufe + 1, b.aus); if (chef()) return direktBauen(p, def.id, b.stufe + 1); S.bau[p.id] = { id: def.id, stufe: b.stufe + 1, fertig: false, beitrag: {}, aus: b.aus, ...(b.zaun ? { zaun: true } : {}), ...(b.von ? { von: b.von } : {}) }; log(S.ich, `hat den Ausbau von ${def.name} begonnen`); speichern(); zu(); } });
     if (def.id === "rathaus"){
       const GR = [["Aufgaben", /Bestelltafel|Wochenziel|Dorfmarkt|Sternenladen|Helfer|Bestellung/], ["Dorfleben", /Dorffest|Bote|Tierpark|Museum|Fischbuch|Fest/i], ["Erfolge", /Abzeichen|Pokal|Rangliste/], ["Gebäude", /Ausbauen|Putzen|Versetzen|Abreissen|Herrn Wetter/]];
       for (const k of knopf) if (k !== REIN){ const g = GR.find(([, re]) => re.test(k.t)); k.gruppe = g ? g[0] : "Weiteres"; }
@@ -2339,9 +2356,9 @@
       const nicht = zu ? `ab Level ${d.lv}` : !passt ? "Platz zu klein" : schon ? `schon ${MAX_GLEICH} Mal gebaut` : "";
       return `<button class="kh-geb${nicht ? " zu" : ""}" data-geb="${d.id}" ${nicht ? `data-nein="${E(nicht)}"` : ""}><img src="${gebUrl(d)}" alt=""><b>${E(d.name)}</b><small>${nicht || (anz ? `${anz} von ${MAX_GLEICH} gebaut` : E(d.macht))}</small>${d.geh ? `<span class="kh-zoo">Tierpark</span>` : ""}<span class="kh-kost">${Object.entries(d.kosten).map(([k, v]) => `<span><img src="${symbolUrl(k)}" alt="">${v}</span>`).join("")}</span></button>`;
     }).join("");
-    menu("Was baut die Klasse hier?", `<p>Platz ${p.w} × ${p.h}. Wähle ein Gebäude, die Klasse stimmt ab.</p>${tabs}<div class="kh-gebs">${liste}</div>`, [], true);
+    menu("Was baut die Klasse hier?", `<p>Platz ${p.w} × ${p.h}. ${chef() ? "Wähle ein Gebäude, es steht sofort." : "Wähle ein Gebäude, die Klasse stimmt ab."}</p>${tabs}<div class="kh-gebs">${liste}</div>`, chefKnopf(p), true);
     ov.querySelectorAll("[data-kat]").forEach(b => b.onclick = () => bauKatalog(p, b.dataset.kat));
-    ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); if (Object.values(S.bau).filter(x => x.id === b.dataset.geb).length >= MAX_GLEICH){ hinweis(`${gebDef(b.dataset.geb).name} gibt es schon ${MAX_GLEICH} Mal (mit Vorschlägen).`, true); return; } const mv = meinVorschlag(); if (mv){ hinweis(`Du hast schon einen Vorschlag offen: ${gebDef(S.bau[mv.id].id).name}.`, true); return; } S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
+    ov.querySelectorAll("[data-geb]").forEach(b => b.onclick = () => { if (TEST()) return sofort(p.id, b.dataset.geb, 1); if (Object.values(S.bau).filter(x => x.id === b.dataset.geb).length >= MAX_GLEICH){ hinweis(`${gebDef(b.dataset.geb).name} gibt es schon ${MAX_GLEICH} Mal (mit Vorschlägen).`, true); return; } if (chef()) return direktBauen(p, b.dataset.geb, 1); const mv = meinVorschlag(); if (mv){ hinweis(`Du hast schon einen Vorschlag offen: ${gebDef(S.bau[mv.id].id).name}.`, true); return; } S.bau[p.id] = { id: b.dataset.geb, stufe: 1, fertig: false, beitrag: {}, vorschlag: { von: S.ich, t: jetzt() } }; log(S.ich, `schlägt vor: ${gebDef(b.dataset.geb).name} bauen`); speichern(); zu(); platzMenu(p); });
   }
   /* Deko und Strassenlaternen versetzen: aufheben, dann auf eine freie Wiese tippen (sonst kommt es ins Dekolager, es geht nichts verloren) */
   let dekoUmzug = null;
@@ -2781,7 +2798,7 @@
   window.KlassenHof = { open, close, offen: () => !!ov, bild, _namenPruefen: () => ov && namenPruefen(), _neuGeladen: neuGeladen, _lagerAbgleich: lagerAbgleich, _echte: echte, _S: () => S, _cam: () => ({ x: cam.x, y: cam.y, Z }), _schau: (x, y) => { cam.x = x; cam.y = y; kamera(0, 0); },
     _cam: () => ({ ...cam, Z }),
     _weg: (a, b, c, d) => wegSuchen(a, b, c, d),
-    _innen: () => ({ pipoStill, pipoName, laufBild, inGroesse, figurVon, dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
+    _innen: () => ({ chef, pipoStill, pipoName, laufBild, inGroesse, figurVon, dekoName, gebX, gebY, lampen, tierMenu, nameZeig, kindMenu, erklaer, fehltText, tierSprite, bodenTyp, wasDa, felsBild, lehrerOk: async pw => (await sha(pw)) === LEHRER_HASH, S, gebaeudeBild, versetzen, einrichten, lv, menu, zu, aufgabe, arbeit, gib, log, speichern, oben, hinweis, funken, zahl, symbolUrl, dekoUrl, tierUrl, kindUrl, E, sauber, gebDef, glanz, tierGlueck, feldStufe, pflanzeDef, tierArt, jetzt, levelPruefen, leute: () => leute, tiere: () => tiere, PLAETZE, FELDER, T, KLASSE, ICH_AUS, fischWuerfeln, fischCm, fangBuchen, fischImg, unanstaendig, ov: () => ov, R, rnd: () => Math.random(),
       XA, YA, ALT, WEG, BACH, hash2, noise, K, WASSER, lauf,
       baumBild, steinBild, buschBild, werkzeugArm, wzWinkel, kind, npcUrl, leinwand, umriss, kreis, oval, linie, pixText, wasDa, dekoBild, gehegeTyp, bereich, tiereNeu, tierMenu, platzMenu, serie: () => serie, LAND, WW, WH, MAXSTUFE }), _T: () => tiere, _tier: id => tierSprite(id, 0, false).toDataURL(), _vor: min => { for (const f of Object.values(S.felder)) if (f.t0) f.t0 -= min * 60000; speichern(); } };
 })();
