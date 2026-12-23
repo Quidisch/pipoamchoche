@@ -178,7 +178,18 @@
   HofTierbilder.FARBEN = { kuh: { B: "#f4f0e8", L: "#e4dccf", D: "#4a3a32", N: "#f0a8a8", P: "#3a2e2a", H: "#e0d0a8" }, schaf: { B: "#f4efe4", L: "#ddd5c6", D: "#3a3234", G: "#ffffff" }, schwein: { B: "#f4a8a0", L: "#f8c0b8", D: "#b86a68", N: "#d87a78" } };
   const euter = (z, o, u, l) => { z.r(l - 7, u + 1, 3, 1, "R"); };
   setz({
-    kuh: Q({ l: 18, d: 8, b: 4, k: ["rind", -6, -14], h: "rind", hx: 2, t: "quaste", m: "flecken", nah: euter, n: 5, kopf: (z, x, y) => { z.r(x + 4, y + 1, 2, 3, "P"); z.p(x + 6, y + 1, "P"); z.p(x + 7, y + 1, "P"); } }),
+    kuh: z => { /* Pipo 23.12. «die Kuh musst du nochmals neu zeichnen»: von Hand gezeichnet – breites rosa Maul, Blesse, Hörner, Ohr, grosse Flecken, Euter, Schwanz mit Quaste */
+      const y = z.dy, nick = z.geht ? y : z.f, s = z.geht ? [0, 1, 0, -1][z.ph] : z.f;
+      const lauf = (x, k, fern) => { const v = z.geht ? [-2, 0, 2, 0][(z.ph + k) % 4] : 0, hoch = z.geht && (z.ph + k) % 4 === 3 ? 1 : 0, c = fern ? "F" : "B";
+        z.r(x, -8 + y, 3, 4 - y, c); z.w([[x, -5], [x + v, -2 - hoch]], c, 3); z.r(x + v, -1 - hoch, 3, 2, "K2"); if (!fern) z.r(x + v + 2, -4 - hoch, 1, 3, "L"); };
+      z.C.K2 = "#3a2a24"; z.C.F = "#b8ab9c"; z.C.L = "#d9cfc0"; z.C.P = "#352a28"; z.C.D = "#241c1c"; z.C.N = "#f2a6a4"; z.C.S = "#d07c80";
+      lauf(5, 2, 1); lauf(15, 0, 1);
+      z.w([[21, -16 + y], [22, -14 + y], [22 + s, -8 + y]], "B"); z.r(21 + s, -8 + y, 3, 3, "P"); z.p(22 + s, -5 + y, "P");
+      z.r(12, -6 + y, 6, 3, "N"); z.r(13, -3 + y, 1, 1, "S"); z.r(16, -3 + y, 1, 1, "S"); z.r(12, -4 + y, 6, 1, "S");
+      z.s(["..BBBBPPPPPBBBBBPPPP.", "BBBBBPPPPPPPBBBBPPPPP", "BBBBBPPPPPPPBBBBBPPPP", "BBPPBPPPPPPPBBBBBBPPB", "BPPPPBPPPPPBBBBBBBBBB", "BPPPPBBPPPBBBBPPBBBBB", "BBPPBBBBBBBBBPPPPBBBB", "BBBBBBBBBBBBBPPPPBBBB", "LBBBBBBBBBBBBBPPBBBBL", ".LLLLLLLLLLL...LLLLL."], 0, -16 + y);
+      lauf(1, 0); lauf(18, 2); z.r(17, -8 + y, 4, 2, "B");
+      z.s(["..H...H...", "..HH.HH...", "..PBBBP.PP", ".PPBBKBPPP", ".PPBBKBPP.", "BBBBBPPPP.", "NNNNBBPPP.", "NSNNBBPP..", "NNNNNBB...", ".SSSS....."], -7, -20 + nick);
+    },
     ziege: Q({ l: 12, d: 6, b: 5, k: ["ziege", -5, -15], h: "ziege", t: "wedel", n: 3 }),
     esel: Q({ l: 15, d: 7, b: 6, k: ["esel", -7, -20], t: "quaste", n: 4, maehne: 1 }),
     zwergesel: Q({ l: 12, d: 6, b: 4, k: ["esel", -7, -17], t: "quaste", n: 4, maehne: 1, nah: (z, o) => z.r(3, o, 1, 4, "D") }),
@@ -691,7 +702,7 @@
   for (const id of "nilpferd mantarochen mondfisch".split(" ")) GROESSE[id] = 1.25;
   for (const id of "elefant nashorn walross seekuh moschusochse".split(" ")) GROESSE[id] = 1.2;
   for (const id of "giraffe eisbaer pferd gaur wisent elch trampeltier dromedar walhai hai hammerhai krokodil thunfisch bueffel".split(" ")) GROESSE[id] = 1.15;
-  for (const id of "kuh takin braunbaer gorilla okapi zebra schabrackentapir tapir wasserbueffel hochlandrind schwertfisch beluga strauss".split(" ")) GROESSE[id] = 1.1;
+  for (const id of "takin braunbaer gorilla okapi zebra schabrackentapir tapir wasserbueffel hochlandrind schwertfisch beluga strauss".split(" ")) GROESSE[id] = 1.1;
   for (const id of "wolf leopard jaguar panther gepard schneeleopard hyaene streifenhyaene wildschwein wollschwein luchs reh gaemse ziege angoraziege schneeziege muntjak hund schimpanse orang bonobo mandrill seeloewe robbe emu kasuar kaiserpinguin kragenbaer sonnenbaer lippenbaer wels stoer riesenschildkroete antilope wallaby schwein kaenguru alpaka".split(" ")) GROESSE[id] = .9;
   for (const id of "nebelparder dingo wildhund karakal serval warzenschwein pony zwergesel capybara gibbon baumkaenguru wombat storch kranich graureiher purpurreiher loeffler schuhschnabel pelikan flamingo hoeckerschwan pfau waran shetlandpony stachelschwein erdferkel dachs biber kaiman barrakuda faultier otter panda".split(" ")) GROESSE[id] = .8;
   for (const id of "zwergziege minischwein truthahn gans fuchs polarfuchs waschbaer rotpanda nasenbaer binturong fischkatze japanmakak stumpfnasenaffe katta vari rotvari kronensifaka kapuziner koala adler bartgeier fischadler beutelteufel pinguin hecht lachs meeresschildkroete schuppentier leguan muraene krake quokka guerteltier rochen".split(" ")) GROESSE[id] = .75;
