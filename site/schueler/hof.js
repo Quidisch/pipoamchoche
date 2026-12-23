@@ -1020,6 +1020,8 @@
   /* Pipo 20.12.: «hier sollen sechs Bauplätze sein, der Weg stört» → kein Wegstück mehr rechts der Brücke (y −8), Landstück 13 links vom Weg hat 2 × 3 Plätze.
      Das alte Wegstück zählt oben beim Verteilen noch mit, damit die Platz-Ids (und was darauf gebaut ist) gleich bleiben. */
   { const p = PLAETZE.find(q => q.land === 13 && q.x === 24 && q.y === -10); if (p) p.x = 23; PLAETZE.push({ id: "n13_mitte", x: 28, y: -10, w: 4, h: 4, land: 13 }); }
+  /* Pipo 23.12.: «auch hier Bauland» → zweite Reihe auf der Wiese links der Felder (Landstück 14), ohne Hindernisse; y 11 bleibt frei für die Laternen */
+  for (const [i, x, w] of [[0, -27, 4], [1, -22, 4], [2, -17, 4], [3, -12, 4], [4, -7, 4], [5, -2, 2]]) PLAETZE.push({ id: "n14_wiese" + i, x, y: 8, w, h: 3, land: 14, frei: 1 });
   /* Bauplätze am Strand (3 × 2): für Strandgebäude (hof-strand.js) */
   [-26, -22, -18, -14, -8, -4, 2, 6, 12, 16, 24, 35, 39, 43].forEach((x, i) => PLAETZE.push({ id: "s" + i, x, y: STRAND_Y + 1, w: 3, h: 2, strand: 1 }));
   const WASSER = []; for (let y = YA; y < MH; y++) for (let x = XA; x < MW; x++) if (bodenTyp(x, y) === "wasser") WASSER.push([x, y]);
@@ -1951,7 +1953,7 @@
     levelPruefen(); speichern(); setTimeout(tiereNeu, 50); zu(); oben(); hinweis(stufe > 1 ? `${def.name} ist jetzt auf Stufe ${stufe}.` : `${def.name} steht!`, true);
     for (let i = 0; i < 6; i++) funken((p.x + Math.random() * p.w) * T, (p.y + Math.random() * p.h) * T, "#f0c040");
   }
-  const hindernis = p => { if (TEST()) return 0; S.hind = S.hind || {}; if (S.hind[p.id] == null) S.hind[p.id] = p.strand || p.id === "rat" || ["p0", "w1", "p1", "p2", "p3", "p4", "p6", "n13_mitte"].includes(p.id) ? 0 : Math.max(2, Math.round(p.w * p.h / 2.5)); return S.hind[p.id]; };
+  const hindernis = p => { if (TEST()) return 0; S.hind = S.hind || {}; if (S.hind[p.id] == null) S.hind[p.id] = p.strand || p.frei || p.id === "rat" || ["p0", "w1", "p1", "p2", "p3", "p4", "p6", "n13_mitte"].includes(p.id) ? 0 : Math.max(2, Math.round(p.w * p.h / 2.5)); return S.hind[p.id]; };
   const hindArt = (p, k) => { let h = 0; for (const c of p.id) h = h * 31 + c.charCodeAt(0); return (h + k * 7) % 3; };   /* 0 Baum, 1 Stein, 2 Busch */
   function hindernisMenu(p){
     const n = hindernis(p), art = hindArt(p, n - 1), was = ["einen Baum fällen", "einen Felsen wegräumen", "einen Busch ausgraben"][art], ware = art === 1 ? "stein" : "holz";
