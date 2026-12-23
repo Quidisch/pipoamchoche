@@ -190,8 +190,8 @@
     const { R } = I(); let n = 0;
     for (const a of I().tiere()){ if (a.id !== "ente" || !a.wild) continue; if (n++ % 2) continue;
       a._spur = a._spur || []; const l = a._spur[a._spur.length - 1]; if (!l || Math.hypot(l[0] - a.x, l[1] - a.y) > 1.2) a._spur.push([a.x, a.y]); if (a._spur.length > 40) a._spur.shift();
-      for (let k = 0; k < 3; k++){ const p = a._spur[Math.max(0, a._spur.length - 1 - (k + 1) * 9)] || [a.x - 6 * (k + 1), a.y]; const x = Math.round(p[0]) - 4, y = Math.round(p[1]) + (k % 2), wob = Math.floor(t / 300 + k) % 2;
-        objekte.push({ y: y + 1, d: () => { R(g, x, y - 3 + wob, 3, 2, "#f0d040"); R(g, x - 1, y - 4 + wob, 2, 2, "#f8e060"); R(g, x - 2, y - 3 + wob, 1, 1, "#e88a30"); R(g, x - 1, y - 4 + wob, 1, 1, "#2a2a2e"); R(g, x - 1, y - 1, 4, 1, "rgba(220,240,255,.5)"); } }); } }
+      for (let k = 0; k < 3; k++){ const p = a._spur[Math.max(0, a._spur.length - 1 - (k + 1) * 9)] || [a.x - 6 * (k + 1) * (a.sp ? 1 : -1), a.y], v = a._spur[Math.max(0, a._spur.length - 6 - (k + 1) * 9)] || p, re = Math.abs(p[0] - v[0]) > .5 ? p[0] > v[0] : a.sp; const x = Math.round(p[0]) - 1, Q = (dx, dy, w, h, f) => R(g, re ? x - dx - w + 1 : x + dx, y + dy, w, h, f), y = Math.round(p[1]) + (k % 2), wob = Math.floor(t / 300 + k) % 2;
+        objekte.push({ y: y + 1, d: () => { Q(0, -3 + wob, 3, 2, "#f0d040"); Q(-1, -4 + wob, 2, 2, "#f8e060"); Q(-2, -3 + wob, 1, 1, "#e88a30"); Q(-1, -4 + wob, 1, 1, "#2a2a2e"); Q(-1, -1, 4, 1, "rgba(220,240,255,.5)"); } }); } }
   }
 
   /* ================= 6 Klassen-Auftrag ================= */
@@ -274,7 +274,6 @@
     return evCache.art ? evCache : null;
   }
   const SELMA = { h: "#3a2a22", s: "#e8b890", t: "#7a3a8a", p: "#3a2a4a", hut: 2, hf: "#c83a5a" };
-  let tierBild = {};
   function evObjekte(objekte, g, t){
     const ev = evDinge(); if (!ev) return; const e = I().S.ereignis, { R, K, kind } = I();
     if (ev.art === "haendler"){ const [x, y] = ev.orte[0];
@@ -288,9 +287,9 @@
       for (const [lx, ly, f] of [[-7, -6, "#4e9a3a"], [-5, -10, "#3f7a30"], [-2, -9, "#56a843"], [2, -9, "#4e9a3a"], [5, -8, "#3f7a30"], [7, -4, "#56a843"], [-9, -3, "#3f7a30"]]){ R(g, x + lx - 1, y + ly - 1, 4, 3, K); R(g, x + lx, y + ly, 3, 2, f); }
       const k = Math.floor(t / 300 + i) % 2; R(g, x - 2, y - 20 - k, 4, 6, K); R(g, x - 1, y - 19 - k, 2, 4, "#f0c040"); R(g, x - 2, y - 13 - k, 4, 3, K); R(g, x - 1, y - 12 - k, 2, 1, "#f0c040"); } }); });
     if (ev.art === "tier" && !e.weg.tier && ev.tier){ const [x, y] = ev.orte[0] || [0, 0], id = ev.tier.art;
-      if (!tierBild[id]){ const im = new Image(); im.src = window.KlassenHof._tier(id); tierBild[id] = im; }
-      const im = tierBild[id], hop = Math.abs(Math.sin(t / 260)) * 2, dx = Math.round(Math.sin(t / 1700) * 8);
-      objekte.push({ y, d: () => { if (!im.complete) return; R(g, x + dx - 5, y, 10, 2, "rgba(0,0,0,.2)"); g.drawImage(im, Math.round(x + dx - im.width / 2), Math.round(y - im.height - hop)); const k = Math.floor(t / 400) % 2; R(g, x + dx - 1, y - im.height - 8 - k, 2, 4, "#f0c040"); R(g, x + dx - 1, y - im.height - 3 - k, 2, 1, "#f0c040"); } }); }
+      /* schaut immer in die Richtung, in die es läuft */
+      const im = I().inGroesse(I().tierSprite(id, 0, Math.cos(t / 1700) > 0), id), hop = Math.abs(Math.sin(t / 260)) * 2, dx = Math.round(Math.sin(t / 1700) * 8);
+      objekte.push({ y, d: () => { R(g, x + dx - 5, y, 10, 2, "rgba(0,0,0,.2)"); g.drawImage(im, Math.round(x + dx - im.width / 2), Math.round(y - im.height - hop)); const k = Math.floor(t / 400) % 2; R(g, x + dx - 1, y - im.height - 8 - k, 2, 4, "#f0c040"); R(g, x + dx - 1, y - im.height - 3 - k, 2, 1, "#f0c040"); } }); }
   }
   function evKlick(wx, wy){
     const ev = evDinge(); if (!ev) return false; const { S, menu, hinweis, log, speichern, oben, gib } = I(), e = S.ereignis;
