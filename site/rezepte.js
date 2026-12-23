@@ -532,7 +532,8 @@ RECIPES.forEach(r => { r.von ||= "Pipo"; });
 const AUTHORS = [...new Set(RECIPES.map(r => r.von))].sort((a, b) => a.localeCompare(b, "de"));
 /* Rezept-Felder: img = optionales Foto (z. B. "rezepte/focaccia.jpg"). */
 const TAGS = [...new Set(RECIPES.flatMap(r => r.tags))];
-const TILE_CATS = [...new Set(["Brot & Backen","Hauptgerichte","Suppen","Salate","Desserts","Getränke", ...TAGS])];
+/* Nur Kategorien, in denen es schon Rezepte gibt */
+const TILE_CATS = [...new Set(["Brot & Backen","Hauptgerichte","Suppen","Salate","Desserts","Getränke", ...TAGS])].filter(t => TAGS.includes(t));
 const art = (r, c) => r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : r.draw ? `<img class="draw" src="${esc(r.draw)}" alt="" loading="lazy">` : ic(c.icon);
 const anzahl = n => n === 0 ? "Bald mehr" : n === 1 ? "1 Rezept" : n + " Rezepte";
 /* Saison: season = "ganzjährig" oder Liste von Monaten 1–12, z. B. season:[9,10,11] für Herbst. */
@@ -554,7 +555,10 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
 /* Im Browser gespeichert: Mengen, Favoriten, Einkaufsliste */
-const state = { tag:null, von:null, q:"", fav:false, done:{},
+/* Abgehakte Zutaten und Schritte bleiben erhalten, solange der Tab offen ist (auch nach dem Neuladen) */
+const merk = { get(){ try{ return JSON.parse(sessionStorage.getItem("rezepte.haken")) || {}; }catch(e){ return {}; } },
+  set(){ try{ sessionStorage.setItem("rezepte.haken", JSON.stringify(state.done)); }catch(e){} } };
+const state = { tag:null, von:null, q:"", fav:false, zeit:null, done:merk.get(),
   factor: store.get("rezepte.mengen", {}),
   favs: store.get("rezepte.favoriten", []),
   shop: store.get("rezepte.einkauf", []),          /* [{id, n}] n = Menge (Personen/Blech) */
@@ -579,15 +583,24 @@ function fmt(n){
   return (whole ? whole : (f ? "" : "0")) + f;
 }
 
+/* Gesamtdauer in Minuten aus dem Text («ca. 1½ Std.», «2 Tage», «ca. 2 Std. + Einweichen») */
+function dauer(r){
+  const BR = { "¼":.25, "½":.5, "¾":.75 }; let min = 0;
+  for (const [, z, b, e] of r.time.matchAll(/(\d*)([¼½¾]?)\s*(Min|Std|Tag|Nacht)/g)) min += ((+z || 0) + (BR[b] || 0)) * { Min:1, Std:60, Tag:1440, Nacht:720 }[e];
+  return /Einweichen/.test(r.time) ? min + 480 : min;
+}
+const ZEITEN = [[30, "bis 30 Min."], [60, "bis 1 Std."], [120, "bis 2 Std."]];
+
 /* ---------- Übersicht ---------- */
 function renderTags(){
   const chip = (on, attr, label) => `<button class="chip" aria-pressed="${on}" ${attr}>${label}</button>`;
   const tags = ["Alle", ...TAGS, ...(state.tag && !TAGS.includes(state.tag) ? [state.tag] : [])];
   $("#tags").innerHTML =
-    `<h3>Kategorie</h3><div class="chips">` + tags.map(t => chip((t === "Alle" && !state.tag && !state.fav && !state.von) || t === state.tag, `data-tag="${esc(t)}"`, esc(t))).join("") + `</div>` +
+    `<h3>Kategorie</h3><div class="chips">` + tags.map(t => chip((t === "Alle" && !state.tag && !state.fav && !state.von && !state.zeit) || t === state.tag, `data-tag="${esc(t)}"`, esc(t))).join("") + `</div>` +
+    `<h3>Dauer</h3><div class="chips">` + ZEITEN.map(([m, t]) => chip(state.zeit === m, `data-zeit="${m}"`, t)).join("") + `</div>` +
     `<h3>Rezepte von</h3><div class="chips">` + AUTHORS.map(a => chip(state.von === a, `data-von="${esc(a)}"`, esc(a))).join("") + `</div>` +
     `<h3>Meine</h3><div class="chips">` + chip(state.fav, "data-favfilter", "Favoriten" + (state.favs.length ? " · " + state.favs.length : "")) + `</div>`;
-  const teile = [state.tag, state.von && "von " + state.von, state.fav && "Favoriten"].filter(Boolean);
+  const teile = [state.tag, state.zeit && ZEITEN.find(z => z[0] === state.zeit)[1], state.von && "von " + state.von, state.fav && "Favoriten"].filter(Boolean);
   $("#filter-label").textContent = teile.length ? teile.join(" · ") : "Filter";
   $("#filter").classList.toggle("aktiv", teile.length > 0);
 }
@@ -595,7 +608,7 @@ function setTag(t){ state.tag = t; state.fav = false; renderTags(); renderTiles(
 function filtered(){
   /* Suche findet auch die Kategorie («Brot» zeigt alle Brote) und ist unempfindlich für Akzente (é, à) */
   const n = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), q = n(state.q.trim());
-  return RECIPES.filter(r => (!state.tag || r.tags.includes(state.tag)) && (!state.fav || isFav(r.id)) && (!state.von || r.von === state.von) &&
+  return RECIPES.filter(r => (!state.tag || r.tags.includes(state.tag)) && (!state.fav || isFav(r.id)) && (!state.von || r.von === state.von) && (!state.zeit || dauer(r) <= state.zeit) &&
     (!q || n(r.name).includes(q) || n(r.von).includes(q) || r.tags.some(t => n(t).includes(q)) || r.ing.some(i => n(i[2]).includes(q))));
 }
 /* Karten behalten, die schon da sind, damit sie beim Filtern sanft an den neuen Platz gleiten (siehe animiert.js) */
@@ -608,18 +621,21 @@ function setKeyed(box, html){
   [...box.children].forEach(c => { if (!soll.includes(c)) c.remove(); });
   soll.forEach((n, i) => { if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null); });
 }
+function karte(r){
+  const c = cat(r.tags[0]);
+  return `<div class="card" data-k="${r.id}">
+    <div class="art" style="--tint:${c.tint}">${art(r, c)}</div>${heart(r)}
+    <div class="card-body">
+      <span class="cat">${esc(r.tags.join(" · "))}</span>
+      <h2><a href="rezept/${r.id}/">${esc(r.name)}</a></h2>
+      <div class="meta"><span>${ic("clock")}${esc(r.time)}</span><span>${ic("list")}${r.ing.length} Zutaten</span><span class="von">${ic("user")}${esc(r.von)}</span></div>
+    </div></div>`;
+}
 function renderGrid(){
   const list = filtered();
-  setKeyed($("#grid"), list.length ? list.map(r => {
-    const c = cat(r.tags[0]);
-    return `<div class="card" data-k="${r.id}">
-      <div class="art" style="--tint:${c.tint}">${art(r, c)}</div>${heart(r)}
-      <div class="card-body">
-        <span class="cat">${esc(r.tags.join(" · "))}</span>
-        <h2><a href="rezept/${r.id}/">${esc(r.name)}</a></h2>
-        <div class="meta"><span>${ic("clock")}${esc(r.time)}</span><span>${ic("list")}${r.ing.length} Zutaten</span><span class="von">${ic("user")}${esc(r.von)}</span></div>
-      </div></div>`;
-  }).join("") : `<p class="empty">${state.fav && !state.q ? "Noch keine Favoriten. Mit dem Herz merkst du dir ein Rezept." : state.tag && !state.q ? "In dieser Kategorie gibt es noch keine Rezepte. Bald kommt etwas dazu!" : "Nichts gefunden. Vielleicht ein anderer Suchbegriff?"}</p>`);
+  $("#anzahl").textContent = list.length ? anzahl(list.length) : "";
+  $("#view-list").classList.toggle("sucht", !!state.q.trim());   /* beim Suchen stehen die Treffer direkt unter dem Suchfeld */
+  setKeyed($("#grid"), list.length ? list.map(karte).join("") : `<p class="empty">${state.fav && !state.q ? "Noch keine Favoriten. Mit dem Herz merkst du dir ein Rezept." : state.tag && !state.q && !state.zeit && !state.von ? "In dieser Kategorie gibt es noch keine Rezepte. Bald kommt etwas dazu!" : state.q ? "Nichts gefunden. Vielleicht ein anderer Suchbegriff?" : "Dazu passt noch kein Rezept. Nimm im Filter etwas weg."}</p>`);
 }
 
 /* ---------- Einzelnes Rezept ---------- */
@@ -634,12 +650,27 @@ function toggleZuHause(name){
   } else addVorrat(pn);
   save();
 }
+/* Mengen direkt beim Schritt, in dem man sie braucht (Zuordnung in schrittzutaten.js); ohne Mengenangabe wird nichts gezeigt */
+const schrittCache = {};
+function schrittMengen(r, si, k){
+  const z = (schrittCache[r.id] ||= schrittZutaten(r))[si].filter(({ i }) => r.ing[i][0] != null || /[\d¼½¾]/.test(r.ing[i][2]));
+  if (!z.length) return "";
+  return `<ul class="step-ing" aria-label="Zutaten für diesen Schritt">${z.map(({ i, teil }) => { const [q, u, n] = r.ing[i];
+    const kurz = q == null ? n : n.replace(/\s*\([^)]*\)/g, "").split(",")[0].replace(/\s*·\s*Teil\s*\d+/i, "");
+    return `<li>${teil ? "insgesamt " : ""}${q == null ? "" : `<b>${fmt(q * k)}${u ? " " + esc(u) : ""}</b> `}${esc(kurz)}</li>`; }).join("")}</ul>`;
+}
+/* Ähnliche Rezepte: gleiche Kategorie, dann möglichst viele gemeinsame Zutaten */
+function aehnliche(r){
+  const wort = x => new Set(x.ing.map(i => norm(shortName(i[2]))).filter(n => !/^(salz|pfeffer|wasser|salz und pfeffer|zucker)$/.test(n))), a = wort(r);
+  return RECIPES.filter(x => x.id !== r.id && x.tags.some(t => r.tags.includes(t)))
+    .map(x => ({ x, p:[...wort(x)].filter(n => a.has(n)).length })).sort((m, n) => n.p - m.p).slice(0, 4).map(m => m.x);
+}
 function renderRecipe(r){
   const serves = state.factor[r.id] ?? r.serves;
   const k = serves / r.serves;
   const unit = unitOf(r, serves);
   const done = state.done[r.id] ||= { i:[], s:[] };
-  const inShop = onShop(r.id);
+  const inShop = onShop(r.id), aehnlich = aehnliche(r);
   $("#view-recipe").innerHTML = `<table class="pframe" role="presentation"><thead><tr><td><div class="pspace top"></div></td></tr></thead><tbody><tr><td>
     <a class="back" href="#rezepte">${ic("back")}Alle Rezepte</a>
     <div class="rhead${r.draw ? " has-draw" : ""}">${r.draw ? `<img class="rdraw draw" src="${esc(r.draw)}" alt="">` : ""}
@@ -651,8 +682,9 @@ function renderRecipe(r){
         <span class="ricons">${heart(r)}<button class="heart" type="button" data-share title="Teilen" aria-label="Teilen">${ic("share")}</button><button class="heart print" type="button" data-print title="Drucken" aria-label="Drucken">${ic("printer")}</button></span>
       </div>
     </div>
+    <div class="sprung no-print" role="group" aria-label="Springen zu"><button type="button" data-jump="zutaten" aria-current="true">Zutaten</button><button type="button" data-jump="zubereitung">Zubereitung</button></div>
     <div class="cols">
-      <section class="ingredients" aria-label="Zutaten">
+      <section class="ingredients" id="zutaten" aria-label="Zutaten">
         <div class="sec-title"><h2>Zutaten</h2>
           <span class="scaler"><button data-s="-1" aria-label="Weniger">−</button><span>${serves} ${esc(unit)}</span><button data-s="1" aria-label="Mehr">+</button></span>
         </div>
@@ -663,12 +695,13 @@ function renderRecipe(r){
           ${r.ing.some(z => zuHause(z[2])) ? `<p class="ing-hint">Was du zuhause hast, kommt nicht auf die Einkaufsliste. In Bring! kannst du es beim Übernehmen antippen und abwählen.</p>` : ""}
         </div>
       </section>
-      <section aria-label="Zubereitung">
-        <h2 class="steps-title">Zubereitung</h2>
-        <ol class="steps">${r.steps.map((s, i) => `<li><button type="button" data-st="${i}" aria-pressed="${done.s.includes(i)}"><span>${esc(s)}</span></button>${chips(s, r.name, i)}</li>`).join("")}</ol>
+      <section id="zubereitung" aria-label="Zubereitung">
+        <div class="steps-kopf"><h2 class="steps-title">Zubereitung</h2>${done.i.length || done.s.length ? `<button class="haken-weg no-print" type="button" data-reset>Haken entfernen</button>` : ""}</div>
+        <ol class="steps">${r.steps.map((s, i) => `<li><button type="button" data-st="${i}" aria-pressed="${done.s.includes(i)}"><span>${esc(s)}</span></button>${schrittMengen(r, i, k)}${chips(s, r.name, i)}</li>`).join("")}</ol>
         ${r.notes ? `<h3 class="notes-title">Hinweise</h3><ul class="notes">${r.notes.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       </section>
     </div>
+    ${aehnlich.length ? `<section class="aehnlich no-print" aria-labelledby="h-aehnlich"><h2 id="h-aehnlich">Ähnliche Rezepte</h2><div class="grid">${aehnlich.map(karte).join("")}</div></section>` : ""}
     </td></tr></tbody><tfoot><tr><td><div class="pspace bottom"></div></td></tr></tfoot></table>`;
 }
 
@@ -886,8 +919,18 @@ function loeffel(){ if (document.querySelector(".loeffel")) return; const d = do
 $("#cook").addEventListener("pointerdown", e => { if (!e.target.closest(".cook-top b")) return; clearTimeout(loeffelT); loeffelT = setTimeout(loeffel, 700); });
 ["pointerup", "pointerleave", "pointercancel"].forEach(t => $("#cook").addEventListener(t, () => clearTimeout(loeffelT)));
 $("#cook").addEventListener("contextmenu", e => { if (e.target.closest(".cook-top b")) e.preventDefault(); });
-function openCook(r){ cook.r = r; cook.i = 0; $("#cook").hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("cooking"); renderCook(); keepAwake(); $("#cook .next")?.focus(); }
+/* Kochmodus: weiter beim ersten Schritt, der noch nicht abgehakt ist; «Weiter» hakt den Schritt ab */
+function kochStart(r){ const s = state.done[r.id]?.s || [], i = r.steps.findIndex((_, j) => !s.includes(j)); return i < 0 ? 0 : i; }
+function kochHaken(){ const d = state.done[cook.r.id] ||= { i:[], s:[] }; if (!d.s.includes(cook.i)) d.s.push(cook.i); merk.set(); }
+function kochSchritt(d){
+  const i = cook.i + d; if (i < 0 || i >= cook.r.steps.length) return;
+  if (d > 0) kochHaken();
+  cook.i = i; renderCook(); $("#cook .cook-main").scrollTop = 0;
+}
+function openCook(r){ cook.r = r; cook.i = kochStart(r); $("#cook").hidden = false; document.body.style.overflow = "hidden"; document.body.classList.add("cooking"); renderCook(); keepAwake(); $("#cook .next")?.focus(); }
 function closeCook(){ const l = cook.lock; cook.r = null; cook.lock = null; l?.release(); $("#cook").hidden = true; document.body.style.overflow = ""; document.body.classList.remove("cooking"); }
+/* Kochmodus schliessen: abgehakte Schritte auch in der Rezeptansicht zeigen */
+function kochEnde(){ const r = cook.r; closeCook(); renderRecipe(r); $("#view-recipe [data-cook]")?.focus({ preventScroll:true }); }
 function renderCook(){
   const r = cook.r; if (!r) return;
   const n = r.steps.length, i = cook.i, k = (state.factor[r.id] ?? r.serves) / r.serves;
@@ -897,8 +940,9 @@ function renderCook(){
     <div class="cook-main">
       <span class="cook-n">Schritt ${i + 1} von ${n}</span>
       <p class="cook-step">${esc(r.steps[i])}</p>
+      ${schrittMengen(r, i, k)}
       ${chips(r.steps[i], r.name, i)}
-      <details class="cook-ing"><summary>Zutaten (${r.ing.length})</summary><ul>${r.ing.map(([q,u,nm], i) => `${grpRow(r.ing, i, "li")}<li><span class="q">${q == null ? "" : fmt(q*k) + (u ? " " + esc(u) : "")}</span>${esc(nm)}</li>`).join("")}</ul></details>
+      <details class="cook-ing"><summary>Alle Zutaten (${r.ing.length})</summary><ul>${r.ing.map(([q,u,nm], i) => `${grpRow(r.ing, i, "li")}<li><span class="q">${q == null ? "" : fmt(q*k) + (u ? " " + esc(u) : "")}</span>${esc(nm)}</li>`).join("")}</ul></details>
     </div>
     <div class="cook-nav">
       <button type="button" data-cprev ${i === 0 ? "disabled" : ""} aria-label="Zurück">${ic("back")}<span class="lbl">Zurück</span></button>
@@ -907,23 +951,23 @@ function renderCook(){
     </div>`;
 }
 $("#cook").addEventListener("click", e => {
-  if (e.target.closest("[data-cclose]")){ closeCook(); return; }
-  if (e.target.closest("[data-cnext]") && cook.i < cook.r.steps.length - 1){ cook.i++; renderCook(); $("#cook .next")?.focus(); }
-  else if (e.target.closest("[data-cprev]") && cook.i > 0){ cook.i--; renderCook(); }
+  if (e.target.closest(".next[data-cclose]")) kochHaken();
+  if (e.target.closest("[data-cclose]")){ kochEnde(); return; }
+  if (e.target.closest("[data-cnext]")){ kochSchritt(1); $("#cook .next")?.focus(); }
+  else if (e.target.closest("[data-cprev]")) kochSchritt(-1);
 });
 addEventListener("keydown", e => {
   if ($("#cook").hidden || !cook.r) return;
-  if (e.key === "Escape") closeCook();
-  else if (e.key === "ArrowRight" && cook.i < cook.r.steps.length - 1){ cook.i++; renderCook(); }
-  else if (e.key === "ArrowLeft" && cook.i > 0){ cook.i--; renderCook(); }
+  if (e.key === "Escape") kochEnde();
+  else if (e.key === "ArrowRight") kochSchritt(1);
+  else if (e.key === "ArrowLeft") kochSchritt(-1);
 });
 /* Kochmodus auf dem Handy: nach links wischen = weiter, nach rechts = zurück */
 { let sw = null;
   $("#cook").addEventListener("touchstart", e => { sw = e.touches.length === 1 && !e.target.closest("details,button,a") ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive:true });
   $("#cook").addEventListener("touchend", e => { if (!sw || !cook.r) return; const t = e.changedTouches[0], dx = t.clientX - sw[0], dy = t.clientY - sw[1]; sw = null;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    if (dx < 0 && cook.i < cook.r.steps.length - 1){ cook.i++; renderCook(); }
-    else if (dx > 0 && cook.i > 0){ cook.i--; renderCook(); } }, { passive:true }); }
+    kochSchritt(dx < 0 ? 1 : -1); }, { passive:true }); }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && cook.r) keepAwake(); });
 
 /* ---------- Einkaufsliste ---------- */
@@ -1061,7 +1105,10 @@ function confirmClear(btn){
 }
 
 /* ---------- Navigation ---------- */
+let listeY = 0;
+history.scrollRestoration = "manual";   /* die Stelle merkt sich route() selbst */
 function route(){
+  document.dispatchEvent(new Event("rezepte:wechsel"));
   if (cook.r) closeCook();
   if (location.hash === "#schulzimmer"){ location.replace("schulzimmer/"); return; }
   if (location.hash === "#saison") history.replaceState(null, "", location.pathname + location.search + "#rezepte");
@@ -1072,23 +1119,28 @@ function route(){
   const shop = location.hash === "#einkaufsliste";
   /* Eingangsseite entfernt (Pipo 2026-12-08): «/» zeigt wieder direkt die Rezepte */
   const list = !r && !shop;
+  /* Von einem Rezept zurück: Übersicht an der gleichen Stelle wie vorher */
+  if (!list && !$("#view-list").hidden) listeY = scrollY;
+  const oben = y => scrollTo({ top:y, behavior:"instant" });
   $("#view-list").hidden = !list;
   $("#view-recipe").hidden = !r;
   $("#view-shop").hidden = !shop;
   $("#nav-rezepte").setAttribute("aria-current", list || r ? "page" : "false");
   $("#nav-shop").setAttribute("aria-current", shop ? "page" : "false");
-  if (r){ renderRecipe(r); document.title = r.name + " · Pipo am choche"; scrollTo(0, 0); }
-  else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am choche"; scrollTo(0, 0); }
-  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche"; if (location.hash === "#alle") $("#alle").scrollIntoView(); else scrollTo(0, 0); }
+  if (r){ renderRecipe(r); document.title = r.name + " · Pipo am choche"; oben(0); }
+  else if (shop){ renderShop(); document.title = "Einkaufsliste · Pipo am choche"; oben(0); }
+  else { renderTags(); renderGrid(); renderFridge(); document.title = "Pipo am choche"; if (location.hash === "#alle") { $("#alle").scrollIntoView(); } else oben(listeY); }
 }
 
 $("#tags").addEventListener("click", e => {
   if (e.target.closest("button")) setTimeout(() => { $("#filter").open = false; });
   if (e.target.closest("[data-favfilter]")){ state.fav = !state.fav; state.tag = null; renderTags(); renderTiles(); renderGrid(); return; }
+  const z = e.target.closest("[data-zeit]");
+  if (z){ state.zeit = state.zeit === +z.dataset.zeit ? null : +z.dataset.zeit; renderTags(); renderGrid(); return; }
   const v = e.target.closest("[data-von]");
   if (v){ state.von = state.von === v.dataset.von ? null : v.dataset.von; state.fav = false; renderTags(); renderGrid(); return; }
   const b = e.target.closest("[data-tag]"); if(!b) return;
-  if (b.dataset.tag === "Alle") state.von = null;
+  if (b.dataset.tag === "Alle"){ state.von = null; state.zeit = null; }
   setTag(b.dataset.tag === "Alle" || state.tag === b.dataset.tag ? null : b.dataset.tag); });   /* nochmals antippen = Filter aus */
 document.addEventListener("click", e => { if ($("#filter").open && !e.target.closest("#filter")) $("#filter").open = false; });
 $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-fav]"); if(!b) return;
@@ -1114,11 +1166,13 @@ $("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid();
 $("#view-recipe").addEventListener("click", e => {
   const m = location.hash.match(/^#rezept\/(.+)$/); if (!m) return;
   const r = RECIPES.find(x => x.id === decodeURIComponent(m[1])); if (!r) return;
-  const t = e.target.closest("[data-s],[data-i],[data-st],[data-print],[data-fav],[data-shop],[data-cook],[data-share],[data-home]"); if (!t) return;
+  const t = e.target.closest("[data-s],[data-i],[data-st],[data-print],[data-fav],[data-shop],[data-cook],[data-share],[data-home],[data-jump],[data-reset]"); if (!t) return;
   if (t.dataset.share !== undefined){ shareRecipe(r, t); return; }
   if (t.dataset.print !== undefined){ print(); return; }
   if (t.dataset.cook !== undefined){ openCook(r); return; }
-  if (t.dataset.fav){ toggleFav(r.id); }
+  if (t.dataset.jump){ document.getElementById(t.dataset.jump).scrollIntoView({ behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); return; }
+  if (t.dataset.reset !== undefined){ state.done[r.id] = { i:[], s:[] }; merk.set(); renderRecipe(r); return; }
+  if (t.dataset.fav){ toggleFav(t.dataset.fav); }
   if (t.dataset.home){ toggleZuHause(r.ing[+t.dataset.home][2]); }
   if (t.dataset.shop !== undefined){ const n = state.factor[r.id] ?? r.serves;
     state.shop = onShop(r.id) ? state.shop.filter(x => x.id !== r.id) : [...state.shop, { id:r.id, n }]; save(); }
@@ -1130,6 +1184,7 @@ $("#view-recipe").addEventListener("click", e => {
   const tog = (arr, v) => arr.includes(v) ? arr.splice(arr.indexOf(v), 1) : arr.push(v);
   if (t.dataset.i) tog(d.i, Number(t.dataset.i));
   if (t.dataset.st) tog(d.s, Number(t.dataset.st));
+  merk.set();
   const key = ["s","i","st","fav","shop","home"].find(a => t.dataset[a] !== undefined);
   const sel = t.dataset[key] ? `[data-${key}="${t.dataset[key]}"]` : `[data-${key}]`;
   renderRecipe(r);
@@ -1145,3 +1200,13 @@ document.addEventListener("click", e => {
   e.preventDefault(); location.hash = "#rezept/" + m[1];
 });
 renderShopCount(); renderTiles(); renderTags(); renderGrid(); route();
+
+/* Sprungleiste auf dem Handy: zeigt, ob man gerade bei den Zutaten oder bei der Zubereitung ist */
+{ const leiste = () => {
+    const z = document.getElementById("zubereitung"); if (!z || $("#view-recipe").hidden) return;
+    const unten = z.getBoundingClientRect().top < innerHeight * .4;
+    document.querySelectorAll(".sprung button").forEach(b => b.setAttribute("aria-current", String((b.dataset.jump === "zubereitung") === unten)));
+  };
+  const kopf = () => document.documentElement.style.setProperty("--kopf", document.querySelector("header").offsetHeight + "px");
+  new ResizeObserver(kopf).observe(document.querySelector("header"));
+  addEventListener("scroll", leiste, { passive:true }); }

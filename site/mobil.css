@@ -44,10 +44,20 @@ nav .tab-ic{display:none}
   .hero{padding-block:26px 44px!important}
   .hero h1{font-size:2.15rem}
   .random{min-height:48px}
-  #tiles{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important}
-  #tiles .tile{min-height:52px;padding:5px 12px 5px 5px!important;gap:10px!important;min-width:0}
-  #tiles .tile .ic{width:40px!important;height:40px!important;padding:10px!important}
-  #tiles .tile b{font-size:.9rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Kategorien: eine Zeile zum Wischen, damit die Rezepte schneller kommen */
+  #tiles{flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px}
+  #tiles::-webkit-scrollbar{display:none}
+  #tiles .tile{flex:none;min-height:48px;padding:4px 16px 4px 4px!important;gap:8px!important}
+  #tiles .tile .ic{width:38px!important;height:38px!important;padding:9px!important}
+  #tiles .tile b{font-size:.9rem!important;white-space:nowrap}
+  /* Rezepte zu zweit nebeneinander */
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+  .card .card-body{padding:10px 2px 0;gap:2px}
+  .card h2{font-size:1.08rem;line-height:1.2;hyphens:auto;overflow-wrap:anywhere}
+  .card .cat{font-size:.64rem;letter-spacing:.08em}
+  .card .meta{font-size:.8rem;margin-top:2px}
+  .card .meta span:not(:first-child){display:none}
+  .card .heart{top:2px;right:2px;width:44px;height:44px}
   .chip{min-height:40px}
   .search input{min-height:48px;font-size:16px}
   input,select,textarea{font-size:16px}
