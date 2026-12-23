@@ -425,7 +425,7 @@
   /* Tiere im Stall (eigene kleine Pixelbilder) */
   function tierZeichnen(art, x, y, t, i){
     const b = Math.floor(t / 500 + i) % 2;
-    if (art === "kuh"){ r(x - 10, y - 14, 20, 10, "#f8f8f0"); r(x - 6, y - 13, 6, 5, K); r(x + 3, y - 10, 4, 3, K); r(x + 8, y - 17 + b, 7, 7, "#f8f8f0"); r(x + 13, y - 13 + b, 3, 3, "#f0b8b8"); r(x + 9, y - 15 + b, 1, 1, K); r(x + 8, y - 19 + b, 2, 2, "#e0c08a"); for (const lx of [-9, -5, 4, 8]) r(x + lx, y - 4, 2, 4, "#d8d8d0"); r(x - 12, y - 13, 2, 6, "#d8d8d0"); }
+    if (art === "kuh"){ const c = I().tierSprite("kuh", b, true); G.drawImage(c, Math.round(x - c.width / 2), y - c.height + 1); }   /* gleiche Kuh wie im Dorf */
     else if (art === "schaf"){ ov(x, y - 9, 10, 6, "#f4f0e8"); for (let k = -8; k <= 8; k += 4) I().kreis(G, x + k, y - 13, 2, "#ffffff"); r(x + 8, y - 13 + b, 5, 6, "#3a3a44"); r(x + 10, y - 11 + b, 1, 1, "#fff"); for (const lx of [-6, -2, 3, 6]) r(x + lx, y - 4, 2, 4, "#3a3a44"); }
     else if (art === "pferd"){ r(x - 10, y - 16, 20, 9, "#8a5a32"); r(x + 6, y - 24 + b, 6, 12, "#8a5a32"); r(x + 10, y - 24 + b, 5, 5, "#8a5a32"); r(x + 5, y - 24 + b, 2, 9, "#3e2618"); r(x + 12, y - 22 + b, 1, 1, K); for (const lx of [-9, -5, 4, 8]) r(x + lx, y - 7, 2, 7, "#6a4228"); r(x - 12, y - 15, 3, 9, "#3e2618"); }
     else if (art === "huhn") for (let k = 0; k < 3; k++){ const hx = x - 14 + k * 12, hb = Math.floor(t / 300 + k) % 2; ov(hx, y - 5, 4, 3, "#f8f8f0"); r(hx + 2, y - 10 + hb, 3, 3, "#f8f8f0"); r(hx + 3, y - 12 + hb, 2, 2, "#d83a2e"); r(hx + 5, y - 9 + hb, 2, 1, "#f0b030"); r(hx - 1, y - 2, 1, 2, "#f0b030"); r(hx + 1, y - 2, 1, 2, "#f0b030"); }
