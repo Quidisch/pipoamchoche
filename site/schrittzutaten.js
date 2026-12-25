@@ -24,10 +24,11 @@ const SZ_FEST = {
   "zaehringerbrot":{ 1:[1, 2, 3] }, "brownies":{ 2:[1], 4:[6] }, "cremeschnitten":{ 10:[13] }, "fruechtekuchen":{ 2:[3], 7:[9] },
   "haselnusskuchen":{ 5:[7, 8, 9, 10, 11, 12, 13] }, "kastanienkuchen":{ 2:[3], 6:[9] }, "meringuierter-beerenkuchen":{ 2:[0] },
   "totenbeinli":{ 3:[7] }, "truffestorte":{ 3:[7] }, "zitronen-blechkuchen":{ 2:[0] }, "gelberbsensuppe":{ 3:[4] },
-  "randensuppe":{ 6:[7], 7:[8] }, "kaeseschnitte":{ 1:[4] }, "roesti":{ 6:[4] }, "riz-casimir":{ 4:[6] }, "wirzrouladen":{ 3:[5, 9, 10] }, "mueesli":{ 2:[3], 3:[8] }
+  "randensuppe":{ 6:[7], 7:[8] }, "kaeseschnitte":{ 1:[4] }, "roesti":{ 6:[4] }, "riz-casimir":{ 4:[6] }, "wirzrouladen":{ 3:[5, 9, 10] }, "mueesli":{ 2:[3], 3:[8] },
+  "panettone":{ 2:[0, 1, 2], 5:[3, 4, 5, 6], 6:[7, 8], 7:[9, 10], 9:[11, 12], 11:[13], 14:[14, 15], 15:[16, 17, 18, 19], 18:[20], 19:[21] }
 };
 /* Zutaten, die auf mehrere Schritte verteilt werden: dort steht «insgesamt» vor der Menge */
-const SZ_TEIL = { "gulasch":[10], "butter-chicken":[14, 23], "quinoa-braetlinge":[8], "doenerbrot":[6], "rueeblisuppe":[3], "riz-casimir":[6], "spaghetti-sardellen":[1] };
+const SZ_TEIL = { "gulasch":[10], "butter-chicken":[14, 23], "quinoa-braetlinge":[8], "doenerbrot":[6], "rueeblisuppe":[3], "riz-casimir":[6], "spaghetti-sardellen":[1], "panettone":[1, 2] };
 const szNorm = x => x.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const szStamm = w => w.length > 4 ? w.replace(/(innen|en|er|es|em|e|n|s)$/, "") : w.replace(/(e|n|s)$/, m => w.length > 3 ? "" : m);
 const szNomen = t => (t.match(/[A-ZÄÖÜ][\p{L}]+/gu) || []).map(szNorm).filter(w => !SZ_FUELL.has(w));
