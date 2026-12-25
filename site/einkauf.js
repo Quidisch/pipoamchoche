@@ -28,6 +28,12 @@ const PRODUKTE = [
   [/austernsauce/, "Austernsauce", 6, null, KLEIN],
   [/kurkuma/, "Kurkuma", 7, null, KLEIN],
   [/garam masala/, "Garam Masala", 7, null, KLEIN],
+  /* Panettone */
+  [/panettonemehl|panettone- oder manitobamehl|manitobamehl/, "Manitobamehl (Panettonemehl)", 4, "g", P(1000, "1 kg"), 10],
+  [/panettone-papierform/, "Panettone-Papierformen", 4, null, KLEIN],
+  [/^rosinen/, "Rosinen", 5, "g", P(250, "250 g")],
+  [/^getrocknete cranberries|^cranberries, getrocknet/, "Getrocknete Cranberries", 5, "g", P(200, "200 g")],
+  [/orange/, "Bio-Orangen", 0, "st", null],
   /* Italienisch */
   [/cannelloni/, "Cannelloni", 6, "g", P(250, "250 g")],
   [/spinat/, "Frischer Spinat", 0, "g", P(250, "250 g")],
