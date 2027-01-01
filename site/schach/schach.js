@@ -44,7 +44,6 @@ const BOT_STERNE = [1, 2, 4, 10];
 /* Pipo 18.12.2026: «spielen gegen den Bot soll immer 1 Stern kosten» (jede neue Partie, auch «Nochmals»; «Weiter» nicht) */
 const BOT_PREIS = 1;
 const BOT_FIG = ["p", "n", "r", "q"];
-const BOT_TEXT = ["Zieht oft einfach irgendwas. Perfekt zum Anfangen.", "Schlägt gerne Figuren, übersieht aber manches.", "Spielt mit der Schach-Engine Stockfish, macht aber absichtlich Fehler.", "Stockfish mit voller Kraft. Stärker als jeder Grossmeister!"];
 const P = (d, s = "") => `<svg viewBox="0 0 24 24" ${s}>${d}</svg>`;
 const ICON = {
   blitz: P('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
@@ -333,11 +332,12 @@ export function starten(root, opt = {}){
     });
   }
 
+  /* Pipo 1.1.2027: beim Bot nur das Rating zeigen, nie die Engine dahinter (Lizenz steht in figuren/LIZENZEN.txt) */
   function zeigeBot(){
     const gewaehlt = LS.get("schach.botLevel", 1);
     panel.innerHTML = `${kopf("Gegen den Bot")}
       <div class="sch-bots" role="radiogroup" aria-label="Level">${LEVEL.map((L, i) => `<button type="button" role="radio" aria-checked="${L.n === gewaehlt}" data-lvl="${L.n}">
-        <span class="sch-bot-fig">${fig("b", BOT_FIG[i])}</span><span class="sch-bot-t"><b>Level ${L.n}: ${L.name} <em class="sch-elo">ca. ${L.elo}</em></b><small>${BOT_TEXT[i]}</small></span>
+        <span class="sch-bot-fig">${fig("b", BOT_FIG[i])}</span><span class="sch-bot-t"><b>Level ${L.n}: ${L.name}</b><small>Rating ca. ${L.elo}</small></span>
         <span class="sch-bot-st">${ic("stern")}${BOT_STERNE[i]}</span></button>`).join("")}</div>
       ${farbWahl()}
       <button type="button" class="sch-gross" id="schBotLos">${ic("bot")}Spielen <span class="sch-preis">kostet ${ic("stern")}${BOT_PREIS}</span></button>
@@ -414,7 +414,7 @@ export function starten(root, opt = {}){
         <li>Adventskalender: 3 Sterne für jedes gelöste Türchen</li>
         <li>Spiele im Schülerbereich: ihre Sterne, Biber-Sprung 1 Stern für 40 Äste</li>
         <li>Schach: Sieg online 3, Remis 1, Bot besiegt 1, 2, 4 oder 10 (eine Partie gegen den Bot kostet 1 Stern)</li></ul></div>
-      <p class="sch-klein sch-lizenz">Figuren: freie Figurensätze von Maurizio Monge (MIT), Colin M.L. Burnett und Armando Hernandez Marroquin (GPL), Alexis Luengas (Apache), Nikolay Anzarov und Kosal Sen (CC BY 4.0), RhosGFX (CC0). Bot Level 3 und 4: Stockfish (GPLv3).</p>`;
+      <p class="sch-klein sch-lizenz">Figuren: freie Figurensätze von Maurizio Monge (MIT), Colin M.L. Burnett und Armando Hernandez Marroquin (GPL), Alexis Luengas (Apache), Nikolay Anzarov und Kosal Sen (CC BY 4.0), RhosGFX (CC0). <a href="${new URL("./figuren/LIZENZEN.txt", import.meta.url).href}" target="_blank" rel="noopener">Alle Lizenzen</a></p>`;
     panel.querySelector(".sch-tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b){ LS.set("schach.ladenTab", b.dataset.tab); zeigeLaden(b.dataset.tab); } });
     panel.querySelector(".sch-skins").addEventListener("click", e => {
       const k = e.target.closest("[data-kauf]"), w = e.target.closest("[data-wahl-skin]");
