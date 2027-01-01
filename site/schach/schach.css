@@ -306,7 +306,7 @@ body.sch-ov-offen>:not(.sch-ov):not(.sch-geist){visibility:hidden}
 .sch-tierbild{display:grid;place-items:center;width:100%;height:100%}
 .sch-tierbild svg{width:86%;height:86%;display:block}
 .sch-vor-bild .sch-tierbild svg{width:52px;height:52px}
-.sch-elo{font-style:normal;font-weight:600;font-size:12px;color:var(--sch-muted);margin-left:4px}
+.sch-lizenz a{color:inherit}
 .sch-woher{margin-top:14px}.sch-woher b{display:block;color:var(--sch-text,#eee);margin-bottom:4px}
 .sch-woher ul{margin:0;padding-left:18px}.sch-woher li{margin:2px 0}
 
